@@ -6,11 +6,11 @@ Daromarket next-generation commerce platform. The existing production website is
 
 ## Current phase
 
-Phase 01 — Discovery, Crawl, Current-State Analysis & Requirements. Bounded public discovery and requirements drafting are complete, with documented interactive and business-validation gaps. This repository contains documentation, reference evidence and discovery utilities only.
+Phase 02 — Technology Stack, Software Architecture & ADRs, with architectural review and contract hardening. The approved core and corrected contracts define the next-phase baseline while preserving discovery/business/design gaps. This repository contains documentation, reference evidence and offline discovery/validation utilities only. Exact dependency pins require the Phase 04 compatibility spike before feature development. See project status for validation and phase completion.
 
 ## Product direction
 
-The future system will consist of a Daromarket-owned Storefront, Backend/API, commerce domain model, and Admin/Backoffice. An off-the-shelf commerce backend or CMS must not become the authoritative system. Technology selection is deferred.
+The future system will consist of a Daromarket-owned Storefront, Backend/API, commerce domain model, and Admin/Backoffice. An off-the-shelf commerce backend or CMS must not become the authoritative system. The [selected baseline](docs/architecture/technology-stack.md) uses separate Storefront/Admin/API apps around a modular monolith; [target architecture](docs/architecture/target-architecture.md) explains the boundaries.
 
 ## Source of Truth
 
@@ -37,4 +37,4 @@ See the [design policy](docs/design/source-of-truth.md). No approved final desig
 
 ## Status
 
-Application implementation has not started yet. Next: Phase 02 — Technology Stack, Software Architecture & ADRs. No stack has been selected. See [open questions](docs/requirements/open-questions.md) for decision gates and [validation](docs/testing/phase-01-validation.md) for completed checks and unverified behavior.
+Application implementation has not started. Next: [Phase 03 — Detailed Domain Model, Database Schema & API Contracts](docs/architecture/phase-03-input.md). The [open-question impact register](docs/architecture/open-question-impact.md) identifies dependent design gates. See [Phase 02 validation](docs/testing/phase-02-validation.md) for architecture checks and [Phase 01 validation](docs/testing/phase-01-validation.md) for preserved discovery limits.

@@ -1,5 +1,7 @@
 # Phase 01 current-state summary
 
+Historical Phase 01 evidence summary. The later [Phase 02 target architecture](architecture/target-architecture.md) and [project status](project-status.md) supersede the phase/technology-next-step statements below, without changing these observations or claiming previously untested behavior is verified.
+
 Date: 2026-09-11. Status: **bounded public discovery and requirements drafting complete, with explicit validation gaps**. This does not mean business rules, authenticated workflows, or proposed requirements have been approved.
 
 ## Platform Overview

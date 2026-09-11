@@ -94,7 +94,7 @@ def main():
     for filename in ("functional-requirements.md", "admin-requirements.md", "non-functional-requirements.md"):
         body = (ROOT / "docs" / "requirements" / filename).read_text(encoding="utf-8")
         for row in body.splitlines():
-            match = re.match(r"\| ([A-Z]+(?:-[A-Z]+)*-\d{3}) \|", row)
+            match = re.match(r"\| ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}) \|", row)
             if not match:
                 continue
             req_id = match[1]

@@ -1,5 +1,6 @@
 """Offline validation of Phase 01 documentation/evidence; no dependencies/network."""
 import csv
+import argparse
 import json
 import pathlib
 import re
@@ -17,6 +18,9 @@ def require(condition, message):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase-02", action="store_true", help="Allow explicitly authorized architecture/instruction updates while preserving source evidence")
+    args = parser.parse_args()
     required = ["url-inventory", "page-types", "information-architecture", "catalog-current-state", "product-detail-current-state", "plp-current-state", "search-current-state", "cart-current-state", "checkout-current-state", "customer-current-state", "content-current-state", "third-party-services", "business-flows", "domain-map", "methodology"]
     paths = [ROOT / "docs" / "discovery" / (name + ".md") for name in required]
     paths += [ROOT / "docs" / "requirements" / (name + ".md") for name in ["admin-requirements", "functional-requirements", "non-functional-requirements", "open-questions", "traceability"]]
@@ -81,7 +85,7 @@ def main():
     ids = []
     for filename in ("functional-requirements.md", "admin-requirements.md", "non-functional-requirements.md"):
         source = (ROOT / "docs" / "requirements" / filename).read_text(encoding="utf-8")
-        ids += re.findall(r"^\| ([A-Z]+(?:-[A-Z]+)*-\d{3}) \|", source, re.M)
+        ids += re.findall(r"^\| ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{3}) \|", source, re.M)
     require(len(ids) == len(set(ids)), "Duplicate requirement IDs")
     for req_id in ids:
         require(f"| {req_id} |" in trace, f"Untraced requirement: {req_id}")
@@ -98,6 +102,10 @@ def main():
     for forbidden in ("apps", "packages", "src", "frontend", "backend", "admin", "node_modules", "package.json", "package-lock.json", "docker-compose.yml"):
         require(not (ROOT / forbidden).exists(), f"Unexpected application artifact: {forbidden}")
     preserved = ["AGENTS.md", ".gitignore", "docs/design", "docs/decisions", "docs/architecture", "references/design", "references/external/phase-00-request.original.txt"]
+    if args.phase_02:
+        # Phase 02 explicitly authorizes AGENTS/architecture/ADR changes. Keep the
+        # historical default strict, and retain all original design/source guards.
+        preserved = [".gitignore", "docs/design", "references/design", "references/current-site", "docs/discovery", "docs/seo", "references/external/phase-00-request.original.txt", "references/external/phase-01-request.original.txt"]
     result = subprocess.run(["git", "diff", "HEAD", "--", *preserved], cwd=ROOT, capture_output=True, check=True)
     require(not result.stdout, "Protected Phase 00 foundation unexpectedly modified")
     subprocess.run(["git", "diff", "--check"], cwd=ROOT, check=True)

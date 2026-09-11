@@ -2,6 +2,8 @@
 
 Status: unanswered unless explicitly recorded otherwise. These questions affect business scope or architecture; they do not erase the observations already documented. Owners below are proposed responsible roles. Discovery can proceed; dependent implementation must wait where stated.
 
+Phase 02 reviews every question in the [architecture impact register](../architecture/open-question-impact.md), including Phase 03 ability to proceed, temporary abstractions and decision deadlines. No business answer has been silently supplied by technology selection.
+
 | ID / group | Question | Why it matters / decision affected | Can work proceed without answer? | Proposed owner |
 | --- | --- | --- | --- | --- |
 | Q-COM-01 / Commerce | Which product classes may be sold online, and are any prescription, age, counseling, or regional restrictions required? | Determines purchase eligibility, required information, and operational review. Existing pharmacy branding alone does not establish applicable rules. | Yes for discovery; no for final eligibility rules. | Business owner and qualified compliance lead |

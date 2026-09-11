@@ -6,7 +6,7 @@ This is a production-grade commerce platform, not a prototype. Inspect existing 
 
 ## Current phase
 
-Read and update [project status](docs/project-status.md) as phases advance. Phase 00 prepares sources and documentation only. Until authorized in a later task, do not select or install a stack, initialize application manifests, create application directories, scaffold applications, implement UI/APIs/authentication, create database schemas, or generate mock products. Current-site discovery and crawling belong to Phase 01.
+Read and update [project status](docs/project-status.md) as phases advance. Phase 02 authorizes architecture and technology selection only. The next phase is detailed domain/database/API design. Until a later task explicitly authorizes implementation, do not install application packages, initialize manifests, create application directories, scaffold apps, implement UI/APIs/authentication, create schemas/migrations or mock commerce logic. Preserve Phase 01 evidence; do not repeat crawling without a specific justified question.
 
 ## First-party ownership
 
@@ -20,7 +20,21 @@ Approved design references are the visual source of truth. Do not casually redes
 
 ## Architecture
 
-Do not select architecture based solely on trends. Avoid unnecessary microservices; evaluate a modular monolith before distributed architectures. This is evaluation guidance, not an approved architecture selection. Do not add technology-stack details that have not been approved.
+Follow the [Phase 02 baseline](docs/architecture/technology-stack.md), [ADRs](docs/decisions/README.md), and [fitness rules](docs/architecture/fitness-rules.md). The subsequent architectural review approved the core and required documentation/contract hardening. Preserve these choices; unresolved business rules, final designs and exact version pins are not thereby approved. Reopen consequential choices only with new contradictory evidence and an updated ADR.
+
+- Use independently deployable Storefront, Admin and API in a pnpm monorepo. API/worker share one modular backend artifact; no speculative microservices.
+- Storefront and Admin call versioned REST/OpenAPI contracts, never database/domain internals. Keep module ownership and acyclic imports; coordinate atomic work through owner application interfaces on one transaction.
+- PostgreSQL owns commerce truth; Search/cache/analytics are projections. Price/stock/publication are distinct. Exact monetary units/rounding and stock/seller scope must be confirmed before dependent schema freeze.
+- Calculate prices on the backend; preserve Order snapshots; inventory mutations require atomic explicit operations. Payment returns require trusted server verification, idempotency and reconciliation.
+- Use PostgreSQL Persian search and jobs/outbox at MVP; no Redis or separate search cluster without evidence. Cache immutable assets only across requests; mutable offers/UI/metadata/JSON-LD share one current response snapshot.
+- Every mutation requiring durable asynchronous follow-up inserts OutboxEvent on the same PostgreSQL transaction/connection. After commit, outbox relay → pg-boss → idempotent consumer; queue send alone is not the outbox. Preserve unfinished deliveries and replay-safe deduplication.
+- Search owns a versioned Persian retrieval projection and candidate IDs; authoritative commerce reads supply displayed facts and commercial filters/counts. Any async discovery requires an explicit lag budget/breach contract; it never authorizes stale price or purchasable inventory.
+- Separate staff/customer session realms. Enforce capabilities/resource ownership server-side and append redacted audit with important Admin changes.
+- Store media bytes in S3-compatible storage, metadata in PostgreSQL; quarantine/validate uploads before publication. UTC instants and explicit Jalali boundaries are mandatory.
+- Phase 03 must freeze the Admin cookie/session/CSRF/CORS/Origin/revocation/RBAC/audit contract and media partial-failure/deletion/reassignment guards before dependent implementation. Unanswered rules require a question, safe abstraction and deadline; nullable/deferred designs need explicit justification.
+- Phase 02 selects supported version families. Keep TypeScript 6.x until the documented 7.1+ API/ecosystem/no-regression gate passes. Phase 04 Bootstrap must execute the [compatibility matrix](docs/architecture/technology-stack.md#mandatory-phase-04-compatibility-matrix) and commit accepted exact pins in the lockfile before feature work; never silently use latest. Use reviewed migrations, never automatic destructive schema sync.
+
+Approved final designs remain unavailable: architecture may proceed, but final Design System and pixel-level implementation must wait. Follow the [open-question gates](docs/architecture/open-question-impact.md) and [Phase 03 input](docs/architecture/phase-03-input.md); never silently answer business Unknowns.
 
 ## Domains
 

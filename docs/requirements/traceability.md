@@ -102,6 +102,13 @@ Requirement definitions are authoritative in the linked registers. Priorities an
 
 ## Evidence gaps and decision gates
 
+Phase 02 correction: the Phase 01 ID matcher omitted the two alphanumeric NFR identifiers below. Their definitions were already present; this adds the missing trace entries without changing requirements or evidence. The complete register has 97 requirements, including these two.
+
+| Requirement | Definition | Evidence / rationale | Status and remaining validation |
+| --- | --- | --- | --- |
+| NFR-A11Y-001 | [non-functional-requirements.md](non-functional-requirements.md) | [SEO accessibility finding](../seo/current-state.md); [W3C WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/) | Recommendation; automated/manual accessibility and approved design verification outstanding |
+| NFR-I18N-001 | [non-functional-requirements.md](non-functional-requirements.md) | [Persian search evidence](../discovery/search-current-state.md); [money/date findings](../seo/current-state.md) | Recommendation; Persian/RTL/money/calendar regression corpus required |
+
 - [Open questions](open-questions.md) identify decisions blocked by missing business inputs; an evidence link never substitutes for the answer.
 - [Temporary cart evidence](../../references/current-site/cart-session/README.md) verifies HTTP add/update/remove, same-session reload and populated checkout source. Browser persistence/UX, shipping calculation, coupon validation, final guest eligibility, payment/order execution, authenticated account behavior and mobile rendering remain unverified.
 - [Design coverage](../design/coverage.md) is still unknown. Current-site captures are not approved final designs.

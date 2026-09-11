@@ -1,0 +1,1628 @@
+You are the Principal Software Architect, Principal Backend Engineer and Platform Architect responsible for the production architecture of the next generation of Daromarket.
+
+This is:
+
+PHASE 02 — TECHNOLOGY STACK, SOFTWARE ARCHITECTURE & ARCHITECTURE DECISION RECORDS
+
+Phase 00 and Phase 01 are complete.
+
+This phase makes consequential technology and architecture decisions.
+
+Do NOT implement application features yet.
+
+---
+
+# STARTUP PROCEDURE
+
+Before making any recommendation:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/current-state.md`.
+4. Read `docs/project-status.md`.
+5. Read the complete Phase 01 discovery documentation.
+6. Read functional requirements.
+7. Read non-functional requirements.
+8. Read open questions.
+9. Read SEO findings.
+10. Read Admin requirements.
+11. Read the domain map.
+12. Read requirements traceability.
+13. Read Phase 01 validation/checklist documentation.
+14. Inspect Git status.
+
+Treat existing project documentation as the source of truth.
+
+Do not repeat the crawl unless a very specific architecture question requires targeted verification.
+
+---
+
+# CURRENT PROJECT FACTS
+
+Phase 01 discovered approximately:
+
+* 17 sitemap files
+* 2515 unique URLs
+* Product pages
+* Product categories
+* Brand pages
+* Persian search
+* filtering
+* discounted pricing
+* variable products
+* stock/availability behavior
+* cart operations
+* checkout surfaces
+* customer/account surfaces
+* content surfaces
+
+Important discovered concerns include:
+
+* at least one 404 URL present in sitemap
+* indexable test content/page behavior
+* duplicate/redundant sitemap entries
+* potentially problematic faceted/filter URL behavior
+* suspicious validity-date/calendar conversion on some product offers
+* Zibal was observed in checkout, but payment behavior was NOT tested
+* exact shipping rules are unknown
+* tax rules are not fully confirmed
+* inventory semantics are not fully confirmed
+* guest checkout rules are not fully confirmed
+* authenticated account behavior is not fully confirmed
+
+Do not turn unknowns into assumptions silently.
+
+---
+
+# DESIGN STATUS
+
+Approved final UI/UX design assets are NOT currently present in the repository.
+
+Therefore:
+
+* technology architecture MAY proceed
+* domain architecture MAY proceed
+* API/data architecture MAY proceed
+
+but:
+
+* final Design System implementation must not begin
+* pixel-level Storefront implementation must not begin
+* future UI behavior must not be claimed as design-approved
+
+Record this explicitly.
+
+---
+
+# NON-NEGOTIABLE PLATFORM DECISION
+
+Daromarket will own its complete commerce platform.
+
+The production system must have a first-party:
+
+* Storefront
+* Backend
+* Business/domain layer
+* Database model
+* API
+* Admin / Backoffice
+
+Do NOT select a ready-made commerce backend or CMS as the system of record.
+
+The following classes of systems are NOT acceptable as the authoritative commerce platform:
+
+* Shopify
+* WooCommerce
+* Magento / Adobe Commerce
+* Medusa
+* Saleor
+* Strapi
+* Directus
+* Payload CMS
+* Sanity
+* Contentful
+* comparable hosted or self-hosted commerce/CMS platforms
+
+Infrastructure components and engineering libraries are allowed.
+
+Daromarket business rules must remain first-party.
+
+---
+
+# DECISION PRIORITY
+
+Evaluate architecture using this priority order:
+
+1. Correctness
+2. UX
+3. SEO
+4. Maintainability
+5. Performance
+6. Security
+7. Scalability
+8. Development speed
+9. Cost
+
+Do not optimize for trendiness.
+
+Do not optimize prematurely for hypothetical massive scale.
+
+---
+
+# ARCHITECTURE DEFAULT
+
+Explicitly evaluate a Modular Monolith as the default backend architecture.
+
+Microservices must NOT be selected unless actual Phase 01 requirements justify them.
+
+If recommending something more distributed than a Modular Monolith, provide concrete evidence showing why the simpler architecture fails.
+
+Prefer clear domain boundaries inside one deployable backend over premature service decomposition.
+
+---
+
+# RESEARCH REQUIREMENT
+
+Technology information changes over time.
+
+Before finalizing technology decisions:
+
+* verify current supported/stable versions
+* use official documentation wherever possible
+* verify LTS/support status
+* verify security/support lifecycle
+* avoid beta/RC releases for core production dependencies unless exceptionally justified
+
+For every consequential technology recommendation provide:
+
+* current stable/LTS version family
+* why it fits Daromarket
+* relevant support/lifecycle considerations
+* important operational consequences
+
+Do not select packages based only on popularity.
+
+---
+
+# TASK 1 — DEFINE TARGET SYSTEM CONTEXT
+
+Create a system-context model for:
+
+* Public Storefront
+* Admin / Backoffice
+* Backend/API
+* Database
+* Object Storage
+* Search
+* Cache
+* Background processing
+* Payment provider(s)
+* Email/SMS provider(s)
+* CDN
+* observability
+* analytics
+
+Separate:
+
+First-party systems
+
+from:
+
+External infrastructure / providers.
+
+Create a Mermaid system-context diagram.
+
+Output:
+
+`docs/architecture/system-context.md`
+
+---
+
+# TASK 2 — DEFINE APPLICATION BOUNDARIES
+
+Determine whether the target platform should use separate deployable applications for:
+
+* Storefront
+* Admin
+* API/backend
+
+Make a final recommendation.
+
+Explicitly evaluate:
+
+### Option A
+
+Storefront + Admin + API as independently deployable applications in one monorepo.
+
+### Option B
+
+Storefront and API tightly coupled in one application, Admin separate.
+
+### Option C
+
+Other justified structure.
+
+Evaluate using:
+
+* SEO
+* security
+* deployment independence
+* maintainability
+* team workflow
+* shared contracts
+* operational complexity
+* caching
+* Admin security
+* future scaling
+
+Produce a concrete decision.
+
+---
+
+# TASK 3 — MONOREPO DECISION
+
+Determine whether Daromarket should use a monorepo.
+
+Evaluate appropriate tooling based on the selected ecosystem.
+
+Assess:
+
+* shared contracts
+* domain packages
+* frontend/admin shared UI
+* build performance
+* CI
+* dependency boundaries
+* tooling complexity
+
+If monorepo is selected, define conceptual package ownership.
+
+Example only:
+
+apps/
+storefront/
+admin/
+api/
+
+packages/
+domain/
+database/
+contracts/
+validation/
+auth/
+ui/
+config/
+observability/
+
+This example is NOT mandatory.
+
+Select the structure based on actual architecture.
+
+---
+
+# TASK 4 — LANGUAGE & RUNTIME
+
+Choose the primary application language/runtime.
+
+Explicitly evaluate:
+
+* TypeScript / Node.js
+* realistic alternatives if justified
+
+Consider:
+
+* type safety
+* Storefront integration
+* backend complexity
+* hiring/developer experience
+* ecosystem
+* Persian/Iran integrations
+* testing
+* operational maturity
+* performance
+* maintainability
+
+If Node.js is selected, choose an LTS release for production rather than an unsupported/current-only release unless there is a concrete reason otherwise.
+
+Make one final recommendation.
+
+---
+
+# TASK 5 — STOREFRONT FRAMEWORK
+
+Select the production Storefront framework.
+
+Evaluate at minimum:
+
+* Next.js
+* another serious SSR-capable alternative if warranted
+
+Evaluate:
+
+* SSR
+* static rendering
+* dynamic rendering
+* caching
+* revalidation
+* metadata
+* image optimization
+* streaming
+* Core Web Vitals
+* SEO
+* Persian/RTL support
+* deployment portability
+* client JS control
+* ecosystem
+* security maintenance
+
+The Storefront must support server-rendered, crawlable commerce pages.
+
+Do not choose a pure client-side SPA for SEO-critical surfaces.
+
+Specify:
+
+* routing strategy
+* server/client component policy
+* data-fetching strategy
+* caching policy
+* error boundaries
+* metadata ownership
+* image strategy
+
+Make a final choice.
+
+---
+
+# TASK 6 — ADMIN FRONTEND
+
+Select the Admin application architecture.
+
+Evaluate whether Admin should:
+
+* share the Storefront framework
+* use a dedicated React application architecture
+* use another frontend architecture
+
+Admin priorities differ from Storefront.
+
+Admin prioritizes:
+
+* operational productivity
+* complex forms
+* tables
+* filtering
+* bulk operations
+* authorization-aware UI
+* desktop workflows
+* reliability
+
+SEO is not a requirement for private Admin pages.
+
+Do not choose an Admin framework that dictates or owns Daromarket's domain model.
+
+Make a final recommendation.
+
+---
+
+# TASK 7 — BACKEND FRAMEWORK
+
+Choose the first-party backend architecture/framework.
+
+Evaluate credible options.
+
+The backend must support:
+
+* Modular Monolith
+* domain/application boundaries
+* REST or other selected API style
+* authentication
+* RBAC
+* validation
+* transactions
+* background jobs
+* payment callbacks
+* idempotency
+* structured logging
+* tests
+* observability
+
+Compare at least:
+
+* structured Node/TypeScript backend framework
+* lightweight framework approach
+
+Avoid framework complexity without tangible value.
+
+Make one recommendation.
+
+Define module boundaries.
+
+---
+
+# TASK 8 — DOMAIN ARCHITECTURE
+
+Design the logical modular-monolith boundaries.
+
+At minimum evaluate modules for:
+
+* Identity
+* Customer
+* Catalog
+* Category
+* Brand
+* Attributes
+* Pricing
+* Inventory
+* Promotions
+* Search
+* Cart
+* Checkout
+* Orders
+* Payments
+* Content
+* SEO
+* Media
+* Notifications
+* Admin/RBAC
+* Audit
+* Analytics integration
+
+For each module define:
+
+* ownership
+* principal aggregates/entities
+* dependencies
+* public application interfaces
+* prohibited dependencies
+* transactional ownership
+
+Do not design modules around UI pages.
+
+Create:
+
+`docs/architecture/domain-architecture.md`
+
+Include Mermaid dependency diagrams.
+
+---
+
+# TASK 9 — DATABASE TECHNOLOGY
+
+Select the primary transactional database.
+
+Explicitly evaluate PostgreSQL.
+
+Assess:
+
+* transactions
+* referential integrity
+* concurrency
+* indexing
+* JSON use where appropriate
+* full-text limitations
+* operational maturity
+* backup
+* replication
+* Iranian hosting availability
+* cost
+
+Do NOT choose a beta database major release.
+
+Define:
+
+* version family
+* connection strategy
+* migration strategy
+* backup expectation
+* transactional conventions
+* timezone convention
+* monetary-value convention
+* ID strategy
+
+Make a concrete decision.
+
+---
+
+# TASK 10 — ORM / DATABASE ACCESS
+
+Compare credible database access strategies.
+
+Evaluate:
+
+* ORM/query builder
+* migration quality
+* generated SQL transparency
+* transaction handling
+* schema safety
+* type safety
+* complex catalog queries
+* performance
+* escape hatch to raw SQL
+* migration control
+
+Do not choose solely based on developer convenience.
+
+Make one decision.
+
+Define rules preventing:
+
+* N+1 queries
+* uncontrolled eager loading
+* implicit destructive migrations
+* inefficient catalog queries
+
+---
+
+# TASK 11 — DATA OWNERSHIP
+
+Define authoritative sources.
+
+At minimum:
+
+PostgreSQL:
+authoritative transactional commerce data
+
+Search:
+projection
+
+Cache:
+projection
+
+CDN:
+delivery layer
+
+Analytics:
+projection
+
+Object storage:
+binary media source
+
+Do not permit search/cache systems to become accidental systems of record.
+
+Document synchronization/invalidation semantics.
+
+---
+
+# TASK 12 — MEDIA / PRODUCT IMAGE ARCHITECTURE
+
+Design the product media pipeline.
+
+Admin users must be able to upload product images directly.
+
+Evaluate:
+
+* S3-compatible object storage
+* CDN
+* direct/presigned upload where appropriate
+* backend-mediated uploads
+* image validation
+* image metadata
+* transformation/optimization
+* responsive image variants
+* security
+* cleanup/orphan handling
+
+The database must store media metadata/references, not large raw image binaries.
+
+Design:
+
+Admin
+→ upload authorization/validation
+→ object storage
+→ metadata persistence
+→ processing if required
+→ CDN delivery
+→ Storefront
+
+Define:
+
+* MIME validation
+* size limits strategy
+* safe filenames/object keys
+* image dimensions
+* alt text
+* ordering
+* primary image
+* product relation
+* variant relation
+* lifecycle/deletion
+
+Make a final recommendation.
+
+---
+
+# TASK 13 — SEARCH ARCHITECTURE
+
+Evaluate search requirements discovered in Phase 01.
+
+Persian search is mandatory.
+
+Consider:
+
+* Persian normalization
+* ی / ي
+* ک / ك
+* whitespace normalization
+* ranking
+* typo tolerance
+* autocomplete
+* brands
+* categories
+* products
+* faceted filtering
+* availability
+* pricing freshness
+
+Evaluate:
+
+### PostgreSQL-only search
+
+versus:
+
+### Dedicated search engine
+
+Consider operational complexity.
+
+Avoid introducing a dedicated search system unless its benefit is justified.
+
+If selecting a dedicated search engine:
+
+* it must be a projection of catalog data
+* define indexing events
+* retry/rebuild strategy
+* stale-data strategy
+
+Make a final recommendation for:
+
+MVP
+
+and optionally:
+
+future upgrade path.
+
+---
+
+# TASK 14 — CACHE ARCHITECTURE
+
+Determine where caching is actually needed.
+
+Evaluate:
+
+* framework/server caching
+* HTTP/CDN caching
+* in-process caching
+* Redis or compatible distributed caching
+
+Do NOT introduce Redis merely because ecommerce applications often use Redis.
+
+Justify each use case.
+
+Define invalidation strategy for:
+
+* Product
+* Price
+* Inventory
+* Category
+* SEO metadata
+
+Price and stock correctness must take priority over aggressive caching.
+
+Make a decision for MVP.
+
+---
+
+# TASK 15 — BACKGROUND JOBS
+
+Determine which workflows genuinely require asynchronous processing.
+
+Candidates include:
+
+* image processing
+* search indexing
+* notification delivery
+* sitemap generation
+* cache invalidation
+* analytics/event forwarding
+
+Do not introduce Kafka or similar infrastructure without strong evidence.
+
+Evaluate lightweight queue/job solutions compatible with the selected stack.
+
+Define retry and dead-letter principles.
+
+---
+
+# TASK 16 — AUTHENTICATION ARCHITECTURE
+
+Design first-party authentication boundaries.
+
+Evaluate needs for:
+
+* Customer authentication
+* Admin authentication
+* sessions
+* OTP
+* password flow if applicable
+* phone number
+* email
+* session revocation
+* rate limiting
+* brute force prevention
+
+Do not rely only on frontend state.
+
+Define whether Customer and Admin identity models are:
+
+* shared identity infrastructure with separate authorization boundaries
+
+or:
+
+* logically separate identity domains
+
+Make a recommendation.
+
+---
+
+# TASK 17 — ADMIN RBAC
+
+Design server-side capability-based RBAC.
+
+Consider roles such as:
+
+* Catalog Manager
+* Pricing Manager
+* Inventory Manager
+* Order Operator
+* Customer Support
+* Content/SEO Manager
+* Administrator
+* Super Administrator
+
+Do not hard-code behavior around role names.
+
+Prefer granular permissions such as:
+
+catalog.product.read
+catalog.product.create
+catalog.product.update
+catalog.product.publish
+
+pricing.read
+pricing.update
+
+inventory.read
+inventory.adjust
+
+order.read
+order.transition
+
+seo.read
+seo.update
+
+user.manage
+role.manage
+
+Define:
+
+* permission model
+* enforcement point
+* Admin UI behavior
+* API behavior
+* audit requirements
+
+---
+
+# TASK 18 — AUDIT ARCHITECTURE
+
+Design immutable/append-oriented audit behavior for important administrative actions.
+
+At minimum audit:
+
+* product publication
+* product archival
+* price changes
+* inventory adjustments
+* order transitions
+* SEO slug changes
+* redirect changes
+* role changes
+* permission changes
+* Admin user changes
+
+Record appropriate:
+
+* actor
+* action
+* resource
+* before/after relevant data
+* timestamp
+* correlation/request id
+* reason where required
+
+Do not log secrets.
+
+---
+
+# TASK 19 — API STYLE
+
+Choose the API style.
+
+Evaluate:
+
+* REST
+* GraphQL
+* RPC-style alternatives
+
+Do not select GraphQL simply for flexibility.
+
+Consider:
+
+* public Storefront use
+* Admin use
+* server-side rendering
+* caching
+* observability
+* versioning
+* security
+* developer experience
+* third-party future integrations
+
+Make one recommendation.
+
+Define:
+
+* endpoint conventions
+* error envelope
+* validation
+* pagination
+* filtering
+* sorting
+* idempotency
+* API versioning approach
+
+---
+
+# TASK 20 — CONTRACT STRATEGY
+
+Determine how Storefront/Admin/backend share API contracts.
+
+Evaluate:
+
+* OpenAPI
+* generated clients
+* shared TypeScript schema/contracts
+* combination
+
+Avoid runtime coupling that makes independent deployability impossible.
+
+Make a decision.
+
+---
+
+# TASK 21 — PAYMENT ARCHITECTURE
+
+Do NOT implement payment.
+
+Design an abstraction based on current unknowns.
+
+Zibal was observed during discovery, but actual payment behavior was NOT verified.
+
+Do not treat Zibal as the permanently selected provider unless project/business requirements explicitly confirm it.
+
+Design:
+
+PaymentProvider interface
+
+Payment
+PaymentAttempt
+PaymentVerification
+PaymentCallback handling
+
+Requirements:
+
+* initiation
+* callback/return
+* server-side verification
+* idempotency
+* duplicate callback safety
+* unknown result handling
+* retry
+* failure
+* cancellation
+* reconciliation
+
+Never allow browser redirect alone to mark an Order paid.
+
+---
+
+# TASK 22 — ORDER / TRANSACTION ARCHITECTURE
+
+Define architectural principles for:
+
+* Cart
+* Checkout
+* Order
+* Payment
+* Inventory reservation
+
+Do not finalize undocumented business rules such as exact reservation duration.
+
+Mark those as open requirements.
+
+Specify:
+
+* transaction boundaries
+* idempotency
+* state machines
+* concurrency requirements
+* authoritative price calculation
+* snapshotting order-line data
+
+Client-calculated prices must never be authoritative.
+
+---
+
+# TASK 23 — TIME / CALENDAR ARCHITECTURE
+
+Phase 01 observed a potentially problematic product-offer validity date/calendar conversion.
+
+Create an explicit time/date strategy.
+
+Define:
+
+* storage timezone
+* UTC policy
+* user/display timezone
+* Persian/Jalali calendar responsibility
+* conversion boundaries
+* timestamp vs business date distinctions
+* expiration semantics
+
+Avoid persisting display-calendar representations as authoritative timestamps unless domain requirements explicitly require them.
+
+Document tests needed around calendar conversion.
+
+---
+
+# TASK 24 — SEO ARCHITECTURE
+
+Translate Phase 01 SEO findings into architectural requirements.
+
+Define future ownership of:
+
+* metadata
+* canonical
+* structured data
+* sitemap
+* robots
+* redirects
+* slug history
+* Product URLs
+* Category URLs
+* Brand URLs
+* pagination
+* faceted navigation
+* search indexing policy
+
+Requirements:
+
+* 404 pages must not be included in sitemap
+* test pages must not become accidentally indexable
+* sitemap generation must avoid duplicates
+* faceted URLs must have explicit crawl/index rules
+* valuable current URLs must be preserved where practical
+
+Do NOT produce the final redirect map yet.
+
+Create architecture enabling migration safely.
+
+---
+
+# TASK 25 — STOREFRONT CACHE / SEO CORRECTNESS
+
+Define how dynamic commerce values interact with rendering/caching.
+
+Specifically address:
+
+* price
+* stock
+* promotions
+* Product metadata
+* Product structured data
+* category results
+
+Prevent scenarios where:
+
+Storefront UI says one price
+
+while:
+
+structured data says another price.
+
+Define freshness/invalidation guarantees.
+
+---
+
+# TASK 26 — SECURITY ARCHITECTURE
+
+Define baseline security architecture for:
+
+* authentication
+* authorization
+* RBAC
+* CSRF
+* XSS
+* SQL injection
+* input validation
+* uploads
+* rate limiting
+* brute-force protection
+* secret management
+* Admin access
+* payment callbacks
+* audit logging
+* PII handling
+* security headers
+* dependency updates
+
+Do not claim compliance certifications unless required.
+
+Create:
+
+`docs/architecture/security-architecture.md`
+
+---
+
+# TASK 27 — OBSERVABILITY
+
+Select the observability architecture conceptually.
+
+Cover:
+
+* structured logs
+* correlation/request IDs
+* metrics
+* tracing
+* error tracking
+* health checks
+* readiness
+* audit vs application logging
+* payment observability
+* background-job visibility
+
+Prefer OpenTelemetry-compatible architecture where practical, but justify actual tooling separately.
+
+---
+
+# TASK 28 — INFRASTRUCTURE / DEPLOYMENT MODEL
+
+Define a deployment architecture that does not depend unnecessarily on one vendor.
+
+Consider Iranian infrastructure constraints, including:
+
+* latency
+* international connectivity
+* payment providers
+* SMS providers
+* object storage/CDN availability
+* Docker/container support
+* managed vs self-hosted services
+* backups
+* deployment reliability
+
+Evaluate a container-based deployment model.
+
+Do not assume Vercel or any other proprietary host is mandatory merely because a frontend framework supports it.
+
+Define conceptual production topology.
+
+Create:
+
+`docs/architecture/deployment-architecture.md`
+
+---
+
+# TASK 29 — ENVIRONMENT MODEL
+
+Define environments:
+
+* local
+* test
+* staging
+* production
+
+Define principles for:
+
+* environment variables
+* secrets
+* database separation
+* object-storage separation
+* payment sandbox/live separation
+* search separation
+* telemetry separation
+
+Never commit secrets.
+
+---
+
+# TASK 30 — CI/CD ARCHITECTURE
+
+Design the future CI/CD gates.
+
+At minimum consider:
+
+* install consistency
+* lint
+* typecheck
+* unit tests
+* integration tests
+* API tests
+* E2E
+* build
+* migration checks
+* dependency/security checks
+* deployment
+* rollback
+
+No implementation required in this phase.
+
+---
+
+# TASK 31 — BACKUP / RECOVERY
+
+Define requirements for:
+
+* PostgreSQL backups
+* restore testing
+* object-storage durability
+* configuration backups
+* migration rollback/forward recovery
+* disaster recovery principles
+
+Do not invent unsupported RPO/RTO commitments.
+
+Mark proposed targets as Recommendations.
+
+---
+
+# TASK 32 — SCALING STRATEGY
+
+Define expected scaling boundaries.
+
+Do not implement speculative scale.
+
+Explain:
+
+what scales horizontally
+
+what does not initially need independent scaling
+
+what can later be extracted from the Modular Monolith if proven necessary.
+
+Possible future extraction candidates may include:
+
+* Search indexing
+* Media processing
+* Notifications
+
+but do not preemptively convert them into microservices.
+
+---
+
+# TASK 33 — TECHNOLOGY DECISION MATRIX
+
+Create:
+
+`docs/architecture/technology-evaluation.md`
+
+For each important category compare credible options:
+
+* Storefront
+* Admin
+* backend
+* runtime
+* database
+* database access/ORM
+* API contracts
+* search
+* cache
+* object storage
+* background jobs
+* authentication
+* observability
+* deployment
+
+Use criteria:
+
+Correctness
+SEO
+Maintainability
+Performance
+Security
+Scalability
+Developer Experience
+Operational Complexity
+Iranian Infrastructure Compatibility
+Cost
+Lock-in
+
+Do not create fake numerical precision.
+
+Use qualitative scoring plus explanation.
+
+Each category must end with a recommendation.
+
+---
+
+# TASK 34 — FINAL TECHNOLOGY STACK
+
+Create:
+
+`docs/architecture/technology-stack.md`
+
+This must provide ONE recommended baseline stack.
+
+Do not finish with multiple equivalent choices.
+
+For every selected technology state:
+
+* selected technology
+* version family
+* responsibility
+* why selected
+* important trade-offs
+* what it must NOT be used for
+
+Separate:
+
+MVP-required infrastructure
+
+from:
+
+Infrastructure deferred until justified.
+
+---
+
+# TASK 35 — TARGET ARCHITECTURE
+
+Create:
+
+`docs/architecture/target-architecture.md`
+
+Include:
+
+* architecture style
+* application boundaries
+* domain boundaries
+* dependencies
+* runtime topology
+* data ownership
+* synchronous interactions
+* asynchronous interactions
+* cache/search projections
+* media flow
+* Admin flow
+* Storefront flow
+
+Include Mermaid diagrams.
+
+Make the document implementation-ready but not implementation-specific to the point of creating source files.
+
+---
+
+# TASK 36 — ADRs
+
+Create Architecture Decision Records under:
+
+`docs/decisions/`
+
+At minimum create ADRs for:
+
+1. First-party commerce backend and Admin
+2. Modular Monolith vs Microservices
+3. Monorepo strategy
+4. Storefront framework
+5. Admin frontend architecture
+6. Backend framework
+7. Primary database
+8. Database access / ORM
+9. API style
+10. Contract strategy
+11. Search strategy
+12. Cache strategy
+13. Object storage/media architecture
+14. Authentication approach
+15. Admin authorization/RBAC
+16. Background jobs
+17. Deployment architecture
+18. Time/calendar policy
+
+Use format:
+
+# Context
+
+# Decision
+
+# Alternatives Considered
+
+# Reasons
+
+# Trade-offs
+
+# Consequences
+
+# Revisit When
+
+Do not create meaningless ADRs for trivial choices.
+
+---
+
+# TASK 37 — ARCHITECTURE FITNESS RULES
+
+Create:
+
+`docs/architecture/fitness-rules.md`
+
+Define durable implementation rules future Codex sessions must obey.
+
+Examples:
+
+* Storefront must not access DB directly
+* Admin must not access DB directly
+* domain invariants cannot exist only in frontend code
+* price must be calculated authoritatively by backend
+* Product and SKU are distinct concepts
+* Search is not a source of truth
+* Cache is not a source of truth
+* Admin authorization is enforced server-side
+* inventory mutation requires explicit domain operation
+* payment callbacks are idempotent
+* no beta core dependency in production
+* no cross-domain database access without defined ownership
+* application modules must not form circular dependencies
+
+Add architecture-specific rules derived from final decisions.
+
+---
+
+# TASK 38 — OPEN QUESTIONS IMPACT ANALYSIS
+
+Review existing:
+
+`docs/requirements/open-questions.md`
+
+For every unresolved question identify:
+
+* architecture impact
+* whether Phase 03 can proceed
+* temporary abstraction needed
+* decision deadline
+
+Do not block architecture on questions that can be safely abstracted.
+
+Examples:
+
+unknown payment provider
+
+should not block:
+
+PaymentProvider abstraction.
+
+Unknown shipping rules
+
+should not block:
+
+Shipping domain boundary.
+
+---
+
+# TASK 39 — PHASE 03 INPUT
+
+Create:
+
+`docs/architecture/phase-03-input.md`
+
+Define exactly what Phase 03 must design:
+
+* detailed data model
+* entities
+* relationships
+* constraints
+* indexes
+* statuses
+* domain invariants
+* state machines
+* API contracts
+* validation contracts
+* migration strategy
+* seed/test-data strategy
+
+List decisions Phase 03 must NOT revisit unless new evidence exists.
+
+---
+
+# TASK 40 — UPDATE PROJECT STATUS
+
+Update:
+
+`docs/project-status.md`
+
+When successful:
+
+Completed:
+
+Phase 00
+Phase 01
+Phase 02
+
+Next:
+
+Phase 03 — Detailed Domain Model, Database Schema & API Contracts
+
+Also record blockers.
+
+---
+
+# TASK 41 — UPDATE AGENTS.md
+
+Update AGENTS.md only with durable architecture decisions from this phase.
+
+Do not paste full ADRs into AGENTS.md.
+
+Add concise implementation constraints future agents need.
+
+---
+
+# DO NOT IMPLEMENT APPLICATION CODE
+
+In this phase do NOT:
+
+* scaffold Storefront
+* scaffold Admin
+* scaffold API
+* initialize framework applications
+* install production dependencies
+* implement database schema
+* create migrations
+* build authentication
+* build Product
+* build Admin
+* create UI components
+* create fake APIs
+* create mock commerce logic
+* implement payment
+* implement search indexes
+* configure production infrastructure
+
+This phase is architecture and technology selection only.
+
+Small research/validation scripts are acceptable only if required to verify a technical decision and must not become application code.
+
+---
+
+# DECISION QUALITY RULE
+
+Do NOT write:
+
+"Option A and Option B are both good choices."
+
+You may compare alternatives, but every consequential category must end with a clear recommendation.
+
+For a recommendation document:
+
+Previous state
+
+Problem
+
+Options
+
+Recommendation
+
+Why
+
+Trade-offs
+
+Revisit conditions
+
+---
+
+# VALIDATION
+
+Before completing:
+
+1. Every technology decision must trace back to project requirements.
+2. Every selected technology must have a clear responsibility.
+3. No ready-made commerce backend/CMS may have been selected.
+4. Modular Monolith must have been explicitly evaluated.
+5. SEO requirements must affect architecture.
+6. Admin requirements must affect architecture.
+7. media upload architecture must be defined.
+8. pricing/inventory ownership must be defined.
+9. payment abstraction must be defined.
+10. Persian search requirements must be addressed.
+11. calendar/time policy must be defined.
+12. Iranian infrastructure constraints must be considered.
+13. no beta core infrastructure should be selected.
+14. no application implementation should have started.
+15. documentation links must resolve.
+16. Git diff must contain only expected Phase 02 changes.
+
+---
+
+# FINAL RESPONSE
+
+Return:
+
+## Architecture Decision
+
+One-paragraph description of the selected architecture.
+
+## Selected Technology Stack
+
+A concise table:
+
+Layer | Technology | Version Family | Responsibility
+
+## Application Boundaries
+
+Storefront
+
+Admin
+
+Backend
+
+## Data Architecture
+
+Primary DB
+
+Search
+
+Cache
+
+Object Storage
+
+## Key ADRs
+
+List important decisions.
+
+## Rejected Alternatives
+
+Only meaningful rejected options and reasons.
+
+## Major Trade-offs
+
+Be explicit.
+
+## Risks
+
+Architecture risks that remain.
+
+## Open Questions
+
+Only questions that materially remain.
+
+## Phase 03 Readiness
+
+PASS or FAIL.
+
+If FAIL, list exact blockers.
+
+## Files Created / Updated
+
+List artifacts.
+
+## Violations Check
+
+Confirm:
+
+* no application framework scaffold created
+* no application packages installed
+* no database schema implemented
+* no Storefront implemented
+* no Admin implemented
+* no payment implementation created
+* no off-the-shelf commerce/CMS platform selected
+
+## Next Phase
+
+Phase 03 — Detailed Domain Model, Database Schema & API Contracts
