@@ -1,0 +1,688 @@
+You are preparing the source repository for the production rebuild of Daromarket.
+
+This is STEP 00 of the project.
+
+Your responsibility in this task is ONLY to establish a clean, durable repository foundation and organize all supplied design/reference sources.
+
+Do NOT start application implementation.
+
+Do NOT select or install the application technology stack yet.
+
+Do NOT scaffold Next.js, React, NestJS, Node backend frameworks, databases, ORMs, CMS platforms or commerce frameworks.
+
+Do NOT implement UI components.
+
+Do NOT create placeholder/mock products.
+
+Do NOT infer missing designs and generate fake design files.
+
+---
+
+# PROJECT CONTEXT
+
+Project:
+
+Daromarket
+
+Current production website:
+
+https://daromarket.com/
+
+We are rebuilding Daromarket as a production-grade commerce platform with:
+
+* a first-party Storefront
+* a first-party Backend
+* a first-party Admin / Backoffice
+* a Daromarket-owned commerce data model
+* a Daromarket-owned API
+* a Daromarket-owned business/domain layer
+
+The supplied approved UI/UX designs are the visual source of truth for the future Storefront.
+
+The current production website is a reference for existing functionality, business behavior, URL structure and SEO-sensitive behavior.
+
+---
+
+# IMPORTANT ARCHITECTURAL CONSTRAINT
+
+Daromarket will NOT use an off-the-shelf commerce backend or CMS as its core system.
+
+Do not introduce:
+
+* Shopify
+* WooCommerce
+* Magento
+* Adobe Commerce
+* Medusa
+* Saleor
+* Strapi
+* Directus
+* Payload CMS
+* Sanity
+* Contentful
+
+or comparable products as the authoritative commerce backend or administration platform.
+
+This task does not select the replacement technology stack yet.
+
+---
+
+# TASK 1 — INSPECT THE CURRENT WORKSPACE
+
+Inspect the complete current workspace before making changes.
+
+Determine:
+
+* whether Git is already initialized
+* whether files already exist
+* whether design files have been supplied
+* whether there are screenshots
+* whether there are Figma exports
+* whether there are PDFs
+* whether there is existing documentation
+* whether any previous source code exists
+* whether there is an existing README
+* whether there is an existing .gitignore
+
+Never delete or overwrite useful existing content without a clear reason.
+
+If existing project files are present, preserve them and organize around them rather than destroying them.
+
+---
+
+# TASK 2 — INITIALIZE THE REPOSITORY FOUNDATION
+
+If Git is not initialized, initialize a Git repository.
+
+Do not make remote repository assumptions.
+
+Do not configure or modify GitHub/GitLab remotes unless they already exist.
+
+Create the following initial structure where appropriate:
+
+```text
+daromarket/
+├── docs/
+│   ├── architecture/
+│   ├── decisions/
+│   ├── design/
+│   ├── discovery/
+│   ├── requirements/
+│   ├── seo/
+│   └── testing/
+│
+├── references/
+│   ├── current-site/
+│   ├── design/
+│   └── external/
+│
+├── scripts/
+│
+├── .gitignore
+├── AGENTS.md
+└── README.md
+```
+
+Do NOT create application directories such as:
+
+```text
+apps/
+packages/
+src/
+frontend/
+backend/
+admin/
+```
+
+yet.
+
+Those structures must be determined later through architecture decisions.
+
+---
+
+# TASK 3 — ORGANIZE FINAL DESIGN SOURCES
+
+Inspect every supplied approved design asset.
+
+Design assets may include:
+
+* PNG
+* JPG
+* WebP
+* SVG
+* PDF
+* Figma exports
+* design screenshots
+* UX flows
+* annotations
+* mobile screens
+* desktop screens
+
+Never modify the original design content.
+
+Never resize or recompress source screenshots merely for convenience.
+
+Preserve original files.
+
+Organize available design materials under:
+
+```text
+references/design/
+```
+
+where practical.
+
+If renaming files improves discoverability, retain traceability to the original filename.
+
+Prefer consistent descriptive naming such as:
+
+```text
+homepage.desktop.png
+homepage.mobile.png
+
+category.desktop.png
+category.mobile.png
+
+product-detail.desktop.png
+product-detail.mobile.png
+
+search.desktop.png
+search.mobile.png
+
+cart.desktop.png
+cart.mobile.png
+
+checkout.desktop.png
+checkout.mobile.png
+
+account.desktop.png
+account.mobile.png
+```
+
+Do NOT rename a design to a page type unless the content clearly represents that page.
+
+If the purpose of a file is uncertain, retain its original filename and mark it as unidentified in the design manifest.
+
+Do not fabricate missing screens.
+
+---
+
+# TASK 4 — CREATE A DESIGN MANIFEST
+
+Create:
+
+```text
+docs/design/design-manifest.md
+```
+
+This file must inventory every supplied design source.
+
+For each design asset document:
+
+* canonical project filename
+* original filename
+* file type
+* page/page-type if known
+* viewport/device if known
+* desktop/mobile/tablet/unknown
+* design status if known
+* important visible sections
+* related screen(s)
+* source-of-truth status
+* uncertainties
+
+Example:
+
+```text
+## homepage.desktop.png
+
+Original file:
+Home Final V4.png
+
+Classification:
+Homepage
+
+Viewport:
+Desktop
+
+Status:
+Approved final design
+
+Source of truth:
+Yes
+
+Visible sections:
+- Header
+- Hero
+- Category shortcuts
+- Product carousel
+- Promotional blocks
+- Footer
+
+Related:
+homepage.mobile.png
+
+Notes:
+Exact breakpoint is not yet confirmed.
+```
+
+Clearly separate known information from assumptions.
+
+Use labels where useful:
+
+* Confirmed
+* Observed
+* Inferred
+* Unknown
+
+---
+
+# TASK 5 — DESIGN SOURCE-OF-TRUTH POLICY
+
+Create:
+
+```text
+docs/design/source-of-truth.md
+```
+
+Document these project rules:
+
+1. Approved final design assets are the visual source of truth.
+
+2. Developers and coding agents must not redesign approved screens unless explicitly instructed.
+
+3. Differences required for:
+
+   * accessibility
+   * responsive behavior
+   * technical constraints
+   * SEO
+   * performance
+   * missing states
+     must be documented rather than silently invented.
+
+4. Desktop and mobile designs must be interpreted as responsive states of one coherent design system.
+
+5. If only one viewport exists, responsive behavior must be inferred conservatively and marked as inferred.
+
+6. Missing loading, empty, error, disabled and focus states must eventually be designed/implemented consistently with the design system.
+
+7. Existing Daromarket business behavior is not automatically replaced merely because a design screenshot does not show it.
+
+8. Visual design does not override domain correctness, security or transactional integrity.
+
+---
+
+# TASK 6 — PREPARE CURRENT-SITE REFERENCE AREA
+
+Create:
+
+```text
+references/current-site/README.md
+```
+
+Explain that this directory is reserved for artifacts collected during the later Daromarket discovery/crawl phase, such as:
+
+* screenshots
+* URL inventories
+* sitemap snapshots
+* metadata samples
+* robots.txt snapshots
+* structured-data samples
+* navigation captures
+* feature/reference screenshots
+
+Do NOT perform a full crawl in this task unless such data is already present.
+
+Do NOT begin reverse engineering the current application here.
+
+That belongs to the next task.
+
+---
+
+# TASK 7 — CREATE ROOT README
+
+Create or improve:
+
+```text
+README.md
+```
+
+Keep it concise.
+
+It must explain:
+
+## Project
+
+Daromarket next-generation commerce platform.
+
+## Current phase
+
+Repository and source preparation.
+
+## Product direction
+
+The future system will consist of a Daromarket-owned:
+
+* Storefront
+* Backend/API
+* Commerce domain model
+* Admin/Backoffice
+
+## Source of Truth
+
+Explain the hierarchy:
+
+1. approved project decisions
+2. approved final design assets for visual UI
+3. documented business requirements
+4. observed existing Daromarket behavior
+5. explicit assumptions
+
+Do not document an unapproved technology stack.
+
+## Documentation
+
+Link to the relevant docs directories.
+
+## Status
+
+Clearly state:
+
+Application implementation has not started yet.
+
+---
+
+# TASK 8 — CREATE INITIAL AGENTS.md
+
+Create:
+
+```text
+AGENTS.md
+```
+
+This file must establish durable instructions for all future coding agents.
+
+Include at minimum:
+
+## Project Quality
+
+This is a production-grade commerce platform, not a prototype.
+
+## First-party ownership
+
+Daromarket owns:
+
+* backend
+* business logic
+* commerce data
+* APIs
+* Admin/Backoffice
+
+Do not introduce an off-the-shelf commerce/CMS platform as the system of record.
+
+## Design
+
+Approved design references are the visual source of truth.
+
+Do not casually redesign approved UI.
+
+## Architecture
+
+Do not select architecture based solely on trends.
+
+Avoid unnecessary microservices.
+
+Evaluate a modular monolith before distributed architectures.
+
+## Domains
+
+Future architecture must explicitly consider:
+
+* Catalog
+* Product
+* SKU/Variant
+* Category
+* Brand
+* Search
+* Pricing
+* Inventory
+* Promotion
+* Cart
+* Checkout
+* Order
+* Payment
+* Customer
+* Authentication
+* Content
+* Admin
+* Analytics
+
+## SEO
+
+SEO is an architectural requirement.
+
+Existing valuable URLs must not be changed casually.
+
+## Performance
+
+Core Web Vitals and application performance are first-class requirements.
+
+## Security
+
+Authentication, authorization, RBAC, validation, rate limiting and auditability must be considered throughout implementation.
+
+## No Mock Production Architecture
+
+Mock data may eventually exist only in controlled development/test fixtures.
+
+Production application behavior must not depend on fake product arrays or fake APIs.
+
+## Change discipline
+
+Before consequential architectural changes:
+
+* check existing project decisions
+* document the reason
+* document trade-offs
+
+Do not add technology-stack details that have not yet been approved.
+
+---
+
+# TASK 9 — BASIC REPOSITORY HYGIENE
+
+Create a conservative `.gitignore`.
+
+Since the technology stack has not yet been selected, do not make it framework-specific beyond universally safe entries where reasonable.
+
+Consider ignoring:
+
+* operating system artifacts
+* editor artifacts
+* temporary files
+* local environment secret files
+
+Do not ignore documentation or design source files.
+
+Do not commit credentials.
+
+Create:
+
+```text
+.env.example
+```
+
+ONLY if needed to establish the convention that secrets must not be committed.
+
+Do not invent environment variables for technology that has not yet been selected.
+
+If created, it may simply contain explanatory comments.
+
+---
+
+# TASK 10 — VERIFY DESIGN COVERAGE
+
+Based only on supplied files, create:
+
+```text
+docs/design/coverage.md
+```
+
+Create a matrix of known design coverage.
+
+Example:
+
+| Surface        | Desktop | Mobile  | Status    |
+| -------------- | ------- | ------- | --------- |
+| Homepage       | Yes     | Yes     | Confirmed |
+| Category / PLP | Yes     | Yes     | Confirmed |
+| Product Detail | Yes     | No      | Partial   |
+| Search         | Unknown | Unknown | Missing   |
+| Cart           | ...     | ...     | ...       |
+
+Do not treat missing screens as defects yet.
+
+This document is for visibility only.
+
+Include page types such as:
+
+* Global Header
+* Global Footer
+* Homepage
+* Category / PLP
+* Search
+* Product Detail
+* Cart
+* Checkout
+* Login/Auth
+* Account
+* Orders
+* Admin
+
+For Admin, record design coverage separately; do not assume Storefront designs define Admin UX.
+
+---
+
+# TASK 11 — CREATE PROJECT STATUS
+
+Create:
+
+```text
+docs/project-status.md
+```
+
+Record:
+
+```text
+Current Phase:
+00 — Repository & Design Source Preparation
+
+Completed:
+- repository preparation
+- design source organization
+- design manifest
+- design coverage inventory
+
+Not Started:
+- current-site discovery
+- crawl
+- requirements validation
+- technology selection
+- architecture
+- database design
+- API design
+- application implementation
+- Admin implementation
+```
+
+This file must be updated by future tasks as project phases advance.
+
+---
+
+# DO NOT DO IN THIS TASK
+
+Do NOT:
+
+* install npm packages
+* initialize package.json unless it already exists for a valid previous reason
+* install Next.js
+* install React
+* install NestJS
+* install an ORM
+* initialize PostgreSQL
+* configure Docker application services
+* choose a hosting platform
+* choose a search engine
+* choose object storage
+* implement authentication
+* implement Admin
+* implement Storefront
+* create UI components
+* create database schemas
+* create APIs
+* crawl the entire current website
+* generate mock product data
+* fabricate missing design files
+* create architecture ADRs beyond recording the already-approved first-party ownership constraint
+
+This task prepares the workspace only.
+
+---
+
+# VALIDATION
+
+Before finishing:
+
+1. inspect the final directory tree
+2. verify all supplied design files are accounted for
+3. verify no source design asset was accidentally lost
+4. verify documentation links resolve
+5. verify no credentials were introduced
+6. verify no application framework was accidentally initialized
+7. verify Git status
+8. verify repository can cleanly proceed to the Discovery phase
+
+If design files were supplied but could not be organized for technical reasons, clearly report them.
+
+---
+
+# FINAL RESPONSE
+
+At completion, report:
+
+## Created
+
+List created files/directories.
+
+## Design Sources
+
+List all design assets discovered and their classifications.
+
+## Missing / Unknown Design Coverage
+
+List gaps without inventing solutions.
+
+## Existing Files Preserved
+
+Report important pre-existing files that were intentionally left unchanged.
+
+## Repository State
+
+Report whether Git is initialized and whether the working tree contains expected changes.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no framework was installed
+* no application was scaffolded
+* no architecture stack was selected
+* no mock commerce implementation was created
+* no source design asset was fabricated
+
+## Next Step
+
+State that the repository is ready for:
+
+Phase 01 — Discovery, Current-State Analysis & Requirements

@@ -1,0 +1,21 @@
+# Operating system artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local editor settings and recovery files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+
+# Local environment files may contain secrets; examples may be tracked.
+.env
+.env.*
+!.env.example
+!.env.*.example
