@@ -1,0 +1,206 @@
+﻿[
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/post-sitemap1.xml",
+        "id":  "E008",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/post-sitemap2.xml",
+        "id":  "E009",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/page-sitemap.xml",
+        "id":  "E010",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap1.xml",
+        "id":  "E011",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap2.xml",
+        "id":  "E012",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap3.xml",
+        "id":  "E013",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap4.xml",
+        "id":  "E014",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap5.xml",
+        "id":  "E015",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap6.xml",
+        "id":  "E016",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap7.xml",
+        "id":  "E017",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap8.xml",
+        "id":  "E018",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product-sitemap9.xml",
+        "id":  "E019",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/category-sitemap.xml",
+        "id":  "E020",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product_cat-sitemap1.xml",
+        "id":  "E021",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product_cat-sitemap2.xml",
+        "id":  "E022",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/product_cat-sitemap3.xml",
+        "id":  "E023",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E003 sitemap index",
+        "url":  "https://daromarket.com/local-sitemap.xml",
+        "id":  "E024",
+        "kind":  "sitemap"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/shop/",
+        "id":  "E025",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/shop/?stock_status=onsale",
+        "id":  "E026",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/cart/",
+        "id":  "E027",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/my-account/",
+        "id":  "E028",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/my-account/orders/",
+        "id":  "E029",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/contactus/",
+        "id":  "E030",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/blog-post/",
+        "id":  "E031",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/",
+        "id":  "E032",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/product-category/%d8%a2%d8%b1%d8%a7%db%8c%d8%b4%db%8c-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa%db%8c/",
+        "id":  "E033",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/product-category/%d9%85%d8%a7%d8%af%d8%b1-%da%a9%d9%88%d8%af%da%a9/",
+        "id":  "E034",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/",
+        "id":  "E035",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/",
+        "id":  "E036",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d9%81%d8%aa/",
+        "id":  "E037",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/brand/%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+        "id":  "E038",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%aa%d8%af%d8%a7%d9%88%d9%84/",
+        "id":  "E039",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+        "id":  "E040",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 homepage link",
+        "url":  "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+        "id":  "E041",
+        "kind":  "page"
+    }
+]

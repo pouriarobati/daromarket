@@ -1,0 +1,5398 @@
+{
+  "source": "E074 actual product-search form: s plus post_type=product",
+  "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+  "id": "E083",
+  "kind": "page",
+  "captured_at_utc": "2026-09-11T04:08:44.211369+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+  "redirects": [],
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private"
+  },
+  "response_bytes": 490915,
+  "response_sha256": "8cf14ee32037aecbbd9ec23acf77b8d997d56e3b06e7e157f8b8ac3733d0f152",
+  "title": "کلسیم - دارومارکت| داروخانه آنلاین",
+  "lang": "fa-IR",
+  "direction": "rtl",
+  "meta": {
+    "robots": "follow, noindex",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "کلسیم - دارومارکت| داروخانه آنلاین",
+    "og:url": "https://daromarket.com/search/%DA%A9%D9%84%D8%B3%DB%8C%D9%85/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "کلسیم - دارومارکت| داروخانه آنلاین",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "canonical": [],
+  "headings": [
+    {
+      "level": "h5",
+      "text": "فیلتر موجودی دارومارکت و تخفیف ها"
+    },
+    {
+      "level": "h5",
+      "text": "برند ها"
+    },
+    {
+      "level": "h5",
+      "text": "فیلتر براساس قیمت:"
+    },
+    {
+      "level": "h5",
+      "text": "ناحیه قیمتی"
+    },
+    {
+      "level": "h5",
+      "text": "مرتب سازی بر اساس"
+    },
+    {
+      "level": "h5",
+      "text": "برند ها"
+    },
+    {
+      "level": "h3",
+      "text": "ساشه نیوترون کلسیم (1000 میلی گرم) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "شربت سیموویت کلسیم+منیزیم+زینک+ویتامین د۳(200 میلی لیتر) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "قرص کلسیم 600 میلی گرم نکستایل (60 عددی)"
+    },
+    {
+      "level": "h3",
+      "text": "تافی کلسیم دی کارن (60 عددی)"
+    },
+    {
+      "level": "h3",
+      "text": "کپسول لیکوئید کلسیم 6 پلاس آنتی ایجینگ (60 عددی)"
+    },
+    {
+      "level": "h3",
+      "text": "قرص کلسیم (600میلی گرم) یوروویتال"
+    },
+    {
+      "level": "h3",
+      "text": "شربت کلسیم (240 میلی لیتر) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "قرص کلسیم و ویتامین D3 (60 عددی) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "قرص کلسیمو دی (30 عددی) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "کپسول استئوکلتکس(لیکوئیدکلسیم پلاس )"
+    },
+    {
+      "level": "h3",
+      "text": "قرص کلسی مد (کلسیم سیترات پلاس) سیمرغ داروی عطار (30عددی)"
+    },
+    {
+      "level": "h3",
+      "text": "قرص جوشان کلسیم سیمرغ داروی عطار"
+    },
+    {
+      "level": "h4",
+      "text": "ضمانت اصالت"
+    },
+    {
+      "level": "h4",
+      "text": "محصولات بروز"
+    },
+    {
+      "level": "h4",
+      "text": "ارسال سریع"
+    },
+    {
+      "level": "h4",
+      "text": "پرداخت امن"
+    },
+    {
+      "level": "h4",
+      "text": "پشتیبانی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "لینک های مفید"
+    },
+    {
+      "level": "h2",
+      "text": "دسترسی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "حساب کاربری"
+    },
+    {
+      "level": "h3",
+      "text": "info@daromarket.com"
+    },
+    {
+      "level": "h3",
+      "text": "داروخانه: 051433344359"
+    },
+    {
+      "level": "h3",
+      "text": "پیگیری سفارشات: 09337735451"
+    },
+    {
+      "level": "h3",
+      "text": "نیشابور – میدان امام خمینی – داروخانه دکتر صومعه"
+    }
+  ],
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "min_price",
+          "type": "text",
+          "placeholder": "حداقل قیمت"
+        },
+        {
+          "tag": "input",
+          "name": "max_price",
+          "type": "text",
+          "placeholder": "حداكثر قيمت"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "method": "get",
+      "fields": []
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product#menu-%d8%af%d8%b3%d8%aa%d9%87-%d8%a8%d9%86%d8%af%db%8c-%d9%85%d8%ad%d8%b5%d9%88%d9%84%d8%a7%d8%aa",
+      "text": "پرش به ناوبری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product#main-content",
+      "text": "رفتن به محتوای اصلی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/?action=register",
+      "text": "ایجاد یک حساب کاربری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com?login=true&type=forgot-password",
+      "text": "رمز عبور خود را فراموش کرده اید؟",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد / 0 تومان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d8%a2%d8%b1%d8%a7%db%8c%d8%b4%db%8c-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa%db%8c/",
+      "text": "آرایشی و بهداشتی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/",
+      "text": "مکمل ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/",
+      "text": "مکمل های بانوان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a2%d9%82%d8%a7%db%8c%d8%a7%d9%86/",
+      "text": "مکمل های آقایان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/",
+      "text": "مکمل های سالمندان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%da%a9%d9%88%d8%af%da%a9%d8%a7%d9%86/",
+      "text": "مکمل های کودکان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/",
+      "text": "مکمل های ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%d8%a7%d8%af%d8%b1-%da%a9%d9%88%d8%af%da%a9/",
+      "text": "مادر و کودک",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "صفحه نخست",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%aa%d8%af%d8%a7%d9%88%d9%84/",
+      "text": "سوالات متداول",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/blog-post/",
+      "text": "مجله",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "پیگیری سفارشات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "بستن",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&stock_status=onsale",
+      "text": "حراج",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&stock_status=instock",
+      "text": "محصولات موجود",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/brand/fbr/",
+      "text": "fbr (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2-%d8%a7%db%8c-%d8%a2%db%8c/",
+      "text": "آ ای آی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%be%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "آپوویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%af%d8%b1%db%8c%d8%a7%d9%86/",
+      "text": "آدریان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%af%d9%86%d8%a7%db%8c%d8%b3/",
+      "text": "آدنایس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%d8%af%d9%86/",
+      "text": "آردن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%da%a9%d9%88/",
+      "text": "آرکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d8%a7%d9%86-%d8%b3%d9%86%d8%a7/",
+      "text": "آریان سنا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d8%b3/",
+      "text": "آریس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "آرین سلامت سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%a9%d9%88%d8%a7%da%86%da%a9-%d8%a7%da%a9%d8%aa%db%8c%d9%88/",
+      "text": "آکواچک اکتیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%a9%d9%88%d8%a7%da%86%da%a9-%d9%be%d8%b1%d9%81%d9%88%d8%b1%d9%85%d8%a7/",
+      "text": "آکواچک پرفورما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%af%d8%b1%d8%a7%d8%af%d9%88/",
+      "text": "آگرادو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%af%d9%88%d8%b3%d9%88%d9%84/",
+      "text": "آگوسول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d8%a7%d8%af%d8%b4%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "آلادشت فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d8%a7%d9%85%d9%88/",
+      "text": "آلامو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d9%81%d8%a7-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "آلفا ویتامین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d9%81%d9%84%da%a9%d8%b3%db%8c%d9%84/",
+      "text": "آلفلکسیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%da%af%d9%88%d9%85%d8%af/",
+      "text": "آلگومد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%85%d8%a8%d8%b1%d9%84%d8%a7/",
+      "text": "آمبرلا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%86%d8%aa%db%8c-%d8%a7%db%8c%d8%ac%db%8c%d9%86%da%af/",
+      "text": "آنتی ایجینگ (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%88%d9%87-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "آوه سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%db%8c%d9%84%d8%a7%d8%b1%d8%b7%d8%a8-%d8%a2%d8%b0%d8%b1/",
+      "text": "آیلارطب آذر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%d9%88%d8%aa/",
+      "text": "ابوت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%d9%88%d8%b1%d9%86%d8%b2/",
+      "text": "ابورنز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ابیان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "ابیان فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%84%db%8c%d9%88/",
+      "text": "ادلیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%88%d8%a7%db%8c/",
+      "text": "ادوای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%88%d9%86%d8%b3-%d9%81%d8%b1%d9%85%d9%88%d9%84%d8%a7/",
+      "text": "ادونس فرمولا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%db%8c%d8%a8-%d8%a7%da%a9%d8%b3%db%8c%d8%b1/",
+      "text": "ادیب اکسیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b1%d9%88%d9%86%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "اروند فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b1%db%8c%da%a9%d9%87/",
+      "text": "اریکه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3-%d8%aa%db%8c-%d9%be%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "اس تی پی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "استئوفارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1-%d9%88%db%8c%d8%aa/",
+      "text": "استار ویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%b1%d8%a7%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "استرات فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%da%a9%d8%a7%d8%b1-%d9%87%db%8c%d9%84/",
+      "text": "اسکار هیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d9%85%d8%a7%d8%b1%d8%aa-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "اسمارت نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d9%88%d9%87/",
+      "text": "اسوه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%db%8c/",
+      "text": "اسی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b4%d8%a8%d8%a7%d9%84-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "اشبال شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%aa%d9%88%d9%88%d8%b1%da%a9%d9%88/",
+      "text": "اکتوورکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "اکسیر فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%da%af%d8%b3%d8%aa%d8%b1-%d8%a7%d8%b3%d9%be%d8%a7%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "اکسیر گستر اسپادانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%d9%86%d8%a7%d9%86%d9%88-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "اکسیر نانو سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d9%84%db%8c%d8%a7/",
+      "text": "اکسیلیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%db%8c%d9%88%da%86%da%a9/",
+      "text": "اکیوچک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%db%8c%d9%88%da%86%da%a9-%d8%a7%db%8c%d9%86%d8%b3%d8%aa%d9%86%d8%aa/",
+      "text": "اکیوچک اینستنت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a7%d8%b1%d9%88/",
+      "text": "الارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a8%d8%b1%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "البرز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%ad%d8%a7%d9%88%db%8c/",
+      "text": "الحاوی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%db%8c-%da%98%d9%86/",
+      "text": "الی ژن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%db%8c%d8%aa/",
+      "text": "الیت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85-%da%a9%db%8c%d9%88/",
+      "text": "ام کیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "امی ویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "امین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%87%d8%b1%d8%a7%d9%86-%d8%aa%d8%ac%d8%a7%d8%b1%d8%aa/",
+      "text": "اهران تجارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88-%d9%be%db%8c-%d8%af%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "او پی دی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d8%b1%db%8c%d9%86/",
+      "text": "اورین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d8%b2%d8%a7%db%8c%d9%86/",
+      "text": "اوزاین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d9%86%d8%b3%d9%86-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "اونسن نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%db%8c%d8%af%d8%b1%d9%85/",
+      "text": "اویدرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%be%da%a9/",
+      "text": "ایپک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ایران دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88%da%a9/",
+      "text": "ایران داروک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d9%88%da%a9%d8%b3/",
+      "text": "ایروکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b2%db%8c-%da%af%d9%84%d9%88%da%a9%d9%88/",
+      "text": "ایزی گلوکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%da%a9%d8%b3-%d9%85%d8%a7%d8%b1%d8%aa/",
+      "text": "ایکس مارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%84%db%8c%d8%a7%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "ایلیاپارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d8%a7%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "اینترافارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%86%d9%88%da%a9%d9%84%d9%88%d9%86/",
+      "text": "اینوکلون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%88%d9%be%d9%88%d9%86%d8%b1%d9%88%db%8c-yves-ponroy/",
+      "text": "ایوپونروی (Yves Ponroy) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%d8%b1%db%8c%d8%ac-%d8%a7%d8%b3%d8%a7%d9%86%d8%b3/",
+      "text": "باریج اسانس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%d8%b1%db%8c%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "باریویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d8%b1%d8%a8%d9%87%d8%b3%d8%a7%d8%b2%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بایربهسازدارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d8%a7%d8%b3%da%a9%db%8c%d9%86/",
+      "text": "بایو اسکین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d8%a7%d9%88%db%8c%d9%84/",
+      "text": "بایو اویل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d9%81%d8%b1%d9%85%d9%88%d9%84%d8%a7/",
+      "text": "بایو فرمولا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88%d8%b1%db%8c%d8%ac%db%8c%d9%86%d8%a7%d9%84/",
+      "text": "بایوریجینال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%b1%d8%b3%d8%a7%d9%85-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "برسام فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%b1%d9%88%d9%86%d8%b3%d9%88%d9%86/",
+      "text": "برونسون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%86%db%8c%d8%a7%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%a9%d8%b3%d8%b1%db%8c/",
+      "text": "بنیان سلامت کسری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%86%db%8c%d8%a7%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%a9%d8%b3%d8%b1%db%8c-bsk/",
+      "text": "بنیان سلامت کسری (BSK) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%a7%d8%b1-%d9%be%d8%a7%db%8c%d8%a7/",
+      "text": "بهار پایا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d9%84%d9%88%d8%aa%d9%88%d8%b3/",
+      "text": "بهداشت فارمد لوتوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b1%d9%88%d8%b2%d8%a7%d9%86-%d8%ac%d9%85/",
+      "text": "بهروزان جم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b3%d8%a7%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بهساز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b3%d8%aa%d8%a7%d9%86-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa/",
+      "text": "بهستان بهداشت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b4%d8%a7%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بهشاد دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%88%d8%b4-%d8%a7%d9%86%d8%af-%d9%84%d9%85%d8%a8/",
+      "text": "بوش اند لمب (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c-%d8%a7%d8%b3-%da%a9%db%8c/",
+      "text": "بی اس کی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c-%d8%a8%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%aa/",
+      "text": "بی بی استارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d8%b3-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "بیس نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%da%a9%d9%86/",
+      "text": "بیکن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d8%aa%db%8c-%d8%b3%db%8c%d9%84%da%a9/",
+      "text": "بیوتی سیلک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d8%aa%db%8c%d9%86/",
+      "text": "بیوتین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d9%84/",
+      "text": "بیول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d9%86%db%8c%d8%ac/",
+      "text": "بیونیج (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d9%be%d8%a7%d9%86%d9%88/",
+      "text": "پاپانو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%af-%d8%ac%d9%86%d8%af%db%8c-%d8%b4%d8%a7%d9%be%d9%88%d8%b1/",
+      "text": "پاد جندی شاپور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%a7%d8%af%d9%88%da%a9%d8%b3/",
+      "text": "پارادوکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%b3-%d8%a8%d9%87%d9%88%d8%b2%d8%a7%d9%86-%d8%ac%d9%85/",
+      "text": "پارس بهوزان جم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%b3-%da%af%db%8c%d8%aa%d8%a7-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "پارس گیتا دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%af%db%8c%d8%a7%d8%a8%d8%b3%d8%aa/",
+      "text": "پدیابست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d8%a7%d8%b1%db%8c%d9%86-%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "پرارین پارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d9%86%d8%b3%d9%84%db%8c/",
+      "text": "پرنسلی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d9%88%d8%af%d8%b1%d9%85%d8%a7/",
+      "text": "پرودرما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%db%8c%d9%85/",
+      "text": "پریم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d9%88%d8%b1%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "پورسینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d9%88%db%8c%d8%b4-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "پویش درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%db%8c-%d8%a7%d9%86-%d8%b3%db%8c-pnc/",
+      "text": "پی ان سی (pnc) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%da%86%d8%b1%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "تچرا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b1%d8%a7%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "ترادا فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "تروویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b3%d9%86%db%8c%d9%85/",
+      "text": "تسنیم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%82%d9%88%db%8c%d8%aa-%da%a9%d9%86%d9%86%d8%af%d9%87-%d9%85%d9%88/",
+      "text": "تقویت کننده مو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%da%a9-%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "تک ژن فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%86%d8%af%db%8c%d8%b3-%d9%88%db%8c%d8%aa%d8%a7/",
+      "text": "تندیس ویتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%88%d9%84%db%8c%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "تولید دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%db%8c%d9%84%d9%88%d8%aa%d8%b3-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "تیلوتس فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ab%d9%85%db%8c%d9%86/",
+      "text": "ثمین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d8%a7%d9%84%db%8c%d9%86%d9%88%d8%b3/",
+      "text": "جالینوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d9%87%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "جهان فارمد آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d9%88%d9%86%db%8c%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "جونیا فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c/",
+      "text": "جی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c-%d8%a7%d9%85-%d9%88%db%8c-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "جی ام وی نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a7%d8%b3%d9%be%d8%a7%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "جی فارمداسپادانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%86%d9%88%d8%a7-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "چوا فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ad%da%a9%db%8c%d9%85/",
+      "text": "حکیم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ae%d9%88%d8%a7%d8%b1%d8%b2%d9%85%db%8c/",
+      "text": "خوارزمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "دارو درمان سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d9%be%da%98%d9%88%d9%87%d8%a7%d9%86-%d9%be%d8%a7%d8%b3%d8%a7%d8%b1%da%af%d8%a7%d8%af/",
+      "text": "داروپژوهان پاسارگاد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d8%a7%d9%86-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "داروسازان فاران شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%db%8c-%da%a9%d9%88%d8%ab%d8%b1/",
+      "text": "داروسازی کوثر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%db%8c-%d9%85%d9%81%db%8c%d8%af/",
+      "text": "داروسازی مفید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "دانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d9%86%d8%b4-%da%af%d8%b3%d8%aa%d8%b1%d8%a7%d9%86-%d8%a8%d8%b1%d9%86%d8%a7-%d8%b3%d9%84%d8%a7%d9%85%d8%aa/",
+      "text": "دانش گستران برنا سلامت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "دایاژن فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d8%b7%d8%a8-%d8%a7%da%a9%d8%b3%db%8c%d8%b1/",
+      "text": "دایان طب اکسیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دایان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a8%d9%87%db%8c%d9%86-%d8%aa%d9%88%d9%84%db%8c%d8%af/",
+      "text": "دایان فارمدبهین تولید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d9%88%d9%86%db%8c%da%a9%d8%b3-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دایونیکس فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%be%db%8c/",
+      "text": "دپی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d8%b3%d8%a7-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "درسا دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d8%aa%db%8c%d9%be%db%8c%da%a9/",
+      "text": "درماتیپیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d8%b3%db%8c%d9%81/",
+      "text": "درماسیف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%da%af%d9%88%d8%b1/",
+      "text": "درماگور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%d8%a7%db%8c%d9%86/",
+      "text": "درمالاین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d8%b3%d8%aa/",
+      "text": "درمالیست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d9%81%d8%aa/",
+      "text": "درمالیفت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%da%a9%d8%b3/",
+      "text": "درمکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d9%88%d9%be%d9%86/",
+      "text": "درموپن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d9%88%d9%84%db%8c%d9%88/",
+      "text": "درمولیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%d8%a8%d9%86/",
+      "text": "دکتر بن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%da%98%db%8c%d9%84%d8%a7/",
+      "text": "دکتر ژیلا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1%da%af%db%8c%d9%84%d8%b1%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c%d8%a7%d9%86/",
+      "text": "دکترگیل(رازان فارمد ایرانیان) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%84%d8%a8%d8%b3%d8%aa%d9%88/",
+      "text": "دلبستو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%86%db%8c%d8%a7-%d8%af%d8%a7%d8%b1%d9%88-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "دنیا دارو سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%d8%a8%db%8c%d8%b3/",
+      "text": "دوبیس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%da%a9%d8%b1%db%8c/",
+      "text": "دوکری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%d9%88%d9%86-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "دوون فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c-%d8%b3%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دی سان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c%d9%85%d9%88%d9%86%d8%af/",
+      "text": "دیموند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c%d9%86%d9%87/",
+      "text": "دینه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%a8%d9%88-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "رابو فارمد آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c%d8%a7%d9%86/",
+      "text": "رازان فارمدایرانیان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b2%da%a9/",
+      "text": "رازک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b3%d9%86/",
+      "text": "راسن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d9%85%d9%88%d9%81%d8%a7%d8%b1%d9%85%db%8c%d9%86/",
+      "text": "راموفارمین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%da%a9%d9%84%db%8c%d9%86/",
+      "text": "رزاکلین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%d9%84%db%8c%d8%a7/",
+      "text": "رزالیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%d9%88%db%8c%d8%aa/",
+      "text": "رزاویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%da%98%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "رژودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b4%d8%af-%d9%85%d8%ac%d8%af%d8%af-%d9%85%d9%88%d9%87%d8%a7/",
+      "text": "رشد مجدد موها (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%86%db%8c%d9%88/",
+      "text": "رنیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%87%d8%a7/",
+      "text": "رها (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "روز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%da%98%db%8c%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "روژین فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%d9%84%d9%86%d8%af/",
+      "text": "رولند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%da%86%d9%85%d9%88%d9%86%d8%af/",
+      "text": "ریچموند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%d8%ad%d8%a7%d9%86%d9%87/",
+      "text": "ریحانه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%d9%86%da%a9%d9%88%d9%86/",
+      "text": "رینکون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%d8%b1%d8%af%d8%a8%d9%86%d8%af/",
+      "text": "زردبند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%d9%87%d8%b1%d8%a7%d9%88%db%8c/",
+      "text": "زهراوی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d8%b3%d8%aa-%d8%a7%d8%b1%d9%88%d9%86%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "زیست اروند فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d8%b3%d8%aa-%d8%aa%d8%ae%d9%85%db%8c%d8%b1/",
+      "text": "زیست تخمیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d9%86%da%a9%d9%88%d9%87%d9%84%d8%ab/",
+      "text": "زینکوهلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d8%a7%da%a9-%d8%a2%d9%86%d8%af%d8%b1%d9%84/",
+      "text": "ژاک آندرل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d9%86-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1/",
+      "text": "ژن استار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d9%86%d9%88%d8%a8%d8%a7%db%8c%d9%88%d8%aa%db%8c%da%a9/",
+      "text": "ژنوبایوتیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%db%8c%d9%84-%d8%a8%d9%88%d8%aa%d9%87/",
+      "text": "ژیل بوته (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%d8%a7%d8%b3-%d9%85%d8%af%d8%b2/",
+      "text": "ساپلاس مدز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%da%a9%d8%b3/",
+      "text": "ساپلکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%d9%86%d8%af-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "ساپلند نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d8%ac-%d9%be%d8%a7%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ساج پاد دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d8%b3%db%8c%d9%81/",
+      "text": "سان سیف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d8%b3%db%8c%d9%84%da%a9/",
+      "text": "سان سیلک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "سان لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "سانا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%d8%b3%d8%aa%d9%88%d9%84/",
+      "text": "سانستول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%db%8c%d9%88%d8%b1%d8%a7/",
+      "text": "سانیورا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%db%8c%d9%86-%d8%a7%d8%b3%da%a9%db%8c%d9%86/",
+      "text": "ساین اسکین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a8%d8%ad%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "سبحان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%aa%d8%a7%d8%b1%da%af%d8%a7%d9%86-%d9%86%db%8c%da%a9/",
+      "text": "ستارگان نیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%aa%d8%a7%da%af%d8%b1%db%8c%d9%86/",
+      "text": "ستاگرین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%b1%d9%88%db%8c%d9%86%d8%a7/",
+      "text": "سروینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%b1%db%8c%d8%aa%d8%a7/",
+      "text": "سریتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d9%be%d8%b1%d9%85%d9%88%d9%86-%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "سلامت پرمون امین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%af%d8%b3%d8%aa%d8%b1-%d8%a2%d8%b1%d8%aa%db%8c%d9%85%d8%a7%d9%86/",
+      "text": "سلامت گستر آرتیمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%85%d8%b1%d8%b7%d8%a8-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "سمرطب درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%86%d8%af%d8%b1%d9%88%d8%b3/",
+      "text": "سندروس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%88%d9%be%d8%b1%d8%a7%d8%a8%db%8c%d9%88%d9%86/",
+      "text": "سوپرابیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c-%da%af%d9%84/",
+      "text": "سی گل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d8%a7%d9%86%d9%88%da%a9%d9%88%d8%a8%d8%a7%d9%84%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "سیانوکوبالامین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%85%d9%be%d9%84%db%8c-%db%8c%d9%88-simple-you/",
+      "text": "سیمپلی یو (Simple You) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "سیمرغ داروی عطار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%86%d8%b1%d9%87/",
+      "text": "سینره (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%88%d9%86%d8%af/",
+      "text": "سیوند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d8%b1%da%a9%d8%aa-%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "شرکت دارو درمان سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%81%d8%a7/",
+      "text": "شفا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%87%d8%a7%d8%a8-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "شهاب درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%87%d8%b1-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "شهر دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%88%d8%aa%d8%b3-%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "شوتس ویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b6%d8%af%d8%b1%db%8c%d8%b2%d8%b4/",
+      "text": "ضدریزش (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b9%d8%a8%db%8c%d8%af%db%8c/",
+      "text": "عبیدی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b9%d8%b1%d8%b4%db%8c%d8%a7/",
+      "text": "عرشیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a7%d9%86-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "فاران شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a8%d9%86/",
+      "text": "فاربن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "فارما شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "فارمالایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%85%d8%af%db%8c%da%a9%d9%88/",
+      "text": "فارمامدیکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%86%d9%88%d8%aa%d8%b1%d8%a7/",
+      "text": "فارمانوترا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a7%d9%84%d9%86%d8%a7%d9%85%d9%87%d8%b1%d9%be%d8%a7%d8%b1%d8%b3%db%8c%d8%a7%d9%86/",
+      "text": "فارمد النامهرپارسیان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d9%88%d8%af%d8%a7%db%8c%d8%aa%db%8c%da%a9%d8%a7/",
+      "text": "فارمودایتیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b3%da%a9%d8%a7/",
+      "text": "فاسکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d9%86%d8%aa%d9%88%d9%85/",
+      "text": "فانتوم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9/",
+      "text": "فرابیوتیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%af%d8%a7%d8%af-%d8%a8%d9%84%d9%88%d8%b7-%d8%b1%d8%a7%d8%af%db%8c%d9%86/",
+      "text": "فرداد بلوط رادین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%b4%d8%aa%d9%87-%d8%ac%d9%88%db%8c%d8%a7%d9%86/",
+      "text": "فرشته جویان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%85%d9%88%d9%84%db%8c%d8%aa%d8%af-%d8%b3%d8%a7%db%8c%d9%86%d8%b3%d8%b2/",
+      "text": "فرمولیتد ساینسز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%88%d8%ba-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d9%85%d9%87%d8%b1%da%af%d8%a7%d9%86/",
+      "text": "فروغ سلامت مهرگان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%88%d9%86%db%8c%d8%a7/",
+      "text": "فرونیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%84%d9%88%d8%b1%db%8c%d8%b3%d9%88%d9%86/",
+      "text": "فلوریسون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%85%d9%88%d8%b1%d9%87/",
+      "text": "فموره (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%86%db%8c%da%a9%d8%b3/",
+      "text": "فنیکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1/",
+      "text": "فول استار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%84%db%8c%da%a9%d8%a7/",
+      "text": "فولیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%85%db%8c%da%98%d9%86/",
+      "text": "فومیژن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b1%d9%87%d9%88%d9%86-%d9%87%d9%84%d8%ab/",
+      "text": "فیرهون هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b1%d9%87%db%8c%d9%88%d9%86-%d9%87%d9%84%d8%ab/",
+      "text": "فیرهیون هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b4%d8%b1-%d9%81%d9%84%da%a9%d8%b3%d8%a7%d9%86/",
+      "text": "فیشر فلکسان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b4%d8%b1-%da%a9%db%8c%d9%86%d8%af%d8%b1/",
+      "text": "فیشر کیندر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%82%d8%a7%d8%a6%d9%85-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "قائم دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d8%b1%d8%aa%d8%a7/",
+      "text": "کارتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d8%b1%d9%86/",
+      "text": "کارن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d9%85%d8%a7%d9%86/",
+      "text": "کامان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%be%d9%88%d9%86%db%8c%da%a9%d8%a7/",
+      "text": "کپسول پونیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%b1%db%8c%d9%88%da%af%d8%a7%d8%b1%d8%af/",
+      "text": "کریوگارد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%84%d8%a7%da%98%db%8c%d9%86%d9%88/",
+      "text": "کلاژینو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%84%db%8c%d9%88%d9%86/",
+      "text": "کلیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-%d9%86%db%8c%d9%84%d8%b2/",
+      "text": "کمپلکس نیلز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%88%d8%b4%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "کوشان فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d8%af%d9%88%db%8c%d8%aa/",
+      "text": "کیدویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%d8%af%d8%a7%d8%b1%d9%88-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "کیمیادارو سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%d8%b1%d8%a7/",
+      "text": "کیمیارا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%a9%d8%a7%d9%84%d8%a7%db%8c-%d8%b1%d8%a7%d8%b2%db%8c/",
+      "text": "کیمیاکالای رازی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%af%d8%b1/",
+      "text": "کیمیاگر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%af%d8%b1%d8%b7%d9%88%d8%b3/",
+      "text": "کیمیاگرطوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%88-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "کیو فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d8%b1%d9%81%d8%aa%da%af%db%8c-%d8%b9%d8%b6%d9%84%d8%a7%d9%86%db%8c/",
+      "text": "گرفتگی عضلانی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d8%b3%d8%aa%d8%b1%d8%b4-%d9%85%db%8c%d9%84%d8%a7%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "گسترش میلاد فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d9%84-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "گل دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d9%84%d8%af%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "گلدن لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%db%8c%d8%a7%d9%87-%d8%a7%d8%b3%d8%a7%d9%86%d8%b3/",
+      "text": "گیاه اسانس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%db%8c%d8%aa%db%8c-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "گیتی سلامت آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d8%a8%d8%b1%d8%a7%d8%aa%d9%88%d8%b1%db%8c%d8%b2%da%af%d8%b1%d8%a7%d9%85%d8%b1/",
+      "text": "لابراتوریزگرامر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d9%81%d8%a7%d8%b1%d8%b1/",
+      "text": "لافارر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%da%a9%d9%88%db%8c%db%8c%d9%86%d8%aa%d8%a7/",
+      "text": "لاکویینتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d9%85%db%8c%d9%86%db%8c%d9%86/",
+      "text": "لامینین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%db%8c%d9%81-%d8%a2%d9%86/",
+      "text": "لایف آن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%b3%db%8c%d9%81%d8%a7%d9%85%d8%a7/",
+      "text": "لسیفاما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d9%88-%d9%84%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "لو لی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d9%88%d8%b3%d9%84/",
+      "text": "لوسل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%db%8c%d8%b3%d9%81%d8%a7%d9%85%d8%a7/",
+      "text": "لیسفاما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%a7%db%8c/",
+      "text": "مای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%a7%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2/",
+      "text": "مای ویتامینز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%aa%db%8c%d9%86-%d8%a2%d8%b3%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "متین آسا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%af%db%8c%d9%84%d9%86/",
+      "text": "مدیلن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%b1%d8%b2-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "مرز فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%b3%da%a9%d9%86-%d8%b7%d8%a8%db%8c%d8%b9%db%8c/",
+      "text": "مسکن طبیعی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%a9%d8%b3-%d9%85%d8%a7%d8%b3%d9%84/",
+      "text": "مکس ماسل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%a9%d8%b3-%d9%85%d8%a7%d8%b3%d9%84-%d8%a2%d9%85%d8%b1%db%8c%da%a9%d8%a7/",
+      "text": "مکس ماسل آمریکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%af%d9%86%d9%88%d9%85/",
+      "text": "مگنوم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%87%d8%a8%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "مهبان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%87%d8%b1-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "مهر دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%be%da%a9/",
+      "text": "موپک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%86%d8%b1%d9%85%d8%a7%d9%84/",
+      "text": "مولتی نرمال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%86%d8%af%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "موندی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%86%d9%88%da%a9%d9%85-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "مونوکم فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%db%8c%d9%84%db%8c%d8%aa%d9%88/",
+      "text": "میلیتو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a6%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "نئودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a7%d9%86%d9%88-%d8%a7%d9%84%d9%88%d9%86%d8%af-%d8%a2%d8%b1%d8%a7%d8%af/",
+      "text": "نانو الوند آراد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a7%d9%86%d9%88-%d8%ad%db%8c%d8%a7%d8%aa-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "نانو حیات دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%86%d8%b1%d8%a7%d9%84-%d9%88%d8%b1%d8%af/",
+      "text": "نچرال ورد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%86%d8%b1%d8%a7%d9%84-%d9%88%d8%b1%d9%84%d8%af/",
+      "text": "نچرال ورلد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%b3%d8%aa%d9%84%d9%87/",
+      "text": "نستله (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%b3%d8%aa%d9%84%d9%87-%d9%87%d9%84%d8%ab-%d8%b3%d8%a7%db%8c%d9%86%d8%b3/",
+      "text": "نستله هلث ساینس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84/",
+      "text": "نکستایل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%a9%d8%b3%d9%88%d8%b3/",
+      "text": "نکسوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%a7%da%a9%d9%86%d9%87/",
+      "text": "نواکنه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d9%be%d8%b1%db%8c%d8%aa/",
+      "text": "نوپریت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%d8%a7%da%a9%d8%b3/",
+      "text": "نوتراکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%db%8c-%d8%b3%d9%86%d8%aa%d8%b1%db%8c/",
+      "text": "نوتری سنتری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%db%8c%d8%a7/",
+      "text": "نوتریشیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%da%a9-%d9%81%d8%a7%d8%b1/",
+      "text": "نوتک فار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%b1%d9%85-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "نورم لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%da%a9%d8%a7%d8%b3%d9%be%db%8c%d9%86/",
+      "text": "نوژن فارمد کاسپین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%b4%d8%a7%d8%af/",
+      "text": "نوشاد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d9%81%d8%b1%d9%85%d8%a7-%d9%86%da%86%d8%b1%d8%a7%d9%84%d8%b2/",
+      "text": "نوفرما نچرالز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%da%a9%d8%b3/",
+      "text": "نوکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%db%8c%d8%a7%d9%88%db%8c%da%98%d9%86-%d8%a2%d8%b1%db%8c%d8%a7%d9%86/",
+      "text": "نویاویژن آریان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%d8%a7%da%a9/",
+      "text": "نیاک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%86%d8%b1%d8%b2-%d8%a7%d9%88%d9%86%d9%84%db%8c/",
+      "text": "نیچرز اونلی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%86%d8%b1%d8%b2-%d9%be%d9%84%d9%86%d8%aa%db%8c/",
+      "text": "نیچرز پلنتی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%a9%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d9%85%d9%87%d8%b1/",
+      "text": "نیکان فارمدمهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%d9%88%d8%a2/",
+      "text": "نیوآ (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%d9%86%d8%a7%d8%af%db%8c/",
+      "text": "هانادی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%d9%86%d8%b3%d8%a7%d9%84/",
+      "text": "هانسال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%db%8c-%da%a9%d8%b1/",
+      "text": "های کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%db%8c-%d9%87%d9%84%d8%ab/",
+      "text": "های هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%af-%d8%a7%d9%86%d8%af-%d8%b4%d9%88%d9%84%d8%af%d8%b1%d8%b2/",
+      "text": "هد اند شولدرز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%b1%d8%a8%d8%a7%d9%88%db%8c%d9%88%d8%a7-herbaviva/",
+      "text": "هرباویوا (Herbaviva) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%b1%d9%85%d8%b3/",
+      "text": "هرمس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%da%af%d9%85%d8%aa%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%ba%d8%b1%d8%a8/",
+      "text": "هگمتان داروی غرب (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%da%af%d9%88%d8%b1/",
+      "text": "هگور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af/",
+      "text": "هلث اید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d8%a8%d8%b1%d8%b3%d8%aa/",
+      "text": "هلث برست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d9%be%d9%84%d9%86/",
+      "text": "هلث پلن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab%db%8c-%d9%85%db%8c%d9%86/",
+      "text": "هلثی مین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab%db%8c%da%a9%d8%a7/",
+      "text": "هلثیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%88%da%af%d8%b1-%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%a7%d9%86%d8%b4/",
+      "text": "هوگر دارو دانش (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%88%d9%84%db%8c%d8%b3%d8%aa%db%8c%da%a9%d8%a7/",
+      "text": "هولیستیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%db%8c%d8%af%d8%b1%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "هیدرودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%db%8c%d9%85%d8%a7%d9%84%db%8c%d8%a7/",
+      "text": "هیمالیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d8%a7%d9%86-%d8%a7-%d8%af%db%8c/",
+      "text": "وان ا دی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%da%86%d9%87/",
+      "text": "وچه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d8%b3%d8%aa%d8%a7%da%98%d9%86-%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "وستاژن پارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d9%84%d9%81%d9%88%d8%b1%d8%a7/",
+      "text": "ولفورا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d9%86%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "وندا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa/",
+      "text": "ویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa-%d8%a7%d8%b3%da%a9%d8%a7%db%8c/",
+      "text": "ویت اسکای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9%d8%b3/",
+      "text": "ویتابیوتیکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%d8%af%db%8c%d8%a7/",
+      "text": "ویتاپدیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%d8%b1%d8%a7/",
+      "text": "ویتاپرا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%db%8c/",
+      "text": "ویتاپی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%b1%d9%85%d9%88%d9%86%db%8c%d9%84/",
+      "text": "ویتارمونیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%b4%d9%88%d8%b1/",
+      "text": "ویتاشور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84-%da%a9%d8%b1/",
+      "text": "ویتال کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%d9%86%d8%af/",
+      "text": "ویتالند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%d9%88%d8%ac%db%8c%da%a9/",
+      "text": "ویتالوجیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%db%8c-%d8%aa%d9%88%d9%86/",
+      "text": "ویتالی تون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%db%8c%d8%b1/",
+      "text": "ویتالیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "ویتامین لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d9%87%d8%a7%d9%88%d8%b3/",
+      "text": "ویتامین هاوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2-%d8%a2%d9%84%d8%aa%d9%88%d9%86/",
+      "text": "ویتامینز آلتون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%86/",
+      "text": "ویتان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "ویتان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%88%d9%84/",
+      "text": "ویتاول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%b3%da%a9%d8%a7%db%8c-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "ویتسکای نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%84%db%8c-%da%a9%d8%b1/",
+      "text": "ویلی کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7-%d9%be%d9%88%d8%af%d8%b1/",
+      "text": "ویوا پودر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%d8%aa%d9%88%d9%86/",
+      "text": "ویواتون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%d8%aa%db%8c%d9%88%d9%86/",
+      "text": "ویواتیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%da%a9%db%8c%d8%af%d8%b2/",
+      "text": "ویواکیدز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "یوروویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "همه",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&min_price=0&max_price=1054750",
+      "text": "0 تومان - 1,054,750 تومان",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&min_price=1054750&max_price=2109500",
+      "text": "1,054,750 تومان - 2,109,500 تومان",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&min_price=2109500&max_price=3164250",
+      "text": "2,109,500 تومان - 3,164,250 تومان",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&min_price=3164250&max_price=4219000",
+      "text": "3,164,250 تومان - 4,219,000 تومان",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com",
+      "text": "خانه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "فروشگاه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "نمایش سایدبار",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&per_page=9",
+      "text": "9",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&per_page=24",
+      "text": "24",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&per_page=36",
+      "text": "36",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&shop_view=grid&per_row=2",
+      "text": "",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&shop_view=grid&per_row=3",
+      "text": "",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&shop_view=grid&per_row=4",
+      "text": "",
+      "rel": "nofollow noopener"
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "فیلترها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&orderby=popularity",
+      "text": "محبوبیت",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&orderby=rating",
+      "text": "میانگین امتیاز",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&orderby=date",
+      "text": "جدیدترین",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&orderby=price",
+      "text": "قیمت: کم به زیاد",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/?s=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&post_type=product&orderby=price-desc",
+      "text": "قیمت: زیاد به کم",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/fbr/",
+      "text": "fbr (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2-%d8%a7%db%8c-%d8%a2%db%8c/",
+      "text": "آ ای آی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%be%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "آپوویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%af%d8%b1%db%8c%d8%a7%d9%86/",
+      "text": "آدریان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%af%d9%86%d8%a7%db%8c%d8%b3/",
+      "text": "آدنایس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%d8%af%d9%86/",
+      "text": "آردن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%da%a9%d9%88/",
+      "text": "آرکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d8%a7%d9%86-%d8%b3%d9%86%d8%a7/",
+      "text": "آریان سنا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d8%b3/",
+      "text": "آریس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d8%b1%db%8c%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "آرین سلامت سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%a9%d9%88%d8%a7%da%86%da%a9-%d8%a7%da%a9%d8%aa%db%8c%d9%88/",
+      "text": "آکواچک اکتیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%a9%d9%88%d8%a7%da%86%da%a9-%d9%be%d8%b1%d9%81%d9%88%d8%b1%d9%85%d8%a7/",
+      "text": "آکواچک پرفورما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%af%d8%b1%d8%a7%d8%af%d9%88/",
+      "text": "آگرادو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%da%af%d9%88%d8%b3%d9%88%d9%84/",
+      "text": "آگوسول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d8%a7%d8%af%d8%b4%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "آلادشت فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d8%a7%d9%85%d9%88/",
+      "text": "آلامو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d9%81%d8%a7-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "آلفا ویتامین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%d9%81%d9%84%da%a9%d8%b3%db%8c%d9%84/",
+      "text": "آلفلکسیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%84%da%af%d9%88%d9%85%d8%af/",
+      "text": "آلگومد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%85%d8%a8%d8%b1%d9%84%d8%a7/",
+      "text": "آمبرلا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%86%d8%aa%db%8c-%d8%a7%db%8c%d8%ac%db%8c%d9%86%da%af/",
+      "text": "آنتی ایجینگ (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%d9%88%d9%87-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "آوه سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a2%db%8c%d9%84%d8%a7%d8%b1%d8%b7%d8%a8-%d8%a2%d8%b0%d8%b1/",
+      "text": "آیلارطب آذر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%d9%88%d8%aa/",
+      "text": "ابوت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%d9%88%d8%b1%d9%86%d8%b2/",
+      "text": "ابورنز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ابیان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "ابیان فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%84%db%8c%d9%88/",
+      "text": "ادلیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%88%d8%a7%db%8c/",
+      "text": "ادوای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%d9%88%d9%86%d8%b3-%d9%81%d8%b1%d9%85%d9%88%d9%84%d8%a7/",
+      "text": "ادونس فرمولا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%af%db%8c%d8%a8-%d8%a7%da%a9%d8%b3%db%8c%d8%b1/",
+      "text": "ادیب اکسیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b1%d9%88%d9%86%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "اروند فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b1%db%8c%da%a9%d9%87/",
+      "text": "اریکه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3-%d8%aa%db%8c-%d9%be%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "اس تی پی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "استئوفارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1-%d9%88%db%8c%d8%aa/",
+      "text": "استار ویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d8%aa%d8%b1%d8%a7%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "استرات فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%da%a9%d8%a7%d8%b1-%d9%87%db%8c%d9%84/",
+      "text": "اسکار هیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d9%85%d8%a7%d8%b1%d8%aa-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "اسمارت نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%d9%88%d9%87/",
+      "text": "اسوه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b3%db%8c/",
+      "text": "اسی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d8%b4%d8%a8%d8%a7%d9%84-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "اشبال شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%aa%d9%88%d9%88%d8%b1%da%a9%d9%88/",
+      "text": "اکتوورکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "اکسیر فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%da%af%d8%b3%d8%aa%d8%b1-%d8%a7%d8%b3%d9%be%d8%a7%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "اکسیر گستر اسپادانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d8%b1-%d9%86%d8%a7%d9%86%d9%88-%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "اکسیر نانو سینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%d8%b3%db%8c%d9%84%db%8c%d8%a7/",
+      "text": "اکسیلیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%db%8c%d9%88%da%86%da%a9/",
+      "text": "اکیوچک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%da%a9%db%8c%d9%88%da%86%da%a9-%d8%a7%db%8c%d9%86%d8%b3%d8%aa%d9%86%d8%aa/",
+      "text": "اکیوچک اینستنت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a7%d8%b1%d9%88/",
+      "text": "الارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a8%d8%b1%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "البرز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%d8%ad%d8%a7%d9%88%db%8c/",
+      "text": "الحاوی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%db%8c-%da%98%d9%86/",
+      "text": "الی ژن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%84%db%8c%d8%aa/",
+      "text": "الیت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85-%da%a9%db%8c%d9%88/",
+      "text": "ام کیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "امی ویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "امین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%87%d8%b1%d8%a7%d9%86-%d8%aa%d8%ac%d8%a7%d8%b1%d8%aa/",
+      "text": "اهران تجارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88-%d9%be%db%8c-%d8%af%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "او پی دی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d8%b1%db%8c%d9%86/",
+      "text": "اورین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d8%b2%d8%a7%db%8c%d9%86/",
+      "text": "اوزاین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%d9%86%d8%b3%d9%86-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "اونسن نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%d9%88%db%8c%d8%af%d8%b1%d9%85/",
+      "text": "اویدرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%be%da%a9/",
+      "text": "ایپک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ایران دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88%da%a9/",
+      "text": "ایران داروک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b1%d9%88%da%a9%d8%b3/",
+      "text": "ایروکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d8%b2%db%8c-%da%af%d9%84%d9%88%da%a9%d9%88/",
+      "text": "ایزی گلوکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%da%a9%d8%b3-%d9%85%d8%a7%d8%b1%d8%aa/",
+      "text": "ایکس مارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%84%db%8c%d8%a7%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "ایلیاپارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%86%d8%aa%d8%b1%d8%a7%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "اینترافارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%86%d9%88%da%a9%d9%84%d9%88%d9%86/",
+      "text": "اینوکلون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a7%db%8c%d9%88%d9%be%d9%88%d9%86%d8%b1%d9%88%db%8c-yves-ponroy/",
+      "text": "ایوپونروی (Yves Ponroy) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%d8%b1%db%8c%d8%ac-%d8%a7%d8%b3%d8%a7%d9%86%d8%b3/",
+      "text": "باریج اسانس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%d8%b1%db%8c%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "باریویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d8%b1%d8%a8%d9%87%d8%b3%d8%a7%d8%b2%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بایربهسازدارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d8%a7%d8%b3%da%a9%db%8c%d9%86/",
+      "text": "بایو اسکین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d8%a7%d9%88%db%8c%d9%84/",
+      "text": "بایو اویل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88-%d9%81%d8%b1%d9%85%d9%88%d9%84%d8%a7/",
+      "text": "بایو فرمولا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%a7%db%8c%d9%88%d8%b1%db%8c%d8%ac%db%8c%d9%86%d8%a7%d9%84/",
+      "text": "بایوریجینال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%b1%d8%b3%d8%a7%d9%85-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "برسام فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d8%b1%d9%88%d9%86%d8%b3%d9%88%d9%86/",
+      "text": "برونسون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%86%db%8c%d8%a7%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%a9%d8%b3%d8%b1%db%8c/",
+      "text": "بنیان سلامت کسری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%86%db%8c%d8%a7%d9%86-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%a9%d8%b3%d8%b1%db%8c-bsk/",
+      "text": "بنیان سلامت کسری (BSK) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%a7%d8%b1-%d9%be%d8%a7%db%8c%d8%a7/",
+      "text": "بهار پایا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d9%84%d9%88%d8%aa%d9%88%d8%b3/",
+      "text": "بهداشت فارمد لوتوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b1%d9%88%d8%b2%d8%a7%d9%86-%d8%ac%d9%85/",
+      "text": "بهروزان جم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b3%d8%a7%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بهساز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b3%d8%aa%d8%a7%d9%86-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa/",
+      "text": "بهستان بهداشت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%87%d8%b4%d8%a7%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "بهشاد دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%d9%88%d8%b4-%d8%a7%d9%86%d8%af-%d9%84%d9%85%d8%a8/",
+      "text": "بوش اند لمب (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c-%d8%a7%d8%b3-%da%a9%db%8c/",
+      "text": "بی اس کی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c-%d8%a8%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1%d8%aa/",
+      "text": "بی بی استارت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d8%b3-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "بیس نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%da%a9%d9%86/",
+      "text": "بیکن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d8%aa%db%8c-%d8%b3%db%8c%d9%84%da%a9/",
+      "text": "بیوتی سیلک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d8%aa%db%8c%d9%86/",
+      "text": "بیوتین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d9%84/",
+      "text": "بیول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%a8%db%8c%d9%88%d9%86%db%8c%d8%ac/",
+      "text": "بیونیج (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d9%be%d8%a7%d9%86%d9%88/",
+      "text": "پاپانو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%af-%d8%ac%d9%86%d8%af%db%8c-%d8%b4%d8%a7%d9%be%d9%88%d8%b1/",
+      "text": "پاد جندی شاپور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%a7%d8%af%d9%88%da%a9%d8%b3/",
+      "text": "پارادوکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%b3-%d8%a8%d9%87%d9%88%d8%b2%d8%a7%d9%86-%d8%ac%d9%85/",
+      "text": "پارس بهوزان جم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%a7%d8%b1%d8%b3-%da%af%db%8c%d8%aa%d8%a7-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "پارس گیتا دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%af%db%8c%d8%a7%d8%a8%d8%b3%d8%aa/",
+      "text": "پدیابست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d8%a7%d8%b1%db%8c%d9%86-%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "پرارین پارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d9%86%d8%b3%d9%84%db%8c/",
+      "text": "پرنسلی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%d9%88%d8%af%d8%b1%d9%85%d8%a7/",
+      "text": "پرودرما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d8%b1%db%8c%d9%85/",
+      "text": "پریم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d9%88%d8%b1%d8%b3%db%8c%d9%86%d8%a7/",
+      "text": "پورسینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%d9%88%db%8c%d8%b4-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "پویش درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%be%db%8c-%d8%a7%d9%86-%d8%b3%db%8c-pnc/",
+      "text": "پی ان سی (pnc) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%da%86%d8%b1%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "تچرا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b1%d8%a7%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "ترادا فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "تروویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d8%b3%d9%86%db%8c%d9%85/",
+      "text": "تسنیم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%82%d9%88%db%8c%d8%aa-%da%a9%d9%86%d9%86%d8%af%d9%87-%d9%85%d9%88/",
+      "text": "تقویت کننده مو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%da%a9-%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "تک ژن فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%86%d8%af%db%8c%d8%b3-%d9%88%db%8c%d8%aa%d8%a7/",
+      "text": "تندیس ویتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%d9%88%d9%84%db%8c%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "تولید دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%aa%db%8c%d9%84%d9%88%d8%aa%d8%b3-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "تیلوتس فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ab%d9%85%db%8c%d9%86/",
+      "text": "ثمین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d8%a7%d9%84%db%8c%d9%86%d9%88%d8%b3/",
+      "text": "جالینوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d9%87%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "جهان فارمد آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%d9%88%d9%86%db%8c%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "جونیا فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c/",
+      "text": "جی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c-%d8%a7%d9%85-%d9%88%db%8c-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "جی ام وی نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ac%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a7%d8%b3%d9%be%d8%a7%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "جی فارمداسپادانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%86%d9%88%d8%a7-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "چوا فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ad%da%a9%db%8c%d9%85/",
+      "text": "حکیم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%ae%d9%88%d8%a7%d8%b1%d8%b2%d9%85%db%8c/",
+      "text": "خوارزمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "دارو درمان سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d9%be%da%98%d9%88%d9%87%d8%a7%d9%86-%d9%be%d8%a7%d8%b3%d8%a7%d8%b1%da%af%d8%a7%d8%af/",
+      "text": "داروپژوهان پاسارگاد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d8%a7%d9%86-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "داروسازان فاران شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%db%8c-%da%a9%d9%88%d8%ab%d8%b1/",
+      "text": "داروسازی کوثر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d8%b1%d9%88%d8%b3%d8%a7%d8%b2%db%8c-%d9%85%d9%81%db%8c%d8%af/",
+      "text": "داروسازی مفید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d9%86%d8%a7/",
+      "text": "دانا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%d9%86%d8%b4-%da%af%d8%b3%d8%aa%d8%b1%d8%a7%d9%86-%d8%a8%d8%b1%d9%86%d8%a7-%d8%b3%d9%84%d8%a7%d9%85%d8%aa/",
+      "text": "دانش گستران برنا سلامت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "دایاژن فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d8%b7%d8%a8-%d8%a7%da%a9%d8%b3%db%8c%d8%b1/",
+      "text": "دایان طب اکسیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دایان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a8%d9%87%db%8c%d9%86-%d8%aa%d9%88%d9%84%db%8c%d8%af/",
+      "text": "دایان فارمدبهین تولید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%a7%db%8c%d9%88%d9%86%db%8c%da%a9%d8%b3-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دایونیکس فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%be%db%8c/",
+      "text": "دپی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d8%b3%d8%a7-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "درسا دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d8%aa%db%8c%d9%be%db%8c%da%a9/",
+      "text": "درماتیپیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d8%b3%db%8c%d9%81/",
+      "text": "درماسیف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%da%af%d9%88%d8%b1/",
+      "text": "درماگور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%d8%a7%db%8c%d9%86/",
+      "text": "درمالاین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d8%b3%d8%aa/",
+      "text": "درمالیست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d9%81%d8%aa/",
+      "text": "درمالیفت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%da%a9%d8%b3/",
+      "text": "درمکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d9%88%d9%be%d9%86/",
+      "text": "درموپن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d9%88%d9%84%db%8c%d9%88/",
+      "text": "درمولیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%d8%a8%d9%86/",
+      "text": "دکتر بن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%da%98%db%8c%d9%84%d8%a7/",
+      "text": "دکتر ژیلا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1%da%af%db%8c%d9%84%d8%b1%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c%d8%a7%d9%86/",
+      "text": "دکترگیل(رازان فارمد ایرانیان) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%84%d8%a8%d8%b3%d8%aa%d9%88/",
+      "text": "دلبستو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%86%db%8c%d8%a7-%d8%af%d8%a7%d8%b1%d9%88-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "دنیا دارو سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%d8%a8%db%8c%d8%b3/",
+      "text": "دوبیس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%da%a9%d8%b1%db%8c/",
+      "text": "دوکری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%d9%88%d9%88%d9%86-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "دوون فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c-%d8%b3%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "دی سان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c%d9%85%d9%88%d9%86%d8%af/",
+      "text": "دیموند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%af%db%8c%d9%86%d9%87/",
+      "text": "دینه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%a8%d9%88-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "رابو فارمد آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b2%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c%d8%a7%d9%86/",
+      "text": "رازان فارمدایرانیان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b2%da%a9/",
+      "text": "رازک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d8%b3%d9%86/",
+      "text": "راسن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%a7%d9%85%d9%88%d9%81%d8%a7%d8%b1%d9%85%db%8c%d9%86/",
+      "text": "راموفارمین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%da%a9%d9%84%db%8c%d9%86/",
+      "text": "رزاکلین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%d9%84%db%8c%d8%a7/",
+      "text": "رزالیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b2%d8%a7%d9%88%db%8c%d8%aa/",
+      "text": "رزاویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%da%98%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "رژودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d8%b4%d8%af-%d9%85%d8%ac%d8%af%d8%af-%d9%85%d9%88%d9%87%d8%a7/",
+      "text": "رشد مجدد موها (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%86%db%8c%d9%88/",
+      "text": "رنیو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%87%d8%a7/",
+      "text": "رها (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%d8%b2-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "روز دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%da%98%db%8c%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "روژین فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%d9%88%d9%84%d9%86%d8%af/",
+      "text": "رولند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%da%86%d9%85%d9%88%d9%86%d8%af/",
+      "text": "ریچموند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%d8%ad%d8%a7%d9%86%d9%87/",
+      "text": "ریحانه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b1%db%8c%d9%86%da%a9%d9%88%d9%86/",
+      "text": "رینکون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%d8%b1%d8%af%d8%a8%d9%86%d8%af/",
+      "text": "زردبند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%d9%87%d8%b1%d8%a7%d9%88%db%8c/",
+      "text": "زهراوی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d8%b3%d8%aa-%d8%a7%d8%b1%d9%88%d9%86%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "زیست اروند فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d8%b3%d8%aa-%d8%aa%d8%ae%d9%85%db%8c%d8%b1/",
+      "text": "زیست تخمیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b2%db%8c%d9%86%da%a9%d9%88%d9%87%d9%84%d8%ab/",
+      "text": "زینکوهلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d8%a7%da%a9-%d8%a2%d9%86%d8%af%d8%b1%d9%84/",
+      "text": "ژاک آندرل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d9%86-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1/",
+      "text": "ژن استار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%d9%86%d9%88%d8%a8%d8%a7%db%8c%d9%88%d8%aa%db%8c%da%a9/",
+      "text": "ژنوبایوتیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%98%db%8c%d9%84-%d8%a8%d9%88%d8%aa%d9%87/",
+      "text": "ژیل بوته (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%d8%a7%d8%b3-%d9%85%d8%af%d8%b2/",
+      "text": "ساپلاس مدز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%da%a9%d8%b3/",
+      "text": "ساپلکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%be%d9%84%d9%86%d8%af-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "ساپلند نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d8%ac-%d9%be%d8%a7%d8%af-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "ساج پاد دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d8%b3%db%8c%d9%81/",
+      "text": "سان سیف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d8%b3%db%8c%d9%84%da%a9/",
+      "text": "سان سیلک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "سان لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "سانا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%d8%b3%d8%aa%d9%88%d9%84/",
+      "text": "سانستول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%d9%86%db%8c%d9%88%d8%b1%d8%a7/",
+      "text": "سانیورا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a7%db%8c%d9%86-%d8%a7%d8%b3%da%a9%db%8c%d9%86/",
+      "text": "ساین اسکین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%a8%d8%ad%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "سبحان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%aa%d8%a7%d8%b1%da%af%d8%a7%d9%86-%d9%86%db%8c%da%a9/",
+      "text": "ستارگان نیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%aa%d8%a7%da%af%d8%b1%db%8c%d9%86/",
+      "text": "ستاگرین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%b1%d9%88%db%8c%d9%86%d8%a7/",
+      "text": "سروینا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d8%b1%db%8c%d8%aa%d8%a7/",
+      "text": "سریتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d9%be%d8%b1%d9%85%d9%88%d9%86-%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "سلامت پرمون امین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%da%af%d8%b3%d8%aa%d8%b1-%d8%a2%d8%b1%d8%aa%db%8c%d9%85%d8%a7%d9%86/",
+      "text": "سلامت گستر آرتیمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%85%d8%b1%d8%b7%d8%a8-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "سمرطب درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%86%d8%af%d8%b1%d9%88%d8%b3/",
+      "text": "سندروس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%d9%88%d9%be%d8%b1%d8%a7%d8%a8%db%8c%d9%88%d9%86/",
+      "text": "سوپرابیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c-%da%af%d9%84/",
+      "text": "سی گل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d8%a7%d9%86%d9%88%da%a9%d9%88%d8%a8%d8%a7%d9%84%d8%a7%d9%85%db%8c%d9%86/",
+      "text": "سیانوکوبالامین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%85%d9%be%d9%84%db%8c-%db%8c%d9%88-simple-you/",
+      "text": "سیمپلی یو (Simple You) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "سیمرغ داروی عطار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%86%d8%b1%d9%87/",
+      "text": "سینره (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b3%db%8c%d9%88%d9%86%d8%af/",
+      "text": "سیوند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d8%b1%da%a9%d8%aa-%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "شرکت دارو درمان سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%81%d8%a7/",
+      "text": "شفا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%87%d8%a7%d8%a8-%d8%af%d8%b1%d9%85%d8%a7%d9%86/",
+      "text": "شهاب درمان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%87%d8%b1-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "شهر دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b4%d9%88%d8%aa%d8%b3-%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "شوتس ویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b6%d8%af%d8%b1%db%8c%d8%b2%d8%b4/",
+      "text": "ضدریزش (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b9%d8%a8%db%8c%d8%af%db%8c/",
+      "text": "عبیدی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d8%b9%d8%b1%d8%b4%db%8c%d8%a7/",
+      "text": "عرشیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a7%d9%86-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "فاران شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a8%d9%86/",
+      "text": "فاربن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7-%d8%b4%db%8c%d9%85%db%8c/",
+      "text": "فارما شیمی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "فارمالایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%85%d8%af%db%8c%da%a9%d9%88/",
+      "text": "فارمامدیکو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%a7%d9%86%d9%88%d8%aa%d8%b1%d8%a7/",
+      "text": "فارمانوترا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d8%af-%d8%a7%d9%84%d9%86%d8%a7%d9%85%d9%87%d8%b1%d9%be%d8%a7%d8%b1%d8%b3%db%8c%d8%a7%d9%86/",
+      "text": "فارمد النامهرپارسیان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d9%85%d9%88%d8%af%d8%a7%db%8c%d8%aa%db%8c%da%a9%d8%a7/",
+      "text": "فارمودایتیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b3%da%a9%d8%a7/",
+      "text": "فاسکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%a7%d9%86%d8%aa%d9%88%d9%85/",
+      "text": "فانتوم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9/",
+      "text": "فرابیوتیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%af%d8%a7%d8%af-%d8%a8%d9%84%d9%88%d8%b7-%d8%b1%d8%a7%d8%af%db%8c%d9%86/",
+      "text": "فرداد بلوط رادین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d8%b4%d8%aa%d9%87-%d8%ac%d9%88%db%8c%d8%a7%d9%86/",
+      "text": "فرشته جویان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%85%d9%88%d9%84%db%8c%d8%aa%d8%af-%d8%b3%d8%a7%db%8c%d9%86%d8%b3%d8%b2/",
+      "text": "فرمولیتد ساینسز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%88%d8%ba-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d9%85%d9%87%d8%b1%da%af%d8%a7%d9%86/",
+      "text": "فروغ سلامت مهرگان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d8%b1%d9%88%d9%86%db%8c%d8%a7/",
+      "text": "فرونیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%84%d9%88%d8%b1%db%8c%d8%b3%d9%88%d9%86/",
+      "text": "فلوریسون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%85%d9%88%d8%b1%d9%87/",
+      "text": "فموره (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%86%db%8c%da%a9%d8%b3/",
+      "text": "فنیکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a7%d8%b1/",
+      "text": "فول استار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%84%db%8c%da%a9%d8%a7/",
+      "text": "فولیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%d9%88%d9%85%db%8c%da%98%d9%86/",
+      "text": "فومیژن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b1%d9%87%d9%88%d9%86-%d9%87%d9%84%d8%ab/",
+      "text": "فیرهون هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b1%d9%87%db%8c%d9%88%d9%86-%d9%87%d9%84%d8%ab/",
+      "text": "فیرهیون هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b4%d8%b1-%d9%81%d9%84%da%a9%d8%b3%d8%a7%d9%86/",
+      "text": "فیشر فلکسان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%81%db%8c%d8%b4%d8%b1-%da%a9%db%8c%d9%86%d8%af%d8%b1/",
+      "text": "فیشر کیندر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%82%d8%a7%d8%a6%d9%85-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "قائم دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d8%b1%d8%aa%d8%a7/",
+      "text": "کارتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d8%b1%d9%86/",
+      "text": "کارن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%a7%d9%85%d8%a7%d9%86/",
+      "text": "کامان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%be%d9%88%d9%86%db%8c%da%a9%d8%a7/",
+      "text": "کپسول پونیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d8%b1%db%8c%d9%88%da%af%d8%a7%d8%b1%d8%af/",
+      "text": "کریوگارد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%84%d8%a7%da%98%db%8c%d9%86%d9%88/",
+      "text": "کلاژینو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%84%db%8c%d9%88%d9%86/",
+      "text": "کلیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-%d9%86%db%8c%d9%84%d8%b2/",
+      "text": "کمپلکس نیلز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%d9%88%d8%b4%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "کوشان فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d8%af%d9%88%db%8c%d8%aa/",
+      "text": "کیدویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%d8%af%d8%a7%d8%b1%d9%88-%d8%b3%d9%be%d9%87%d8%b1/",
+      "text": "کیمیادارو سپهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%d8%b1%d8%a7/",
+      "text": "کیمیارا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%a9%d8%a7%d9%84%d8%a7%db%8c-%d8%b1%d8%a7%d8%b2%db%8c/",
+      "text": "کیمیاکالای رازی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%af%d8%b1/",
+      "text": "کیمیاگر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%85%db%8c%d8%a7%da%af%d8%b1%d8%b7%d9%88%d8%b3/",
+      "text": "کیمیاگرطوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%a9%db%8c%d9%88-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "کیو فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d8%b1%d9%81%d8%aa%da%af%db%8c-%d8%b9%d8%b6%d9%84%d8%a7%d9%86%db%8c/",
+      "text": "گرفتگی عضلانی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d8%b3%d8%aa%d8%b1%d8%b4-%d9%85%db%8c%d9%84%d8%a7%d8%af-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "گسترش میلاد فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d9%84-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "گل دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%d9%84%d8%af%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "گلدن لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%db%8c%d8%a7%d9%87-%d8%a7%d8%b3%d8%a7%d9%86%d8%b3/",
+      "text": "گیاه اسانس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%da%af%db%8c%d8%aa%db%8c-%d8%b3%d9%84%d8%a7%d9%85%d8%aa-%d8%a2%d8%b1%db%8c%d8%a7/",
+      "text": "گیتی سلامت آریا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d8%a8%d8%b1%d8%a7%d8%aa%d9%88%d8%b1%db%8c%d8%b2%da%af%d8%b1%d8%a7%d9%85%d8%b1/",
+      "text": "لابراتوریزگرامر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d9%81%d8%a7%d8%b1%d8%b1/",
+      "text": "لافارر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%da%a9%d9%88%db%8c%db%8c%d9%86%d8%aa%d8%a7/",
+      "text": "لاکویینتا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%d9%85%db%8c%d9%86%db%8c%d9%86/",
+      "text": "لامینین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%a7%db%8c%d9%81-%d8%a2%d9%86/",
+      "text": "لایف آن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d8%b3%db%8c%d9%81%d8%a7%d9%85%d8%a7/",
+      "text": "لسیفاما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d9%88-%d9%84%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "لو لی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%d9%88%d8%b3%d9%84/",
+      "text": "لوسل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%84%db%8c%d8%b3%d9%81%d8%a7%d9%85%d8%a7/",
+      "text": "لیسفاما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%a7%db%8c/",
+      "text": "مای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%a7%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2/",
+      "text": "مای ویتامینز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%aa%db%8c%d9%86-%d8%a2%d8%b3%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "متین آسا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%af%db%8c%d9%84%d9%86/",
+      "text": "مدیلن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%b1%d8%b2-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "مرز فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d8%b3%da%a9%d9%86-%d8%b7%d8%a8%db%8c%d8%b9%db%8c/",
+      "text": "مسکن طبیعی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%a9%d8%b3-%d9%85%d8%a7%d8%b3%d9%84/",
+      "text": "مکس ماسل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%a9%d8%b3-%d9%85%d8%a7%d8%b3%d9%84-%d8%a2%d9%85%d8%b1%db%8c%da%a9%d8%a7/",
+      "text": "مکس ماسل آمریکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%da%af%d9%86%d9%88%d9%85/",
+      "text": "مگنوم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%87%d8%a8%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "مهبان دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%87%d8%b1-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "مهر دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%be%da%a9/",
+      "text": "موپک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%86%d8%b1%d9%85%d8%a7%d9%84/",
+      "text": "مولتی نرمال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%86%d8%af%db%8c-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "موندی فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%d9%88%d9%86%d9%88%da%a9%d9%85-%d9%81%d8%a7%d8%b1%d9%85/",
+      "text": "مونوکم فارم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%85%db%8c%d9%84%db%8c%d8%aa%d9%88/",
+      "text": "میلیتو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a6%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "نئودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a7%d9%86%d9%88-%d8%a7%d9%84%d9%88%d9%86%d8%af-%d8%a2%d8%b1%d8%a7%d8%af/",
+      "text": "نانو الوند آراد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%a7%d9%86%d9%88-%d8%ad%db%8c%d8%a7%d8%aa-%d8%af%d8%a7%d8%b1%d9%88/",
+      "text": "نانو حیات دارو (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%86%d8%b1%d8%a7%d9%84-%d9%88%d8%b1%d8%af/",
+      "text": "نچرال ورد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%86%d8%b1%d8%a7%d9%84-%d9%88%d8%b1%d9%84%d8%af/",
+      "text": "نچرال ورلد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%b3%d8%aa%d9%84%d9%87/",
+      "text": "نستله (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d8%b3%d8%aa%d9%84%d9%87-%d9%87%d9%84%d8%ab-%d8%b3%d8%a7%db%8c%d9%86%d8%b3/",
+      "text": "نستله هلث ساینس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84/",
+      "text": "نکستایل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%da%a9%d8%b3%d9%88%d8%b3/",
+      "text": "نکسوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%a7%da%a9%d9%86%d9%87/",
+      "text": "نواکنه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d9%be%d8%b1%db%8c%d8%aa/",
+      "text": "نوپریت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%d8%a7%da%a9%d8%b3/",
+      "text": "نوتراکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%db%8c-%d8%b3%d9%86%d8%aa%d8%b1%db%8c/",
+      "text": "نوتری سنتری (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%db%8c%d8%a7/",
+      "text": "نوتریشیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%aa%da%a9-%d9%81%d8%a7%d8%b1/",
+      "text": "نوتک فار (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%b1%d9%85-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "نورم لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%da%98%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-%da%a9%d8%a7%d8%b3%d9%be%db%8c%d9%86/",
+      "text": "نوژن فارمد کاسپین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d8%b4%d8%a7%d8%af/",
+      "text": "نوشاد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%d9%81%d8%b1%d9%85%d8%a7-%d9%86%da%86%d8%b1%d8%a7%d9%84%d8%b2/",
+      "text": "نوفرما نچرالز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%da%a9%d8%b3/",
+      "text": "نوکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%d9%88%db%8c%d8%a7%d9%88%db%8c%da%98%d9%86-%d8%a2%d8%b1%db%8c%d8%a7%d9%86/",
+      "text": "نویاویژن آریان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%d8%a7%da%a9/",
+      "text": "نیاک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%86%d8%b1%d8%b2-%d8%a7%d9%88%d9%86%d9%84%db%8c/",
+      "text": "نیچرز اونلی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%86%d8%b1%d8%b2-%d9%be%d9%84%d9%86%d8%aa%db%8c/",
+      "text": "نیچرز پلنتی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%da%a9%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af%d9%85%d9%87%d8%b1/",
+      "text": "نیکان فارمدمهر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%86%db%8c%d9%88%d8%a2/",
+      "text": "نیوآ (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%d9%86%d8%a7%d8%af%db%8c/",
+      "text": "هانادی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%d9%86%d8%b3%d8%a7%d9%84/",
+      "text": "هانسال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%db%8c-%da%a9%d8%b1/",
+      "text": "های کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%a7%db%8c-%d9%87%d9%84%d8%ab/",
+      "text": "های هلث (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%af-%d8%a7%d9%86%d8%af-%d8%b4%d9%88%d9%84%d8%af%d8%b1%d8%b2/",
+      "text": "هد اند شولدرز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%b1%d8%a8%d8%a7%d9%88%db%8c%d9%88%d8%a7-herbaviva/",
+      "text": "هرباویوا (Herbaviva) (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d8%b1%d9%85%d8%b3/",
+      "text": "هرمس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%da%af%d9%85%d8%aa%d8%a7%d9%86-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%ba%d8%b1%d8%a8/",
+      "text": "هگمتان داروی غرب (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%da%af%d9%88%d8%b1/",
+      "text": "هگور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af/",
+      "text": "هلث اید (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d8%a8%d8%b1%d8%b3%d8%aa/",
+      "text": "هلث برست (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab-%d9%be%d9%84%d9%86/",
+      "text": "هلث پلن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab%db%8c-%d9%85%db%8c%d9%86/",
+      "text": "هلثی مین (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%84%d8%ab%db%8c%da%a9%d8%a7/",
+      "text": "هلثیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%88%da%af%d8%b1-%d8%af%d8%a7%d8%b1%d9%88-%d8%af%d8%a7%d9%86%d8%b4/",
+      "text": "هوگر دارو دانش (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%d9%88%d9%84%db%8c%d8%b3%d8%aa%db%8c%da%a9%d8%a7/",
+      "text": "هولیستیکا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%db%8c%d8%af%d8%b1%d9%88%d8%af%d8%b1%d9%85/",
+      "text": "هیدرودرم (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%87%db%8c%d9%85%d8%a7%d9%84%db%8c%d8%a7/",
+      "text": "هیمالیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d8%a7%d9%86-%d8%a7-%d8%af%db%8c/",
+      "text": "وان ا دی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%da%86%d9%87/",
+      "text": "وچه (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d8%b3%d8%aa%d8%a7%da%98%d9%86-%d9%be%d8%a7%d8%b1%d8%b3/",
+      "text": "وستاژن پارس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d9%84%d9%81%d9%88%d8%b1%d8%a7/",
+      "text": "ولفورا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%d9%86%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af/",
+      "text": "وندا فارمد (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa/",
+      "text": "ویت (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa-%d8%a7%d8%b3%da%a9%d8%a7%db%8c/",
+      "text": "ویت اسکای (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9%d8%b3/",
+      "text": "ویتابیوتیکس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%d8%af%db%8c%d8%a7/",
+      "text": "ویتاپدیا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%d8%b1%d8%a7/",
+      "text": "ویتاپرا (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%be%db%8c/",
+      "text": "ویتاپی (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%b1%d9%85%d9%88%d9%86%db%8c%d9%84/",
+      "text": "ویتارمونیل (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d8%b4%d9%88%d8%b1/",
+      "text": "ویتاشور (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84-%da%a9%d8%b1/",
+      "text": "ویتال کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%d9%86%d8%af/",
+      "text": "ویتالند (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%d9%88%d8%ac%db%8c%da%a9/",
+      "text": "ویتالوجیک (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%db%8c-%d8%aa%d9%88%d9%86/",
+      "text": "ویتالی تون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%84%db%8c%d8%b1/",
+      "text": "ویتالیر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d9%84%d8%a7%db%8c%d9%81/",
+      "text": "ویتامین لایف (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d9%87%d8%a7%d9%88%d8%b3/",
+      "text": "ویتامین هاوس (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2-%d8%a2%d9%84%d8%aa%d9%88%d9%86/",
+      "text": "ویتامینز آلتون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%86/",
+      "text": "ویتان (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%a7/",
+      "text": "ویتان فارما (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%a7%d9%88%d9%84/",
+      "text": "ویتاول (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d8%aa%d8%b3%da%a9%d8%a7%db%8c-%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%d9%86/",
+      "text": "ویتسکای نوتریشن (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%84%db%8c-%da%a9%d8%b1/",
+      "text": "ویلی کر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7-%d9%be%d9%88%d8%af%d8%b1/",
+      "text": "ویوا پودر (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%d8%aa%d9%88%d9%86/",
+      "text": "ویواتون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%d8%aa%db%8c%d9%88%d9%86/",
+      "text": "ویواتیون (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%d9%88%db%8c%d9%88%d8%a7%da%a9%db%8c%d8%af%d8%b2/",
+      "text": "ویواکیدز (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/brand/%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "یوروویتال (0)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/",
+      "text": "ساشه نیوترون کلسیم (1000 میلی گرم) سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=20224",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "شربت سیموویت کلسیم+منیزیم+زینک+ویتامین د۳(200 میلی لیتر) سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "قرص کلسیم 600 میلی گرم نکستایل (60 عددی)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%86%da%a9%d8%b3%d8%aa%d8%a7%db%8c%d9%84-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%aa%d8%a7%d9%81%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%af%db%8c-%da%a9%d8%a7%d8%b1%d9%86-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%aa%d8%a7%d9%81%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%af%db%8c-%da%a9%d8%a7%d8%b1%d9%86-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%aa%d8%a7%d9%81%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%af%db%8c-%da%a9%d8%a7%d8%b1%d9%86-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "تافی کلسیم دی کارن (60 عددی)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%aa%d8%a7%d9%81%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%af%db%8c-%da%a9%d8%a7%d8%b1%d9%86-60-%d8%b9%d8%af%d8%af%db%8c/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-6-%d9%be%d9%84%d8%a7%d8%b3-%d8%a2%d9%86%d8%aa%db%8c-%d8%a7%db%8c%d8%ac%db%8c%d9%86%da%af-60-%d8%b9/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-6-%d9%be%d9%84%d8%a7%d8%b3-%d8%a2%d9%86%d8%aa%db%8c-%d8%a7%db%8c%d8%ac%db%8c%d9%86%da%af-60-%d8%b9/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c-%da%a9%d9%84%d8%b3%db%8c%d9%85-6-%d9%be%d9%84%d8%a7%d8%b3-%d8%a2%d9%86%d8%aa%db%8c-%d8%a7%db%8c%d8%ac%db%8c%d9%86%da%af-60-%d8%b9/",
+      "text": "کپسول لیکوئید کلسیم 6 پلاس آنتی ایجینگ (60 عددی)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=10466",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-600%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84/",
+      "text": "قرص کلسیم (600میلی گرم) یوروویتال",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=10412",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85-240-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85-240-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85-240-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "شربت کلسیم (240 میلی لیتر) سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85-240-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%88-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-60-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%88-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-60-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%88-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-60-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c/",
+      "text": "قرص کلسیم و ویتامین D3 (60 عددی) سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=9464",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%88-%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%88-%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%88-%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/",
+      "text": "قرص کلسیمو دی (30 عددی) سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=9461",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%da%a9%d9%84%d8%aa%da%a9%d8%b3%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c%d8%af%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%be%d9%84%d8%a7%d8%b3/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%da%a9%d9%84%d8%aa%da%a9%d8%b3%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c%d8%af%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%be%d9%84%d8%a7%d8%b3/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%da%a9%d9%84%d8%aa%da%a9%d8%b3%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c%d8%af%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%be%d9%84%d8%a7%d8%b3/",
+      "text": "کپسول استئوکلتکس(لیکوئیدکلسیم پلاس )",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a7%d8%b3%d8%aa%d8%a6%d9%88%da%a9%d9%84%d8%aa%da%a9%d8%b3%d9%84%db%8c%da%a9%d9%88%d8%a6%db%8c%d8%af%da%a9%d9%84%d8%b3%db%8c%d9%85-%d9%be%d9%84%d8%a7%d8%b3/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c-%d9%85%d8%af-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d8%aa%d8%b1%d8%a7%d8%aa-%d9%be%d9%84%d8%a7%d8%b3-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c-%d9%85%d8%af-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d8%aa%d8%b1%d8%a7%d8%aa-%d9%be%d9%84%d8%a7%d8%b3-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c-%d9%85%d8%af-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d8%aa%d8%b1%d8%a7%d8%aa-%d9%be%d9%84%d8%a7%d8%b3-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "قرص کلسی مد (کلسیم سیترات پلاس) سیمرغ داروی عطار (30عددی)",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product&add-to-cart=8592",
+      "text": "افزودن به سبد خرید",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "مشاهده سریع",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "افزودن به علاقه مندی ها",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "قرص جوشان کلسیم سیمرغ داروی عطار",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "اطلاعات بیشتر",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/page/2/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "2",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/3/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "3",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/4/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "4",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/14/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "14",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/15/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "15",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/16/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "16",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/2/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "→",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/orders/",
+      "text": "سفارشات من",
+      "rel": ""
+    },
+    {
+      "url": "https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "داروخانه: 051433344359",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "پیگیری سفارشات: 09337735451",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d8%b1%da%af%d9%87-%d8%a7%d8%b5%d9%84%db%8c/",
+      "text": "خرید آنلاین دارو و مکمل ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "لیست علاقه مندی ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "ورود / ثبت نام",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "بستن",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&post_type=product",
+      "text": "برگشت به ورود",
+      "rel": ""
+    }
+  ],
+  "images": [
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-Calcium-1000-mg-1-510x510-1-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/07/calcium-mag-510x510-1-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2023/02/Nextyle-Calcium-600-mg60-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2023/01/HUYH2wyiFhVgKsYfQ3f5Em0pyueJfgDimFVJqFx8-300x300.webp",
+      "alt": "",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/08/DJmQhhCD9I0eP1-F-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/08/5744-300x300.webp",
+      "alt": "",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/08/EurhoVital-Calcium-600-mg-and-Vitamin-D-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/06/calcium-simorgh-min-1-300x300.jpg",
+      "alt": "شربت کلسیم",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/04/15261417508202051712.jpg",
+      "alt": "قرص کلسیم و ویتامین D3",
+      "width": "250",
+      "height": "250",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/04/8307-300x300.webp",
+      "alt": "قرص کلسیمو دی",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2022/01/الیت-کپسول-استئو-کلتکس-لیکوئید-کلسیم-پلاس-elite-osteo-caltex-300x300.jpg",
+      "alt": "",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2021/12/کلسیم.jpg",
+      "alt": "قرص کلسی مد (کلسیم سیترات پلاس)",
+      "width": "250",
+      "height": "250",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2021/12/calciumeff-300x300-1.jpg",
+      "alt": "قرص جوشان کلسیم",
+      "width": "300",
+      "height": "300",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/shield-1-1-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/delivery-truck-1-1-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/credit-card1-1-1-12.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "",
+      "width": "219",
+      "height": "72",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/photo_2025-09-08_10-41-30-663x1024.jpg",
+      "alt": "",
+      "width": "663",
+      "height": "1024",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/rezi.webp",
+      "alt": "",
+      "width": "150",
+      "height": "150",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/namad3.png",
+      "alt": "",
+      "width": "290",
+      "height": "300",
+      "loading": "lazy"
+    }
+  ],
+  "tables": [],
+  "display_values": [
+    {
+      "class": "wd-breadcrumbs woocommerce-breadcrumb",
+      "text": "خانه / فروشگاه / نتیجه جستجو برای “کلسیم”"
+    },
+    {
+      "class": "price",
+      "text": "117,900 تومان قیمت اصلی: 117,900 تومان بود. 106,100 تومان قیمت فعلی: 106,100 تومان."
+    },
+    {
+      "class": "price",
+      "text": "139,700 تومان قیمت اصلی: 139,700 تومان بود. 125,700 تومان قیمت فعلی: 125,700 تومان."
+    },
+    {
+      "class": "price",
+      "text": "228,000 تومان"
+    },
+    {
+      "class": "price",
+      "text": "163,500 تومان"
+    },
+    {
+      "class": "price",
+      "text": "1,036,000 تومان"
+    },
+    {
+      "class": "price",
+      "text": "605,000 تومان"
+    },
+    {
+      "class": "price",
+      "text": "87,900 تومان قیمت اصلی: 87,900 تومان بود. 50,000 تومان قیمت فعلی: 50,000 تومان."
+    },
+    {
+      "class": "price",
+      "text": "171,700 تومان قیمت اصلی: 171,700 تومان بود. 154,500 تومان قیمت فعلی: 154,500 تومان."
+    },
+    {
+      "class": "price",
+      "text": "97,000 تومان قیمت اصلی: 97,000 تومان بود. 87,300 تومان قیمت فعلی: 87,300 تومان."
+    },
+    {
+      "class": "price",
+      "text": "117,500 تومان قیمت اصلی: 117,500 تومان بود. 115,000 تومان قیمت فعلی: 115,000 تومان."
+    },
+    {
+      "class": "price",
+      "text": "267,300 تومان قیمت اصلی: 267,300 تومان بود. 240,500 تومان قیمت فعلی: 240,500 تومان."
+    },
+    {
+      "class": "price",
+      "text": "59,000 تومان قیمت اصلی: 59,000 تومان بود. 53,100 تومان قیمت فعلی: 53,100 تومان."
+    }
+  ],
+  "resources": [
+    "https://daromarket.com/comments/feed/",
+    "https://daromarket.com/feed/",
+    "https://daromarket.com/shop/feed/",
+    "https://daromarket.com/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.1.6",
+    "https://daromarket.com/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.1.6",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/login.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/main.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/login.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/main.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/scrollTo.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/select2.min.js",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/frontend.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/webpack-pro.runtime.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-divider-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-heading-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-icon-box-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-icon-list-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-image-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.53.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/regular.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/saman-woocommerce2/assets/user_style.css?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/css/mgwoocommercebrands.css?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/js/mgwoocommercebrands.js?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/css/select2.css?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/accounting/accounting.min.js?ver=0.4.2",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/add-to-cart-variation.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/add-to-cart.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/cart-fragments.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/order-attribution.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/price-slider.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/woocommerce.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/jquery-blockui/jquery.blockUI.min.js?ver=2.7.0-wc.10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/jquery-ui-touch-punch/jquery-ui-touch-punch.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/js-cookie/js.cookie.min.js?ver=2.1.4-wc.10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/sourcebuster/sourcebuster.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/base-deferred.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-accordion-wpb-elem-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-accordion.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-button.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-info-box-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-search-style-default.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-search-style-with-bg.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-cart-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-cart-side.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-category-nav.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-mobile-nav.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-my-account-dropdown-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-search-form-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-search-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-opt-scroll-stick.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-opt-sticky-shadow.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-elem-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-elementor-pro-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-rank-math-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-magnific-popup-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-arrows-critical.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-arrows-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-pagin-critical.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-pagin.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-animations-transform.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-nav-vertical-design-default.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-nav-vertical-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-notices-general.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-sticky-loader.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-transform.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/opt-off-canvas-sidebar-critical.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/opt-off-canvas-sidebar.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/opt-scrolltotop.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/opt-shop-off-canvas-sidebar.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/page-search-results-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-dropdown-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-form.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-results.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/widget-general.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-categories-loop-default-old.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-categories-loop-old.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-categories-loop.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-loop-prod-el-base.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-loop-prod-predefined-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-block-notices-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-login-form.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-loop-prod-add-btn-replace.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-product-labels-default.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-product-labels.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-quantity.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-shop-loop-head-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-swatches-base.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-swatches-filter.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-widget-checkboxes.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-opt-products-bg.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-opt-products-shadow.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-product-loop-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-product-loop-standard.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-shop-el-filters-area.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-shop-el-order-by-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-shop-page-title-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-layered-nav-stock-status.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-price-filter.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-product-list.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-shopping-cart.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-slider-price-filter.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-wd-layered-nav.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woocommerce-base-deferred.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woocommerce-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/autocomplete.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/device.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/magnific-popup.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/pjax.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/swiper.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/tooltips.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/elements/accordion.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/ajaxSearch.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/backHistory.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/btnsToolTips.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/clearSearch.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/clickOnScrollButton.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/elementor-integration.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/helpers.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/hiddenSidebar.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/lazyLoading.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/scrollBar.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/scrollTop.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/swiperInit.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/header/headerBuilder.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/menuOffsets.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/menuSetUp.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/mobileNavigation.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/actionAfterAddToCart.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/addToCartAllTypes.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/ajaxFilters.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/cartWidget.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/filtersArea.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/headerCategoriesMenu.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/loginDropdown.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/miniCartQuantity.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/onRemoveFromCart.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/productImagesGallery.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/productsLoadMore.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/quickShop.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/quickView.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/shopPageInit.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/sortByWidget.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/stickySidebarBtn.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/swatchesVariations.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/updateCartFragmentsFix.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/wishlist.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/woocommercePriceSlider.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/woocommerceQuantity.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/woodmartCompare.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/rtl.css",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-180x180.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-192x192.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-32x32.png",
+    "https://daromarket.com/wp-content/uploads/elementor/css/post-10.css?ver=1787561032",
+    "https://daromarket.com/wp-content/uploads/elementor/css/post-17643.css?ver=1787561032",
+    "https://daromarket.com/wp-includes/js/dist/hooks.min.js?ver=7496969728ca0f95732d",
+    "https://daromarket.com/wp-includes/js/dist/i18n.min.js?ver=781d11515ad3d91786ec",
+    "https://daromarket.com/wp-includes/js/imagesloaded.min.js?ver=5.0.0",
+    "https://daromarket.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+    "https://daromarket.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+    "https://daromarket.com/wp-includes/js/jquery/ui/core.min.js?ver=1.13.3",
+    "https://daromarket.com/wp-includes/js/jquery/ui/mouse.min.js?ver=1.13.3",
+    "https://daromarket.com/wp-includes/js/jquery/ui/slider.min.js?ver=1.13.3",
+    "https://daromarket.com/wp-includes/js/underscore.min.js?ver=1.13.8",
+    "https://daromarket.com/wp-includes/js/wp-util.min.js?ver=7.0.4",
+    "https://daromarket.com/wp-json/",
+    "https://daromarket.com/xmlrpc.php",
+    "https://daromarket.com/xmlrpc.php?rsd=",
+    "https://fonts.googleapis.com",
+    "https://gmpg.org/xfn/11",
+    "https://unpkg.com"
+  ],
+  "structured_data": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://daromarket.com/#organization",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "url": "https://daromarket.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://daromarket.com/#website",
+          "url": "https://daromarket.com",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "SearchResultsPage",
+          "@id": "https://daromarket.com/search/%DA%A9%D9%84%D8%B3%DB%8C%D9%85/#webpage",
+          "url": "https://daromarket.com/search/%DA%A9%D9%84%D8%B3%DB%8C%D9%85/",
+          "name": "کلسیم - دارومارکت| داروخانه آنلاین",
+          "isPartOf": {
+            "@id": "https://daromarket.com/#website"
+          },
+          "inLanguage": "fa-IR"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org/",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "name": "خانه",
+            "@id": "https://daromarket.com"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "name": "فروشگاه",
+            "@id": "https://daromarket.com/shop/"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "name": "نتیجه جستجو برای &amp;ldquo;کلسیم&amp;rdquo;",
+            "@id": "/?s=%D9%83%D9%84%D8%B3%DB%8C%D9%85&amp;post_type=product"
+          }
+        }
+      ]
+    }
+  ],
+  "functional_text": [
+    "جستجو",
+    "ورود",
+    "ایجاد یک حساب کاربری",
+    "رمز عبور",
+    "رمز عبور خود را فراموش کرده اید؟",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "دسته بندی کالاها",
+    "همه محصولات",
+    "پیگیری سفارشات",
+    "فیلتر موجودی دارومارکت و تخفیف ها",
+    "محصولات موجود",
+    "برند ها",
+    "فیلتر براساس قیمت:",
+    "حداقل قیمت",
+    "ناحیه قیمتی",
+    "نتیجه جستجو برای “کلسیم”",
+    "نمایش 1–12 از 183 نتیجه",
+    "نمایش سایدبار",
+    "نمایش",
+    "مرتب سازی بر اساس",
+    "میانگین امتیاز",
+    "قیمت: کم به زیاد",
+    "قیمت: زیاد به کم",
+    "مقایسه",
+    "افزودن به علاقه مندی ها",
+    "قیمت اصلی: 117,900 تومان بود.",
+    "قیمت فعلی: 106,100 تومان.",
+    "افزودن به سبد خرید",
+    "قیمت اصلی: 139,700 تومان بود.",
+    "قیمت فعلی: 125,700 تومان.",
+    "قیمت اصلی: 87,900 تومان بود.",
+    "قیمت فعلی: 50,000 تومان.",
+    "قیمت اصلی: 171,700 تومان بود.",
+    "قیمت فعلی: 154,500 تومان.",
+    "قیمت اصلی: 97,000 تومان بود.",
+    "قیمت فعلی: 87,300 تومان.",
+    "قیمت اصلی: 117,500 تومان بود.",
+    "قیمت فعلی: 115,000 تومان.",
+    "قیمت اصلی: 267,300 تومان بود.",
+    "قیمت فعلی: 240,500 تومان.",
+    "قیمت اصلی: 59,000 تومان بود.",
+    "قیمت فعلی: 53,100 تومان.",
+    "محصولات بروز",
+    "پرداخت امن",
+    "حساب کاربری",
+    "حساب کاربری من",
+    "سفارشات من",
+    "جزئیات حساب",
+    "پیگیری سفارشات: 09337735451",
+    "لیست علاقه مندی ها",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "ثبت نام با رمز عبور",
+    "برگشت به ورود"
+  ],
+  "inline_integration_markers": [
+    "enamad.ir",
+    "wp-content/plugins/contact-form-7",
+    "wp-content/plugins/digits",
+    "wp-content/plugins/elementor",
+    "wp-content/plugins/elementor-pro",
+    "wp-content/plugins/saman-woocommerce2",
+    "wp-content/plugins/ultimate-woocommerce-brands",
+    "wp-content/plugins/woocommerce"
+  ]
+}

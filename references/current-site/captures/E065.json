@@ -1,0 +1,1025 @@
+{
+  "source": "E004 search form s field; deliberate safe query test",
+  "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+  "id": "E065",
+  "kind": "page",
+  "captured_at_utc": "2026-09-11T04:06:24.462802+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+  "redirects": [],
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private"
+  },
+  "response_bytes": 190543,
+  "response_sha256": "ada25e599832e2d41ceaea0f32e6394a1cda9edc7a1ca491438b1d2beb25bc5f",
+  "title": "ویتامین - دارومارکت| داروخانه آنلاین",
+  "lang": "fa-IR",
+  "direction": "rtl",
+  "meta": {
+    "robots": "follow, noindex",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "ویتامین - دارومارکت| داروخانه آنلاین",
+    "og:url": "https://daromarket.com/search/%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "ویتامین - دارومارکت| داروخانه آنلاین",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "canonical": [],
+  "headings": [
+    {
+      "level": "h3",
+      "text": "شربت ویتامین D3 لیپوزومال وندا فارمد (150 میلی لیتر)"
+    },
+    {
+      "level": "h3",
+      "text": "بهترین قرص ویتامین B2 برای میگرن چیست؟"
+    },
+    {
+      "level": "h3",
+      "text": "کمبود چه ویتامینی باعث شکنندگی مو می شود؟"
+    },
+    {
+      "level": "h3",
+      "text": "قرص ویتامین E را چند روز یکبار بخوریم؟"
+    },
+    {
+      "level": "h3",
+      "text": "قرص ویتامین برای زانو درد"
+    },
+    {
+      "level": "h3",
+      "text": "کپسول کوکونات کلاژن مای ویتامینز (60 عددی)"
+    },
+    {
+      "level": "h3",
+      "text": "بهترین مولتی ویتامین برای بی خوابی"
+    },
+    {
+      "level": "h3",
+      "text": "ساشه نیوترون ویتامین سی (1000 میلی گرم) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "ساشه نیوترون ویتامین ث (500 میلی گرم) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h3",
+      "text": "شربت سیموویت کلسیم+منیزیم+زینک+ویتامین د۳(200 میلی لیتر) سیمرغ داروی عطار"
+    },
+    {
+      "level": "h4",
+      "text": "ضمانت اصالت"
+    },
+    {
+      "level": "h4",
+      "text": "محصولات بروز"
+    },
+    {
+      "level": "h4",
+      "text": "ارسال سریع"
+    },
+    {
+      "level": "h4",
+      "text": "پرداخت امن"
+    },
+    {
+      "level": "h4",
+      "text": "پشتیبانی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "لینک های مفید"
+    },
+    {
+      "level": "h2",
+      "text": "دسترسی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "حساب کاربری"
+    },
+    {
+      "level": "h3",
+      "text": "info@daromarket.com"
+    },
+    {
+      "level": "h3",
+      "text": "داروخانه: 051433344359"
+    },
+    {
+      "level": "h3",
+      "text": "پیگیری سفارشات: 09337735451"
+    },
+    {
+      "level": "h3",
+      "text": "نیشابور – میدان امام خمینی – داروخانه دکتر صومعه"
+    }
+  ],
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86#menu-%d8%af%d8%b3%d8%aa%d9%87-%d8%a8%d9%86%d8%af%db%8c-%d9%85%d8%ad%d8%b5%d9%88%d9%84%d8%a7%d8%aa",
+      "text": "پرش به ناوبری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86#main-content",
+      "text": "رفتن به محتوای اصلی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/?action=register",
+      "text": "ایجاد یک حساب کاربری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com?login=true&type=forgot-password",
+      "text": "رمز عبور خود را فراموش کرده اید؟",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد / 0 تومان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d8%a2%d8%b1%d8%a7%db%8c%d8%b4%db%8c-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa%db%8c/",
+      "text": "آرایشی و بهداشتی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/",
+      "text": "مکمل ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/",
+      "text": "مکمل های بانوان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a2%d9%82%d8%a7%db%8c%d8%a7%d9%86/",
+      "text": "مکمل های آقایان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/",
+      "text": "مکمل های سالمندان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%da%a9%d9%88%d8%af%da%a9%d8%a7%d9%86/",
+      "text": "مکمل های کودکان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/",
+      "text": "مکمل های ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%d8%a7%d8%af%d8%b1-%da%a9%d9%88%d8%af%da%a9/",
+      "text": "مادر و کودک",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "صفحه نخست",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%aa%d8%af%d8%a7%d9%88%d9%84/",
+      "text": "سوالات متداول",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/blog-post/",
+      "text": "مجله",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "پیگیری سفارشات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-%d9%84%db%8c%d9%be%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-%d9%88%d9%86%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af-150-%d9%85%db%8c/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-%d9%84%db%8c%d9%be%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-%d9%88%d9%86%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af-150-%d9%85%db%8c/",
+      "text": "شربت ویتامین D3 لیپوزومال وندا فارمد (150 میلی لیتر)",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-d3-%d9%84%db%8c%d9%be%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-%d9%88%d9%86%d8%af%d8%a7-%d9%81%d8%a7%d8%b1%d9%85%d8%af-150-%d9%85%db%8c/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-b2-%d8%a8%d8%b1%d8%a7%db%8c-%d9%85%db%8c%da%af%d8%b1%d9%86-%da%86%db%8c%d8%b3%d8%aa/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-b2-%d8%a8%d8%b1%d8%a7%db%8c-%d9%85%db%8c%da%af%d8%b1%d9%86-%da%86%db%8c%d8%b3%d8%aa/",
+      "text": "بهترین قرص ویتامین B2 برای میگرن چیست؟",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-b2-%d8%a8%d8%b1%d8%a7%db%8c-%d9%85%db%8c%da%af%d8%b1%d9%86-%da%86%db%8c%d8%b3%d8%aa/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/what-vitamin-deficiency-causes-hair-breakage/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/what-vitamin-deficiency-causes-hair-breakage/",
+      "text": "کمبود چه ویتامینی باعث شکنندگی مو می شود؟",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/what-vitamin-deficiency-causes-hair-breakage/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-e-%d8%b1%d8%a7-%da%86%d9%86%d8%af-%d8%b1%d9%88%d8%b2-%db%8c%da%a9%d8%a8%d8%a7%d8%b1-%d8%a8%d8%ae%d9%88%d8%b1%db%8c%d9%85/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-e-%d8%b1%d8%a7-%da%86%d9%86%d8%af-%d8%b1%d9%88%d8%b2-%db%8c%da%a9%d8%a8%d8%a7%d8%b1-%d8%a8%d8%ae%d9%88%d8%b1%db%8c%d9%85/",
+      "text": "قرص ویتامین E را چند روز یکبار بخوریم؟",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-e-%d8%b1%d8%a7-%da%86%d9%86%d8%af-%d8%b1%d9%88%d8%b2-%db%8c%da%a9%d8%a8%d8%a7%d8%b1-%d8%a8%d8%ae%d9%88%d8%b1%db%8c%d9%85/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%b2%d8%a7%d9%86%d9%88-%d8%af%d8%b1%d8%af/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%b2%d8%a7%d9%86%d9%88-%d8%af%d8%b1%d8%af/",
+      "text": "قرص ویتامین برای زانو درد",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%b2%d8%a7%d9%86%d9%88-%d8%af%d8%b1%d8%af/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%a9%d9%88%da%a9%d9%88%d9%86%d8%a7%d8%aa-%da%a9%d9%84%d8%a7%da%98%d9%86-%d9%85%d8%a7%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2-60-%d8%b9%d8%af%d8%af/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%a9%d9%88%da%a9%d9%88%d9%86%d8%a7%d8%aa-%da%a9%d9%84%d8%a7%da%98%d9%86-%d9%85%d8%a7%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2-60-%d8%b9%d8%af%d8%af/",
+      "text": "کپسول کوکونات کلاژن مای ویتامینز (60 عددی)",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%a9%d9%88%da%a9%d9%88%d9%86%d8%a7%d8%aa-%da%a9%d9%84%d8%a7%da%98%d9%86-%d9%85%d8%a7%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86%d8%b2-60-%d8%b9%d8%af%d8%af/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a8%db%8c-%d8%ae%d9%88%d8%a7%d8%a8%db%8c/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a8%db%8c-%d8%ae%d9%88%d8%a7%d8%a8%db%8c/",
+      "text": "بهترین مولتی ویتامین برای بی خوابی",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a8%db%8c-%d8%ae%d9%88%d8%a7%d8%a8%db%8c/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1/",
+      "text": "ساشه نیوترون ویتامین سی (1000 میلی گرم) سیمرغ داروی عطار",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "ساشه نیوترون ویتامین ث (500 میلی گرم) سیمرغ داروی عطار",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "شربت سیموویت کلسیم+منیزیم+زینک+ویتامین د۳(200 میلی لیتر) سیمرغ داروی عطار",
+      "rel": "bookmark"
+    },
+    {
+      "url": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/",
+      "text": "ادامه مطلب",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/2/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "2",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/3/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "3",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/2/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "›",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/page/86/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "»",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/orders/",
+      "text": "سفارشات من",
+      "rel": ""
+    },
+    {
+      "url": "https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "داروخانه: 051433344359",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "پیگیری سفارشات: 09337735451",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d8%b1%da%af%d9%87-%d8%a7%d8%b5%d9%84%db%8c/",
+      "text": "خرید آنلاین دارو و مکمل ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "لیست علاقه مندی ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "ورود / ثبت نام",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "بستن",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86",
+      "text": "برگشت به ورود",
+      "rel": ""
+    }
+  ],
+  "images": [
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2026/06/د3-لیپوزومال.webp",
+      "alt": "",
+      "width": "1024",
+      "height": "1024"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2026/06/VitaminB2-5.jpg",
+      "alt": "بهترین قرص ویتامین B2 برای میگرن چیست",
+      "width": "600",
+      "height": "400"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2026/01/6.jpg",
+      "alt": "کمبود چه ویتامینی باعث شکنندگی مو می شود؟",
+      "width": "600",
+      "height": "400"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/11/vitamin-E.jpg",
+      "alt": "قرص ویتامین E را چند روز یکبار بخوریم",
+      "width": "600",
+      "height": "400",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/11/1-2.jpg",
+      "alt": "",
+      "width": "600",
+      "height": "400",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/10/Suran-Green-Farm-Coconut-Collagen30-caps.jpg",
+      "alt": "",
+      "width": "1024",
+      "height": "1024",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/09/4.jpg",
+      "alt": "",
+      "width": "600",
+      "height": "400",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-vitamin-c1000-1-510x510-1.jpg",
+      "alt": "",
+      "width": "510",
+      "height": "510",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-vitamin-c500-510x510-1.jpg",
+      "alt": "",
+      "width": "510",
+      "height": "510",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/07/calcium-mag-510x510-1.jpg",
+      "alt": "",
+      "width": "510",
+      "height": "510",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/shield-1-1-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/delivery-truck-1-1-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/credit-card1-1-1-12.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "",
+      "width": "219",
+      "height": "72",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/photo_2025-09-08_10-41-30-663x1024.jpg",
+      "alt": "",
+      "width": "663",
+      "height": "1024",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/rezi.webp",
+      "alt": "",
+      "width": "150",
+      "height": "150",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/namad3.png",
+      "alt": "",
+      "width": "290",
+      "height": "300",
+      "loading": "lazy"
+    }
+  ],
+  "tables": [],
+  "display_values": [],
+  "resources": [
+    "https://daromarket.com/comments/feed/",
+    "https://daromarket.com/feed/",
+    "https://daromarket.com/search/%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86/feed/rss2/",
+    "https://daromarket.com/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.1.6",
+    "https://daromarket.com/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.1.6",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/login.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/main.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/login.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/main.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/scrollTo.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/select2.min.js",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/frontend.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor-pro/assets/js/webpack-pro.runtime.min.js?ver=3.35.1",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-divider-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-heading-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-icon-box-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-icon-list-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/css/widget-image-rtl.min.css?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.2.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.53.0",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/regular.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3",
+    "https://daromarket.com/wp-content/plugins/saman-woocommerce2/assets/user_style.css?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/css/mgwoocommercebrands.css?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/js/mgwoocommercebrands.js?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/css/select2.css?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/add-to-cart.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/cart-fragments.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/order-attribution.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/frontend/woocommerce.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/jquery-blockui/jquery.blockUI.min.js?ver=2.7.0-wc.10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/js-cookie/js.cookie.min.js?ver=2.1.4-wc.10.9.4",
+    "https://daromarket.com/wp-content/plugins/woocommerce/assets/js/sourcebuster/sourcebuster.min.js?ver=10.9.4",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/base-deferred.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/blog-loop-base.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/blog-loop-design-meta-image.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-accordion-wpb-elem-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-accordion.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-button.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-info-box-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-search-style-default.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/el-search-style-with-bg.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-cart-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-cart-side.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-category-nav.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-mobile-nav.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-my-account-dropdown-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-search-form-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-el-search-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-opt-scroll-stick.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/header-opt-sticky-shadow.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-elem-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-elementor-pro-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/int-rank-math-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-arrows-critical.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-arrows-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-pagin-critical.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-pagin.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/lib-swiper-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-nav-vertical-design-default.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-nav-vertical-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/mod-notices-general.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/opt-scrolltotop.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/page-search-results-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/post-types-mod-predefined.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-dropdown-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-form.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/wd-search-results.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/widget-general.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-block-notices-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-login-form.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-mod-quantity.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-product-list.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woo-widget-shopping-cart.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woocommerce-base-deferred.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/css/parts/woocommerce-base-rtl.css?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/autocomplete.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/device.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/libs/swiper.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/elements/accordion.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/ajaxSearch.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/clearSearch.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/elementor-integration.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/helpers.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/lazyLoading.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/scrollBar.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/scrollTop.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/global/swiperInit.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/header/headerBuilder.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/menuOffsets.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/menuSetUp.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/menu/mobileNavigation.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/cartWidget.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/headerCategoriesMenu.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/loginDropdown.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/miniCartQuantity.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/onRemoveFromCart.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/updateCartFragmentsFix.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/js/scripts/wc/woocommerceQuantity.min.js?ver=8.5.5",
+    "https://daromarket.com/wp-content/themes/woodmart/rtl.css",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-180x180.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-192x192.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-32x32.png",
+    "https://daromarket.com/wp-content/uploads/elementor/css/post-10.css?ver=1787561032",
+    "https://daromarket.com/wp-content/uploads/elementor/css/post-17643.css?ver=1787561032",
+    "https://daromarket.com/wp-includes/js/dist/hooks.min.js?ver=7496969728ca0f95732d",
+    "https://daromarket.com/wp-includes/js/dist/i18n.min.js?ver=781d11515ad3d91786ec",
+    "https://daromarket.com/wp-includes/js/imagesloaded.min.js?ver=5.0.0",
+    "https://daromarket.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+    "https://daromarket.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+    "https://daromarket.com/wp-includes/js/jquery/ui/core.min.js?ver=1.13.3",
+    "https://daromarket.com/wp-json/",
+    "https://daromarket.com/xmlrpc.php",
+    "https://daromarket.com/xmlrpc.php?rsd=",
+    "https://fonts.googleapis.com",
+    "https://gmpg.org/xfn/11",
+    "https://unpkg.com"
+  ],
+  "structured_data": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://daromarket.com/#organization",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "url": "https://daromarket.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://daromarket.com/#website",
+          "url": "https://daromarket.com",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "SearchResultsPage",
+          "@id": "https://daromarket.com/search/%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86/#webpage",
+          "url": "https://daromarket.com/search/%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86/",
+          "name": "ویتامین - دارومارکت| داروخانه آنلاین",
+          "isPartOf": {
+            "@id": "https://daromarket.com/#website"
+          },
+          "inLanguage": "fa-IR"
+        }
+      ]
+    }
+  ],
+  "functional_text": [
+    "جستجو",
+    "ورود",
+    "ایجاد یک حساب کاربری",
+    "رمز عبور",
+    "رمز عبور خود را فراموش کرده اید؟",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "دسته بندی کالاها",
+    "همه محصولات",
+    "پیگیری سفارشات",
+    "محصولات بروز",
+    "پرداخت امن",
+    "حساب کاربری",
+    "حساب کاربری من",
+    "سفارشات من",
+    "جزئیات حساب",
+    "پیگیری سفارشات: 09337735451",
+    "لیست علاقه مندی ها",
+    "مقایسه",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "ثبت نام با رمز عبور",
+    "برگشت به ورود"
+  ],
+  "inline_integration_markers": [
+    "enamad.ir",
+    "wp-content/plugins/contact-form-7",
+    "wp-content/plugins/digits",
+    "wp-content/plugins/elementor",
+    "wp-content/plugins/elementor-pro",
+    "wp-content/plugins/saman-woocommerce2",
+    "wp-content/plugins/ultimate-woocommerce-brands",
+    "wp-content/plugins/woocommerce"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "source": "E003 sitemap index",
+  "url": "https://daromarket.com/category-sitemap.xml",
+  "id": "E020",
+  "kind": "sitemap",
+  "captured_at_utc": "2026-09-11T04:03:11.281095+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/category-sitemap.xml",
+  "redirects": [],
+  "headers": {
+    "x-robots-tag": "noindex",
+    "content-type": "text/xml; charset=UTF-8",
+    "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private"
+  },
+  "response_bytes": 2210,
+  "response_sha256": "b736245d2156d742806379165e6d26e7838400297990e272c9994952a48b60e4",
+  "root_element": "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset",
+  "location_count": 9,
+  "locations": [
+    "https://daromarket.com/category/%d8%af%d8%b3%d8%aa%d9%87%e2%80%8c%d8%a8%d9%86%d8%af%db%8c-%d9%86%d8%b4%d8%af%d9%87/",
+    "https://daromarket.com/category/%d9%be%d9%88%d8%b3%d8%aa%d8%8c%d9%85%d9%88-%d9%88-%d9%86%d8%a7%d8%ae%d9%86/",
+    "https://daromarket.com/category/%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/",
+    "https://daromarket.com/category/%d9%85%d8%a7%d8%af%d8%b1-%d9%88-%da%a9%d9%88%d8%af%da%a9/",
+    "https://daromarket.com/category/%d9%85%d9%88%d9%84%d8%aa%db%8c-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86/",
+    "https://daromarket.com/category/%d8%a7%d9%81%d8%b2%d8%a7%db%8c%d8%b4-%d9%88-%da%a9%d8%a7%d9%87%d8%b4-%d9%88%d8%b2%d9%86/",
+    "https://daromarket.com/category/%d8%ba%d8%b6%d8%b1%d9%88%d9%81-%d9%88-%d9%85%d9%81%d8%a7%d8%b5%d9%84/",
+    "https://daromarket.com/category/%d9%85%d9%88%d8%a7%d8%b1%d8%af-%d8%b9%d9%84%d9%85%db%8c/",
+    "https://daromarket.com/category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/"
+  ],
+  "image_location_count": 0
+}

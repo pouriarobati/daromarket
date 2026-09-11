@@ -1,11 +1,7 @@
 # Testing and verification
 
-Phase 00 requires repository and documentation verification only:
+The repository contains discovery documentation and evidence utilities only. Build, framework lint/type checks, backend tests and migration checks remain inapplicable; no application toolchain is installed.
 
-- Inspect the complete final tree and Git status.
-- Account for supplied design sources and preserve original bytes.
-- Check local Markdown links resolve.
-- Check that no credentials or unintended application artifacts were introduced.
-- Confirm that discovery remains the next phase.
+See [Phase 01 validation](phase-01-validation.md) for the current results and explicit evidence gaps, and the [25-task checklist](phase-01-task-checklist.md) for prompt coverage. Offline repository checks use the [documented scripts](../../scripts/README.md).
 
-No application exists yet, so build, lint, type, backend, and migration checks are not applicable. Do not install a test toolchain for this documentation phase. Future implementation tasks must establish checks appropriate to the approved stack and changed behavior.
+Future implementation tasks must establish checks appropriate to the approved stack and changed behavior, including the [non-functional acceptance requirements](../requirements/non-functional-requirements.md). Recorded requirements are not evidence of passing implementation tests.

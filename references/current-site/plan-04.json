@@ -1,0 +1,38 @@
+﻿[
+    {
+        "source":  "E004 search hidden public fields follow-up",
+        "url":  "https://daromarket.com/",
+        "id":  "E074",
+        "kind":  "page"
+    },
+    {
+        "source":  "E058 ProductGroup hasVariant offer URL",
+        "url":  "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%d9%be%d8%aa%db%8c-%d9%88%d9%88%d9%85%d9%86-%da%af%d9%84%d8%af%d9%86-%d9%84%d8%a7%db%8c%d9%81/?attribute_pa_number=30",
+        "id":  "E075",
+        "kind":  "page"
+    },
+    {
+        "source":  "E058 ProductGroup hasVariant offer URL",
+        "url":  "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%d9%be%d8%aa%db%8c-%d9%88%d9%88%d9%85%d9%86-%da%af%d9%84%d8%af%d9%86-%d9%84%d8%a7%db%8c%d9%81/?attribute_pa_number=60",
+        "id":  "E076",
+        "kind":  "page"
+    },
+    {
+        "source":  "E020 article-category sitemap",
+        "url":  "https://daromarket.com/category/%d8%af%d8%b3%d8%aa%d9%87%e2%80%8c%d8%a8%d9%86%d8%af%db%8c-%d9%86%d8%b4%d8%af%d9%87/",
+        "id":  "E077",
+        "kind":  "page"
+    },
+    {
+        "source":  "E032 category pagination link",
+        "url":  "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/page/2/",
+        "id":  "E078",
+        "kind":  "page"
+    },
+    {
+        "source":  "E004 general-supplement shortcut destination",
+        "url":  "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/",
+        "id":  "E079",
+        "kind":  "page"
+    }
+]

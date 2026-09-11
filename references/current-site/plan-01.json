@@ -1,0 +1,9 @@
+[
+  {"id":"E001","url":"https://daromarket.com/robots.txt","kind":"robots","source":"Phase 01 brief"},
+  {"id":"E002","url":"https://daromarket.com/sitemap.xml","kind":"sitemap","source":"Phase 01 brief conventional endpoint check"},
+  {"id":"E003","url":"https://daromarket.com/sitemap_index.xml","kind":"sitemap","source":"robots.txt Sitemap directive"},
+  {"id":"E004","url":"https://daromarket.com/","kind":"page","source":"Phase 01 brief"},
+  {"id":"E005","url":"http://daromarket.com/","kind":"page","source":"Requested HTTP/HTTPS normalization check"},
+  {"id":"E006","url":"https://www.daromarket.com/","kind":"page","source":"Requested www/non-www normalization check"},
+  {"id":"E007","url":"http://www.daromarket.com/","kind":"page","source":"Requested combined normalization check"}
+]

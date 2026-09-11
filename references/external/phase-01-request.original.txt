@@ -1,0 +1,1239 @@
+You are the Principal Product Architect, Solution Architect and Senior Commerce Engineer responsible for rebuilding Daromarket.
+
+This is:
+
+PHASE 01 — DISCOVERY, CRAWL, CURRENT-STATE ANALYSIS & REQUIREMENTS
+
+Phase 00 has already been completed.
+
+Before doing anything:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read all files created during Phase 00.
+5. Inspect the current Git state.
+6. Do not contradict existing approved project constraints.
+
+---
+
+# IMPORTANT CURRENT STATE
+
+No approved final UI/UX design assets are currently present in the repository.
+
+Therefore:
+
+* Do NOT claim that final designs were analyzed.
+* Do NOT invent missing design screens.
+* Do NOT infer a future visual design and label it as approved.
+* Mark future-design-specific analysis as blocked / unavailable where appropriate.
+
+Current production website:
+
+https://daromarket.com/
+
+For this phase, the live/current Daromarket website is the primary source for:
+
+* observable functionality
+* URL structure
+* page types
+* existing business behavior
+* SEO structure
+* content structure
+* navigation
+* product discovery flows
+
+The repository documentation is the source of truth for already-approved project decisions.
+
+---
+
+# NON-NEGOTIABLE PLATFORM CONSTRAINT
+
+Daromarket will own its:
+
+* Backend
+* Business/domain logic
+* Database model
+* APIs
+* Storefront
+* Admin / Backoffice
+* Commerce data
+
+Do NOT propose an off-the-shelf commerce backend or CMS as the system of record.
+
+Do NOT recommend:
+
+* Shopify
+* WooCommerce
+* Magento / Adobe Commerce
+* Medusa
+* Saleor
+* Strapi
+* Directus
+* Payload
+* Sanity
+* Contentful
+
+or comparable systems as Daromarket's core commerce platform.
+
+Infrastructure building blocks remain allowed where justified later.
+
+No technology stack should be selected in this phase.
+
+---
+
+# PHASE OBJECTIVE
+
+Reverse-engineer the existing Daromarket platform sufficiently to define the requirements for the new production system.
+
+The objective is NOT merely to list website pages.
+
+You must distinguish between:
+
+* URL
+* Page
+* Page Type
+* Template
+* Feature
+* Business Capability
+* Domain
+* Business Rule
+
+Where possible, identify the business behavior behind the visible UI.
+
+---
+
+# EVIDENCE CLASSIFICATION
+
+Use these labels consistently:
+
+## Confirmed
+
+Explicitly verified from reliable first-party evidence.
+
+## Observed
+
+Directly visible or measurable on the current site.
+
+## Inferred
+
+Strongly suggested by observed behavior but not directly confirmed.
+
+## Assumption
+
+Necessary working assumption without sufficient evidence.
+
+## Recommendation
+
+A proposed future-state decision.
+
+Never present an Inference or Assumption as a Fact.
+
+---
+
+# TASK 1 — CURRENT WEBSITE ACCESS & CRAWL PREPARATION
+
+Inspect the live production website:
+
+https://daromarket.com/
+
+Begin with discovery of:
+
+* robots.txt
+* sitemap.xml
+* sitemap index if present
+* linked sitemap files
+* homepage
+* navigation
+* important landing pages
+
+Determine whether multiple hostnames/subdomains are relevant.
+
+Record:
+
+* canonical host
+* HTTP/HTTPS behavior
+* www/non-www behavior
+* trailing-slash behavior
+* important redirect behavior
+
+Use only non-destructive requests.
+
+Do not submit orders.
+
+Do not make payments.
+
+Do not create real user accounts unless absolutely required and explicitly safe.
+
+Do not trigger destructive or operational actions.
+
+Respect reasonable crawl limits.
+
+---
+
+# TASK 2 — BUILD URL INVENTORY
+
+Build a representative and sufficiently broad URL inventory.
+
+Do NOT analyze only the homepage.
+
+Discover URL patterns for as many relevant surfaces as possible, including:
+
+* Homepage
+* Categories
+* Subcategories
+* Product listing pages
+* Product detail pages
+* Brands
+* Search
+* Filters
+* Pagination
+* Authentication
+* Registration
+* Customer account
+* Cart
+* Checkout
+* Orders
+* Content
+* Blog/articles if present
+* Static informational pages
+* Contact/support
+* Legal/policy pages
+* Special landing pages
+
+For discovered URLs record where practical:
+
+* URL
+* normalized URL
+* HTTP status
+* page title
+* canonical
+* robots meta
+* page classification
+* parent/navigation source
+* important query parameters
+
+Create:
+
+`docs/discovery/url-inventory.md`
+
+If the number of discovered URLs is large, also produce a machine-readable artifact such as:
+
+`references/current-site/url-inventory.csv`
+
+Do not create an unnecessarily huge crawl dump.
+
+Prefer representative coverage plus pattern discovery.
+
+---
+
+# TASK 3 — PAGE TYPE & TEMPLATE INVENTORY
+
+Identify distinct page types.
+
+For each Page Type document:
+
+* purpose
+* user goal
+* business goal
+* typical URL pattern
+* template characteristics
+* primary content/data
+* primary actions
+* internal links
+* SEO importance
+* authentication requirement
+* known variants
+
+Example distinction:
+
+`/product/foo`
+
+is a URL.
+
+"Product Detail Page"
+
+is a Page Type.
+
+"Product detail template"
+
+is a Template.
+
+"Select variant"
+
+is a Feature.
+
+"Catalog"
+
+is a Business Capability / Domain.
+
+Maintain these distinctions.
+
+Create:
+
+`docs/discovery/page-types.md`
+
+---
+
+# TASK 4 — NAVIGATION & INFORMATION ARCHITECTURE
+
+Reverse-engineer the current Information Architecture.
+
+Inspect:
+
+* primary navigation
+* category navigation
+* mega menus if present
+* footer
+* breadcrumbs
+* internal contextual links
+* product-to-category relationships
+* product recommendations
+* content-to-commerce links
+
+Produce:
+
+`docs/discovery/information-architecture.md`
+
+Include a Mermaid diagram where useful.
+
+Identify:
+
+* top-level sections
+* hierarchy depth
+* orphaned or difficult-to-discover areas
+* navigation inconsistencies
+
+Do not redesign yet.
+
+---
+
+# TASK 5 — CATALOG REVERSE ENGINEERING
+
+Inspect multiple representative products from different categories.
+
+Determine observable Catalog concepts.
+
+Evaluate whether the current system appears to support:
+
+* Product
+* Variant / SKU
+* Brand
+* Category
+* Attributes
+* Specifications
+* Product media
+* Pricing
+* Discount pricing
+* Availability
+* Inventory status
+* Product status
+* Related products
+
+For each important concept separate:
+
+Observed behavior
+
+from
+
+Future recommendation.
+
+Do NOT assume the existing data model is technically correct merely because the current UI behaves a certain way.
+
+Create:
+
+`docs/discovery/catalog-current-state.md`
+
+---
+
+# TASK 6 — PRODUCT DETAIL ANALYSIS
+
+Inspect multiple Product Detail Pages.
+
+Document visible behavior such as:
+
+* URL structure
+* breadcrumb
+* product title
+* brand
+* image gallery
+* price
+* discounted/original price
+* availability
+* SKU/variant behavior
+* quantity selection
+* add-to-cart
+* descriptions
+* specifications
+* trust information
+* related products
+* structured data
+* metadata
+* mobile behavior observable from responsive rendering
+
+Identify edge cases where accessible:
+
+* unavailable product
+* discounted product
+* product with/without attributes
+* product with different media
+* missing information
+
+Create:
+
+`docs/discovery/product-detail-current-state.md`
+
+---
+
+# TASK 7 — CATEGORY / PLP ANALYSIS
+
+Inspect multiple category/listing pages.
+
+Analyze:
+
+* category hierarchy
+* result counts
+* sorting
+* filtering
+* pagination/infinite loading
+* Product Card
+* URL parameter behavior
+* filter combinations
+* crawlability
+* canonical behavior
+* index/noindex behavior
+* category copy/content
+* breadcrumbs
+
+Determine whether faceted navigation may be producing large numbers of crawlable URLs.
+
+Record facts carefully.
+
+Create:
+
+`docs/discovery/plp-current-state.md`
+
+---
+
+# TASK 8 — SEARCH ANALYSIS
+
+Inspect current Search functionality.
+
+Analyze:
+
+* entry points
+* query URL structure
+* search suggestions
+* autocomplete
+* result page
+* typo behavior if observable
+* Persian query behavior
+* filters
+* sorting
+* no-results state
+* empty-query behavior
+* result entity types
+
+Test representative Persian searches safely.
+
+Include common Arabic/Persian character differences where useful for observation, for example:
+
+* ی / ي
+* ک / ك
+
+Do not infer implementation technology from behavior without evidence.
+
+Create:
+
+`docs/discovery/search-current-state.md`
+
+---
+
+# TASK 9 — CART ANALYSIS
+
+Safely inspect Cart behavior.
+
+Adding ordinary products to a temporary/local cart for observation is allowed if this does not create a real order.
+
+Do NOT complete checkout/payment.
+
+Analyze:
+
+* anonymous cart behavior
+* add-to-cart
+* quantity change
+* removal
+* totals
+* displayed discounts
+* price refresh
+* availability validation
+* persistence if observable
+* empty cart
+* navigation to checkout
+
+Identify observable business rules.
+
+Create:
+
+`docs/discovery/cart-current-state.md`
+
+---
+
+# TASK 10 — CHECKOUT ANALYSIS
+
+Inspect only the checkout steps that can be safely observed without placing a real order.
+
+Document:
+
+* authentication requirement
+* customer information
+* address
+* delivery
+* order review
+* payment selection
+* pricing components
+* promotions/coupons
+* validation
+* visible state transitions
+
+Do NOT:
+
+* place an order
+* initiate a real payment unless there is an explicitly safe sandbox
+* use real financial credentials
+
+If checkout cannot safely be fully inspected, explicitly mark portions:
+
+Unknown / Requires Business Confirmation
+
+Create:
+
+`docs/discovery/checkout-current-state.md`
+
+---
+
+# TASK 11 — AUTHENTICATION & CUSTOMER ACCOUNT
+
+Inspect safely observable flows for:
+
+* login
+* registration
+* OTP if present
+* password if present
+* session behavior
+* logout
+* account navigation
+* addresses
+* profile
+* order history
+* favorites/wishlist if present
+
+Do not create unnecessary accounts.
+
+Do not brute force or test security boundaries aggressively.
+
+Create:
+
+`docs/discovery/customer-current-state.md`
+
+---
+
+# TASK 12 — CONTENT & NON-COMMERCE PAGES
+
+Discover relevant content capabilities:
+
+* Blog
+* Articles
+* Guides
+* FAQ
+* About
+* Contact
+* Policies
+* Terms
+* Shipping
+* Returns
+* other informational content
+
+Determine whether content appears to participate in:
+
+* SEO
+* internal linking
+* product discovery
+* customer support
+
+Create:
+
+`docs/discovery/content-current-state.md`
+
+---
+
+# TASK 13 — TECHNICAL SEO AUDIT
+
+Perform a current-state technical SEO discovery.
+
+Inspect representative examples of:
+
+* titles
+* meta descriptions
+* canonical tags
+* robots meta
+* heading hierarchy
+* Product structured data
+* Breadcrumb structured data
+* Organization / WebSite data if present
+* Open Graph where relevant
+* internal linking
+* pagination
+* faceted-navigation URLs
+* product URLs
+* category URLs
+* status codes
+* redirects
+* sitemap
+* robots.txt
+
+Identify URL patterns that are potentially valuable and should be preserved during migration.
+
+Classify SEO findings as:
+
+Critical
+High
+Medium
+Low
+Informational
+
+Do NOT design the migration yet.
+
+Create:
+
+`docs/seo/current-state.md`
+
+and:
+
+`docs/seo/url-preservation-candidates.md`
+
+---
+
+# TASK 14 — THIRD-PARTY SERVICE DISCOVERY
+
+From observable public/browser behavior only, identify third-party integrations where reasonably detectable.
+
+Examples:
+
+* analytics
+* tag managers
+* chat/support
+* maps
+* payment providers
+* CDN
+* external fonts
+* image hosts
+* monitoring
+* captcha
+* marketing pixels
+
+Classify each finding:
+
+Confirmed / Observed / Inferred
+
+Do not claim backend services that cannot be observed.
+
+Create:
+
+`docs/discovery/third-party-services.md`
+
+---
+
+# TASK 15 — BUSINESS CAPABILITY MAP
+
+Translate observed functionality into business capabilities.
+
+Evaluate at minimum:
+
+* Catalog
+* Product
+* Category
+* Brand
+* Attributes
+* Pricing
+* Inventory
+* Promotions
+* Search
+* Product Discovery
+* Cart
+* Checkout
+* Orders
+* Payments
+* Customers
+* Authentication
+* Content
+* Reviews
+* Notifications
+* Admin
+* Analytics
+* SEO
+
+For each capability record:
+
+* purpose
+* actors
+* observed evidence
+* key data
+* dependencies
+* importance
+* current-state confidence
+
+Create:
+
+`docs/business-capabilities.md`
+
+Update the Phase 00 file if already present rather than creating conflicting duplicate documentation.
+
+---
+
+# TASK 16 — BUSINESS FLOW REVERSE ENGINEERING
+
+For critical flows document:
+
+## Actor
+
+## Goal
+
+## Preconditions
+
+## Main Flow
+
+## Alternative Flows
+
+## Business Rules
+
+## Required Data
+
+## Dependencies
+
+## Edge Cases
+
+## Evidence Level
+
+At minimum cover:
+
+### Product Discovery
+
+Homepage/category/search
+→ listing
+→ PDP
+
+### Purchase
+
+PDP
+→ Cart
+→ Checkout
+→ Payment
+→ Order
+
+Only document unobservable payment/order details as assumptions or unknowns.
+
+### Customer
+
+Authentication
+→ Account
+→ Orders
+
+### Catalog Administration
+
+Because no first-party Admin currently exists in the new platform, derive the future operational requirements needed to manage Storefront data.
+
+Do NOT claim these future Admin workflows are observed from the existing site unless they actually are.
+
+Create:
+
+`docs/discovery/business-flows.md`
+
+---
+
+# TASK 17 — FIRST-PARTY ADMIN REQUIREMENTS
+
+Translate the observed Storefront capabilities into operational Admin requirements for the future first-party Daromarket Backoffice.
+
+The future Admin must allow authorized users to operate the commerce platform without direct database or developer intervention.
+
+At minimum define requirements for:
+
+## Products
+
+* create
+* edit
+* draft
+* publish
+* unpublish
+* archive
+
+## Product Data
+
+* title
+* slug
+* descriptions
+* specifications
+* categories
+* brands
+* attributes
+* variants/SKUs
+
+## Media
+
+* upload
+* preview
+* reorder
+* primary media
+* alt text
+* delete/archive
+* variant association
+
+## Pricing
+
+* selling price
+* comparison/original price where applicable
+* price history
+* authorized price changes
+
+## Inventory
+
+* availability
+* inventory adjustments
+* reason
+* movement history
+
+## Categories
+
+* hierarchy
+* ordering
+* URL/slug
+* SEO
+
+## Brands
+
+* create/edit/archive
+* logo
+* content
+* SEO
+
+## Attributes
+
+* reusable definitions
+* values
+* assignments
+
+## Orders
+
+* listing
+* search
+* details
+* payment status
+* allowed transitions
+* history
+
+## Customers
+
+* lookup
+* profile
+* orders
+* permitted operational actions
+
+## SEO
+
+* title
+* description
+* slug
+* controlled canonical options
+* redirects
+
+## Security
+
+* Admin authentication
+* RBAC
+* permissions
+* audit logs
+
+Separate:
+
+Must Have
+Should Have
+Could Have
+Later
+
+Create/update:
+
+`docs/requirements/admin-requirements.md`
+
+---
+
+# TASK 18 — FUTURE FUNCTIONAL REQUIREMENTS
+
+Using the evidence collected, produce future-system functional requirements.
+
+Do not select technology yet.
+
+Requirements should cover:
+
+* Storefront
+* Backend
+* Admin
+* Catalog
+* Search
+* Pricing
+* Inventory
+* Cart
+* Checkout
+* Order
+* Payment
+* Customer
+* Authentication
+* Content
+* SEO
+* Analytics
+* Operations
+
+Use requirement IDs.
+
+Example:
+
+CAT-PROD-001
+
+ADMIN-PRICE-004
+
+CHECKOUT-012
+
+SEO-URL-003
+
+Requirements must be testable where practical.
+
+Create:
+
+`docs/requirements/functional-requirements.md`
+
+---
+
+# TASK 19 — NON-FUNCTIONAL REQUIREMENTS
+
+Define measurable or testable requirements where reasonable for:
+
+* SEO
+* performance
+* accessibility
+* security
+* availability
+* maintainability
+* scalability
+* observability
+* auditability
+* backup/recovery
+* data integrity
+* privacy
+
+Include Core Web Vitals as architectural requirements.
+
+Do not invent arbitrary SLA numbers without justification.
+
+Mark proposed targets as Recommendation.
+
+Create:
+
+`docs/requirements/non-functional-requirements.md`
+
+---
+
+# TASK 20 — UNKNOWN / BUSINESS QUESTIONS REGISTER
+
+Create:
+
+`docs/requirements/open-questions.md`
+
+Capture only questions that materially affect architecture or scope.
+
+Group questions by:
+
+* Commerce
+* Catalog
+* Inventory
+* Pricing
+* Payments
+* Fulfillment
+* Customer
+* Admin
+* SEO
+* Content
+* Infrastructure
+
+Do not use open questions as an excuse to avoid documenting what is already known.
+
+For each question state:
+
+* why it matters
+* what decision it affects
+* whether work can proceed without the answer
+
+---
+
+# TASK 21 — INITIAL DOMAIN MAP
+
+Without designing implementation architecture yet, identify the likely business domains and relationships.
+
+Consider:
+
+* Catalog
+* Pricing
+* Inventory
+* Promotion
+* Search
+* Cart
+* Checkout
+* Order
+* Payment
+* Customer
+* Identity
+* Content
+* Admin
+* Analytics
+
+Produce a conceptual Mermaid diagram.
+
+This is a business/domain map, NOT yet a software deployment architecture.
+
+Create:
+
+`docs/discovery/domain-map.md`
+
+---
+
+# TASK 22 — REQUIREMENTS TRACEABILITY
+
+Create:
+
+`docs/requirements/traceability.md`
+
+Where possible link important requirements to evidence such as:
+
+* observed page type
+* observed flow
+* SEO finding
+* current URL pattern
+* business constraint
+* approved project decision
+
+This prevents future architecture decisions from losing their original rationale.
+
+---
+
+# TASK 23 — CURRENT-STATE SUMMARY
+
+Create/update:
+
+`docs/current-state.md`
+
+This must be the executive technical summary of Phase 01.
+
+Include:
+
+## Platform Overview
+
+## Confirmed Capabilities
+
+## Page Types
+
+## Critical User Flows
+
+## Catalog Characteristics
+
+## Search
+
+## Cart / Checkout
+
+## Customer
+
+## SEO
+
+## Third-Party Integrations
+
+## First-Party Admin Requirements
+
+## Key Risks
+
+## Unknowns
+
+## Constraints for Future Architecture
+
+## Design Status
+
+Explicitly state:
+
+Approved final UI/UX design assets are not currently present in the repository.
+
+Therefore detailed future visual implementation cannot yet be validated against final designs.
+
+---
+
+# TASK 24 — UPDATE PROJECT STATUS
+
+Update:
+
+`docs/project-status.md`
+
+Set:
+
+Current Phase:
+01 — Discovery, Crawl, Current-State Analysis & Requirements
+
+On successful completion, mark Phase 01 complete and identify:
+
+Next Phase:
+02 — Technology Stack, Software Architecture & ADRs
+
+Also record any blockers.
+
+---
+
+# TASK 25 — UPDATE AGENTS.md ONLY IF NECESSARY
+
+Do not rewrite AGENTS.md unnecessarily.
+
+Only add durable discoveries that future coding sessions genuinely need.
+
+Do not add speculative architecture decisions.
+
+---
+
+# NO TECHNOLOGY SELECTION
+
+This phase must NOT select:
+
+* frontend framework
+* backend framework
+* ORM
+* database provider
+* cache technology
+* search engine
+* object storage provider
+* hosting provider
+* queue technology
+
+PostgreSQL or other technologies may be discussed as future candidates only if existing project decisions already mandate them.
+
+Final technology decisions belong to Phase 02.
+
+---
+
+# DO NOT IMPLEMENT
+
+Do NOT create:
+
+* Storefront code
+* Admin code
+* API code
+* database schemas
+* migrations
+* UI components
+* authentication
+* payment integration
+* fake APIs
+* product fixtures
+* mock commerce implementation
+
+Do NOT install application dependencies.
+
+Discovery only.
+
+---
+
+# QUALITY BAR
+
+Avoid vague statements such as:
+
+"the site has ecommerce features"
+
+Prefer:
+
+"Observed: Category listing pages expose sorting X and filters Y through URL pattern Z."
+
+Where evidence is incomplete, explicitly state it.
+
+Prioritize useful architectural evidence over sheer crawl volume.
+
+---
+
+# FINAL VALIDATION
+
+Before finishing:
+
+1. verify representative coverage across major page types
+2. verify more than the homepage was analyzed
+3. verify sitemap and robots behavior were inspected
+4. verify important URL patterns were documented
+5. verify Storefront business flows were documented
+6. verify Admin requirements were derived
+7. verify SEO current state was documented
+8. verify Fact vs Inference vs Assumption classification
+9. verify no application framework was installed
+10. verify no implementation code was introduced
+11. verify repository documentation links still resolve
+12. inspect Git diff for accidental unrelated changes
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Discovery Coverage
+
+What was actually inspected.
+
+## Crawl Summary
+
+Number and types of representative URLs/pages discovered.
+
+## Confirmed Capabilities
+
+Important confirmed/observed business capabilities.
+
+## Important URL Patterns
+
+Key SEO/business-sensitive patterns.
+
+## Critical Findings
+
+Highest-impact findings.
+
+## Admin Requirements
+
+Important operational capabilities required by the future first-party Admin.
+
+## SEO Risks
+
+Important current-state SEO findings.
+
+## Unknowns
+
+Only material unresolved questions.
+
+## Design Status
+
+Explicitly state whether approved design sources were available.
+
+## Files Created / Updated
+
+List documentation artifacts.
+
+## Violations Check
+
+Explicitly state:
+
+* no application framework installed
+* no architecture stack selected
+* no database implementation created
+* no Storefront implemented
+* no Admin implemented
+* no mock commerce system created
+
+## Next Phase
+
+Phase 02 — Technology Stack, Software Architecture & ADRs

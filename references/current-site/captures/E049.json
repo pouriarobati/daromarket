@@ -1,0 +1,319 @@
+{
+  "source": "E010 page sitemap",
+  "url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+  "id": "E049",
+  "kind": "page",
+  "captured_at_utc": "2026-09-11T04:05:46.424808+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+  "redirects": [],
+  "headers": {
+    "content-type": "text/html; charset=UTF-8"
+  },
+  "response_bytes": 116143,
+  "response_sha256": "dcde021a85b6f98e6b7b3a1606fa9add393fc7e03415104e910e2b08800c4676",
+  "title": "تست - دارومارکت| داروخانه آنلاین",
+  "lang": "fa-IR",
+  "direction": "rtl",
+  "meta": {
+    "description": "متن سربرگ خود را وارد کنید",
+    "robots": "index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "تست - دارومارکت| داروخانه آنلاین",
+    "og:description": "متن سربرگ خود را وارد کنید",
+    "og:url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2021-11-14T09:33:48+03:30",
+    "og:image": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید.jpg",
+    "og:image:secure_url": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید.jpg",
+    "og:image:width": "1030",
+    "og:image:height": "686",
+    "og:image:alt": "تست",
+    "og:image:type": "image/jpeg",
+    "article:published_time": "2021-11-14T09:22:45+00:00",
+    "article:modified_time": "2021-11-14T09:33:48+00:00",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "تست - دارومارکت| داروخانه آنلاین",
+    "twitter:description": "متن سربرگ خود را وارد کنید",
+    "twitter:image": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید.jpg",
+    "twitter:label1": "زمان خواندن",
+    "twitter:data1": "کمتر از یک دقیقه",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, viewport-fit=cover",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "canonical": [
+    "https://daromarket.com/%d8%aa%d8%b3%d8%aa/"
+  ],
+  "headings": [],
+  "forms": [
+    {
+      "action": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#menu-%d8%af%d8%b3%d8%aa%d9%87-%d8%a8%d9%86%d8%af%db%8c-%d9%85%d8%ad%d8%b5%d9%88%d9%84%d8%a7%d8%aa",
+      "text": "پرش به ناوبری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#main-content",
+      "text": "رفتن به محتوای اصلی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+      "text": "برگشت به ورود",
+      "rel": ""
+    }
+  ],
+  "images": [
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید-150x150.jpg",
+      "alt": "",
+      "width": "150",
+      "height": "150"
+    }
+  ],
+  "tables": [],
+  "display_values": [],
+  "resources": [
+    "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+    "https://daromarket.com/?p=6792",
+    "https://daromarket.com/comments/feed/",
+    "https://daromarket.com/feed/",
+    "https://daromarket.com/wp-content/litespeed/css/0086b1d4e0a9bc7917b7f2ace75799c8.css?ver=3bdf5",
+    "https://daromarket.com/wp-content/litespeed/css/0fb508d7958306a2085b10b64f3c6984.css?ver=8907f",
+    "https://daromarket.com/wp-content/litespeed/css/2559e8b04dab83b2aa78cab5e4b08e65.css?ver=9d493",
+    "https://daromarket.com/wp-content/litespeed/css/33d193e4f5ae52c8175ea119904da713.css?ver=cd2eb",
+    "https://daromarket.com/wp-content/litespeed/css/37c71beb7da507b4e9eaf0dd6010498a.css?ver=0498a",
+    "https://daromarket.com/wp-content/litespeed/css/47ac5e870af4e4b636267abb453a79f0.css?ver=40b03",
+    "https://daromarket.com/wp-content/litespeed/css/4c39e48bd7be5ddca1497f5f86ef2326.css?ver=93b15",
+    "https://daromarket.com/wp-content/litespeed/css/4c705a4236a0059a2362e3e728dc061a.css?ver=8473f",
+    "https://daromarket.com/wp-content/litespeed/css/505e34465ed3cb533504ecad876e15f8.css?ver=3032d",
+    "https://daromarket.com/wp-content/litespeed/css/525a7900291e0913f36f2bb4459d327d.css?ver=b71fc",
+    "https://daromarket.com/wp-content/litespeed/css/5ba606723d909ace751a0fda4d1f2277.css?ver=ecf54",
+    "https://daromarket.com/wp-content/litespeed/css/66ea3b7288ffa3971f4be942b28d647b.css?ver=1f8a2",
+    "https://daromarket.com/wp-content/litespeed/css/6b2af4e775c750d2ebc1962d22189211.css?ver=33fae",
+    "https://daromarket.com/wp-content/litespeed/css/6fd84872ab670f072c79d0e6a389e292.css?ver=32782",
+    "https://daromarket.com/wp-content/litespeed/css/771a1633b7b98970553a8c4dc4ffa8d9.css?ver=e3359",
+    "https://daromarket.com/wp-content/litespeed/css/87c1dc9b716a8e1c35eda524c20e576c.css?ver=d24c2",
+    "https://daromarket.com/wp-content/litespeed/css/94a079dae61b50b9b069dcca7b8502b4.css?ver=a934a",
+    "https://daromarket.com/wp-content/litespeed/css/955e43e1936e737b4f6e3d40907dad0e.css?ver=63325",
+    "https://daromarket.com/wp-content/litespeed/css/9608e6d9bc7ef1dfda080cb8ea58af39.css?ver=8952c",
+    "https://daromarket.com/wp-content/litespeed/css/a34c76a4d851e0d503e110e977cb0b00.css?ver=bf8b7",
+    "https://daromarket.com/wp-content/litespeed/css/a55cecc6bff62eacc5e84f1b900e554c.css?ver=99d43",
+    "https://daromarket.com/wp-content/litespeed/css/a69edc51620c35a7f7edc46110490f47.css?ver=2026f",
+    "https://daromarket.com/wp-content/litespeed/css/b2071dbd27aaf6ba6f9939868f99958b.css?ver=334c7",
+    "https://daromarket.com/wp-content/litespeed/css/b94d18c751c6408113dc222a69ecec50.css?ver=41ece",
+    "https://daromarket.com/wp-content/litespeed/css/c1fb357db5af5bd56f7d74614689283c.css?ver=c2b3c",
+    "https://daromarket.com/wp-content/litespeed/css/c9a30cfadedfba58e4b8719ae317d1be.css?ver=86f1e",
+    "https://daromarket.com/wp-content/litespeed/css/d0b93479000093092798e3140316f2f2.css?ver=5771f",
+    "https://daromarket.com/wp-content/litespeed/css/da13e3fb77483234d9effbf3c721f195.css?ver=033cc",
+    "https://daromarket.com/wp-content/litespeed/css/dc7e1b5bef4ecd5a26d0689551239515.css?ver=b5627",
+    "https://daromarket.com/wp-content/litespeed/css/e94271f52707af71ab1f17ac1ce95d14.css?ver=4f34b",
+    "https://daromarket.com/wp-content/litespeed/css/f10ea9b9eff0f7a2955b5b3edff3803d.css?ver=2e30d",
+    "https://daromarket.com/wp-content/litespeed/css/fd437f81eb489ba83e95b9a2e365d06f.css?ver=8c30c",
+    "https://daromarket.com/wp-content/litespeed/js/0654aada38bc781fd8b6bf758b3d8e7f.js?ver=9b3ae",
+    "https://daromarket.com/wp-content/litespeed/js/1755496716dc646937345ae915711ecd.js?ver=10c7a",
+    "https://daromarket.com/wp-content/litespeed/js/3ef7116afd93df1a4e89bf622be0cd9f.js?ver=c17b3",
+    "https://daromarket.com/wp-content/litespeed/js/61ae01271fce46d6d426e6855f085b94.js?ver=011b5",
+    "https://daromarket.com/wp-content/litespeed/js/6322b92969361446979fdda936dcc3c8.js?ver=a7a8e",
+    "https://daromarket.com/wp-content/litespeed/js/6aa8c2e06da96d796a447eaee4c37db0.js?ver=e6e1d",
+    "https://daromarket.com/wp-content/litespeed/js/6e6313e89f46fd749071e9151bfb5412.js?ver=39c0a",
+    "https://daromarket.com/wp-content/litespeed/js/6ebf2b533d588aa1d7ce52fa24a3538f.js?ver=8d223",
+    "https://daromarket.com/wp-content/litespeed/js/74310f44c01b264d763e0e9d82dfc656.js?ver=04418",
+    "https://daromarket.com/wp-content/litespeed/js/85ca30634a26a9a6f506ef242b704aab.js?ver=3f876",
+    "https://daromarket.com/wp-content/litespeed/js/8a1692f41550afb26ed958b15302597b.js?ver=2597b",
+    "https://daromarket.com/wp-content/litespeed/js/8afc686df92b82475e106fb3682ed1d1.js?ver=4ba97",
+    "https://daromarket.com/wp-content/litespeed/js/8b02278131190189840bbe240477fbc1.js?ver=c774a",
+    "https://daromarket.com/wp-content/litespeed/js/9c3caafd2b74f665c3bedcf323ed5823.js?ver=e2038",
+    "https://daromarket.com/wp-content/litespeed/js/a52c83c288a4821b2904a6ebded28b14.js?ver=23543",
+    "https://daromarket.com/wp-content/litespeed/js/aaac417010e0fdba6b7c1e2d9bb127d1.js?ver=d7309",
+    "https://daromarket.com/wp-content/litespeed/js/b88190aa916ad070441902a3847f3240.js?ver=682a5",
+    "https://daromarket.com/wp-content/litespeed/js/b95ffb1414defa95ba5abfd16ae1be60.js?ver=325ff",
+    "https://daromarket.com/wp-content/litespeed/js/b96cce198b9e46d9a168561fa57d1171.js?ver=cc48b",
+    "https://daromarket.com/wp-content/litespeed/js/b9c5aae1fa71fdb717ef7c690140673d.js?ver=9dda9",
+    "https://daromarket.com/wp-content/litespeed/js/be51e78c153ff13e74f2329e6cf17cbb.js?ver=afc05",
+    "https://daromarket.com/wp-content/litespeed/js/c20f9a378186437972c1cca8ac0087cb.js?ver=d611f",
+    "https://daromarket.com/wp-content/litespeed/js/d8365d942ec1b31b0d5b2b02f4d99c32.js?ver=6786d",
+    "https://daromarket.com/wp-content/litespeed/js/d92c4caf7d55c300bc1b5a2266dfdedc.js?ver=424db",
+    "https://daromarket.com/wp-content/litespeed/js/e5bf54c6d589de789bd0be021de7653d.js?ver=8f8a7",
+    "https://daromarket.com/wp-content/litespeed/js/e6d89953b3943c4d17868ddb14e53e10.js?ver=d224f",
+    "https://daromarket.com/wp-content/litespeed/js/ee3c36541dc50a7dc30a5990eb584c78.js?ver=29668",
+    "https://daromarket.com/wp-content/litespeed/js/f680437cc3018b11da1cd9d611f2328a.js?ver=564a0",
+    "https://daromarket.com/wp-content/litespeed/js/f8210c02960fc0ba6eae304a2913c49d.js?ver=7c49a",
+    "https://daromarket.com/wp-content/litespeed/js/fd8347fd7bfd8d693df7fc3ddf9fcfa4.js?ver=7f4a0",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-180x180.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-192x192.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-32x32.png",
+    "https://daromarket.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+    "https://daromarket.com/wp-json/",
+    "https://daromarket.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fdaromarket.com%2F%25d8%25aa%25d8%25b3%25d8%25aa%2F",
+    "https://daromarket.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fdaromarket.com%2F%25d8%25aa%25d8%25b3%25d8%25aa%2F&format=xml",
+    "https://daromarket.com/wp-json/wp/v2/pages/6792",
+    "https://daromarket.com/xmlrpc.php?rsd=",
+    "https://fonts.googleapis.com",
+    "https://unpkg.com"
+  ],
+  "structured_data": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://daromarket.com/#organization",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "url": "https://daromarket.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://daromarket.com/#website",
+          "url": "https://daromarket.com",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید-150x150.jpg",
+          "url": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید-150x150.jpg",
+          "width": "200",
+          "height": "200",
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#webpage",
+          "url": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/",
+          "name": "تست - دارومارکت| داروخانه آنلاین",
+          "datePublished": "2021-11-14T09:22:45+03:30",
+          "dateModified": "2021-11-14T09:33:48+03:30",
+          "isPartOf": {
+            "@id": "https://daromarket.com/#website"
+          },
+          "primaryImageOfPage": {
+            "@id": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید-150x150.jpg"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://daromarket.com/author/admin/",
+          "name": "دارومارکت",
+          "url": "https://daromarket.com/author/admin/",
+          "image": {
+            "@type": "ImageObject",
+            "@id": "https://secure.gravatar.com/avatar/149accaad442101dec640203b6cbd99c7b91a5a0eeaa5aecc0acebd9364d5a8b?s=96&amp;d=mm&amp;r=g",
+            "url": "https://secure.gravatar.com/avatar/149accaad442101dec640203b6cbd99c7b91a5a0eeaa5aecc0acebd9364d5a8b?s=96&amp;d=mm&amp;r=g",
+            "caption": "دارومارکت",
+            "inLanguage": "fa-IR"
+          },
+          "worksFor": {
+            "@id": "https://daromarket.com/#organization"
+          }
+        },
+        {
+          "@type": "Article",
+          "headline": "تست - دارومارکت| داروخانه آنلاین",
+          "datePublished": "2021-11-14T09:22:45+03:30",
+          "dateModified": "2021-11-14T09:33:48+03:30",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "name": "تست - دارومارکت| داروخانه آنلاین",
+          "@id": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#richSnippet",
+          "isPartOf": {
+            "@id": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#webpage"
+          },
+          "image": {
+            "@id": "https://daromarket.com/wp-content/uploads/2021/11/با-خرید-از-داروخانه-آنلاین-از-مزایای-آن-بهره-مند-شوید-150x150.jpg"
+          },
+          "inLanguage": "fa-IR",
+          "mainEntityOfPage": {
+            "@id": "https://daromarket.com/%d8%aa%d8%b3%d8%aa/#webpage"
+          }
+        }
+      ]
+    }
+  ],
+  "functional_text": [
+    "ورود",
+    "ورود با کد یکبارمصرف",
+    "رمز عبور",
+    "ثبت نام با رمز عبور",
+    "برگشت به ورود"
+  ],
+  "inline_integration_markers": [
+    "wp-content/plugins/digits"
+  ]
+}

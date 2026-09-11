@@ -1,5 +1,11 @@
 # Requirements
 
-Reserved for documented and validated commerce requirements developed during discovery. Reference evidence and unresolved questions; do not treat a screenshot's omissions as removal of existing behavior.
+Phase 01 produces **proposed, testable requirements** derived from public evidence and the approved ownership constraint. Detailed business validation is outstanding; observations do not automatically approve a future solution.
 
-The [Phase 00 brief](../../references/external/phase-00-request.original.txt) establishes project direction and ownership constraints. Detailed business requirements have not yet been validated.
+- [Functional requirements](functional-requirements.md).
+- [First-party Admin requirements](admin-requirements.md).
+- [Non-functional requirements](non-functional-requirements.md).
+- [Material open questions](open-questions.md).
+- [Evidence traceability](traceability.md).
+
+Use [current-state summary](../current-state.md), [business capabilities](../business-capabilities.md), and [business flows](../discovery/business-flows.md) for context. The original [Phase 00](../../references/external/phase-00-request.original.txt) and [Phase 01](../../references/external/phase-01-request.original.txt) briefs establish scope and constraints. No application technology is selected here.

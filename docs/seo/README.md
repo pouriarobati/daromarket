@@ -1,5 +1,9 @@
 # SEO
 
-Reserved for later URL inventories, metadata findings, indexing behavior, structured-data requirements, and migration requirements. SEO is an architectural requirement; valuable existing URLs must not be changed casually.
+SEO is an architectural requirement. Valuable existing URLs must not be changed casually.
 
-No URL inventory or SEO audit has been performed. Preserve later source captures in [current-site references](../../references/current-site/README.md).
+- [Phase 01 technical current state](current-state.md): observed metadata, schema, redirects, robots, sitemap and URL-state findings.
+- [URL preservation candidates](url-preservation-candidates.md): evidence for later decisions, not a migration design.
+- [URL inventory](../discovery/url-inventory.md) and [captured references](../../references/current-site/README.md).
+
+Actual organic traffic, Google index coverage and backlink value remain unknown. Future migration decisions require owner-approved data and mappings.

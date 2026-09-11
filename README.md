@@ -6,7 +6,7 @@ Daromarket next-generation commerce platform. The existing production website is
 
 ## Current phase
 
-Phase 00 — Repository & Design Source Preparation. This repository currently contains documentation and reference organization only.
+Phase 01 — Discovery, Crawl, Current-State Analysis & Requirements. Bounded public discovery and requirements drafting are complete, with documented interactive and business-validation gaps. This repository contains documentation, reference evidence and discovery utilities only.
 
 ## Product direction
 
@@ -22,11 +22,12 @@ Resolve project questions using this hierarchy:
 4. Observed existing Daromarket behavior.
 5. Explicit assumptions.
 
-See the [design policy](docs/design/source-of-truth.md). No design assets have been supplied in the inspected materials; their existence or approval elsewhere is unknown. Existing-site behavior has not yet been inspected.
+See the [design policy](docs/design/source-of-truth.md). No approved final design assets have been supplied. Current-site observations are documented separately from proposed future requirements and explicit assumptions.
 
 ## Documentation
 
 - [Project status](docs/project-status.md)
+- [Current-state summary](docs/current-state.md), [business capabilities](docs/business-capabilities.md), and [requirements traceability](docs/requirements/traceability.md)
 - [Architecture](docs/architecture/README.md) and [decisions](docs/decisions/README.md)
 - [Design manifest](docs/design/design-manifest.md) and [coverage](docs/design/coverage.md)
 - [Discovery](docs/discovery/README.md) and [requirements](docs/requirements/README.md)
@@ -36,4 +37,4 @@ See the [design policy](docs/design/source-of-truth.md). No design assets have b
 
 ## Status
 
-Application implementation has not started yet. The repository is ready for Phase 01 — Discovery, Current-State Analysis & Requirements. Outstanding design intake is documented in the manifest.
+Application implementation has not started yet. Next: Phase 02 — Technology Stack, Software Architecture & ADRs. No stack has been selected. See [open questions](docs/requirements/open-questions.md) for decision gates and [validation](docs/testing/phase-01-validation.md) for completed checks and unverified behavior.

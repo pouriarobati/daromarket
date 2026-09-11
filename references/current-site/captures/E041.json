@@ -1,0 +1,786 @@
+{
+  "source": "E004 homepage link",
+  "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+  "id": "E041",
+  "kind": "page",
+  "captured_at_utc": "2026-09-11T04:04:00.430671+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+  "redirects": [],
+  "headers": {
+    "content-type": "text/html; charset=UTF-8"
+  },
+  "response_bytes": 172728,
+  "response_sha256": "82a07dd4fa3ba0e897666a7bed7d5dff79f8e19b3a86d9a5b9ec51da500d3463",
+  "title": "مقایسه - دارومارکت| داروخانه آنلاین",
+  "lang": "fa-IR",
+  "direction": "rtl",
+  "meta": {
+    "robots": "index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "مقایسه - دارومارکت| داروخانه آنلاین",
+    "og:url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2021-03-09T16:53:36+03:30",
+    "article:published_time": "2021-03-09T16:53:34+00:00",
+    "article:modified_time": "2021-03-09T16:53:36+00:00",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "مقایسه - دارومارکت| داروخانه آنلاین",
+    "twitter:label1": "زمان خواندن",
+    "twitter:data1": "کمتر از یک دقیقه",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "canonical": [
+    "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/"
+  ],
+  "headings": [
+    {
+      "level": "h2",
+      "text": "لیست مقایسه خالی است."
+    },
+    {
+      "level": "h4",
+      "text": "ضمانت اصالت"
+    },
+    {
+      "level": "h4",
+      "text": "محصولات بروز"
+    },
+    {
+      "level": "h4",
+      "text": "ارسال سریع"
+    },
+    {
+      "level": "h4",
+      "text": "پرداخت امن"
+    },
+    {
+      "level": "h4",
+      "text": "پشتیبانی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "لینک های مفید"
+    },
+    {
+      "level": "h2",
+      "text": "دسترسی سریع"
+    },
+    {
+      "level": "h2",
+      "text": "حساب کاربری"
+    },
+    {
+      "level": "h3",
+      "text": "info@daromarket.com"
+    },
+    {
+      "level": "h3",
+      "text": "داروخانه: 051433344359"
+    },
+    {
+      "level": "h3",
+      "text": "پیگیری سفارشات: 09337735451"
+    },
+    {
+      "level": "h3",
+      "text": "نیشابور – میدان امام خمینی – داروخانه دکتر صومعه"
+    }
+  ],
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#menu-%d8%af%d8%b3%d8%aa%d9%87-%d8%a8%d9%86%d8%af%db%8c-%d9%85%d8%ad%d8%b5%d9%88%d9%84%d8%a7%d8%aa",
+      "text": "پرش به ناوبری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#main-content",
+      "text": "رفتن به محتوای اصلی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/?action=register",
+      "text": "ایجاد یک حساب کاربری",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com?login=true&type=forgot-password",
+      "text": "رمز عبور خود را فراموش کرده اید؟",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد / 0 تومان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d8%a2%d8%b1%d8%a7%db%8c%d8%b4%db%8c-%d8%a8%d9%87%d8%af%d8%a7%d8%b4%d8%aa%db%8c/",
+      "text": "آرایشی و بهداشتی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/",
+      "text": "مکمل ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/",
+      "text": "مکمل های بانوان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a2%d9%82%d8%a7%db%8c%d8%a7%d9%86/",
+      "text": "مکمل های آقایان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/",
+      "text": "مکمل های سالمندان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%da%a9%d9%88%d8%af%da%a9%d8%a7%d9%86/",
+      "text": "مکمل های کودکان",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/",
+      "text": "مکمل های ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/product-category/%d9%85%d8%a7%d8%af%d8%b1-%da%a9%d9%88%d8%af%da%a9/",
+      "text": "مادر و کودک",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "صفحه نخست",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b3%d9%88%d8%a7%d9%84%d8%a7%d8%aa-%d9%85%d8%aa%d8%af%d8%a7%d9%88%d9%84/",
+      "text": "سوالات متداول",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/blog-post/",
+      "text": "مجله",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "پیگیری سفارشات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/",
+      "text": "",
+      "rel": "home"
+    },
+    {
+      "url": "https://daromarket.com/cart/",
+      "text": "0 موارد",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "بازگشت به فروشگاه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/contactus/",
+      "text": "تماس با ما",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/shop/",
+      "text": "همه محصولات",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/orders/",
+      "text": "سفارشات من",
+      "rel": ""
+    },
+    {
+      "url": "https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:051433344359",
+      "text": "داروخانه: 051433344359",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "tel:09337735451",
+      "text": "پیگیری سفارشات: 09337735451",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%a8%d8%b1%da%af%d9%87-%d8%a7%d8%b5%d9%84%db%8c/",
+      "text": "خرید آنلاین دارو و مکمل ورزشی",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "حساب کاربری من",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d8%b9%d9%84%d8%a7%d9%82%d9%87-%d9%85%d9%86%d8%af%db%8c-%d9%87%d8%a7/",
+      "text": "لیست علاقه مندی ها",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "مقایسه",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/",
+      "text": "ورود / ثبت نام",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "بستن",
+      "rel": "nofollow"
+    },
+    {
+      "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+      "text": "برگشت به ورود",
+      "rel": ""
+    }
+  ],
+  "images": [
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "دارومارکت| داروخانه آنلاین",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/shield-1-1-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "40",
+      "height": "40",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/delivery-truck-1-1-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/credit-card1-1-1-12.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+      "width": "50",
+      "height": "50",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+      "alt": "",
+      "width": "219",
+      "height": "72",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/photo_2025-09-08_10-41-30-663x1024.jpg",
+      "alt": "",
+      "width": "663",
+      "height": "1024",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/rezi.webp",
+      "alt": "",
+      "width": "150",
+      "height": "150",
+      "loading": "lazy"
+    },
+    {
+      "src": "https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg",
+      "data-src": "https://daromarket.com/wp-content/uploads/2025/01/namad3.png",
+      "alt": "",
+      "width": "290",
+      "height": "300",
+      "loading": "lazy"
+    }
+  ],
+  "resources": [
+    "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+    "https://daromarket.com/?p=4481",
+    "https://daromarket.com/comments/feed/",
+    "https://daromarket.com/feed/",
+    "https://daromarket.com/wp-content/litespeed/css/0086b1d4e0a9bc7917b7f2ace75799c8.css?ver=3bdf5",
+    "https://daromarket.com/wp-content/litespeed/css/0fb508d7958306a2085b10b64f3c6984.css?ver=8907f",
+    "https://daromarket.com/wp-content/litespeed/css/144d1f6e07e8d2c32309d1cd18351d17.css?ver=2a131",
+    "https://daromarket.com/wp-content/litespeed/css/1450ce5ec345413f6f417e6ee818e90b.css?ver=34475",
+    "https://daromarket.com/wp-content/litespeed/css/2559e8b04dab83b2aa78cab5e4b08e65.css?ver=9d493",
+    "https://daromarket.com/wp-content/litespeed/css/34acdb63fbe58422309ae394cddd9f13.css?ver=0fd25",
+    "https://daromarket.com/wp-content/litespeed/css/34fb51c3d3bcde15f393947374969918.css?ver=7959c",
+    "https://daromarket.com/wp-content/litespeed/css/37c71beb7da507b4e9eaf0dd6010498a.css?ver=0498a",
+    "https://daromarket.com/wp-content/litespeed/css/3bf14de1747f8dcad27ed33a2c8b7d3d.css?ver=53e4b",
+    "https://daromarket.com/wp-content/litespeed/css/3dc5154d5bf8e6382cbc628fb9c6ff60.css?ver=4fbdf",
+    "https://daromarket.com/wp-content/litespeed/css/47ac5e870af4e4b636267abb453a79f0.css?ver=40b03",
+    "https://daromarket.com/wp-content/litespeed/css/4c39e48bd7be5ddca1497f5f86ef2326.css?ver=93b15",
+    "https://daromarket.com/wp-content/litespeed/css/4c705a4236a0059a2362e3e728dc061a.css?ver=8473f",
+    "https://daromarket.com/wp-content/litespeed/css/505e34465ed3cb533504ecad876e15f8.css?ver=3032d",
+    "https://daromarket.com/wp-content/litespeed/css/525a7900291e0913f36f2bb4459d327d.css?ver=b71fc",
+    "https://daromarket.com/wp-content/litespeed/css/5266980823b41f3c65e8759e1475b5e1.css?ver=e31df",
+    "https://daromarket.com/wp-content/litespeed/css/53a78ce021b20aeab80a6d9858273170.css?ver=00afc",
+    "https://daromarket.com/wp-content/litespeed/css/5ad8a696f4669b5676865ce6fad191aa.css?ver=31913",
+    "https://daromarket.com/wp-content/litespeed/css/5ba606723d909ace751a0fda4d1f2277.css?ver=ecf54",
+    "https://daromarket.com/wp-content/litespeed/css/5f0d2f35e0ae957de2eb5cc863e9ce14.css?ver=b3018",
+    "https://daromarket.com/wp-content/litespeed/css/66ea3b7288ffa3971f4be942b28d647b.css?ver=1f8a2",
+    "https://daromarket.com/wp-content/litespeed/css/6b2af4e775c750d2ebc1962d22189211.css?ver=33fae",
+    "https://daromarket.com/wp-content/litespeed/css/6d930401aa37348d83585016f9813a37.css?ver=2e6ca",
+    "https://daromarket.com/wp-content/litespeed/css/6de97ef6b5b5ab14d873f20284ad8eda.css?ver=397f4",
+    "https://daromarket.com/wp-content/litespeed/css/6e7fa79499574e5ad6495879597f0e48.css?ver=0320b",
+    "https://daromarket.com/wp-content/litespeed/css/6fd84872ab670f072c79d0e6a389e292.css?ver=32782",
+    "https://daromarket.com/wp-content/litespeed/css/735d39c44bf4541d00c9614e808f9ab2.css?ver=a0b06",
+    "https://daromarket.com/wp-content/litespeed/css/769e6c07b32a17e928f64fb8157be2fd.css?ver=6c653",
+    "https://daromarket.com/wp-content/litespeed/css/771a1633b7b98970553a8c4dc4ffa8d9.css?ver=e3359",
+    "https://daromarket.com/wp-content/litespeed/css/7c592d43d5ac3ff4157cd8c5959f0dc4.css?ver=55320",
+    "https://daromarket.com/wp-content/litespeed/css/81b8165f4ceeec788e25f14f07062d34.css?ver=ebcb0",
+    "https://daromarket.com/wp-content/litespeed/css/824e9f9dcfb38bc0a92ca1eee981ff42.css?ver=42068",
+    "https://daromarket.com/wp-content/litespeed/css/87c1dc9b716a8e1c35eda524c20e576c.css?ver=d24c2",
+    "https://daromarket.com/wp-content/litespeed/css/8e211398dc8cd1821b7d6e9fe59f6f52.css?ver=8f27a",
+    "https://daromarket.com/wp-content/litespeed/css/94a079dae61b50b9b069dcca7b8502b4.css?ver=a934a",
+    "https://daromarket.com/wp-content/litespeed/css/955e43e1936e737b4f6e3d40907dad0e.css?ver=63325",
+    "https://daromarket.com/wp-content/litespeed/css/9608e6d9bc7ef1dfda080cb8ea58af39.css?ver=8952c",
+    "https://daromarket.com/wp-content/litespeed/css/9b8f781e6c1cc01b3af94e12e51f4f8e.css?ver=6a7ca",
+    "https://daromarket.com/wp-content/litespeed/css/a11d66651b1b34e74cb63fa1384ed8bf.css?ver=a1a2f",
+    "https://daromarket.com/wp-content/litespeed/css/a34c76a4d851e0d503e110e977cb0b00.css?ver=bf8b7",
+    "https://daromarket.com/wp-content/litespeed/css/a55cecc6bff62eacc5e84f1b900e554c.css?ver=99d43",
+    "https://daromarket.com/wp-content/litespeed/css/a69edc51620c35a7f7edc46110490f47.css?ver=2026f",
+    "https://daromarket.com/wp-content/litespeed/css/ae282033dd3e7bb11187145926c788dd.css?ver=fbe77",
+    "https://daromarket.com/wp-content/litespeed/css/aff77877627fe2a7b1ed12c1226f20e6.css?ver=d724d",
+    "https://daromarket.com/wp-content/litespeed/css/b2071dbd27aaf6ba6f9939868f99958b.css?ver=334c7",
+    "https://daromarket.com/wp-content/litespeed/css/b94d18c751c6408113dc222a69ecec50.css?ver=41ece",
+    "https://daromarket.com/wp-content/litespeed/css/b96cfa269f4bf86ebeca3ff027534227.css?ver=74f65",
+    "https://daromarket.com/wp-content/litespeed/css/c1fb357db5af5bd56f7d74614689283c.css?ver=c2b3c",
+    "https://daromarket.com/wp-content/litespeed/css/c917ed1c0ac92a123f4b51263e2c2d55.css?ver=f9cfc",
+    "https://daromarket.com/wp-content/litespeed/css/c9a30cfadedfba58e4b8719ae317d1be.css?ver=86f1e",
+    "https://daromarket.com/wp-content/litespeed/css/cdde58b6e4a91dc161e28f1e88970b47.css?ver=63baa",
+    "https://daromarket.com/wp-content/litespeed/css/d0b93479000093092798e3140316f2f2.css?ver=5771f",
+    "https://daromarket.com/wp-content/litespeed/css/d56684ed96c803efbaa76845ae6258f7.css?ver=fe1eb",
+    "https://daromarket.com/wp-content/litespeed/css/da13e3fb77483234d9effbf3c721f195.css?ver=033cc",
+    "https://daromarket.com/wp-content/litespeed/css/e0f6e8c04a90dc54ce98186eabf1ba8d.css?ver=7f0d0",
+    "https://daromarket.com/wp-content/litespeed/css/e7a6776991a195f1a97bd15622171578.css?ver=c761d",
+    "https://daromarket.com/wp-content/litespeed/css/ee266a43e174c47b5511768c120e0012.css?ver=53ccc",
+    "https://daromarket.com/wp-content/litespeed/css/f10ea9b9eff0f7a2955b5b3edff3803d.css?ver=2e30d",
+    "https://daromarket.com/wp-content/litespeed/css/f528121ed43202206eff219d750c42fb.css?ver=0657f",
+    "https://daromarket.com/wp-content/litespeed/css/f90c91c0eb67c8a0f41e17ec7ab64fd6.css?ver=b7371",
+    "https://daromarket.com/wp-content/litespeed/css/fd437f81eb489ba83e95b9a2e365d06f.css?ver=8c30c",
+    "https://daromarket.com/wp-content/litespeed/js/039f318a0b5b92c070749d1a4367ae8c.js?ver=3fe34",
+    "https://daromarket.com/wp-content/litespeed/js/0654aada38bc781fd8b6bf758b3d8e7f.js?ver=9b3ae",
+    "https://daromarket.com/wp-content/litespeed/js/100c28b0be9ae1c5e16c9c5c0e83e1db.js?ver=5a101",
+    "https://daromarket.com/wp-content/litespeed/js/1c6cd96d7de89742829ee10514e89208.js?ver=28b9e",
+    "https://daromarket.com/wp-content/litespeed/js/2c836925c3dc6d65def5836bf92498ae.js?ver=67705",
+    "https://daromarket.com/wp-content/litespeed/js/2e9d2ac9138a20401a22fe8a6c89da59.js?ver=63249",
+    "https://daromarket.com/wp-content/litespeed/js/3ef7116afd93df1a4e89bf622be0cd9f.js?ver=c17b3",
+    "https://daromarket.com/wp-content/litespeed/js/4b2497f95253acd1af4aff296d023e97.js?ver=6bfdd",
+    "https://daromarket.com/wp-content/litespeed/js/61ae01271fce46d6d426e6855f085b94.js?ver=011b5",
+    "https://daromarket.com/wp-content/litespeed/js/6322b92969361446979fdda936dcc3c8.js?ver=a7a8e",
+    "https://daromarket.com/wp-content/litespeed/js/64e6f8b819f447cad09ca203b51fe458.js?ver=22120",
+    "https://daromarket.com/wp-content/litespeed/js/6a38a772b7ac682a6d93276d5dcbf886.js?ver=94ecf",
+    "https://daromarket.com/wp-content/litespeed/js/6aa8c2e06da96d796a447eaee4c37db0.js?ver=e6e1d",
+    "https://daromarket.com/wp-content/litespeed/js/6e6313e89f46fd749071e9151bfb5412.js?ver=39c0a",
+    "https://daromarket.com/wp-content/litespeed/js/6ebf2b533d588aa1d7ce52fa24a3538f.js?ver=8d223",
+    "https://daromarket.com/wp-content/litespeed/js/6f50afc7721affbc85cc22d270e7b19c.js?ver=74da6",
+    "https://daromarket.com/wp-content/litespeed/js/74310f44c01b264d763e0e9d82dfc656.js?ver=04418",
+    "https://daromarket.com/wp-content/litespeed/js/8381c421920c8de30fc5bf72d8224a84.js?ver=81f41",
+    "https://daromarket.com/wp-content/litespeed/js/85ca30634a26a9a6f506ef242b704aab.js?ver=3f876",
+    "https://daromarket.com/wp-content/litespeed/js/88fb24dba69bf6ebf38db4ed33de18d7.js?ver=3909e",
+    "https://daromarket.com/wp-content/litespeed/js/8a1692f41550afb26ed958b15302597b.js?ver=2597b",
+    "https://daromarket.com/wp-content/litespeed/js/8afc686df92b82475e106fb3682ed1d1.js?ver=4ba97",
+    "https://daromarket.com/wp-content/litespeed/js/8b02278131190189840bbe240477fbc1.js?ver=c774a",
+    "https://daromarket.com/wp-content/litespeed/js/9b999440083c4c48744c11de50d4dc47.js?ver=91a24",
+    "https://daromarket.com/wp-content/litespeed/js/9c3caafd2b74f665c3bedcf323ed5823.js?ver=e2038",
+    "https://daromarket.com/wp-content/litespeed/js/9d7788ef8f00cf1f061b5f996d5ff2cf.js?ver=7c3b0",
+    "https://daromarket.com/wp-content/litespeed/js/a52c83c288a4821b2904a6ebded28b14.js?ver=23543",
+    "https://daromarket.com/wp-content/litespeed/js/aaac417010e0fdba6b7c1e2d9bb127d1.js?ver=d7309",
+    "https://daromarket.com/wp-content/litespeed/js/b16d4416ef00ca8edc5217595bd528f1.js?ver=98124",
+    "https://daromarket.com/wp-content/litespeed/js/b88190aa916ad070441902a3847f3240.js?ver=682a5",
+    "https://daromarket.com/wp-content/litespeed/js/b95ffb1414defa95ba5abfd16ae1be60.js?ver=325ff",
+    "https://daromarket.com/wp-content/litespeed/js/b96cce198b9e46d9a168561fa57d1171.js?ver=cc48b",
+    "https://daromarket.com/wp-content/litespeed/js/b9c5aae1fa71fdb717ef7c690140673d.js?ver=9dda9",
+    "https://daromarket.com/wp-content/litespeed/js/bcf63c4bc539785a837eb8e855a20fe2.js?ver=5f64f",
+    "https://daromarket.com/wp-content/litespeed/js/be51e78c153ff13e74f2329e6cf17cbb.js?ver=afc05",
+    "https://daromarket.com/wp-content/litespeed/js/c20f9a378186437972c1cca8ac0087cb.js?ver=d611f",
+    "https://daromarket.com/wp-content/litespeed/js/c6ddba51fdc05e29cc1d45f939161888.js?ver=acb1e",
+    "https://daromarket.com/wp-content/litespeed/js/d8365d942ec1b31b0d5b2b02f4d99c32.js?ver=6786d",
+    "https://daromarket.com/wp-content/litespeed/js/d92c4caf7d55c300bc1b5a2266dfdedc.js?ver=424db",
+    "https://daromarket.com/wp-content/litespeed/js/dc2250e41d99ff78908d5215459ffb57.js?ver=c6885",
+    "https://daromarket.com/wp-content/litespeed/js/e5bf54c6d589de789bd0be021de7653d.js?ver=8f8a7",
+    "https://daromarket.com/wp-content/litespeed/js/e6d89953b3943c4d17868ddb14e53e10.js?ver=d224f",
+    "https://daromarket.com/wp-content/litespeed/js/ec75cdcd488f4df3bdec96f404437fce.js?ver=8476c",
+    "https://daromarket.com/wp-content/litespeed/js/ee3c36541dc50a7dc30a5990eb584c78.js?ver=29668",
+    "https://daromarket.com/wp-content/litespeed/js/f1be5d3ce19961d4ed67f7ff02048e28.js?ver=76924",
+    "https://daromarket.com/wp-content/litespeed/js/f680437cc3018b11da1cd9d611f2328a.js?ver=564a0",
+    "https://daromarket.com/wp-content/litespeed/js/f8210c02960fc0ba6eae304a2913c49d.js?ver=7c49a",
+    "https://daromarket.com/wp-content/litespeed/js/fd8347fd7bfd8d693df7fc3ddf9fcfa4.js?ver=7f4a0",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-180x180.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-192x192.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-32x32.png",
+    "https://daromarket.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+    "https://daromarket.com/wp-json/",
+    "https://daromarket.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fdaromarket.com%2F%25d9%2585%25d9%2582%25d8%25a7%25db%258c%25d8%25b3%25d9%2587%2F",
+    "https://daromarket.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fdaromarket.com%2F%25d9%2585%25d9%2582%25d8%25a7%25db%258c%25d8%25b3%25d9%2587%2F&format=xml",
+    "https://daromarket.com/wp-json/wp/v2/pages/4481",
+    "https://daromarket.com/xmlrpc.php",
+    "https://daromarket.com/xmlrpc.php?rsd=",
+    "https://fonts.googleapis.com",
+    "https://gmpg.org/xfn/11",
+    "https://unpkg.com"
+  ],
+  "structured_data": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://daromarket.com/#organization",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "url": "https://daromarket.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://daromarket.com/#website",
+          "url": "https://daromarket.com",
+          "name": "دارومارکت| داروخانه آنلاین",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#webpage",
+          "url": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/",
+          "name": "مقایسه - دارومارکت| داروخانه آنلاین",
+          "datePublished": "2021-03-09T16:53:34+03:30",
+          "dateModified": "2021-03-09T16:53:36+03:30",
+          "isPartOf": {
+            "@id": "https://daromarket.com/#website"
+          },
+          "inLanguage": "fa-IR"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://daromarket.com/author/admin/",
+          "name": "دارومارکت",
+          "url": "https://daromarket.com/author/admin/",
+          "image": {
+            "@type": "ImageObject",
+            "@id": "https://secure.gravatar.com/avatar/149accaad442101dec640203b6cbd99c7b91a5a0eeaa5aecc0acebd9364d5a8b?s=96&amp;d=mm&amp;r=g",
+            "url": "https://secure.gravatar.com/avatar/149accaad442101dec640203b6cbd99c7b91a5a0eeaa5aecc0acebd9364d5a8b?s=96&amp;d=mm&amp;r=g",
+            "caption": "دارومارکت",
+            "inLanguage": "fa-IR"
+          },
+          "worksFor": {
+            "@id": "https://daromarket.com/#organization"
+          }
+        },
+        {
+          "@type": "Article",
+          "headline": "مقایسه - دارومارکت| داروخانه آنلاین",
+          "datePublished": "2021-03-09T16:53:34+03:30",
+          "dateModified": "2021-03-09T16:53:36+03:30",
+          "publisher": {
+            "@id": "https://daromarket.com/#organization"
+          },
+          "name": "مقایسه - دارومارکت| داروخانه آنلاین",
+          "@id": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#richSnippet",
+          "isPartOf": {
+            "@id": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#webpage"
+          },
+          "inLanguage": "fa-IR",
+          "mainEntityOfPage": {
+            "@id": "https://daromarket.com/%d9%85%d9%82%d8%a7%db%8c%d8%b3%d9%87/#webpage"
+          }
+        }
+      ]
+    }
+  ],
+  "functional_text": [
+    "جستجو",
+    "ورود",
+    "ایجاد یک حساب کاربری",
+    "رمز عبور",
+    "رمز عبور خود را فراموش کرده اید؟",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "دسته بندی کالاها",
+    "همه محصولات",
+    "پیگیری سفارشات",
+    "لیست مقایسه خالی است.",
+    "هیچ محصولی در لیست مقایسه اضافه نشده است. برای مقایسه آنها باید برخی از محصولات را اضافه کنید.",
+    "محصولات جالب بسیاری در صفحه \"فروشگاه\" ما پیدا خواهید کرد.",
+    "محصولات بروز",
+    "پرداخت امن",
+    "حساب کاربری",
+    "حساب کاربری من",
+    "سفارشات من",
+    "جزئیات حساب",
+    "پیگیری سفارشات: 09337735451",
+    "لیست علاقه مندی ها",
+    "مقایسه",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "ثبت نام با رمز عبور",
+    "برگشت به ورود"
+  ],
+  "inline_integration_markers": [
+    "enamad.ir",
+    "wp-content/plugins/digits"
+  ]
+}

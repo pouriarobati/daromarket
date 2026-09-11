@@ -1,0 +1,701 @@
+{
+  "id": "C007",
+  "operation": "view checkout only; no submission",
+  "url": "https://daromarket.com/checkout/",
+  "method": "GET",
+  "status": 200,
+  "final_url": "https://daromarket.com/checkout/",
+  "redirects": [],
+  "captured_at_utc": "2026-09-11T08:37:00.117301+00:00",
+  "response_sha256": "bb90b3a6828df86564b8fe66d346e1f776ad71b344e5850ec86060b735a412cb",
+  "cookie_storage": "memory only; discarded at end",
+  "request_values_stored": false,
+  "title": "پرداخت - دارومارکت| داروخانه آنلاین",
+  "meta": {
+    "robots": "noindex, follow",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "پرداخت - دارومارکت| داروخانه آنلاین",
+    "og:url": "https://daromarket.com/checkout/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2024-07-03T12:19:11+03:30",
+    "article:published_time": "2021-01-11T19:15:34+00:00",
+    "article:modified_time": "2024-07-03T12:19:11+00:00",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "پرداخت - دارومارکت| داروخانه آنلاین",
+    "twitter:label1": "زمان خواندن",
+    "twitter:data1": "کمتر از یک دقیقه",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/checkout/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/checkout/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "coupon_code",
+          "type": "text",
+          "placeholder": "کد تخفیف"
+        },
+        {
+          "tag": "button",
+          "name": "apply_coupon",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/checkout/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "billing_first_name",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "billing_last_name",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "billing_company",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "select",
+          "name": "billing_state"
+        },
+        {
+          "tag": "option",
+          "value": ""
+        },
+        {
+          "tag": "option",
+          "value": "3"
+        },
+        {
+          "tag": "option",
+          "value": "16"
+        },
+        {
+          "tag": "option",
+          "value": "15"
+        },
+        {
+          "tag": "option",
+          "value": "6"
+        },
+        {
+          "tag": "option",
+          "value": "31"
+        },
+        {
+          "tag": "option",
+          "value": "27"
+        },
+        {
+          "tag": "option",
+          "value": "21"
+        },
+        {
+          "tag": "option",
+          "value": "1"
+        },
+        {
+          "tag": "option",
+          "value": "24"
+        },
+        {
+          "tag": "option",
+          "value": "30"
+        },
+        {
+          "tag": "option",
+          "value": "7"
+        },
+        {
+          "tag": "option",
+          "value": "29"
+        },
+        {
+          "tag": "option",
+          "value": "4"
+        },
+        {
+          "tag": "option",
+          "value": "12"
+        },
+        {
+          "tag": "option",
+          "value": "9"
+        },
+        {
+          "tag": "option",
+          "value": "26"
+        },
+        {
+          "tag": "option",
+          "value": "5"
+        },
+        {
+          "tag": "option",
+          "value": "8"
+        },
+        {
+          "tag": "option",
+          "value": "10"
+        },
+        {
+          "tag": "option",
+          "value": "18"
+        },
+        {
+          "tag": "option",
+          "value": "22"
+        },
+        {
+          "tag": "option",
+          "value": "19"
+        },
+        {
+          "tag": "option",
+          "value": "28"
+        },
+        {
+          "tag": "option",
+          "value": "14"
+        },
+        {
+          "tag": "option",
+          "value": "2"
+        },
+        {
+          "tag": "option",
+          "value": "20"
+        },
+        {
+          "tag": "option",
+          "value": "13"
+        },
+        {
+          "tag": "option",
+          "value": "11"
+        },
+        {
+          "tag": "option",
+          "value": "23"
+        },
+        {
+          "tag": "option",
+          "value": "17"
+        },
+        {
+          "tag": "option",
+          "value": "25"
+        },
+        {
+          "tag": "select",
+          "name": "billing_city"
+        },
+        {
+          "tag": "input",
+          "name": "billing_address_1",
+          "type": "text",
+          "placeholder": "پلاک خانه و نام خیابان"
+        },
+        {
+          "tag": "input",
+          "name": "billing_address_2",
+          "type": "text",
+          "placeholder": "شماره واحد ، بلوک ، پلاک (دلخواه)"
+        },
+        {
+          "tag": "input",
+          "name": "billing_postcode",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "billing_phone",
+          "type": "tel",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "billing_email",
+          "type": "email",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "createaccount",
+          "type": "checkbox"
+        },
+        {
+          "tag": "input",
+          "name": "mobile/email",
+          "type": "text",
+          "placeholder": "شماره موبایل یا آدرس ایمیل"
+        },
+        {
+          "tag": "input",
+          "name": "account_password",
+          "type": "password",
+          "placeholder": "رمز عبور"
+        },
+        {
+          "tag": "input",
+          "name": "digit_ac_otp",
+          "type": "text",
+          "placeholder": "کد تایید"
+        },
+        {
+          "tag": "input",
+          "name": "ship_to_different_address",
+          "type": "checkbox"
+        },
+        {
+          "tag": "input",
+          "name": "shipping_first_name",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "shipping_last_name",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "shipping_company",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "shipping_address_1",
+          "type": "text",
+          "placeholder": "پلاک خانه و نام خیابان"
+        },
+        {
+          "tag": "input",
+          "name": "shipping_address_2",
+          "type": "text",
+          "placeholder": "شماره واحد ، بلوک ، پلاک (دلخواه)"
+        },
+        {
+          "tag": "select",
+          "name": "shipping_state"
+        },
+        {
+          "tag": "option",
+          "value": ""
+        },
+        {
+          "tag": "option",
+          "value": "3"
+        },
+        {
+          "tag": "option",
+          "value": "16"
+        },
+        {
+          "tag": "option",
+          "value": "15"
+        },
+        {
+          "tag": "option",
+          "value": "6"
+        },
+        {
+          "tag": "option",
+          "value": "31"
+        },
+        {
+          "tag": "option",
+          "value": "27"
+        },
+        {
+          "tag": "option",
+          "value": "21"
+        },
+        {
+          "tag": "option",
+          "value": "1"
+        },
+        {
+          "tag": "option",
+          "value": "24"
+        },
+        {
+          "tag": "option",
+          "value": "30"
+        },
+        {
+          "tag": "option",
+          "value": "7"
+        },
+        {
+          "tag": "option",
+          "value": "29"
+        },
+        {
+          "tag": "option",
+          "value": "4"
+        },
+        {
+          "tag": "option",
+          "value": "12"
+        },
+        {
+          "tag": "option",
+          "value": "9"
+        },
+        {
+          "tag": "option",
+          "value": "26"
+        },
+        {
+          "tag": "option",
+          "value": "5"
+        },
+        {
+          "tag": "option",
+          "value": "8"
+        },
+        {
+          "tag": "option",
+          "value": "10"
+        },
+        {
+          "tag": "option",
+          "value": "18"
+        },
+        {
+          "tag": "option",
+          "value": "22"
+        },
+        {
+          "tag": "option",
+          "value": "19"
+        },
+        {
+          "tag": "option",
+          "value": "28"
+        },
+        {
+          "tag": "option",
+          "value": "14"
+        },
+        {
+          "tag": "option",
+          "value": "2"
+        },
+        {
+          "tag": "option",
+          "value": "20"
+        },
+        {
+          "tag": "option",
+          "value": "13"
+        },
+        {
+          "tag": "option",
+          "value": "11"
+        },
+        {
+          "tag": "option",
+          "value": "23"
+        },
+        {
+          "tag": "option",
+          "value": "17"
+        },
+        {
+          "tag": "option",
+          "value": "25"
+        },
+        {
+          "tag": "select",
+          "name": "shipping_city"
+        },
+        {
+          "tag": "input",
+          "name": "shipping_postcode",
+          "type": "text",
+          "placeholder": ""
+        },
+        {
+          "tag": "input",
+          "name": "shipping_phone",
+          "type": "tel",
+          "placeholder": ""
+        },
+        {
+          "tag": "textarea",
+          "name": "order_comments",
+          "placeholder": "یادداشت‌هایی درباره سفارش شما، مثلاً نکات ویژه برای تحویل."
+        },
+        {
+          "tag": "input",
+          "name": "payment_method",
+          "type": "radio"
+        },
+        {
+          "tag": "button",
+          "name": "woocommerce_checkout_update_totals",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "name": "woocommerce_checkout_place_order",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/checkout/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/checkout/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "class": "shop_table woocommerce-checkout-review-order-table",
+      "rows": [
+        [
+          "محصول",
+          "جمع جزء"
+        ],
+        [
+          "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار × 2 316,600 تومان"
+        ],
+        [
+          "جمع جزء",
+          "316,600 تومان"
+        ],
+        [
+          "حمل و نقل",
+          "آدرس کامل تان را وارد نمائید تا گزینه‌های حمل و نقل را مشاهده نمائید."
+        ],
+        [
+          "مجموع",
+          "316,600 تومان"
+        ]
+      ]
+    }
+  ],
+  "display_values": [],
+  "functional_text": [
+    "ورود",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "پیگیری سفارشات",
+    "برای ورود اینجا را کلیک کنید",
+    "کوپن تخفیف دارید؟",
+    "کوپن:",
+    "اعمال تخفیف",
+    "جزئیات پرداخت",
+    "سفارش به آدرس دیگری حمل شود؟",
+    "یادداشت سفارش",
+    "سفارش شما",
+    "حمل و نقل",
+    "آدرس کامل تان را وارد نمائید تا گزینه‌های حمل و نقل را مشاهده نمائید.",
+    "پرداخت امن زیبال",
+    "پرداخت امن به وسیله کلیه کارت های عضو شتاب از طریق درگاه زیبال",
+    "اطلاعات شخصی شما برای پردازش سفارش شما و پشتیبانی از تجربه شما در این وبسایت و برای اهداف دیگری که در",
+    "ثبت سفارش",
+    "پرداخت امن",
+    "سفارشات من",
+    "پیگیری سفارشات: 09337735451",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "برگشت به ورود",
+    "لطفا قبل از ورود به صفحه پرداخت،"
+  ]
+}

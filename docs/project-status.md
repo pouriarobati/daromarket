@@ -4,39 +4,47 @@ Updated: 2026-09-11.
 
 ## Current Phase
 
-00 — Repository & Design Source Preparation.
+01 — Discovery, Crawl, Current-State Analysis & Requirements.
+
+**Phase 01 status: complete for bounded public discovery and requirements drafting, with the explicit unverified areas below.** Proposed requirements and business answers are not automatically approved by this completion status.
 
 ## Completed
 
-- Repository preparation and Git initialization; no remotes configured.
-- Documentation and reference directory foundation.
-- Design source organization area prepared. No design assets were supplied, so no asset relocation or classification was possible or required.
-- Design manifest recording the complete supplied inventory of zero assets and inspection scope.
-- Design coverage inventory recording unknown coverage without fabricated screens.
-- Design source-of-truth policy and durable agent instructions.
-- Approved first-party ownership constraint recorded without selecting a stack.
-- Original task brief preserved byte-for-byte under external references.
+- Phase 00 repository/reference foundation, design policy/manifest/coverage and approved first-party ownership constraint preserved.
+- All Phase 00 files read; initial Phase 01 Git state clean at `5a0ad32`; no remotes configured or changed.
+- Robots, sitemap alias/index, all 17 linked sitemaps, host/slash redirects and representative public surfaces inspected.
+- 89 timestamped read-only captures: 69 HTML responses, 19 sitemap responses and one robots response. Nine additional isolated cart-session captures verified add/update/reload/checkout-view/removal; no checkout/order/payment submission.
+- Human/CSV URL inventory, page types, IA, catalog/PDP/PLP/search, cart/checkout/customer/content and integration analyses.
+- Business capability/flow/domain maps with observed and proposed responsibilities distinguished.
+- Technical SEO findings and URL preservation candidates; no migration design.
+- Functional, non-functional and first-party Admin requirements, open questions and traceability.
+- [Executive summary](current-state.md), [validation record](testing/phase-01-validation.md), and [all 25 task checks](testing/phase-01-task-checklist.md).
+- Both supplied task briefs preserved; Phase 00 source/design files and AGENTS.md unchanged.
 
-## Initial workspace findings
+## Blockers and unverified work
 
-Observed: The workspace was empty, with no Git repository, source code, README, `.gitignore`, documentation, screenshots, Figma exports, PDFs, or other design files. Hidden entries were included in inspection. The explicitly supplied attachment directory contained only the task brief. No existing project files needed modification or relocation.
+| Area | Status / consequence |
+| --- | --- |
+| Approved final UI/UX assets | Unavailable; no assets supplied in either phase. Future visual validation remains blocked. |
+| Connected browser | Tool reported no browser available; screenshots, mobile/responsive rendering, autocomplete, and client-side selection were not verified. |
+| Cart/checkout limits | Anonymous add, quantity change, removal, same-session persistence, totals and populated checkout source verified. Browser UX, longer-term persistence, price/stock refresh, address-dependent delivery, coupon validation and final guest eligibility remain unverified. |
+| Authenticated account/orders | No accounts, OTPs, or credential submissions; successful auth, addresses/profile/history/session behavior unknown. |
+| Payment and order execution | Deliberately not attempted. Zibal's checkout label was observed; active provider contracts, state transitions, reconciliation and refund policy require business evidence. |
+| Business validation and operational data | [Open questions](requirements/open-questions.md) remain unanswered; public source does not establish internal data model, actual stock, regulated-sales scope, traffic value or SLOs. |
+
+These are documented evidence limitations and later validation gates, not grounds to invent current behavior. They do not prevent independent architecture evaluation, but dependent decisions must retain their assumptions and remain provisional until confirmed.
 
 ## Not Started
 
-- Current-site discovery.
-- Crawl.
-- Requirements validation.
-- Technology selection.
-- Architecture.
-- Database design.
-- API design.
-- Application implementation.
-- Admin implementation.
+- Technology selection and software architecture/ADRs beyond the approved ownership constraint.
+- Database/API design or implementation.
+- Storefront or Admin implementation.
+- Authentication/payment integration or real capture.
+- Migration planning/execution.
+- Final design analysis/visual implementation.
 
-## Open inputs and assumptions
+## Next Phase
 
-Design coverage and approval are unknown until actual assets are supplied. The brief's commerce scope governs this repository; the earlier clinic/therapy context is not applied to Daromarket. No remote repository, hosting, or technology choices are assumed. No environment example is needed yet; `.gitignore` establishes the local-secret convention without invented variables.
+02 — Technology Stack, Software Architecture & ADRs.
 
-## Next step
-
-Ready for Phase 01 — Discovery, Current-State Analysis & Requirements. Outstanding design intake is visible and does not prevent discovery. Future tasks must update this file as work advances and distinguish started, completed, and outstanding work accurately.
+Future tasks must update this file as phases advance and preserve the distinction between observed behavior, proposed requirements, business approval and implemented/tested behavior. No Phase 02 choice is made by this Phase 01 documentation.

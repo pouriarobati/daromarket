@@ -1,0 +1,32 @@
+# Business capability map
+
+Evidence labels use [methodology](discovery/methodology.md). Source IDs resolve through the [inventory](discovery/url-inventory.md). Importance below is a **Recommendation** for scope discussion, not an approved release plan. Key data/dependencies describe conceptual needs; they are not an observed schema.
+
+| Capability | Purpose / actors | Observed evidence | Key data | Dependencies | Importance | Current-state confidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Catalog | Present/manage assortment; shopper, catalog operator | Shop, categories, seven PDPs E025/E032–E038/E052–E058 | Product identity, publication/content, relationships | Product, Category, Brand, Attributes | Must Have | Observed public representation; internal operations unknown |
+| Product | Describe an item; shopper/editor | PDP H1/media/specification/related sections | Identity, slug, description, media | Catalog, Content, SEO | Must Have | Observed |
+| Variant / SKU | Select sellable option; shopper/operator | E058 count selector and ProductGroup offers | Option combination, SKU, parent relationship | Product, Pricing, Inventory | Must Have | Observed source; runtime selection unverified |
+| Category | Organize assortment; shopper/editor | Nested URLs, copy, multiple product assignments | Hierarchy, membership, ordering, SEO | Catalog, Product Discovery | Must Have | Observed |
+| Brand | Discover supplier/manufacturer range; shopper/editor | E037/E038 archives and homepage tiles | Brand identity, logo, content, relationships | Catalog, SEO | Must Have | Observed archives; internal relation unknown |
+| Attributes | Describe/filter/distinguish options; editor/shopper | Specifications and count options E052–E058 | Definitions, values, free text, variant dimensions | Catalog | Must Have | Observed; universal filtering not established |
+| Pricing | Express sell price; shopper/commercial operator | Toman display, IRR offers E052/E053 | Unit, amount, comparison, history | Catalog, Promotion | Must Have | Observed displays; accounting rules unknown |
+| Inventory | Control sellability; shopper/stock operator | InStock/OutOfStock, no-price case, stock facet | SKU quantities/availability, movements/reservations proposed | Catalog, Order | Must Have | Observed availability signals only |
+| Promotions | Expose offers; shopper/commercial operator | Sale cards, onsale facet, promotion landing; C004/C007 coupon controls | Discounted/comparison prices; eligibility/schedules unverified | Pricing, Cart | Must Have for observed sale pricing | Observed sale UI/coupon controls; coupon validation/stacking unknown |
+| Search | Find relevant results; visitor | E080–E088 product search; E065 generic search | Query, normalization, result entities, facets | Catalog, Content, Pricing, Inventory | Must Have | Observed bounded queries |
+| Product Discovery | Browse/narrow/evaluate; visitor | Homepage/category/brand/article → PDP | Navigation, cards, related links, content links | Catalog, Search, Content | Must Have | Observed links/responses |
+| Cart | Maintain purchase intent; visitor/customer | E027; C003–C009 add/update/reload/remove and reconciled totals | SKU, quantity, totals, ownership | Catalog, Pricing, Inventory | Must Have | Observed HTTP lifecycle; browser/lifetime/merge rules unknown |
+| Checkout | Validate purchase inputs; customer | E042 empty guard; C007 anonymous billing/address/review source | Customer, address, delivery, totals, purchase attempt proposed | Cart, Customer, Order, Payment | Must Have | Form/review observed; final eligibility/calculation/submission unknown |
+| Orders | Track historical purchases; customer/operator | Gated orders URL; E043 tracking form | Items/totals/state/history proposed | Checkout, Payment, Inventory, Customer | Must Have | Affordance observed; lifecycle unknown |
+| Payments | Collect/reconcile funds; customer/finance | C007 displays secure Zibal payment label | Attempt/outcome/provider references proposed | Order, Pricing | Must Have | Public label observed; operation/contract/lifecycle unknown |
+| Customers | Maintain own data/history; customer/support | Account/order entry points | Profile, addresses, own orders proposed | Identity, Order | Must Have | Private data/workflows unknown |
+| Authentication | Establish identity/session; visitor/staff | E028/E029 login gate, OTP/password forms | Identity, session, recovery/OTP proof | Customer; notifications proposed | Must Have | Entry/source observed; success/policy unknown |
+| Content | Publish guides/help; visitor/editor | E030/E039/E050/E051, blog landings | Article, sections, media, revisions, references | Catalog, SEO | Must Have | Observed; governance unknown |
+| Reviews | Collect/display feedback; customer/moderator | PDP review headings/forms and homepage rating example | Review, rating, moderation state proposed | Product, Identity | Should Have pending scope | Affordances observed; submission/moderation untested |
+| Wishlist/comparison | Save/compare choices; visitor/customer | E040/E041 empty states, card controls | Saved product set/comparison attributes | Catalog, Customer | Should Have pending continuity scope | Partial; persistence unknown |
+| Notifications | Inform about identity/order events; customer/operator | OTP controls and tracking copy referencing email | Delivery channel/template/status proposed | Identity, Order | Must Have for chosen auth/order flows | Inferred need; providers/delivery unverified |
+| Admin | Operate first-party system; authorized staff | Approved ownership decision; Storefront data needs | Permissions, content/stock/price/order actions, audit | All operational domains | Must Have | Confirmed future constraint; private current UI unobserved |
+| Analytics | Measure business/operations; analyst/owner | No confirmed tracker/provider | Events, aggregates, consent/retention proposed | Search, Cart, Order, Privacy | Should Have plus basic operational visibility | Unknown implementation |
+| SEO | Maintain discovery/URL identity; visitor/crawler/editor | Sitemaps, canonicals, schema, URL patterns | Slugs, metadata, indexing intent, redirects | Catalog, Content, Storefront | Must Have | Observed sampled behavior |
+
+No private service boundaries or tables are inferred from plugin/theme markers. See [domain map](discovery/domain-map.md), [flows](discovery/business-flows.md), and [requirements](requirements/functional-requirements.md).

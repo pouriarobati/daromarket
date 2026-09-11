@@ -1,0 +1,386 @@
+{
+  "id": "C002",
+  "operation": "inspect observed discounted product form",
+  "url": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/",
+  "method": "GET",
+  "status": 200,
+  "final_url": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/",
+  "redirects": [],
+  "captured_at_utc": "2026-09-11T08:36:44.167930+00:00",
+  "response_sha256": "08d27ff8d05ea9f66751b61ff842c391da5ace1ee9347a7e497af1d97f23ea54",
+  "cookie_storage": "memory only; discarded at end",
+  "request_values_stored": false,
+  "title": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار - دارومارکت| داروخانه آنلاین",
+  "meta": {
+    "description": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار | قطره فروزومال 15 | قطره فروزومال | قطره آهن | ترکیبات قطره آهن فروزومال | موارد مصرف قطره آهن موارد منع مصرف",
+    "robots": "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
+    "og:locale": "fa_IR",
+    "og:type": "product",
+    "og:title": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار - دارومارکت| داروخانه آنلاین",
+    "og:description": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار | قطره فروزومال 15 | قطره فروزومال | قطره آهن | ترکیبات قطره آهن فروزومال | موارد مصرف قطره آهن موارد منع مصرف",
+    "og:url": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2025-11-16T15:32:43+03:30",
+    "og:image": "https://daromarket.com/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Forte-15-mg-Drops-2.jpg",
+    "og:image:secure_url": "https://daromarket.com/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Forte-15-mg-Drops-2.jpg",
+    "og:image:width": "1024",
+    "og:image:height": "1024",
+    "og:image:alt": "قطره فروزومال",
+    "og:image:type": "image/jpeg",
+    "product:price:amount": "1583000",
+    "product:price:currency": "IRR",
+    "product:availability": "instock",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار - دارومارکت| داروخانه آنلاین",
+    "twitter:description": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار | قطره فروزومال 15 | قطره فروزومال | قطره آهن | ترکیبات قطره آهن فروزومال | موارد مصرف قطره آهن موارد منع مصرف",
+    "twitter:image": "https://daromarket.com/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Forte-15-mg-Drops-2.jpg",
+    "twitter:label1": "قیمت",
+    "twitter:data1": "158,300 تومان",
+    "twitter:label2": "دسترسی",
+    "twitter:data2": "موجود",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "input",
+          "name": "quantity",
+          "type": "number",
+          "placeholder": "",
+          "min": "1",
+          "step": "1"
+        },
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "button",
+          "name": "add-to-cart",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/wp-comments-post.php",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "select",
+          "name": "rating",
+          "required": null
+        },
+        {
+          "tag": "option",
+          "value": ""
+        },
+        {
+          "tag": "option",
+          "value": "5"
+        },
+        {
+          "tag": "option",
+          "value": "4"
+        },
+        {
+          "tag": "option",
+          "value": "3"
+        },
+        {
+          "tag": "option",
+          "value": "2"
+        },
+        {
+          "tag": "option",
+          "value": "1"
+        },
+        {
+          "tag": "textarea",
+          "name": "comment",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "author",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "email",
+          "type": "email",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "wp-comment-cookies-consent",
+          "type": "checkbox"
+        },
+        {
+          "tag": "input",
+          "name": "submit",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "input",
+          "name": "quantity",
+          "type": "number",
+          "placeholder": "",
+          "min": "1",
+          "step": "1"
+        },
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "button",
+          "name": "add-to-cart",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "class": "woocommerce-product-attributes shop_attributes",
+      "rows": [
+        [
+          "مشخصه ها",
+          "مناسب در موارد افزایش نیاز به مکمل آهن (مانند دوران کودکی برای رشد و نمو ذهنی و شناختی کودک) مناسب در کم خونی فقر آهن (بویژه ناشی از اختلال جذب آهن) و یا در موارد کاهش دریافت آهن از طریق تغذیه"
+        ],
+        [
+          "مقدارمصرف",
+          "دستور مصرف: اطفال ۷-۱۲ ماه: روزانه 0/8 میلی لیتر کودکان ۱-۸ سال: روزانه ۰/۵ میلی لیتر نوجوانان ۹-۱۸ سال: روزانه ۰/۶ میلی لیتر به طور مستقیم در دهان چکانده شود و یا در نصف لیوان آب حل گردد. فراورده به شکل سوسپانسیون است ممکن است دو لایه گردد لذا قبل از مصرف بخوبی تکان دهید."
+        ],
+        [
+          "هشدارها",
+          "تداخل دارویی در صورت مصرف هرگونه فرآورده یا مکمل دیگر برای کودک قبل از مصرف این فرآورده با پزشک خود مشورت کنید. عوارض جانبی تاکنون عارضه جانبی خاصی به دنبال مصرف این فرآورده مشاهده نشده است. به دلیل استفاده از آهن لیپوزومال در این فرآورده و عدم تماس آهن با مخاط دستگاه گوارش باعث کاهش عوارض جانبی مانند درد معده و تهوع می شود. شرایط نگهداری از یخ زدگی محافظت گردد. دور از دسترس کودکان نگهداری شود. دور از نور و رطوبت و در دمای زیر ۳۰ درجه سانتیگراد نگهداری شود."
+        ]
+      ]
+    }
+  ],
+  "display_values": [
+    {
+      "class": "wd-breadcrumbs woocommerce-breadcrumb",
+      "text": "خانه / مکمل ها / مواد معدنی / آهن / قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار"
+    },
+    {
+      "class": "price",
+      "text": "175,900 تومان قیمت اصلی: 175,900 تومان بود. 158,300 تومان قیمت فعلی: 158,300 تومان."
+    },
+    {
+      "class": "product_meta",
+      "text": "دسته: آهن , فقرآهن"
+    },
+    {
+      "class": "price",
+      "text": "68,700 تومان"
+    },
+    {
+      "class": "price",
+      "text": "49,000 تومان قیمت اصلی: 49,000 تومان بود. 42,000 تومان قیمت فعلی: 42,000 تومان."
+    },
+    {
+      "class": "price",
+      "text": "694,800 تومان"
+    },
+    {
+      "class": "price",
+      "text": "614,500 تومان"
+    },
+    {
+      "class": "price",
+      "text": "220,000 تومان قیمت اصلی: 220,000 تومان بود. 215,000 تومان قیمت فعلی: 215,000 تومان."
+    },
+    {
+      "class": "price",
+      "text": "175,900 تومان قیمت اصلی: 175,900 تومان بود. 158,300 تومان قیمت فعلی: 158,300 تومان."
+    }
+  ],
+  "functional_text": [
+    "ورود",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "پیگیری سفارشات",
+    "قیمت اصلی: 175,900 تومان بود.",
+    "قیمت فعلی: 158,300 تومان.",
+    "افزایش تحمل گوارشی دارو به دلیل پیشگیری از تماس آهن با مخاط دستگاه گوارش و",
+    "افزودن به سبد خرید",
+    "حمل و نقل کالا",
+    "قیمت اصلی: 49,000 تومان بود.",
+    "قیمت فعلی: 42,000 تومان.",
+    "قیمت اصلی: 220,000 تومان بود.",
+    "قیمت فعلی: 215,000 تومان.",
+    "پرداخت امن",
+    "سفارشات من",
+    "پیگیری سفارشات: 09337735451",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "برگشت به ورود"
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "source": "E004 homepage link",
+  "url": "https://daromarket.com/my-account/",
+  "id": "E028",
+  "kind": "page",
+  "captured_at_utc": "2026-09-11T04:03:30.391325+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/my-account/?login=true&back=home&page=1",
+  "redirects": [
+    {
+      "from": "https://daromarket.com/my-account/",
+      "status": 302,
+      "to": "http://daromarket.com/my-account/?login=true&back=home&page=1"
+    },
+    {
+      "from": "http://daromarket.com/my-account/?login=true&back=home&page=1",
+      "status": 302,
+      "to": "https://daromarket.com/my-account/?login=true&back=home&page=1"
+    }
+  ],
+  "headers": {
+    "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+    "content-type": "text/html; charset=UTF-8"
+  },
+  "response_bytes": 52055,
+  "response_sha256": "bdb28c2f7dd2fda8093991b2ecc02437e32a0959367d9ecd0e408d6022fc79ba",
+  "title": "دارومارکت| داروخانه آنلاین › ورود",
+  "lang": "fa-IR",
+  "direction": "rtl",
+  "meta": {
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "robots": "noindex,follow",
+    "referrer": "strict-origin-when-cross-origin",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "canonical": [],
+  "headings": [],
+  "forms": [
+    {
+      "action": "https://daromarket.com/my-account/?login=true&back=home&page=1&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/?login=true&back=home&page=1&login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://daromarket.com",
+      "text": "",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com/my-account/?login=true&back=home&page=1",
+      "text": "برگشت به ورود",
+      "rel": ""
+    },
+    {
+      "url": "https://daromarket.com",
+      "text": "انصراف",
+      "rel": ""
+    }
+  ],
+  "images": [
+    {
+      "src": "https://daromarket.com/wp-content/uploads/2021/10/logosite2.png",
+      "alt": "Logo"
+    }
+  ],
+  "resources": [
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/login.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/login_body.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/main.min.css?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/css/select2.min.css",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/login.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/main.min.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/scrollTo.js?ver=7.3.3.5",
+    "https://daromarket.com/wp-content/plugins/digits/assets/js/select2.min.js",
+    "https://daromarket.com/wp-content/plugins/persian-woocommerce/assets/fonts/admin-font.css?ver=10.0.4",
+    "https://daromarket.com/wp-content/plugins/persian-woocommerce/assets/fonts/iransans/iransans.css?ver=10.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/css/mgwoocommercebrands.css?ver=7.0.4",
+    "https://daromarket.com/wp-content/plugins/ultimate-woocommerce-brands/js/mgwoocommercebrands.js?ver=7.0.4",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-180x180.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-192x192.png",
+    "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-32x32.png",
+    "https://daromarket.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+    "https://daromarket.com/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+    "https://fonts.googleapis.com",
+    "https://unpkg.com",
+    "https://unpkg.com/libphonenumber-js@1.7.16/bundle/libphonenumber-max.js"
+  ],
+  "structured_data": [],
+  "functional_text": [
+    "ورود با کد یکبارمصرف",
+    "رمز عبور",
+    "ثبت نام با رمز عبور",
+    "برگشت به ورود"
+  ],
+  "inline_integration_markers": [
+    "wp-content/plugins/digits",
+    "wp-content/plugins/persian-woocommerce",
+    "wp-content/plugins/ultimate-woocommerce-brands"
+  ]
+}

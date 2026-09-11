@@ -1,0 +1,198 @@
+{
+  "id": "C001",
+  "operation": "initial empty cart",
+  "url": "https://daromarket.com/cart/",
+  "method": "GET",
+  "status": 200,
+  "final_url": "https://daromarket.com/cart/",
+  "redirects": [],
+  "captured_at_utc": "2026-09-11T08:36:42.832557+00:00",
+  "response_sha256": "35bb1e9efc8c39602df11d72936fd4c24816d078f8328a46b011a4e054c35df2",
+  "cookie_storage": "memory only; discarded at end",
+  "request_values_stored": false,
+  "title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+  "meta": {
+    "description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "robots": "noindex, follow",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+    "og:description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "og:url": "https://daromarket.com/cart/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2021-11-20T18:00:07+03:30",
+    "article:published_time": "2021-01-11T19:15:34+00:00",
+    "article:modified_time": "2021-11-20T18:00:07+00:00",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+    "twitter:description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "twitter:label1": "زمان خواندن",
+    "twitter:data1": "کمتر از یک دقیقه",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/cart/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/cart/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "tables": [],
+  "display_values": [],
+  "functional_text": [
+    "ورود",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "پیگیری سفارشات",
+    "ارسال سفارشات بعد از",
+    "سبد خرید شما در حال حاضر خالی است.",
+    "پرداخت امن",
+    "سفارشات من",
+    "پیگیری سفارشات: 09337735451",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "برگشت به ورود"
+  ]
+}

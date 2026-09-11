@@ -1,0 +1,204 @@
+{
+  "capture_count": 89,
+  "unique_requested_urls": 88,
+  "separate_cart_session": {
+    "capture_count": 9,
+    "methods": {
+      "GET": 6,
+      "POST": 3
+    },
+    "final_status_counts": {
+      "200": 9
+    },
+    "index": "cart-session/README.md"
+  },
+  "total_evidence_responses": 98,
+  "capture_kinds": {
+    "robots": 1,
+    "sitemap": 19,
+    "page": 69
+  },
+  "final_status_counts": {
+    "200": 88,
+    "404": 1
+  },
+  "page_classification_counts": {
+    "robots": 1,
+    "sitemap": 19,
+    "Homepage / host check": 5,
+    "Shop / listing state": 8,
+    "Empty cart": 1,
+    "Account / authentication gate": 2,
+    "Contact": 1,
+    "Blog landing": 2,
+    "Category listing": 8,
+    "Brand listing": 2,
+    "FAQ": 1,
+    "Wishlist": 1,
+    "Comparison": 1,
+    "Checkout entry": 1,
+    "Order tracking": 1,
+    "Certificates": 1,
+    "Support": 1,
+    "Promotion landing": 1,
+    "Legacy homepage": 1,
+    "Test page": 1,
+    "Article / root content": 2,
+    "Product detail": 8,
+    "Generic search": 7,
+    "Product variant URL": 2,
+    "Article category": 2,
+    "Product search": 9
+  },
+  "leaf_sitemap_count": 17,
+  "sitemap_location_entries": 2595,
+  "unique_sitemap_locations": 2515,
+  "unique_internal_anchor_destinations": 1719,
+  "unique_discovered_locations_and_anchors": 3509,
+  "discovered_sitemap_patterns": {
+    "Account / authentication gate": 1,
+    "Article / root content": 353,
+    "Article category": 9,
+    "Blog landing": 2,
+    "Category listing": 462,
+    "Certificates": 1,
+    "Checkout entry": 1,
+    "Comparison": 1,
+    "Contact": 1,
+    "Empty cart": 1,
+    "FAQ": 1,
+    "Homepage / host check": 1,
+    "Legacy homepage": 1,
+    "Location data reference": 1,
+    "Order tracking": 1,
+    "Product detail": 1673,
+    "Promotion landing": 1,
+    "Shop / listing state": 1,
+    "Support": 1,
+    "Test page": 1,
+    "Wishlist": 1
+  },
+  "unique_final_html_urls": 62,
+  "sitemaps": [
+    {
+      "id": "E008",
+      "url": "https://daromarket.com/post-sitemap1.xml",
+      "status": 200,
+      "location_count": 202,
+      "image_location_count": 593
+    },
+    {
+      "id": "E009",
+      "url": "https://daromarket.com/post-sitemap2.xml",
+      "status": 200,
+      "location_count": 152,
+      "image_location_count": 153
+    },
+    {
+      "id": "E010",
+      "url": "https://daromarket.com/page-sitemap.xml",
+      "status": 200,
+      "location_count": 16,
+      "image_location_count": 130
+    },
+    {
+      "id": "E011",
+      "url": "https://daromarket.com/product-sitemap1.xml",
+      "status": 200,
+      "location_count": 202,
+      "image_location_count": 4
+    },
+    {
+      "id": "E012",
+      "url": "https://daromarket.com/product-sitemap2.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 11
+    },
+    {
+      "id": "E013",
+      "url": "https://daromarket.com/product-sitemap3.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 2
+    },
+    {
+      "id": "E014",
+      "url": "https://daromarket.com/product-sitemap4.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 4
+    },
+    {
+      "id": "E015",
+      "url": "https://daromarket.com/product-sitemap5.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 4
+    },
+    {
+      "id": "E016",
+      "url": "https://daromarket.com/product-sitemap6.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 8
+    },
+    {
+      "id": "E017",
+      "url": "https://daromarket.com/product-sitemap7.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 3
+    },
+    {
+      "id": "E018",
+      "url": "https://daromarket.com/product-sitemap8.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 0
+    },
+    {
+      "id": "E019",
+      "url": "https://daromarket.com/product-sitemap9.xml",
+      "status": 200,
+      "location_count": 144,
+      "image_location_count": 0
+    },
+    {
+      "id": "E020",
+      "url": "https://daromarket.com/category-sitemap.xml",
+      "status": 200,
+      "location_count": 9,
+      "image_location_count": 0
+    },
+    {
+      "id": "E021",
+      "url": "https://daromarket.com/product_cat-sitemap1.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 0
+    },
+    {
+      "id": "E022",
+      "url": "https://daromarket.com/product_cat-sitemap2.xml",
+      "status": 200,
+      "location_count": 201,
+      "image_location_count": 0
+    },
+    {
+      "id": "E023",
+      "url": "https://daromarket.com/product_cat-sitemap3.xml",
+      "status": 200,
+      "location_count": 60,
+      "image_location_count": 0
+    },
+    {
+      "id": "E024",
+      "url": "https://daromarket.com/local-sitemap.xml",
+      "status": 200,
+      "location_count": 1,
+      "image_location_count": 0
+    }
+  ],
+  "limitations": "Counts include discovered but unvisited routes, action anchors, media/KML if present, and query states; they are not a count of valid business pages or active products. Public data is point-in-time."
+}

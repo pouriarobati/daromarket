@@ -1,0 +1,19 @@
+{
+  "id": "E001",
+  "url": "https://daromarket.com/robots.txt",
+  "kind": "robots",
+  "source": "Phase 01 brief",
+  "captured_at_utc": "2026-09-11T04:00:54.793796+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/robots.txt",
+  "redirects": [],
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "response_bytes": 320,
+  "response_sha256": "5aeefcd39714c6c6e42545619443990862c7122bc9ea7e4bd0da72e77e2e406a",
+  "body": "User-agent: *\nDisallow: /wp-content/uploads/wc-logs/\nDisallow: /wp-content/uploads/woocommerce_transient_files/\nDisallow: /wp-content/uploads/woocommerce_uploads/\nDisallow: /*?add-to-cart=\nDisallow: /*?*add-to-cart=\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: https://daromarket.com/sitemap_index.xml\n"
+}

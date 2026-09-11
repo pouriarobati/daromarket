@@ -1,0 +1,285 @@
+{
+  "id": "C004",
+  "operation": "cart after add",
+  "url": "https://daromarket.com/cart/",
+  "method": "GET",
+  "status": 200,
+  "final_url": "https://daromarket.com/cart/",
+  "redirects": [],
+  "captured_at_utc": "2026-09-11T08:36:50.736678+00:00",
+  "response_sha256": "0840c9c908e32c1cd196118eeb9932938b49cf44c24282fb8bf74109b1dbcede",
+  "cookie_storage": "memory only; discarded at end",
+  "request_values_stored": false,
+  "title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+  "meta": {
+    "description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "robots": "noindex, follow",
+    "og:locale": "fa_IR",
+    "og:type": "article",
+    "og:title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+    "og:description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "og:url": "https://daromarket.com/cart/",
+    "og:site_name": "دارومارکت| داروخانه آنلاین",
+    "og:updated_time": "2021-11-20T18:00:07+03:30",
+    "article:published_time": "2021-01-11T19:15:34+00:00",
+    "article:modified_time": "2021-11-20T18:00:07+00:00",
+    "twitter:card": "summary_large_image",
+    "twitter:title": "سبد خرید - دارومارکت| داروخانه آنلاین",
+    "twitter:description": "ارسال سفارشات بعد از 24 ساعت خواهد بود ",
+    "twitter:label1": "زمان خواندن",
+    "twitter:data1": "کمتر از یک دقیقه",
+    "generator": "Elementor 4.2.0; settings: css_print_method-external, google_font-enabled, font_display-auto",
+    "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
+    "msapplication-TileImage": "https://daromarket.com/wp-content/uploads/2021/10/cropped-fav-270x270.png"
+  },
+  "forms": [
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/my-account/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "dig_wc_log_otp",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "username",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "password",
+          "type": "password"
+        },
+        {
+          "tag": "button",
+          "name": "login",
+          "type": "submit"
+        },
+        {
+          "tag": "input",
+          "name": "rememberme",
+          "type": "checkbox"
+        },
+        {
+          "tag": "button",
+          "name": "loginviasms"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/cart/",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "input",
+          "name": "cart[08d562c1eedd30b15b51e35d8486d14c][qty]",
+          "type": "number",
+          "placeholder": "",
+          "min": "0",
+          "step": "1"
+        },
+        {
+          "tag": "input",
+          "type": "button"
+        },
+        {
+          "tag": "input",
+          "name": "coupon_code",
+          "type": "text",
+          "placeholder": "کد تخفیف"
+        },
+        {
+          "tag": "button",
+          "name": "apply_coupon",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "name": "update_cart",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/",
+      "method": "get",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "s",
+          "type": "text",
+          "placeholder": "جستجو برای محصولات",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "post_type",
+          "type": "hidden",
+          "value": "product"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/cart/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "countrycode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "mobmail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "action": "https://daromarket.com/cart/?login=true",
+      "method": "post",
+      "fields": [
+        {
+          "tag": "input",
+          "name": "digits_reg_name",
+          "type": "text"
+        },
+        {
+          "tag": "input",
+          "name": "digregcode",
+          "type": "text",
+          "placeholder": "+98"
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_mail",
+          "type": "text",
+          "required": null
+        },
+        {
+          "tag": "input",
+          "name": "digits_reg_password",
+          "type": "password"
+        },
+        {
+          "tag": "input",
+          "name": "dig_otp",
+          "type": "text"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        },
+        {
+          "tag": "button",
+          "type": "submit"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "class": "shop_table shop_table_responsive shop-table-with-img cart woocommerce-cart-form__contents",
+      "rows": [
+        [
+          "حذف آیتم",
+          "Thumbnail image",
+          "محصول",
+          "قیمت",
+          "تعداد",
+          "جمع جزء"
+        ],
+        [
+          "×",
+          "",
+          "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار",
+          "158,300 تومان",
+          "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار عدد",
+          "158,300 تومان"
+        ],
+        [
+          "کوپن: اعمال تخفیف بروزرسانی سبد"
+        ]
+      ]
+    },
+    {
+      "class": "shop_table shop_table_responsive",
+      "rows": [
+        [
+          "جمع جزء",
+          "158,300 تومان"
+        ],
+        [
+          "حمل و نقل",
+          "آدرس کامل تان را وارد نمائید تا گزینه‌های حمل و نقل را مشاهده نمائید."
+        ],
+        [
+          "مجموع",
+          "158,300 تومان"
+        ]
+      ]
+    }
+  ],
+  "display_values": [],
+  "functional_text": [
+    "ورود",
+    "ورود با کد یکبارمصرف",
+    "تومان",
+    "پیگیری سفارشات",
+    "ارسال سفارشات بعد از",
+    "تعداد",
+    "کوپن:",
+    "اعمال تخفیف",
+    "بروزرسانی سبد",
+    "مجموع کل سبد خرید",
+    "حمل و نقل",
+    "آدرس کامل تان را وارد نمائید تا گزینه‌های حمل و نقل را مشاهده نمائید.",
+    "اقدام به پرداخت",
+    "پرداخت امن",
+    "سفارشات من",
+    "پیگیری سفارشات: 09337735451",
+    "ورود / ثبت نام",
+    "سبد خرید",
+    "برگشت به ورود"
+  ]
+}

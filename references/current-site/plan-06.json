@@ -1,0 +1,20 @@
+﻿[
+    {
+        "source":  "E080 product-search sort link",
+        "url":  "https://daromarket.com/shop/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86\u0026post_type=product\u0026orderby=price",
+        "id":  "E087",
+        "kind":  "page"
+    },
+    {
+        "source":  "E080 product-search next-page link",
+        "url":  "https://daromarket.com/page/2/?s=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86\u0026post_type=product",
+        "id":  "E088",
+        "kind":  "page"
+    },
+    {
+        "source":  "E020 second article category for non-default comparison",
+        "url":  "https://daromarket.com/category/%d9%be%d9%88%d8%b3%d8%aa%d8%8c%d9%85%d9%88-%d9%88-%d9%86%d8%a7%d8%ae%d9%86/",
+        "id":  "E089",
+        "kind":  "page"
+    }
+]

@@ -1,0 +1,26 @@
+{
+  "source": "E003 sitemap index",
+  "url": "https://daromarket.com/local-sitemap.xml",
+  "id": "E024",
+  "kind": "sitemap",
+  "captured_at_utc": "2026-09-11T04:03:21.460529+00:00",
+  "method": "GET",
+  "cookies_persisted": false,
+  "evidence_level": "Observed",
+  "status": 200,
+  "final_url": "https://daromarket.com/local-sitemap.xml",
+  "redirects": [],
+  "headers": {
+    "x-robots-tag": "noindex",
+    "content-type": "text/xml; charset=UTF-8",
+    "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private"
+  },
+  "response_bytes": 387,
+  "response_sha256": "ab707b7842dc8dea9df633f05dacb07f067e96fe438bcd1a4fe4ee87373814e3",
+  "root_element": "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset",
+  "location_count": 1,
+  "locations": [
+    "https://daromarket.com/locations.kml"
+  ],
+  "image_location_count": 0
+}
