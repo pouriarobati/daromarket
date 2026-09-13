@@ -1,0 +1,12 @@
+{
+  "extends": "../../packages/tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["DOM", "ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": ".test-build",
+    "jsx": "react-jsx",
+    "types": ["node"]
+  },
+  "include": ["src/FoundationPage.tsx", "src/config/public.ts", "test/**/*.ts"]
+}

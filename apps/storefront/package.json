@@ -1,0 +1,27 @@
+{
+  "name": "@daromarket/storefront",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "scripts": {
+    "build": "node ../../scripts/foundation/workspace.mjs build",
+    "typecheck": "node ../../scripts/foundation/workspace.mjs typecheck",
+    "lint": "node ../../scripts/foundation/workspace.mjs lint",
+    "test": "node ../../scripts/foundation/workspace.mjs test"
+  },
+  "dependencies": {
+    "@daromarket/api-client": "workspace:*",
+    "next": "16.3.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "24.13.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
+  }
+}

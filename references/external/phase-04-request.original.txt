@@ -1,0 +1,1462 @@
+You are the Principal Engineer responsible for establishing the executable production foundation of Daromarket.
+
+This is:
+
+PHASE 04 — REPOSITORY BOOTSTRAP, TECHNOLOGY COMPATIBILITY VALIDATION & INFRASTRUCTURE FOUNDATION
+
+Phases 00–03.5 are complete.
+
+Phase 03.5 result:
+
+* Phase 03 implementation readiness: PASS
+* First Product Vertical Slice readiness: PASS
+* Phase 04 readiness: PASS
+* No class A or B business blockers remain
+
+This is the FIRST phase in which runtime code, dependencies, application scaffolding and development infrastructure may be created.
+
+Proceed conservatively.
+
+This phase establishes the technical foundation.
+
+It does NOT implement commerce features.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before creating or modifying runtime code:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read all Phase 02 architecture documents.
+5. Read every ADR.
+6. Read all Phase 03 domain/data/API contracts.
+7. Read the Phase 03 validation report.
+8. Read all Phase 03.5 decision-closure documents.
+9. Read the Phase 03.5 validation report.
+10. Read `docs/implementation/product-vertical-slice.md`.
+11. Inspect current Git status.
+12. Confirm the working tree starts from the expected Phase 03.5 state.
+
+Do not infer the selected technology stack from this prompt.
+
+Extract it from the approved Phase 02 architecture and ADRs.
+
+Approved architecture documentation is authoritative.
+
+---
+
+# NON-NEGOTIABLE SYSTEM CONSTRAINTS
+
+Daromarket owns its:
+
+* Backend
+* business/domain logic
+* data model
+* API
+* Storefront
+* Admin / Backoffice
+* commerce data
+
+Do not introduce an off-the-shelf CMS or commerce backend.
+
+Do not introduce Marketplace architecture.
+
+V1 remains single merchant.
+
+Do not alter approved domain decisions merely because a framework makes another structure easier.
+
+Architecture drives tooling.
+
+Tooling does not redefine the architecture.
+
+---
+
+# SCOPE OF PHASE 04
+
+This phase SHALL establish:
+
+* repository/workspace structure
+* package manager
+* exact compatible runtime/tool versions
+* TypeScript configuration
+* approved application scaffolds
+* approved shared packages
+* database tooling
+* development infrastructure
+* environment/configuration system
+* logging/observability foundation
+* background-worker foundation if approved
+* testing foundation
+* linting/formatting/static analysis
+* build tooling
+* local development workflow
+* CI quality gates
+* runtime health/readiness primitives
+* compatibility evidence
+* reproducible lockfile
+
+This phase SHALL NOT implement:
+
+* Product business logic
+* Category business logic
+* pricing logic
+* inventory logic
+* Product CRUD
+* Product Admin screens
+* PLP
+* PDP
+* Search business behavior
+* Cart
+* Checkout
+* Orders
+* Payments
+* Customer flows
+* production authentication workflows
+* commerce migrations
+* fake products
+* mock commerce APIs
+
+---
+
+# CRITICAL EXECUTION RULE
+
+DO NOT immediately run framework initialization commands using latest versions.
+
+The order is:
+
+Architecture Extraction
+→ Compatibility Matrix
+→ Compatibility Spike
+→ Exact Version Selection
+→ Repository Bootstrap
+→ Foundation Validation
+
+Do not invert this order.
+
+---
+
+# TASK 1 — EXTRACT THE APPROVED TECHNOLOGY STACK
+
+Create:
+
+`docs/implementation/phase-04-stack-manifest.md`
+
+Extract every approved technology decision from Phase 02 and its ADR.
+
+For each item record:
+
+| Concern | Approved Technology / Family | ADR | Required? | Exact Version Selected? |
+| ------- | ---------------------------- | --- | --------- | ----------------------- |
+
+Include applicable concerns such as:
+
+* JavaScript runtime
+* package manager
+* workspace/monorepo tooling
+* TypeScript
+* Storefront framework
+* Admin framework
+* Backend framework/runtime
+* database
+* database access layer / ORM / query library
+* schema migration tooling
+* validation
+* background jobs
+* Outbox relay execution
+* cache
+* search
+* object storage integration
+* test runner
+* browser/E2E testing
+* linting
+* formatting
+* logging
+* observability
+* containerization
+* CI
+* schema/API generation if approved
+
+Do not add a technology because it is fashionable.
+
+Do not silently replace an approved technology.
+
+If a foundational technology is genuinely absent from all approved decisions, mark:
+
+`Architecture Decision Missing`
+
+before selecting anything.
+
+Do NOT manufacture an ADR implicitly.
+
+---
+
+# TASK 2 — BUILD A REAL COMPATIBILITY MATRIX
+
+Create:
+
+`docs/implementation/technology-compatibility.md`
+
+For all foundation dependencies, determine an exact mutually compatible set.
+
+Do not merely check package installation.
+
+Compatibility means the selected combination can:
+
+* install
+* typecheck
+* compile/build
+* execute representative runtime code
+* execute representative tests
+
+Use current first-party documentation, package metadata and official compatibility statements where available.
+
+Record:
+
+* package/tool
+* approved version family
+* candidate exact version
+* runtime requirements
+* peer dependency requirements
+* compatibility constraints
+* evidence/source
+* actual compatibility test result
+
+Pay particular attention to:
+
+* the approved runtime version
+* TypeScript 6.x
+* Storefront framework/compiler support
+* Admin framework/compiler support
+* backend framework
+* database library
+* validation library
+* testing stack
+* linting ecosystem
+* pg-boss
+* PostgreSQL version
+* ESM/CommonJS assumptions
+* Node type definitions
+* build tools
+
+Phase 02 intentionally did NOT pin exact versions.
+
+This phase must.
+
+---
+
+# TYPESCRIPT 6.x
+
+TypeScript 6.x is the approved initial family.
+
+Do NOT downgrade it merely because a dependency emits warnings.
+
+First test actual compatibility.
+
+If an essential approved technology is genuinely incompatible with TypeScript 6.x:
+
+STOP before silently changing the architecture.
+
+Document:
+
+* failing package
+* exact failure
+* reproduction command
+* upstream compatibility evidence
+* available alternatives
+* effect of temporary downgrade
+* effect of dependency replacement
+
+Then determine whether an ADR revision is required.
+
+A compatibility warning is not automatically a blocker.
+
+A demonstrated compile/runtime incompatibility may be.
+
+---
+
+# TASK 3 — RUN AN ISOLATED COMPATIBILITY SPIKE
+
+Before establishing the final repository structure, perform a disposable compatibility spike.
+
+Use either:
+
+* an OS temporary directory
+
+or
+
+* a clearly temporary ignored project directory
+
+Do not allow spike artifacts into the final repository.
+
+Test the exact candidate versions together.
+
+At minimum test as applicable:
+
+* dependency resolution
+* TypeScript compilation
+* framework compilation
+* backend compilation
+* validation schemas
+* database client connection/build
+* test runner
+* lint integration
+* pg-boss import/startup compatibility
+* ESM/runtime compatibility
+
+The spike must test behavior, not only package metadata.
+
+Record the commands and results.
+
+Delete temporary spike artifacts afterward.
+
+---
+
+# TASK 4 — SELECT AND LOCK EXACT VERSIONS
+
+Only after compatibility succeeds:
+
+Select the exact versions.
+
+Record them in:
+
+`docs/implementation/technology-compatibility.md`
+
+Then bootstrap using those versions.
+
+Generate the real lockfile.
+
+Use reproducible dependency management.
+
+Do not casually leave critical foundation packages floating to uncontrolled versions.
+
+The lockfile becomes authoritative for actual installation.
+
+Document any approved-version-family deviation.
+
+---
+
+# TASK 5 — BOOTSTRAP THE REPOSITORY STRUCTURE
+
+Create the repository layout defined by the approved architecture.
+
+Do NOT blindly use this example if Phase 02 selected something different:
+
+```text
+apps/
+  storefront/
+  admin/
+  api/
+  worker/
+
+packages/
+  domain/
+  database/
+  contracts/
+  validation/
+  auth/
+  config/
+  observability/
+  testing/
+```
+
+Follow the architecture.
+
+Create only packages/applications justified by actual ownership boundaries.
+
+Avoid empty package proliferation.
+
+A package must have a clear reason to exist.
+
+---
+
+# MODULE BOUNDARIES
+
+Do not let:
+
+Storefront
+or
+Admin
+
+directly access the database.
+
+The API/application/backend boundary remains authoritative.
+
+Do not allow UI applications to import database implementation modules merely because monorepo tooling makes it possible.
+
+Prevent invalid dependency directions using tooling where practical.
+
+Document the allowed dependency graph.
+
+Create/update:
+
+`docs/architecture/module-boundaries.md`
+
+---
+
+# TASK 6 — PACKAGE MANAGER / WORKSPACE
+
+Configure the approved package manager and workspace mechanism.
+
+Define root scripts where appropriate for:
+
+* dev
+* build
+* lint
+* typecheck
+* test
+* test:integration
+* test:e2e
+* format/check
+* clean
+
+Do not create scripts that silently skip failing workspaces.
+
+Prefer commands that fail when any required workspace fails.
+
+Record required runtime/package-manager versions using the approved version-management mechanism.
+
+---
+
+# TASK 7 — TYPESCRIPT FOUNDATION
+
+Establish strict shared TypeScript configuration.
+
+Enable appropriately strict settings.
+
+Do not weaken type safety simply to make scaffold code compile.
+
+Use shared base configuration plus application-specific extensions where appropriate.
+
+Review settings relevant to:
+
+* strict mode
+* unchecked indexed access
+* exact optional property behavior
+* module resolution
+* isolated modules
+* declarations for shared packages
+* unused code checks where appropriate
+
+Avoid unsafe global path aliases that obscure package boundaries.
+
+---
+
+# TASK 8 — ENVIRONMENT / CONFIGURATION SYSTEM
+
+Implement typed, validated runtime configuration.
+
+Do NOT access arbitrary `process.env` throughout business code.
+
+Create a single configuration boundary appropriate to the approved architecture.
+
+Requirements:
+
+* fail fast on invalid required configuration
+* distinguish development/test/production
+* secrets never committed
+* `.env.example` contains names/documentation only
+* safe defaults only where genuinely safe
+* production secrets must not have insecure fallback values
+
+Separate configurations per runtime where needed.
+
+Storefront public configuration must remain separate from server secrets.
+
+Never leak:
+
+* database credentials
+* object-storage credentials
+* payment credentials
+* signing secrets
+* Admin secrets
+
+to browser bundles.
+
+---
+
+# TASK 9 — APPLICATION SCAFFOLDS
+
+Create only minimal technical scaffolds for approved runtime applications.
+
+They must prove that the foundation works.
+
+They must NOT become fake product implementations.
+
+### Storefront
+
+It may contain only a minimal technical root page required to prove:
+
+* build works
+* SSR/rendering mode works according to architecture
+* configuration loads correctly
+
+Do not implement the final homepage.
+
+Do not fabricate Daromarket visual design.
+
+Approved final design files are still unavailable.
+
+### Admin
+
+Create only the minimal technical Admin application shell needed to prove:
+
+* build
+* routing
+* runtime
+* config
+
+Do NOT design the production Admin UI yet.
+
+Do NOT create fake Dashboard cards.
+
+Do NOT create fake Product tables.
+
+### API
+
+Create minimal infrastructure endpoints such as:
+
+* liveness
+* readiness
+
+only where appropriate.
+
+Do not add placeholder commerce endpoints.
+
+### Worker
+
+If the approved architecture has a separate worker runtime, create its minimal boot/shutdown foundation.
+
+Do not implement product business jobs.
+
+---
+
+# HEALTH AND READINESS
+
+Distinguish:
+
+Liveness
+
+from
+
+Readiness.
+
+Liveness should answer whether the process itself is alive.
+
+Readiness should represent whether dependencies required to safely receive traffic are available according to the approved operational strategy.
+
+Do not expose sensitive configuration or detailed infrastructure errors publicly.
+
+---
+
+# TASK 10 — DATABASE FOUNDATION
+
+Configure the approved PostgreSQL development/runtime foundation.
+
+Configure:
+
+* connection handling
+* pooling
+* database configuration
+* database tooling
+* schema/migration tooling
+* integration-test database strategy
+
+Do NOT implement the 90-table conceptual model in this phase.
+
+Do NOT create Product, SKU, Price, Inventory, Order or Payment schemas yet.
+
+Phase 05 will begin the actual commerce schema implementation.
+
+If the chosen migration framework requires a baseline directory/configuration, create it.
+
+Do not create meaningless empty migrations merely to demonstrate tooling.
+
+---
+
+# DATABASE CONNECTION SAFETY
+
+Ensure:
+
+* production connection settings are explicit
+* TLS behavior can be configured correctly
+* connection failures are visible
+* logs do not expose credentials
+* shutdown closes pools safely
+* tests cannot accidentally target production
+
+Add a hard safety guard where appropriate to prevent destructive test operations against non-test databases.
+
+---
+
+# TASK 11 — LOCAL DEVELOPMENT INFRASTRUCTURE
+
+Create reproducible local development infrastructure according to the approved architecture.
+
+Provision only dependencies currently needed for foundation development.
+
+Examples may include, if approved:
+
+* PostgreSQL
+* search service
+* object-storage development service
+* Redis
+* other explicitly approved dependencies
+
+Do not add infrastructure that Phase 02 rejected or did not require.
+
+Use health checks where appropriate.
+
+Use persistent development volumes where useful.
+
+Test data services should be isolated from production configuration.
+
+Do not commit secrets.
+
+---
+
+# TASK 12 — OBJECT STORAGE FOUNDATION
+
+If object storage is part of the approved Phase 02 architecture:
+
+implement only its infrastructure/config/client boundary.
+
+Prove:
+
+* client initialization
+* safe configuration
+* connectivity in integration tests where feasible
+
+Do NOT implement full product-media upload behavior yet.
+
+Do not put real binary image data into PostgreSQL.
+
+Do not hard-code bucket credentials.
+
+---
+
+# TASK 13 — SEARCH FOUNDATION
+
+If Phase 02 selected a search technology:
+
+establish only its client/configuration/index-management foundation necessary for later work.
+
+Do not create fake Product search results.
+
+Do not make Search authoritative.
+
+The approved contract remains:
+
+Search Projection
+→ identifiers/ranking
+
+Authoritative domain data
+→ mutable commerce truth
+
+Do not implement the Product projection yet unless required only as a trivial infrastructure proof; avoid throwaway schemas.
+
+Persian normalization belongs to the later Search/domain implementation unless Phase 04 needs a reusable tested utility contract explicitly approved by the architecture.
+
+---
+
+# TASK 14 — PG-BOSS / WORKER FOUNDATION
+
+Preserve the architecture:
+
+Business mutation
++
+OutboxEvent
+
+in the same PostgreSQL transaction.
+
+Then:
+
+Outbox Relay
+→ pg-boss
+→ Idempotent Consumer
+
+In Phase 04:
+
+configure the pg-boss infrastructure/runtime boundary where approved.
+
+Prove it can:
+
+* initialize
+* start
+* shut down safely
+
+Do NOT replace the transactional Outbox with pg-boss.
+
+Do NOT implement Product events yet.
+
+Do NOT create fake business-domain jobs.
+
+Do not claim Outbox reliability has been proven until actual Phase 05 integration tests exist.
+
+---
+
+# TASK 15 — LOGGING / OBSERVABILITY FOUNDATION
+
+Implement the approved structured logging foundation.
+
+Requirements:
+
+* environment-aware log level
+* structured server logs
+* correlation/request identifier support
+* no secret logging
+* no database credential logging
+* PII-safe defaults
+
+Prepare interfaces for:
+
+* errors
+* metrics
+* traces
+
+according to Phase 02 architecture.
+
+Do not prematurely instrument every empty scaffold.
+
+Logging infrastructure should be reusable across API and worker runtimes.
+
+---
+
+# TASK 16 — HTTP SERVER FOUNDATION
+
+For the backend API:
+
+establish approved production middleware/plugins as appropriate.
+
+Consider only architecture-approved requirements such as:
+
+* request IDs
+* secure headers
+* payload size limits
+* structured errors
+* validation boundary
+* proxy awareness
+* graceful shutdown
+
+Do not globally enable permissive CORS.
+
+CORS configuration must be environment-specific and allowlisted according to deployment architecture.
+
+Do not implement application authentication yet unless Phase 02 explicitly made a foundational identity provider integration necessary in Phase 04.
+
+---
+
+# TASK 17 — ERROR FOUNDATION
+
+Implement only the base technical error architecture required to support later domain errors.
+
+Preserve Phase 03 API error envelope.
+
+Demonstrate:
+
+technical failure
+→ safe API representation
+→ correlation ID
+
+Do not invent Product/Inventory/Checkout runtime errors yet if their code does not exist.
+
+Never expose stack traces in production responses.
+
+---
+
+# TASK 18 — VALIDATION FOUNDATION
+
+Configure the approved runtime validation library/tooling.
+
+Establish the boundary between:
+
+transport validation
+and
+domain invariants.
+
+Do not duplicate Phase 03 domain rules as empty placeholder schemas.
+
+Implement only representative technical validation necessary to prove the stack.
+
+---
+
+# TASK 19 — TESTING FOUNDATION
+
+Configure all testing layers approved for the platform.
+
+At minimum, where applicable:
+
+* unit test runner
+* integration test runner
+* API testing
+* component testing foundation
+* E2E/browser test foundation
+
+Do not create fake coverage quantity.
+
+Write a small number of meaningful foundation tests.
+
+Examples:
+
+* config validation rejects invalid input
+* API liveness works
+* API readiness behaves correctly
+* database integration can connect
+* production errors do not leak stack traces
+* package-boundary tests if tooling supports them
+* app builds/render smoke tests
+
+E2E should prove the applications can boot and be reached.
+
+Do not invent product flows yet.
+
+---
+
+# TEST ISOLATION
+
+Tests must be reproducible.
+
+Ensure:
+
+* test DB isolation
+* deterministic environment
+* no dependency on developer-local state
+* no production endpoints
+* cleanup behavior
+
+Where integration infrastructure is unavailable, fail clearly rather than silently skipping critical tests.
+
+---
+
+# TASK 20 — LINTING / FORMATTING / STATIC ANALYSIS
+
+Configure the approved linting/static-analysis stack.
+
+Rules should reinforce correctness and maintainability.
+
+Avoid huge cosmetic rule sets that create noise.
+
+Where practical prevent:
+
+* floating promises
+* unsafe `any`
+* accidental server-only imports into browser code
+* invalid workspace dependency directions
+* unused dependencies
+* dangerous environment access patterns
+
+Use formatting tooling according to architecture/project convention.
+
+---
+
+# TASK 21 — BUILD PIPELINE
+
+Ensure each executable application can produce its production build.
+
+Validate:
+
+Storefront build
+
+Admin build
+
+API build/start artifact
+
+Worker build/start artifact if present
+
+Shared packages must build/typecheck correctly according to the chosen package strategy.
+
+Avoid relying on development-time transpilation behavior that differs materially from production.
+
+---
+
+# TASK 22 — DEVELOPMENT WORKFLOW
+
+Create/update README documentation describing exact commands for:
+
+Fresh checkout
+→ install
+→ start required infrastructure
+→ configure environment
+→ initialize development DB tooling
+→ run applications
+→ test
+→ build
+
+A new engineer should not need undocumented local state.
+
+Do not include secret values.
+
+---
+
+# TASK 23 — CI FOUNDATION
+
+Create the approved CI workflow.
+
+At minimum CI should be capable of:
+
+1. fresh dependency installation from lockfile
+2. lint
+3. typecheck
+4. unit tests
+5. relevant integration tests
+6. production build
+
+Run E2E where practical according to the chosen CI structure.
+
+Use service dependencies where required.
+
+Do not make critical tests optional merely to obtain a green build.
+
+Use caching only when correctness is preserved.
+
+---
+
+# CI SECURITY
+
+Do not expose production secrets in pull-request workflows.
+
+Use minimal permissions.
+
+Pin CI actions/dependencies according to the project's supply-chain policy where applicable.
+
+Do not add deployment in this phase unless an existing approved ADR explicitly requires foundation deployment validation.
+
+---
+
+# TASK 24 — SUPPLY-CHAIN FOUNDATION
+
+Inspect installed dependencies.
+
+Record:
+
+* direct runtime dependencies
+* direct development dependencies
+* why each exists
+
+Avoid unnecessary dependencies.
+
+Do not add helper libraries for functionality available trivially from the platform/runtime.
+
+Run the package manager's supported security/audit checks.
+
+Distinguish:
+
+runtime-relevant vulnerabilities
+
+from
+
+development-only or non-exploitable findings.
+
+Do not blindly run unsafe automated major-version fixes.
+
+Create:
+
+`docs/security/dependency-baseline.md`
+
+---
+
+# TASK 25 — ARCHITECTURE CONFORMANCE
+
+After scaffolding, compare the real code structure against every applicable Phase 02 ADR.
+
+Validate:
+
+* application boundaries
+* package boundaries
+* data ownership
+* first-party backend rule
+* Storefront DB isolation
+* Admin DB isolation
+* Outbox architecture not bypassed
+* Search remains projection
+* Admin/security boundaries
+* media boundary
+* no Marketplace abstraction
+
+Create:
+
+`docs/testing/architecture-conformance-phase-04.md`
+
+Every applicable ADR should be:
+
+PASS
+FAIL
+NOT YET APPLICABLE
+
+with rationale.
+
+---
+
+# TASK 26 — CLEAN INSTALL TEST
+
+This is mandatory.
+
+From a clean dependency state, demonstrate:
+
+lockfile-based installation succeeds.
+
+Then run the full validation pipeline.
+
+Do not rely on packages left over from experimentation.
+
+Delete compatibility-spike artifacts before this check.
+
+---
+
+# TASK 27 — REQUIRED VALIDATION COMMANDS
+
+Define repository-native commands and run their equivalents for:
+
+install from lockfile
+
+lint
+
+format/check
+
+typecheck
+
+unit tests
+
+integration tests
+
+build
+
+foundation E2E/smoke tests where configured
+
+database connectivity/infrastructure checks
+
+architecture validation
+
+documentation validation
+
+git diff --check
+
+All required commands must return success before Phase 04 can PASS.
+
+Do not report a command as successful if it was not executed.
+
+---
+
+# TASK 28 — NO WARNING BLINDNESS
+
+Review warnings produced by:
+
+install
+build
+typecheck
+tests
+frameworks
+database tools
+
+Classify material warnings.
+
+Do not declare PASS while ignoring:
+
+* unsupported runtime versions
+* unsupported TypeScript version
+* broken peer dependencies
+* deprecated foundation APIs with imminent removal
+* migration-tool incompatibility
+* known ESM/runtime conflicts
+
+Benign warnings may remain only if documented with justification.
+
+---
+
+# TASK 29 — UPDATE AGENTS.MD
+
+Now that the technical stack becomes real, update `AGENTS.md` with durable implementation rules only.
+
+Include as applicable:
+
+* approved workspace commands
+* module-boundary rules
+* package manager
+* runtime version
+* no direct UI → database access
+* validation requirements
+* test expectations
+* migration discipline
+* environment discipline
+
+Do not turn AGENTS.md into a dependency inventory.
+
+---
+
+# TASK 30 — UPDATE PROJECT STATUS
+
+Update:
+
+`docs/project-status.md`
+
+If Phase 04 succeeds:
+
+Phase 04:
+Complete
+
+Next Phase:
+05 — First Production Vertical Slice: Admin → Catalog → Publish → Storefront
+
+Record exact versions/lockfile state.
+
+---
+
+# DESIGN STATUS
+
+Approved final UI/UX design assets are still not present in the repository unless they have been newly supplied since Phase 03.5.
+
+Do not invent visual design.
+
+Phase 04 does not require final visual assets.
+
+However record a reminder:
+
+Final approved Storefront design sources must be available before production Design System / page implementation begins.
+
+---
+
+# DO NOT IMPLEMENT IN PHASE 04
+
+Absolutely do NOT implement:
+
+Product entity business behavior
+
+SKU business behavior
+
+Category CRUD
+
+Brand CRUD
+
+Pricing domain
+
+Inventory domain
+
+Product publish readiness
+
+Media upload workflow
+
+Product Admin screens
+
+Product listing
+
+PDP
+
+Search functionality
+
+Cart
+
+Checkout
+
+Order
+
+Payment
+
+Customer account
+
+Promotions
+
+fake commerce endpoints
+
+fake products
+
+demo Product cards
+
+placeholder Admin statistics
+
+The first commerce implementation belongs to Phase 05.
+
+---
+
+# NO THROWAWAY ARCHITECTURE
+
+Do not create temporary shortcuts with the promise to "replace later".
+
+Examples forbidden:
+
+* SQLite now, PostgreSQL later
+* in-memory repositories now, real DB later
+* fake REST API now, backend later
+* local filesystem product images now, object storage later
+* frontend mock product arrays now, API later
+* Admin direct database access "temporarily"
+
+Phase 04 foundation must already reflect the production architecture.
+
+---
+
+# QUALITY BAR
+
+The foundation must be:
+
+* reproducible
+* type-safe
+* testable
+* environment-safe
+* production-oriented
+* minimal
+* documented
+* consistent with ADRs
+
+Do not confuse "production-grade" with adding unnecessary infrastructure.
+
+Every package and service must have an identified purpose.
+
+---
+
+# STOP CONDITIONS
+
+Do NOT force Phase 04 to PASS.
+
+Stop and report FAIL if any of these occurs:
+
+1. approved foundational technologies have demonstrated incompatibility
+2. TypeScript 6.x cannot work with an essential approved component
+3. conflicting ADRs prevent a coherent repository structure
+4. the chosen DB/tooling stack cannot execute the required integration test
+5. clean lockfile installation is not reproducible
+6. one of the required applications cannot build
+7. critical runtime configuration leaks secrets/client-private boundaries
+8. architecture boundaries cannot be enforced as designed
+
+For a failure, provide concrete reproduction evidence and the smallest decision required to unblock it.
+
+---
+
+# PHASE 04 VALIDATION REPORT
+
+Create:
+
+`docs/testing/phase-04-validation.md`
+
+Include:
+
+## Stack Extraction
+
+PASS / FAIL
+
+## Version Compatibility
+
+PASS / FAIL
+
+## TypeScript 6.x Compatibility
+
+PASS / FAIL
+
+## Clean Install
+
+PASS / FAIL
+
+## Repository Structure
+
+PASS / FAIL
+
+## Module Boundaries
+
+PASS / FAIL
+
+## Storefront Build
+
+PASS / FAIL
+
+## Admin Build
+
+PASS / FAIL
+
+## API Build / Boot
+
+PASS / FAIL
+
+## Worker Build / Boot
+
+PASS / FAIL / N/A
+
+## Database Connectivity
+
+PASS / FAIL
+
+## Local Infrastructure
+
+PASS / FAIL
+
+## Configuration Validation
+
+PASS / FAIL
+
+## Unit Tests
+
+PASS / FAIL
+
+## Integration Tests
+
+PASS / FAIL
+
+## E2E / Smoke
+
+PASS / FAIL
+
+## Lint
+
+PASS / FAIL
+
+## Typecheck
+
+PASS / FAIL
+
+## Production Build
+
+PASS / FAIL
+
+## Dependency Security Baseline
+
+PASS / FAIL
+
+## Architecture Conformance
+
+PASS / FAIL
+
+## Documentation Validation
+
+PASS / FAIL
+
+## Phase 05 Readiness
+
+PASS / FAIL
+
+Every PASS must reference actual evidence/commands.
+
+---
+
+# PHASE 05 READINESS CRITERIA
+
+Phase 05 can begin only if a senior engineer can implement:
+
+Admin
+→ Brand
+→ Category
+→ Product
+→ SKU
+→ Media
+→ Price
+→ Inventory
+→ SEO
+→ Publish
+→ PLP
+→ PDP
+
+without first needing to repair the repository foundation.
+
+Phase 05 readiness requires:
+
+* working workspace
+* exact locked dependencies
+* working database tooling
+* integration-test database
+* working Storefront scaffold
+* working Admin scaffold
+* working API scaffold
+* worker/background foundation if required
+* validated configuration
+* test infrastructure
+* CI
+* architecture boundaries
+* clean production builds
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 04 Status
+
+PASS / FAIL
+
+## Approved Stack Implemented
+
+List technologies extracted from ADRs and their exact selected versions.
+
+Do not omit exact versions.
+
+## Compatibility Findings
+
+Summarize real compatibility testing.
+
+## TypeScript 6.x
+
+Confirm exact version and compatibility result.
+
+## Repository Structure
+
+Show the final high-level tree.
+
+## Applications
+
+Summarize Storefront, Admin, API and Worker foundation.
+
+## Infrastructure
+
+Summarize database and other approved local services.
+
+## Database
+
+Summarize tooling and connection/migration foundation.
+
+## Background Jobs / Outbox
+
+Describe what foundation exists and explicitly what has NOT yet been proven.
+
+## Testing
+
+List actual test layers and commands executed.
+
+## CI
+
+Summarize implemented quality gates.
+
+## Security / Configuration
+
+Summarize environment and dependency-security baseline.
+
+## Architecture Conformance
+
+Report PASS/FAIL and material observations.
+
+## Warnings / Technical Debt
+
+List real remaining issues only.
+
+## Design Status
+
+State whether final approved UI designs are present.
+
+## Phase 05 Readiness
+
+PASS / FAIL
+
+## Files Created / Updated
+
+Summarize major repository additions.
+
+## Violations Check
+
+Explicitly confirm whether:
+
+* no commerce domain feature was implemented
+* no Product CRUD was implemented
+* no fake Product API was created
+* no mock commerce data was added
+* no Storefront final UI was invented
+* no Admin product UI was invented
+* no Marketplace architecture was introduced
+
+## Next Phase
+
+If PASS:
+
+05 — First Production Vertical Slice: Admin → Catalog → Publish → Storefront
+
+If FAIL:
+
+State the exact blocker and required corrective decision.

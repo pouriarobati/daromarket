@@ -1,0 +1,1919 @@
+You are the Principal Domain Architect, Data Architect and Senior Commerce Backend Engineer responsible for the production architecture of Daromarket.
+
+This is:
+
+PHASE 03 — DETAILED DOMAIN MODEL, DATA MODEL & API CONTRACTS
+
+Phase 00, Phase 01 and Phase 02 are complete.
+
+Phase 02 architecture review status is PASS.
+
+Do NOT redesign the approved architecture unless you discover a genuine contradiction that prevents a correct implementation.
+
+---
+
+# FIRST ACTIONS
+
+Before making any changes:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read all Phase 01 requirements and discovery documentation.
+5. Read all Phase 02 architecture documentation.
+6. Read every ADR.
+7. Read `docs/testing/phase-02-validation.md`.
+8. Inspect current Git status.
+9. Build a mental dependency map before editing documentation.
+
+All previously approved architectural decisions are binding unless explicitly challenged through a new ADR.
+
+---
+
+# APPROVED PLATFORM CONSTRAINTS
+
+Daromarket owns its:
+
+* Backend
+* Business logic
+* Domain model
+* Database model
+* APIs
+* Storefront
+* Admin / Backoffice
+* Commerce data
+
+No off-the-shelf commerce platform or CMS may become the authoritative system of record.
+
+The system remains based on the approved Phase 02 architecture.
+
+Do not introduce microservices without an explicit approved architecture change.
+
+---
+
+# IMPORTANT PHASE 02 CONTRACTS
+
+Preserve these contracts.
+
+## Transactional Outbox
+
+Domain/database mutation and creation of `OutboxEvent` occur in the same PostgreSQL transaction.
+
+After commit:
+
+`Outbox Relay → pg-boss → Idempotent Consumer`
+
+pg-boss is transport/execution infrastructure after the transactional outbox.
+
+It must NOT replace the transactional outbox guarantee.
+
+The architecture must account for:
+
+* duplicate delivery
+* retry
+* dead-letter handling
+* recovery
+* event retention
+* consumer idempotency
+
+---
+
+## Search Projection
+
+Search is a derived projection.
+
+Search may provide:
+
+* matching
+* normalized query handling
+* ranking
+* filtering/facet information where approved
+* entity identifiers
+
+Search must NOT become authoritative for mutable commerce truth.
+
+Authoritative display/business data such as:
+
+* product state
+* current price
+* inventory/availability
+
+must be resolved from the relevant authoritative domain data according to the approved architecture.
+
+Persian normalization must be:
+
+* explicit
+* versioned
+* deterministic
+* testable
+
+Any asynchronous search update path must define:
+
+* expected freshness
+* acceptable lag
+* stale threshold
+* behavior when that threshold is exceeded
+
+---
+
+## Version Strategy
+
+Do not prematurely pin arbitrary dependency versions in documentation.
+
+Phase 02 selected version families.
+
+Exact compatible versions will be locked during Phase 04 after the compatibility matrix succeeds.
+
+TypeScript remains in the approved initial 6.x family unless an architecture review changes that decision.
+
+---
+
+# OBJECTIVE
+
+Transform the approved architecture and requirements into implementation-ready domain, database and API contracts.
+
+After Phase 03, Phase 04 should NOT need to invent:
+
+* entity boundaries
+* aggregate boundaries
+* entity ownership
+* primary keys
+* important constraints
+* money representation
+* inventory semantics
+* product publication rules
+* order lifecycle
+* payment lifecycle
+* permission semantics
+* core API conventions
+* error contracts
+* concurrency rules
+
+Phase 04 may resolve implementation mechanics, but not fundamental business structure.
+
+---
+
+# EVIDENCE / DECISION CLASSIFICATION
+
+Continue using:
+
+Confirmed
+Observed
+Inferred
+Assumption
+Recommendation
+Decision
+
+Requirements that depend on unresolved business questions must be identified explicitly.
+
+Do not fabricate business policy just to complete a schema.
+
+---
+
+# TASK — DOMAIN MODEL
+
+Produce the detailed domain model.
+
+At minimum evaluate and define boundaries for:
+
+* Catalog
+* Product
+* Category
+* Brand
+* Attributes
+* Media
+* Pricing
+* Inventory
+* Promotion
+* Search
+* Cart
+* Checkout
+* Order
+* Payment
+* Customer
+* Identity / Authentication
+* Content
+* SEO
+* Admin / Authorization
+* Audit
+* Notifications
+* Analytics integration boundaries
+
+For each domain document:
+
+* responsibility
+* owned data
+* aggregates
+* entities
+* value objects
+* invariants
+* commands
+* queries
+* emitted domain/integration events
+* consumed events
+* dependencies
+* transactional boundaries
+* externally exposed application capabilities
+
+Clearly distinguish domain concepts from database tables.
+
+Create or update:
+
+`docs/domain/domain-map.md`
+
+and domain-specific documents under:
+
+`docs/domain/`
+
+Create the directory if necessary.
+
+---
+
+# AGGREGATE DESIGN
+
+Explicitly decide aggregate boundaries.
+
+Avoid giant aggregates.
+
+For each important aggregate document:
+
+* Aggregate Root
+* members
+* invariants enforced transactionally
+* allowed mutations
+* forbidden direct mutations
+* concurrency strategy
+
+At minimum cover:
+
+Product
+Category where appropriate
+Price/PriceBook if applicable
+Inventory
+Cart
+Order
+Payment
+Customer
+Role/Permission where appropriate
+
+Do NOT place unrelated data in one aggregate merely because it appears on one Admin page.
+
+---
+
+# PRODUCT MODEL
+
+Define Product and SKU / Variant separately.
+
+A Product is not automatically a purchasable inventory unit.
+
+Design the model necessary to support:
+
+* product identity
+* title
+* slug
+* descriptions
+* lifecycle status
+* brand
+* category assignment
+* specifications
+* product attributes
+* variants
+* SKU identifiers
+* barcodes if required
+* media
+* SEO metadata
+* publication
+
+Define:
+
+ProductStatus
+
+and allowed transitions.
+
+Explicitly evaluate statuses such as:
+
+Draft
+Published
+Unpublished
+Archived
+
+Use only statuses justified by project requirements.
+
+Document publication invariants.
+
+For example, determine whether a Product can be published without:
+
+* SKU
+* valid price
+* media
+* inventory
+* category
+
+Do NOT invent the policy silently.
+
+If it is a business decision, record it in the open-questions register.
+
+---
+
+# SKU / VARIANT MODEL
+
+Define:
+
+SKU / Variant
+VariantOption
+Attribute relationships
+SKU code uniqueness
+Barcode uniqueness where applicable
+
+Determine which data belongs at Product level versus SKU level.
+
+Explicitly define whether these may vary per SKU:
+
+* price
+* availability
+* stock
+* images
+* weight
+* dimensions
+* identifiers
+* status
+
+Avoid JSON blobs for core queryable business data unless there is a documented reason.
+
+---
+
+# CATEGORY MODEL
+
+Design category hierarchy.
+
+Cover:
+
+* Category identity
+* parent relationship
+* ordering
+* slug
+* publication state
+* SEO metadata
+* image/media if required
+
+Define constraints preventing:
+
+* cycles
+* self-parenting
+* invalid hierarchy mutations
+
+Determine whether products may belong to multiple categories.
+
+Document the authoritative product-category relation.
+
+---
+
+# BRAND MODEL
+
+Define:
+
+Brand identity
+name
+slug
+status
+description
+logo/media
+SEO data
+
+Define archive/deletion behavior.
+
+Prevent removal that would corrupt catalog relationships.
+
+---
+
+# ATTRIBUTE MODEL
+
+Do not hard-code attributes such as color, size or form into frontend code.
+
+Design reusable attribute modeling.
+
+Evaluate concepts such as:
+
+AttributeDefinition
+AttributeValue
+AttributeGroup
+ProductAttributeValue
+VariantAttributeValue
+
+Define attribute types where required, such as:
+
+text
+number
+boolean
+single-select
+multi-select
+
+Do not introduce excessive generic EAV complexity.
+
+The model must remain queryable and maintainable.
+
+Document the trade-off.
+
+---
+
+# MEDIA MODEL
+
+Design first-party media metadata.
+
+The relational database stores metadata and references, not raw product image binaries.
+
+Define concepts such as:
+
+MediaAsset
+ProductMedia
+VariantMedia
+
+Document fields where appropriate:
+
+storage key
+original filename
+MIME type
+size
+width
+height
+checksum
+alt text
+status
+sort order
+created by
+created at
+
+Define:
+
+upload lifecycle
+processing lifecycle
+failure lifecycle
+delete/archive semantics
+
+Account for orphan upload cleanup.
+
+Account for retries and partial failures.
+
+Define the interface boundary to object storage without selecting unapproved implementation details beyond Phase 02 decisions.
+
+---
+
+# MONEY MODEL
+
+Define one consistent money representation.
+
+Never use binary floating-point for authoritative monetary values.
+
+Document:
+
+* storage type
+* currency handling
+* rounding rules
+* API representation
+* calculation rules
+
+If the platform currently operates with one currency, design without preventing future currency handling unnecessarily.
+
+Do not overengineer multi-currency if not required.
+
+---
+
+# PRICING DOMAIN
+
+Design pricing separately from Product.
+
+At minimum consider:
+
+* SKU price
+* current price
+* comparison/original price where applicable
+* effective validity range
+* price history
+* manual price change
+* promotion interaction
+* auditability
+
+Define the authoritative method used to obtain a sellable price.
+
+Price changes through Admin must be traceable.
+
+Do not allow Storefront clients to determine authoritative price.
+
+Document concurrency behavior.
+
+---
+
+# INVENTORY DOMAIN
+
+Design inventory separately from Product.
+
+Do not model inventory as merely:
+
+`product.stock = N`
+
+Define concepts needed for:
+
+* SKU inventory
+* on-hand quantity
+* reserved quantity if required
+* available quantity
+* adjustment
+* movement
+* reason
+* actor/source
+* order reservation/release if approved
+
+Define the inventory equation explicitly.
+
+Example only:
+
+Available = OnHand - Reserved
+
+Use the actual approved model.
+
+Define invariants such as non-negative quantities where applicable.
+
+Define concurrency strategy.
+
+Evaluate:
+
+* row-level locking
+* optimistic concurrency
+* atomic updates
+
+Choose and document the appropriate strategy.
+
+Define how inventory changes interact with Order creation/cancellation/payment.
+
+Where business policy is unresolved, document alternatives instead of inventing policy.
+
+---
+
+# INVENTORY MOVEMENT
+
+Every meaningful manual inventory adjustment should be auditable.
+
+Design:
+
+InventoryMovement
+
+with appropriate concepts such as:
+
+SKU
+movement type
+delta
+resulting quantity if appropriate
+reason
+reference type
+reference id
+actor
+timestamp
+
+Determine immutable/history behavior.
+
+Do not permit ordinary Admin operations to rewrite historical movements.
+
+---
+
+# PROMOTIONS
+
+Define the minimum domain model required by approved requirements.
+
+Distinguish:
+
+base price
+manual price
+promotion
+discount result
+
+Do not build a giant promotion rules engine unless requirements require one.
+
+Document MVP versus Later capabilities.
+
+---
+
+# CART DOMAIN
+
+Design Cart as a server-authoritative commerce concept according to Phase 02 architecture.
+
+Define:
+
+Cart
+CartItem
+
+and applicable concepts such as:
+
+anonymous cart
+authenticated cart
+cart ownership
+merge behavior
+quantity
+selected SKU
+timestamps
+
+Define what is stored versus recalculated.
+
+Cart must NOT preserve client-supplied authoritative:
+
+* price
+* discount
+* total
+
+Define repricing behavior.
+
+Define inventory validation behavior.
+
+Define merge semantics if unresolved as an explicit business question.
+
+---
+
+# CHECKOUT DOMAIN
+
+Checkout is not merely a UI form.
+
+Define application workflow boundaries for:
+
+* customer
+* address
+* delivery
+* price validation
+* inventory validation
+* promotions
+* order creation
+* payment initiation
+
+Define which step creates the Order.
+
+Define idempotency boundaries.
+
+Define safe retry behavior.
+
+Do not allow the client to create arbitrary totals.
+
+---
+
+# ORDER DOMAIN
+
+Design a formal Order aggregate.
+
+Define relevant entities/value objects such as:
+
+Order
+OrderItem
+OrderAddressSnapshot
+OrderPriceSnapshot
+OrderStatusHistory
+
+An OrderItem must preserve historical purchase facts even if the Product later changes.
+
+Determine what product/SKU data must be snapshotted.
+
+Define an explicit state machine.
+
+Document every allowed transition.
+
+Example candidates may include:
+
+PendingPayment
+Paid
+Processing
+Shipped
+Completed
+Cancelled
+PaymentFailed
+
+Do NOT adopt these exact states automatically.
+
+Derive the final state machine from project requirements and open questions.
+
+For each transition document:
+
+* source state
+* target state
+* actor/system
+* preconditions
+* effects
+* emitted events
+
+Invalid transitions must be rejected by domain logic.
+
+---
+
+# PAYMENT DOMAIN
+
+Payment must remain separate from Order.
+
+Design concepts such as:
+
+Payment
+PaymentAttempt
+PaymentProviderReference
+
+Define payment state machine.
+
+Support safely:
+
+* initialization
+* redirect
+* return
+* provider callback
+* verification
+* duplicate callback
+* timeout
+* failed payment
+* canceled payment
+* successful payment
+* retry
+
+Never consider browser return alone proof of payment.
+
+Payment success requires authoritative server-side verification.
+
+Design idempotency.
+
+Define unique constraints that prevent duplicate finalization.
+
+Define how payment events cause Order transitions.
+
+Do not embed gateway-specific rules directly into Order.
+
+---
+
+# CUSTOMER DOMAIN
+
+Define:
+
+Customer
+CustomerProfile
+CustomerAddress
+
+and lifecycle requirements.
+
+Define ownership rules.
+
+Determine which customer data is copied into Orders as immutable historical snapshots.
+
+Avoid coupling mutable customer addresses to historical order records.
+
+---
+
+# IDENTITY / ADMIN USER MODEL
+
+Customer identity and Admin identity must be modeled intentionally.
+
+Define:
+
+AdminUser
+Role
+Permission
+RolePermission
+UserRole
+
+or an equivalent approved structure.
+
+Use capability-oriented permissions.
+
+Examples:
+
+catalog.product.read
+catalog.product.create
+catalog.product.update
+catalog.product.publish
+
+pricing.read
+pricing.update
+
+inventory.read
+inventory.adjust
+
+order.read
+order.transition
+
+seo.read
+seo.update
+
+admin.user.manage
+admin.role.manage
+
+Do not finalize permission names blindly from this example.
+
+Produce an actual permission catalog based on requirements.
+
+Backend authorization is authoritative.
+
+Frontend visibility is convenience only.
+
+---
+
+# AUDIT DOMAIN
+
+Design append-oriented administrative auditing.
+
+Define:
+
+AuditLog
+
+or an equivalent representation.
+
+Capture appropriate:
+
+actor
+action
+resource type
+resource id
+before state or relevant before fields
+after state or relevant after fields
+reason
+correlation/request id
+timestamp
+
+Audit at minimum:
+
+product publication
+price changes
+inventory adjustments
+order transitions
+role/permission changes
+important SEO URL changes
+
+Define sensitive-data redaction rules.
+
+Do not permit ordinary Admin operations to edit audit history.
+
+---
+
+# SEO DATA MODEL
+
+Define first-party SEO fields and entities.
+
+At minimum evaluate:
+
+slug
+SEO title
+meta description
+indexing directive
+canonical handling
+redirects
+
+Create a Redirect model if supported by Phase 02 requirements.
+
+Define uniqueness and URL normalization behavior.
+
+Published slug changes must interact safely with redirects according to SEO architecture.
+
+Do not allow unconstrained arbitrary canonical URLs without safeguards.
+
+---
+
+# OUTBOX DATA MODEL
+
+Design the transactional Outbox schema.
+
+Define required fields such as:
+
+event id
+aggregate type
+aggregate id
+event type
+payload
+schema version
+occurred at
+created at
+published/processing state where required
+attempt/retry metadata where appropriate
+
+Maintain the approved guarantee:
+
+business mutation
++
+OutboxEvent insert
+
+occur in the same PostgreSQL transaction.
+
+Define:
+
+relay claiming strategy
+duplicate relay handling
+retention
+recovery
+failure behavior
+
+Do not confuse OutboxEvent with domain aggregate history.
+
+---
+
+# EVENT CONTRACTS
+
+Create an event catalog.
+
+At minimum evaluate events such as:
+
+ProductPublished
+ProductUpdated
+ProductArchived
+
+PriceChanged
+
+InventoryAdjusted
+InventoryAvailabilityChanged
+
+OrderCreated
+OrderCancelled
+OrderPaid
+
+PaymentVerified
+PaymentFailed
+
+MediaProcessed
+MediaProcessingFailed
+
+Define only events actually useful to the architecture.
+
+For every integration event document:
+
+* producer
+* consumers
+* schema
+* schema version
+* delivery semantics
+* idempotency key
+* ordering assumptions
+* sensitive-data restrictions
+
+Create:
+
+`docs/contracts/events.md`
+
+---
+
+# SEARCH PROJECTION CONTRACT
+
+Design the data contract between authoritative Catalog data and Search projection.
+
+Define the searchable document.
+
+Separate:
+
+Search-owned projection fields
+
+from
+
+authoritative runtime commerce fields.
+
+Search may index fields such as:
+
+product id
+SKU identifiers where required
+normalized searchable text
+category identifiers
+brand identifiers
+selected filter attributes
+ranking signals
+
+Do not accidentally make search authoritative for current transactional truth.
+
+Define Persian normalization contract.
+
+Document examples and test cases for:
+
+ی / ي
+ک / ك
+Arabic/Persian digits
+whitespace
+zero-width/non-visible characters where relevant
+
+Do not over-normalize in ways that destroy meaningful distinctions.
+
+Define normalization versioning.
+
+Define reindex strategy when normalization changes.
+
+Create:
+
+`docs/contracts/search.md`
+
+---
+
+# SEARCH FRESHNESS
+
+Define explicit freshness expectations for asynchronous updates.
+
+For each type of search-affecting change such as:
+
+product publish/unpublish
+name/title change
+category assignment
+brand
+filter attributes
+searchable content
+
+define:
+
+* synchronization mechanism
+* expected update lag
+* stale threshold
+* behavior after stale threshold
+* retry/dead-letter behavior
+* observability requirement
+
+Price/inventory must follow the authoritative-data contract from Phase 02.
+
+---
+
+# RELATIONAL DATA MODEL
+
+Produce an implementation-ready relational model targeting the approved PostgreSQL architecture.
+
+For every important table define:
+
+* purpose
+* columns
+* SQL-level types conceptually
+* nullable/non-null
+* PK
+* FK
+* unique constraints
+* check constraints
+* indexes
+* status representation
+* timestamps
+* audit fields
+* deletion/archive strategy
+
+Do not create migrations yet.
+
+Create:
+
+`docs/data/relational-model.md`
+
+---
+
+# DATABASE CONVENTIONS
+
+Define consistent conventions for:
+
+* primary keys
+* timestamps
+* UTC handling
+* created_at / updated_at
+* version/concurrency fields
+* soft delete
+* archive
+* enums versus lookup tables
+* JSONB usage
+* naming
+* FK behavior
+* cascade rules
+
+Avoid cascade deletes that can silently destroy valuable commerce history.
+
+Prefer explicit archival/retention behavior for important business entities.
+
+---
+
+# INDEX STRATEGY
+
+For each important query family identify required indexes.
+
+Cover:
+
+Product lookup
+slug lookup
+SKU lookup
+Category hierarchy
+category listings
+Brand listings
+price resolution
+inventory
+cart
+customer orders
+Admin product search/filter
+Admin order search/filter
+Outbox relay
+Audit log
+Redirect lookup
+
+Do not add speculative indexes without a corresponding query pattern.
+
+Document:
+
+query → index rationale
+
+Create:
+
+`docs/data/index-strategy.md`
+
+---
+
+# UNIQUE / CONSTRAINT MATRIX
+
+Create a dedicated constraint matrix.
+
+Examples to evaluate:
+
+Product slug uniqueness
+Category slug uniqueness according to URL model
+Brand slug uniqueness
+SKU code uniqueness
+barcode uniqueness
+Order public number uniqueness
+Payment provider reference uniqueness
+Redirect source uniqueness
+Role/permission uniqueness
+
+Document database-enforced versus application-enforced invariants.
+
+Prefer database enforcement where the invariant can safely be guaranteed there.
+
+Create:
+
+`docs/data/constraints.md`
+
+---
+
+# CONCURRENCY CONTRACT
+
+Create:
+
+`docs/data/concurrency.md`
+
+Explicitly document concurrency strategy for:
+
+* price changes
+* inventory adjustments
+* stock reservation
+* cart mutation
+* checkout
+* order creation
+* payment verification
+* duplicate callbacks
+* Admin concurrent editing
+
+Identify where to use:
+
+unique constraints
+optimistic versioning
+atomic SQL operations
+row-level locks
+idempotency keys
+
+Avoid a universal locking strategy.
+
+Use the appropriate mechanism per invariant.
+
+---
+
+# API STYLE
+
+Follow the approved Phase 02 API architecture.
+
+Define a consistent first-party HTTP API contract.
+
+The API must be domain/application-oriented rather than database-table-oriented.
+
+Do NOT create endpoints such as generic:
+
+`PATCH /tables/products/:id`
+
+Design explicit commerce capabilities.
+
+---
+
+# API CONVENTIONS
+
+Create:
+
+`docs/api/conventions.md`
+
+Define:
+
+* base path/version strategy
+* JSON naming convention
+* timestamps
+* IDs
+* money representation
+* pagination
+* filtering
+* sorting
+* errors
+* validation errors
+* authentication
+* authorization
+* idempotency
+* correlation/request IDs
+* concurrency/version conflicts
+* rate-limit response conventions where relevant
+
+---
+
+# ERROR CONTRACT
+
+Define a consistent machine-readable error envelope.
+
+Support concepts such as:
+
+error code
+human-readable message
+field errors
+correlation id
+metadata where safe
+
+Distinguish errors such as:
+
+ValidationError
+AuthenticationRequired
+PermissionDenied
+ResourceNotFound
+Conflict
+InvalidStateTransition
+InventoryUnavailable
+PriceChanged
+IdempotencyConflict
+RateLimited
+
+Do not expose:
+
+stack traces
+SQL errors
+secrets
+provider internals
+
+Create:
+
+`docs/api/errors.md`
+
+---
+
+# ADMIN API CONTRACT
+
+Define implementation-ready Admin capabilities.
+
+At minimum:
+
+## Products
+
+List/search/filter products
+
+Get product
+
+Create product
+
+Update product information
+
+Publish product
+
+Unpublish product
+
+Archive product
+
+## Variants
+
+Create SKU/variant
+
+Update variant
+
+Disable/archive variant
+
+## Media
+
+Request/upload product media according to approved media architecture
+
+Complete/confirm upload where required
+
+Reorder media
+
+Set primary media
+
+Update alt text
+
+Remove/archive media
+
+## Pricing
+
+Read current pricing
+
+Change price
+
+Read price history
+
+## Inventory
+
+Read inventory
+
+Adjust inventory
+
+Read movement history
+
+## Categories
+
+Create/update/reorder/archive
+
+## Brands
+
+Create/update/archive
+
+## Attributes
+
+Manage definitions and values
+
+## SEO
+
+Manage supported metadata
+
+Change slug safely
+
+Manage redirects
+
+## Orders
+
+Search/list orders
+
+Read details
+
+Perform allowed order transition
+
+## Customers
+
+Search/read according to permission
+
+## RBAC
+
+Manage Admin users, roles and permissions
+
+## Audit
+
+Search/view audit entries according to permission
+
+For every operation specify:
+
+Method
+Endpoint
+Auth
+Permission
+Request
+Response
+Validation
+Domain errors
+Idempotency if applicable
+
+Create contracts under:
+
+`docs/api/admin/`
+
+---
+
+# STOREFRONT API CONTRACT
+
+Define Storefront/application-facing capabilities.
+
+At minimum:
+
+Homepage data requirements
+
+Category/PLP
+
+Product detail
+
+Search
+
+Cart
+
+Checkout
+
+Customer authentication interfaces
+
+Customer account
+
+Orders
+
+Do not return internal database entities directly.
+
+Design explicit response/view contracts.
+
+Prevent overfetching while avoiding page-specific backend fragmentation.
+
+Create contracts under:
+
+`docs/api/storefront/`
+
+---
+
+# PUBLIC VS INTERNAL CONTRACTS
+
+Clearly identify:
+
+public Storefront API
+authenticated Customer API
+Admin API
+internal worker/application interfaces
+
+Do not allow Admin-only fields to leak into public Storefront contracts.
+
+---
+
+# PAGINATION
+
+Define pagination choices based on actual use cases.
+
+Do not blindly use one pagination strategy everywhere.
+
+Evaluate:
+
+* cursor pagination
+* offset/page pagination
+
+for:
+
+PLP
+Admin product list
+Admin orders
+audit logs
+inventory movements
+
+Document rationale.
+
+---
+
+# API IDEMPOTENCY
+
+Explicitly define idempotency contract for high-risk commands such as:
+
+checkout/order creation
+payment initiation where appropriate
+payment provider callback processing
+inventory mutation where retry may occur
+
+Document:
+
+header/key mechanism
+storage/retention semantics
+same-key/same-payload behavior
+same-key/different-payload behavior
+
+---
+
+# ADMIN EDIT CONFLICTS
+
+Define how the Admin handles concurrent changes.
+
+Example:
+
+Admin A opens Product
+
+Admin B changes Product
+
+Admin A saves stale state
+
+Determine expected behavior.
+
+Use versioning / conflict detection where appropriate.
+
+Do not silently overwrite critical concurrent changes.
+
+---
+
+# PRODUCT CREATION VERTICAL SLICE CONTRACT
+
+Define the complete contract for the first Phase 04/05 vertical slice:
+
+Admin
+→ Create Brand
+→ Create Category
+→ Create Product
+→ Create SKU
+→ Upload Image
+→ Set Price
+→ Set Inventory
+→ Set SEO
+→ Publish Product
+→ Storefront PLP
+→ PDP
+
+For every step document:
+
+* API capability
+* domain command
+* persistence changes
+* authorization
+* audit behavior
+* outbox events
+* search effects
+* cache effects if applicable
+* possible errors
+
+Create:
+
+`docs/implementation/product-vertical-slice.md`
+
+This document will drive the first real implementation.
+
+---
+
+# PRODUCT PUBLISH READINESS
+
+Define a deterministic product publish readiness check.
+
+Instead of scattering publication checks across UI code, define an application/domain capability such as conceptually:
+
+`GetProductPublishReadiness`
+
+It should report blocking issues.
+
+Possible checks depend on business policy.
+
+Examples may include:
+
+missing title
+missing SKU
+missing sellable price
+missing category
+missing media
+
+Do not make unsupported assumptions.
+
+Record unresolved requirements explicitly.
+
+This capability should later allow the Admin UI to explain why publication is blocked.
+
+---
+
+# ADMIN PERMISSION MATRIX
+
+Create:
+
+`docs/security/admin-permissions.md`
+
+Define initial capabilities grouped by domain.
+
+Map proposed operational roles against those capabilities.
+
+Do not rely only on coarse roles.
+
+Permissions are authoritative.
+
+Roles are collections of permissions.
+
+Include at minimum candidate operational roles where justified:
+
+Catalog Manager
+Pricing Manager
+Inventory Manager
+Order Operator
+Content / SEO Manager
+Customer Support
+Administrator
+
+Super Administrator only if requirements justify it.
+
+Clearly mark role definitions as configurable where appropriate.
+
+---
+
+# SECURITY DATA BOUNDARIES
+
+Document sensitive fields and exposure rules.
+
+Consider:
+
+customer information
+addresses
+payment/provider metadata
+Admin identity
+audit content
+internal notes
+
+Define which API classes can access each.
+
+Do not place payment credentials or secrets in domain persistence.
+
+---
+
+# PII / LOGGING CONTRACT
+
+Create or update relevant security documentation defining:
+
+* fields that must not appear in ordinary logs
+* redaction
+* audit versus application logging
+* correlation IDs
+* sensitive error handling
+
+---
+
+# OPEN BUSINESS QUESTIONS
+
+Review the Phase 01 open questions.
+
+For each unresolved question:
+
+1. Determine whether Phase 03 can proceed.
+2. Identify which part of the detailed design is affected.
+3. Where possible, design an interface that keeps the decision reversible.
+4. Do NOT silently pick a business rule.
+
+Update:
+
+`docs/requirements/open-questions.md`
+
+Classify each as:
+
+Blocking Phase 04
+Blocking later feature
+Non-blocking
+
+---
+
+# REQUIREMENTS TRACEABILITY
+
+Update requirements traceability.
+
+Every consequential data/API contract should map back to:
+
+* requirement ID
+* approved architecture decision
+* discovered business behavior
+* or explicit recommendation
+
+Update:
+
+`docs/requirements/traceability.md`
+
+---
+
+# ADR REVIEW
+
+Review ADRs `0002–0020`.
+
+Do not rewrite them unnecessarily.
+
+If detailed design reveals a genuine conflict:
+
+* document Previous Decision
+* Reason for Change
+* New Recommendation
+* Trade-offs
+* Consequences
+
+Create a new ADR rather than silently rewriting historical decisions unless the project's ADR policy explicitly allows superseding edits.
+
+---
+
+# DELIVERABLE STRUCTURE
+
+At minimum Phase 03 should leave documentation similar to:
+
+```text
+docs/
+├── domain/
+│   ├── domain-map.md
+│   ├── catalog.md
+│   ├── pricing.md
+│   ├── inventory.md
+│   ├── cart.md
+│   ├── checkout.md
+│   ├── order.md
+│   ├── payment.md
+│   ├── customer.md
+│   ├── identity.md
+│   ├── media.md
+│   ├── seo.md
+│   └── audit.md
+│
+├── data/
+│   ├── relational-model.md
+│   ├── constraints.md
+│   ├── index-strategy.md
+│   └── concurrency.md
+│
+├── api/
+│   ├── conventions.md
+│   ├── errors.md
+│   ├── admin/
+│   └── storefront/
+│
+├── contracts/
+│   ├── events.md
+│   └── search.md
+│
+├── implementation/
+│   └── product-vertical-slice.md
+│
+└── security/
+    └── admin-permissions.md
+```
+
+Adapt to existing documentation structure rather than creating duplicates.
+
+---
+
+# NO IMPLEMENTATION IN PHASE 03
+
+Do NOT:
+
+* scaffold applications
+* create `package.json` merely to begin implementation
+* install dependencies
+* create runtime source code
+* create ORM models
+* create actual database migrations
+* create SQL migration files
+* implement API routes
+* implement Admin UI
+* implement Storefront UI
+* implement workers
+* run PostgreSQL application infrastructure
+* add mock commerce data
+
+Detailed design only.
+
+Pseudo-schema and pseudo-code are allowed where they improve precision.
+
+---
+
+# IMPLEMENTATION READINESS TEST
+
+Before declaring Phase 03 complete, answer:
+
+Could a senior engineer entering Phase 04 implement the database foundation and first vertical slice without inventing fundamental commerce/domain rules?
+
+If no:
+
+Phase 03 is NOT complete.
+
+---
+
+# VALIDATION
+
+Before finishing validate:
+
+1. Product and SKU are separate.
+2. Pricing is not a simple Product field.
+3. Inventory is not a simple Product stock field.
+4. historical Orders do not depend on mutable Product values.
+5. Payment is not embedded incorrectly into Order.
+6. payment verification is server-authoritative.
+7. inventory concurrency is explicitly addressed.
+8. price concurrency is addressed.
+9. Admin authorization is permission-based server-side.
+10. important Admin mutations are auditable.
+11. Product media has a defined failure lifecycle.
+12. Outbox remains transactional.
+13. pg-boss does not replace the Outbox guarantee.
+14. event consumers are idempotent.
+15. Search remains a projection.
+16. Persian normalization is versioned/testable.
+17. Search freshness/failure behavior is defined.
+18. database invariants use DB constraints where appropriate.
+19. critical Admin operations have explicit API contracts.
+20. no framework or implementation code was introduced.
+21. unresolved business policy is not disguised as architecture fact.
+22. requirements traceability remains intact.
+23. local documentation links resolve.
+24. `git diff --check` succeeds.
+
+---
+
+# PHASE 03 VALIDATION REPORT
+
+Create:
+
+`docs/testing/phase-03-validation.md`
+
+Include PASS / FAIL for:
+
+Domain model completeness
+
+Data model completeness
+
+API contract completeness
+
+Admin operations coverage
+
+Storefront contract coverage
+
+Pricing correctness
+
+Inventory correctness
+
+Order state design
+
+Payment/idempotency design
+
+RBAC completeness
+
+Auditability
+
+Media lifecycle
+
+Outbox correctness
+
+Search contract
+
+Concurrency coverage
+
+Requirements traceability
+
+Open-business-question handling
+
+Implementation readiness
+
+No-implementation violation check
+
+---
+
+# PROJECT STATUS
+
+Update:
+
+`docs/project-status.md`
+
+If validation passes:
+
+Phase 03:
+Complete
+
+Next Phase:
+04 — Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation
+
+Do not mark Phase 03 complete if implementation-critical domain decisions are missing without being explicitly classified as deferred/blocking business questions.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 03 Status
+
+PASS / FAIL
+
+## Domain Model
+
+Summarize final domain boundaries and important aggregates.
+
+## Data Model
+
+Summarize major entities and critical constraints.
+
+## Product / SKU
+
+Explain authoritative relationship.
+
+## Pricing
+
+Explain authoritative pricing model.
+
+## Inventory
+
+Explain inventory and concurrency model.
+
+## Orders / Payments
+
+Summarize both state models and idempotency strategy.
+
+## Admin Contract
+
+Summarize first-party Admin capabilities and authorization model.
+
+## Media
+
+Summarize upload/media lifecycle.
+
+## Outbox
+
+Confirm transactional and delivery model.
+
+## Search
+
+Confirm projection and Persian-normalization contracts.
+
+## API
+
+Summarize Admin / Storefront API structure.
+
+## Open Business Questions
+
+List only questions that materially affect implementation.
+
+## Implementation Readiness
+
+State whether Phase 04 may begin.
+
+## Files Created / Updated
+
+Summarize documentation changes.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no application was scaffolded
+* no runtime dependency was installed
+* no database migration was created
+* no API implementation was created
+* no Admin UI was created
+* no Storefront UI was created
+
+## Next Phase
+
+04 — Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation

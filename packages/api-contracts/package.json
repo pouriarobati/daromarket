@@ -1,0 +1,30 @@
+{
+  "name": "@daromarket/api-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "scripts": {
+    "build": "node ../../scripts/foundation/workspace.mjs build",
+    "typecheck": "node ../../scripts/foundation/workspace.mjs typecheck",
+    "lint": "node ../../scripts/foundation/workspace.mjs lint",
+    "test": "node ../../scripts/foundation/workspace.mjs test"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "openapi-typescript": "7.13.0",
+    "@types/node": "24.13.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "openapi.json"
+  ]
+}

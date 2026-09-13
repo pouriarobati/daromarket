@@ -1,0 +1,817 @@
+You are performing a focused closure pass between Phase 03 and Phase 04 of the Daromarket project.
+
+This is:
+
+PHASE 03.5 — BUSINESS DECISION CLOSURE & IMPLEMENTATION UNBLOCKING
+
+This is NOT a new architecture phase.
+
+The purpose is to resolve or correctly reclassify the remaining Phase 03 implementation blockers without inventing unsupported business policy.
+
+Do NOT scaffold the application.
+
+Do NOT install dependencies.
+
+Do NOT create migrations.
+
+Do NOT implement runtime code.
+
+---
+
+# FIRST ACTIONS
+
+Read:
+
+* AGENTS.md
+* README.md
+* docs/project-status.md
+* all Phase 02 architecture documentation
+* all ADRs
+* all Phase 03 domain documentation
+* docs/testing/phase-03-validation.md
+* docs/requirements/open-questions.md
+* docs/implementation/product-vertical-slice.md
+
+Inspect Git status.
+
+Preserve all approved architectural contracts.
+
+---
+
+# OBJECTIVE
+
+Phase 03 currently reports FAIL for implementation readiness because several business decisions remain unresolved.
+
+Your job is to:
+
+1. apply the approved decisions below
+2. identify which remaining questions truly block Phase 04
+3. move feature-specific unknowns to the phase they actually block
+4. update domain/data/API contracts accordingly
+5. re-run Phase 03 implementation-readiness validation
+
+Do NOT force PASS by inventing policy.
+
+A question that affects Checkout but not Repository Bootstrap must NOT block Phase 04.
+
+A question that affects regulated production operation but not technical foundation should be classified accordingly.
+
+---
+
+# APPROVED DECISION 1 — SELLER MODEL
+
+Daromarket V1 is a SINGLE-MERCHANT commerce platform.
+
+Daromarket / the operating pharmacy is the seller of record from the commerce-platform perspective.
+
+Do NOT implement Marketplace or Multi-Vendor architecture in V1.
+
+Do NOT introduce:
+
+Seller marketplace accounts
+Seller dashboards
+Seller-specific carts
+Seller commissions
+Seller payouts
+Seller settlement
+Seller order splitting
+
+unless a later approved requirement explicitly introduces marketplace functionality.
+
+Supplier / manufacturer / distributor concepts, if eventually required for procurement or product metadata, must remain separate from the commerce concept of Seller.
+
+Do not design Seller abstraction merely for hypothetical future marketplace support.
+
+Record multi-vendor commerce as:
+
+Later / architecture extension
+
+not V1.
+
+---
+
+# APPROVED DECISION 2 — PRODUCT SALE ELIGIBILITY
+
+Do NOT hard-code a permanent list of legally sellable product categories into application code.
+
+Product architecture must support an explicit sellability/regulatory eligibility concept.
+
+Design an implementation-ready but minimal concept such as:
+
+SaleEligibilityStatus
+
+with states conceptually equivalent to:
+
+PendingReview
+Approved
+Restricted
+Rejected
+
+Exact naming may be adjusted to existing conventions.
+
+Publishing and selling are distinct concerns.
+
+A Product may exist in Catalog while not being eligible for sale.
+
+The architecture should support future metadata/classification where regulatory requirements justify it.
+
+Do NOT create a generalized regulatory compliance engine.
+
+Do NOT make unsupported legal claims.
+
+For the first Product Vertical Slice, use an ordinary currently sold catalog product that does not require exercising unresolved exceptional regulatory rules.
+
+Any authoritative policy defining which product classes may legally be sold remains:
+
+Business / Regulatory confirmation required before production launch.
+
+It does NOT block Phase 04 repository bootstrap.
+
+---
+
+# APPROVED DECISION 3 — PRODUCT / SKU RULE
+
+Maintain Product and SKU as separate concepts.
+
+Every purchasable unit must correspond to exactly one SKU.
+
+A Product may have:
+
+one SKU
+
+or
+
+multiple SKUs / variants.
+
+SKU code must be globally unique within Daromarket.
+
+SKU identity must remain stable.
+
+Do not use Product ID as SKU identity.
+
+Do not require variants for products that have only one purchasable configuration.
+
+Variant attributes must deterministically identify a SKU when variants exist.
+
+Prevent duplicate active variant combinations inside one Product.
+
+---
+
+# APPROVED DECISION 4 — PRODUCT PUBLISH READINESS
+
+Implement the domain contract for deterministic Product Publish Readiness.
+
+For the initial V1 policy, Product publication requires:
+
+* valid Product title
+* valid unique slug
+* at least one assigned valid Category
+* at least one active SKU
+* valid sellable pricing for at least one active SKU
+* primary Product media/image
+* Product not archived
+* required domain validation satisfied
+
+A positive inventory quantity is NOT required for publication.
+
+Therefore this is valid:
+
+Published Product
++
+Out of Stock
+
+Publication and availability must remain separate concepts.
+
+SEO title and meta description should NOT independently block publication if safe deterministic fallbacks exist according to SEO architecture.
+
+Brand must only be publication-blocking if existing requirements prove every sellable Product must have a Brand.
+
+Do not invent that rule.
+
+Sale eligibility must be compatible with the approved regulatory/sellability contract.
+
+Define:
+
+GetProductPublishReadiness
+
+or the existing equivalent application capability.
+
+It must return explicit blocking reasons suitable for Admin UI.
+
+Publication logic must not be duplicated in frontend code.
+
+---
+
+# APPROVED DECISION 5 — INVENTORY SOURCE
+
+Daromarket's own database is authoritative for V1 commerce inventory.
+
+Admin inventory operations mutate Daromarket inventory through domain commands.
+
+Do not allow arbitrary direct editing of a Product.stock field.
+
+Inventory remains SKU-based.
+
+Use a location-aware domain/data model from the beginning, but do NOT implement unnecessary multi-warehouse operational complexity.
+
+V1 starts with one active logical Stock Location.
+
+Conceptually:
+
+SKU
+→ InventoryBalance per StockLocation
+
+Support:
+
+OnHand
+Reserved
+Available
+
+with the invariant:
+
+Available = OnHand - Reserved
+
+unless existing Phase 03 terminology provides an equivalent correct model.
+
+Manual adjustments must create immutable InventoryMovement history.
+
+Future ERP/WMS synchronization must be possible behind an integration boundary but is NOT the V1 authoritative inventory source unless a later approved decision changes this.
+
+Do not implement ERP/WMS integration in Phase 04.
+
+---
+
+# INVENTORY RESERVATION
+
+Preserve the Phase 03 reservation architecture where already correctly defined.
+
+If reservation timing is still an unresolved business decision, do NOT allow it to block repository bootstrap or the Product Admin → PLP → PDP vertical slice.
+
+Classify it as blocking the Checkout/Order implementation phase.
+
+The first vertical slice only needs authoritative availability read behavior.
+
+---
+
+# APPROVED DECISION 6 — MONEY / CURRENCY
+
+Use IRR as the canonical persisted commerce currency.
+
+Authoritative monetary amounts must use exact integer or exact decimal semantics according to the existing approved data strategy.
+
+Do NOT use binary floating-point.
+
+Store authoritative IRR values.
+
+Storefront and Admin may present and accept consumer-facing prices in TOMAN.
+
+Toman is a presentation/business input unit, not a second authoritative currency.
+
+Centralize the conversion boundary:
+
+1 toman = 10 IRR
+
+Do not scatter `* 10` or `/ 10` logic throughout UI components.
+
+Create one explicit Money/formatting/parsing contract.
+
+Prevent accidental 10x payment errors.
+
+Payment-provider adapters must explicitly declare the unit expected by the provider and convert at the integration boundary.
+
+Do not make provider-specific units leak into the domain.
+
+---
+
+# APPROVED DECISION 7 — ROUNDING
+
+Authoritative money calculations must be deterministic.
+
+Use exact arithmetic.
+
+Never use JavaScript/SQL binary floating-point for authoritative pricing.
+
+For V1 consumer-price calculations where a calculation results in sub-toman IRR amounts:
+
+use ROUND_HALF_UP
+
+to the nearest whole toman:
+
+10 IRR.
+
+Document exactly WHEN rounding occurs.
+
+Prefer:
+
+calculate with full exact precision
+→ round at the defined price boundary
+
+rather than repeatedly rounding intermediate operands.
+
+Line/order/tax-specific rounding requirements may override this rule later where accounting requirements demand it.
+
+Any unresolved tax-specific rounding policy must block Tax/Checkout implementation, NOT Phase 04 bootstrap.
+
+Add test vectors to the Money contract.
+
+Include cases near rounding boundaries.
+
+---
+
+# APPROVED DECISION 8 — TAX POLICY BOUNDARY
+
+Do NOT invent a tax rate.
+
+Do NOT hard-code a universal tax exemption.
+
+Do NOT assume every product has identical tax treatment.
+
+The architecture must support explicit tax policy / tax classification where needed.
+
+For Storefront B2C presentation, architecture should be capable of presenting the final consumer payable amount according to the eventual approved policy.
+
+The exact production tax rates, exemptions and accounting treatment require Business/Accounting confirmation.
+
+Reclassify this question as:
+
+Blocks Checkout / final pricing implementation where tax calculation becomes necessary.
+
+It must NOT block:
+
+* repository bootstrap
+* infrastructure foundation
+* Product CRUD
+* SKU management
+* media
+* base pricing
+* inventory
+* Product publishing
+* PLP
+* PDP
+
+provided those surfaces clearly distinguish base/sellable price from unresolved tax calculation where relevant.
+
+Do not silently assume zero tax in production logic.
+
+Test fixtures may use explicit fixture tax configuration when later required.
+
+---
+
+# APPROVED DECISION 9 — ADMIN AUTHORIZATION
+
+The 40-permission capability catalog defined in Phase 03 remains authoritative.
+
+Permissions, not role names, enforce authorization.
+
+Roles are configurable collections of permissions.
+
+Backend authorization is mandatory.
+
+Admin UI visibility is not a security boundary.
+
+Maintain separate permissions for high-impact capabilities including:
+
+product editing
+product publishing
+pricing
+inventory adjustments
+order transitions
+SEO URL changes
+role/permission administration
+
+Do not give broad permissions merely because two functions appear on the same Admin screen.
+
+---
+
+# APPROVED INITIAL OPERATIONAL ROLES
+
+Provide initial configurable role templates where compatible with the existing permission catalog:
+
+Catalog Manager
+
+Pricing Manager
+
+Inventory Manager
+
+Order Operator
+
+Content / SEO Manager
+
+Customer Support
+
+Administrator
+
+Add Super Administrator only if the existing security architecture explicitly needs a break-glass/platform-owner capability.
+
+Do not hard-code these roles into domain authorization logic.
+
+Authorization logic must evaluate permissions.
+
+---
+
+# APPROVED DECISION 10 — CONTENT / PRODUCT APPROVAL
+
+Do NOT implement mandatory two-person maker/checker workflow for all content in V1.
+
+Editing and publishing remain separate permissions.
+
+A user may edit Product content if they have the relevant edit permission.
+
+A Product may only be published by an actor with:
+
+the approved product-publication permission.
+
+Use the existing permission name if already defined.
+
+Conceptually this is equivalent to:
+
+catalog.product.publish
+
+Do not rename an existing approved permission unnecessarily.
+
+This means a Catalog Manager may be configured as:
+
+Editor only
+
+or
+
+Editor + Publisher
+
+depending on role configuration.
+
+Content / SEO users may edit permitted SEO/content fields without automatically receiving Product publication, price or inventory privileges.
+
+If future regulatory requirements require mandatory approval for specific product classes, add an approval workflow as a later explicit requirement.
+
+Do not build a generalized workflow engine now.
+
+---
+
+# RECLASSIFY OPEN QUESTIONS
+
+Review every Phase 03 open question.
+
+Classify it into one of:
+
+A — Blocks Phase 04 bootstrap
+
+B — Blocks first Product vertical slice
+
+C — Blocks Checkout / Order / Payment
+
+D — Blocks production launch
+
+E — Blocks later feature
+
+F — Non-blocking / informational
+
+Do not label everything "blocking".
+
+For every blocker explain the concrete code decision that cannot be made without it.
+
+---
+
+# FIRST VERTICAL SLICE READINESS
+
+Re-evaluate this flow:
+
+Admin login
+→ Create Brand
+→ Create Category
+→ Create Product
+→ Create SKU
+→ Upload Product Image
+→ Set Base Price
+→ Create/adjust Inventory
+→ Set SEO
+→ Evaluate Publish Readiness
+→ Publish
+→ Search projection update where applicable
+→ Storefront PLP
+→ Storefront PDP
+
+This vertical slice must NOT depend on:
+
+* Marketplace
+* multi-seller settlement
+* Checkout tax calculation
+* payment gateway
+* multi-warehouse fulfillment
+* advanced promotion engine
+
+If documentation currently introduces those dependencies, correct the coupling.
+
+---
+
+# UPDATE DATA CONTRACTS
+
+Update Phase 03 data documentation for the approved decisions.
+
+Explicitly verify:
+
+Product ≠ SKU
+
+Product ≠ Price
+
+Product ≠ Inventory
+
+Inventory uses SKU + Stock Location.
+
+Money uses canonical IRR.
+
+Toman conversion exists only at defined boundaries.
+
+Product publication is independent from positive stock.
+
+Sale eligibility is independent from Catalog existence.
+
+Admin authorization uses capabilities.
+
+---
+
+# UPDATE API CONTRACTS
+
+Update relevant API contracts.
+
+Ensure first vertical slice has explicit operations for:
+
+Brand creation
+
+Category creation
+
+Product creation
+
+SKU creation
+
+Media upload lifecycle
+
+Price mutation
+
+Inventory adjustment
+
+SEO mutation
+
+Publish-readiness query
+
+Product publication
+
+PLP read
+
+PDP read
+
+Do NOT implement these APIs yet.
+
+---
+
+# UPDATE VALIDATION CONTRACTS
+
+Add explicit test cases/pseudo-test vectors covering:
+
+SKU uniqueness
+
+duplicate variant combination
+
+Product publication with no SKU → rejected
+
+Product publication with no price → rejected
+
+Product publication with no primary media → rejected
+
+Product publication with zero inventory → allowed but unavailable
+
+unauthorized Product publish → rejected
+
+Catalog editor without pricing permission changing price → rejected
+
+Pricing manager without inventory permission adjusting inventory → rejected
+
+inventory movement append behavior
+
+IRR ↔ toman conversion
+
+rounding boundaries
+
+concurrent inventory mutation
+
+concurrent price mutation
+
+---
+
+# UPDATE OPEN QUESTIONS
+
+Update:
+
+docs/requirements/open-questions.md
+
+Do not delete historical questions without trace.
+
+Mark approved questions:
+
+Resolved
+
+with reference to this decision closure.
+
+For unresolved questions, assign the correct blocking class.
+
+---
+
+# UPDATE TRACEABILITY
+
+Update:
+
+docs/requirements/traceability.md
+
+Trace these decisions to:
+
+Phase 03.5 approved decision
+
+and any relevant earlier requirements/ADRs.
+
+---
+
+# ADR HANDLING
+
+Do NOT rewrite ADR history silently.
+
+If any approved Phase 03.5 decision changes an existing ADR:
+
+create a superseding ADR according to repository conventions.
+
+Otherwise update detailed design documents without unnecessary ADR proliferation.
+
+---
+
+# PHASE 03 VALIDATION RE-RUN
+
+Re-run the Phase 03 offline validation after applying these decisions.
+
+Update:
+
+docs/testing/phase-03-validation.md
+
+Preserve historical context.
+
+Clearly distinguish:
+
+Original Phase 03 result
+
+from
+
+Post Phase-03.5 revalidation.
+
+---
+
+# IMPLEMENTATION READINESS RULE
+
+Phase 04 may begin if all fundamental decisions necessary for:
+
+* repository structure
+* dependency compatibility
+* database tooling
+* foundational infrastructure
+* first Product vertical slice contracts
+
+are sufficiently defined.
+
+Questions that only affect:
+
+Checkout
+Payment
+advanced Promotions
+future multi-location fulfillment
+future marketplace
+production regulatory policy
+
+must be tracked but should not automatically block Phase 04.
+
+---
+
+# EXPECTED RESULT
+
+If the approved decisions fully remove foundational blockers:
+
+Phase 03 Implementation Readiness:
+
+PASS
+
+with deferred business questions explicitly classified.
+
+If a genuine foundational blocker still exists:
+
+FAIL
+
+and identify the exact undecidable implementation contract.
+
+Do NOT manufacture PASS.
+
+---
+
+# PROJECT STATUS
+
+If revalidation passes, update:
+
+docs/project-status.md
+
+to indicate:
+
+Phase 03:
+Complete after Phase 03.5 decision closure
+
+Next Phase:
+04 — Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation
+
+Do NOT start Phase 04 implementation in this task.
+
+---
+
+# VALIDATION
+
+Before finishing verify:
+
+1. No Marketplace architecture was introduced.
+2. Seller scope is single-merchant V1.
+3. Product sale eligibility remains explicit and extensible.
+4. Product and SKU remain separate.
+5. Every purchasable unit uses a SKU.
+6. Publication does not require positive stock.
+7. Inventory is SKU/location-based.
+8. V1 uses one logical Stock Location.
+9. DB remains inventory authority.
+10. Money is canonical IRR.
+11. Toman conversion is centralized.
+12. No binary floating-point authoritative money.
+13. Tax rate was NOT invented.
+14. Tax uncertainty no longer blocks unrelated infrastructure.
+15. Permissions remain server-authoritative.
+16. Editing and publishing permissions remain separate.
+17. No generalized approval/workflow engine was introduced.
+18. First Product vertical slice is fully contract-defined.
+19. No application code was created.
+20. No dependencies were installed.
+21. No migrations were created.
+22. `git diff --check` succeeds.
+23. documentation validation succeeds.
+
+---
+
+# FINAL RESPONSE
+
+Return:
+
+## Phase 03.5 Status
+
+PASS / FAIL
+
+## Decisions Closed
+
+Summarize resolved questions.
+
+## Blockers Reclassified
+
+Show each remaining unresolved question and what phase it actually blocks.
+
+## Product / SKU / Publish
+
+Summarize final contract.
+
+## Inventory
+
+Summarize authoritative model.
+
+## Money
+
+Confirm IRR/toman and rounding contract.
+
+## Tax
+
+Confirm what is resolved versus explicitly deferred.
+
+## Admin Authorization
+
+Summarize permission and publication model.
+
+## First Vertical Slice Readiness
+
+PASS / FAIL
+
+## Phase 04 Readiness
+
+PASS / FAIL
+
+## Remaining Business Questions
+
+Only unresolved material questions.
+
+## Files Updated
+
+Summarize changes.
+
+## Violations Check
+
+Confirm no implementation/scaffolding/dependencies/migrations were introduced.
+
+## Next Phase
+
+If PASS:
+
+04 — Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation

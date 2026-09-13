@@ -1,0 +1,120 @@
+import { resolve, relative, isAbsolute } from 'node:path';
+import { rm } from 'node:fs/promises';
+import { root, assertRuntime, runNode, runTool, runPnpm, localEnvironment } from './process.mjs';
+import { workspaces, runWorkspace } from './workspace.mjs';
+async function shared() {
+  for (const workspace of workspaces.filter((x) => x.startsWith('packages/')))
+    await runWorkspace(workspace, 'build');
+}
+async function main() {
+  assertRuntime();
+  const task = process.argv[2];
+  if (task === 'contracts:generate' || task === 'contracts:check') {
+    await runNode(['scripts/generate.mjs', ...(task.endsWith('check') ? ['--check'] : [])], {
+      cwd: resolve(root, 'packages/api-contracts'),
+    });
+    return;
+  }
+  if (task === 'build') {
+    for (const workspace of workspaces) await runWorkspace(workspace, 'build');
+    return;
+  }
+  if (task === 'typecheck' || task === 'test') {
+    await shared();
+    for (const workspace of workspaces) await runWorkspace(workspace, task);
+    return;
+  }
+  if (task === 'lint') {
+    await shared();
+    await runNode(['scripts/foundation/boundaries.mjs']);
+    await runTool('eslint', 'eslint', ['apps', 'packages']);
+    const { sourceFiles } = await import('./boundaries.mjs');
+    for (const file of await sourceFiles())
+      if (file.endsWith('.mjs')) await runNode(['--check', file]);
+    return;
+  }
+  if (task === 'format' || task === 'format:check') {
+    await runTool('prettier', 'prettier', [
+      task === 'format' ? '--write' : '--check',
+      'apps',
+      'packages',
+      'scripts/foundation',
+      'infrastructure',
+      'package.json',
+      'pnpm-workspace.yaml',
+      'eslint.config.mjs',
+      '.prettierrc.json',
+      '.github/workflows/ci.yml',
+    ]);
+    return;
+  }
+  if (task === 'env:init' || task?.startsWith('infra:')) {
+    const { infrastructure } = await import('./infrastructure.mjs');
+    await infrastructure(task);
+    return;
+  }
+  if (task?.startsWith('db:')) {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['apps/api/dist/cli.js', task], { env: await localEnvironment('migration') });
+    return;
+  }
+  if (task === 'test:integration') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['--test', 'apps/api/dist/test/integration/*.test.js'], {
+      env: await localEnvironment('test'),
+    });
+    return;
+  }
+  if (task === 'test:e2e') {
+    await runNode(['scripts/foundation/e2e.mjs']);
+    return;
+  }
+  if (task === 'dev' || task?.startsWith('start:')) {
+    const { startApplications } = await import('./applications.mjs');
+    await startApplications(task);
+    return;
+  }
+  if (task === 'audit') {
+    await runPnpm(['audit', '--audit-level=low']);
+    return;
+  }
+  if (task === 'clean') {
+    const targets = workspaces.flatMap((workspace) =>
+      ['dist', '.next', '.test-build', 'tsconfig.tsbuildinfo'].map((output) =>
+        resolve(root, workspace, output),
+      ),
+    );
+    targets.push(resolve(root, 'test-results'), resolve(root, 'playwright-report'));
+    // Every target is constructed from a closed workspace/output list and checked before removal.
+    for (const target of targets) {
+      const suffix = relative(root, target);
+      if (!suffix || suffix.startsWith('..') || isAbsolute(suffix))
+        throw new Error('Unsafe cleanup target');
+    }
+    console.log('Removing ' + targets.length + ' verified generated paths under ' + root);
+    for (const target of targets) await rm(target, { recursive: true, force: true });
+    return;
+  }
+  if (task === 'check') {
+    for (const command of [
+      'contracts:check',
+      'lint',
+      'typecheck',
+      'test',
+      'test:integration',
+      'build',
+      'test:e2e',
+      'format:check',
+      'audit',
+    ])
+      await runNode(['scripts/foundation/run.mjs', command]);
+    return;
+  }
+  throw new Error('Unknown foundation command');
+}
+await main().catch((error) => {
+  console.error(error instanceof Error ? error.message : 'Foundation command failed');
+  process.exitCode = 1;
+});

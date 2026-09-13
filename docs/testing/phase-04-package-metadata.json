@@ -1,0 +1,1547 @@
+{
+  "observedAt": "2026-09-12T14:22:25.389Z",
+  "status": "accepted after isolated Windows/Linux spike and final clean foundation validation PASS on 2026-09-13",
+  "packages": [
+    {
+      "name": "@aws-sdk/client-s3",
+      "version": "3.1131.0",
+      "source": "https://registry.npmjs.org/%40aws-sdk%2Fclient-s3/3.1131.0",
+      "engines": {
+        "node": ">=20.0.0"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "test": "yarn g:vitest run --passWithNoTests",
+        "build": "concurrently 'yarn:build:types' 'yarn:build:es' && yarn build:cjs",
+        "clean": "premove dist-cjs dist-es dist-types",
+        "build:es": "premove dist-es && tsc -p tsconfig.es.json",
+        "test:e2e": "yarn g:vitest run -c vitest.config.e2e.mts",
+        "build:cjs": "node ../../scripts/compilation/inline",
+        "test:index": "tsc -p tsconfig.test.json && node ./test/index-objects.spec.mjs",
+        "test:watch": "yarn g:vitest watch --passWithNoTests",
+        "build:types": "premove dist-types && tsc -p tsconfig.types.json",
+        "extract:docs": "api-extractor run --local",
+        "test:browser": "yarn g:vitest run -c vitest.config.browser.mts",
+        "test:e2e:watch": "yarn g:vitest watch -c vitest.config.e2e.mts",
+        "generate:client": "node ../../scripts/generate-clients/single-service",
+        "test:integration": "yarn g:vitest run --passWithNoTests -c vitest.config.integ.mts",
+        "build:include:deps": "yarn g:turbo run build -F=\"$npm_package_name\"",
+        "test:browser:watch": "yarn g:vitest watch -c vitest.config.browser.mts",
+        "build:types:downlevel": "downlevel-dts dist-types dist-types/ts3.4",
+        "test:integration:watch": "yarn g:vitest watch --passWithNoTests -c vitest.config.integ.mts"
+      },
+      "dist": {
+        "shasum": "b3b3a87a35faecc83a10899996db18b369bca660",
+        "tarball": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1131.0.tgz",
+        "fileCount": 442,
+        "integrity": "sha512-jMw3q5sYNvWJRngkNwdS3H2WPBcdqhdrOez+7fBUB26fpH/2+TaJcDdlzdjgLTMhFTq2eOyXBSy1T/4A6CL/Lw==",
+        "signatures": [
+          {
+            "sig": "MEQCIDiIu6XINS3m7c1uK78lfszgl9L5KLJqrOVHa/SrgFhtAiAZM0HJnaekeqI377Omk9yiUYku9sfLwphihZ2AXa8WcQ==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEQCIFJt1r29IQDpxw8SFZtKK0GOne+94M/afB7z2m71LXuIAiBu2IVHa1nDp4lwGEfHie4b+4I0bJhqNyHGEU8lDyioYQ==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 3308914
+      }
+    },
+    {
+      "name": "@nestjs/common",
+      "version": "12.0.1",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fcommon/12.0.1",
+      "engines": {},
+      "peers": {
+        "rxjs": "^7.1.0",
+        "class-validator": ">=0.13.2",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "class-transformer": ">=0.4.1"
+      },
+      "optionalPeers": {
+        "class-validator": {
+          "optional": true
+        },
+        "class-transformer": {
+          "optional": true
+        }
+      },
+      "scripts": {},
+      "dist": {
+        "shasum": "f90cda321a57e739fcdc8de0ee6a981814ee5eb0",
+        "tarball": "https://registry.npmjs.org/@nestjs/common/-/common-12.0.1.tgz",
+        "fileCount": 395,
+        "integrity": "sha512-v0zTaRCTV2K2xSnb3GnJoQKtaR6VxouJtm+P2gpr5w61dlXeWpXl1WVknCSzUqx2QwTV10tBkHETxvQvkf2Exg==",
+        "signatures": [
+          {
+            "sig": "MEUCIBA+3yUmmnOnsYST304EciX4LDD3M8fotGNqREpSHM8QAiEAuFkBsRFflj9H2enJ57GSNN8rwZepF2ArQcm4SBZrSkg=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQDlsnSMDAmITCKmaykZs0OogJzGGRIFS0xQL3u8po9A8AIhAI8MoZNiJUqQUViF74F5X4Mk66JdLNltjV1ysKbdaS6g",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 471422
+      }
+    },
+    {
+      "name": "@nestjs/core",
+      "version": "12.0.1",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fcore/12.0.1",
+      "engines": {
+        "node": ">= 20"
+      },
+      "peers": {
+        "rxjs": "^7.1.0",
+        "@nestjs/common": "^12.0.0",
+        "reflect-metadata": "^0.1.12 || ^0.2.0",
+        "@nestjs/websockets": "^12.0.0",
+        "@nestjs/microservices": "^12.0.0",
+        "@nestjs/platform-express": "^12.0.0"
+      },
+      "optionalPeers": {
+        "@nestjs/websockets": {
+          "optional": true
+        },
+        "@nestjs/microservices": {
+          "optional": true
+        },
+        "@nestjs/platform-express": {
+          "optional": true
+        }
+      },
+      "scripts": {},
+      "dist": {
+        "shasum": "b74691cf5a634ad0b56c0755b7c3c62522862c6e",
+        "tarball": "https://registry.npmjs.org/@nestjs/core/-/core-12.0.1.tgz",
+        "fileCount": 383,
+        "integrity": "sha512-rU6tAi8vDdyzHgN0iW0J4UJvziroOqzHqzlqL7phOSPizaXVEePfv+OUOsdJEOh0Qd14mslc3udOheLrAEcZow==",
+        "signatures": [
+          {
+            "sig": "MEUCIACKcOuR7v+ukQFgpwYgWv3xaW/nYwGNHUUoLNmOEs0XAiEA83lDouOVEVmLC9syRizJv0qoWuLIr4A+xkkEiz3STkI=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIQDZNLMZgOec3ikolv3DOKi4reTtKALiXu3fqBYtD8MIUwIgGNOUy1qgSfxMOFRPMnn79P6Jc65n6GYbpiHtLiwmElc=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 589120
+      }
+    },
+    {
+      "name": "@nestjs/platform-fastify",
+      "version": "12.0.1",
+      "source": "https://registry.npmjs.org/%40nestjs%2Fplatform-fastify/12.0.1",
+      "engines": {},
+      "peers": {
+        "@nestjs/core": "^12.0.0",
+        "@fastify/view": "^10.0.0 || ^11.0.0 || ^12.0.0",
+        "@nestjs/common": "^12.0.0",
+        "@fastify/static": "^10.1.2"
+      },
+      "optionalPeers": {
+        "@fastify/view": {
+          "optional": true
+        },
+        "@fastify/static": {
+          "optional": true
+        }
+      },
+      "scripts": {},
+      "dist": {
+        "shasum": "eea37c0bae7a0ed244d191608001dcd3f5b3a352",
+        "tarball": "https://registry.npmjs.org/@nestjs/platform-fastify/-/platform-fastify-12.0.1.tgz",
+        "fileCount": 34,
+        "integrity": "sha512-LqR0kOahuZAei3wJK+SJfHc9o9H/OSdA7gMSMaW+Kfjy6GtpTNPdfpHeq3w2PuiPgUGk2QIX/dqUAYntJ5arSw==",
+        "signatures": [
+          {
+            "sig": "MEUCIFjrTN2akgdumxz/e4Pu9Mh8nqUUzTXu3rTSvQwEJpmfAiEArf8y0adOjk9bO1t8qBvhs6oqJ6Yy/YQWgqn69dN2sjw=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIF/n2HneEQDjYnrcsHMBxZnxX3Rkn9mDUr1enZG1r918AiEAk3veTJ39ftpvNz9FmEQrJVEBnffutlsjdifq3w+FQaY=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 68095
+      }
+    },
+    {
+      "name": "@opentelemetry/api",
+      "version": "1.9.1",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fapi/1.9.1",
+      "engines": {
+        "node": ">=8.0.0"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "lint": "eslint . --ext .ts && npm run cycle-check",
+        "test": "nyc mocha 'test/**/*.test.ts'",
+        "clean": "tsc --build --clean tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "watch": "tsc --build --watch tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "compile": "tsc --build tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "version": "node ../scripts/version-update.js",
+        "lint:fix": "eslint . --ext .ts --fix",
+        "prewatch": "npm run precompile",
+        "cycle-check": "dpdm --exit-code circular:1 src/index.ts",
+        "test:browser": "karma start --single-run",
+        "peer-api-check": "node ../scripts/peer-api-check.js",
+        "test:webworker": "karma start karma.worker.js --single-run",
+        "test:node8-compat": "node test/backcompat/node8-compat.js"
+      },
+      "dist": {
+        "shasum": "c1b0346de336ba55af2d5a7970882037baedec05",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.1.tgz",
+        "fileCount": 588,
+        "integrity": "sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==",
+        "signatures": [
+          {
+            "sig": "MEUCIFio0nJUiedt1n1rIY+tRL2BBKz0OpMj2EkDyZ+9J1HsAiEA+EpqTsEobKo3KPShMh0ztf3q5WjDkBPD10eSqx5VIXM=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fapi@1.9.1",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 1001329
+      }
+    },
+    {
+      "name": "@opentelemetry/exporter-metrics-otlp-http",
+      "version": "0.222.0",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fexporter-metrics-otlp-http/0.222.0",
+      "engines": {
+        "node": "^18.19.0 || >=20.6.0"
+      },
+      "peers": {
+        "@opentelemetry/api": "^1.3.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "tdd": "npm run test -- --watch-extensions ts --watch",
+        "lint": "eslint .",
+        "test": "nyc mocha 'test/**/*.test.ts' --exclude 'test/browser/**/*.ts'",
+        "clean": "tsc --build --clean tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "watch": "tsc --build --watch tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "compile": "tsc --build tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "version": "node ../../../scripts/version-update.js",
+        "lint:fix": "eslint . --fix",
+        "prewatch": "npm run precompile",
+        "tdd:browser": "karma start",
+        "test:browser": "karma start --single-run",
+        "align-api-deps": "node ../../../scripts/align-api-deps.js",
+        "peer-api-check": "node ../../../scripts/peer-api-check.js",
+        "prepublishOnly": "npm run compile"
+      },
+      "dist": {
+        "shasum": "42a38447b785686353148a9bb78cfeb6abe30967",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/exporter-metrics-otlp-http/-/exporter-metrics-otlp-http-0.222.0.tgz",
+        "fileCount": 93,
+        "integrity": "sha512-6Ko+0bgNP6V4G/RsmNBSk5lO1B/lo9z6tvLpFY3ykPPevXNzFmOW3C9hEmTt0zKCvHovyrol3TYlg4HVb5gwjg==",
+        "signatures": [
+          {
+            "sig": "MEUCIHDnsXyA/rA7HfPr8OnH4TlJutIzgFLQ+pGnTB3EaJI5AiEAstlVihwReRlh1XC/dD/HPNqE/vhZQdBS5qkPg9Xi4VI=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQDc5ZG+hhj3PP2FP5mzfWerudTVBmqEvxl2KGavoKPMgAIhAP2XpG5K0jytZFIgRLKCzyyYW+TM4JSdoSPJ8PSooGnd",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fexporter-metrics-otlp-http@0.222.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 117520
+      }
+    },
+    {
+      "name": "@opentelemetry/exporter-trace-otlp-http",
+      "version": "0.222.0",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fexporter-trace-otlp-http/0.222.0",
+      "engines": {
+        "node": "^18.19.0 || >=20.6.0"
+      },
+      "peers": {
+        "@opentelemetry/api": "^1.3.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "tdd": "npm run test -- --watch-extensions ts --watch",
+        "lint": "eslint .",
+        "test": "nyc mocha 'test/**/*.test.ts' --exclude 'test/browser/**/*.ts'",
+        "clean": "tsc --build --clean tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "watch": "tsc --build --watch tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "compile": "tsc --build tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "version": "node ../../../scripts/version-update.js",
+        "lint:fix": "eslint . --fix",
+        "prewatch": "npm run precompile",
+        "tdd:browser": "karma start",
+        "test:browser": "karma start --single-run",
+        "align-api-deps": "node ../../../scripts/align-api-deps.js",
+        "peer-api-check": "node ../../../scripts/peer-api-check.js",
+        "prepublishOnly": "npm run compile"
+      },
+      "dist": {
+        "shasum": "b7666d80f22a87cd0544f7164ea058dd4524bcf5",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/exporter-trace-otlp-http/-/exporter-trace-otlp-http-0.222.0.tgz",
+        "fileCount": 75,
+        "integrity": "sha512-RCnPWcHppwiquQ+cV3nWvNwdf0MG1w26e5jewW2T83nTZOlXgcg88sY9ulCVgagGHcq1mj0L0GP6YHgzk2v8oA==",
+        "signatures": [
+          {
+            "sig": "MEYCIQCcgX/zvI3Xuo8SfSIu32AvS01J0LaJX4gWFAYaANg3+gIhAK/dEHbUG2XJ3X9SlYdfQfcvwzUn0l5E6OxC2D8JXJzu",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQCoyOjOTiqtBRHXmSzXJ5XDcu/cAu34e8ZSZYOyHy6c1wIhALlJcCeLo0hXl8QB90QNtrnohIZgy2thiGn9cQYRxZ+p",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fexporter-trace-otlp-http@0.222.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 59648
+      }
+    },
+    {
+      "name": "@opentelemetry/resources",
+      "version": "2.11.0",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fresources/2.11.0",
+      "engines": {
+        "node": "^18.19.0 || >=20.6.0"
+      },
+      "peers": {
+        "@opentelemetry/api": ">=1.3.0 <1.10.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "tdd": "npm run test -- --watch-extensions ts --watch",
+        "lint": "eslint .",
+        "test": "nyc mocha 'test/**/*.test.ts'",
+        "clean": "tsc --build --clean tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "compile": "tsc --build tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "version": "node ../../scripts/version-update.js",
+        "lint:fix": "eslint . --fix",
+        "prewatch": "npm run precompile",
+        "test:browser": "karma start --single-run",
+        "align-api-deps": "node ../../scripts/align-api-deps.js",
+        "peer-api-check": "node ../../scripts/peer-api-check.js",
+        "prepublishOnly": "npm run compile",
+        "test:webworker": "karma start karma.worker.js --single-run"
+      },
+      "dist": {
+        "shasum": "b4e60ba92a4f122dc979f3402aea9713a98eac5b",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/resources/-/resources-2.11.0.tgz",
+        "fileCount": 291,
+        "integrity": "sha512-Ie7+8q8MDF4FAEQCKVMTx3ReUvxiIAgIiiW3c9JdmP8+HMcDy20puT+AHjexnExgnbvBxjQ9fjkFDWrikJ2jQA==",
+        "signatures": [
+          {
+            "sig": "MEQCIE7TS2EYdad3xoUcH8+dE5K2HqSKovLw2qgkTh8rfb5gAiBEzQ30S8LzFzCAFCYdgWOYeq/FG5w8rT05pFoUo+zzNQ==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIQCrFYVxcGF4r4baRPcfcXw67oMj03Q+uBkfiZ0mHkjl4wIgTGCGzkMSQNSeIybZBFGDVpoS6SifnNRs8nDOYUVXjKA=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fresources@2.11.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 440928
+      }
+    },
+    {
+      "name": "@opentelemetry/sdk-metrics",
+      "version": "2.11.0",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fsdk-metrics/2.11.0",
+      "engines": {
+        "node": "^18.19.0 || >=20.6.0"
+      },
+      "peers": {
+        "@opentelemetry/api": ">=1.9.0 <1.10.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "tdd": "npm run test -- --watch-extensions ts --watch",
+        "lint": "eslint .",
+        "test": "nyc mocha 'test/**/*.test.ts'",
+        "clean": "tsc --build --clean tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "watch": "tsc --build --watch tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "compile": "tsc --build tsconfig.json tsconfig.esm.json tsconfig.esnext.json",
+        "version": "node ../../scripts/version-update.js",
+        "lint:fix": "eslint . --fix",
+        "prewatch": "node ../../scripts/version-update.js",
+        "test:bench": "node test/performance/benchmark/internal-benchmarks.js && node test/performance/benchmark/public-benchmarks.js | tee .benchmark-results.txt",
+        "tdd:browser": "karma start",
+        "test:browser": "karma start --single-run",
+        "align-api-deps": "node ../../scripts/align-api-deps.js",
+        "peer-api-check": "node ../../scripts/peer-api-check.js",
+        "prepublishOnly": "npm run compile"
+      },
+      "dist": {
+        "shasum": "242a88350f8dde266536232738dd643c4ad0c990",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/sdk-metrics/-/sdk-metrics-2.11.0.tgz",
+        "fileCount": 606,
+        "integrity": "sha512-7GXXcObyHyDUUSG+L+kJoquty01bzm7ivE7+SSgXXJcHuPzGviptxwARmI2c+bnnxjexGQbJnyNlN8HxBP/Y7A==",
+        "signatures": [
+          {
+            "sig": "MEUCIEfQfYXgWDvLzGEtuuvLJwSf8dNJngMATThkPFHmfDibAiEAz518NA9ded5O0A05mxWu1Utmo+K93PS6LuU4NUxljuM=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCICDkh8osJ5/TnioNNhrx4VE1su849nP1LTZo2N+7ied5AiEA4mWq8t0Gj+r4+9LRbfYSVXVsq3M7XJk97w5AmhTYza0=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fsdk-metrics@2.11.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 1846700
+      }
+    },
+    {
+      "name": "@opentelemetry/sdk-trace-node",
+      "version": "2.11.0",
+      "source": "https://registry.npmjs.org/%40opentelemetry%2Fsdk-trace-node/2.11.0",
+      "engines": {
+        "node": "^18.19.0 || >=20.6.0"
+      },
+      "peers": {
+        "@opentelemetry/api": ">=1.0.0 <1.10.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "tdd": "npm run test -- --watch-extensions ts --watch",
+        "lint": "eslint .",
+        "test": "nyc mocha 'test/**/*.test.ts'",
+        "clean": "tsc --build --clean",
+        "watch": "tsc --build --watch",
+        "compile": "tsc --build",
+        "version": "node ../../scripts/version-update.js",
+        "lint:fix": "eslint . --fix",
+        "prewatch": "npm run precompile",
+        "align-api-deps": "node ../../scripts/align-api-deps.js",
+        "peer-api-check": "node ../../scripts/peer-api-check.js",
+        "prepublishOnly": "npm run compile"
+      },
+      "dist": {
+        "shasum": "3e123eff2dfda3da8f5c93a7c42b185edfed7bc3",
+        "tarball": "https://registry.npmjs.org/@opentelemetry/sdk-trace-node/-/sdk-trace-node-2.11.0.tgz",
+        "fileCount": 15,
+        "integrity": "sha512-CuvCMJmZxswhNLlM2LfuLOW3h3fZujA4hsG4B+Sz4dX2zvaXO8Ng74cnDHWD64gLszTlhiG3c0iNUjj4g+0/sA==",
+        "signatures": [
+          {
+            "sig": "MEUCIC3MsSM6DE+mS/bRh6a6aq3SsetMXh2rBoYoWJy4dtp1AiEAnZrxMmjwcdHlJs/zJ1qbbLDjoL8kP8YJFPHU/JXgS+A=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIQD+IjMWYI9RTOQiXCM63R81fbMQCTsEM9WYCM/PZ3X9vQIgB1kST5w3A8rTKicdqLpKFV/N1NQnqIMKL+seC0y+KCM=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@opentelemetry%2fsdk-trace-node@2.11.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 32087
+      }
+    },
+    {
+      "name": "ajv",
+      "version": "8.20.0",
+      "source": "https://registry.npmjs.org/ajv/8.20.0",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "test": "npm run json-tests && npm run prettier:check && npm run eslint && npm link && npm link --legacy-peer-deps ajv && npm run test-cov",
+        "build": "rm -rf dist && tsc && cp -r lib/refs dist && rm dist/refs/json-schema-2019-09/index.ts && rm dist/refs/json-schema-2020-12/index.ts && rm dist/refs/jtd-schema.ts",
+        "bundle": "rm -rf bundle && node ./scripts/bundle.js ajv ajv7 ajv7 && node ./scripts/bundle.js 2019 ajv2019 ajv2019 && node ./scripts/bundle.js 2020 ajv2020 ajv2020 && node ./scripts/bundle.js jtd ajvJTD ajvJTD",
+        "eslint": "eslint \"lib/**/*.ts\" \"spec/**/*.*s\" --ignore-pattern spec/JSON-Schema-Test-Suite",
+        "rollup": "rm -rf bundle && rollup -c",
+        "test-ci": "AJV_FULL_TEST=true npm test",
+        "docs:dev": "./scripts/prepare-site && vuepress dev docs",
+        "test-all": "npm run test-cov",
+        "test-cov": "nyc npm run test-spec",
+        "benchmark": "npm i && npm run build && npm link && cd ./benchmark && npm link --legacy-peer-deps ajv && npm i && node ./jtd",
+        "test-spec": "cross-env TS_NODE_PROJECT=spec/tsconfig.json mocha -r ts-node/register \"spec/**/*.spec.{ts,js}\" -R dot",
+        "docs:build": "./scripts/prepare-site && vuepress build docs",
+        "json-tests": "rm -rf spec/_json/*.js && node scripts/jsontests",
+        "prepublish": "npm run build",
+        "test-debug": "npm run test-spec -- --inspect-brk",
+        "test-karma": "karma start",
+        "test-browser": "rm -rf .browser && npm run bundle && scripts/prepare-tests && karma start",
+        "test-codegen": "nyc cross-env TS_NODE_PROJECT=spec/tsconfig.json mocha -r ts-node/register 'spec/codegen.spec.ts' -R spec",
+        "prettier:check": "prettier --list-different \"./**/*.{json,yaml,js,ts}\"",
+        "prettier:write": "prettier --write \"./**/*.{json,yaml,js,ts}\""
+      },
+      "dist": {
+        "shasum": "304b3636add88ba7d936760dd50ece006dea95f9",
+        "tarball": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
+        "fileCount": 466,
+        "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+        "signatures": [
+          {
+            "sig": "MEUCIBfrVdhp5WGXcUASldcdcwqMi+toiB4jnfvInba3JZgCAiEA+gqJmfPQOJlXKjVEQlsjXbBKFxga9bRsHx5m9lSgRyM=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 1033496
+      }
+    },
+    {
+      "name": "ajv-formats",
+      "version": "3.0.1",
+      "source": "https://registry.npmjs.org/ajv-formats/3.0.1",
+      "engines": {},
+      "peers": {
+        "ajv": "^8.0.0"
+      },
+      "optionalPeers": {
+        "ajv": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "test": "npm run prettier:check && npm run build && npm run eslint && npm run test-cov",
+        "build": "tsc",
+        "eslint": "eslint --ext .ts ./src/**/*",
+        "ci-test": "npm run test",
+        "test-cov": "jest --coverage",
+        "test-spec": "jest",
+        "prettier:check": "prettier --list-different \"./**/*.{md,json,yaml,js,ts}\"",
+        "prettier:write": "prettier --write \"./**/*.{md,json,yaml,js,ts}\""
+      },
+      "dist": {
+        "shasum": "3d5dc762bca17679c3c2ea7e90ad6b7532309578",
+        "tarball": "https://registry.npmjs.org/ajv-formats/-/ajv-formats-3.0.1.tgz",
+        "fileCount": 15,
+        "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+        "signatures": [
+          {
+            "sig": "MEUCIQCNjmZ9iM4dJkMswBBQvly7urSTFzJJBcAEdkDXyHjTYQIgIy06JeUFo1/lGNnbGrOf2WiAlyZEYe3K+SBvP3QUq/s=",
+            "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+          }
+        ],
+        "unpackedSize": 56763
+      }
+    },
+    {
+      "name": "fastify",
+      "version": "5.12.4",
+      "source": "https://registry.npmjs.org/fastify/5.12.4",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "lint": "npm run lint:eslint",
+        "test": "npm run lint && npm run unit && npm run test:types",
+        "unit": "borp",
+        "bench": "branchcmp -r 2 -g -s \"npm run benchmark\"",
+        "citgm": "borp --reporter=@jsumners/line-reporter --coverage --check-coverage --concurrency=1",
+        "test:ci": "npm run unit && npm run test:types",
+        "coverage": "c8 --reporter html borp --reporter=@jsumners/line-reporter",
+        "lint:fix": "eslint --fix",
+        "benchmark": "concurrently -k -s first \"node ./examples/benchmark/simple.js\" \"autocannon -c 100 -d 30 -p 10 localhost:3000/\"",
+        "test:types": "tstyche",
+        "test:watch": "npm run unit -- --watch --coverage-report=none --reporter=terse",
+        "lint:eslint": "eslint",
+        "test:report": "npm run lint && npm run unit:report && npm run test:types",
+        "unit:report": "c8 --reporter html borp --reporter=@jsumners/line-reporter",
+        "lint:markdown": "markdownlint-cli2",
+        "prepublishOnly": "cross-env PREPUBLISH=true borp --reporter=@jsumners/line-reporter && npm run test:validator:integrity && npm run build:sync-version",
+        "benchmark:parser": "concurrently -k -s first \"node ./examples/benchmark/parser.js\" \"autocannon -c 100 -d 30 -p 10 -i ./examples/benchmark/body.json -H \"content-type:application/jsoff\" -m POST localhost:3000/\"",
+        "build:validation": "node build/build-error-serializer.js && node build/build-validation.js",
+        "build:sync-version": "node build/sync-version.js",
+        "benchmark:parser:error": "concurrently -k -s first \"node ./examples/benchmark/parser.js\" \"autocannon -c 100 -d 30 -p 10 -i ./examples/benchmark/body.json -H \"content-type:application/jsoff\" -H \"content-length:123\" -m POST localhost:3000/\"",
+        "test:validator:integrity": "npm run build:validation && git diff --quiet --ignore-all-space --ignore-blank-lines --ignore-cr-at-eol lib/error-serializer.js && git diff --quiet --ignore-all-space --ignore-blank-lines --ignore-cr-at-eol lib/config-validator.js",
+        "coverage:ci-check-coverage": "borp --reporter=@jsumners/line-reporter --coverage --check-coverage --lines 100"
+      },
+      "dist": {
+        "shasum": "b87ddbda72f4b430612bea742342ae8b650446ac",
+        "tarball": "https://registry.npmjs.org/fastify/-/fastify-5.12.4.tgz",
+        "fileCount": 362,
+        "integrity": "sha512-zATD676fP6tBMsn+jQ7Q5/cO/Qo+149TXH0dUqUKel+1/hcZxwIbnflqtPa9EjlrvpY8eCZcL3M1UYrMc31Y7g==",
+        "signatures": [
+          {
+            "sig": "MEQCIHT4Dno9CoYeyyF21Xiq/d+15dzfK9s1vf+oetsLc/kcAiALtsxoWdEtnvUy75ZvZEFGa1syG6k6qsWx3f4f9vvfZA==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIQCAB16pukLVnesa5Y6UF0ZiqOAAKvT8eZ7TNFugbHmArgIgaG2T7Crvj/rIJ9kz2LKfCJaynKhQRNAso2pDgbWPjfk=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 2945364
+      }
+    },
+    {
+      "name": "kysely",
+      "version": "0.29.5",
+      "source": "https://registry.npmjs.org/kysely/0.29.5",
+      "engines": {
+        "node": ">=22.0.0"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "test": "pnpm build && pnpm test:node:build && pnpm test:node:run && pnpm test:typings && pnpm test:esmimports && pnpm test:exports",
+        "build": "pnpm clean && tsc && pnpm script:add-deno-type-references && pnpm script:copy-interface-doc",
+        "clean": "rm -rf dist & rm -rf test/node/dist & rm -rf test/browser/bundle.js",
+        "version": "pnpm script:align-versions && git add .",
+        "bench:ts": "pnpm build && node --experimental-strip-types ./test/ts-benchmarks/index.ts",
+        "prettier": "prettier --write 'src/**/*.ts' 'test/**/*.ts'",
+        "test:bun": "pnpm build && bun link && cd test/bun && bun install && bun run test",
+        "lint:deno": "deno lint --config=\"deno.lint.json\" ./src",
+        "test:deno": "deno run --allow-env --allow-read --allow-net --no-lock test/deno/test.ts",
+        "test:node": "pnpm build && pnpm test:node:build && pnpm test:node:run",
+        "test:jsdocs": "deno check --doc-only --no-lock --unstable-sloppy-imports --config=\"deno.check.json\" ./src",
+        "test:browser": "pnpm build && pnpm test:browser:build && node test/browser/test.js",
+        "test:esbuild": "esbuild --bundle --platform=node --external:pg-native dist/index.js --outfile=/dev/null",
+        "test:exports": "attw --profile esm-only --pack . && node scripts/check-exports.cjs",
+        "test:typings": "tsd test/typings",
+        "test:node:run": "mocha --timeout 15000 test/node/dist/**/*.test.js",
+        "test:esmimports": "node scripts/check-esm-imports.cjs",
+        "test:node:build": "tsc -p test/node",
+        "test:outdatedts": "pnpm build && cd test/outdated-ts && pnpm i && pnpm test",
+        "test:browser:build": "rm -rf test/browser/bundle.js && esbuild test/browser/main.ts --bundle --outfile=test/browser/bundle.js",
+        "script:align-versions": "node --experimental-strip-types scripts/align-versions.mts",
+        "test:cloudflare-workers": "pnpm build && pnpm -r test --filter kysely-cloudflare-workers-test",
+        "script:copy-interface-doc": "node scripts/copy-interface-documentation.cjs",
+        "script:generate-site-examples": "node scripts/generate-site-examples.mts",
+        "script:add-deno-type-references": "node scripts/add-deno-type-references.cjs",
+        "script:override-tsconfig-target": "node --experimental-strip-types scripts/override-tsconfig-target.mts",
+        "script:remove-global-augmentations": "node --experimental-strip-types scripts/remove-global-augmentations.mts"
+      },
+      "dist": {
+        "shasum": "c07a51700a4b4db53c60bd373e6e098f919fccae",
+        "tarball": "https://registry.npmjs.org/kysely/-/kysely-0.29.5.tgz",
+        "fileCount": 610,
+        "integrity": "sha512-ooa+eSbBNPTo3MycPEuW5jdrxQdQwdtB3LC3h43FiXQbIry5tR0C5lDG7eealK0E4D7XjrnOP5DIUg/LyjRMYQ==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDamAzGgGsv7yIj/BlMPaXGX9xlzPAllbs/DmW4Qda5mQIhALn+5nO05EqqLWCsJXy+/sXJIunrz3k95uwKfm2Mqt0m",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/kysely@0.29.5",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 1726867
+      }
+    },
+    {
+      "name": "next",
+      "version": "16.3.5",
+      "source": "https://registry.npmjs.org/next/16.3.5",
+      "engines": {
+        "node": ">=20.9.0"
+      },
+      "peers": {
+        "sass": "^1.3.0",
+        "react": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+        "react-dom": "^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0",
+        "@playwright/test": "^1.51.1",
+        "@opentelemetry/api": "^1.1.0",
+        "babel-plugin-react-compiler": "*"
+      },
+      "optionalPeers": {
+        "sass": {
+          "optional": true
+        },
+        "@playwright/test": {
+          "optional": true
+        },
+        "@opentelemetry/api": {
+          "optional": true
+        },
+        "babel-plugin-react-compiler": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "start": "node server.js"
+      },
+      "dist": {
+        "shasum": "4dd96eebb1d966d4d3946397442ccefc1322b479",
+        "tarball": "https://registry.npmjs.org/next/-/next-16.3.5.tgz",
+        "fileCount": 8531,
+        "integrity": "sha512-MdtsTgzyfCPRLC6uJ1mN8ao7lyJ4BB0U6Inhnx3gta1UcCIdHK3yxLG0E8OWQteWD8/Q0qb8A5o7wJaL8M9y2w==",
+        "signatures": [
+          {
+            "sig": "MEQCIGS99YYnh2mAIdGKDha9H5J6WFtpkyc4szFwBZ1tIz47AiAGmB3/ZxhURNruHP0lUfly7i/mc2DXqsAaYi+JyqvgxQ==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQDfyE5FqD/yaixmTbEhsRjrCklcAx7hVNMNQ0AACYnS4gIhAMl6Xbs+OLs69TBrw/lEyeFw3xpPQARmEqM6Zv8lVVUW",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/next@16.3.5",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 184776163
+      }
+    },
+    {
+      "name": "pg",
+      "version": "8.23.0",
+      "source": "https://registry.npmjs.org/pg/8.23.0",
+      "engines": {
+        "node": ">= 16.0.0"
+      },
+      "peers": {
+        "pg-native": ">=3.0.1"
+      },
+      "optionalPeers": {
+        "pg-native": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "test": "make test-all"
+      },
+      "dist": {
+        "shasum": "5c2026d32bd0cb4fbd9196bac1ecf5ae66607180",
+        "tarball": "https://registry.npmjs.org/pg/-/pg-8.23.0.tgz",
+        "fileCount": 20,
+        "integrity": "sha512-Ip2EQCngowJLGOfCwkFhPXU7/ljlhn6Rxlmy4XYfL2Y+vyRM59+8uR2xqRWKdYmbXmxCFOAmKxBuSUCdF34qLg==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDMNAENrqif3TqOZIglNp2ns2T8dgJMfsyP/9Sp8s71VQIhAOqJ9os93eUOwdGjwcepP/C99sYtnpQY8mfqtTmjCFpv",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQC0Q21X5xSNNAm6U8dDnqqxY9lx7F+zo3i9t0JuAodWCQIhAPBFjy5BwIfwY+3a+Oz2I8w4rKlzBfrXFEwCfAMpAad3",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 100044
+      }
+    },
+    {
+      "name": "pg-boss",
+      "version": "12.19.1",
+      "source": "https://registry.npmjs.org/pg-boss/12.19.1",
+      "engines": {
+        "node": ">=22.12.0"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "tsc": "tsc --noEmit",
+        "test": "eslint . && vitest run",
+        "build": "npm run clean && tsc --project tsconfig.build.json",
+        "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+        "cover": "vitest run --coverage",
+        "readme": "node ./examples/readme.js",
+        "pretest": "prisma generate --schema=test/prisma/schema.prisma",
+        "lint:fix": "eslint . --fix",
+        "precover": "prisma generate --schema=test/prisma/schema.prisma",
+        "db:migrate": "node --import=tsx -e 'console.log(require(\"./src\").getMigrationPlans())'",
+        "db:construct": "node --import=tsx -e 'console.log(require(\"./src\").getConstructionPlans())'",
+        "prepublishOnly": "npm install && npm test && npm run build"
+      },
+      "dist": {
+        "shasum": "3515cedd4f0de2e6498a7376a133849db5a8db67",
+        "tarball": "https://registry.npmjs.org/pg-boss/-/pg-boss-12.19.1.tgz",
+        "fileCount": 69,
+        "integrity": "sha512-IwFXopV2lzKYMZLw9ThI70BfgxqG7JEX/n99StMA2PudgF38pCjibM6h8IlxtBEJOXncQpjpdxBUxW1CTy57Zg==",
+        "signatures": [
+          {
+            "sig": "MEUCIHWmgEQqAZwykAVp+DsErkyVNSy7E3IyJ+YJmsn72IrwAiEA6K90HWlvzNrKT8GLu4LAKeGY2O8vaHAoVaxmDDRKsY0=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/pg-boss@12.19.1",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 314348
+      }
+    },
+    {
+      "name": "react",
+      "version": "19.3.0",
+      "source": "https://registry.npmjs.org/react/19.3.0",
+      "engines": {
+        "node": ">=0.10.0"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "e20aa3a14687075ce863351b5878b0608c3fbfb2",
+        "tarball": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+        "fileCount": 27,
+        "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+        "signatures": [
+          {
+            "sig": "MEUCIALru2uJjzTwQTeh/ax6FRZSyVBDySuUEr4k+TiaANpDAiEAgJVCX1upjcvo4FzKCrJW9vcVnWVJwMbuM4Wsc4UM61o=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQCLRI5uegHedldoJjX7BioMz8AnR5jZmFZB2+1PMyrFagIhAMlHH0dBWncX0Nq4vSqkVKZtP7Jolgae2aodnOtIRrQK",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/react@19.3.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 178663
+      }
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.0",
+      "source": "https://registry.npmjs.org/react-dom/19.3.0",
+      "engines": {},
+      "peers": {
+        "react": "^19.3.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "start": "node server.js"
+      },
+      "dist": {
+        "shasum": "a0ff19161d7f4e9be5469a07278b0c06e00f9001",
+        "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+        "fileCount": 43,
+        "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+        "signatures": [
+          {
+            "sig": "MEUCIQDl7gfoVlOoqKLgPU325X6EcrNHIYuFJJX0R9PHDs9KygIgAQaRzlBCG57IDn6XBjaOL/adBCuf/oiguaTixpmBBjw=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIBJlBwP9e+XpqYfXpAJxCFTZ2i9tt8XCm9JYmuFMXsm1AiEAi9g3MN8fg6vModu7alAeUKmJ6iWO6untLGlvHfX1mb4=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/react-dom@19.3.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 8063782
+      }
+    },
+    {
+      "name": "react-router",
+      "version": "8.3.1",
+      "source": "https://registry.npmjs.org/react-router/8.3.1",
+      "engines": {
+        "node": ">=22.22.0"
+      },
+      "peers": {
+        "react": ">=19.2.7",
+        "react-dom": ">=19.2.7"
+      },
+      "optionalPeers": {
+        "react-dom": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "build": "wireit",
+        "watch": "tsdown --watch & tsdown --config tsdown.config.rsc.ts --watch",
+        "typecheck": "tsc"
+      },
+      "dist": {
+        "shasum": "d704ca5a564e2bc89ce05a537ab577578e947b7b",
+        "tarball": "https://registry.npmjs.org/react-router/-/react-router-8.3.1.tgz",
+        "fileCount": 320,
+        "integrity": "sha512-TEOpiO2g0TJHEOJeRVv4amUFun9v1npCKszvcquNvzETUtJ8udV86ah5eFoHT7g26bsBvT6EiIhqulR8eDF++A==",
+        "signatures": [
+          {
+            "sig": "MEUCIHkn8MiIXq5fKMWPQbBDd4yG5E28PV47LRDVeDB1OrCmAiEA+NuVBdRrb1/I9FRXvo5MhdhuLGOEKsHyQJ5iynzss40=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIEiTcTcx2/iZJdHf/xxGCxffwk3vqAPYtBNbmuIlEnWfAiEAzjEwsvCVP/YLcxxN3XyA/HxxYfpW4oY5y3WkUzE8Mtw=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/react-router@8.3.1",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 2800441
+      }
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.2.2",
+      "source": "https://registry.npmjs.org/reflect-metadata/0.2.2",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "test": "gulp test",
+        "build": "gulp build",
+        "start": "gulp start",
+        "prepublishOnly": "gulp prepublish"
+      },
+      "dist": {
+        "shasum": "400c845b6cba87a21f2c65c4aeb158f4fa4d9c5b",
+        "tarball": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+        "fileCount": 11,
+        "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
+        "signatures": [
+          {
+            "sig": "MEUCIQDubgmXoC2VuyxtKZNHZMEbo7XXz/yUvRRRbcr2L8LkeQIgJIlGSufMIWpjvIxKn+zJmnQ1RPmMRv/TLlsaQOOUTes=",
+            "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"
+          }
+        ],
+        "unpackedSize": 241158
+      }
+    },
+    {
+      "name": "rxjs",
+      "version": "7.8.2",
+      "source": "https://registry.npmjs.org/rxjs/7.8.2",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "lint": "npm-run-all --parallel lint_*",
+        "test": "cross-env TS_NODE_PROJECT=tsconfig.mocha.json mocha --config spec/support/.mocharc.js \"spec/**/*-spec.ts\"",
+        "watch": "nodemon -w \"src/\" -w \"spec/\" -e ts -x npm test",
+        "compile": "tsc -b ./src/tsconfig.cjs.json ./src/tsconfig.cjs.spec.json ./src/tsconfig.esm.json ./src/tsconfig.esm5.json ./src/tsconfig.esm5.rollup.json ./src/tsconfig.types.json ./src/tsconfig.types.spec.json ./spec/tsconfig.json",
+        "dtslint": "tsc -b ./src/tsconfig.types.json && tslint -c spec-dtslint/tslint.json -p spec-dtslint/tsconfig.json \"spec-dtslint/**/*.ts\"",
+        "lint_src": "tslint -c tslint.json -p src/tsconfig.base.json \"src/**/*.ts\"",
+        "test:esm": "node spec/module-test-spec.mjs",
+        "changelog": "npx conventional-changelog-cli -p angular -i CHANGELOG.md -s",
+        "lint_spec": "tslint -c spec/tslint.json -p spec/tsconfig.json \"spec/**/*.ts\"",
+        "build:clean": "shx rm -rf ./dist",
+        "test:import": "ts-node ./integration/import/runner.ts",
+        "build:global": "node ./tools/make-umd-bundle.js && node ./tools/make-closure-core.js",
+        "publish_docs": "./publish_docs.sh",
+        "test:browser": "echo \"Browser test is not working currently\" && exit -1 && npm-run-all build:spec:browser && opn spec/support/mocha-browser-runner.html",
+        "build:package": "npm-run-all build:clean compile build:global && node ./tools/prepare-package.js && node ./tools/generate-alias.js",
+        "test:circular": "dependency-cruiser --validate .dependency-cruiser.json -x \"^node_modules\" dist/esm5",
+        "test:systemjs": "node integration/systemjs/systemjs-compatibility-spec.js",
+        "watch:dtslint": "nodemon -w \"src/\" -w \"spec-dtslint/\" -e ts -x npm run dtslint",
+        "prepublishOnly": "npm run build:package && npm run lint && npm run test && npm run test:circular && npm run dtslint && npm run test:side-effects",
+        "test:side-effects": "check-side-effects --test integration/side-effects/side-effects.json",
+        "build:spec:browser": "echo \"Browser test is not working currently\" && exit -1 && webpack --config spec/support/webpack.mocha.config.js",
+        "test:side-effects:update": "npm run test:side-effects -- --update"
+      },
+      "dist": {
+        "shasum": "955bc473ed8af11a002a2be52071bf475638607b",
+        "tarball": "https://registry.npmjs.org/rxjs/-/rxjs-7.8.2.tgz",
+        "fileCount": 2277,
+        "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==",
+        "signatures": [
+          {
+            "sig": "MEQCIE267i0BwsqwUAllMgD7S6GXe0LzAGPe1d36zrviZiL/AiBy/PP9hlTkx9/W6akw19RFrxjtzvWAuoNVPm2XkRRt3Q==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 4497673
+      }
+    },
+    {
+      "name": "sharp",
+      "version": "0.35.4",
+      "source": "https://registry.npmjs.org/sharp/0.35.4",
+      "engines": {
+        "node": ">=20.9.0"
+      },
+      "peers": {},
+      "optionalPeers": {
+        "@types/node": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "lint": "npm run lint-cpp && npm run lint-js && npm run lint-types && npm run lint-publish",
+        "test": "npm run lint && npm run test-unit",
+        "build": "node install/build.js",
+        "clean": "rm -rf src/build/ test/fixtures/output.*",
+        "lint-js": "biome lint",
+        "lint-cpp": "cpplint --quiet src/*.h src/*.cc",
+        "test-leak": "./test/leak/leak.sh",
+        "test-unit": "node --experimental-test-coverage test/unit.mjs",
+        "build:dist": "node scripts/build.mjs",
+        "docs-build": "node docs/build.mjs",
+        "docs-serve": "cd docs && npm start",
+        "lint-types": "tsd --files ./test/types/sharp.test-d.{cts,mts}",
+        "docs-publish": "cd docs && npm run build && npx firebase-tools deploy --project pixelplumbing --only hosting:pixelplumbing-sharp",
+        "lint-publish": "publint --strict",
+        "package-release-notes": "node npm/release-notes.js",
+        "package-wasm-wrappers": "node npm/wasm-wrappers.js",
+        "package-from-local-build": "node npm/from-local-build.js"
+      },
+      "dist": {
+        "shasum": "361df3b2959daeb380541289960456c6be0f92de",
+        "tarball": "https://registry.npmjs.org/sharp/-/sharp-0.35.4.tgz",
+        "fileCount": 47,
+        "integrity": "sha512-n++8XWcj+jCOr2IOl7h8LbKnGBDY4aPbmprMONBNFdn0ImXqpGVv5zliDs0V9HbmbCQLpbuo2ej9rAoOQTvMDA==",
+        "signatures": [
+          {
+            "sig": "MEUCIDCUJqK5SizeEyDDsqFzyvrHumwcxPD00fjhtqGUk7/GAiEAisp4kyu4i7t9c/chacusdKGMlXfISSS+u74o0/V/Iok=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQCpt9y592NSK7thukTtceF5arkgjqMXLZ2ndIiFnYXQRAIhAOGvBZ5GKREZKH3pjKJXVisaxSERwH2LscQxpsFUXrcO",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/sharp@0.35.4",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 960214
+      }
+    },
+    {
+      "name": "@playwright/test",
+      "version": "1.63.0",
+      "source": "https://registry.npmjs.org/%40playwright%2Ftest/1.63.0",
+      "engines": {
+        "node": ">=20"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "808020c46e8b6b91f9d628cd0ebcbb32bdfd8b6c",
+        "tarball": "https://registry.npmjs.org/@playwright/test/-/test-1.63.0.tgz",
+        "fileCount": 11,
+        "integrity": "sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDUH4a4V6wkW8vZKOHi60EtVScpadXG/qpWxl0HkScehwIhALwx8bC8oCgXeZQI6mjJ+bZJAjZIowIiLS5jEK8g5md0",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIQDbceOr8IFZs4Y1etJqfQV6K1O4zduy8yn9ngl8996WfwIgcNc6YXDqCpPA781bx9peX5wboqICx5KngcccBzk7Vq0=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@playwright%2ftest@1.63.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 28544
+      }
+    },
+    {
+      "name": "@types/node",
+      "version": "24.13.4",
+      "source": "https://registry.npmjs.org/%40types%2Fnode/24.13.4",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "e54f74ceae6838bff57a814b7d31f5042a0f9074",
+        "tarball": "https://registry.npmjs.org/@types/node/-/node-24.13.4.tgz",
+        "fileCount": 88,
+        "integrity": "sha512-YJ7EqCstVTzIr0fMr7qul/977en+pQHrfmuKIo6Zr9i75Be21dr3MovcfvGtyvi2HAUrRerWps5sMO9I7WaxDw==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDxXx2BURG4hLt7EfiUbOXVhgpKNAqimiajcWMpwdzaMwIhAKrRXRcUxwaB4GWY+UWTnM1W/g+lwkHrKf/eZUdcXxbf",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEQCIG6cGCTi5xfa0KX35O0Qzyho4NZ5CLIh+yUBzaBfG+wzAiA5PbmfkfD6llCymNSJctOXli4LokkSZpP2YVMMhIOI9g==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 2543665
+      }
+    },
+    {
+      "name": "@types/pg",
+      "version": "8.23.1",
+      "source": "https://registry.npmjs.org/%40types%2Fpg/8.23.1",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "7e712ce02cf44ad100862127f10f52e9c6b9d227",
+        "tarball": "https://registry.npmjs.org/@types/pg/-/pg-8.23.1.tgz",
+        "fileCount": 9,
+        "integrity": "sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==",
+        "signatures": [
+          {
+            "sig": "MEYCIQCGT3gAmd1foe4h5A+yaOnvnGkX4FmiT1+tr47rnCz5NgIhAPlL7G9WIK6VVbn78dzvvjLpr92Qv7fs2EeVm3TegnYG",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEQCIECf+CMs6DtJn1Pv5baTTBd3pydqnHoxUG1uqL+954wEAiBThLT81ktCMBVT/tLtxIL2fhUbe9UonwJn0yW8y9pIDw==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 19802
+      }
+    },
+    {
+      "name": "@types/react",
+      "version": "19.3.0",
+      "source": "https://registry.npmjs.org/%40types%2Freact/19.3.0",
+      "engines": {},
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "3b3ce8d8c1627fb5ccd4dadd57ef445c5a153b77",
+        "tarball": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+        "fileCount": 18,
+        "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
+        "signatures": [
+          {
+            "sig": "MEQCICO9E9W9sN+6oHDGno2fJYJ8YEsNOa01MoJJmauunAjGAiAVusL8FBYYoRgnVrnz0RY2KMSjP1OlJ7GunY0YhIr0GA==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQCG/2kbQCjMBz9wJNsFnPRUQFtQzxGIbkrwTxQ3ZYlQrwIhAKZAxRpE46wtsHz27OGDgRmXLV83Q5GivNToLaMzF7Q2",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 408108
+      }
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "source": "https://registry.npmjs.org/%40types%2Freact-dom/19.3.0",
+      "engines": {},
+      "peers": {
+        "@types/react": "^19.3.0"
+      },
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "90294a9266efd928a5266f2110d60d5dba5015d2",
+        "tarball": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+        "fileCount": 19,
+        "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDeggFlao9be7yHQ/b9bEJ/aNUgA9ewpLiMScDNunzitAIhAKh8Ct2ZYAjnfZI/KeuIMkZ0Qz2vlOS1C1PkdT2UacvQ",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQDfRDroOzjwBEz1yqXRbBWKCYOt7p/DKB+WIMPoMWCfUAIhAMPChj/cPQOALZVIGvV0h+QYQERrlQ5RJZb3dptWvQFV",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 32862
+      }
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "6.1.1",
+      "source": "https://registry.npmjs.org/%40vitejs%2Fplugin-react/6.1.1",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "peers": {
+        "vite": "^8.0.0",
+        "oxc-transform-react": "^0.145.0",
+        "@rolldown/plugin-babel": "^0.1.7 || ^0.2.0",
+        "babel-plugin-react-compiler": "^1.0.0"
+      },
+      "optionalPeers": {
+        "oxc-transform-react": {
+          "optional": true
+        },
+        "@rolldown/plugin-babel": {
+          "optional": true
+        },
+        "babel-plugin-react-compiler": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "dev": "tsdown --watch ./src --watch ../common",
+        "build": "tsdown",
+        "test-unit": "vitest run",
+        "prepublishOnly": "npm run build"
+      },
+      "dist": {
+        "shasum": "47fa1a2f956e88eaf778ebf65ddce8e2b36597e7",
+        "tarball": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.1.1.tgz",
+        "fileCount": 8,
+        "integrity": "sha512-yxLaQV9gkhS8ezJqCM6+ndU7mDY6gqAg75NQ+0IjwEI8IYOmQCgkRwHKVSfWXW076DsqMo0Dk+0FK1U+M5RgFw==",
+        "signatures": [
+          {
+            "sig": "MEYCIQCCDs+BOI/pnrDk0PtKhiTDlFQorN5YqiwD6uDJPg9CVgIhAP8PxXb0GsxHqX4PSfdgbcSZFkJrzXW5Zcm9eg2AkP7N",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEUCIAW6F+OGCYaeSPFK9eNCgKWJFsd4DzUC3fcwTNb7tOf2AiEA1PaFKG2Xj/ldr2RWWKBsDKKCJ+eKSfIIJ8OSsSQFfk8=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/@vitejs%2fplugin-react@6.1.1",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 44804
+      }
+    },
+    {
+      "name": "eslint",
+      "version": "10.10.0",
+      "source": "https://registry.npmjs.org/eslint/10.10.0",
+      "engines": {
+        "node": "^20.19.0 || ^22.13.0 || >=24"
+      },
+      "peers": {
+        "jiti": "*"
+      },
+      "optionalPeers": {
+        "jiti": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "fmt": "prettier --write .",
+        "lint": "node Makefile.js lint",
+        "test": "node Makefile.js test",
+        "lint:fix": "node Makefile.js lint -- fix",
+        "test:cli": "mocha",
+        "fmt:check": "prettier --check .",
+        "test:fuzz": "node Makefile.js fuzz",
+        "test:pnpm": "cd tests/pnpm && node check.js && pnpm install && pnpm exec tsc",
+        "build:site": "node Makefile.js gensite",
+        "lint:types": "attw --pack",
+        "test:types": "tsc -p tests/lib/types/tsconfig.json && npm run test:types --workspaces --if-present",
+        "lint:unused": "knip",
+        "test:emfile": "node tools/check-emfile-handling.js",
+        "build:readme": "node tools/update-readme.js",
+        "lint:docs:js": "node Makefile.js lintDocsJS",
+        "test:browser": "node Makefile.js cypress",
+        "build:webpack": "node Makefile.js webpack",
+        "test:ecosystem": "node tools/test-ecosystem/index.mjs",
+        "test:types:5.3": "npx -p typescript@5.3 -y -- tsc -p tsconfig.types-legacy.json",
+        "test:types:5.x": "npx -p typescript@5.x -y -- tsc -p tsconfig.types.json",
+        "test:types:7.x": "npx -p @typescript/native-preview@latest -y -- tsgo -p tsconfig.types.json",
+        "test:types:all": "npm run test:types && npm run test:types:5.3 && npm run test:types:5.x && npm run test:types:7.x",
+        "lint:rule-types": "node tools/update-rule-type-headers.js --check",
+        "release:publish": "node Makefile.js publishRelease",
+        "lint:fix:docs:js": "node Makefile.js lintDocsJS -- fix",
+        "test:performance": "node Makefile.js perf",
+        "build:rules-index": "node Makefile.js generateRuleIndexPage",
+        "release:generate:rc": "node Makefile.js generatePrerelease -- rc",
+        "release:generate:beta": "node Makefile.js generatePrerelease -- beta",
+        "test:ecosystem:update": "node tools/test-ecosystem/update.mjs",
+        "release:generate:alpha": "node Makefile.js generatePrerelease -- alpha",
+        "build:docs:update-links": "node tools/fetch-docs-links.js",
+        "lint:docs:rule-examples": "node Makefile.js checkRuleExamples",
+        "release:generate:latest": "node Makefile.js generateRelease -- latest",
+        "release:generate:maintenance": "node Makefile.js generateRelease -- maintenance"
+      },
+      "dist": {
+        "shasum": "14b1d1849eedb2ee6805f3759050479ce2b23d71",
+        "tarball": "https://registry.npmjs.org/eslint/-/eslint-10.10.0.tgz",
+        "fileCount": 420,
+        "integrity": "sha512-NPXn6r5zl4uET1DAVPaOwzX3rut4c0wcmw3dWJAfOsTM5+TogXo0DDjz8pwm/hL8cyVNpHqeK4JpN0NjnyFFNw==",
+        "signatures": [
+          {
+            "sig": "MEUCIEl13i/O2j5EVqmJaw6Z8Mp7ThRdG2lAxSD+bsj+7FWGAiEAkQX/mS2OzMOjFO2kK1xmAPEQBocR5pHJXyz+cG9w7MY=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEQCIBfGmmSdP75N5jpf4rCxOPmyNM+7uYnxWrNBCYcgJBytAiA6ttLvcuWQKtPrxWwGshvDxmMjoFr6rJNFTo60aKoDLQ==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 2927447
+      }
+    },
+    {
+      "name": "openapi-typescript",
+      "version": "7.13.0",
+      "source": "https://registry.npmjs.org/openapi-typescript/7.13.0",
+      "engines": {},
+      "peers": {
+        "typescript": "^5.x"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "dev": "tsc -p tsconfig.build.json --watch",
+        "lint": "pnpm run lint:js && pnpm run lint:ts",
+        "test": "pnpm run test:js && pnpm run test:examples && pnpm run test:exports",
+        "build": "unbuild",
+        "format": "biome format . --write",
+        "lint:js": "biome check .",
+        "lint:ts": "tsc --noEmit",
+        "test:js": "vitest run",
+        "version": "pnpm run build",
+        "prepublish": "pnpm run build",
+        "test:exports": "pnpm run build && attw --pack .",
+        "test:examples": "tsc -p tsconfig.examples.json --noEmit",
+        "update:examples": "pnpm run build && pnpm run download:schemas && vite-node ./scripts/update-examples.ts",
+        "download:schemas": "vite-node ./scripts/download-schemas.ts"
+      },
+      "dist": {
+        "shasum": "5d0dc5e95d648fba85b15351a0b91c5815d8360b",
+        "tarball": "https://registry.npmjs.org/openapi-typescript/-/openapi-typescript-7.13.0.tgz",
+        "fileCount": 105,
+        "integrity": "sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==",
+        "signatures": [
+          {
+            "sig": "MEUCIQCDYOL27GnQ77WQxfUr0Mn7uSv4jntiiuFSzpdV64kvDgIgPh/OSHJp6s6mo5LwPzQE3yfGItLEwV2Bhvp86n3Ndfo=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/openapi-typescript@7.13.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 878193
+      }
+    },
+    {
+      "name": "prettier",
+      "version": "3.9.6",
+      "source": "https://registry.npmjs.org/prettier/3.9.6",
+      "engines": {
+        "node": ">=14"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {},
+      "dist": {
+        "shasum": "b3ea5146515d40fc53f18aa63f74dfab1e10dbf6",
+        "tarball": "https://registry.npmjs.org/prettier/-/prettier-3.9.6.tgz",
+        "fileCount": 56,
+        "integrity": "sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDANUI+Q+FaF9f+CtWVHNljY7tlNbmOMN8vjzC18i6YoQIhAL9hco3ezavzwv6ttLXTXuW2SmpusXKLJJHiRk0EFVi8",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 9954439
+      }
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "source": "https://registry.npmjs.org/typescript/6.0.3",
+      "engines": {
+        "node": ">=14.17"
+      },
+      "peers": {},
+      "optionalPeers": {},
+      "scripts": {
+        "gulp": "hereby",
+        "knip": "hereby knip",
+        "lint": "hereby lint",
+        "test": "hereby runtests-parallel --light=false",
+        "build": "npm run build:compiler && npm run build:tests",
+        "clean": "hereby clean",
+        "format": "dprint fmt",
+        "build:tests": "hereby tests",
+        "setup-hooks": "node scripts/link-hooks.mjs",
+        "build:compiler": "hereby local",
+        "test:eslint-rules": "hereby run-eslint-rules-tests",
+        "build:tests:notypecheck": "hereby tests --no-typecheck"
+      },
+      "dist": {
+        "shasum": "90251dc007916e972786cb94d74d15b185577d21",
+        "tarball": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
+        "fileCount": 140,
+        "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+        "signatures": [
+          {
+            "sig": "MEYCIQDv8tVB8x5z1EeS+UHLgSqOywErEEFERRmMNef6kTXsPQIhAMO+L+ktR6FwCDSc+z0KD68md8mvKukeVzgjuBhoie9i",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "unpackedSize": 24346827
+      }
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.70.0",
+      "source": "https://registry.npmjs.org/typescript-eslint/8.70.0",
+      "engines": {
+        "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+      },
+      "peers": {
+        "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
+        "typescript": ">=4.8.4 <6.1.0"
+      },
+      "optionalPeers": {},
+      "scripts": {
+        "lint": "pnpm -w exec nx lint",
+        "test": "pnpm -w exec nx test",
+        "build": "pnpm exec nx build",
+        "clean": "rimraf dist/ coverage/",
+        "format": "pnpm -w run format",
+        "typecheck": "pnpm -w exec nx typecheck",
+        "attw-check": "pnpm -w exec nx attw-check",
+        "typecheck:tsgo": "pnpm -w exec nx typecheck:tsgo"
+      },
+      "dist": {
+        "shasum": "6c90c532079132ba7d4a386bf0882c56d82fe5af",
+        "tarball": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.70.0.tgz",
+        "fileCount": 13,
+        "integrity": "sha512-P/W5cz70/cQAuKfY3xwQMWWTV7BvJ0mAQmi+9mBcsVPaBUpd6Ohpa+fECv9rBFrQcig86jAiNBFNWUqnTjr4pw==",
+        "signatures": [
+          {
+            "sig": "MEUCIE8kUpPpUrnGT4YyYM2AasK3qZnEtoUKqgzkpJkw/oM6AiEAwy2a9kz+s5fv1H0ByTeLQAmPloa3eiqsYGofUFz28NI=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEYCIQDUF/c5VEGT9EOQQeTZ5pMGVBWT2w8/TQvT08Lt6Knt6wIhANLPYXsfpYlWc9YejLBZtm6+kZg0uTbqkxXpfGjQiOxy",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/typescript-eslint@8.70.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 42865
+      }
+    },
+    {
+      "name": "vite",
+      "version": "8.3.0",
+      "source": "https://registry.npmjs.org/vite/8.3.0",
+      "engines": {
+        "node": "^20.19.0 || >=22.12.0"
+      },
+      "peers": {
+        "tsx": "^4.8.1",
+        "jiti": ">=1.21.0",
+        "less": "^4.0.0",
+        "sass": "^1.70.0",
+        "yaml": "^2.4.2",
+        "stylus": ">=0.54.8",
+        "terser": "^5.16.0",
+        "esbuild": "^0.27.0 || ^0.28.0",
+        "sugarss": "^5.0.0",
+        "@types/node": "^20.19.0 || >=22.12.0",
+        "sass-embedded": "^1.70.0",
+        "@vitejs/devtools": "^0.7.1"
+      },
+      "optionalPeers": {
+        "tsx": {
+          "optional": true
+        },
+        "jiti": {
+          "optional": true
+        },
+        "less": {
+          "optional": true
+        },
+        "sass": {
+          "optional": true
+        },
+        "yaml": {
+          "optional": true
+        },
+        "stylus": {
+          "optional": true
+        },
+        "terser": {
+          "optional": true
+        },
+        "esbuild": {
+          "optional": true
+        },
+        "sugarss": {
+          "optional": true
+        },
+        "@types/node": {
+          "optional": true
+        },
+        "sass-embedded": {
+          "optional": true
+        },
+        "@vitejs/devtools": {
+          "optional": true
+        }
+      },
+      "scripts": {
+        "dev": "premove dist && pnpm build-bundle -w",
+        "lint": "eslint --cache --ext .ts src/**",
+        "build": "premove dist && pnpm build-bundle && pnpm build-types",
+        "format": "oxfmt",
+        "typecheck": "tsc && tsc -p src/node && tsc -p src/client && tsc -p src/module-runner && tsc -p src/shared && tsc -p src/node/__tests_dts__ && tsc -p src/module-runner/__tests_dts__",
+        "build-types": "pnpm build-types-roll && pnpm build-types-check",
+        "build-bundle": "rolldown --config rolldown.config.ts",
+        "generate-target": "tsx scripts/generateTarget.ts",
+        "build-types-roll": "rolldown --config rolldown.dts.config.ts",
+        "build-types-check": "tsc --project tsconfig.check.json"
+      },
+      "dist": {
+        "shasum": "f9565cfd4879d58d28fa64d3c7aff3b372d2ccc8",
+        "tarball": "https://registry.npmjs.org/vite/-/vite-8.3.0.tgz",
+        "fileCount": 37,
+        "integrity": "sha512-lhZBVvEHefgE+HQZC9O7EBJgCU/nVzFNl7vkS4RE0APtWLP02/8QVIkQtzBxPquh7lq5/78NHipTj7ODQ6XuyQ==",
+        "signatures": [
+          {
+            "sig": "MEUCIQC6/kYWbrBTW51oUkyntHZ9LpjXCOrT7HIb213qT/q4LQIgDWIF97Fb1C8TvoJHIg37Vg1Bcsuh+EslNdR7W1VtvIE=",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          },
+          {
+            "sig": "MEQCIFwGbT0il/0wNZ1/QWe6KYtPmhluQiji573dYgLkAsLqAiAjDuWcZDmJha7pYgL2ajvnxfwthXUvMDvN+UD7Xev9Uw==",
+            "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+          }
+        ],
+        "attestations": {
+          "url": "https://registry.npmjs.org/-/npm/v1/attestations/vite@8.3.0",
+          "provenance": {
+            "predicateType": "https://slsa.dev/provenance/v1"
+          }
+        },
+        "unpackedSize": 2361169
+      }
+    }
+  ]
+}

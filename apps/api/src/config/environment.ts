@@ -1,0 +1,206 @@
+import { isIP } from 'node:net';
+export type Environment = 'development' | 'test' | 'production';
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export interface DatabaseConfig {
+  url: string;
+  tls: 'disable' | 'verify-full';
+  ca?: string;
+  poolMax: number;
+}
+export interface BackendConfig {
+  environment: Environment;
+  host: string;
+  port: number;
+  workerPort: number;
+  release: string;
+  logLevel: LogLevel;
+  database: DatabaseConfig;
+  storage: {
+    endpoint: string;
+    region: string;
+    bucket: string;
+    accessKey: string;
+    secretKey: string;
+  };
+  telemetry: { enabled: boolean; endpoint?: string };
+  corsOrigins: readonly string[];
+  trustedProxies: readonly string[];
+}
+export class ConfigurationError extends Error {
+  constructor(readonly keys: readonly string[]) {
+    super('Invalid configuration: ' + [...new Set(keys)].join(', '));
+    this.name = 'ConfigurationError';
+  }
+}
+function required(env: NodeJS.ProcessEnv, key: string, errors: string[]): string {
+  const value = env[key];
+  if (!value || value.trim() !== value) {
+    errors.push(key);
+    return '';
+  }
+  return value;
+}
+function integer(
+  value: string | undefined,
+  key: string,
+  fallback: number,
+  min: number,
+  max: number,
+  errors: string[],
+): number {
+  if (value === undefined) return fallback;
+  if (!/^[0-9]+$/.test(value) || Number(value) < min || Number(value) > max) {
+    errors.push(key);
+    return fallback;
+  }
+  return Number(value);
+}
+function origin(value: string, key: string, errors: string[], requireTls = false): string {
+  try {
+    const url = new URL(value);
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.pathname !== '/' ||
+      url.search ||
+      url.hash ||
+      (requireTls && url.protocol !== 'https:')
+    )
+      throw new Error();
+    return url.origin;
+  } catch {
+    errors.push(key);
+    return '';
+  }
+}
+export function readEnvironment(env: NodeJS.ProcessEnv): Environment {
+  const value = env['DARO_ENV'];
+  if (value !== 'development' && value !== 'test' && value !== 'production')
+    throw new ConfigurationError(['DARO_ENV']);
+  return value;
+}
+export function readDatabaseConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  migration = false,
+): DatabaseConfig {
+  const environment = readEnvironment(env);
+  const errors: string[] = [];
+  const key = migration ? 'DARO_MIGRATION_DB_URL' : 'DARO_DB_URL';
+  const url = required(env, key, errors);
+  try {
+    const parsed = new URL(url);
+    if (
+      !['postgres:', 'postgresql:'].includes(parsed.protocol) ||
+      !parsed.hostname ||
+      !parsed.username ||
+      !parsed.password ||
+      parsed.pathname.length < 2 ||
+      parsed.search ||
+      parsed.hash
+    )
+      throw new Error();
+  } catch {
+    errors.push(key);
+  }
+  const tls = env['DARO_DB_TLS'];
+  if (tls !== 'disable' && tls !== 'verify-full') errors.push('DARO_DB_TLS');
+  if (environment === 'production' && tls !== 'verify-full') errors.push('DARO_DB_TLS');
+  const ca = env['DARO_DB_CA'];
+  if (ca !== undefined && !ca.includes('-----BEGIN CERTIFICATE-----')) errors.push('DARO_DB_CA');
+  const poolMax = integer(env['DARO_DB_POOL_MAX'], 'DARO_DB_POOL_MAX', 5, 1, 20, errors);
+  if (errors.length) throw new ConfigurationError(errors);
+  return Object.freeze({ url, tls: tls as DatabaseConfig['tls'], poolMax, ...(ca ? { ca } : {}) });
+}
+export function assertTestDatabase(
+  config: DatabaseConfig,
+  environment: Environment,
+  migration = false,
+): void {
+  const url = new URL(config.url);
+  if (
+    environment !== 'test' ||
+    !['127.0.0.1', 'localhost', '[::1]', 'host.docker.internal', 'postgres-test'].includes(
+      url.hostname,
+    ) ||
+    url.pathname !== '/daromarket_test' ||
+    url.username !== (migration ? 'daromarket_test_migrator' : 'daromarket_test_runtime')
+  )
+    throw new ConfigurationError(['ISOLATED_TEST_DATABASE_REQUIRED']);
+}
+export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig {
+  const environment = readEnvironment(env);
+  const database = readDatabaseConfig(env);
+  const errors: string[] = [];
+  const host = env['DARO_HOST'] ?? '127.0.0.1';
+  if (!isIP(host)) errors.push('DARO_HOST');
+  const port = integer(env['DARO_API_PORT'], 'DARO_API_PORT', 3100, 1024, 65535, errors);
+  const workerPort = integer(
+    env['DARO_WORKER_PORT'],
+    'DARO_WORKER_PORT',
+    3101,
+    1024,
+    65535,
+    errors,
+  );
+  if (port === workerPort) errors.push('DARO_WORKER_PORT');
+  const release = env['DARO_RELEASE'] ?? 'local';
+  if (!/^[a-zA-Z0-9._-]{1,64}$/.test(release)) errors.push('DARO_RELEASE');
+  const logLevel = env['DARO_LOG_LEVEL'] ?? 'info';
+  if (!['debug', 'info', 'warn', 'error'].includes(logLevel)) errors.push('DARO_LOG_LEVEL');
+  const endpoint = origin(
+    required(env, 'DARO_S3_ENDPOINT', errors),
+    'DARO_S3_ENDPOINT',
+    errors,
+    environment === 'production',
+  );
+  const region = required(env, 'DARO_S3_REGION', errors);
+  if (!/^[a-z0-9-]{1,64}$/.test(region)) errors.push('DARO_S3_REGION');
+  const bucket = required(env, 'DARO_S3_BUCKET', errors);
+  if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) errors.push('DARO_S3_BUCKET');
+  const accessKey = required(env, 'DARO_S3_ACCESS_KEY', errors);
+  const secretKey = required(env, 'DARO_S3_SECRET_KEY', errors);
+  const enabled = env['DARO_TELEMETRY_ENABLED'] ?? 'false';
+  if (enabled !== 'true' && enabled !== 'false') errors.push('DARO_TELEMETRY_ENABLED');
+  const telemetryEndpoint = env['DARO_OTLP_ENDPOINT'];
+  if (enabled === 'true' && !telemetryEndpoint) errors.push('DARO_OTLP_ENDPOINT');
+  const validatedEndpoint = telemetryEndpoint
+    ? origin(telemetryEndpoint, 'DARO_OTLP_ENDPOINT', errors)
+    : undefined;
+  const corsOrigins = (env['DARO_CORS_ORIGINS'] ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((v) => origin(v, 'DARO_CORS_ORIGINS', errors, environment === 'production'));
+  const trustedProxies = (env['DARO_TRUST_PROXY_CIDRS'] ?? '').split(',').filter(Boolean);
+  for (const value of trustedProxies) {
+    const [address, bits, ...rest] = value.split('/');
+    const family = address ? isIP(address) : 0;
+    if (
+      !family ||
+      rest.length ||
+      bits === undefined ||
+      !/^[0-9]+$/.test(bits) ||
+      Number(bits) < 1 ||
+      Number(bits) > (family === 4 ? 32 : 128)
+    )
+      errors.push('DARO_TRUST_PROXY_CIDRS');
+  }
+  if (environment === 'test') assertTestDatabase(database, environment);
+  if (errors.length) throw new ConfigurationError(errors);
+  return Object.freeze({
+    environment,
+    host,
+    port,
+    workerPort,
+    release,
+    logLevel: logLevel as LogLevel,
+    database,
+    storage: Object.freeze({ endpoint, region, bucket, accessKey, secretKey }),
+    telemetry: Object.freeze({
+      enabled: enabled === 'true',
+      ...(validatedEndpoint ? { endpoint: validatedEndpoint } : {}),
+    }),
+    corsOrigins: Object.freeze(corsOrigins),
+    trustedProxies: Object.freeze(trustedProxies),
+  });
+}

@@ -2,6 +2,12 @@
 
 These scripts use the existing Python standard library only. They are documentation/evidence utilities, not application code and not a choice of the future runtime.
 
+For the current Phase 03 / Phase 03.5 working tree run `python scripts/validate-domain-contracts.py`. It invokes the existing offline evidence/link checks, preserves Phase 02 architecture/ADRs against `30c0f33`, validates 97 design mappings, 23 question dispositions, critical operations/capabilities/events/table coverage, heading anchors and tracked/untracked whitespace. Its offline PASS reports documentation integrity and derives contract-entry readiness from current A/B question classes; the23 closure checks and24 pseudo-test cases do not prove runtime behavior. It preserves the original Phase 03 FAIL as history and validates the owner-approved closure/source hash. No dependencies, database or network are used.
+
+- [validate-domain-contracts.py](validate-domain-contracts.py): current Phase 03 offline coverage and preservation check.
+
+Historical Phase 02 checks below retain their original changed-path allowlist and are intended for that phase's baseline. Do not weaken them to accept Phase 03 documents. `summarize-discovery.py` regenerates historical discovery/trace artifacts and would overwrite later appended design trace; do not run regeneration during Phase 03 without preserving those additions.
+
 For Phase 02 validation, run `python scripts/validate-architecture.py`. It verifies architecture/task/ADR/requirement/question coverage, expected Git paths and protected evidence, and invokes `validate-discovery.py --phase-02` without network requests. The flag permits explicitly authorized AGENTS/architecture/ADR edits while retaining original source/design guards; the historical default stays strict. Requirement matchers in both the validator and summary generator now cover existing alphanumeric A11Y/I18N IDs, so later regeneration retains all 97 requirements.
 
 - [validate-architecture.py](validate-architecture.py): offline Phase 02 architecture and preservation checks; no app toolchain or network. Mermaid verification is structural, not rendered.
@@ -14,10 +20,14 @@ For Phase 02 validation, run `python scripts/validate-architecture.py`. It verif
 Run offline checks from the repository root:
 
 ```text
-python scripts/summarize-discovery.py
-python scripts/validate-discovery.py
+python scripts/validate-domain-contracts.py
 git diff --check
 git status --short
 ```
 
 A capture command such as `python scripts/capture-current-site.py references/current-site/plan-01.json` requires public network access. Existing records are skipped without a new request. Never repurpose it for form submissions, account creation, purchases, payments, or an unbounded crawl.
+
+
+## Phase 04 foundation
+
+Current runtime commands are documented in [README](../README.md). [foundation/run.mjs](foundation/run.mjs) orchestrates all required workspaces; [foundation/boundaries.mjs](foundation/boundaries.mjs) enforces imports and configuration ownership. [validate-foundation.py](validate-foundation.py) checks protected input hashes, links, private-path exclusions and technical-only scope. Earlier validators retain historical change scopes and must not be weakened to accept runtime files.

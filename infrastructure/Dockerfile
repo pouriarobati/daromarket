@@ -1,0 +1,60 @@
+# Exact application runtime is shared by builds and all production targets.
+FROM node:24.21.0-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553 AS tools
+RUN npm install --global pnpm@12.3.4
+WORKDIR /workspace
+ENV NEXT_TELEMETRY_DISABLED=1
+
+FROM tools AS dependencies
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY packages/tooling/package.json packages/tooling/package.json
+COPY packages/api-contracts/package.json packages/api-contracts/package.json
+COPY packages/api-client/package.json packages/api-client/package.json
+COPY apps/api/package.json apps/api/package.json
+COPY apps/storefront/package.json apps/storefront/package.json
+COPY apps/admin/package.json apps/admin/package.json
+RUN pnpm install --frozen-lockfile
+
+FROM dependencies AS build
+COPY . .
+RUN pnpm build
+
+FROM build AS backend-artifact
+RUN pnpm --filter @daromarket/api --prod deploy /artifact
+
+FROM node:24.21.0-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553 AS backend
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=backend-artifact --chown=node:node /artifact ./
+USER node
+EXPOSE 3100 3101
+# Override only the argument with "worker"; it is the identical backend artifact.
+ENTRYPOINT ["node", "dist/main.js"]
+CMD ["api"]
+
+FROM node:24.21.0-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553 AS storefront
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=build --chown=node:node /workspace/apps/storefront/.next/standalone ./
+COPY --from=build --chown=node:node /workspace/apps/storefront/.next/static ./apps/storefront/.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "apps/storefront/server.js"]
+
+FROM node:24.21.0-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553 AS admin
+WORKDIR /workspace
+ENV NODE_ENV=production DARO_ADMIN_HOST=0.0.0.0 DARO_ADMIN_PORT=4173
+COPY --from=build --chown=node:node /workspace/apps/admin/dist ./apps/admin/dist
+COPY --from=build --chown=node:node /workspace/scripts/foundation/process.mjs /workspace/scripts/foundation/serve-admin.mjs ./scripts/foundation/
+USER node
+EXPOSE 4173
+CMD ["node", "scripts/foundation/serve-admin.mjs"]
+
+FROM mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 AS validation
+# Browser image defaults to a different Node patch; never inherit that runtime.
+COPY --from=tools /usr/local/bin/node /usr/local/bin/node
+COPY --from=tools /usr/local/lib/node_modules/pnpm /usr/local/lib/node_modules/pnpm
+RUN ln -sf /usr/local/lib/node_modules/pnpm/pnpm /usr/local/bin/pnpm
+WORKDIR /workspace
+COPY --from=build /workspace ./
+ENV NEXT_TELEMETRY_DISABLED=1 DARO_DOCKER_LOCAL=true
+CMD ["pnpm", "check"]

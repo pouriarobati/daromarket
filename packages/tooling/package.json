@@ -1,0 +1,24 @@
+{
+  "name": "@daromarket/tooling",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "scripts": {
+    "build": "node ../../scripts/foundation/workspace.mjs build",
+    "typecheck": "node ../../scripts/foundation/workspace.mjs typecheck",
+    "lint": "node ../../scripts/foundation/workspace.mjs lint",
+    "test": "node ../../scripts/foundation/workspace.mjs test"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "eslint": "10.10.0",
+    "typescript-eslint": "8.70.0"
+  },
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./eslint": "./eslint.config.mjs"
+  }
+}

@@ -1,0 +1,17 @@
+.git
+.phase04-spike
+.tools
+.local
+.pnpm-store
+**/node_modules
+**/dist
+**/.next
+**/.test-build
+**/*.tsbuildinfo
+test-results
+playwright-report
+references
+design
+.env*
+**/.env*
+!**/.env.example

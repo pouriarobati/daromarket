@@ -1,0 +1,47 @@
+{
+  "name": "daromarket",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": "24.21.0",
+    "pnpm": "12.3.4"
+  },
+  "scripts": {
+    "dev": "node scripts/foundation/run.mjs dev",
+    "build": "node scripts/foundation/run.mjs build",
+    "lint": "node scripts/foundation/run.mjs lint",
+    "typecheck": "node scripts/foundation/run.mjs typecheck",
+    "test": "node scripts/foundation/run.mjs test",
+    "test:integration": "node scripts/foundation/run.mjs test:integration",
+    "test:e2e": "node scripts/foundation/run.mjs test:e2e",
+    "format": "node scripts/foundation/run.mjs format",
+    "format:check": "node scripts/foundation/run.mjs format:check",
+    "clean": "node scripts/foundation/run.mjs clean",
+    "contracts:generate": "node scripts/foundation/run.mjs contracts:generate",
+    "contracts:check": "node scripts/foundation/run.mjs contracts:check",
+    "infra:up": "node scripts/foundation/run.mjs infra:up",
+    "infra:down": "node scripts/foundation/run.mjs infra:down",
+    "infra:status": "node scripts/foundation/run.mjs infra:status",
+    "env:init": "node scripts/foundation/run.mjs env:init",
+    "db:prepare": "node scripts/foundation/run.mjs db:prepare",
+    "db:migrate": "node scripts/foundation/run.mjs db:migrate",
+    "db:status": "node scripts/foundation/run.mjs db:status",
+    "start:api": "node scripts/foundation/run.mjs start:api",
+    "start:worker": "node scripts/foundation/run.mjs start:worker",
+    "start:storefront": "node scripts/foundation/run.mjs start:storefront",
+    "start:admin": "node scripts/foundation/run.mjs start:admin",
+    "audit": "node scripts/foundation/run.mjs audit",
+    "check": "node scripts/foundation/run.mjs check"
+  },
+  "devDependencies": {
+    "@daromarket/tooling": "workspace:*",
+    "typescript": "6.0.3",
+    "@types/node": "24.13.4",
+    "eslint": "10.10.0",
+    "typescript-eslint": "8.70.0",
+    "prettier": "3.9.6",
+    "@playwright/test": "1.63.0"
+  }
+}

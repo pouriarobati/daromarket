@@ -1,0 +1,34 @@
+# Phase 03.5 contract cases
+
+These are explicit acceptance/pseudo-test vectors, not runtime tests executed in this documentation-only task. Use controlled persisted fixtures and real owner/API/DB behavior in the authorized implementation phase. Default valid Product means title/unique route/active primary Category/one enabled globally coded SKU/current positive canonical price/ready Product primary media and non-archived state; SaleEligibilityStatus is explicit. A simulated actor has only the capabilities stated. No live product/account/payment is created here.
+
+| Case | Given / operation | Required observable outcome |
+| --- | --- | --- |
+| V35-01 | Two Product/SKU creates use exactly the same trimmed/NFC SKU code, including second against archived SKU | second Conflict; global unique index, no code reuse; distinct case remains distinct by documented C collation |
+| V35-02 | Same Product gets same complete attribute/value signature in a different input order | Conflict, one identity; missing/duplicate/extra axis rejected; active duplicate impossible; empty signature also unique for simple Product |
+| V35-03 | Valid draft except no enabled SKU; GET readiness then Publish | sku.active_required, ready=false, PublishNotReady; no public document/history/event |
+| V35-04 | Enabled SKU but no price, or only a disabled/unrelated SKU priced | price.required, publication rejected; missing price not0 |
+| V35-05 | No primary Product media, only SKU image or quarantined/partial manifest | media.primary_required or media.not_ready; rejected; no broken-image fallback manufactured |
+| V35-06 | Otherwise valid Product, account onHand0/reserved0 | publication allowed; PLP/PDP remains visible, availability=unavailable, purchasable=false; no in-stock filter in this test |
+| V35-07 | Customer realm or staff editor lacks catalog.product.publish and directly calls publish/eligibility | AuthenticationRequired/PermissionDenied as appropriate; no mutation/history/outbox/publication; hiding UI alone insufficient |
+| V35-08 | Catalog editor has catalog.product.update only and calls price change | PermissionDenied; prior price timeline/version/history unchanged |
+| V35-09 | Pricing Manager lacks inventory.adjust and calls account creation/adjustment | PermissionDenied; no balance/movement changes |
+| V35-10 | Authorized opening onHand3 then adjustment +2, with distinct operation IDs | balances3 then5, reserved0; one opening and one adjustment movement with exact before/delta/after; Audit/Outbox atomic; direct movement update/delete denied by runtime DB grants |
+| V35-11 | PriceInput100 toman, normalized canonical amount1000 IRR; format back | exact100 toman; central parser/formatter only; absent/unsupported unit rejects, provider10x mismatch vectors in Money |
+| V35-12 | Exact intermediate14.9 IRR+0.2 IRR and half-boundaries | final20 IRR, not10 from early operand rounding; exact cases M35-05..14 including positive ties and paid-price zero rejection |
+| V35-13 | Two DB connections adjust same account with same version, one +2 and one -1 | one commits, other412; after reread only explicit new command may proceed; balances equal successful movements, no lost update/negative available |
+| V35-14 | Two price mutations replace same timeline at versionN | one selected immutable revisionN+1, other412; failed update creates no period/history/event; overlapping periods within one replacement reject |
+| V35-15 | Valid Product without Brand, SEO title or description override | publish succeeds, safe deterministic title/description fallback; no invented brand or medical claims |
+| V35-16 | Same staff has catalog.product.update and catalog.product.publish; edits then approves/publishes current version | allowed with both grants; no forced second reviewer; edit-only variant fails V35-07 |
+| V35-17 | Product pending_review/restricted/rejected exists and otherwise passes publish; then relevant body/variant edit of approved Product | informational publication allowed but no purchase; relevant edit atomically resets pending_review/history; alt/order-only edit preserves prior status; restrictive revoke succeeds despite unrelated missing price/media |
+| V35-18 | Simple Product has one purchasable configuration, empty options | stable SKU ID distinct from Product ID, required globally unique code; no fabricated variant axis |
+| V35-19 | Missing title/slug/category or archived Product; concurrent readiness-changing edit after GET | deterministic blocking issue, or stale If-Match412; Publish reevaluates refs/media/pricing under locks and cannot trust prior GET |
+| V35-20 | Two distinct create keys attempt same SKU/location pair; replay successful key | at most one account and opening movement; duplicate pair409; same-key same-body replay original result, changed-body replay conflict |
+| V35-21 | No inventory account versus explicit0 versus positive onHand-reserved; remote source disconnected | unknown versus unavailable versus available; DB alone authoritative; DB outage safe service error, no synthetic stock or external freshness gate |
+| V35-22 | Valid base price but no Tax policy/classification | Price/PLP/PDP200 with base_sellable/not_calculated/consumerPayable=null; no zero-tax exemption or final-price Offer JSON-LD; Checkout final-total acceptance blocked C |
+| V35-23 | Password stage followed by wrong/expired/replayed TOTP, or same TOTP consumed by concurrent preauths | no ordinary session on incomplete proof; one counter consumption only; successful idempotent replay remains bound to original preauth; disabled membership/revoked sessions denied |
+| V35-24 | Content/SEO user edits allowed metadata, attempts Product body/publish/price/stock or role self-escalation | SEO succeeds with seo.manage+target read/scope; other commands deny absent specific grant; role edit/assignment constrained to delegation scope and no self-elevation |
+
+M35-01 through M35-23 are the [normative scalar Money vectors](../contracts/money.md); exact arithmetic, invalid units, overflow and provider-boundary representability must be tested there. Last-unit reservation, expired-hold/payment and double-Checkout tests remain in [concurrency](../data/concurrency.md), activated after class C policies; they are not first-slice dependencies.
+
+Additional retained Phase 03 scenarios: reference retirement/attachment races, taxonomy cycles, projection failure rolling back publication, shared/exclusive Search rebuild barrier, source-vector equality, transactional Outbox/delivery/receipt deduplication and media quarantine failure. Runtime verification asserts persisted effects and absence of partial state, not merely HTTP status. Every state-changing test must verify Audit/Outbox counts, idempotent replay, authorization and caller-safe errors.

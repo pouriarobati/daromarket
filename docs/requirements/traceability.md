@@ -114,3 +114,128 @@ Phase 02 correction: the Phase 01 ID matcher omitted the two alphanumeric NFR id
 - [Design coverage](../design/coverage.md) is still unknown. Current-site captures are not approved final designs.
 - [SEO findings](../seo/current-state.md) and [URL candidates](../seo/url-preservation-candidates.md) guide investigation; they do not approve a migration or indexing policy.
 - Architecture ADRs must refer back to requirement IDs and explain decisions/trade-offs when Phase 02 is authorized.
+
+## Phase 03 design trace
+
+Historical Phase 03 mapping, 2026-09-11: business-limit annotations below record the original review and are superseded by the Phase 03.5 closure trace after the table. Existing evidence rows above and all 97 requirement definitions remain unchanged. Each mapping below carries forward that row's evidence and the [corresponding Phase 02 architecture/ADR trace](../architecture/requirements-traceability.md). D03 references are detailed engineering decisions in the [decision register](../domain/domain-map.md); Recommendations and business gates are not approvals. Data/API links describe contracts, not passing implementation tests. Deferred features retain their original priority and acceptance criteria.
+
+| Requirement | Domain / data design | API / dependent contract | Decision or explicit limit |
+| --- | --- | --- | --- |
+| OWN-001 | [domain/domain-map.md](../domain/domain-map.md) | [data/constraints.md](../data/constraints.md) | Confirmed ownership plus detailed owner/aggregate/constraint decisions |
+| STO-001 | [api/storefront/catalog.md](../api/storefront/catalog.md) | [implementation/product-vertical-slice.md](../implementation/product-vertical-slice.md) | Decision; composed authoritative views; design/merchandising gates |
+| STO-002 | [api/storefront/catalog.md](../api/storefront/catalog.md) | [implementation/product-vertical-slice.md](../implementation/product-vertical-slice.md) | Decision; composed authoritative views; design/merchandising gates |
+| API-001 | [data/concurrency.md](../data/concurrency.md) | [api/conventions.md](../api/conventions.md) | Decision; owner Unit of Work, constraint/idempotency/error contract |
+| API-002 | [data/concurrency.md](../data/concurrency.md) | [api/conventions.md](../api/conventions.md) | Decision; owner Unit of Work, constraint/idempotency/error contract |
+| CAT-PROD-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| CAT-VAR-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| CAT-TAX-001 | [domain/taxonomy.md](../domain/taxonomy.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-03; taxonomy guard, memberships and route impact |
+| CAT-BRAND-001 | [domain/taxonomy.md](../domain/taxonomy.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-03; independent brand identity and reference-safe archive |
+| CAT-ATTR-001 | [domain/attributes.md](../domain/attributes.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-04; typed attributes, option vocabulary and immutable identity |
+| CAT-MEDIA-001 | [domain/media.md](../domain/media.md) | [api/admin/catalog.md](../api/admin/catalog.md) | Decision; pinned source, manifest readiness and reference/retire guard |
+| CAT-STATE-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| DISC-001 | [api/storefront/catalog.md](../api/storefront/catalog.md) | [implementation/product-vertical-slice.md](../implementation/product-vertical-slice.md) | Decision; composed authoritative views; design/merchandising gates |
+| DISC-002 | [api/storefront/catalog.md](../api/storefront/catalog.md) | [implementation/product-vertical-slice.md](../implementation/product-vertical-slice.md) | Decision; composed authoritative views; design/merchandising gates |
+| SEARCH-001 | [contracts/search.md](../contracts/search.md) | [api/storefront/catalog.md](../api/storefront/catalog.md) | D03-10; versioned Persian projection/current hydration; suggestions gated |
+| SEARCH-002 | [contracts/search.md](../contracts/search.md) | [api/storefront/catalog.md](../api/storefront/catalog.md) | D03-10; versioned Persian projection/current hydration; suggestions gated |
+| SEARCH-003 | [contracts/search.md](../contracts/search.md) | [api/storefront/catalog.md](../api/storefront/catalog.md) | D03-10; versioned Persian projection/current hydration; suggestions gated |
+| SEARCH-004 | [contracts/search.md](../contracts/search.md) | [api/storefront/catalog.md](../api/storefront/catalog.md) | D03-10; versioned Persian projection/current hydration; suggestions gated |
+| PRICE-001 | [domain/pricing.md](../domain/pricing.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-05/06; exact unit and immutable timeline; Finance gate |
+| PRICE-002 | [domain/pricing.md](../domain/pricing.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-05/06; exact unit and immutable timeline; Finance gate |
+| INV-001 | [domain/inventory.md](../domain/inventory.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-07; locked balances/movements; account key/unit/source gate |
+| INV-002 | [domain/inventory.md](../domain/inventory.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-07; locked balances/movements; account key/unit/source gate |
+| PROMO-001 | [domain/promotions.md](../domain/promotions.md) | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | Recommendation; base/comparison facts retained, optional rules gated |
+| PROMO-002 | [domain/promotions.md](../domain/promotions.md) | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | Recommendation; base/comparison facts retained, optional rules gated |
+| CART-001 | [domain/cart.md](../domain/cart.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; server intent, current quote and ownership/merge gate |
+| CART-002 | [domain/cart.md](../domain/cart.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; server intent, current quote and ownership/merge gate |
+| CART-003 | [domain/cart.md](../domain/cart.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; server intent, current quote and ownership/merge gate |
+| CART-004 | [domain/cart.md](../domain/cart.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; server intent, current quote and ownership/merge gate |
+| CHECKOUT-001 | [domain/checkout.md](../domain/checkout.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; accepted quote, atomic one-order workflow and policy gates |
+| CHECKOUT-002 | [domain/checkout.md](../domain/checkout.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; accepted quote, atomic one-order workflow and policy gates |
+| CHECKOUT-003 | [domain/checkout.md](../domain/checkout.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; accepted quote, atomic one-order workflow and policy gates |
+| CHECKOUT-004 | [domain/checkout.md](../domain/checkout.md) | [api/storefront/commerce.md](../api/storefront/commerce.md) | Decision; accepted quote, atomic one-order workflow and policy gates |
+| ORDER-001 | [domain/order.md](../domain/order.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-08; immutable snapshots and proposed guarded transition table |
+| ORDER-002 | [domain/order.md](../domain/order.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-08; immutable snapshots and proposed guarded transition table |
+| ORDER-003 | [domain/order.md](../domain/order.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-08; immutable snapshots and proposed guarded transition table |
+| PAY-001 | [domain/payment.md](../domain/payment.md) | [api/admin/commerce.md](../api/admin/commerce.md) | Decision; trusted verification, reference uniqueness and reconciliation |
+| PAY-002 | [domain/payment.md](../domain/payment.md) | [api/admin/commerce.md](../api/admin/commerce.md) | Decision; trusted verification, reference uniqueness and reconciliation |
+| PAY-003 | [domain/payment.md](../domain/payment.md) | [api/admin/commerce.md](../api/admin/commerce.md) | Decision; trusted verification, reference uniqueness and reconciliation |
+| AUTH-001 | [domain/identity.md](../domain/identity.md) | [api/storefront/identity.md](../api/storefront/identity.md) | Decision; realm/session/proof separation and channel/recovery gates |
+| AUTH-002 | [domain/identity.md](../domain/identity.md) | [api/storefront/identity.md](../api/storefront/identity.md) | Decision; realm/session/proof separation and channel/recovery gates |
+| CUST-001 | [domain/customer.md](../domain/customer.md) | [api/storefront/identity.md](../api/storefront/identity.md) | Decision; profile/address ownership; saved-set/migration scope gated |
+| CUST-002 | [domain/customer.md](../domain/customer.md) | [api/storefront/identity.md](../api/storefront/identity.md) | Decision; profile/address ownership; saved-set/migration scope gated |
+| REVIEW-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| CONT-001 | [domain/content.md](../domain/content.md) | [api/admin/content.md](../api/admin/content.md) | Decision; first-party revisions/review/media links; governance gate |
+| CONT-002 | [domain/content.md](../domain/content.md) | [api/admin/content.md](../api/admin/content.md) | Decision; first-party revisions/review/media links; governance gate |
+| SEO-URL-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| SEO-META-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| SEO-DATA-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| SEO-MAP-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| ANALYTICS-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| NOTIFY-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| OPS-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| OPS-002 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-PROD-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| ADMIN-DATA-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| ADMIN-VAR-001 | [domain/catalog.md](../domain/catalog.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-02; Product/SKU separate, identity/publication gates retained |
+| ADMIN-MEDIA-001 | [domain/media.md](../domain/media.md) | [api/admin/catalog.md](../api/admin/catalog.md) | Decision; pinned source, manifest readiness and reference/retire guard |
+| ADMIN-PRICE-001 | [domain/pricing.md](../domain/pricing.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-05/06; exact unit and immutable timeline; Finance gate |
+| ADMIN-INV-001 | [domain/inventory.md](../domain/inventory.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-07; locked balances/movements; account key/unit/source gate |
+| ADMIN-CAT-001 | [domain/taxonomy.md](../domain/taxonomy.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-03; taxonomy guard, memberships and route impact |
+| ADMIN-BRAND-001 | [domain/taxonomy.md](../domain/taxonomy.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-03; independent brand identity and reference-safe archive |
+| ADMIN-ATTR-001 | [domain/attributes.md](../domain/attributes.md) | [api/admin/catalog.md](../api/admin/catalog.md) | D03-04; typed attributes, option vocabulary and immutable identity |
+| ADMIN-ORDER-001 | [domain/order.md](../domain/order.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-08; immutable snapshots and proposed guarded transition table |
+| ADMIN-ORDER-002 | [domain/order.md](../domain/order.md) | [api/admin/commerce.md](../api/admin/commerce.md) | D03-08; immutable snapshots and proposed guarded transition table |
+| ADMIN-CUST-001 | [domain/customer.md](../domain/customer.md) | [api/storefront/identity.md](../api/storefront/identity.md) | Decision; profile/address ownership; saved-set/migration scope gated |
+| ADMIN-SEO-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| ADMIN-SEC-001 | [security/admin-permissions.md](../security/admin-permissions.md) | [security/sessions.md](../security/sessions.md) | D03-12; server capability/current grants, Origin/CSRF/realm guards |
+| ADMIN-AUDIT-001 | [domain/audit.md](../domain/audit.md) | [api/admin/access.md](../api/admin/access.md) | Decision; atomic redacted append and restricted reads |
+| ADMIN-CONT-001 | [domain/content.md](../domain/content.md) | [api/admin/content.md](../api/admin/content.md) | Decision; first-party revisions/review/media links; governance gate |
+| ADMIN-BULK-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-PROMO-001 | [domain/promotions.md](../domain/promotions.md) | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | Recommendation; base/comparison facts retained, optional rules gated |
+| ADMIN-CONT-002 | [domain/content.md](../domain/content.md) | [api/admin/content.md](../api/admin/content.md) | Decision; first-party revisions/review/media links; governance gate |
+| ADMIN-PAY-001 | [domain/payment.md](../domain/payment.md) | [api/admin/commerce.md](../api/admin/commerce.md) | Decision; trusted verification, reference uniqueness and reconciliation |
+| ADMIN-OPS-001 | [contracts/events.md](../contracts/events.md) | [api/admin/access.md](../api/admin/access.md) | D03-09; durable delivery/receipt/dead-letter recovery and safe metrics |
+| ADMIN-QUALITY-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-WORK-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-MERCH-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-MULTI-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| ADMIN-ANALYTICS-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| NFR-SEO-001 | [domain/seo.md](../domain/seo.md) | [api/admin/content.md](../api/admin/content.md) | D03-11; unique route identity/history and controlled canonical; migration gated |
+| NFR-PERF-001 | [data/index-strategy.md](../data/index-strategy.md) | [contracts/search.md](../contracts/search.md) | Recommendation; bounded query/fanout and measured compatibility gate |
+| NFR-PERF-002 | [data/index-strategy.md](../data/index-strategy.md) | [contracts/search.md](../contracts/search.md) | Recommendation; bounded query/fanout and measured compatibility gate |
+| NFR-A11Y-001 | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | [api/conventions.md](../api/conventions.md) | Recommendation/deferred scope; existing acceptance retained, owner inputs before feature implementation |
+| NFR-SEC-001 | [security/admin-permissions.md](../security/admin-permissions.md) | [security/sessions.md](../security/sessions.md) | D03-12; server capability/current grants, Origin/CSRF/realm guards |
+| NFR-SEC-002 | [security/admin-permissions.md](../security/admin-permissions.md) | [security/sessions.md](../security/sessions.md) | D03-12; server capability/current grants, Origin/CSRF/realm guards |
+| NFR-SEC-003 | [security/admin-permissions.md](../security/admin-permissions.md) | [security/sessions.md](../security/sessions.md) | D03-12; server capability/current grants, Origin/CSRF/realm guards |
+| NFR-SEC-004 | [security/admin-permissions.md](../security/admin-permissions.md) | [security/sessions.md](../security/sessions.md) | D03-12; server capability/current grants, Origin/CSRF/realm guards |
+| NFR-AVAIL-001 | [contracts/events.md](../contracts/events.md) | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | Decision; replay/recovery design; RPO/RTO/retention not measured or approved |
+| NFR-MAINT-001 | [domain/domain-map.md](../domain/domain-map.md) | [data/constraints.md](../data/constraints.md) | Confirmed ownership plus detailed owner/aggregate/constraint decisions |
+| NFR-SCALE-001 | [data/index-strategy.md](../data/index-strategy.md) | [contracts/search.md](../contracts/search.md) | Recommendation; bounded query/fanout and measured compatibility gate |
+| NFR-OBS-001 | [contracts/events.md](../contracts/events.md) | [api/admin/access.md](../api/admin/access.md) | D03-09; durable delivery/receipt/dead-letter recovery and safe metrics |
+| NFR-AUDIT-001 | [domain/audit.md](../domain/audit.md) | [api/admin/access.md](../api/admin/access.md) | Decision; atomic redacted append and restricted reads |
+| NFR-REC-001 | [contracts/events.md](../contracts/events.md) | [implementation/phase-04-entry.md](../implementation/phase-04-entry.md) | Decision; replay/recovery design; RPO/RTO/retention not measured or approved |
+| NFR-INT-001 | [data/concurrency.md](../data/concurrency.md) | [api/conventions.md](../api/conventions.md) | Decision; owner Unit of Work, constraint/idempotency/error contract |
+| NFR-INT-002 | [data/concurrency.md](../data/concurrency.md) | [api/conventions.md](../api/conventions.md) | Decision; owner Unit of Work, constraint/idempotency/error contract |
+| NFR-PRIV-001 | [security/data-boundaries.md](../security/data-boundaries.md) | [domain/audit.md](../domain/audit.md) | Decision; field scopes, redaction, retention holds and purpose gates |
+| NFR-I18N-001 | [contracts/search.md](../contracts/search.md) | [data/conventions.md](../data/conventions.md) | Decision; versioned normalization, explicit UTC/calendar and Money boundary |
+
+All mapped owners expand to physical records in the [relational model](../data/relational-model.md), DB versus owner checks in [constraints](../data/constraints.md), query/index rationale in [index strategy](../data/index-strategy.md), and write interleavings in [concurrency](../data/concurrency.md). No architecture/ADR or source capture was rewritten to justify a new business rule.
+
+## Phase 03.5 decision closure trace
+
+Authority: [owner-approved DC35 decisions](phase-03-5-decision-closure.md). Requirement definitions and original97 evidence rows remain byte-preserved; the97 detailed mappings remain historically visible. This delta supersedes their former first-slice gate annotations without claiming all production/Checkout requirements have been implemented. All20 ADRs were reviewed and retained; no superseding ADR is necessary.
+
+| Decision | Earlier requirement / ADR | Updated detail, API and validation | Current disposition |
+| --- | --- | --- | --- |
+| DC35-01 | OWN-001, CAT-VAR-001; ADR0001/0002/0007 | [domain map](../domain/domain-map.md), [relational keys](../data/relational-model.md), [slice](../implementation/product-vertical-slice.md); C35-01/02 | Q-COM-02 Resolved, marketplace Later architecture extension |
+| DC35-02 | CAT-PROD-001, CAT-STATE-001, API-002; ADR0015/0020 | [Catalog eligibility](../domain/catalog.md), [eligibility API](../api/admin/catalog.md); V35-16/17, C35-03 | Q-COM-01 V1 mechanism Resolved, legal class policy D |
+| DC35-03 | CAT-VAR-001, ADMIN-VAR-001; ADR0007/0008 | [SKU constraints](../data/constraints.md), [SKU schemas](../api/schemas.md); V35-01/02/18 | Q-CAT-01 core Resolved, import/barcode refinements E |
+| DC35-04 | CAT-PROD-001, CAT-TAX-001, CAT-MEDIA-001, CAT-STATE-001; ADR0010/0011/0013 | [readiness](../domain/catalog.md), [publish API](../api/admin/catalog.md), [SEO fallback](../domain/seo.md); V35-03/04/05/06/15/19 | Q-CAT-02 Resolved, no stock/Brand/custom SEO gate |
+| DC35-05 | INV-001/002, ADMIN-INV-001; ADR0007/0008/0016 | [Inventory](../domain/inventory.md), [stock API](../api/admin/commerce.md), [locking](../data/concurrency.md); V35-10/13/20/21 | Q-INV-01 core Resolved, regulated operations D; Q-INV-02 C |
+| DC35-06 | PRICE-001, NFR-INT-002; ADR0007/0020 | [Money](../contracts/money.md), [PriceInput](../api/schemas.md); M35-01/02/03/04/15/19/20/21/22/23 | Q-PRI-01 IRR/unit conversion Resolved, provider declaration C |
+| DC35-07 | PRICE-001/002; ADR0007/0020 | [rounding boundary](../contracts/money.md), [price timeline](../domain/pricing.md); M35-05..14, V35-12/14 | Q-PRI-01 consumer rounding Resolved; accounting overrides C |
+| DC35-08 | PRICE-001, CHECKOUT-003, API-002; ADR0002/0020 | [Tax port](../domain/tax.md), [OfferView](../api/schemas.md); V35-22, C35-13/14 | Q-PRI-01 tax remainder C, no foundation/slice coupling |
+| DC35-09 | ADMIN-SEC-001, NFR-SEC-001/002/003/004; ADR0014/0015 | [40 capabilities/templates](../security/admin-permissions.md), [staff profile](../security/sessions.md), [access API](../api/admin/access.md); V35-07/08/09/23/24 | Q-ADM-01 Resolved; named assignments/provisioning later execution |
+| DC35-10 | ADMIN-PROD-001, ADMIN-CONT-001, ADMIN-SEC-001; ADR0015 | [Catalog](../domain/catalog.md), [Content](../domain/content.md), [SEO API](../api/admin/content.md); V35-07/16/24 | Q-CON-01 V1 permissions Resolved, production content ownership D |
+
+[Validation checklist](../testing/phase-03-5-validation.md) and [contract cases](../testing/phase-03-5-contract-cases.md) distinguish reviewed design from runtime tests. [Question register](open-questions.md#phase-035-disposition) covers every original question; A=0/B=0. Current [first-slice](../implementation/product-vertical-slice.md) and [Phase 04 entry](../implementation/phase-04-entry.md) readiness is PASS.

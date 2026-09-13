@@ -19,3 +19,18 @@ Desktop.ini
 .env.*
 !.env.example
 !.env.*.example
+
+# Phase 04 isolated compatibility artifacts (never committed)
+/.phase04-spike/
+/.tools/
+
+# Reproducible foundation outputs and local infrastructure
+node_modules/
+.pnpm-store/
+.local/
+**/dist/
+**/.next/
+**/.test-build/
+**/*.tsbuildinfo
+/test-results/
+/playwright-report/

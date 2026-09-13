@@ -1,0 +1,98 @@
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import type { BackendConfig } from './config/environment.js';
+import type { Logger } from './foundation/logging.js';
+import { createDatabase } from './foundation/database.js';
+import { createQueueRuntime } from './foundation/jobs.js';
+import { createProblem } from './foundation/problem.js';
+import type { Telemetry } from './foundation/telemetry.js';
+export async function startWorker(config: BackendConfig, telemetry: Telemetry, logger: Logger) {
+  const database = createDatabase(config.database, logger);
+  const boss = createQueueRuntime(config.database, logger);
+  try {
+    await boss.start();
+    await database.checkReadiness();
+  } catch {
+    await boss.stop();
+    await database.close();
+    throw new Error('Worker dependencies unavailable');
+  }
+  let closing = false;
+  const server = createServer((request, response) => {
+    const requestId = randomUUID();
+    response.setHeader('X-Request-Id', requestId);
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    request.resume();
+    const route =
+      request.url === '/health/live' || request.url === '/health/ready'
+        ? request.url
+        : '_unmatched_';
+    const span = telemetry.tracer.startSpan('worker ' + route);
+    const begin = performance.now();
+    const finish = (status: number, body: unknown) => {
+      response.statusCode = status;
+      response.setHeader(
+        'Content-Type',
+        status === 200 ? 'application/json' : 'application/problem+json',
+      );
+      response.end(JSON.stringify(body));
+      const durationMs = performance.now() - begin;
+      telemetry.requests.add(1, { route, statusClass: Math.floor(status / 100) + 'xx' });
+      telemetry.duration.record(durationMs, { route });
+      logger(status >= 500 ? 'error' : 'info', 'RequestCompleted', {
+        requestId,
+        traceId: span.spanContext().traceId,
+        route,
+        status,
+        durationMs,
+      });
+      span.end();
+    };
+    if (request.method !== 'GET' || route === '_unmatched_') {
+      const p = createProblem('ResourceNotFound', requestId);
+      finish(p.status, p);
+      return;
+    }
+    if (route === '/health/live') {
+      finish(200, { status: 'ok' });
+      return;
+    }
+    if (closing) {
+      const p = createProblem('ServiceUnavailable', requestId);
+      finish(p.status, p);
+      return;
+    }
+    void database.checkReadiness().then(
+      () => finish(200, { status: 'ok' }),
+      () => {
+        const p = createProblem('ServiceUnavailable', requestId);
+        finish(p.status, p);
+      },
+    );
+  });
+  server.requestTimeout = 10000;
+  server.headersTimeout = 10000;
+  server.keepAliveTimeout = 5000;
+  try {
+    server.listen(config.workerPort, config.host);
+    await once(server, 'listening');
+  } catch {
+    await boss.stop();
+    await database.close();
+    throw new Error('Worker listener unavailable');
+  }
+  return {
+    close: async () => {
+      closing = true;
+      server.close();
+      server.closeIdleConnections();
+      await once(server, 'close');
+      await boss.stop({ timeout: 3000 });
+      await database.close();
+    },
+  };
+}

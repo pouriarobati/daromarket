@@ -1,12 +1,13 @@
 # Project status
 
-Updated: 2026-09-11.
+Updated: 2026-09-13.
 
 ## Current Phase
 
-02 — Technology Stack, Software Architecture & Architecture Decision Records.
+Phase 04: Complete â€” Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation.
 
-**Phase 02 status: architectural review PASS; documentation/ADR contract hardening complete, with offline validation passed.** Phase 00 and Phase 01 are complete within their recorded bounds. The subsequent user review explicitly preserves the core architecture. Unanswered business policies, procurement, exact dependency pins and final designs are not automatically approved. No application implementation has started.
+**Phase 04 status: PASS.** The isolated Windows/Linux compatibility spike selected exact pins, the complete spike was deleted, final dependencies were installed clean from the frozen lockfile, and all foundation gates passed. Final Linux validation includes13 Node tests, real Chromium153.0.8010.12, all app builds, strict TypeScript6, lint, formatting and audit. Phase03/03.5 and the original20 ADRs remain preserved. See [final validation](testing/phase-04-validation.md), [compatibility](implementation/technology-compatibility.md) and [ADR conformance](testing/architecture-conformance-phase-04.md).
+
 
 ## Completed
 
@@ -26,36 +27,52 @@ Updated: 2026-09-11.
 - [20 ADRs](decisions/README.md), preserving approved ownership text; [fitness rules](architecture/fitness-rules.md), [97-requirement architecture trace](architecture/requirements-traceability.md), all [23 question impacts](architecture/open-question-impact.md) and [Phase 03 handoff](architecture/phase-03-input.md).
 - Durable AGENTS instructions updated for the selected architecture and continuing no-implementation/design/business gates.
 - [Phase 02 validation](testing/phase-02-validation.md) and [41-task coverage](testing/phase-02-task-checklist.md). The existing A11Y/I18N requirements now have evidence trace rows and are counted by the corrected validator; no requirement definitions changed.
-- Subsequent documentation-only hardening: atomic OutboxEvent versus pg-boss execution, durable delivery/receipt/retry/dead-letter/retention contracts, explicit Persian Search Projection and authoritative commerce hydration, Storefront server → API isolation, full Admin browser security and media partial-failure/race contracts.
+- Subsequent documentation-only hardening: atomic OutboxEvent versus pg-boss execution, durable delivery/receipt/retry/dead-letter/retention contracts, explicit Persian Search Projection and authoritative commerce hydration, Storefront server â†’ API isolation, full Admin browser security and media partial-failure/race contracts.
 - All 20 ADR revisit conditions reviewed; approved core retained. Phase 03 mandatory model coverage/unknown-rule deadlines and Phase 04 exact-version compatibility/lockfile gate are explicit. TypeScript 6.x remains initial compiler pending the 7.1+ API/ecosystem/no-regression gate.
+
+- Phase 03 detailed domains/data/API/security/Search/Outbox and all97 design mappings completed; original23 questions and original validation preserved.
+- Phase 03.5: [ten approved decisions](requirements/phase-03-5-decision-closure.md), exact [Money](contracts/money.md), minimal [Tax boundary](domain/tax.md), explicit stock-account creation, sale eligibility and seven role templates; [current question dispositions](requirements/open-questions.md#phase-035-disposition).
+- [Post-closure revalidation](testing/phase-03-5-validation.md) records23 closure checks and24 new [pseudo-test cases](testing/phase-03-5-contract-cases.md). Offline checks only; no runtime claim.
 
 ## Blockers and unverified work
 
+Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map.md); [table/type/null/key inventory](data/relational-model.md), [constraints](data/constraints.md), [indexes](data/index-strategy.md), [concurrency](data/concurrency.md); [Admin/Storefront schemas and operations](api/conventions.md); [permissions](security/admin-permissions.md), sessions/privacy; [Outbox events](contracts/events.md) and [Persian Search](contracts/search.md); [first product slice](implementation/product-vertical-slice.md) and [entry gates](implementation/phase-04-entry.md). All 97 requirements have design mappings and all 23 questions have owner/deadline/classification. See [Phase 03 validation](testing/phase-03-validation.md) and [24 checks](testing/phase-03-task-checklist.md) for verification and limits. Original Phase 03 started from clean `30c0f33`; Phase 03.5 continued its existing uncommitted files without reset. No prior architecture/ADR/source evidence was changed.
+
 | Area | Status / consequence |
 | --- | --- |
-| Approved final UI/UX assets | Unavailable through Phase 02. Final Design System and pixel-level Storefront/Admin implementation remain blocked; logical architecture/model design can proceed. |
+| Approved final UI/UX assets | Still unavailable at Phase04 completion. Final Design System and pixel-level Storefront/Admin implementation remain blocked; logical architecture/model design can proceed. |
 | Connected browser | Tool reported no browser available; screenshots, mobile/responsive rendering, autocomplete, and client-side selection were not verified. |
 | Cart/checkout limits | Anonymous add, quantity change, removal, same-session persistence, totals and populated checkout source verified. Browser UX, longer-term persistence, price/stock refresh, address-dependent delivery, coupon validation and final guest eligibility remain unverified. |
 | Authenticated account/orders | No accounts, OTPs, or credential submissions; successful auth, addresses/profile/history/session behavior unknown. |
 | Payment and order execution | Deliberately not attempted. Zibal's checkout label was observed; active provider contracts, state transitions, reconciliation and refund policy require business evidence. |
-| Business validation and operational data | [Open questions](requirements/open-questions.md) remain unanswered; public source does not establish internal data model, actual stock, regulated-sales scope, traffic value or SLOs. |
-| Detailed model/contract freeze | Seller scope, product/SKU identity, stock source/location/lot/expiry, monetary unit/tax/rounding, guest/address/shipping, reservation/refund and staff/content policy require answers at the [documented deadlines](architecture/open-question-impact.md). Independent Phase 03 design can begin. |
-| Technology/provider integration verification | Families retained; mandatory Phase 04 exact-version compatibility spike and committed lockfile before any feature development. Iranian hosting/network/S3/OTLP access and operating costs remain procurement/deployment gates. No spike or package installation has occurred. |
+| Business validation and operational data | Approved parts are Resolved in [current questions](requirements/open-questions.md#phase-035-disposition); seven C, eight D, four E and four F dispositions remain explicit. Public evidence is not legal, migration or operational approval. |
+| Detailed model/contract freeze | PASS for foundation and first Product slice after Phase 03.5; canonical IRR, single merchant/global SKU, SKU/location DB inventory, deterministic publication and40-capability staff contracts defined. Tax/reservation/Checkout/Payment and production/later decisions remain gated. |
+| Technology/provider integration verification | Families retained; mandatory Phase 04 exact-version compatibility spike and committed lockfile before any feature development. Iranian hosting/network/S3/OTLP access and operating costs remain procurement/deployment gates. Exact pins and final clean validation are PASS. Production procurement/network/deployment gates remain separate. |
 | Recovery/performance/retention | Proposed targets are Recommendations; no RPO/RTO/SLO or legal retention commitment approved or experimentally achieved. |
 
-These are evidence limitations and dependent design/implementation gates, not reasons to invent behavior or block unrelated work. Phase 03 readiness is **PASS to begin**, with model/API freeze gates explicitly retained; this is not launch or payment readiness.
+These are scope-specific evidence and production/feature gates. Phase 04 readiness is **PASS**: repository structure, compatibility method, database tooling/foundational interfaces and first-slice contracts are sufficiently defined. Phase04 compatibility and runtime checks have now passed; approved final designs still gate pixel-level UI work.
 
 ## Not Started
 
-- Phase 03 detailed database schema/API contracts and final business state-machine specifications.
-- Application manifests/scaffolds/package installation, database schema/migrations and runtime implementation.
-- Storefront or Admin implementation.
+- Remaining Tax/Checkout/Payment/production/later-feature business approvals; actual named staff provisioning and operational configuration.
+- Commerce schemas/migrations and business implementation; Phase 04 technical scaffolds now exist.
+- Production Storefront/Admin features and approved visual design; technical bootstrap screens now exist.
 - Authentication/payment integration or real capture.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
 - Final design analysis/visual implementation.
 
 ## Next Phase
 
-03 — Detailed Domain Model, Database Schema & API Contracts.
+05 â€” First Production Vertical Slice: Admin â†’ Catalog â†’ Publish â†’ Storefront.
 
-Follow the [Phase 03 input](architecture/phase-03-input.md). Future tasks must update this file while distinguishing observed behavior, selected architecture, business approval and implemented/tested behavior. No application work is authorized merely by completing Phase 02.
+Technical entry: **PASS**. Follow the [approved slice](implementation/product-vertical-slice.md), [Phase03.5 decisions](requirements/phase-03-5-decision-closure.md) and [final Phase04 findings](testing/phase-04-validation.md). Approved final Storefront/Admin designs are still unavailable and gate pixel-level visual implementation; no final UI may be invented. Checkout/Payment/regulated-policy/production operations remain separately scoped gates.
+
+## Phase04 delivered
+
+- Exact Node24.21.0, pnpm12.3.4 and TypeScript6.0.3; reviewed framework/runtime pins and a single logical pnpm lockfile.
+- Three independent application roots and one API/worker backend artifact; technical SSR/Admin routing/health only.
+- Strict environment validation, public/private separation, safe Problem Details/JSON logs, HTTP safeguards and stable OTel traces/metrics.
+- Local PG18.6 and S3, runtime/migration/test-role separation, Kysely CLI, pg_trgm and pg-boss12.19.1 compatibility; no commerce migration or empty baseline.
+- Enforced import/configuration boundaries,13 final Node tests, Chromium E2E, portable root commands, three non-root runtime Docker targets and a pinned CI wrapper.
+- [Final audit](testing/phase-04-final-audit.json):0 known advisories. [Source checkpoint](testing/phase-04-final-checkpoint.json): exact lockfile/source hashes;85 input hashes preserved across Git filtering.
+- Complete spike cleanup; final local services and data volumes preserved. No remote/commit/deployment, Product CRUD, fake commerce API/data, Marketplace architecture or invented production UI.

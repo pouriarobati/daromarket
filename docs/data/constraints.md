@@ -1,0 +1,36 @@
+# Constraint and invariant allocation
+
+DB = PostgreSQL-enforced row/FK/unique rule; Owner = application invariant enforced on the primary inside a documented lock/transaction; Gate = missing business rule that prevents physical freeze. Neither CHECK subqueries nor a unique index alone prevent every commerce race. [PostgreSQL constraint semantics](https://www.postgresql.org/docs/18/ddl-constraints.html) and [lock behavior](https://www.postgresql.org/docs/18/explicit-locking.html) support the chosen mechanisms.
+
+| Invariant / related records | DB enforcement | Owner enforcement / gate |
+| --- | --- | --- |
+| Identity / all tables | UUID PK, NOT NULL, RESTRICT FKs; composite owner FKs | authorization before object read/write; no public-number authorization |
+| Product primary category | deferred FK(product_id,primary_category_id) to membership | at least one active membership on publish; primary must belong to it; DC35-04 |
+| SKU belongs to product | FK plus unique(id,product_id); option composite FKs; unique product/signature | exact axis coverage, canonical ordered signature under structural lock |
+| SKU code / barcode | required nonempty code COLLATE C globally UNIQUE across statuses; barcode nullable/non-unique | trim/NFC code before insert; immutable identity, no reuse after archive; exact Product axis signature, empty for simple SKU; barcode import/scanning refinements E |
+| Taxonomy order / cycle | no self-parent, deferred sibling-position unique with null roots distinctness disabled | structure guard serializes ancestry traversal/move/reorder; reject inactive parent and archived impact |
+| Brand / attribute retirement | FKs retain identity | lock reference guards; no published reference to retired definition/brand; synchronous projection updates |
+| Typed attributes | exactly one non-null typed column; controlled value/definition composite FK; unique assignments | kind/scope/unit and multiplicity checks under definition lock; no used-kind reinterpretation |
+| Product/SKU media | unique positions/asset usage and partial primary unique | ready manifest/reference guard, parent ownership, required primary policy, delete race guard |
+| Money and price | canonical IRR unit FK, numeric integer scale, selling >0 and divisible by10, comparison >= selling and divisible by10; valid interval shape | exact PriceInput parse/convert and consumer-price-v1 quantization before cast; preserve original input/rounding version; non-overlap under timeline lock; final tax C |
+| Price head | selected revision composite FK, unique revision/start | selected full timeline update only; immutable history privileges; expected version |
+| Stock location / balance | stock_location code UNIQUE; at most one active location partial unique; inventory_account UNIQUE(sku_id,stock_location_id); onHand >= reserved >=0 | owner provisioning ensures exactly one active logical location; whole SKU units; DB authority; opening/adjustment movement in same transaction; no direct Product.stock |
+| Reservation account/SKU | composite FK(account_id,sku_id) to inventory_account(id,sku_id); positive whole quantity | Q-INV-02 allocation/TTL/backorder policy C; terminal CAS; expiry and payment same locks |
+| Sale eligibility / publication | four-state CHECK; history UNIQUE(product_id,product_version), append-only | catalog.product.publish plus current version; eligibility separate from publication; no positive-stock, Brand or custom-SEO requirement; relevant edits reset pending_review; no maker/checker |
+| Customer/staff realm | fixed child realm CHECK + composite Principal FK; one active TOTP factor per staff; challenge proof-kind shape | staff-session-v1 password/TOTP, bound preauth, expiry and consumed-counter CAS; customer channel/migration gates C |
+| Address ownership/default | customer FK; composite default FK | active/owned default under Customer lock; geography/required fields gate |
+| Cart ownership | exactly one customer ID or anonymous token hash; unique token; positive items; unique(cart_id,sku_id); unique conversion | single merchant; caller proof, permitted merge/lifetime policy C |
+| One order per submit/cart | unique checkoutAttemptId, convertedOrderId and publicNumber | cart lock plus permanent conversion; idempotency digest; no empty order |
+| Order snapshots / totals | insert-only members; column-level application grants deny UPDATE of root snapshot/total fields while permitting guarded state/version updates; unit/FKs and nonnegative amounts | line/allocation/tax sums under approved policy; immutable post-create totals; no historical repricing |
+| Order transitions | finite component CHECK states; unique order/version history | allowed transition table, actor policy and evidence; no generic status patch |
+| Payment reference/finalization | unique provider config/environment/kind/reference; unique settled evidence relation; one initial obligation | trusted verification/money matching; one local settlement under Order/Payment locks; distinct second success exception |
+| Attempt concurrency | partial unique unresolved attempt per payment (initiating/awaiting_customer/verifying/unknown); unique stable initiation key | unknown is not safely retryable; late contradictory facts preserved |
+| Route namespace | unique namespace/path, one entity claim per typed owner, typed target one-of/FKs, no self-target | normalization/legacy mapping, cycle and final target checks under namespace guard; slug change retains entity route ID and creates old-path alias; no historical reuse |
+| Admin roles/grants | unique permission code/role code; composite membership and admin_grant_scope PKs | exactly40 maintained capabilities, explicit default-empty per-principal delegation scope, current permission checks; no self-elevation or last-access-admin removal |
+| Audit | append-only grants, safe schema, unique operation/action/resource | redaction and privileged mutation in same transaction; correction append only |
+| Outbox / delivery / receipt | immutable envelope; unique event-per-version/type, delivery consumer pair and receipt effect key | owner mutation+required consumer registrations same connection; fenced relay and atomic consumer effect |
+| Idempotency | unique realm/owner/operation/keyHash | canonical digest, permission/owner recheck, result redaction/expiry, permanent business uniqueness |
+| Media retirement / readiness | lifecycle shape, derivative manifest unique | pinned storage versions, fenced worker completion; SQL retire claim before storage cleanup |
+| Search current generation | generation/resource PK, active-generation FK, coalesced dirty-key PK | synchronous ordinary source+projection, shared/exclusive barrier, authoritative hydration |
+
+Application database roles may only mutate through their owner module interfaces; this is an architecture/runtime rule, not a claim PostgreSQL understands TypeScript module ownership. Privileged operational SQL repairs require explicit reviewed scripts, evidence, compensating history and the same concurrency analysis. Later migration validation must prove every named DB constraint and privilege against PostgreSQL 18. No migration was generated or executed here.

@@ -1,0 +1,34 @@
+# Phase 03.5 approved business decision closure
+
+Date: 2026-09-12. Authority: the [unaltered owner-supplied closure brief](../../references/external/phase-03-5-request.original.txt), SHA-256 `918718a7a6e2af4b4dc9dfd21a9f2e6baf4adbc1431e13cf0faa7f6d53b17d5a`. This is business-decision closure within the accepted architecture, not another technology-selection phase. Original Phase 03 readiness was FAIL; that dated finding remains in [validation](../testing/phase-03-validation.md). Phase 03 files were already modified/untracked at entry; they were inspected and continued, not reset or replaced from Git.
+
+## Confirmed decisions
+
+| ID | Owner-approved decision | Closed contract / residual boundary |
+| --- | --- | --- |
+| DC35-01 | V1 is single-merchant: Daromarket/operating pharmacy is the commerce seller of record | no Seller entity/scope/cart/commission/payout/splitting/settlement abstraction; suppliers/manufacturers are separate future procurement/metadata concepts; marketplace is Later / architecture extension |
+| DC35-02 | Explicit Product sale eligibility: pending_review, approved, restricted, rejected; independent from Catalog existence/publication | minimal current status plus attributed history, no regulatory engine; authoritative legal class policy remains production gate D |
+| DC35-03 | Every purchasable unit is a distinct stable SKU; one or many per Product; globally unique SKU code; deterministic variant combinations | single-SKU Product uses empty option signature; no Product-ID substitution; barcode/source migration refinements do not block ordinary SKU CRUD |
+| DC35-04 | Publish requires valid title/unique slug/category, at least one enabled SKU with valid price, ready primary Product image, non-archived Product and domain validity | zero inventory permitted; optional Brand and deterministic SEO fallbacks are not independent blockers; backend readiness owns the rule |
+| DC35-05 | Daromarket DB is V1 stock authority; SKU plus StockLocation balance, one active logical location initially | onHand/reserved/available and immutable movements; no ERP/WMS authority/integration or multi-warehouse fulfillment in first slice; reservation policy belongs to Checkout |
+| DC35-06 | Canonical persisted Money is exact IRR; TOMAN is input/display only; 1 toman = 10 IRR | [central Money contract](../contracts/money.md); no second currency/FX model; provider units declared at adapter boundary |
+| DC35-07 | Full exact arithmetic then ROUND_HALF_UP to whole toman (10 IRR) at the defined consumer-price boundary | one quantization after exact per-SKU base/sellable-price expression; no repeated operand rounding; tax/line/accounting overrides wait for Checkout |
+| DC35-08 | Explicit tax-classification/policy boundary; no invented rate/exemption | base/sellable price distinct from uncalculated consumer payable; Tax/Checkout gate C, not bootstrap/Product/media/base price/inventory/publish/PLP/PDP |
+| DC35-09 | Existing 40 capability codes remain authoritative; roles configurable; high-impact capabilities separate | seven initial configurable templates; no role-name branches or automatic all-powerful account |
+| DC35-10 | No universal two-person maker/checker in V1; editing and publishing require their respective capabilities | catalog.product.publish authorizes product publication; editor may separately receive it; future class-specific review is an explicit production/later requirement |
+
+## Engineering refinements within those decisions
+
+These are explicit implementation choices, not additional owner statements or legal conclusions:
+
+- Preserve UUID identity and existing table/operation names. SKU code is a required stable opaque text identifier, trimmed/NFC, case-sensitive; UNIQUE across all statuses, no reuse after archive. A barcode remains optional descriptive text with no uniqueness/GTIN claim until the relevant import/scanning feature is approved. No search folding is applied to identifiers. Existing full option-signature uniqueness (including archived records) preserves identity and satisfies the approved active-duplicate prohibition.
+- V1 stock quantity counts whole SKU units (`bigint`, API decimal string, quantityUnit=`each`); one SKU can represent a bottle/pack. Fractional dispensing, lot/expiry/recall and multi-location allocation require their own explicit feature/production decisions, not generic JSON dimensions. A named logical location is deployment configuration, not a guessed physical warehouse/address.
+- Preserve exact `numeric(38,0)` and MoneyUnit reference; constrain the V1 unit to IRR/rial/scale0. Initial paid base-price periods are positive multiples of10 IRR after the approved boundary; free/zero-price selling remains a separately scoped later feature. Zero Money for balances/explicit calculated results is not “missing price.” Storage range is a technical limit, not a legal price/margin policy.
+- Publication may expose an informational Product regardless of saleEligibilityStatus; selling requires approved status. `restricted` has no automatic bypass/rule engine. New Product starts pending_review. Only catalog.product.publish may change eligibility through a separate audited command; ordinary content edit cannot approve sale. If eligibility-affecting title/body/options/composition changes, reset to pending_review; media-alt/order and unrelated display edits do not silently approve/revoke it. The same actor can edit and publish if granted both capabilities.
+- Freeze the existing recommended staff password+TOTP flow as a technical foundation profile, with controlled provisioning, no provider dependency, and the cookie/CSRF/current-grant controls in [sessions](../security/sessions.md). No actual credentials, staff grants or accounts are created. Operational launch recovery/retention review remains distinct from implementable login contracts.
+
+## ADR compatibility review
+
+All 20 ADRs and all Phase 02 architecture documents were read/reviewed. ADR 0001 ownership and 0002–0020 module/app/SQL/REST/search/cache/media/identity/RBAC/outbox/deployment/time/runtime/payment decisions remain binding and unchanged. Their dated “business unknown” statements record what was unknown then; this closure supplies the answers without rewriting history. Single merchant, exact IRR, SKU/location stock and capability publication specialize existing owner interfaces. No ADR decision is contradicted, so no superseding ADR is needed.
+
+Current question states are in [Phase 03.5 disposition](open-questions.md#phase-035-disposition). Class A is bootstrap; B first product slice; C Checkout/Order/Payment; D production launch; E later feature; F informational. A technical compatibility test to execute during Phase 04 is not an unanswered business question preventing Phase 04 from starting. Final approved UI design and production legal/operational readiness remain separate gates.

@@ -1,0 +1,39 @@
+name: Foundation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: foundation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.3.4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm env:init
+      - run: pnpm infra:up
+      - run: pnpm db:prepare
+      - run: pnpm db:migrate
+      - run: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration
+      - run: pnpm build && pnpm format:check && pnpm audit
+      - run: python scripts/validate-foundation.py
+      - name: Pinned Linux Chromium and portable full gate
+        run: |
+          docker build -f infrastructure/Dockerfile --target validation -t daromarket-foundation-validation .
+          docker run --rm --network daromarket-foundation_default --mount type=bind,source="$PWD/.local",target=/workspace/.local,readonly daromarket-foundation-validation
+      - name: Preserve local data on teardown
+        if: always()
+        run: pnpm infra:down

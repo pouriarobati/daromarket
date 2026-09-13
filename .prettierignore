@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+.tools
+.phase04-spike
+.local
+**/.next
+**/dist
+**/.test-build
+**/src/generated.ts
+pnpm-lock.yaml
+**/next-env.d.ts
+references
+**/src/schema.generated.ts

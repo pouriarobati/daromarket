@@ -24,3 +24,6 @@ ADR 0001 is the owner-supplied approved constraint. ADRs 0002–0020 record the 
 - [0020 — Provider-neutral payment integrity](0020-payment-integrity.md).
 
 See the records below and [target architecture](../architecture/target-architecture.md), [fitness rules](../architecture/fitness-rules.md) and [open-question gates](../architecture/open-question-impact.md).
+
+
+Phase 04 adds [0021 — Supporting foundation tooling](0021-foundation-tooling.md), accepted after its isolated compatibility checks. It does not replace ADR0001–0020.

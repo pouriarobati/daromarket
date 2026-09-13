@@ -1,6 +1,6 @@
 # Material open questions
 
-Status: unanswered unless explicitly recorded otherwise. These questions affect business scope or architecture; they do not erase the observations already documented. Owners below are proposed responsible roles. Discovery can proceed; dependent implementation must wait where stated.
+Current status: the Phase 03.5 disposition below supersedes the dated Phase 01/02 question text and Phase 03 classifications. Ten owner-approved decisions are recorded in [decision closure](phase-03-5-decision-closure.md). These questions affect business scope or architecture; they do not erase the observations already documented. Owners below are proposed responsible roles. Discovery can proceed; dependent implementation must wait where stated.
 
 Phase 02 reviews every question in the [architecture impact register](../architecture/open-question-impact.md), including Phase 03 ability to proceed, temporary abstractions and decision deadlines. No business answer has been silently supplied by technology selection.
 
@@ -31,3 +31,69 @@ Phase 02 reviews every question in the [architecture impact register](../archite
 | Q-INF-03 / Infrastructure | Can an isolated browser/test session be made available for outstanding interactive validation? | Needed for mobile rendering, autocomplete, dynamic variant selection, browser cart persistence and checkout validation. HTTP add/update/remove and populated checkout source are already documented. | Yes for this bounded discovery; browser-specific behavior remains unverified. | Technical owner |
 
 Approved final UI/UX source intake remains separately unavailable in the [design manifest](../design/design-manifest.md). Visual validation is blocked until those assets are supplied.
+
+## Phase 03 disposition
+
+Historical result on 2026-09-11 (superseded by Phase 03.5 below): all 23 original questions remained unanswered. A focused clarification request was issued during Phase 03; no answer is inferred from silence or a request to continue. Classification below concerns **dependent implementation**, not permission to continue independent documentation. Blocking Phase 04 means database foundation/first product slice cannot be frozen. Blocking later feature preserves an explicit port without enabling the feature. Non-blocking means this evidence gap does not prevent the current model contract; it can still matter to later UX verification.
+
+| Question | Classification | Affected design / safe boundary | Required answer deadline |
+| --- | --- | --- | --- |
+| Q-COM-01 | Blocking Phase 04 | regulated sales/product scope; Catalog policy and content-review capability, no inferred medical/commercial eligibility | before first publish policy/schema validators; product owner |
+| Q-COM-02 | Blocking Phase 04 | single/multi seller; SKU/barcode/cart/account identity keys; no default seller/warehouse or generic JSON scope | before relational key freeze; business owner |
+| Q-CAT-01 | Blocking Phase 04 | SKU axes/code/barcode/unit/measurement semantics; separate Product/SKU and typed options are safe | before SKU/quantity unique/type constraints; catalog owner |
+| Q-CAT-02 | Blocking Phase 04 | required SKU/price/media/category/stock for publication; explicit readiness issues | before enable/publish validators and vertical-slice acceptance; catalog owner |
+| Q-INV-01 | Blocking Phase 04 | stock source/account grain/locations/batch/expiry/freshness; balance/movement interface safe, account key/API gated | before inventory schema/account registration/first stock display; inventory lead |
+| Q-INV-02 | Blocking later feature | hold TTL, backorder, release/commit point; atomic Reservation interface with policy disabled | before checkout/reservation/payment-finalization implementation; inventory/order operations |
+| Q-PRI-01 | Blocking Phase 04 | Money unit/currency/scale/range/tax/rounding; exact string/scaled-integer interface, no seed/conversion | before price schema/API and Finance fixtures; Finance |
+| Q-PRI-02 | Blocking later feature | stacking/coupons/schedule/minimum-margin/customer pricing; DiscountResult interface, optional features inactive | before promotion/scheduled-price schema/API and launch scope acceptance; commercial lead |
+| Q-PAY-01 | Blocking later feature | provider/merchant/env/query/reconciliation; provider-neutral attempt/evidence port | before gateway adapter/settlement workflow; Finance |
+| Q-PAY-02 | Blocking later feature | cancellation/refund/failed/duplicate-money handling; proposed guarded Order transitions and exception ledger | before order/payment transition activation or refund design; Finance/operations |
+| Q-FUL-01 | Blocking later feature | geography/address/delivery/cost/cutoffs; versioned ShippingQuote port, no advertised-threshold default | before CheckoutAddress/Shipping/fulfillment contracts freeze; fulfillment lead |
+| Q-FUL-02 | Blocking later feature | returns/damage/temperature/delivery-failure; immutable facts and exception capability | before fulfillment/return implementation and launch policy; fulfillment lead |
+| Q-CUS-01 | Blocking later feature | guest eligibility, required identity/address, cart lifetime/merge/count; owner-bound Cart and nullable guest concept only | before cart/checkout/customer physical requiredness and session activation; product owner |
+| Q-CUS-02 | Blocking later feature | credentials/accounts/addresses/orders/wishlist migration and continuity; separate realm/Profile/Address/saved-set ports | before customer auth/migration/self-service scope and data mapping; product/support |
+| Q-ADM-01 | Blocking Phase 04 | approved roles/grantable set/staff bootstrap/proof policy; concrete capability catalog, unassigned proposed bundles | before first Admin identity/authorization setup or privileged slice; operations owner |
+| Q-ADM-02 | Blocking later feature | bulk/import/export/moderation/approval/merchandising scope; single-resource commands plus explicit deferred features | before operational launch scope and any bulk/moderation schema/API; operations owner |
+| Q-SEO-01 | Blocking later feature | traffic/backlink/value evidence; preserve all route identities/candidate mapping | before legacy URL retirement/redirect migration; SEO owner |
+| Q-SEO-02 | Blocking later feature | intended landings/hierarchy/facets; stable route/metadata policy interface | before legacy URL/indexability/sitemap rollout; SEO/content |
+| Q-CON-01 | Blocking Phase 04 | product warnings/health/legal review ownership; immutable content review/publish guard | before public product/content publication; qualified content reviewer |
+| Q-CON-02 | Blocking later feature | locales/scheduling/history/merchandising; versioned Content and relational links, extra behavior disabled | before expanded content scope/API and publishing schedule; content lead |
+| Q-INF-01 | Blocking later feature | traffic/SLO/RPO/RTO/retention/geography; measured acceptance method, cleanup disabled until retention approved | before production infrastructure sizing/retention/session operational configuration and launch; technical/business owners |
+| Q-INF-02 | Blocking later feature | export/source/provider contract access; explicit StockSource/Payment/Migration ports | before dependent source integration/import design; technical owner; inventory subset also blocks Q-INV-01 |
+| Q-INF-03 | Non-blocking | interactive legacy UX evidence gap; preserve discovery limitations, no new crawl or inferred behavior | before claiming mobile/autocomplete/variant/browser-flow fidelity; technical owner |
+
+These are 8 Blocking Phase 04, 14 Blocking later feature and 1 Non-blocking question. Technical recommendations (fan-out/media/session/retention/rate budgets) still require compatibility/operational validation; they are not business answers. See [entry gate](../implementation/phase-04-entry.md) and [slice blockers](../implementation/product-vertical-slice.md). Final design assets are a separate UI gate and not one of the 23 business questions.
+
+## Phase 03.5 disposition
+
+2026-09-12. Authority: [DC35-01 through DC35-10](phase-03-5-decision-closure.md) and the preserved owner brief. **A=0; B=0.** All original questions remain traceable above; only the approved parts are Resolved. A=blocks Phase 04 bootstrap; B=blocks first Product slice; C=blocks Checkout/Order/Payment; D=blocks production launch; E=blocks later feature; F=non-blocking/informational. Class applies to the **remaining** question, not its resolved portion. Owners remain the proposed roles in the original register.
+
+| Question | Current status / approved closure | Class | Remaining undecidable code or operational decision / deadline |
+| --- | --- | --- | --- |
+| Q-COM-01 | Resolved V1 eligibility mechanism (DC35-02); production legal policy Open | D | authoritative allowed product classes, exceptional approval/age/prescription/region restrictions and content evidence before production sale; no category list or compliance engine invented |
+| Q-COM-02 | Resolved (DC35-01) | F | single merchant, no Seller abstraction; marketplace is an explicitly later architecture extension, not an unanswered V1 schema question |
+| Q-CAT-01 | Resolved core identity (DC35-03); legacy refinements Open | E | actual legacy code/barcode mapping, additional variant axes and any fractional dispensing before dependent import/scanning/dispensing features; required global SKU code and empty/simple or exact variant signature are implementable now |
+| Q-CAT-02 | Resolved (DC35-04) | F | deterministic product-publish-v1; active priced SKU/category/primary media required, positive stock/Brand/custom SEO not required; unpriced historical products need later migration mapping |
+| Q-INV-01 | Resolved authority/location/grain (DC35-05); regulated stock operations Open | D | confirm whether lot/expiry/quarantine/recall controls are needed for launch assortment before production inventory use; multi-location allocation is E, not V1 balance-key uncertainty |
+| Q-INV-02 | Open | C | reservation creation/TTL, backorder permission, release/commit point and shortage reconciliation must be decided before Checkout/Order stock effects; no reservation workflow in first slice |
+| Q-PRI-01 | Resolved IRR/conversion/consumer rounding (DC35-06/07/08); tax/accounting/provider units Open | C | tax classes/rates/exemptions/inclusive pricing, line/order rounding, required accounting breakdown and each provider's declared transfer unit before final-payable calculation/Checkout/Payment adapter; base price already defined |
+| Q-PRI-02 | Open | E | stacking, coupons, scheduled/customer-specific pricing and margin enforcement before advanced pricing/promotion feature; paid base/comparison prices need none of these |
+| Q-PAY-01 | Open | C | provider/merchant/environment contracts, verified amount/reference semantics and reconciliation/settlement runbook before Payment adapter activation |
+| Q-PAY-02 | Open | C | refund/cancellation/failed/duplicate-money decisions before Order transitions and refund/exception operations; no automatic refund policy |
+| Q-FUL-01 | Open | C | destination/address validators, carriers/cost/cutoff and shipping quote rules before Checkout quote/Order fulfillment configuration |
+| Q-FUL-02 | Open | D | returns, damage, temperature-control and delivery failure policy before launch fulfillment; dependent return/fulfillment actions remain disabled until then |
+| Q-CUS-01 | Open | C | guest/account eligibility, required identity/address, cart merge/lifetime/count before customer Cart/Checkout activation |
+| Q-CUS-02 | Open | C | customer proof-channel/session flow and required account continuity/migration matching before customer identity/Checkout implementation; data migration execution also a D cutover gate, saved-set expansion E |
+| Q-ADM-01 | Resolved (DC35-09/10) | F | 40 capabilities, seven configurable templates, explicit delegation scope, controlled staff-session-v1 provisioning; actual named people/grants are deployment inputs, not missing role/schema policy |
+| Q-ADM-02 | Open | E | bulk/import/export/moderation eligibility, batch failure/replay/report semantics and any class-specific approval before each expanded operational feature |
+| Q-SEO-01 | Open | D | traffic/revenue/backlink evidence and approved URL preservation/redirect mapping before production migration or URL retirement |
+| Q-SEO-02 | Open | D | intentional legacy landings/hierarchy/facets and sitemap/indexability decisions before public migration rollout; new resource routes have deterministic foundation conventions |
+| Q-CON-01 | Resolved V1 publication permissions (DC35-10); content ownership/evidence Open | D | named qualified owners and approved health/warning/legal/support material before production publication; no universal two-person requirement for ordinary catalog CRUD/publish |
+| Q-CON-02 | Open | E | additional locales/schedules and article-product merchandising scope before expansion; ordinary Persian draft/revision/publish contracts already specified |
+| Q-INF-01 | Open | D | agreed SLO/capacity/geography/RPO/RTO/retention, recovery and operating budgets before production sizing/deployment/cleanup; compatibility measurements happen during Phase 04, not before entry |
+| Q-INF-02 | Open | D | controlled real exports, data quality/continuity and source mapping before production migration; provider-specific subset also gates its C adapter, future ERP/WMS is E and not V1 stock authority |
+| Q-INF-03 | Open informational | F | legacy browser evidence needed only before claiming mobile/autocomplete/variant/browser-flow fidelity; no claim of live verification |
+
+Current distribution: C=7, D=8, E=4, F=4 (including three Resolved questions and one informational gap). Mixed rows explicitly retain their production/later parts. Mixed original gates have approved core answers plus correctly scoped residuals; publication/governance contracts no longer await business rules. All eight original Phase 04 blocker rows are resolved for the foundation/first slice. [Entry readiness](../implementation/phase-04-entry.md) and [first slice](../implementation/product-vertical-slice.md) are PASS at contract level.
+
+No deadline above is an invented calendar commitment. Feature gates remain enforced as PolicyUnresolved/disabled operations; D gates must be satisfied before production activation. Final approved design intake separately blocks pixel-level UI acceptance, not API/data/bootstrap entry.
