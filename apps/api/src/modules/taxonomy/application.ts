@@ -1,0 +1,296 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import { appendEvent, audit, value, type Schemas } from '../../foundation/records.js';
+import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
+import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+
+export async function structureVersion(tx: TransactionContext, lock = false): Promise<string> {
+  return requiredRow(
+    (
+      await sql<{
+        version: string;
+      }>`select version from taxonomy_structure where scope_code='public' ${lock ? sql`for update` : sql``}`.execute(
+        tx,
+      )
+    ).rows[0],
+  ).version;
+}
+export async function getBrand(tx: TransactionContext, id: string): Promise<Schemas['BrandAdmin']> {
+  return value(
+    tx,
+    sql`select jsonb_build_object('id',id,'version',version::text,'name',name,'description',description,'mediaAssetId',media_asset_id,'status',status) as value from brand where id=${id}`,
+  );
+}
+export async function getCategory(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['CategoryAdmin']> {
+  return value(
+    tx,
+    sql`select jsonb_build_object('id',id,'version',version::text,'name',name,'description',description,'mediaAssetId',media_asset_id,
+    'parentId',parent_id,'position',position,'status',status,'structureVersion',(select version::text from taxonomy_structure where scope_code='public')) as value from category where id=${id}`,
+  );
+}
+export async function createBrand(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['BrandCreate'],
+): Promise<Schemas['BrandAdmin']> {
+  const id = randomUUID();
+  if (input.mediaAssetId)
+    throw new DomainError('PolicyUnresolved', { reasonCode: 'BrandLogoNotInSlice' });
+  await sql`insert into brand(id,name,description,status,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},'active',${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await audit(tx, actor, 'catalog.brand.create', 'Brand', id, ['name', 'description']);
+  await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, '1', {
+    brandId: id,
+    brandVersion: '1',
+    changedFieldCodes: ['created'],
+  });
+  return getBrand(tx, id);
+}
+export async function updateBrand(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['BrandPatch'],
+): Promise<Schemas['BrandAdmin']> {
+  requiredRow(
+    (await sql<{ id: string }>`select id from brand where id=${id} for update`.execute(tx)).rows[0],
+  );
+  const before = await getBrand(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
+  if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
+  await sql`update brand set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    tx,
+  );
+  const after = await getBrand(tx, id);
+  await audit(tx, actor, 'catalog.brand.update', 'Brand', id, Object.keys(input));
+  await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
+    brandId: id,
+    brandVersion: after.version,
+    changedFieldCodes: Object.keys(input),
+  });
+  return after;
+}
+export async function createCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['CategoryCreate'],
+): Promise<Schemas['CategoryAdmin']> {
+  requireVersion(await structureVersion(tx, true), input.expectedStructureVersion);
+  if (input.parentId) {
+    const parent = await getCategory(tx, input.parentId);
+    if (parent.status !== 'active') throw new DomainError('Conflict');
+  }
+  if (input.mediaAssetId)
+    throw new DomainError('PolicyUnresolved', { reasonCode: 'CategoryMediaNotInSlice' });
+  const id = randomUUID();
+  const position = (
+    await sql<{
+      n: number;
+    }>`select coalesce(max(position)+1,0)::int as n from category where parent_id is not distinct from ${input.parentId ?? null}::uuid`.execute(
+      tx,
+    )
+  ).rows[0]!.n;
+  await sql`insert into category(id,name,description,parent_id,position,status,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},${input.parentId ?? null},${position},'draft',${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
+    tx,
+  );
+  await audit(tx, actor, 'catalog.category.create', 'Category', id, ['name', 'parent']);
+  return getCategory(tx, id);
+}
+export async function updateCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['CategoryPatch'],
+): Promise<Schemas['CategoryAdmin']> {
+  await structureVersion(tx, true);
+  const before = await getCategory(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
+  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    tx,
+  );
+  const after = await getCategory(tx, id);
+  await audit(tx, actor, 'catalog.category.update', 'Category', id, Object.keys(input));
+  await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, {
+    categoryId: id,
+    categoryVersion: after.version,
+    structureVersion: after.structureVersion,
+    changedFieldCodes: Object.keys(input),
+  });
+  return after;
+}
+export async function activateCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['CategoryAdmin']> {
+  await structureVersion(tx, true);
+  const before = await getCategory(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'draft') throw new DomainError('InvalidStateTransition');
+  if (before.parentId && (await getCategory(tx, before.parentId)).status !== 'active')
+    throw new DomainError('Conflict');
+  await sql`update category set status='active',version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    tx,
+  );
+  await audit(tx, actor, 'catalog.category.activate', 'Category', id, ['status'], reason);
+  return getCategory(tx, id);
+}
+export async function moveCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['CategoryMove'],
+): Promise<Schemas['CategoryAdmin']> {
+  requireVersion(await structureVersion(tx, true), input.expectedStructureVersion);
+  const before = await getCategory(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  if (input.parentId) {
+    const ancestors = (
+      await sql<{
+        id: string;
+      }>`with recursive parents as (select id,parent_id from category where id=${input.parentId}
+      union all select c.id,c.parent_id from category c join parents p on c.id=p.parent_id) select id from parents`.execute(
+        tx,
+      )
+    ).rows;
+    if (ancestors.some((r) => r.id === id))
+      throw new DomainError('Conflict', { reasonCode: 'CategoryCycle' });
+    if ((await getCategory(tx, input.parentId)).status !== 'active')
+      throw new DomainError('Conflict');
+  }
+  const siblings = async (parent: string | null) =>
+    (
+      await sql<{
+        id: string;
+      }>`select id from category where parent_id is not distinct from ${parent}::uuid`.execute(tx)
+    ).rows.map((r) => r.id);
+  const old = (await siblings(before.parentId)).filter((v) => v !== id),
+    next = [...(await siblings(input.parentId)).filter((v) => v !== id), id];
+  const matches = (a: string[], b: string[]) =>
+    a.length === b.length && new Set(b).size === b.length && a.every((v) => b.includes(v));
+  if (before.parentId === input.parentId) {
+    if (!matches(next, input.newSiblingIds) || input.oldSiblingIds.length)
+      throw new DomainError('ValidationError');
+  } else if (!matches(old, input.oldSiblingIds) || !matches(next, input.newSiblingIds))
+    throw new DomainError('ValidationError');
+  await sql`update category set parent_id=${input.parentId} where id=${id}`.execute(tx);
+  for (const list of [input.oldSiblingIds, input.newSiblingIds])
+    for (let i = 0; i < list.length; i++)
+      await sql`update category set position=${i},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${list[i]}`.execute(
+        tx,
+      );
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
+    tx,
+  );
+  const after = await getCategory(tx, id);
+  await audit(
+    tx,
+    actor,
+    'catalog.category.move',
+    'Category',
+    id,
+    ['parent', 'order'],
+    input.reason,
+  );
+  await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, {
+    categoryId: id,
+    categoryVersion: after.version,
+    structureVersion: after.structureVersion,
+    changedFieldCodes: ['parent', 'order'],
+  });
+  return after;
+}
+export async function categoryFacts(
+  tx: TransactionContext,
+  ids: string[],
+): Promise<Schemas['CategoryAdmin'][]> {
+  return Promise.all(ids.map((id) => getCategory(tx, id)));
+}
+export async function provisionTaxonomy(tx: TransactionContext): Promise<void> {
+  await sql`insert into taxonomy_structure(id,scope_code) values(${randomUUID()},'public') on conflict(scope_code) do nothing`.execute(
+    tx,
+  );
+}
+export async function brandSummaries(
+  tx: TransactionContext,
+  ids: string[],
+): Promise<Array<{ id: string; name: string }>> {
+  return ids.length
+    ? (
+        await sql<{
+          id: string;
+          name: string;
+        }>`select id,name from brand where id in (${sql.join(ids)})`.execute(tx)
+      ).rows
+    : [];
+}
+export async function ancestors(
+  tx: TransactionContext,
+  id: string,
+): Promise<Array<{ id: string; name: string }>> {
+  const rows = (
+    await sql<{ id: string; name: string; status: string; depth: number }>`with recursive path as (
+    select id,name,status,parent_id,0 depth from category where id=${id}
+    union all select c.id,c.name,c.status,c.parent_id,p.depth+1 from category c join path p on c.id=p.parent_id where p.depth<100)
+    select id,name,status,depth from path order by depth desc`.execute(tx)
+  ).rows;
+  if (rows.some((r) => r.status !== 'active' || r.depth >= 100))
+    throw new DomainError('ResourceNotFound');
+  return rows.map(({ id, name }) => ({ id, name }));
+}
+export async function descendants(tx: TransactionContext, id: string): Promise<string[]> {
+  return (
+    await sql<{
+      id: string;
+    }>`with recursive tree as (select id from category where id=${id} union select c.id from category c join tree t on c.parent_id=t.id)
+    select id from tree order by id`.execute(tx)
+  ).rows.map((r) => r.id);
+}
+export async function activeCategories(
+  tx: TransactionContext,
+): Promise<Array<{ id: string; name: string; parentId: string | null }>> {
+  const rows = (
+    await sql<{
+      id: string;
+      name: string;
+      parentId: string | null;
+    }>`select id,name,parent_id as "parentId" from category where status='active' order by position,id limit 201`.execute(
+      tx,
+    )
+  ).rows;
+  if (rows.length > 200) throw new DomainError('ServiceUnavailable');
+  return rows;
+}
+import type { CursorPosition } from '../../foundation/cursor.js';
+export async function adminTaxonomyIds(
+  tx: TransactionContext,
+  kind: 'brand' | 'category',
+  search: string,
+  limit: number,
+  position: CursorPosition | null,
+) {
+  return (
+    await sql<{
+      id: string;
+      sort: string;
+    }>`select id,name sort from ${sql.table(kind)} where name ilike ${'%' + search + '%'} ${position ? sql`and (name,id)>(${position.sort},${position.id}::uuid)` : sql``} order by name,id limit ${limit + 1}`.execute(
+      tx,
+    )
+  ).rows;
+}

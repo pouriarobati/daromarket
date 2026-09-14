@@ -18,12 +18,19 @@ export function connectionOptions(config: DatabaseConfig) {
     application_name: 'daromarket-foundation',
   };
 }
-export function createDatabase(config: DatabaseConfig, logger: Logger) {
+export function createDatabase(
+  config: DatabaseConfig,
+  logger: Logger,
+  onQuery?: (durationMs: number) => void,
+) {
   const pool = new pg.Pool(connectionOptions(config));
   pool.on('error', () => {
     logger('error', 'DependencyUnavailable', { code: 'DatabaseUnavailable' });
   });
-  const db = new Kysely<Record<string, never>>({ dialect: new PostgresDialect({ pool }) });
+  const db = new Kysely<Record<string, never>>({
+    dialect: new PostgresDialect({ pool }),
+    ...(onQuery ? { log: (event) => onQuery(event.queryDurationMillis) } : {}),
+  });
   async function checkReadiness(): Promise<void> {
     const result = await pool.query<{
       serverVersion: number;

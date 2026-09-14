@@ -1,0 +1,67 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #252b30;
+  background: #fafafa;
+  line-height: 1.8;
+}
+body {
+  margin: 0;
+}
+header,
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: 1.25rem;
+}
+a {
+  color: #184b72;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+picture {
+  display: block;
+  margin-block: 1rem;
+  max-width: 30rem;
+}
+h1 {
+  font-size: 1.75rem;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2rem;
+}
+.products article {
+  padding: 1rem;
+  border: 1px solid #d5d8dc;
+}
+.products h2 {
+  font-size: 1.2rem;
+}
+nav a {
+  display: inline-block;
+  padding: 0.3rem;
+}
+a:focus-visible {
+  outline: 3px solid #2268a0;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  main,
+  header {
+    padding: 1rem;
+  }
+  .products {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .products article {
+    padding: 0.5rem;
+  }
+  .products h2 {
+    font-size: 1rem;
+  }
+}

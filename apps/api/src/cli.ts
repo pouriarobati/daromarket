@@ -29,14 +29,15 @@ async function execute(config: DatabaseConfig, test: boolean, task: string): Pro
       for (const schema of ['public', 'pgboss']) {
         await sql.raw('revoke all on schema ' + schema + ' from public').execute(database.db);
         await sql.raw('grant usage on schema ' + schema + ' to ' + runtime).execute(database.db);
-        await sql
-          .raw(
-            'grant select,insert,update,delete on all tables in schema ' +
-              schema +
-              ' to ' +
-              runtime,
-          )
-          .execute(database.db);
+        if (schema === 'pgboss')
+          await sql
+            .raw(
+              'grant select,insert,update,delete on all tables in schema ' +
+                schema +
+                ' to ' +
+                runtime,
+            )
+            .execute(database.db);
         await sql
           .raw('grant usage,select on all sequences in schema ' + schema + ' to ' + runtime)
           .execute(database.db);

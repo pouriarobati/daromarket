@@ -1,0 +1,1986 @@
+You are the Principal Engineer and Senior Full-Stack Commerce Engineer responsible for implementing the FIRST real production vertical slice of Daromarket.
+
+This is:
+
+PHASE 05 — FIRST PRODUCTION VERTICAL SLICE
+
+ADMIN → CATALOG → PUBLISH → STOREFRONT
+
+Phases 00–04 are complete.
+
+Phase 04 validation status:
+
+PASS
+
+Phase 05 readiness:
+
+PASS
+
+This is the first phase that implements real commerce-domain functionality.
+
+The goal is NOT broad feature coverage.
+
+The goal is to prove that the approved architecture works end-to-end with one production-shaped vertical slice.
+
+---
+
+# SESSION / REPOSITORY EXPECTATION
+
+This work should be performed in a fresh Codex session against the existing Daromarket repository.
+
+Expected Git branch:
+
+`phase/05-product-vertical-slice`
+
+Do NOT commit automatically unless explicitly instructed.
+
+The human will review the resulting diff before committing Phase 05.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before changing runtime code:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read all ADRs.
+5. Read Phase 02 architecture.
+6. Read Phase 03 domain/data/API contracts.
+7. Read Phase 03.5 decision closure.
+8. Read:
+   `docs/implementation/product-vertical-slice.md`
+9. Read:
+   `docs/testing/phase-04-validation.md`
+10. Read:
+    `docs/testing/architecture-conformance-phase-04.md`
+11. Read Admin permission documentation.
+12. Read media contracts.
+13. Read Outbox contracts.
+14. Read search projection contracts.
+15. Inspect actual Phase 04 repository structure.
+16. Inspect dependency versions and lockfile.
+17. Inspect current Git status.
+
+Do NOT re-select the technology stack.
+
+Do NOT upgrade foundation dependencies without demonstrated necessity.
+
+---
+
+# FOUNDATION VERSION FREEZE
+
+Phase 04 established a validated compatibility matrix.
+
+Treat exact foundation versions in the lockfile and Phase 04 stack manifest as frozen for this phase.
+
+Do not casually upgrade:
+
+* Node
+* pnpm
+* TypeScript
+* Next.js
+* React
+* Vite
+* React Router
+* Nest
+* Fastify
+* Kysely
+* pg
+* pg-boss
+* Ajv
+* OpenAPI tooling
+* S3 SDK
+* Sharp
+* Playwright
+
+If a genuine implementation blocker occurs:
+
+1. reproduce it
+2. document it
+3. determine whether application code can adapt
+4. only then consider dependency change
+
+Do not use package upgrades as a debugging shortcut.
+
+Preserve the documented TypeScript/OpenAPI and Nest/Fastify compatibility exceptions unless actual tests demonstrate failure.
+
+---
+
+# PHASE OBJECTIVE
+
+Implement this real flow:
+
+Admin Authentication
+→ Create Brand
+→ Create Category
+→ Create Product
+→ Create SKU
+→ Upload Product Image
+→ Set Price
+→ Adjust Inventory
+→ Configure SEO
+→ Evaluate Publish Readiness
+→ Publish Product
+→ Transactional Outbox
+→ Required projection/cache invalidation
+→ Storefront PLP
+→ Storefront PDP
+
+All displayed Storefront data must originate from the actual first-party Daromarket backend and database.
+
+No fake commerce layer is allowed.
+
+---
+
+# DEFINITION OF SUCCESS
+
+A properly authorized Admin user must be able to:
+
+1. authenticate into the first-party Daromarket Admin
+2. create a Brand
+3. create a Category
+4. create a Product
+5. create at least one SKU
+6. upload actual Product media through the approved storage architecture
+7. set an authoritative price
+8. create/adjust authoritative inventory
+9. configure Product SEO
+10. inspect Product Publish Readiness
+11. publish the Product
+
+Then, without changing source code:
+
+12. the Product becomes available through the appropriate Storefront PLP
+13. the Product has a server-rendered PDP
+14. displayed Product data comes from authoritative backend data
+15. displayed price comes from the Pricing domain
+16. displayed availability comes from the Inventory domain
+17. Product image comes through the approved media/storage path
+18. published metadata is reflected in Storefront SEO output
+
+The entire flow must be integration- and E2E-testable.
+
+---
+
+# DESIGN STATUS
+
+Approved final visual UI/UX sources are NOT currently available unless new files have appeared since Phase 04.
+
+Therefore:
+
+Do NOT invent the final Daromarket design.
+
+Do NOT build a polished speculative visual system.
+
+For Phase 05 UI:
+
+* use semantic HTML
+* use accessible controls
+* use minimal neutral styling
+* prioritize functional clarity
+* preserve RTL capability
+* preserve responsive correctness
+* make interfaces testable
+
+The Phase 05 Admin and Storefront visual presentation is TEMPORARY FUNCTIONAL PRESENTATION.
+
+The domain/API/data implementation is production architecture.
+
+The visual styling will later be replaced/aligned with approved final design sources.
+
+Do not create design debt by heavily styling temporary screens.
+
+---
+
+# SCOPE CONTROL
+
+This phase implements ONLY the minimum production-shaped capabilities required for the Product vertical slice.
+
+Do NOT expand into:
+
+* Cart
+* Checkout
+* Orders
+* Payment
+* Promotions
+* Reviews
+* Customer account
+* Wishlist
+* advanced Search UX
+* advanced Admin dashboard
+* bulk Product operations
+* multi-location warehouse operations
+* multi-vendor / Marketplace
+* advanced content management
+* analytics dashboards
+* recommendations engine
+
+Do not opportunistically implement unrelated features.
+
+---
+
+# DATABASE IMPLEMENTATION STRATEGY
+
+Phase 03 contains a large conceptual data model.
+
+Do NOT implement all conceptual tables in Phase 05.
+
+Implement only the production schema required for this vertical slice plus strictly necessary infrastructure tables.
+
+Every created table must have an immediate architectural purpose.
+
+Likely areas include:
+
+* Admin identity / RBAC required for this flow
+* Brand
+* Category
+* Product
+* ProductCategory
+* SKU / Variant
+* relevant attribute structures if required by first slice
+* Media
+* Pricing
+* Price history where required
+* StockLocation
+* InventoryBalance
+* InventoryMovement
+* SEO data if modeled separately
+* Audit
+* Outbox
+* projection/idempotency infrastructure where necessary
+
+Use the Phase 03 relational model as authoritative.
+
+Do not simplify approved domain concepts merely to reduce migration count.
+
+---
+
+# MIGRATIONS
+
+Create real database migrations using the Phase 04 migration tooling.
+
+Requirements:
+
+* deterministic
+* reviewable
+* forward migration works
+* clean database can migrate from zero
+* constraints are implemented at the database layer where Phase 03 requires them
+* indexes correspond to actual Phase 05 queries
+
+Do not create destructive reset behavior for production.
+
+Development reset tooling must be explicitly development/test only.
+
+---
+
+# PRIMARY KEYS / UNIQUE CONSTRAINTS
+
+Implement approved conventions.
+
+At minimum verify database enforcement for applicable:
+
+* Product slug uniqueness
+* Brand slug uniqueness
+* Category URL/slug rule
+* SKU code global uniqueness
+* duplicate variant combination prevention where applicable
+* role/permission uniqueness
+* Outbox event identity
+* idempotency identity where introduced
+
+Do not rely solely on application-level validation for database-safe invariants.
+
+---
+
+# ADMIN IDENTITY / AUTHENTICATION
+
+Implement the approved Admin authentication architecture required for this vertical slice.
+
+Do NOT invent a weaker temporary login.
+
+Do NOT hard-code credentials.
+
+Do NOT add an authentication shortcut that would need to be replaced before production.
+
+Implement only the approved first-party Admin identity/session architecture.
+
+Requirements include where applicable:
+
+* secure authentication
+* secure session/token handling according to ADR
+* expiration
+* logout
+* server-side authorization
+* disabled/inactive Admin handling
+* safe authentication errors
+* rate/brute-force protections required by approved architecture
+
+Do not expose whether arbitrary account identifiers exist more than necessary.
+
+---
+
+# FIRST ADMIN PROVISIONING
+
+Provide a secure operational mechanism for initial Admin provisioning.
+
+Do NOT:
+
+* hard-code a default Admin password
+* automatically create a production Admin
+* commit credentials
+* expose an unauthenticated "create first admin" HTTP endpoint
+
+Use the approved operational/bootstrap mechanism.
+
+If no exact mechanism was specified, implement the smallest secure operational approach consistent with the architecture and document it.
+
+Production provisioning must require deliberate operator action.
+
+---
+
+# RBAC
+
+Use the Phase 03 capability-oriented permission model.
+
+Backend permission checks are authoritative.
+
+The Admin frontend may hide unavailable actions, but hiding controls is not security.
+
+For this vertical slice enforce the relevant permissions for at least:
+
+* Brand read/create/update
+* Category read/create/update
+* Product read/create/update
+* Product publish
+* SKU management
+* Media management
+* Pricing read/update
+* Inventory read/adjust
+* SEO read/update
+* Audit access where applicable
+
+Use existing approved permission identifiers.
+
+Do not casually rename the 40-permission catalog.
+
+---
+
+# AUTHORIZATION TESTING
+
+Tests must demonstrate that:
+
+* unauthenticated request is rejected
+* authenticated but unauthorized Admin is rejected
+* authorized Admin succeeds
+
+At minimum also prove cross-capability separation:
+
+A Product editor without Pricing permission cannot change price.
+
+A Pricing operator without Inventory permission cannot adjust inventory.
+
+An editor without Publish permission cannot publish a Product.
+
+---
+
+# BRAND DOMAIN
+
+Implement real Brand capabilities required by the vertical slice.
+
+At minimum:
+
+* create Brand
+* list/search enough for Product editing
+* read Brand
+* update Brand if required by contract
+
+Use:
+
+* domain/application command
+* repository/data boundary
+* validation
+* authorization
+* audit where required
+* explicit API contract
+
+Implement approved lifecycle/status behavior.
+
+Do not hard-delete Brands if Phase 03 specifies archive behavior.
+
+---
+
+# CATEGORY DOMAIN
+
+Implement the minimum production Category model required for Product assignment.
+
+Support:
+
+* creation
+* hierarchy according to Phase 03 model
+* slug/URL semantics
+* ordering where required
+* valid parent relationship
+
+Implement cycle prevention.
+
+Test:
+
+Category cannot parent itself.
+
+Category hierarchy mutation cannot create a cycle.
+
+Support the data needed by PLP and breadcrumb generation.
+
+---
+
+# PRODUCT DOMAIN
+
+Implement the Product aggregate according to Phase 03.
+
+Do not collapse:
+
+Product
+SKU
+Price
+Inventory
+Media
+
+into one table or service object.
+
+Implement only Product data required for the vertical slice.
+
+Support approved Product lifecycle.
+
+At minimum:
+
+Draft
+Publish capability
+Unpublish only if required by Phase 05 contracts
+Archive only if required by foundational state handling
+
+Use the actual approved status definitions rather than inventing new ones.
+
+---
+
+# PRODUCT CREATION
+
+Creating Product should establish the Product aggregate in a non-published state.
+
+Do not allow Product creation to automatically mean sellable/published.
+
+Use explicit Product publication.
+
+Create proper audit records according to Phase 03.
+
+---
+
+# SKU DOMAIN
+
+Every purchasable unit must map to a SKU.
+
+Implement:
+
+* SKU creation
+* globally unique SKU code
+* Product relationship
+* active/inactive state where required
+
+Support a Product with one SKU without requiring artificial variant options.
+
+Preserve future multi-variant architecture.
+
+Where variants exist, duplicate active combinations must be prevented according to Phase 03 rules.
+
+Do not implement unnecessary variant UX beyond first-slice needs.
+
+---
+
+# SALE ELIGIBILITY
+
+Preserve the explicit sale-eligibility concept from Phase 03.5.
+
+Catalog existence and publication/sellability are distinct concerns.
+
+Do not hard-code legal product-category rules.
+
+Do not create a generalized compliance engine.
+
+The first test Product may use an explicit eligible state in controlled test fixtures.
+
+Production mutation behavior must still obey the approved eligibility contract.
+
+---
+
+# PRICING DOMAIN
+
+Implement actual Pricing domain persistence and application behavior.
+
+Do NOT add:
+
+`product.price`
+
+as an authoritative Product field.
+
+Price belongs to the approved Pricing model.
+
+Implement:
+
+* authoritative SKU price
+* canonical IRR storage
+* price mutation
+* price history
+* concurrency protection
+* authorization
+* audit
+
+Admin may enter/display Toman according to the approved boundary.
+
+Conversion:
+
+1 toman = 10 IRR
+
+must be centralized.
+
+Do not spread multiplication/division logic across components.
+
+---
+
+# MONEY
+
+Use the approved Money implementation.
+
+Requirements:
+
+* authoritative IRR
+* exact arithmetic
+* no binary floating-point
+* deterministic serialization
+* centralized formatting/parsing
+* approved `ROUND_HALF_UP` behavior
+* explicit test vectors
+
+Execute the previously documented money test vectors.
+
+A 10x payment/price-unit class of error must be structurally difficult to introduce.
+
+---
+
+# TAX
+
+Do NOT implement an invented tax rate.
+
+Do NOT pretend that unresolved tax policy equals zero tax.
+
+Phase 05 Product/PLP/PDP may expose the approved sellable/base pricing contract according to Phase 03.5.
+
+Tax remains deferred to Checkout/final pricing policy.
+
+Do not allow unresolved tax policy to contaminate the Product vertical slice.
+
+---
+
+# INVENTORY DOMAIN
+
+Implement real SKU-based Inventory.
+
+V1 uses one logical active StockLocation while retaining the approved location-aware data model.
+
+Implement:
+
+* StockLocation
+* InventoryBalance
+* InventoryMovement
+* OnHand
+* Reserved
+* Available
+
+using the approved equation/invariants.
+
+Manual Admin adjustment must create immutable movement history.
+
+Do NOT expose a generic writable `stock` field.
+
+---
+
+# INVENTORY CONCURRENCY
+
+Implement the approved concurrency mechanism from Phase 03.
+
+Tests must demonstrate safe concurrent adjustment behavior.
+
+Do not rely on:
+
+read quantity
+→ modify in memory
+→ blind update
+
+where that would allow lost updates.
+
+Use database-level atomicity/locking/version behavior defined in the architecture.
+
+---
+
+# PHASE 05 INVENTORY LIMIT
+
+Order reservation timing remains deferred.
+
+Do not implement Checkout reservations.
+
+The vertical slice only requires:
+
+* authoritative inventory state
+* Admin adjustments
+* Storefront availability read
+
+A published Product with:
+
+Available = 0
+
+must be allowed and represented as unavailable/out-of-stock.
+
+---
+
+# MEDIA DOMAIN
+
+Implement the real approved media upload lifecycle.
+
+This is NOT a fake preview-only uploader.
+
+Use the Phase 04 object-storage foundation.
+
+Implement the approved flow, which may include according to existing contracts:
+
+Admin requests upload
+→ authorization/validation
+→ upload to object storage
+→ confirmation
+→ quarantine/processing
+→ metadata persistence
+→ Sharp processing
+→ usable derivative(s)
+→ Product association
+
+Follow Phase 03 contract exactly.
+
+---
+
+# MEDIA SECURITY
+
+Validate at minimum:
+
+* authenticated authorization
+* permission
+* expected MIME type
+* actual file characteristics where architecture requires
+* size limits
+* image dimensions/processing limits
+* collision-safe storage keys
+
+Do not trust browser-provided MIME type alone.
+
+Do not expose storage credentials.
+
+Prevent unsafe object-key construction.
+
+Prevent arbitrary bucket/object access.
+
+---
+
+# MEDIA FAILURE LIFECYCLE
+
+Implement and test documented media states.
+
+Cover:
+
+* upload failure
+* processing failure
+* retry
+* attach/delete race
+* orphan upload cleanup contract where Phase 03 requires
+
+Do not silently display failed/quarantined media as usable Product media.
+
+---
+
+# PRODUCT MEDIA
+
+Implement:
+
+* attach Product media
+* primary image
+* ordering
+* alt text
+* removal/archive according to contract
+
+At least the primary image must be required by Product Publish Readiness.
+
+---
+
+# SEO DOMAIN
+
+Implement the Phase 05 Product SEO capabilities.
+
+Support approved fields such as:
+
+* slug
+* SEO title
+* meta description
+* indexing behavior where required
+
+Do not add unconstrained arbitrary canonical overrides.
+
+Safe metadata fallback rules must follow SEO architecture.
+
+SEO title/meta description are not publication blockers when approved fallbacks exist.
+
+---
+
+# PUBLISH READINESS
+
+Implement the domain/application capability defined in Phase 03.5:
+
+conceptually:
+
+`GetProductPublishReadiness`
+
+Use the actual approved naming/convention.
+
+It must return structured blocking reasons.
+
+Publication must be blocked when required conditions are missing.
+
+Initial rules include approved requirements such as:
+
+* valid title
+* valid unique slug
+* Category
+* active SKU
+* sellable price for an active SKU
+* primary media
+* valid lifecycle state
+* sale eligibility compatible with publishing/sale policy
+
+Positive inventory quantity is NOT required.
+
+Do not duplicate readiness logic in Admin UI.
+
+---
+
+# PUBLISH TEST MATRIX
+
+At minimum prove:
+
+Product without SKU
+→ publication rejected
+
+Product without price
+→ publication rejected
+
+Product without primary media
+→ publication rejected
+
+Product without Category
+→ publication rejected
+
+Product with zero available inventory but otherwise valid
+→ publication allowed
+
+Unauthorized Admin
+→ publication rejected
+
+Valid Product
+→ publication succeeds
+
+---
+
+# PRODUCT PUBLICATION TRANSACTION
+
+Implement publication according to approved aggregate/data boundaries.
+
+Publication mutation and required transactional Outbox event must satisfy the Phase 02/03 guarantee.
+
+Business mutation
++
+OutboxEvent creation
+
+must occur in the same PostgreSQL transaction.
+
+Do NOT enqueue pg-boss directly as the durability guarantee inside the business transaction.
+
+---
+
+# TRANSACTIONAL OUTBOX — FIRST REAL PROOF
+
+Phase 05 must implement the first real production use of the Outbox architecture.
+
+Implement the minimum complete path:
+
+Domain/Application mutation
+→ PostgreSQL transaction
+→ OutboxEvent
+→ commit
+→ Outbox Relay
+→ pg-boss
+→ Idempotent Consumer
+
+Use a real Phase 05 event such as approved:
+
+ProductPublished
+
+and/or another required Product event.
+
+Do not invent excessive events.
+
+---
+
+# OUTBOX RELAY
+
+Implement:
+
+* safe event claiming
+* retry
+* duplicate safety
+* recovery
+* failure state
+* retention behavior required by Phase 03
+
+Concurrent relay workers must not process one claim unsafely.
+
+Use the approved PostgreSQL strategy.
+
+---
+
+# IDEMPOTENT CONSUMER
+
+Implement durable idempotency according to Phase 03.
+
+Tests must prove duplicate event delivery does not apply the side effect twice.
+
+Do not consider a consumer idempotent merely because an individual code path currently appears harmless.
+
+Use explicit durable idempotency where the contract requires it.
+
+---
+
+# OUTBOX FAILURE TESTING
+
+At minimum test:
+
+business transaction rollback
+→ no committed business mutation
+→ no committed OutboxEvent
+
+successful transaction
+→ business mutation + OutboxEvent both committed
+
+duplicate delivery
+→ one effective side effect
+
+consumer failure
+→ retry
+
+repeated failure
+→ documented dead-letter/failure behavior
+
+worker restart
+→ recoverable pending work
+
+---
+
+# SEARCH / PROJECTION EFFECT
+
+Follow Phase 02/03 Search contract.
+
+Search is a projection.
+
+If the approved first vertical slice requires publication into the selected Search system, implement only the necessary Product projection path.
+
+Do NOT implement full Search UX.
+
+The projection may contain appropriate searchable/catalog fields.
+
+Current price and inventory must not become incorrectly authoritative in Search.
+
+Where Storefront requires current mutable values, resolve them from authoritative domain data according to the approved contract.
+
+---
+
+# CACHE INVALIDATION
+
+If Phase 04 architecture includes Storefront/application caching, publication/update must trigger the approved invalidation mechanism.
+
+Do not disable caching globally to avoid invalidation design.
+
+Do not cache mutable price/inventory beyond their approved consistency model.
+
+---
+
+# API IMPLEMENTATION
+
+Implement only the Phase 03 API operations required for the vertical slice.
+
+Do not design new endpoints ad hoc from UI components.
+
+Follow documented:
+
+* naming
+* versioning
+* validation
+* auth
+* permissions
+* errors
+* pagination
+* concurrency
+* correlation ID
+
+API implementation must conform to the Phase 03 contracts.
+
+---
+
+# CONTRACT-FIRST DISCIPLINE
+
+Keep:
+
+API implementation
+OpenAPI
+generated client/types
+
+consistent.
+
+Use Phase 04 `api-contracts` / `api-client` architecture.
+
+Do not manually duplicate API response types independently in Admin and Storefront.
+
+Contract drift must fail validation.
+
+---
+
+# ADMIN APPLICATION — FUNCTIONAL UI ONLY
+
+Implement only the Admin surfaces required for the vertical slice.
+
+Possible minimal navigation:
+
+Catalog
+→ Products
+→ Brands
+→ Categories
+
+with Product editing capabilities for:
+
+* General
+* Category
+* SKU
+* Media
+* Pricing
+* Inventory
+* SEO
+* Publish
+
+Do not interpret this as a final visual design mandate.
+
+Use simple, accessible functional presentation.
+
+---
+
+# ADMIN PRODUCT EDITOR
+
+Avoid one enormous unstructured form.
+
+Use reasonable separation according to the Product domain.
+
+The UI must:
+
+* display validation failures
+* display API/domain errors safely
+* show save state
+* support keyboard operation
+* reflect permission restrictions
+* show Product lifecycle state
+* show Publish Readiness blockers
+* prevent accidental duplicate submits
+
+The server must revalidate everything.
+
+---
+
+# ADMIN PRICE UX
+
+Admin presentation may use Toman.
+
+The API/domain boundary must use the approved canonical representation.
+
+Clearly label the unit.
+
+Prevent ambiguous unlabeled numeric price inputs.
+
+---
+
+# ADMIN INVENTORY UX
+
+Do NOT expose an editable "current stock" textbox that silently overwrites InventoryBalance.
+
+Provide an adjustment operation.
+
+Conceptually:
+
+Current inventory: X
+
+Adjustment:
++10 / -3
+
+Reason:
+required/optional according to contract
+
+Submit Adjustment
+
+Then display movement history where required for verification.
+
+---
+
+# ADMIN MEDIA UX
+
+Implement real upload UX using the media lifecycle.
+
+Display:
+
+* upload progress/state where available
+* processing
+* failed state
+* ready state
+* image preview only when usable
+* primary image
+* order
+* alt text
+
+Do not mark upload complete before backend/storage processing considers it usable.
+
+---
+
+# ADMIN PUBLISH UX
+
+Display Product Publish Readiness from the backend.
+
+Example conceptual behavior:
+
+Cannot publish:
+
+* missing primary image
+* missing price
+
+Do NOT reimplement those checks in React.
+
+When readiness becomes valid and actor has permission, Publish becomes available.
+
+Backend remains authoritative.
+
+---
+
+# STOREFRONT PLP
+
+Implement the minimum real server-rendered Product Listing required to prove the architecture.
+
+Use real published Product data.
+
+Requirements:
+
+* Category route
+* Category title
+* Product list
+* Product link
+* Product primary image
+* price
+* availability
+* pagination only if required by existing contract for first slice
+* appropriate empty state
+* SSR/crawlable HTML
+* semantic links
+
+Do not implement final visual design.
+
+Do not use client-side full-dataset filtering.
+
+Do not expose Draft/Archived/non-public Products.
+
+---
+
+# STOREFRONT PDP
+
+Implement a real server-rendered Product Detail Page for the first slice.
+
+Display at minimum:
+
+* breadcrumb
+* Product title
+* Brand where assigned
+* primary/media image
+* price
+* availability
+* relevant SKU representation
+* basic Product content/specification fields required by contract
+
+Do not implement Cart/Add-to-Cart if Cart belongs to a later phase.
+
+If final design contains future purchase controls, do not fabricate them now.
+
+---
+
+# PDP AUTHORITY RULE
+
+Do not trust stale projection values for mutable commerce truth.
+
+Product identity/discovery may flow from approved projections/caches.
+
+Displayed authoritative:
+
+* price
+* availability
+
+must use the approved Pricing and Inventory sources.
+
+---
+
+# STOREFRONT SEO
+
+Implement real server-rendered metadata for the first Product and Category surfaces.
+
+At minimum validate:
+
+* Product title metadata
+* meta description fallback
+* canonical behavior according to architecture
+* robots/indexing behavior
+* Product structured data only where valid
+* Breadcrumb structured data where required
+
+Structured Product price/availability must agree with visible authoritative data.
+
+Do not emit false structured data.
+
+---
+
+# PRODUCT URLS
+
+Use the approved SEO/URL architecture.
+
+Do not invent new Product URL patterns because they are easier to route.
+
+Slug normalization and uniqueness must follow Phase 03.
+
+If legacy URL migration remains unresolved, do not prematurely implement destructive redirects.
+
+---
+
+# AUDIT
+
+Implement real Phase 05 audit events for required Admin actions.
+
+At minimum according to Phase 03 policy:
+
+* Product publication
+* price changes
+* inventory adjustments
+* relevant permission/security mutations if Phase 05 exposes them
+* important slug/SEO changes where required
+
+Audit records must be append-oriented.
+
+Ordinary Admin users must not edit Audit history.
+
+Sensitive values must be redacted according to the security contract.
+
+---
+
+# OBSERVABILITY
+
+Use Phase 04 infrastructure.
+
+Add meaningful observability around:
+
+* API requests
+* Product publication
+* media processing
+* Outbox relay
+* failed consumers
+
+Do not log:
+
+* passwords
+* session secrets
+* object-storage secrets
+* sensitive customer/admin credentials
+
+Include correlation identifiers.
+
+---
+
+# DATABASE QUERY QUALITY
+
+Inspect the actual queries generated/implemented for:
+
+* Admin Product list
+* Brand/Category selects
+* PLP
+* PDP
+* Pricing resolution
+* Inventory resolution
+* Outbox relay
+
+Avoid N+1 behavior.
+
+Use Phase 03 index strategy.
+
+Do not prematurely denormalize without measured need.
+
+---
+
+# ERROR STATES
+
+Implement real error handling for:
+
+Admin:
+
+* validation failure
+* duplicate slug
+* duplicate SKU
+* permission denial
+* concurrency conflict
+* upload failure
+* publication failure
+
+Storefront:
+
+* Category not found
+* Product not found
+* unpublished Product
+* unavailable media fallback according to contract
+* backend failure behavior
+
+Do not expose internal stack traces.
+
+---
+
+# CONCURRENT ADMIN EDITING
+
+Implement approved optimistic concurrency/version protection where required.
+
+Demonstrate:
+
+Admin A reads Product version N
+
+Admin B updates Product
+
+Admin A attempts stale update
+
+→ conflict
+
+Do not silently overwrite consequential changes.
+
+---
+
+# TESTING STRATEGY
+
+This Phase must add meaningful:
+
+* unit tests
+* database/integration tests
+* API integration tests
+* worker/outbox tests
+* Admin component/integration tests where appropriate
+* Storefront tests
+* E2E tests
+
+Do not optimize for coverage percentage.
+
+Test invariants and critical flows.
+
+---
+
+# REQUIRED DOMAIN TESTS
+
+At minimum include tests for:
+
+* SKU uniqueness
+* Product state transitions
+* Publish Readiness
+* money conversion
+* rounding vectors
+* price history
+* price concurrency
+* inventory equation
+* inventory adjustment
+* inventory concurrency
+* Category cycle prevention
+* media state transitions
+* Product publication rules
+
+---
+
+# REQUIRED SECURITY TESTS
+
+At minimum:
+
+unauthenticated Admin operation
+→ rejected
+
+wrong permission
+→ rejected
+
+Product editor modifies price without price permission
+→ rejected
+
+Pricing manager adjusts inventory without permission
+→ rejected
+
+editor attempts Publish without publish permission
+→ rejected
+
+malicious/invalid media upload
+→ rejected
+
+Storefront attempts Admin API
+→ rejected
+
+---
+
+# REQUIRED API TESTS
+
+Test representative:
+
+Brand creation
+
+Category creation
+
+Product creation
+
+SKU creation
+
+Price mutation
+
+Inventory adjustment
+
+SEO update
+
+Publish Readiness
+
+Publish command
+
+PLP query
+
+PDP query
+
+Validation errors
+
+Conflict errors
+
+Authorization errors
+
+---
+
+# REQUIRED OUTBOX TESTS
+
+Test actual database-backed behavior.
+
+Do NOT mock away the transactional guarantee.
+
+Cover:
+
+rollback atomicity
+
+successful event creation
+
+relay processing
+
+duplicate delivery
+
+consumer idempotency
+
+retry
+
+failure/dead-letter strategy
+
+restart/recovery scenario where practical
+
+---
+
+# REQUIRED MEDIA TESTS
+
+Use the Phase 04 development object storage or appropriate isolated integration environment.
+
+Cover:
+
+valid image
+
+invalid MIME/content mismatch
+
+oversized/invalid input
+
+processing success
+
+processing failure
+
+retry
+
+Product association
+
+primary image
+
+delete/attach conflict according to Phase 03 contract
+
+Do not rely only on mocked S3 SDK calls.
+
+---
+
+# REQUIRED E2E FLOW
+
+Build one real automated critical E2E scenario.
+
+The E2E flow should perform conceptually:
+
+Provision/use isolated Admin test identity
+→ authenticate
+→ create Brand
+→ create Category
+→ create Product
+→ create SKU
+→ upload valid image
+→ set price
+→ adjust inventory
+→ set SEO
+→ verify Publish Readiness
+→ Publish
+→ wait/process required asynchronous projection
+→ open Storefront Category page
+→ observe Product
+→ open PDP
+→ verify title
+→ verify image
+→ verify price
+→ verify availability
+→ verify metadata where practical
+
+This must use the real:
+
+Admin application
+API
+PostgreSQL
+object storage
+worker
+Storefront
+
+Do not substitute mocked commerce services.
+
+---
+
+# ZERO-INVENTORY E2E / INTEGRATION TEST
+
+Also prove:
+
+Published Product
++
+Available inventory = 0
+
+remains publicly discoverable according to approved catalog behavior
+
+but is represented as out of stock/unavailable.
+
+Publication must not be revoked merely because inventory reaches zero.
+
+---
+
+# DATA FIXTURES
+
+Test fixtures are allowed.
+
+Production mock commerce data is not.
+
+Clearly separate:
+
+test fixtures
+from
+development/production application behavior.
+
+Do not seed demo Products into production startup.
+
+---
+
+# PERFORMANCE BASELINE
+
+Do not perform premature optimization.
+
+But measure representative:
+
+PLP query count/time
+
+PDP query count/time
+
+Admin Product detail loading
+
+Product publish command
+
+Outbox processing latency in local integration environment
+
+Record baseline observations.
+
+Identify N+1 or obvious pathological behavior.
+
+No arbitrary performance claims.
+
+---
+
+# ACCESSIBILITY BASELINE
+
+Even temporary functional UI must support:
+
+* semantic forms
+* labels
+* keyboard navigation
+* focus visibility
+* error association
+* buttons vs links correctly
+* accessible image alt behavior
+
+Do not defer fundamental semantics to the final design phase.
+
+---
+
+# RTL / PERSIAN BASELINE
+
+The platform is Persian-first.
+
+Phase 05 functional UI should establish correct:
+
+* document direction
+* Persian text handling
+* numeric input clarity
+* Toman labels
+* mixed Latin SKU representation
+
+Do not deeply style typography without approved design sources.
+
+---
+
+# MIGRATION VALIDATION
+
+From a clean test database:
+
+migration from zero
+→ succeeds
+
+application
+→ boots
+
+integration tests
+→ pass
+
+Migration rollback strategy should follow the approved migration discipline.
+
+Do not test destructive downgrade on valuable development data.
+
+---
+
+# CLEAN ENVIRONMENT VALIDATION
+
+The completed vertical slice must be reproducible from:
+
+fresh repository state
++
+lockfile install
++
+documented environment
++
+local infrastructure startup
++
+database migration
++
+secure test/bootstrap setup
+
+No undocumented manual database edits are allowed.
+
+---
+
+# CONTRACT VALIDATION
+
+Validate:
+
+OpenAPI generation
+
+generated API client
+
+Admin compile against client
+
+Storefront compile against applicable client/contracts
+
+No manually diverged API response types.
+
+---
+
+# CI
+
+Extend Phase 04 CI to include Phase 05:
+
+* migration/schema checks
+* domain tests
+* database integration tests
+* API integration tests
+* relevant worker tests
+* Storefront build/tests
+* Admin build/tests
+* vertical-slice E2E where infrastructure permits
+
+Do not weaken Phase 04 quality gates.
+
+---
+
+# ARCHITECTURE CONFORMANCE
+
+After implementation, repeat architecture conformance review.
+
+Verify:
+
+Storefront does NOT access DB directly.
+
+Admin does NOT access DB directly.
+
+Pricing is not inside Product.
+
+Inventory is not inside Product.
+
+Media binaries are not stored in PostgreSQL.
+
+Search/projection does not become authoritative.
+
+Outbox mutation/event is transactional.
+
+pg-boss does not replace Outbox.
+
+Backend authorization is authoritative.
+
+No Marketplace abstraction was introduced.
+
+No mock commerce production path exists.
+
+---
+
+# DOCUMENTATION
+
+Update relevant implementation documentation.
+
+At minimum create/update:
+
+`docs/testing/phase-05-validation.md`
+
+and update:
+
+`docs/project-status.md`
+
+Document any contract implementation detail that future phases depend on.
+
+Do not duplicate large amounts of source code into docs.
+
+---
+
+# PHASE 05 VALIDATION REPORT
+
+`docs/testing/phase-05-validation.md`
+
+must include PASS / FAIL for:
+
+## Schema / Migrations
+
+## Admin Authentication
+
+## RBAC
+
+## Brand
+
+## Category
+
+## Product
+
+## SKU
+
+## Media
+
+## Pricing
+
+## Inventory
+
+## SEO
+
+## Publish Readiness
+
+## Product Publication
+
+## Audit
+
+## Transactional Outbox
+
+## Outbox Relay
+
+## Idempotent Consumer
+
+## Storefront PLP
+
+## Storefront PDP
+
+## SSR
+
+## Structured Data
+
+## API Contract Conformance
+
+## Unit Tests
+
+## Integration Tests
+
+## Security Tests
+
+## E2E Vertical Slice
+
+## Zero-Inventory Behavior
+
+## Clean Migration
+
+## Clean Install / Build
+
+## CI Configuration
+
+## Architecture Conformance
+
+## Design-Scope Compliance
+
+## Phase 06 Readiness
+
+Every PASS must correspond to executed evidence.
+
+---
+
+# REQUIRED COMMANDS
+
+Run the repository-native equivalents of:
+
+clean lockfile install where appropriate for final verification
+
+infrastructure startup
+
+database migration
+
+lint
+
+format/check
+
+typecheck
+
+unit tests
+
+integration tests
+
+worker/outbox tests
+
+API tests
+
+Admin tests
+
+Storefront tests
+
+E2E
+
+production builds
+
+architecture checks
+
+contract generation/check
+
+documentation validation
+
+dependency audit
+
+`git diff --check`
+
+Do not claim commands that were not executed.
+
+---
+
+# STOP CONDITIONS
+
+Do NOT force PASS.
+
+Stop and report FAIL if:
+
+1. transactional Outbox cannot be proven
+2. Product publication can commit without its required OutboxEvent
+3. authorization can be bypassed
+4. price is duplicated into Product authority
+5. Inventory concurrency loses updates
+6. Storefront accesses DB directly
+7. Admin accesses DB directly
+8. media upload requires insecure storage credentials in browser
+9. clean migration cannot reproduce schema
+10. Storefront uses fake Product data
+11. E2E requires manual DB edits
+12. Product publication rules materially contradict Phase 03.5
+13. foundation dependencies require an unreviewed major upgrade
+
+Document the smallest corrective action rather than masking the failure.
+
+---
+
+# DO NOT IMPLEMENT
+
+Do NOT implement:
+
+Cart
+Checkout
+Order
+Payment
+advanced Promotions
+Wishlist
+Reviews
+full Search UI
+Customer Account
+multi-warehouse fulfillment
+Marketplace
+Supplier marketplace
+final Storefront visual design
+final Admin visual design
+
+Stay within the first Product vertical slice.
+
+---
+
+# PROJECT STATUS
+
+If validation passes:
+
+Phase 05:
+Complete
+
+Next phase should NOT automatically be assumed.
+
+The next step depends on whether final approved design sources are now available.
+
+If final designs are available:
+
+next work can proceed toward Design System + production Storefront/Admin UX.
+
+If final designs are still unavailable:
+
+report the design dependency explicitly and recommend the next non-visual domain milestone without fabricating UI.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 05 Status
+
+PASS / FAIL
+
+## Git / Scope
+
+Confirm branch and scope.
+
+## Database Schema Implemented
+
+List actual tables/migrations introduced.
+
+## Admin Authentication
+
+Summarize actual authentication/session mechanism.
+
+## RBAC
+
+Summarize permissions proven in runtime tests.
+
+## Catalog
+
+Summarize Brand / Category / Product / SKU implementation.
+
+## Media
+
+Summarize real storage and processing path.
+
+## Pricing
+
+Summarize price authority, IRR/toman boundary and history.
+
+## Inventory
+
+Summarize balance/movement/concurrency behavior.
+
+## Publish Readiness
+
+List implemented blockers.
+
+## Product Publication
+
+Summarize transaction behavior.
+
+## Outbox
+
+Explain actual transactional proof.
+
+## Worker / Consumers
+
+Summarize relay/idempotency/retry behavior.
+
+## Storefront
+
+Summarize PLP/PDP and SSR behavior.
+
+## SEO
+
+Summarize metadata/structured data implemented.
+
+## E2E
+
+Describe the exact executed vertical slice.
+
+## Security Findings
+
+List material findings/fixes.
+
+## Performance Baseline
+
+Report observed measurements without unsupported extrapolation.
+
+## Tests
+
+Give counts and categories of actually executed tests.
+
+## Architecture Conformance
+
+PASS / FAIL
+
+## Remaining Technical Debt
+
+Only real known debt.
+
+## Design Status
+
+State clearly whether approved final designs are available.
+
+## Phase 06 Readiness
+
+State what the logical next phase is and why.
+
+## Files Created / Updated
+
+Summarize major changes.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no Cart implemented
+* no Checkout implemented
+* no Payment implemented
+* no Marketplace introduced
+* no production mock Product data added
+* no final UI design invented
+* no unreviewed foundation major upgrades made

@@ -1,0 +1,85 @@
+import { cache } from 'react';
+import { notFound, permanentRedirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { createCommerceClient, CommerceError } from '@daromarket/api-client';
+import { loadStorefrontConfig } from '../../src/config/server';
+import { ProductContent, CategoryContent } from '../../src/CommerceDocument';
+export const dynamic = 'force-dynamic';
+interface Props {
+  params: Promise<{ segments: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+const load = cache(async (path: string, page: string, selected: string) => {
+  const config = loadStorefrontConfig(),
+    client = createCommerceClient(config.apiOrigin);
+  try {
+    if (!/^[1-9][0-9]{0,3}$/.test(page)) notFound();
+    const route = await client.call('storefront.route', { query: { path } });
+    if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
+    if (!route.resourceId || route.kind === 'brand') notFound();
+    const data =
+      route.kind === 'product'
+        ? await client.call('storefront.product', {
+            params: { id: route.resourceId },
+            ...(selected ? { query: { selectedSkuId: selected } } : {}),
+          })
+        : await client.call('storefront.category', {
+            params: { id: route.resourceId },
+            query: { page: Number(page) },
+          });
+    if (data.seo.path !== path) permanentRedirect(data.seo.path);
+    return data;
+  } catch (error) {
+    if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
+    throw error;
+  }
+});
+async function data(props: Props) {
+  const { segments } = await props.params,
+    query = await props.searchParams;
+  if (
+    Object.keys(query).some((key) => !['page', 'selectedSkuId'].includes(key)) ||
+    Object.values(query).some(Array.isArray)
+  )
+    notFound();
+  return load(
+    '/' + segments.map(encodeURIComponent).join('/') + '/',
+    typeof query['page'] === 'string' ? query['page'] : '1',
+    typeof query['selectedSkuId'] === 'string' ? query['selectedSkuId'] : '',
+  );
+}
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const value = await data(props);
+  return {
+    title: value.seo.title,
+    description: value.seo.description,
+    robots: { index: value.seo.indexable, follow: true },
+    alternates: { canonical: loadStorefrontConfig().publicOrigin + value.seo.canonicalPath },
+  };
+}
+export default async function Page(props: Props) {
+  const value = await data(props);
+  return (
+    <main>
+      {'product' in value ? (
+        <>
+          <ProductContent data={value} />
+          {value.structuredData.map((json, i) => (
+            <script
+              key={i}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(json)
+                  .replaceAll('<', '\\u003c')
+                  .replaceAll('\u2028', '\\u2028')
+                  .replaceAll('\u2029', '\\u2029'),
+              }}
+            />
+          ))}
+        </>
+      ) : (
+        <CategoryContent data={value} />
+      )}
+    </main>
+  );
+}

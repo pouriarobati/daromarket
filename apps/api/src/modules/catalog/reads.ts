@@ -1,0 +1,88 @@
+import { sql } from 'kysely';
+import type { TransactionContext } from '../../foundation/transaction.js';
+import type { Schemas } from '../../foundation/records.js';
+import { DomainError } from '../../foundation/domain-error.js';
+export async function products(
+  tx: TransactionContext,
+  ids: string[],
+): Promise<Schemas['ProductAdmin'][]> {
+  if (!ids.length) return [];
+  return (
+    await sql<{
+      value: Schemas['ProductAdmin'];
+    }>`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
+    'body',body_document,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
+    'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,'status',status,'saleEligibilityStatus',sale_eligibility_status,'createdAt',created_at,'updatedAt',updated_at) as value
+    from product p where id in (${sql.join(ids)})`.execute(tx)
+  ).rows.map((r) => r.value);
+}
+export async function skus(
+  tx: TransactionContext,
+  productIds: string[],
+  lock = false,
+): Promise<Schemas['SkuAdmin'][]> {
+  if (!productIds.length) return [];
+  return (
+    await sql<{
+      value: Schemas['SkuAdmin'];
+    }>`select jsonb_build_object('id',id,'version',version::text,'productId',product_id,'code',code,'barcode',barcode,'options','[]'::jsonb,'attributes','[]'::jsonb,
+    'weightG',weight_g::text,'lengthMm',length_mm::text,'widthMm',width_mm::text,'heightMm',height_mm::text,'status',status) as value from sku where product_id in (${sql.join(productIds)}) order by id ${lock ? sql`for share` : sql``}`.execute(
+      tx,
+    )
+  ).rows.map((r) => r.value);
+}
+export async function categoryProductIds(
+  tx: TransactionContext,
+  categoryIds: string[],
+  page: number,
+  pageSize: number,
+): Promise<{ total: number; ids: string[] }> {
+  if (!categoryIds.length) return { total: 0, ids: [] };
+  const where = sql`p.status='published' and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
+  const total = (
+    await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
+      tx,
+    )
+  ).rows[0]!.total;
+  if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
+  const ids = (
+    await sql<{
+      id: string;
+    }>`select id from product p where ${where} order by updated_at desc,id desc limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
+      tx,
+    )
+  ).rows.map((r) => r.id);
+  return { total, ids };
+}
+export async function affectedProducts(
+  tx: TransactionContext,
+  brandId: string | null,
+  categoryIds: string[],
+): Promise<string[]> {
+  const rows = (
+    await sql<{
+      id: string;
+    }>`select p.id from product p where status='published' and ${brandId ? sql`brand_id=${brandId}` : categoryIds.length ? sql`exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))` : sql`false`} order by id limit 101`.execute(
+      tx,
+    )
+  ).rows;
+  if (rows.length > 100)
+    throw new DomainError('Conflict', { reasonCode: 'ProjectionChangeTooLarge' });
+  return rows.map((r) => r.id);
+}
+import type { CursorPosition } from '../../foundation/cursor.js';
+export async function adminProductIds(
+  tx: TransactionContext,
+  search: string,
+  limit: number,
+  position: CursorPosition | null,
+) {
+  return (
+    await sql<{
+      id: string;
+      sort: string;
+    }>`select id,title sort from product where title ilike ${'%' + search + '%'} ${position ? sql`and (title,id)>(${position.sort},${position.id}::uuid)` : sql``} order by title,id limit ${limit + 1}`.execute(
+      tx,
+    )
+  ).rows;
+}

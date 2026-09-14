@@ -53,6 +53,8 @@ export function initializeTelemetry(
     tracer: traces.getTracer('foundation'),
     requests: meter.createCounter('http.server.requests'),
     duration: meter.createHistogram('http.server.duration', { unit: 'ms' }),
+    outboxAttempts: meter.createCounter('outbox.delivery.attempts'),
+    outboxAge: meter.createHistogram('outbox.delivery.age', { unit: 's' }),
     shutdown: async () => {
       await Promise.allSettled([traces.shutdown(), metrics.shutdown()]);
     },

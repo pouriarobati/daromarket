@@ -31,30 +31,73 @@ const server = createServer((request, response) => {
     'Content-Security-Policy',
     "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
   );
-  request.resume();
   void (async () => {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      response.writeHead(405);
-      response.end();
-      return;
-    }
     const url = new URL(request.url ?? '/', 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      // Foundation only: the static server proxies the two public health reads, never arbitrary paths.
-      if (!['/api/v1/health/live', '/api/v1/health/ready'].includes(url.pathname) || url.search) {
+      if (
+        !url.pathname.startsWith('/api/v1/admin/') &&
+        !(
+          request.method === 'GET' &&
+          /^\/api\/v1\/media\/[a-f0-9-]{36}\/[a-zA-Z0-9-]+\/[a-zA-Z0-9-]+$/.test(url.pathname)
+        ) &&
+        !['/api/v1/health/live', '/api/v1/health/ready'].includes(url.pathname)
+      ) {
         response.writeHead(404);
         response.end();
         return;
       }
-      const result = await fetch(new URL(url.pathname, api), {
-        signal: AbortSignal.timeout(3000),
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of request) {
+        size += chunk.length;
+        if (size > 10485760) {
+          response.writeHead(413);
+          response.end();
+          return;
+        }
+        chunks.push(chunk);
+      }
+      const headers = {};
+      for (const name of [
+        'accept',
+        'content-type',
+        'cookie',
+        'origin',
+        'x-csrf-token',
+        'idempotency-key',
+        'if-match',
+      ])
+        if (typeof request.headers[name] === 'string') headers[name] = request.headers[name];
+      const result = await fetch(new URL(url.pathname + url.search, api), {
+        method: request.method,
+        headers,
+        ...(size ? { body: Buffer.concat(chunks) } : {}),
+        signal: AbortSignal.timeout(30000),
         redirect: 'error',
       });
-      response.writeHead(result.status, {
+      const outgoing = {
         'content-type': result.headers.get('content-type') ?? 'application/json',
         'cache-control': 'no-store',
-      });
-      response.end(await result.text());
+      };
+      for (const name of [
+        'etag',
+        'x-owner-version',
+        'x-request-id',
+        'idempotency-replayed',
+        'location',
+        'retry-after',
+      ])
+        if (result.headers.has(name)) outgoing[name] = result.headers.get(name);
+      const cookies = result.headers.getSetCookie();
+      if (cookies.length) outgoing['set-cookie'] = cookies;
+      response.writeHead(result.status, outgoing);
+      response.end(Buffer.from(await result.arrayBuffer()));
+      return;
+    }
+    request.resume();
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405);
+      response.end();
       return;
     }
     const file = resolve(directory, '.' + decodeURIComponent(url.pathname));

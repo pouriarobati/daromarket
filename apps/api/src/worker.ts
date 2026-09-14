@@ -7,7 +7,15 @@ import { createDatabase } from './foundation/database.js';
 import { createQueueRuntime } from './foundation/jobs.js';
 import { createProblem } from './foundation/problem.js';
 import type { Telemetry } from './foundation/telemetry.js';
-export async function startWorker(config: BackendConfig, telemetry: Telemetry, logger: Logger) {
+import type { SecurityConfig } from './config/security.js';
+import { startOutbox } from './foundation/outbox.js';
+import { mediaApplication } from './modules/media/application.js';
+export async function startWorker(
+  config: BackendConfig,
+  telemetry: Telemetry,
+  logger: Logger,
+  security: SecurityConfig,
+) {
   const database = createDatabase(config.database, logger);
   const boss = createQueueRuntime(config.database, logger);
   try {
@@ -19,6 +27,8 @@ export async function startWorker(config: BackendConfig, telemetry: Telemetry, l
     throw new Error('Worker dependencies unavailable');
   }
   let closing = false;
+  const media = mediaApplication(database.db, config.storage, security);
+  const outbox = await startOutbox(database.db, boss, media, logger, telemetry);
   const server = createServer((request, response) => {
     const requestId = randomUUID();
     response.setHeader('X-Request-Id', requestId);
@@ -82,6 +92,8 @@ export async function startWorker(config: BackendConfig, telemetry: Telemetry, l
     await once(server, 'listening');
   } catch {
     await boss.stop();
+    await outbox.close();
+    media.close();
     await database.close();
     throw new Error('Worker listener unavailable');
   }
@@ -91,7 +103,9 @@ export async function startWorker(config: BackendConfig, telemetry: Telemetry, l
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
+      await outbox.close();
       await boss.stop({ timeout: 3000 });
+      media.close();
       await database.close();
     },
   };

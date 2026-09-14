@@ -1,0 +1,279 @@
+// Generated from api-contracts/openapi.json; do not edit.
+export const operationRoutes = {
+  "getLiveness": {
+    "method": "GET",
+    "path": "/api/v1/health/live"
+  },
+  "getReadiness": {
+    "method": "GET",
+    "path": "/api/v1/health/ready"
+  },
+  "admin.identity.csrf": {
+    "method": "GET",
+    "path": "/api/v1/admin/identity/csrf"
+  },
+  "admin.identity.challenge": {
+    "method": "POST",
+    "path": "/api/v1/admin/identity/challenges"
+  },
+  "admin.identity.verify": {
+    "method": "POST",
+    "path": "/api/v1/admin/identity/challenge-verifications"
+  },
+  "admin.identity.session": {
+    "method": "GET",
+    "path": "/api/v1/admin/identity/session"
+  },
+  "admin.identity.logout": {
+    "method": "POST",
+    "path": "/api/v1/admin/identity/logout"
+  },
+  "admin.brand.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/brands"
+  },
+  "admin.brand.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/brands"
+  },
+  "admin.brand.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/brands/{id}"
+  },
+  "admin.brand.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/brands/{id}"
+  },
+  "admin.category.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/categories"
+  },
+  "admin.category.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories"
+  },
+  "admin.category.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/categories/{id}"
+  },
+  "admin.category.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/categories/{id}"
+  },
+  "admin.product.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/products"
+  },
+  "admin.product.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/products"
+  },
+  "admin.product.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/products/{id}"
+  },
+  "admin.product.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/products/{id}"
+  },
+  "admin.category.move": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/{id}/move"
+  },
+  "admin.category.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/{id}/activate"
+  },
+  "admin.product.publish": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/publish"
+  },
+  "admin.product.unpublish": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/unpublish"
+  },
+  "admin.product.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/archive"
+  },
+  "admin.product.eligibility": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/sale-eligibility"
+  },
+  "admin.product.readiness": {
+    "method": "GET",
+    "path": "/api/v1/admin/products/{id}/publish-readiness"
+  },
+  "admin.sku.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/skus"
+  },
+  "admin.sku.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/products/{id}/skus"
+  },
+  "admin.sku.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/skus/{id}"
+  },
+  "admin.sku.enable": {
+    "method": "POST",
+    "path": "/api/v1/admin/skus/{id}/enable"
+  },
+  "admin.sku.disable": {
+    "method": "POST",
+    "path": "/api/v1/admin/skus/{id}/disable"
+  },
+  "admin.sku.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/skus/{id}/archive"
+  },
+  "admin.media.authorize": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/upload-intents"
+  },
+  "admin.media.finalize": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/{id}/finalize"
+  },
+  "admin.media.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/media/{id}"
+  },
+  "admin.media.retire": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/{id}/retire"
+  },
+  "admin.media.retry": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/{id}/retry"
+  },
+  "admin.product.media.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/products/{id}/media"
+  },
+  "admin.product.media.attach": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/media"
+  },
+  "admin.product.media.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/products/{id}/media/{usageId}"
+  },
+  "admin.product.media.detach": {
+    "method": "DELETE",
+    "path": "/api/v1/admin/products/{id}/media/{usageId}"
+  },
+  "admin.product.media.primary": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/{id}/media/{usageId}/primary"
+  },
+  "admin.product.media.reorder": {
+    "method": "PUT",
+    "path": "/api/v1/admin/products/{id}/media-order"
+  },
+  "admin.pricing.policy": {
+    "method": "GET",
+    "path": "/api/v1/admin/pricing-policy"
+  },
+  "admin.price.current": {
+    "method": "GET",
+    "path": "/api/v1/admin/skus/{id}/price"
+  },
+  "admin.price.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/skus/{id}/price-timelines"
+  },
+  "admin.price.change": {
+    "method": "PUT",
+    "path": "/api/v1/admin/price-timelines/{id}"
+  },
+  "admin.price.history": {
+    "method": "GET",
+    "path": "/api/v1/admin/price-timelines/{id}/revisions"
+  },
+  "admin.inventory.locations": {
+    "method": "GET",
+    "path": "/api/v1/admin/stock-locations"
+  },
+  "admin.inventory.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/inventory-accounts"
+  },
+  "admin.inventory.read": {
+    "method": "GET",
+    "path": "/api/v1/admin/skus/{id}/inventory"
+  },
+  "admin.inventory.adjust": {
+    "method": "POST",
+    "path": "/api/v1/admin/inventory-accounts/{id}/adjustments"
+  },
+  "admin.inventory.movements": {
+    "method": "GET",
+    "path": "/api/v1/admin/inventory-accounts/{id}/movements"
+  },
+  "admin.seo.reserve": {
+    "method": "POST",
+    "path": "/api/v1/admin/routes"
+  },
+  "admin.seo.owner": {
+    "method": "GET",
+    "path": "/api/v1/admin/routes"
+  },
+  "admin.seo.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/routes/{id}"
+  },
+  "admin.seo.metadata.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/routes/{id}/metadata"
+  },
+  "admin.seo.metadata.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/routes/{id}/metadata"
+  },
+  "admin.seo.slug": {
+    "method": "POST",
+    "path": "/api/v1/admin/routes/{id}/slug-changes"
+  },
+  "storefront.route": {
+    "method": "GET",
+    "path": "/api/v1/storefront/route"
+  },
+  "storefront.navigation": {
+    "method": "GET",
+    "path": "/api/v1/storefront/navigation"
+  },
+  "storefront.product": {
+    "method": "GET",
+    "path": "/api/v1/storefront/products/{id}"
+  },
+  "storefront.category": {
+    "method": "GET",
+    "path": "/api/v1/storefront/categories/{id}/page"
+  },
+  "admin.seo.namespaces": {
+    "method": "GET",
+    "path": "/api/v1/admin/route-namespaces"
+  },
+  "admin.job.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/job-deliveries"
+  },
+  "admin.job.action": {
+    "method": "POST",
+    "path": "/api/v1/admin/job-deliveries/{id}/actions"
+  },
+  "admin.audit.search": {
+    "method": "GET",
+    "path": "/api/v1/admin/audit-log"
+  },
+  "admin.audit.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/audit-log/{id}"
+  },
+  "admin.media.source": {
+    "method": "PUT",
+    "path": "/api/v1/admin/media/{id}/source"
+  }
+} as const;

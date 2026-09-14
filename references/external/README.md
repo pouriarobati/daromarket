@@ -16,3 +16,5 @@ External technical guidance consulted on 2026-09-11 is cited where used: [Google
 Phase 03.5 SHA-256: 918718a7a6e2af4b4dc9dfd21a9f2e6baf4adbc1431e13cf0faa7f6d53b17d5a. Its original attachment and project copy remain byte-identical. Official RFC6238/RFC9106 references supporting staff TOTP/Argon2id are cited in the sessions contract; no Daromarket discovery was repeated.
 
 Phase04 SHA-256: e6f143c28331884e12f5b81c7f7801d4add3a43de0756972654c8542846b116b. See [compatibility evidence](../../docs/implementation/technology-compatibility.md).
+
+Phase 05 authority is preserved byte-for-byte in [phase-05-request.original.txt](phase-05-request.original.txt); SHA-256 is recorded in [scope](../../docs/implementation/phase-05-scope.md).

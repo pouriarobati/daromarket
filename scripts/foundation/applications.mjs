@@ -1,9 +1,10 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { root, runNode, spawnCommand, localEnvironment, completion } from './process.mjs';
-export async function launchApplications() {
+export async function launchApplications(options = {}) {
   const children = [];
   try {
-    for (const name of ['api', 'worker', 'storefront', 'admin']) children.push(await launch(name));
+    for (const name of ['api', 'worker', 'storefront', 'admin'])
+      children.push(await launch(name, options));
     return { children, close: () => closeChildren(children) };
   } catch (error) {
     await closeChildren(children);
@@ -38,13 +39,16 @@ export async function closeChildren(children) {
     }),
   );
 }
-async function launch(name) {
-  const env = await localEnvironment(name);
+async function launch(name, options = {}) {
+  const env = {
+    ...(await localEnvironment(name)),
+    ...(options.test && ['api', 'worker'].includes(name) ? await localEnvironment('test') : {}),
+  };
   let args,
     cwd = root;
   if (name === 'api' || name === 'worker') args = ['apps/api/dist/main.js', name];
   else if (name === 'storefront') {
-    args = ['apps/storefront/.next/standalone/apps/storefront/server.js'];
+    args = ['scripts/foundation/serve-storefront.mjs'];
     env.NODE_ENV = 'production';
     env.HOSTNAME = '127.0.0.1';
     env.PORT = '3000';

@@ -25,9 +25,22 @@ const schema =
   '// Generated from openapi.json; do not edit.\nexport const document = ' +
   JSON.stringify(document, null, 2) +
   ' as const;\n';
+const routes = Object.fromEntries(
+  Object.entries(document.paths).flatMap(([path, methods]) =>
+    Object.entries(methods)
+      .filter(([, op]) => op.operationId)
+      .map(([method, op]) => [op.operationId, { method: method.toUpperCase(), path }]),
+  ),
+);
 for (const [name, value] of [
   ['src/generated.ts', types],
   ['src/schema.generated.ts', schema],
+  [
+    '../api-client/src/routes.generated.ts',
+    '// Generated from api-contracts/openapi.json; do not edit.\nexport const operationRoutes = ' +
+      JSON.stringify(routes, null, 2) +
+      ' as const;\n',
+  ],
 ]) {
   const target = new URL(name, base);
   if (process.argv.includes('--check')) {

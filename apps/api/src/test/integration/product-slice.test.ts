@@ -1,0 +1,969 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { sql } from 'kysely';
+import sharp from 'sharp';
+type HTTPMethods = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
+import { loadSecurityConfig } from '../../config/security.js';
+import { createDatabase } from '../../foundation/database.js';
+import { createLogger } from '../../foundation/logging.js';
+import { initializeTelemetry } from '../../foundation/telemetry.js';
+import { provisionReferences } from '../../workflows/provision.js';
+import { provisionStaff, disableStaff } from '../../modules/identity/application.js';
+import { totp } from '../../modules/identity/crypto.js';
+import { permissions } from '../../modules/identity/permissions.js';
+import type { Schemas } from '../../foundation/records.js';
+import { createQueueRuntime } from '../../foundation/jobs.js';
+import { mediaApplication } from '../../modules/media/application.js';
+import { startOutbox, claimDeliveries, consumeDelivery } from '../../foundation/outbox.js';
+import { sweepExpiredUploads } from '../../modules/media/application.js';
+import { readTransaction, writeTransaction } from '../../foundation/transaction.js';
+import { createProduct } from '../../modules/catalog/application.js';
+import { publish as publishProduct, lockDiscovery } from '../../workflows/publication.js';
+import { appendEvent } from '../../foundation/records.js';
+import { parseStrictJson } from '../../http/json.js';
+
+await test(
+  'real staff → catalog → S3/Sharp worker → publish → current public facts',
+  { timeout: 120000 },
+  async (t) => {
+    const config = loadBackendConfig();
+    assertTestDatabase(config.database, config.environment);
+    const security = loadSecurityConfig();
+    const logger = createLogger(config, 'tooling', () => {});
+    const database = createDatabase(config.database, logger);
+    const db = database.db;
+    await provisionReferences(db, security.publicOrigin);
+    const telemetry = initializeTelemetry(config, 'api');
+    const { createHttpApp } = await import('../../http/app.js');
+    let queryCount = 0;
+    const service = await createHttpApp(config, telemetry, {
+      security,
+      logger,
+      onQuery: () => {
+        queryCount++;
+      },
+    });
+    const api = service.app.getHttpAdapter().getInstance();
+    const boss = createQueueRuntime(config.database, logger);
+    await boss.start();
+    const media = mediaApplication(db, config.storage, security);
+    const worker = await startOutbox(db, boss, media, logger);
+    const suffix = randomUUID().slice(0, 8);
+    const password = randomBytes(24).toString('base64url');
+    const cookies = new Map<string, string>();
+    let csrf = '';
+    async function request(
+      method: HTTPMethods,
+      url: string,
+      body?: object | string | Buffer,
+      version?: string,
+      headers: Record<string, string> = {},
+    ) {
+      const r = await api.inject({
+        method,
+        url,
+        headers: {
+          ...(url.startsWith('/api/v1/admin/') ? { origin: security.adminOrigin } : {}),
+          cookie: [...cookies].map(([k, v]) => k + '=' + v).join('; '),
+          'x-csrf-token': csrf,
+          'idempotency-key': randomUUID(),
+          ...(version ? { 'if-match': '"v' + version + '"' } : {}),
+          ...(body ? { 'content-type': 'application/json' } : {}),
+          ...headers,
+        },
+        ...(body ? { payload: body } : {}),
+      });
+      const set = r.headers['set-cookie'];
+      for (const c of Array.isArray(set) ? set : set ? [set] : []) {
+        const [pair] = c.split(';');
+        const index = pair!.indexOf('=');
+        cookies.set(pair!.slice(0, index), pair!.slice(index + 1));
+      }
+      return r;
+    }
+    async function ok<K extends keyof Schemas>(
+      _schema: K,
+      method: HTTPMethods,
+      url: string,
+      body?: object,
+      version?: string,
+    ): Promise<Schemas[K]> {
+      const r = await request(method, url, body, version);
+      assert.ok(
+        r.statusCode >= 200 && r.statusCode < 300,
+        method + ' ' + url + ' ' + r.statusCode + ' ' + r.json<{ code?: string }>().code,
+      );
+      return r.json<Schemas[K]>();
+    }
+    async function login(caps: string[]) {
+      cookies.clear();
+      csrf = '';
+      const seed = randomBytes(20),
+        identifier = 'test-' + randomUUID().slice(0, 16);
+      const counter = BigInt(Math.floor(Date.now() / 30000));
+      const principal = await provisionStaff(db, security, {
+        identifier,
+        displayName: 'Isolated test operator',
+        password,
+        totpSeed: seed,
+        enrollmentCode: totp(seed, counter - 1n),
+        roles: [],
+        additionalCapabilities: caps,
+        grantScope: [],
+        reason: 'Controlled integration fixture',
+      });
+      csrf = (await ok('CsrfView', 'GET', '/api/v1/admin/identity/csrf')).csrfToken;
+      const challenge = await ok(
+        'StaffChallengeView',
+        'POST',
+        '/api/v1/admin/identity/challenges',
+        { identifier, password },
+      );
+      const verified = await request('POST', '/api/v1/admin/identity/challenge-verifications', {
+        challengeId: challenge.challengeId,
+        totp: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
+      });
+      assert.equal(verified.statusCode, 200, 'MFA verification');
+      assert.match(String(verified.headers['set-cookie']), /Secure; HttpOnly; SameSite=Strict/);
+      csrf = (await ok('CsrfView', 'GET', '/api/v1/admin/identity/csrf')).csrfToken;
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/identity/challenge-verifications', {
+            challengeId: challenge.challengeId,
+            totp: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
+          })
+        ).statusCode,
+        403,
+        'Consumed preauthentication cannot replay MFA',
+      );
+      return principal;
+    }
+    try {
+      assert.equal((await request('GET', '/api/v1/admin/products')).statusCode, 401);
+      const principal = await login([...permissions]);
+      assert.throws(() => parseStrictJson('{"title":"one","ti\\u0074le":"two"}'));
+      assert.equal(
+        (await request('POST', '/api/v1/admin/products', '{"title":"one","title":"two"}'))
+          .statusCode,
+        400,
+      );
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/products', { title: 'Bad origin' }, undefined, {
+            origin: 'https://untrusted.invalid',
+          })
+        ).statusCode,
+        403,
+      );
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/products', { title: 'Missing CSRF' }, undefined, {
+            'x-csrf-token': '',
+          })
+        ).statusCode,
+        403,
+      );
+      const rollbackId = randomUUID();
+      await assert.rejects(
+        writeTransaction(db, async (tx) => {
+          const actor = {
+            principalId: principal,
+            serviceCode: null,
+            operationId: randomUUID(),
+            requestId: randomUUID(),
+          };
+          const product = await createProduct(tx, actor, { title: 'Rollback ' + rollbackId });
+          await appendEvent(
+            tx,
+            actor,
+            'catalog.product.updated.v1',
+            'Product',
+            product.id,
+            product.version,
+            {
+              productId: product.id,
+              productVersion: product.version,
+              changedFieldCodes: ['title'],
+            },
+          );
+          throw new Error('Injected failure before commit');
+        }),
+        /Injected failure/,
+      );
+      assert.equal(
+        (
+          await sql<{
+            n: string;
+          }>`select count(*)::text n from product where title=${'Rollback ' + rollbackId}`.execute(
+            db,
+          )
+        ).rows[0]!.n,
+        '0',
+      );
+      const adminCookie = new Map(cookies),
+        adminCsrf = csrf;
+      const brand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
+        name: 'Integration brand ' + suffix,
+      });
+      const categoryList = await request('GET', '/api/v1/admin/categories');
+      assert.equal(categoryList.statusCode, 200);
+      let category = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Integration category ' + suffix,
+        expectedStructureVersion: String(categoryList.headers['x-owner-version']),
+      });
+      assert.equal(
+        (
+          await request(
+            'POST',
+            '/api/v1/admin/categories/' + category.id + '/move',
+            {
+              parentId: category.id,
+              expectedStructureVersion: category.structureVersion,
+              oldSiblingIds: [],
+              newSiblingIds: [],
+              reason: 'Self parent rejected',
+            },
+            category.version,
+          )
+        ).statusCode,
+        409,
+      );
+      const namespace = (await ok('RouteNamespaceView', 'GET', '/api/v1/admin/route-namespaces'))
+        .items[0]!;
+      await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'category',
+        ownerId: category.id,
+        ownerVersion: category.version,
+        path: '/product-category/test-' + suffix + '/',
+        reason: 'Test category route',
+      });
+      category = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + category.id + '/activate',
+        { reason: 'Test activation' },
+        category.version,
+      );
+      let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'محصول آزمایشی ' + suffix,
+        brandId: brand.id,
+        categoryIds: [category.id],
+        primaryCategoryId: category.id,
+        shortDescription: 'Integration source of truth',
+      });
+      const ppath = '/api/v1/admin/products/' + product.id;
+      const route = await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'product',
+        ownerId: product.id,
+        ownerVersion: product.version,
+        path: '/product/test-' + suffix + '/',
+        reason: 'Test product route',
+      });
+      let ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
+      assert.equal(ready.ready, false);
+      assert.ok(ready.blockingIssues.some((r) => r.code === 'sku.active_required'));
+      assert.ok(ready.blockingIssues.some((r) => r.code === 'media.primary_required'));
+      const noCategory = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'Missing category ' + suffix,
+      });
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/routes', {
+            namespaceId: namespace.id,
+            ownerType: 'product',
+            ownerId: noCategory.id,
+            ownerVersion: noCategory.version,
+            path: route.path,
+            reason: 'Duplicate route must fail',
+          })
+        ).statusCode,
+        409,
+      );
+      assert.ok(
+        (
+          await ok(
+            'Readiness',
+            'GET',
+            '/api/v1/admin/products/' + noCategory.id + '/publish-readiness',
+          )
+        ).blockingIssues.some((r) => r.code === 'category.required'),
+      );
+      assert.equal(
+        (
+          await request(
+            'POST',
+            ppath + '/publish',
+            { policyVersion: 'product-publish-v1', reason: 'Missing requirements' },
+            product.version,
+          )
+        ).statusCode,
+        409,
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/products/' + product.id)).statusCode,
+        404,
+      );
+      let sku = await ok(
+        'SkuAdmin',
+        'POST',
+        ppath + '/skus',
+        { code: 'TEST-' + suffix, options: [] },
+        product.version,
+      );
+      sku = await ok(
+        'SkuAdmin',
+        'POST',
+        '/api/v1/admin/skus/' + sku.id + '/enable',
+        { reason: 'Enable test SKU' },
+        sku.version,
+      );
+      assert.equal(
+        (
+          await request(
+            'POST',
+            '/api/v1/admin/products/' + noCategory.id + '/skus',
+            { code: sku.code, options: [] },
+            noCategory.version,
+          )
+        ).statusCode,
+        409,
+        'Global SKU code uniqueness',
+      );
+      assert.equal(
+        (
+          await request(
+            'POST',
+            ppath + '/skus',
+            { code: 'DUP-' + suffix, options: [] },
+            (await ok('ProductAdmin', 'GET', ppath)).version,
+          )
+        ).statusCode,
+        409,
+        'Duplicate empty option signature',
+      );
+      ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
+      assert.ok(ready.blockingIssues.some((r) => r.code === 'price.required'));
+      const policy = await ok('PricingPolicyView', 'GET', '/api/v1/admin/pricing-policy');
+      const priceInput = {
+        moneyUnitId: policy.moneyUnitId,
+        financePolicyVersion: 'consumer-price-v1',
+        periods: [
+          {
+            validFrom: new Date(Date.now() - 1000).toISOString(),
+            selling: { amount: '1234.5', unit: 'toman' },
+          },
+        ],
+        reason: 'Set test base price',
+      };
+      const price = await ok(
+        'PriceCurrent',
+        'POST',
+        '/api/v1/admin/skus/' + sku.id + '/price-timelines',
+        priceInput,
+      );
+      assert.equal(price.selling?.minor, '12350');
+      assert.equal(price.consumerPayable, null);
+      assert.equal(
+        (
+          await ok(
+            'PriceRevisionPage',
+            'GET',
+            '/api/v1/admin/price-timelines/' + price.timelineId + '/revisions',
+          )
+        ).items.length,
+        1,
+      );
+      const location = (await ok('StockLocationViewPage', 'GET', '/api/v1/admin/stock-locations'))
+        .items[0]!;
+      const account = await ok('InventoryBalance', 'POST', '/api/v1/admin/inventory-accounts', {
+        skuId: sku.id,
+        stockLocationId: location.id,
+        initialOnHand: '0',
+        reason: 'Zero stock opening',
+      });
+      const bytes = await sharp({
+        create: { width: 40, height: 30, channels: 3, background: '#c8d4db' },
+      })
+        .png()
+        .toBuffer();
+      const upload = await ok('UploadAuthorization', 'POST', '/api/v1/admin/media/upload-intents', {
+        filename: 'test.png',
+        contentType: 'image/png',
+        sizeBytes: bytes.length,
+      });
+      const uploaded = await request('PUT', upload.uploadUrl, bytes, undefined, {
+        'content-type': 'image/png',
+      });
+      assert.equal(uploaded.statusCode, 200, 'S3 source upload');
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/media/upload-intents', {
+            filename: 'oversize.png',
+            contentType: 'image/png',
+            sizeBytes: 10485761,
+          })
+        ).statusCode,
+        400,
+      );
+      assert.equal(
+        (await request('PUT', upload.uploadUrl, bytes, undefined, { 'content-type': 'image/jpeg' }))
+          .statusCode,
+        400,
+        'MIME mismatch is rejected',
+      );
+      const mediaStarted = performance.now();
+      await ok('Pending', 'POST', '/api/v1/admin/media/' + upload.assetId + '/finalize', {
+        uploadIntentId: upload.uploadIntentId,
+        ...uploaded.json<Schemas['UploadReceipt']>(),
+      });
+      const deadline = Date.now() + 30000;
+      let asset: Schemas['MediaAdmin'];
+      do {
+        asset = await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + upload.assetId);
+        if (asset.state === 'ready') break;
+        await delay(250);
+      } while (Date.now() < deadline);
+      assert.equal(asset.state, 'ready', 'Worker installs sanitized derivatives');
+      t.diagnostic(
+        'Upload finalize to ready derivatives: ' +
+          (performance.now() - mediaStarted).toFixed(1) +
+          ' ms.',
+      );
+      const derivative = asset.manifest!.derivatives[0]!;
+      assert.equal((await request('GET', new URL(derivative.url).pathname)).statusCode, 200);
+      product = await ok('ProductAdmin', 'GET', ppath);
+      const usage = await ok(
+        'MediaUsage',
+        'POST',
+        ppath + '/media',
+        { assetId: upload.assetId, alt: 'تصویر محصول' },
+        product.version,
+      );
+      product = await ok('ProductAdmin', 'GET', ppath);
+      await ok('Command', 'POST', ppath + '/media/' + usage.id + '/primary', {}, product.version);
+      const meta = await ok(
+        'MetadataAdmin',
+        'GET',
+        '/api/v1/admin/routes/' + route.id + '/metadata',
+      );
+      await ok(
+        'MetadataAdmin',
+        'PUT',
+        '/api/v1/admin/routes/' + route.id + '/metadata',
+        {
+          title: 'عنوان مستقل ' + suffix,
+          description: 'توضیحات محصول',
+          indexable: true,
+          canonicalMode: 'self',
+          reason: 'Test metadata',
+        },
+        meta.metadataVersion,
+      );
+      ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
+      assert.equal(ready.ready, true, 'Zero stock must permit publication');
+      product = await ok('ProductAdmin', 'GET', ppath);
+      const key = randomUUID();
+      const publishBody = { policyVersion: 'product-publish-v1', reason: 'Publish test product' };
+      await t.test(
+        'publication failure rolls back lifecycle, audit, projection and event together',
+        async () => {
+          const operationId = randomUUID();
+          await assert.rejects(
+            writeTransaction(db, async (tx) => {
+              await lockDiscovery(tx);
+              await publishProduct(
+                tx,
+                { principalId: principal, serviceCode: null, operationId, requestId: randomUUID() },
+                product.id,
+                product.version,
+                { policyVersion: 'product-publish-v1', reason: 'Controlled rollback' },
+                security.mediaOrigin,
+              );
+              throw new Error('Crash before commit');
+            }),
+            /Crash before commit/,
+          );
+          assert.equal((await ok('ProductAdmin', 'GET', ppath)).status, 'draft');
+          const counts = await sql<{
+            events: string;
+            audits: string;
+            visible: string;
+          }>`select (select count(*)::text from outbox_event where operation_id=${operationId}) events,(select count(*)::text from audit_log where operation_id=${operationId}) audits,(select count(*)::text from search_document where resource_id=${product.id} and visible) visible`.execute(
+            db,
+          );
+          assert.deepEqual(counts.rows[0], { events: '0', audits: '0', visible: '0' });
+        },
+      );
+      const publishStarted = performance.now();
+      queryCount = 0;
+      const published = await request('POST', ppath + '/publish', publishBody, product.version, {
+        'idempotency-key': key,
+      });
+      assert.equal(published.statusCode, 200);
+      t.diagnostic(
+        'Publish command: ' +
+          (performance.now() - publishStarted).toFixed(1) +
+          ' ms, ' +
+          queryCount +
+          ' SQL statements.',
+      );
+      const replay = await request('POST', ppath + '/publish', publishBody, product.version, {
+        'idempotency-key': key,
+      });
+      assert.equal(replay.statusCode, 200);
+      assert.equal(replay.headers['idempotency-replayed'], 'true');
+      assert.deepEqual(replay.json(), published.json());
+      const page = await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
+      assert.equal(page.skus[0]!.offer.availability, 'unavailable');
+      assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
+      assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
+      assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
+      const timings: number[] = [];
+      let maxQueries = 0;
+      for (let sample = 0; sample < 20; sample++) {
+        queryCount = 0;
+        const started = performance.now();
+        await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
+        timings.push(performance.now() - started);
+        maxQueries = Math.max(maxQueries, queryCount);
+      }
+      timings.sort((a, b) => a - b);
+      assert.ok(maxQueries <= 20, 'PDP query budget');
+      assert.ok(timings[18]! < 1000, 'Local P95 smoke budget');
+      t.diagnostic(
+        'PDP 20 current reads: P95 ' +
+          timings[18]!.toFixed(1) +
+          ' ms; max ' +
+          maxQueries +
+          ' SQL statements including transaction and rate limit.',
+      );
+      assert.ok(
+        (
+          await ok('CategoryPage', 'GET', '/api/v1/storefront/categories/' + category.id + '/page')
+        ).items.some((p) => p.id === product.id),
+      );
+      await t.test('PLP bounded hydration and concurrent price histories', async () => {
+        const concurrentPrices = await Promise.all([
+          request(
+            'PUT',
+            '/api/v1/admin/price-timelines/' + price.timelineId,
+            priceInput,
+            price.version!,
+          ),
+          request(
+            'PUT',
+            '/api/v1/admin/price-timelines/' + price.timelineId,
+            priceInput,
+            price.version!,
+          ),
+        ]);
+        assert.deepEqual(concurrentPrices.map((r) => r.statusCode).sort(), [200, 412]);
+        const first = await ok(
+          'PriceRevisionPage',
+          'GET',
+          '/api/v1/admin/price-timelines/' + price.timelineId + '/revisions?limit=1',
+        );
+        assert.ok(first.pageInfo.nextCursor);
+        const second = await ok(
+          'PriceRevisionPage',
+          'GET',
+          '/api/v1/admin/price-timelines/' +
+            price.timelineId +
+            '/revisions?limit=1&cursor=' +
+            encodeURIComponent(first.pageInfo.nextCursor),
+        );
+        assert.notEqual(first.items[0]!.id, second.items[0]!.id);
+        const plpUrl = '/api/v1/storefront/categories/' + category.id + '/page';
+        queryCount = 0;
+        await ok('CategoryPage', 'GET', plpUrl);
+        const single = queryCount;
+        // Controlled test-only fixtures use the same validated HTTP commands as the first product.
+        for (let n = 0; n < 23; n++) {
+          let p = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+            title: 'PLP fixture ' + suffix + ' ' + n,
+            brandId: brand.id,
+            categoryIds: [category.id],
+            primaryCategoryId: category.id,
+          });
+          const path = '/api/v1/admin/products/' + p.id;
+          const s = await ok(
+            'SkuAdmin',
+            'POST',
+            path + '/skus',
+            { code: 'PLP-' + suffix + '-' + n, options: [] },
+            p.version,
+          );
+          await ok(
+            'SkuAdmin',
+            'POST',
+            '/api/v1/admin/skus/' + s.id + '/enable',
+            { reason: 'Test fixture' },
+            s.version,
+          );
+          await ok(
+            'PriceCurrent',
+            'POST',
+            '/api/v1/admin/skus/' + s.id + '/price-timelines',
+            priceInput,
+          );
+          p = await ok('ProductAdmin', 'GET', path);
+          await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+            namespaceId: namespace.id,
+            ownerType: 'product',
+            ownerId: p.id,
+            ownerVersion: p.version,
+            path: '/product/plp-' + suffix + '-' + n + '/',
+            reason: 'Test fixture',
+          });
+          const attached = await request(
+            'POST',
+            path + '/media',
+            { assetId: upload.assetId, alt: 'Controlled PLP fixture' },
+            p.version,
+          );
+          assert.equal(attached.statusCode, 201);
+          const usage = attached.json<Schemas['MediaUsage']>();
+          await ok(
+            'Command',
+            'POST',
+            path + '/media/' + usage.id + '/primary',
+            {},
+            String(attached.headers['x-owner-version']),
+          );
+          p = await ok('ProductAdmin', 'GET', path);
+          await ok('ProductAdmin', 'POST', path + '/publish', publishBody, p.version);
+        }
+        const timings: number[] = [];
+        let maximum = 0;
+        for (let n = 0; n < 20; n++) {
+          queryCount = 0;
+          const start = performance.now();
+          const page = await ok('CategoryPage', 'GET', plpUrl);
+          assert.equal(page.items.length, 24);
+          timings.push(performance.now() - start);
+          maximum = Math.max(maximum, queryCount);
+        }
+        timings.sort((a, b) => a - b);
+        assert.ok(maximum <= single + 1, 'PLP SQL count must not grow per card');
+        assert.ok(timings[18]! < 1000);
+        t.diagnostic(
+          'PLP 1 vs 24 products: ' +
+            single +
+            ' vs ' +
+            maximum +
+            ' SQL statements; 20 reads P95 ' +
+            timings[18]!.toFixed(1) +
+            ' ms.',
+        );
+      });
+      const concurrent = await Promise.all([
+        request(
+          'POST',
+          '/api/v1/admin/inventory-accounts/' + account.id + '/adjustments',
+          { onHandDelta: '2', reasonCode: 'correction', reason: 'Concurrent count' },
+          account.version,
+        ),
+        request(
+          'POST',
+          '/api/v1/admin/inventory-accounts/' + account.id + '/adjustments',
+          { onHandDelta: '3', reasonCode: 'correction', reason: 'Concurrent count' },
+          account.version,
+        ),
+      ]);
+      assert.deepEqual(concurrent.map((r) => r.statusCode).sort(), [200, 412]);
+      assert.equal(
+        (await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id)).skus[0]!.offer
+          .availability,
+        'available',
+      );
+      assert.equal(
+        (
+          await request(
+            'POST',
+            '/api/v1/admin/media/' + upload.assetId + '/retire',
+            { reason: 'Referenced asset' },
+            asset.version,
+          )
+        ).statusCode,
+        409,
+      );
+      const cursorPage = await ok('ProductAdminPage', 'GET', '/api/v1/admin/products?limit=1');
+      assert.ok(cursorPage.pageInfo.nextCursor);
+      const next = await ok(
+        'ProductAdminPage',
+        'GET',
+        '/api/v1/admin/products?limit=1&cursor=' +
+          encodeURIComponent(cursorPage.pageInfo.nextCursor),
+      );
+      assert.notEqual(next.items[0]?.id, cursorPage.items[0]?.id);
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/admin/products?limit=1&cursor=' +
+              encodeURIComponent(cursorPage.pageInfo.nextCursor + 'x'),
+          )
+        ).statusCode,
+        400,
+      );
+      await t.test(
+        'media failure, durable pending work, stale lease, replay and orphan cleanup',
+        async () => {
+          await worker.close();
+          await boss.offWork('product-slice');
+          const broken = Buffer.concat([
+            Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+            Buffer.alloc(20),
+            Buffer.from([0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]),
+          ]);
+          const bad = await ok(
+            'UploadAuthorization',
+            'POST',
+            '/api/v1/admin/media/upload-intents',
+            { filename: 'broken.png', contentType: 'image/png', sizeBytes: broken.length },
+          );
+          assert.equal(
+            (
+              await request('PUT', bad.uploadUrl, Buffer.alloc(broken.length), undefined, {
+                'content-type': 'image/png',
+              })
+            ).statusCode,
+            400,
+            'Spoofed source rejected before storage',
+          );
+          const saved = await request('PUT', bad.uploadUrl, broken, undefined, {
+            'content-type': 'image/png',
+          });
+          assert.equal(saved.statusCode, 200);
+          await ok('Pending', 'POST', '/api/v1/admin/media/' + bad.assetId + '/finalize', {
+            uploadIntentId: bad.uploadIntentId,
+            ...saved.json<Schemas['UploadReceipt']>(),
+          });
+          const delivery = (
+            await sql<{
+              id: string;
+              event_id: string;
+            }>`select d.id,d.event_id from outbox_delivery d join outbox_event e on e.id=d.event_id where e.aggregate_id=${bad.assetId} and d.consumer_code='media.processor'`.execute(
+              db,
+            )
+          ).rows[0]!;
+          assert.equal(
+            (
+              await sql<{
+                state: string;
+              }>`select state from outbox_delivery where id=${delivery.id}`.execute(db)
+            ).rows[0]!.state,
+            'pending',
+            'Worker stop leaves committed required delivery pending',
+          );
+          const claim = (await claimDeliveries(db)).find((d) => d.deliveryId === delivery.id)!;
+          assert.ok(claim);
+          await sql`update outbox_delivery set leased_until=now()-interval '1 second' where id=${delivery.id}`.execute(
+            db,
+          );
+          const reclaimed = (await claimDeliveries(db)).find((d) => d.deliveryId === delivery.id)!;
+          assert.ok(reclaimed);
+          assert.notEqual(reclaimed.leaseToken, claim.leaseToken);
+          await consumeDelivery(db, media, claim);
+          assert.equal(
+            (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + bad.assetId)).state,
+            'quarantined',
+            'Expired claim has no effect',
+          );
+          await consumeDelivery(db, media, reclaimed);
+          assert.equal(
+            (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + bad.assetId)).state,
+            'failed',
+          );
+          const job = await ok(
+            'JobViewPage',
+            'GET',
+            '/api/v1/admin/job-deliveries?state=dead_letter',
+          );
+          assert.ok(job.items.some((j) => j.id === delivery.id));
+          const dead = job.items.find((j) => j.id === delivery.id)!;
+          await ok(
+            'JobView',
+            'POST',
+            '/api/v1/admin/job-deliveries/' + delivery.id + '/actions',
+            { action: 'replay', reason: 'Verify controlled replay keeps immutable payload' },
+            dead.version,
+          );
+          const retry = (await claimDeliveries(db)).find((d) => d.deliveryId === delivery.id)!;
+          await consumeDelivery(db, media, retry);
+          assert.equal(
+            (
+              await sql<{
+                state: string;
+              }>`select state from outbox_delivery where id=${delivery.id}`.execute(db)
+            ).rows[0]!.state,
+            'dead_letter',
+          );
+          const orphan = await ok(
+            'UploadAuthorization',
+            'POST',
+            '/api/v1/admin/media/upload-intents',
+            { filename: 'orphan.png', contentType: 'image/png', sizeBytes: bytes.length },
+          );
+          assert.equal(
+            (
+              await request('PUT', orphan.uploadUrl, bytes, undefined, {
+                'content-type': 'image/png',
+              })
+            ).statusCode,
+            200,
+          );
+          await sql`update media_upload_intent set expires_at=now()-interval '2 minutes' where asset_id=${orphan.assetId}`.execute(
+            db,
+          );
+          await sweepExpiredUploads(db);
+          assert.equal(
+            (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + orphan.assetId)).state,
+            'retiring',
+          );
+          const cleanup = (
+            await sql<{
+              id: string;
+            }>`select d.id from outbox_delivery d join outbox_event e on e.id=d.event_id where e.aggregate_id=${orphan.assetId} and d.consumer_code='media.cleanup'`.execute(
+              db,
+            )
+          ).rows[0]!;
+          const cleanupClaim = (await claimDeliveries(db)).find(
+            (d) => d.deliveryId === cleanup.id,
+          )!;
+          assert.ok(cleanupClaim);
+          await consumeDelivery(db, media, cleanupClaim);
+          assert.equal(
+            (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + orphan.assetId)).state,
+            'deleted',
+          );
+          await consumeDelivery(db, media, cleanupClaim);
+          await sql`update outbox_delivery set state='enqueued',completed_at=null,lease_token=${cleanupClaim.leaseToken},leased_until=now()+interval '60 seconds' where id=${cleanup.id}`.execute(
+            db,
+          );
+          await consumeDelivery(db, media, cleanupClaim);
+          assert.equal(
+            (
+              await sql<{
+                n: string;
+              }>`select count(*)::text n from consumer_receipt where event_id=${cleanupClaim.eventId} and consumer_code='media.cleanup'`.execute(
+                db,
+              )
+            ).rows[0]!.n,
+            '1',
+          );
+          assert.equal(
+            (
+              await request(
+                'POST',
+                ppath + '/media',
+                { assetId: orphan.assetId, alt: 'Retired' },
+                (await ok('ProductAdmin', 'GET', ppath)).version,
+              )
+            ).statusCode,
+            409,
+          );
+        },
+      );
+      const audit = await ok(
+        'AuditViewPage',
+        'GET',
+        '/api/v1/admin/audit-log?from=' +
+          encodeURIComponent(new Date(Date.now() - 3600000).toISOString()) +
+          '&to=' +
+          encodeURIComponent(new Date(Date.now() + 1000).toISOString()) +
+          '&purpose=integration-verification&resourceId=' +
+          product.id,
+      );
+      assert.ok(audit.items.length);
+      assert.doesNotMatch(JSON.stringify(audit), /verifier|encrypted_seed|csrf_secret|token_hash/);
+      await t.test('capabilities checked before replay and current state', async () => {
+        await login(['catalog.product.read', 'catalog.product.update']);
+        assert.equal(
+          (
+            await request(
+              'PUT',
+              '/api/v1/admin/price-timelines/' + price.timelineId,
+              priceInput,
+              price.version!,
+            )
+          ).statusCode,
+          403,
+        );
+        assert.equal(
+          (await request('POST', ppath + '/publish', publishBody, product.version)).statusCode,
+          403,
+        );
+        await login(['catalog.product.read', 'pricing.read', 'pricing.change']);
+        assert.equal(
+          (
+            await request(
+              'POST',
+              '/api/v1/admin/inventory-accounts/' + account.id + '/adjustments',
+              { onHandDelta: '1', reasonCode: 'correction', reason: 'Forbidden' },
+              account.version,
+            )
+          ).statusCode,
+          403,
+        );
+      });
+      cookies.clear();
+      for (const [k, v] of adminCookie) cookies.set(k, v);
+      csrf = adminCsrf;
+      const counts = await readTransaction(
+        db,
+        async (tx) =>
+          (
+            await sql<{
+              n: string;
+            }>`select count(*)::text n from outbox_event where aggregate_id=${product.id} and event_type='catalog.product.published.v1'`.execute(
+              tx,
+            )
+          ).rows[0],
+      );
+      assert.equal(counts?.n, '1');
+      await assert.rejects(
+        sql`update inventory_movement set reason='tamper' where account_id=${account.id}`.execute(
+          db,
+        ),
+        (e: unknown) => !!e && typeof e === 'object' && 'code' in e && e.code === '42501',
+      );
+      await disableStaff(db, principal, 'Test operational revocation');
+      assert.equal(
+        (
+          await request('POST', ppath + '/publish', publishBody, product.version, {
+            'idempotency-key': key,
+          })
+        ).statusCode,
+        401,
+      );
+      const expired = await login(['catalog.product.read']);
+      await sql`update identity_session set issued_at=now()-interval '1 hour',proof_verified_at=now()-interval '1 hour',idle_expires_at=now()-interval '1 second' where principal_id=${expired}`.execute(
+        db,
+      );
+      assert.equal((await request('GET', '/api/v1/admin/products')).statusCode, 401, 'Idle expiry');
+      await login(['catalog.product.read']);
+      const staleCookies = new Map(cookies);
+      assert.equal((await request('POST', '/api/v1/admin/identity/logout', {})).statusCode, 200);
+      cookies.clear();
+      for (const [k, v] of staleCookies) cookies.set(k, v);
+      assert.equal(
+        (await request('GET', '/api/v1/admin/products')).statusCode,
+        401,
+        'Logout revokes copied session',
+      );
+    } finally {
+      await worker.close();
+      await boss.stop({ timeout: 3000 });
+      media.close();
+      await service.close();
+      await telemetry.shutdown();
+      await database.close();
+    }
+  },
+);

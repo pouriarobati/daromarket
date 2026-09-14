@@ -10,3 +10,5 @@ Future implementation tasks must establish checks appropriate to the approved st
 
 
 Phase04 final result: PASS.13 Node tests (11 unit/tooling/component plus2 integration), strict compiler/lint, canonical contract generation, production builds and Chromium E2E passed after complete spike removal and clean installation. Hosted Actions was not run; the workflow uses the same locally verified portable commands. Production/design/business gates remain explicit.
+
+Current Product-slice evidence: [Phase 05 validation](phase-05-validation.md), [architecture conformance](architecture-conformance-phase-05.md), and [operations](../implementation/phase-05-operations.md). Earlier phase reports retain their historical scopes.

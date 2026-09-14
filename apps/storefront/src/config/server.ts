@@ -16,5 +16,12 @@ export function loadStorefrontConfig(env: NodeJS.ProcessEnv = process.env) {
     url.hash
   )
     throw new Error('Invalid DARO_API_ORIGIN');
-  return Object.freeze({ environment, apiOrigin: url.origin });
+  const publicOrigin =
+    env['DARO_PUBLIC_ORIGIN'] ??
+    (environment === 'production' ? undefined : 'http://localhost:3000');
+  if (!publicOrigin) throw new Error('DARO_PUBLIC_ORIGIN is required');
+  const publicUrl = new URL(publicOrigin);
+  if (publicUrl.origin !== publicOrigin || !['https:', 'http:'].includes(publicUrl.protocol))
+    throw new Error('Invalid DARO_PUBLIC_ORIGIN');
+  return Object.freeze({ environment, apiOrigin: url.origin, publicOrigin });
 }

@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 2026-09-13.
+Updated: 2026-09-14.
 
 ## Current Phase
+
+Phase 05: **Complete (PASS)** — first production Product vertical slice. Real staff authentication, Catalog, S3/Sharp media, separate Pricing/Inventory, SEO, transactional publication/Outbox and SSR Storefront are implemented. Final combined validation passed 22 Node tests, clean/upgrade schema and runtime boot, all builds, real Chromium E2E, formatting and audit. See [validation](testing/phase-05-validation.md), [conformance](testing/architecture-conformance-phase-05.md), [operations](implementation/phase-05-operations.md) and [scope](implementation/phase-05-scope.md). No commit or deployment was made; final visual sources remain unavailable.
 
 Phase 04: Complete â€” Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation.
 
@@ -55,17 +57,25 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 ## Not Started
 
 - Remaining Tax/Checkout/Payment/production/later-feature business approvals; actual named staff provisioning and operational configuration.
-- Commerce schemas/migrations and business implementation; Phase 04 technical scaffolds now exist.
-- Production Storefront/Admin features and approved visual design; technical bootstrap screens now exist.
-- Authentication/payment integration or real capture.
+- Commerce domains beyond the completed first Product slice; no Cart, Checkout, Order or Payment implementation.
+- Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
+- Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
 - Final design analysis/visual implementation.
 
 ## Next Phase
 
-05 â€” First Production Vertical Slice: Admin â†’ Catalog â†’ Publish â†’ Storefront.
+No next phase is automatically selected or authorized. Confirm whether final approved designs are available. If available, proceed under a new Design System/production UX task. If still absent, recommend a separately authorized nonvisual Cart/Checkout policy-and-contract milestone, closing tax/reservation/eligibility gates before dependent implementation. Phase 05 acceptance does not resolve remaining production/legal/payment gates.
 
-Technical entry: **PASS**. Follow the [approved slice](implementation/product-vertical-slice.md), [Phase03.5 decisions](requirements/phase-03-5-decision-closure.md) and [final Phase04 findings](testing/phase-04-validation.md). Approved final Storefront/Admin designs are still unavailable and gate pixel-level visual implementation; no final UI may be invented. Checkout/Payment/regulated-policy/production operations remain separately scoped gates.
+## Phase05 delivered
+
+- Five explicit migrations and 51 retained first-slice tables; no production reset or automatic Product/staff seed.
+- First-party Argon2id/TOTP staff authentication, DB sessions, the exact 40-capability catalog, current authorization/CSRF/Origin, deliberate secure provisioning and audited revocation.
+- Brand/Category/Product/simple SKU ownership; private S3 upload and sanitized Sharp manifests; immutable price revisions and Inventory movements; SEO and publication readiness.
+- Atomic Product lifecycle/audit/Search projection/Outbox, real pg-boss delivery, fenced idempotent consumers, failure/retry/orphan cleanup and operator recovery.
+- Functional Persian/RTL Admin and real SSR PLP/PDP, current price/stock/metadata, zero-stock discoverability, real 404/503 and immutable asset caching only.
+- Full pinned Linux gate PASS: 15 unit/tooling/transport/component and seven integration tests, clean migration/runtime-boot runner and real Chromium E2E. Protected source/brief bytes and exact dependency pins preserved.
+- [Known debt and operating limits](testing/phase-05-validation.md#remaining-debt-and-operational-gates) remain explicit; no final design, production operation, hosted CI or excluded commerce feature is claimed.
 
 ## Phase04 delivered
 

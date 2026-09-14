@@ -31,3 +31,7 @@ A capture command such as `python scripts/capture-current-site.py references/cur
 ## Phase 04 foundation
 
 Current runtime commands are documented in [README](../README.md). [foundation/run.mjs](foundation/run.mjs) orchestrates all required workspaces; [foundation/boundaries.mjs](foundation/boundaries.mjs) enforces imports and configuration ownership. [validate-foundation.py](validate-foundation.py) checks protected input hashes, links, private-path exclusions and technical-only scope. Earlier validators retain historical change scopes and must not be weakened to accept runtime files.
+
+## Phase 05 Product slice
+
+[validate-phase05.py](validate-phase05.py) verifies protected source bytes, Git filtering, documentation links and authorized scope. [foundation/validate-migrations.mjs](foundation/validate-migrations.mjs) verifies clean/upgrade application schema and runtime boot in a guarded test namespace. The root full gate now includes the real commerce integration and Chromium E2E. See [operations](../docs/implementation/phase-05-operations.md) for local setup, deliberate staff provisioning and recovery.

@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 import { resolve } from 'node:path';
 const config: NextConfig = {
   poweredByHeader: false,
+  htmlLimitedBots: /.*/,
+  trailingSlash: true,
   output: 'standalone',
   outputFileTracingRoot: resolve(import.meta.dirname, '../..'),
   turbopack: { root: resolve(import.meta.dirname, '../..') },
@@ -13,7 +15,6 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'no-referrer' },
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },
     ]);
