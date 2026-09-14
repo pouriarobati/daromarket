@@ -4,6 +4,8 @@ Updated: 2026-09-14.
 
 ## Current Phase
 
+Phase 06A: **Partial / Blocked — Final Design Source Integration & Design Handoff**. The [preserved request](design/phase-06a-request.original.txt) authorizes documentation/source analysis only. Inspected repository and attachment contain **zero approved final visual sources**; four ignored Phase 05 functional screenshots are separately inventoried and do not establish target coverage. [Handoff validation](testing/phase-06a-validation.md), [manifest](design/design-manifest.md), [coverage](design/coverage.md) and [conditional implementation plan](implementation/design-implementation-plan.md) record the completed documentation and remaining source gate. Branch: `phase/06-design-source-integration`; no automatic commit, runtime change or dependency change.
+
 Phase 05: **Complete (PASS)** — first production Product vertical slice. Real staff authentication, Catalog, S3/Sharp media, separate Pricing/Inventory, SEO, transactional publication/Outbox and SSR Storefront are implemented. Final combined validation passed 22 Node tests, clean/upgrade schema and runtime boot, all builds, real Chromium E2E, formatting and audit. See [validation](testing/phase-05-validation.md), [conformance](testing/architecture-conformance-phase-05.md), [operations](implementation/phase-05-operations.md) and [scope](implementation/phase-05-scope.md). No commit or deployment was made; final visual sources remain unavailable.
 
 Phase 04: Complete â€” Repository Bootstrap, Technology Compatibility Validation & Infrastructure Foundation.
@@ -42,7 +44,7 @@ Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map
 
 | Area | Status / consequence |
 | --- | --- |
-| Approved final UI/UX assets | Still unavailable at Phase04 completion. Final Design System and pixel-level Storefront/Admin implementation remain blocked; logical architecture/model design can proceed. |
+| Approved final UI/UX assets | Rechecked in Phase 06A: zero final sources. Approved paired Storefront shell/PLP/PDP sources and typography/brand evidence are required for the proposed first visual slice; Homepage requires its own sources/composition scope and Admin its separate login/navigation/list/editor sources. Final Design System remains blocked. |
 | Connected browser | Tool reported no browser available; screenshots, mobile/responsive rendering, autocomplete, and client-side selection were not verified. |
 | Cart/checkout limits | Anonymous add, quantity change, removal, same-session persistence, totals and populated checkout source verified. Browser UX, longer-term persistence, price/stock refresh, address-dependent delivery, coupon validation and final guest eligibility remain unverified. |
 | Authenticated account/orders | No accounts, OTPs, or credential submissions; successful auth, addresses/profile/history/session behavior unknown. |
@@ -61,11 +63,11 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
 - Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
-- Final design analysis/visual implementation.
+- Evidence-specific final screen/token/responsive analysis awaits actual approved sources; Phase 06A has documented intake gaps and functional handoff. Final visual implementation remains not started.
 
 ## Next Phase
 
-No next phase is automatically selected or authorized. Confirm whether final approved designs are available. If available, proceed under a new Design System/production UX task. If still absent, recommend a separately authorized nonvisual Cart/Checkout policy-and-contract milestone, closing tax/reservation/eligibility gates before dependent implementation. Phase 05 acceptance does not resolve remaining production/legal/payment gates.
+Complete Phase 06A source intake first. **06B — Production Design System & UI Foundations: not ready.** Obtain the approved sources identified in the [intake gate](implementation/design-implementation-plan.md#intake-gate-before-implementation), inspect and classify them, resolve source/architecture conflicts, and reevaluate readiness. No final Design System, Cart/Checkout, customer or other runtime expansion is authorized by Phase 06A. Phase 05 remains Complete (PASS); its historical evidence is unchanged.
 
 ## Phase05 delivered
 

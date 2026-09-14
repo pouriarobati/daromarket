@@ -6,6 +6,8 @@ Daromarket next-generation commerce platform. The existing production website is
 
 ## Current phase
 
+Phase 06A is **Partial / Blocked**: design-source intake and functional UI handoff are documented, but approved final visual assets are still Missing. See [Phase 06A validation](docs/testing/phase-06a-validation.md) and the [conditional implementation plan](docs/implementation/design-implementation-plan.md). This phase changes documentation only; use `python scripts/validate-phase06a.py` for its offline scope. Phase 05 runtime acceptance below remains historical PASS.
+
 Phase 05 is **Complete (PASS)** and implements the authorized first Product vertical slice: real staff authentication ? Catalog ? Media/Pricing/Inventory/SEO ? publication ? SSR Storefront. Executed evidence is recorded in [Phase 05 validation](docs/testing/phase-05-validation.md); [operations and secure provisioning](docs/implementation/phase-05-operations.md) describe reproduction. Phase 04 remains Complete (PASS), and approved Phase 03/03.5 inputs are preserved. Final design assets remain unavailable. Cart, Checkout, Payment and customer identity are outside this slice.
 
 ## Product direction

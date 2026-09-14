@@ -87,6 +87,8 @@ Mock data may eventually exist only in controlled development/test fixtures. Pro
 
 ## Change discipline
 
+Run the smallest test scope that reliably validates the change. Run the full validation suite only at defined phase gates or for high-risk cross-cutting changes. For Phase 06A documentation/design intake use `python scripts/validate-phase06a.py`; historical phase validators retain their original source and change scopes. Runtime suites are not required for unchanged runtime code.
+
 Before consequential architectural changes, check existing project decisions, document the reason, and document trade-offs. Preserve source assets, avoid destructive data changes, and do not configure remotes without authorization.
 
 Distinguish Confirmed, Observed, Inferred, and Unknown information. Use approved decisions, approved final visual designs, documented business requirements, observed existing-site behavior, then explicit assumptions as the source hierarchy.

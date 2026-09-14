@@ -1,6 +1,6 @@
 # Design manifest
 
-Inventory date: 2026-09-11.
+Inventory date: 2026-09-14. Phase 00 inspection below is retained as history.
 
 ## Inspection scope and result
 
@@ -29,3 +29,28 @@ For every actual supplied design source, record:
 Use **Confirmed** for explicitly established information, **Observed** for directly inspected content, **Inferred** for interpretations, and **Unknown** for unavailable information. A filename alone does not establish approval. Keep an uncertain file's original name and classify it as unidentified. Record original and canonical names if an evidence-based rename improves discoverability.
 
 Preserve original bytes. When organizing later assets, verify source and destination hashes so renaming or copying cannot conceal content loss. Do not create records for imaginary screens.
+
+## Phase 06A inspection and source register
+
+**Approved design asset count: 0. Supplied final visual source count: 0. Local supporting screenshot count: 4.**
+
+Observed: the current attachment directory `7970be92-f7c3-40c1-93f8-736407760146` contains only `pasted-text.txt` (27,420 bytes). Its exact bytes are preserved as [phase-06a-request.original.txt](phase-06a-request.original.txt); classification: request/design-intake specification, no visual screen, no viewport, not visual source of truth. The request describes expected approved designs but identifies no actual asset as approved.
+
+Inspected `references/design/` (README only at entry), tracked/nonignored workspace filenames, and a recursive visual/archive scan including ignored `test-results/`. Excluded technical dependency/build/private directories: `.git`, `node_modules`, `.tools`, `.local`, `.next`, `dist`, `.pnpm-store`. No user design location was supplied outside the attachment and repository. Historic current-site HTML captures remain discovery evidence, not target designs. Four PNGs were found in ignored test output and visually inspected individually. No originals were copied, renamed, transformed or regenerated; no derived images were created. Sources that may exist elsewhere remain Unknown.
+
+### Actual local supporting files (not final sources)
+
+Canonical workspace path equals the original path below; original filename is its final path segment. These files are ignored and optional on another checkout. Paths are deliberately not portable source links; metadata and SHA-256 are preserved in the [input snapshot](../testing/phase-06a-input-snapshot.json). Their absence on another checkout must not be mistaken for loss of an approved source.
+
+| ID | Canonical workspace path / original filename | Type / classification / screen | Raster dimensions (Confirmed) | Device / viewport evidence | Approval / source of truth | Visible sections (Observed) | Related / ambiguities |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| L01 | `test-results/admin-routing.png` / `admin-routing.png` | PNG; functional test output; Admin not-found | 390 × 844 | Mobile test viewport 390 × 844 | Unknown approval; No | English Page not found message | L03; not a designed production error screen |
+| L02 | `test-results/phase05-admin-desktop.png` / `phase05-admin-desktop.png` | PNG; functional test output; Admin Product editor | 1280 × 4398 | Desktop; full-page raster height is not viewport height | Unknown approval; No | Header, Catalog/logout, published Product, edit form, SKU, base price/history, zero Inventory/adjustment/history, Media/alt/primary/detach/upload, SEO, readiness warnings, eligibility, unpublish | L03; test data differs between captures; cannot compare numerical values as visual variants |
+| L03 | `test-results/phase05-admin-mobile.png` / `phase05-admin-mobile.png` | PNG; functional test output; Admin Product editor | 390 × 4151 | Mobile test viewport 390 × 844; full-page capture | Unknown approval; No | Same functional groups as L02; updated price and stock; stacked controls | L02; no final mobile navigation or interaction specification |
+| L04 | `test-results/phase05-storefront-mobile.png` / `phase05-storefront-mobile.png` | PNG; functional test output; Storefront PDP | 390 × 844 | Mobile test viewport 390 × 844 | Unknown approval; No | Brand link/header, breadcrumb, Product title, test image, Brand, base price in IRR, unavailable message, online purchasing disabled | No desktop PDP partner; test image is not a production media asset |
+
+Provenance: [E2E capture code](../../scripts/foundation/e2e.mjs) and [Phase 05 validation](../testing/phase-05-validation.md). These are local generated outputs; their current hashes prove preservation during this task, not that a particular runtime revision generated them. No token extraction uses them.
+
+### Final-source record contract
+
+On receipt append one record per real asset: ID, canonical repository path, original filename/location, file type, screen classification, exact raster/frame dimensions with units, device class, approval evidence/status, source-of-truth status, visible sections, related source IDs, notes/ambiguities and SHA-256. Screenshot dimensions are not automatically CSS viewport dimensions. Link each source to coverage, screen analysis and component/token evidence. Preserve unknowns; do not invent canonical filenames for absent screens.
