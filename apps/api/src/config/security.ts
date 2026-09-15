@@ -1,0 +1,46 @@
+import { ConfigurationError, readEnvironment } from './environment.js';
+export interface SecurityConfig {
+  key: Buffer;
+  encryptionKey: Buffer;
+  keyVersion: string;
+  adminOrigin: string;
+  publicOrigin: string;
+  mediaOrigin: string;
+}
+export function loadSecurityConfig(env: NodeJS.ProcessEnv = process.env): SecurityConfig {
+  const environment = readEnvironment(env);
+  const key = (name: string) => {
+    const raw = env[name];
+    if (!raw || !/^[a-f0-9]{64}$/.test(raw)) throw new ConfigurationError([name]);
+    return Buffer.from(raw, 'hex');
+  };
+  const origin = (name: string) => {
+    const raw = env[name];
+    if (!raw) throw new ConfigurationError([name]);
+    const url = new URL(raw);
+    if (
+      url.origin !== raw ||
+      url.username ||
+      url.password ||
+      (url.protocol !== 'https:' &&
+        !(
+          environment !== 'production' &&
+          url.protocol === 'http:' &&
+          ['localhost', '127.0.0.1'].includes(url.hostname)
+        ))
+    )
+      throw new ConfigurationError([name]);
+    return raw;
+  };
+  const keyVersion = env['DARO_IDENTITY_KEY_VERSION'];
+  if (!keyVersion || !/^[a-z0-9._-]{1,64}$/.test(keyVersion))
+    throw new ConfigurationError(['DARO_IDENTITY_KEY_VERSION']);
+  return {
+    key: key('DARO_IDENTITY_LOOKUP_KEY'),
+    encryptionKey: key('DARO_IDENTITY_ENCRYPTION_KEY'),
+    keyVersion,
+    adminOrigin: origin('DARO_ADMIN_ORIGIN'),
+    publicOrigin: origin('DARO_PUBLIC_ORIGIN'),
+    mediaOrigin: origin('DARO_MEDIA_ORIGIN'),
+  };
+}

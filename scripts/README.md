@@ -1,5 +1,7 @@
 # Discovery and repository scripts
 
+Phase 06A: [validate-phase06a.py](validate-phase06a.py) checks current design handoff documents/links/anchors, manifest and coverage, API references, protected input bytes, unchanged runtime/dependency scope, optional local screenshot hashes and `git diff --check`. It uses Python standard library and Git only. Historical validators retain their earlier immutable-document/change scopes; do not weaken them for authorized Phase 06A design-document updates. No runtime test, install, database or network is invoked.
+
 These scripts use the existing Python standard library only. They are documentation/evidence utilities, not application code and not a choice of the future runtime.
 
 For the current Phase 03 / Phase 03.5 working tree run `python scripts/validate-domain-contracts.py`. It invokes the existing offline evidence/link checks, preserves Phase 02 architecture/ADRs against `30c0f33`, validates 97 design mappings, 23 question dispositions, critical operations/capabilities/events/table coverage, heading anchors and tracked/untracked whitespace. Its offline PASS reports documentation integrity and derives contract-entry readiness from current A/B question classes; the23 closure checks and24 pseudo-test cases do not prove runtime behavior. It preserves the original Phase 03 FAIL as history and validates the owner-approved closure/source hash. No dependencies, database or network are used.
@@ -31,3 +33,7 @@ A capture command such as `python scripts/capture-current-site.py references/cur
 ## Phase 04 foundation
 
 Current runtime commands are documented in [README](../README.md). [foundation/run.mjs](foundation/run.mjs) orchestrates all required workspaces; [foundation/boundaries.mjs](foundation/boundaries.mjs) enforces imports and configuration ownership. [validate-foundation.py](validate-foundation.py) checks protected input hashes, links, private-path exclusions and technical-only scope. Earlier validators retain historical change scopes and must not be weakened to accept runtime files.
+
+## Phase 05 Product slice
+
+[validate-phase05.py](validate-phase05.py) verifies protected source bytes, Git filtering, documentation links and authorized scope. [foundation/validate-migrations.mjs](foundation/validate-migrations.mjs) verifies clean/upgrade application schema and runtime boot in a guarded test namespace. The root full gate now includes the real commerce integration and Chromium E2E. See [operations](../docs/implementation/phase-05-operations.md) for local setup, deliberate staff provisioning and recovery.

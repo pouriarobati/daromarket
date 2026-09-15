@@ -16,6 +16,10 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { BackendConfig } from '../config/environment.js';
+import type { SecurityConfig } from '../config/security.js';
+import { DomainError } from '../foundation/domain-error.js';
+import { registerCommerce } from './commerce.js';
+import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
 import { createLogger, type Logger } from '../foundation/logging.js';
 import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation/problem.js';
@@ -27,6 +31,29 @@ function safeRoute(url: string): string {
   return path === '/api/v1/health/live' || path === '/api/v1/health/ready' ? path : '_unmatched_';
 }
 export function sendSafeProblem(error: unknown, request: FastifyRequest, reply: FastifyReply) {
+  if (error instanceof DomainError)
+    return reply
+      .status(error.status)
+      .header('X-Request-Id', request.id)
+      .header('Cache-Control', 'no-store')
+      .type('application/problem+json')
+      .send({
+        type: 'urn:daromarket:problem:' + error.code,
+        title: error.code,
+        status: error.status,
+        code: error.code,
+        detail: 'The request could not be completed.',
+        instance: 'urn:daromarket:request:' + request.id,
+        requestId: request.id,
+        ...(error.meta ? { meta: error.meta } : {}),
+      });
+  if (
+    error &&
+    typeof error === 'object' &&
+    'code' in error &&
+    ['23505', '23503', '23514', '23P01'].includes(String(error.code))
+  )
+    return sendSafeProblem(new DomainError('Conflict'), request, reply);
   let status = 500;
   if (error instanceof HttpException) status = error.getStatus();
   else if (
@@ -88,6 +115,8 @@ class HealthController {
 @Module({})
 class FoundationModule {}
 export interface HttpOverrides {
+  onQuery?: (durationMs: number) => void;
+  security?: SecurityConfig;
   checkReadiness?: () => Promise<void>;
   logger?: Logger;
 }
@@ -101,7 +130,9 @@ export async function createHttpApp(
   close: () => Promise<void>;
 }> {
   const logger = overrides.logger ?? createLogger(config, 'api');
-  const database = overrides.checkReadiness ? undefined : createDatabase(config.database, logger);
+  const database = overrides.checkReadiness
+    ? undefined
+    : createDatabase(config.database, logger, overrides.onQuery);
   const readiness = overrides.checkReadiness ?? database?.checkReadiness;
   if (!readiness) throw new Error('Readiness boundary is required');
   const adapter = new FastifyAdapter({
@@ -121,10 +152,22 @@ export async function createHttpApp(
       providers: [{ provide: READINESS, useValue: readiness }],
     },
     adapter,
-    { logger: false, abortOnError: false },
+    { logger: false, abortOnError: false, bodyParser: false },
   );
   app.useGlobalFilters(new ProblemFilter());
   const instance = adapter.getInstance();
+  instance.removeContentTypeParser('application/json');
+  instance.addContentTypeParser(
+    'application/json',
+    { parseAs: 'string' },
+    (_request, body, done) => {
+      try {
+        done(null, parseStrictJson(String(body)));
+      } catch (error) {
+        done(error instanceof Error ? error : new DomainError('ValidationError'));
+      }
+    },
+  );
   const contexts = new WeakMap<
     FastifyRequest,
     { start: number; span: ReturnType<Telemetry['tracer']['startSpan']>; route: string }
@@ -144,11 +187,16 @@ export async function createHttpApp(
       .header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     const origin = request.headers.origin;
     if (origin) {
-      if (!config.corsOrigins.includes(origin)) {
+      const adminRequest = request.url.startsWith('/api/v1/admin/');
+      if (
+        !(adminRequest && origin === overrides.security?.adminOrigin) &&
+        !(!adminRequest && config.corsOrigins.includes(origin))
+      ) {
         done(new TechnicalError('PermissionDenied'));
         return;
       }
-      reply.header('Access-Control-Allow-Origin', origin).header('Vary', 'Origin');
+      if (!adminRequest)
+        reply.header('Access-Control-Allow-Origin', origin).header('Vary', 'Origin');
     }
     done();
   });
@@ -183,6 +231,11 @@ export async function createHttpApp(
     contexts.delete(request);
     done();
   });
+  if (database && !overrides.security) throw new Error('Security configuration required');
+  const commerce =
+    database && overrides.security
+      ? registerCommerce(instance, database.db, config, overrides.security)
+      : undefined;
   await app.init();
   // Nest installs adapter error/not-found handlers and routes them through the global filter.
   // Registering a second Fastify handler here conflicts with Nest's lifecycle.
@@ -192,6 +245,7 @@ export async function createHttpApp(
     listen: () => app.listen(config.port, config.host),
     close: async () => {
       await app.close();
+      commerce?.close();
       await database?.close();
     },
   };

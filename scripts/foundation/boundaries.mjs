@@ -46,6 +46,7 @@ export function inspectSource(file, source, manifest = { dependencies: {}, devDe
     tooling ||
     file.includes('/config/') ||
     file === 'apps/api/src/main.ts' ||
+    file === 'apps/api/src/provision.ts' ||
     file === 'apps/api/src/cli.ts';
   const ast = ts.createSourceFile(
     file,
@@ -79,6 +80,14 @@ export function inspectSource(file, source, manifest = { dependencies: {}, devDe
     }
     const pkg = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
     const target = names[pkg];
+    if (
+      (file.startsWith('apps/api/src/http/') || file.startsWith('apps/api/src/workflows/')) &&
+      !typeOnly &&
+      ['pg', 'kysely'].includes(pkg)
+    )
+      errors.push(
+        'HTTP/workflow coordination must call owner application interfaces, not SQL adapters',
+      );
     if (
       (owner === 'apps/storefront' || owner === 'apps/admin' || owner === 'packages/api-client') &&
       pkg === '@daromarket/api-contracts' &&

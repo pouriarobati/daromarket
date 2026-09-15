@@ -53,6 +53,13 @@ export async function localEnvironment(profile) {
     ...inherited,
     ...parseEnv(await readFile(resolve(root, '.local', profile + '.env'), 'utf8')),
   };
+  if (['api', 'worker', 'test', 'migration'].includes(profile)) {
+    try {
+      Object.assign(values, parseEnv(await readFile(resolve(root, '.local/security.env'), 'utf8')));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
   if (process.env.DARO_DOCKER_LOCAL === 'true')
     for (const key of [
       'DARO_DB_URL',

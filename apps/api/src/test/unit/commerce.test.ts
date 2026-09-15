@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import {
+  parsePriceInput,
+  roundConsumerPrice,
+  normalizePaidPrice,
+  money,
+  formatToman,
+  type PriceInput,
+} from '../../modules/pricing/money.js';
+import {
+  passwordVerifier,
+  verifyPassword,
+  totp,
+  verifyTotp,
+  encrypt,
+  decrypt,
+} from '../../modules/identity/crypto.js';
+import { normalizePersian } from '../../modules/search/application.js';
+import { normalizeRoute } from '../../modules/seo/application.js';
+import { detectImage } from '../../modules/media/application.js';
+await test('M35-01–19 exact Money vectors and strict input boundary', () => {
+  const parsed = parsePriceInput({ amount: '1', unit: 'toman' });
+  assert.equal(parsed.numerator / parsed.denominator, 10n);
+  const decimal = parsePriceInput({ amount: '123.4', unit: 'toman' });
+  assert.equal(decimal.numerator / decimal.denominator, 1234n);
+  assert.equal(formatToman(money(1234n)), '123.4');
+  assert.equal(normalizePaidPrice({ amount: '100', unit: 'toman' }).minor, '1000');
+  for (const [input, output] of [
+    ['14.999999', '10'],
+    ['15', '20'],
+    ['15.000001', '20'],
+    ['24.999999', '20'],
+    ['25', '30'],
+    ['4.999999', '0'],
+    ['5', '10'],
+  ])
+    assert.equal(
+      roundConsumerPrice(parsePriceInput({ amount: input!, unit: 'irr' })).toString(),
+      output,
+    );
+  assert.throws(() => normalizePaidPrice({ amount: '4.999999', unit: 'irr' }));
+  assert.equal(normalizePaidPrice({ amount: '10.5', unit: 'toman' }).minor, '110');
+  assert.equal(roundConsumerPrice({ numerator: -15n, denominator: 1n }), -20n);
+  assert.throws(() => parsePriceInput({ amount: '-15', unit: 'irr' }));
+  assert.equal(roundConsumerPrice({ numerator: 149n + 2n, denominator: 10n }), 20n);
+  const original = money(1000n);
+  assert.equal(formatToman(original), '100');
+  assert.equal(formatToman(original), '100');
+  assert.equal(original.minor, '1000');
+  assert.equal(BigInt(normalizePaidPrice({ amount: '105', unit: 'irr' }).minor) * 3n, 330n);
+  for (const input of [
+    { amount: '1' },
+    { amount: '1', unit: 'USD' },
+    { amount: 1, unit: 'irr' },
+    ...['1e3', '1,000', '01', '1.', '-0', '+1', '1.0000001', ' 1'].map((amount) => ({
+      amount,
+      unit: 'irr',
+    })),
+  ])
+    assert.throws(() => parsePriceInput(input as PriceInput));
+  assert.throws(() => normalizePaidPrice({ amount: (10n ** 38n - 1n).toString(), unit: 'irr' }));
+  assert.throws(() => normalizePaidPrice({ amount: (10n ** 38n).toString(), unit: 'toman' }));
+  const big = formatToman(money(90071992547409930n));
+  assert.equal(big, '9007199254740993');
+  assert.equal(parsePriceInput({ amount: big, unit: 'toman' }).numerator, 90071992547409930n);
+});
+await test('M35-20–23 future adapter scalar invariants, no payment adapter activated', () => {
+  const exchange = (irr: bigint, unit: 'irr' | 'toman') => {
+    if (unit === 'toman' && irr % 10n) throw new Error('Unrepresentable');
+    return unit === 'irr' ? irr : irr / 10n;
+  };
+  assert.equal(exchange(1000n, 'toman'), 100n);
+  assert.equal(exchange(1000n, 'irr'), 1000n);
+  assert.equal(parsePriceInput({ amount: '100', unit: 'toman' }).numerator, 1000n);
+  assert.notEqual(parsePriceInput({ amount: '1000', unit: 'toman' }).numerator, 1000n);
+  assert.throws(() => exchange(1005n, 'toman'));
+});
+await test('Argon2id password profile, AEAD binding and RFC6238 replay protection', async () => {
+  const password = randomBytes(32).toString('hex');
+  const start = performance.now();
+  const hash = await passwordVerifier(password);
+  assert.ok(await verifyPassword(password, hash));
+  assert.equal(await verifyPassword(password + 'x', hash), false);
+  assert.ok(performance.now() - start < 10000);
+  const seed = Buffer.from('12345678901234567890');
+  assert.equal(totp(seed, 1n, 8), '94287082');
+  assert.equal(totp(seed, 37037036n, 8), '07081804');
+  const date = new Date(59000),
+    code = totp(seed, 1n);
+  assert.equal(verifyTotp(seed, code, date, null), 1n);
+  assert.equal(verifyTotp(seed, code, date, '1'), null);
+  const key = randomBytes(32),
+    encrypted = encrypt(key, 'a', seed);
+  assert.deepEqual(decrypt(key, 'a', encrypted), seed);
+  assert.throws(() => decrypt(key, 'b', encrypted));
+  encrypted[encrypted.length - 1] = encrypted[encrypted.length - 1]! ^ 1;
+  assert.throws(() => decrypt(key, 'a', encrypted));
+});
+await test('Persian normalization, canonical path rejection and MIME spoofing', () => {
+  assert.equal(normalizePersian('ي ك ۱۲٣ ABC').primary, 'ی ک 123 abc');
+  assert.equal(normalizePersian('می\u200cشود').alternate, 'می شود');
+  assert.equal(normalizeRoute('/product/کالا'), '/product/%DA%A9%D8%A7%D9%84%D8%A7/');
+  for (const path of [
+    'https://outside.invalid/',
+    '/product/a%2fb/',
+    '/product/../',
+    '/product/a?x=y',
+    '/product/a#b',
+  ])
+    assert.throws(() => normalizeRoute(path));
+  assert.throws(() => detectImage(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')));
+});

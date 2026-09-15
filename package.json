@@ -9,6 +9,9 @@
     "pnpm": "12.3.4"
   },
   "scripts": {
+    "provision:references": "node scripts/foundation/run.mjs provision:references",
+    "provision:staff": "node scripts/foundation/run.mjs provision:staff",
+    "provision:disable-staff": "node scripts/foundation/run.mjs provision:disable-staff",
     "dev": "node scripts/foundation/run.mjs dev",
     "build": "node scripts/foundation/run.mjs build",
     "lint": "node scripts/foundation/run.mjs lint",

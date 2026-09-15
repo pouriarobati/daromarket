@@ -1,10 +1,12 @@
 import { loadBackendConfig } from './config/environment.js';
+import { loadSecurityConfig } from './config/security.js';
 import { createLogger } from './foundation/logging.js';
 import { initializeTelemetry } from './foundation/telemetry.js';
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? 'api';
   if (mode !== 'api' && mode !== 'worker') throw new Error('Invalid runtime mode');
   const config = loadBackendConfig();
+  const security = loadSecurityConfig();
   const logger = createLogger(config, mode);
   // Initialization precedes framework/worker imports. Only stable trace/metric signals are enabled.
   const telemetry = initializeTelemetry(config, mode);
@@ -12,7 +14,7 @@ async function main(): Promise<void> {
   try {
     if (mode === 'api') {
       const { createHttpApp } = await import('./http/app.js');
-      const http = await createHttpApp(config, telemetry);
+      const http = await createHttpApp(config, telemetry, { security });
       try {
         await http.listen();
       } catch {
@@ -22,7 +24,7 @@ async function main(): Promise<void> {
       service = http;
     } else {
       const { startWorker } = await import('./worker.js');
-      service = await startWorker(config, telemetry, logger);
+      service = await startWorker(config, telemetry, logger, security);
     }
   } catch {
     await telemetry.shutdown();

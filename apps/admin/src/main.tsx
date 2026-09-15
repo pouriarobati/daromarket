@@ -4,6 +4,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { createApiClient } from '@daromarket/api-client';
 import { FoundationPage } from './FoundationPage.js';
 import { publicConfig } from './config/browser.js';
+import { CommerceApp } from './CommerceApp.js';
+import './functional.css';
 function FoundationRoute() {
   const [available, setAvailable] = useState<boolean | null>(null);
   useEffect(() => {
@@ -25,7 +27,9 @@ function FoundationRoute() {
   return <FoundationPage available={available} />;
 }
 const router = createBrowserRouter([
-  { path: '/', element: <FoundationRoute /> },
+  { path: '/', element: <CommerceApp /> },
+  { path: '/products/:id', element: <CommerceApp /> },
+  { path: '/foundation', element: <FoundationRoute /> },
   {
     path: '*',
     element: (

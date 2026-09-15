@@ -32,6 +32,7 @@ export async function prepareQueueSchema(config: DatabaseConfig): Promise<void> 
   });
   try {
     await boss.start();
+    await boss.createQueue('product-slice');
   } finally {
     await boss.stop();
   }

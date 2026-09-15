@@ -1,0 +1,748 @@
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import formatsModule from 'ajv-formats';
+import { document } from '@daromarket/api-contracts';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { BackendConfig } from '../config/environment.js';
+import type { SecurityConfig } from '../config/security.js';
+import { DomainError, requireVersion } from '../foundation/domain-error.js';
+import { appendEvent, audit, type Schemas } from '../foundation/records.js';
+import { idempotent } from '../foundation/idempotency.js';
+import { cursorCodec } from '../foundation/cursor.js';
+import {
+  readTransaction,
+  writeTransaction,
+  type Database,
+  type TransactionContext,
+} from '../foundation/transaction.js';
+import {
+  identityApplication,
+  authorize,
+  rateLimit,
+  type BrowserProof,
+  type StaffContext,
+} from '../modules/identity/application.js';
+import * as catalog from '../modules/catalog/application.js';
+import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
+import * as taxonomy from '../modules/taxonomy/application.js';
+import * as pricing from '../modules/pricing/application.js';
+import * as inventory from '../modules/inventory/application.js';
+import * as seo from '../modules/seo/application.js';
+import * as productMedia from '../modules/catalog/media.js';
+import {
+  mediaApplication,
+  authorizeUpload,
+  getMedia,
+  retireMedia,
+  lockAsset,
+} from '../modules/media/application.js';
+import {
+  lockDiscovery,
+  publicProductChanged,
+  publish,
+  readiness,
+  refreshProduct,
+} from '../workflows/publication.js';
+import * as storefront from '../workflows/storefront.js';
+import * as operations from '../modules/operations/application.js';
+
+type JsonSchema = Record<string, unknown>;
+interface Operation {
+  operationId: string;
+  'x-capabilities': string[];
+  'x-if-match': boolean;
+  parameters?: Array<{ in: string; name: string; required: boolean; schema: JsonSchema }>;
+  requestBody?: { content: { 'application/json': { schema: JsonSchema } } };
+  responses: Record<string, { content?: { 'application/json'?: { schema: JsonSchema } } }>;
+}
+interface Specification {
+  components: { schemas: Record<string, JsonSchema> };
+  paths: Record<string, Record<string, Operation>>;
+}
+const spec = document as unknown as Specification;
+function refs(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(refs);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        k === '$ref' && typeof v === 'string'
+          ? v.replace('#/components/schemas/', 'urn:daro:schema:')
+          : refs(v),
+      ]),
+    );
+  return value;
+}
+const ajv = new Ajv2020({ strict: true, allErrors: true, coerceTypes: false });
+formatsModule.default(ajv);
+for (const [name, schema] of Object.entries(spec.components.schemas))
+  ajv.addSchema(refs(schema) as JsonSchema, 'urn:daro:schema:' + name);
+function proof(request: FastifyRequest): BrowserProof {
+  const header = (name: string) =>
+    typeof request.headers[name] === 'string' ? request.headers[name] : '';
+  return {
+    cookie: header('cookie'),
+    csrf: header('x-csrf-token'),
+    origin: header('origin'),
+    network: request.ip,
+    requestId: request.id,
+  };
+}
+function canonicalResponse(input: unknown): unknown {
+  if (Array.isArray(input)) return input.map(canonicalResponse);
+  if (input && typeof input === 'object')
+    return Object.fromEntries(
+      Object.entries(input).map(([k, v]) => [
+        k,
+        typeof v === 'string' &&
+        [
+          'createdAt',
+          'updatedAt',
+          'recordedAt',
+          'occurredAt',
+          'evaluatedAt',
+          'validFrom',
+          'validTo',
+          'validUntil',
+          'expiresAt',
+        ].includes(k)
+          ? new Date(v).toISOString()
+          : canonicalResponse(v),
+      ]),
+    );
+  return input;
+}
+interface Result {
+  body: unknown;
+  ownerVersion?: string;
+}
+export function registerCommerce(
+  instance: FastifyInstance,
+  db: Database,
+  config: BackendConfig,
+  security: SecurityConfig,
+) {
+  const identity = identityApplication(db, security);
+  const media = mediaApplication(db, config.storage, security);
+  async function dispatch(
+    tx: TransactionContext,
+    context: StaffContext,
+    op: string,
+    id: string,
+    usageId: string,
+    expected: string | undefined,
+    body: unknown,
+    query: Record<string, unknown>,
+  ): Promise<Result> {
+    const actor = context.actor;
+    const input = <K extends keyof Schemas>(_schema: K) => body as Schemas[K];
+    const cursor = () =>
+      cursorCodec(
+        security.key,
+        context.principalId +
+          ':' +
+          op +
+          ':' +
+          id +
+          ':' +
+          JSON.stringify(
+            Object.fromEntries(
+              Object.entries(query)
+                .filter(([key]) => key !== 'cursor')
+                .sort(([a], [b]) => a.localeCompare(b)),
+            ),
+          ),
+      );
+    if (
+      op.startsWith('admin.product') ||
+      op.startsWith('admin.sku') ||
+      op.startsWith('admin.brand') ||
+      op.startsWith('admin.category') ||
+      op.startsWith('admin.seo')
+    )
+      await lockDiscovery(tx);
+    const changed = async (productId: string, fields: string[], validate = true) =>
+      publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
+    switch (op) {
+      case 'admin.job.list':
+        return { body: await operations.jobList(tx, query, cursor()) };
+      case 'admin.job.action':
+        return { body: await operations.jobAction(tx, actor, id, expected, input('JobAction')) };
+      case 'admin.audit.search':
+        return { body: await operations.auditSearch(tx, actor, query, cursor()) };
+      case 'admin.audit.get':
+        return { body: await operations.auditRead(tx, actor, id, query['purpose']) };
+      case 'admin.brand.create':
+        return { body: await taxonomy.createBrand(tx, actor, input('BrandCreate')) };
+      case 'admin.brand.get':
+        return { body: await taxonomy.getBrand(tx, id) };
+      case 'admin.brand.update': {
+        const result = await taxonomy.updateBrand(tx, actor, id, expected, input('BrandPatch'));
+        await refreshAffected(tx, 'brand', id);
+        return { body: result };
+      }
+      case 'admin.category.create':
+        return { body: await taxonomy.createCategory(tx, actor, input('CategoryCreate')) };
+      case 'admin.category.get':
+        return { body: await taxonomy.getCategory(tx, id) };
+      case 'admin.category.update': {
+        const result = await taxonomy.updateCategory(
+          tx,
+          actor,
+          id,
+          expected,
+          input('CategoryPatch'),
+        );
+        await refreshAffected(tx, 'category', id);
+        return { body: result };
+      }
+      case 'admin.category.move': {
+        const result = await taxonomy.moveCategory(tx, actor, id, expected, input('CategoryMove'));
+        await refreshAffected(tx, 'category', id);
+        return { body: result };
+      }
+      case 'admin.category.activate': {
+        if (!(await seo.ownerRoute(tx, 'category', id)))
+          throw new DomainError('Conflict', { reasonCode: 'RouteRequired' });
+        return {
+          body: await taxonomy.activateCategory(tx, actor, id, expected, input('Reason').reason),
+        };
+      }
+      case 'admin.product.create':
+        return { body: await catalog.createProduct(tx, actor, input('ProductCreate')) };
+      case 'admin.product.get':
+        return { body: await catalog.getProduct(tx, id) };
+      case 'admin.product.update': {
+        const result = await catalog.updateProduct(tx, actor, id, expected, input('ProductPatch'));
+        await changed(id, Object.keys(input('ProductPatch')));
+        return { body: result };
+      }
+      case 'admin.product.eligibility': {
+        const result = await catalog.eligibility(
+          tx,
+          actor,
+          id,
+          expected,
+          input('SaleEligibilityChange'),
+        );
+        await changed(id, ['sale_eligibility'], false);
+        return { body: result };
+      }
+      case 'admin.product.readiness':
+        return { body: await readiness(tx, id, security.mediaOrigin) };
+      case 'admin.product.publish':
+        return {
+          body: await publish(
+            tx,
+            actor,
+            id,
+            expected,
+            input('PublishRequest'),
+            security.mediaOrigin,
+          ),
+        };
+      case 'admin.product.unpublish':
+      case 'admin.product.archive': {
+        const target = op.endsWith('archive') ? 'archived' : 'unpublished';
+        const result = await catalog.transitionProduct(
+          tx,
+          actor,
+          id,
+          expected,
+          target,
+          input('Reason').reason,
+        );
+        await refreshProduct(tx, id);
+        await appendEvent(
+          tx,
+          actor,
+          'catalog.product.' + target + '.v1',
+          'Product',
+          id,
+          result.version,
+          { productId: id, productVersion: result.version, reasonCode: 'staff_request' },
+        );
+        return { body: result };
+      }
+      case 'admin.sku.get':
+        return { body: await catalog.getSku(tx, id) };
+      case 'admin.sku.list':
+        return { body: await catalog.skuList(tx, id) };
+      case 'admin.sku.create': {
+        const result = await catalog.createSku(tx, actor, id, expected, input('SkuCreate'));
+        await changed(id, ['sku']);
+        return { body: result, ownerVersion: (await catalog.getProduct(tx, id)).version };
+      }
+      case 'admin.sku.enable':
+      case 'admin.sku.disable':
+      case 'admin.sku.archive': {
+        const target = op.endsWith('enable')
+          ? 'enabled'
+          : op.endsWith('disable')
+            ? 'disabled'
+            : 'archived';
+        const result = await catalog.skuTransition(
+          tx,
+          actor,
+          id,
+          expected,
+          target,
+          input('Reason').reason,
+        );
+        await changed(result.productId, ['sku']);
+        return {
+          body: result,
+          ownerVersion: (await catalog.getProduct(tx, result.productId)).version,
+        };
+      }
+      case 'admin.media.authorize':
+        return { body: await authorizeUpload(tx, actor, input('UploadAuthorize')) };
+      case 'admin.media.get':
+        return { body: await getMedia(tx, id, security.mediaOrigin) };
+      case 'admin.media.retire': {
+        await lockAsset(tx, id);
+        await productMedia.assertNoMediaReferences(tx, id);
+        return { body: await retireMedia(tx, actor, id, expected, input('Reason').reason) };
+      }
+      case 'admin.media.retry': {
+        const asset = await getMedia(tx, id, security.mediaOrigin);
+        requireVersion(asset.version, expected);
+        if (asset.state !== 'failed') throw new DomainError('InvalidStateTransition');
+        await operations.retryMediaDelivery(tx, id);
+        await audit(
+          tx,
+          actor,
+          'media.retry',
+          'MediaAsset',
+          id,
+          ['delivery_retry'],
+          input('Reason').reason,
+        );
+        return {
+          body: {
+            operationId: actor.operationId,
+            resourceId: id,
+            state: 'pending',
+            statusUrl: '/api/v1/admin/media/' + id,
+          },
+        };
+      }
+      case 'admin.product.media.list':
+        return { body: await productMedia.usages(tx, id, security.mediaOrigin) };
+      case 'admin.product.media.attach': {
+        const result = await productMedia.attach(
+          tx,
+          actor,
+          id,
+          expected,
+          input('MediaAttach'),
+          security.mediaOrigin,
+        );
+        await changed(id, ['media']);
+        return result;
+      }
+      case 'admin.product.media.update':
+      case 'admin.product.media.primary':
+      case 'admin.product.media.detach': {
+        const action = op.endsWith('update')
+          ? 'alt'
+          : op.endsWith('primary')
+            ? 'primary'
+            : 'detach';
+        const result = await productMedia.changeUsage(
+          tx,
+          actor,
+          id,
+          usageId,
+          expected,
+          action,
+          action === 'alt' ? input('MediaUsagePatch').alt : '',
+          security.mediaOrigin,
+        );
+        await changed(id, ['media']);
+        return result;
+      }
+      case 'admin.product.media.reorder': {
+        const result = await productMedia.reorder(
+          tx,
+          actor,
+          id,
+          expected,
+          input('MediaReorder').orderedUsageIds,
+        );
+        await changed(id, ['media_order']);
+        return { body: result };
+      }
+      case 'admin.pricing.policy':
+        return { body: await pricing.pricingPolicy(tx) };
+      case 'admin.price.current':
+        return { body: await pricing.currentPrice(tx, id) };
+      case 'admin.price.history':
+        return { body: await pricing.priceHistory(tx, id, query, cursor()) };
+      case 'admin.price.create':
+        await catalog.assertSku(tx, id);
+        return {
+          body: await pricing.setPrice(tx, actor, id, null, undefined, input('PriceTimelineWrite')),
+        };
+      case 'admin.price.change':
+        await catalog.assertSku(tx, await pricing.timelineSku(tx, id));
+        return {
+          body: await pricing.setPrice(tx, actor, '', id, expected, input('PriceTimelineWrite')),
+        };
+      case 'admin.inventory.locations':
+        return { body: await inventory.locations(tx) };
+      case 'admin.inventory.read':
+        return { body: await inventory.inventoryForSku(tx, id) };
+      case 'admin.inventory.create':
+        await catalog.assertSku(tx, input('InventoryAccountCreate').skuId);
+        return { body: await inventory.createAccount(tx, actor, input('InventoryAccountCreate')) };
+      case 'admin.inventory.adjust':
+        return {
+          body: await inventory.adjustStock(tx, actor, id, expected, input('InventoryAdjust')),
+        };
+      case 'admin.inventory.movements':
+        return { body: await inventory.movements(tx, id, query, cursor()) };
+      case 'admin.seo.namespaces':
+        return { body: await seo.namespaces(tx) };
+      case 'admin.seo.owner': {
+        const kind = query['ownerType'];
+        if (kind !== 'product' && kind !== 'category' && kind !== 'brand')
+          throw new DomainError('ValidationError');
+        if (!context.capabilities.includes('catalog.' + kind + '.read'))
+          throw new DomainError('PermissionDenied');
+        const route = await seo.ownerRoute(tx, kind, String(query['ownerId']));
+        if (!route) throw new DomainError('ResourceNotFound');
+        return { body: await seo.routeAdmin(tx, route.id) };
+      }
+      case 'admin.seo.reserve': {
+        const i = input('RouteReserve');
+        if (!context.capabilities.includes('catalog.' + i.ownerType + '.read'))
+          throw new DomainError('PermissionDenied');
+        const owner =
+          i.ownerType === 'product'
+            ? await catalog.getProduct(tx, i.ownerId)
+            : i.ownerType === 'brand'
+              ? await taxonomy.getBrand(tx, i.ownerId)
+              : await taxonomy.getCategory(tx, i.ownerId);
+        requireVersion(owner.version, i.ownerVersion);
+        return { body: await seo.reserveRoute(tx, actor, i) };
+      }
+      case 'admin.seo.get':
+        return { body: await seo.routeAdmin(tx, id) };
+      case 'admin.seo.metadata.get':
+      case 'admin.seo.metadata.update':
+      case 'admin.seo.slug': {
+        const route = await seo.routeRecord(tx, id);
+        if (!context.capabilities.includes('catalog.' + route.kind + '.read'))
+          throw new DomainError('PermissionDenied');
+        const facts = await storefront.ownerFacts(tx, route);
+        if (op === 'admin.seo.slug') {
+          requireVersion(facts.version, input('SlugChange').ownerVersion);
+          const result = await seo.changeSlug(tx, actor, id, expected, input('SlugChange'));
+          if (route.kind === 'product') await refreshProduct(tx, route.owner_id!);
+          return { body: result };
+        }
+        if (op === 'admin.seo.metadata.update')
+          await seo.updateMetadata(tx, actor, id, expected, input('MetadataWrite'));
+        return {
+          body: await seo.metadataAdmin(tx, route, facts.title, facts.description, facts.visible),
+        };
+      }
+      case 'admin.product.list':
+      case 'admin.brand.list':
+      case 'admin.category.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const kind = op.split('.')[1]!;
+        const search = typeof query['q'] === 'string' ? query['q'] : '';
+        const codec = cursorCodec(
+            security.key,
+            context.principalId + ':' + op + ':' + search + ':' + limit,
+          ),
+          position = codec.decode(query['cursor']);
+        const rows =
+          kind === 'product'
+            ? await adminProductIds(tx, search, limit, position)
+            : await taxonomy.adminTaxonomyIds(
+                tx,
+                kind === 'brand' ? 'brand' : 'category',
+                search,
+                limit,
+                position,
+              );
+        const hasNextPage = rows.length > limit,
+          ids = rows.slice(0, limit),
+          last = ids.at(-1);
+        return {
+          body: {
+            items: await Promise.all(
+              ids.map((r) =>
+                kind === 'product'
+                  ? catalog.getProduct(tx, r.id)
+                  : kind === 'brand'
+                    ? taxonomy.getBrand(tx, r.id)
+                    : taxonomy.getCategory(tx, r.id),
+              ),
+            ),
+            pageInfo: { nextCursor: hasNextPage && last ? codec.encode(last) : null, hasNextPage },
+          },
+          ...(kind === 'category' ? { ownerVersion: await taxonomy.structureVersion(tx) } : {}),
+        };
+      }
+      default:
+        throw new DomainError('ResourceNotFound');
+    }
+  }
+  async function refreshAffected(
+    tx: TransactionContext,
+    kind: 'brand' | 'category',
+    id: string,
+  ): Promise<void> {
+    const ids = await affectedProducts(
+      tx,
+      kind === 'brand' ? id : null,
+      kind === 'category' ? await taxonomy.descendants(tx, id) : [],
+    );
+    for (const productId of ids) {
+      await catalog.lockProduct(tx, productId);
+      await refreshProduct(tx, productId);
+    }
+  }
+  for (const [path, methods] of Object.entries(spec.paths))
+    for (const [method, operation] of Object.entries(methods)) {
+      if (!path.startsWith('/api/v1/admin/') && !path.startsWith('/api/v1/storefront/')) continue;
+      if (operation.operationId === 'admin.media.source') continue;
+      const inputValidator = operation.requestBody
+        ? ajv.compile(refs(operation.requestBody.content['application/json'].schema) as JsonSchema)
+        : null;
+      const status = Number(Object.keys(operation.responses).find((s) => s.startsWith('2')));
+      const responseSchema =
+        operation.responses[String(status)]?.content?.['application/json']?.schema;
+      const outputValidator = responseSchema
+        ? ajv.compile(refs(responseSchema) as JsonSchema)
+        : null;
+      const queryParams = (operation.parameters ?? []).filter((p) => p.in === 'query');
+      const queryValidator = ajv.compile({
+        type: 'object',
+        additionalProperties: false,
+        properties: Object.fromEntries(queryParams.map((p) => [p.name, p.schema])),
+      });
+      instance.route<{ Params: Record<string, string>; Querystring: Record<string, unknown> }>({
+        method: method.toUpperCase(),
+        url: path.replace(/\{([^}]+)\}/g, ':$1'),
+        handler: async (request, reply) => {
+          const browserProof = proof(request);
+          const unsafe = method !== 'get';
+          const query = { ...request.query };
+          for (const param of queryParams)
+            if (
+              param.schema['type'] === 'integer' &&
+              typeof query[param.name] === 'string' &&
+              /^\d+$/.test(query[param.name] as string)
+            )
+              query[param.name] = Number(query[param.name]);
+          if (!queryValidator(query) || (inputValidator && !inputValidator(request.body)))
+            throw new DomainError('ValidationError');
+          for (const id of Object.values(request.params))
+            if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))
+              throw new DomainError('ValidationError');
+          const header = (name: string) =>
+            typeof request.headers[name] === 'string' ? request.headers[name] : '';
+          if (unsafe && !/^[\x21-\x7e]{16,128}$/.test(header('idempotency-key')))
+            throw new DomainError('ValidationError');
+          const match = header('if-match');
+          if (operation['x-if-match'] && !/^"v[1-9][0-9]*"$/.test(match))
+            throw new DomainError(match ? 'ValidationError' : 'PreconditionRequired');
+          let result: Result;
+          const op = operation.operationId;
+          if (op.startsWith('admin.identity.')) {
+            if (op === 'admin.identity.csrf') {
+              const r = await identity.csrf(browserProof);
+              for (const c of r.cookies) reply.header('set-cookie', c);
+              result = { body: r.body };
+            } else if (op === 'admin.identity.challenge')
+              result = {
+                body: await identity.challenge(
+                  browserProof,
+                  request.body as Schemas['StaffLoginRequest'],
+                ),
+              };
+            else if (op === 'admin.identity.verify') {
+              const r = await identity.verify(
+                browserProof,
+                request.body as Schemas['StaffVerifyRequest'],
+              );
+              reply.header('set-cookie', r.cookies);
+              result = { body: r.body };
+            } else if (op === 'admin.identity.logout') {
+              const r = await identity.logout(browserProof);
+              reply.header('set-cookie', r.cookies);
+              result = { body: r.body };
+            } else result = { body: await identity.session(browserProof) };
+          } else if (op === 'admin.media.finalize') {
+            const context = await writeTransaction(db, (tx) =>
+              authorize(tx, security, browserProof, operation['x-capabilities'], true),
+            );
+            result = {
+              body: await media.finalize(
+                context.actor,
+                request.params['id']!,
+                request.body as Schemas['UploadFinalize'],
+                (work) =>
+                  writeTransaction(db, async (tx) => {
+                    const current = await authorize(
+                      tx,
+                      security,
+                      browserProof,
+                      operation['x-capabilities'],
+                      true,
+                    );
+                    const r = await idempotent(
+                      tx,
+                      security.key,
+                      current.principalId,
+                      op,
+                      header('idempotency-key'),
+                      { params: request.params, body: request.body },
+                      async () => {
+                        const body = await work(tx);
+                        if (outputValidator && !outputValidator(body))
+                          throw new Error('Response contract failure');
+                        return body;
+                      },
+                    );
+                    if (r.replayed) reply.header('Idempotency-Replayed', 'true');
+                    return r.value;
+                  }),
+              ),
+            };
+          } else if (path.startsWith('/api/v1/storefront/')) {
+            await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
+            result = await readTransaction(db, async (tx) => {
+              if (op === 'storefront.route') {
+                if (typeof query['path'] !== 'string') throw new DomainError('ValidationError');
+                return { body: await storefront.resolveRoute(tx, query['path']) };
+              }
+              if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
+              if (op === 'storefront.product')
+                return {
+                  body: await storefront.productPage(
+                    tx,
+                    request.params['id']!,
+                    security,
+                    query['selectedSkuId'] as string | undefined,
+                  ),
+                };
+              return {
+                body: await storefront.categoryPage(
+                  tx,
+                  request.params['id']!,
+                  security,
+                  query['page'] as number | undefined,
+                  query['pageSize'] as number | undefined,
+                ),
+              };
+            });
+          } else {
+            if (unsafe)
+              await rateLimit(db, security.key, 'staff.network', browserProof.network, 1000);
+            result = await writeTransaction(db, async (tx) => {
+              const context = await authorize(
+                tx,
+                security,
+                browserProof,
+                operation['x-capabilities'],
+                unsafe,
+              );
+              const run = async () => {
+                const value = await dispatch(
+                  tx,
+                  context,
+                  op,
+                  request.params['id'] ?? '',
+                  request.params['usageId'] ?? '',
+                  match ? match.slice(2, -1) : undefined,
+                  request.body,
+                  query,
+                );
+                value.body = canonicalResponse(value.body);
+                if (outputValidator && !outputValidator(value.body))
+                  throw new Error('Response contract failure');
+                return value;
+              };
+              if (!unsafe) return run();
+              const r = await idempotent(
+                tx,
+                security.key,
+                context.principalId,
+                op,
+                header('idempotency-key'),
+                { params: request.params, body: request.body, match },
+                run,
+                status,
+              );
+              if (r.replayed) reply.header('Idempotency-Replayed', 'true');
+              return r.value;
+            });
+          }
+          const response = canonicalResponse(result.body);
+          if (outputValidator && !outputValidator(response))
+            throw new Error('Response contract failure');
+          if (response && typeof response === 'object') {
+            const root = response as Record<string, unknown>;
+            const version = root['version'] ?? root['metadataVersion'];
+            if (typeof version === 'string') reply.header('ETag', '"v' + version + '"');
+            if (status === 201 && typeof root['id'] === 'string') {
+              const base =
+                operation.operationId === 'admin.sku.create'
+                  ? '/api/v1/admin/skus'
+                  : path.replaceAll(
+                      '{id}',
+                      request.params && typeof request.params === 'object' && 'id' in request.params
+                        ? String(request.params.id)
+                        : '',
+                    );
+              reply.header('Location', base + '/' + root['id']);
+            }
+          }
+          if (result.ownerVersion) reply.header('X-Owner-Version', result.ownerVersion);
+          return reply.status(status).send(response);
+        },
+      });
+    }
+  instance.addContentTypeParser(
+    ['image/png', 'image/jpeg', 'image/webp'],
+    { parseAs: 'buffer', bodyLimit: 10485760 },
+    (_request, body, done) => done(null, body),
+  );
+  instance.put<{ Params: { id: string } }>(
+    '/api/v1/admin/media/:id/source',
+    { bodyLimit: 10485760 },
+    async (request, reply) => {
+      const context = await writeTransaction(db, (tx) =>
+        authorize(tx, security, proof(request), ['media.upload'], true),
+      );
+      if (!Buffer.isBuffer(request.body)) throw new DomainError('ValidationError');
+      return reply.send(
+        await media.upload(
+          context.actor,
+          request.params.id,
+          request.body,
+          request.headers['content-type'] ?? '',
+        ),
+      );
+    },
+  );
+  instance.get<{ Params: { id: string; manifest: string; profile: string } }>(
+    '/api/v1/media/:id/:manifest/:profile',
+    async (request, reply) => {
+      const { id, manifest, profile } = request.params;
+      if (!/^[1-9][0-9]{0,18}$/.test(manifest) || !/^(webp|png|jpeg)-[0-9]{1,5}$/.test(profile))
+        throw new DomainError('ResourceNotFound');
+      const r = await media.derivative(id, manifest, profile);
+      return reply
+        .header('Cache-Control', 'public,max-age=31536000,immutable')
+        .type(r.mimeType)
+        .send(r.bytes);
+    },
+  );
+  return { close: () => media.close() };
+}

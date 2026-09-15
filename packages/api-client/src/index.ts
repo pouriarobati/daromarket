@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-contracts';
+export * from './commerce.js';
 export type Health = components['schemas']['Health'];
 export class ApiTransportError extends Error {
   constructor(readonly status: number) {

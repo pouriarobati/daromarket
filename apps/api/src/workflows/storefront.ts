@@ -1,0 +1,278 @@
+import { now, type TransactionContext } from '../foundation/transaction.js';
+import type { Schemas } from '../foundation/records.js';
+import { DomainError, requiredRow } from '../foundation/domain-error.js';
+import { getProduct } from '../modules/catalog/application.js';
+import * as catalog from '../modules/catalog/reads.js';
+import { mediaRefs } from '../modules/catalog/media.js';
+import { mediaViews } from '../modules/media/application.js';
+import {
+  getBrand,
+  getCategory,
+  brandSummaries,
+  ancestors,
+  descendants,
+  activeCategories,
+} from '../modules/taxonomy/application.js';
+import { currentPrices } from '../modules/pricing/application.js';
+import { availability } from '../modules/inventory/application.js';
+import {
+  findRoute,
+  ownerRoute,
+  ownerRoutes,
+  routeRecord,
+  seoView,
+  type RouteRecord,
+} from '../modules/seo/application.js';
+import type { SecurityConfig } from '../config/security.js';
+export async function ownerFacts(
+  tx: TransactionContext,
+  route: RouteRecord,
+): Promise<{ title: string; description: string | null; visible: boolean; version: string }> {
+  if (!route.owner_id) throw new DomainError('ResourceNotFound');
+  if (route.kind === 'product') {
+    const p = await getProduct(tx, route.owner_id);
+    return {
+      title: p.title,
+      description: p.shortDescription,
+      visible: p.status === 'published',
+      version: p.version,
+    };
+  }
+  if (route.kind === 'category') {
+    const c = await getCategory(tx, route.owner_id);
+    return {
+      title: c.name,
+      description: c.description,
+      visible: c.status === 'active',
+      version: c.version,
+    };
+  }
+  if (route.kind === 'brand') {
+    const b = await getBrand(tx, route.owner_id);
+    return {
+      title: b.name,
+      description: b.description,
+      visible: b.status === 'active',
+      version: b.version,
+    };
+  }
+  throw new DomainError('ResourceNotFound');
+}
+export async function resolveRoute(
+  tx: TransactionContext,
+  path: string,
+): Promise<Schemas['RouteView']> {
+  let route = await findRoute(tx, path);
+  let redirect = false;
+  if (route.kind === 'redirect') {
+    route = await routeRecord(tx, route.target_route_id!);
+    redirect = true;
+  }
+  const facts = await ownerFacts(tx, route);
+  if (!facts.visible || route.status !== 'active') throw new DomainError('ResourceNotFound');
+  return {
+    kind: redirect ? 'redirect' : route.kind,
+    resourceId: redirect ? null : route.owner_id,
+    redirectPath: redirect ? route.normalized_path : null,
+    statusCode: redirect ? 308 : 200,
+    seo: await seoView(tx, route, facts.title, facts.description, true),
+  };
+}
+async function breadcrumb(
+  tx: TransactionContext,
+  id: string | null,
+): Promise<Schemas['ProductPage']['breadcrumb']> {
+  if (!id) return [];
+  const categories = await ancestors(tx, id),
+    routes = await ownerRoutes(
+      tx,
+      'category',
+      categories.map((c) => c.id),
+    );
+  return categories.flatMap((c) => {
+    const r = routes.get(c.id);
+    return r ? [{ label: c.name, path: r.normalized_path }] : [];
+  });
+}
+async function facts(tx: TransactionContext, ids: string[], config: SecurityConfig) {
+  const products = await catalog.products(tx, ids);
+  if (products.some((p) => p.status !== 'published')) throw new DomainError('ResourceNotFound');
+  const skus = (await catalog.skus(tx, ids)).filter((s) => s.status === 'enabled'),
+    skuIds = skus.map((s) => s.id);
+  const prices = new Map((await currentPrices(tx, skuIds)).map((p) => [p.skuId, p])),
+    stock = await availability(tx, skuIds);
+  const brands = new Map(
+    (
+      await brandSummaries(tx, [
+        ...new Set(products.flatMap((p) => (p.brandId ? [p.brandId] : []))),
+      ])
+    ).map((b) => [b.id, b]),
+  );
+  const routes = await ownerRoutes(tx, 'product', ids),
+    refs = await mediaRefs(tx, ids),
+    images = await mediaViews(tx, [...new Set(refs.map((r) => r.assetId))], config.mediaOrigin);
+  const offers = new Map<string, Schemas['ProductPage']['skus']>();
+  for (const p of products)
+    offers.set(
+      p.id,
+      skus
+        .filter((s) => s.productId === p.id)
+        .map((s) => {
+          const price = prices.get(s.id)!;
+          return {
+            id: s.id,
+            options: s.options,
+            offer: {
+              skuId: s.id,
+              saleEligibilityStatus: p.saleEligibilityStatus,
+              priceBasis: 'base_sellable',
+              taxStatus: 'not_calculated',
+              consumerPayable: null,
+              purchasable: false,
+              issues: [
+                'checkout.not_enabled',
+                ...(p.saleEligibilityStatus === 'approved' ? [] : ['sale.not_approved']),
+              ],
+              selling: price.selling,
+              comparison: price.comparison,
+              availability: stock.get(s.id) ?? 'unknown',
+              evaluatedAt: price.evaluatedAt,
+            },
+          };
+        }),
+    );
+  const media = new Map<string, Schemas['MediaView'][]>();
+  for (const id of ids)
+    media.set(
+      id,
+      refs
+        .filter((r) => r.productId === id)
+        .map((r) => ({ ...requiredRow(images.get(r.assetId)), alt: r.alt })),
+    );
+  return { products, brands, routes, offers, media };
+}
+export async function productPage(
+  tx: TransactionContext,
+  id: string,
+  config: SecurityConfig,
+  selectedSku?: string,
+): Promise<Schemas['ProductPage']> {
+  const f = await facts(tx, [id], config),
+    p = requiredRow(f.products[0]),
+    route = requiredRow(f.routes.get(id)),
+    skus = f.offers.get(id) ?? [],
+    media = f.media.get(id) ?? [],
+    brand = p.brandId ? (f.brands.get(p.brandId) ?? null) : null;
+  if (selectedSku && !skus.some((s) => s.id === selectedSku))
+    throw new DomainError('ValidationError');
+  const seo = await seoView(tx, route, p.title, p.shortDescription, true),
+    crumbs = await breadcrumb(tx, p.primaryCategoryId);
+  const structuredData: Record<string, unknown>[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.title,
+      url: config.publicOrigin + seo.canonicalPath,
+      ...(media.length ? { image: media.map((m) => m.derivatives[0]!.url) } : {}),
+      ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
+    },
+  ];
+  if (crumbs.length)
+    structuredData.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.label,
+        item: config.publicOrigin + c.path,
+      })),
+    });
+  return {
+    product: {
+      id,
+      title: p.title,
+      shortDescription: p.shortDescription,
+      body: p.body,
+      attributes: p.attributes,
+      brand,
+    },
+    options: [],
+    skus,
+    media,
+    breadcrumb: crumbs,
+    seo,
+    structuredData,
+    evaluatedAt: await now(tx),
+  };
+}
+export async function categoryPage(
+  tx: TransactionContext,
+  id: string,
+  config: SecurityConfig,
+  page = 1,
+  pageSize = 24,
+): Promise<Schemas['CategoryPage']> {
+  const category = await getCategory(tx, id);
+  if (category.status !== 'active') throw new DomainError('ResourceNotFound');
+  const route = await ownerRoute(tx, 'category', id);
+  if (!route) throw new DomainError('ResourceNotFound');
+  const { total, ids } = await catalog.categoryProductIds(
+      tx,
+      await descendants(tx, id),
+      page,
+      pageSize,
+    ),
+    f = await facts(tx, ids, config);
+  const items: Schemas['ProductCard'][] = ids.map((id) => {
+    const p = requiredRow(f.products.find((p) => p.id === id));
+    const offers = (f.offers.get(id) ?? [])
+      .map((s) => s.offer)
+      .sort((a, b) => {
+        if (a.selling === null) return b.selling === null ? a.skuId.localeCompare(b.skuId) : 1;
+        if (b.selling === null) return -1;
+        const x = BigInt(a.selling.minor),
+          y = BigInt(b.selling.minor);
+        return x === y ? a.skuId.localeCompare(b.skuId) : x < y ? -1 : 1;
+      });
+    return {
+      id,
+      title: p.title,
+      path: requiredRow(f.routes.get(id)).normalized_path,
+      media: f.media.get(id)?.[0] ?? null,
+      brand: p.brandId ? (f.brands.get(p.brandId) ?? null) : null,
+      offer: offers[0] ?? null,
+    };
+  });
+  const seo = await seoView(tx, route, category.name, category.description, true);
+  if (page > 1) {
+    seo.canonicalPath += '?page=' + page;
+    seo.title += ' — ' + page;
+  }
+  return {
+    items,
+    pageInfo: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) },
+    evaluatedAt: await now(tx),
+    category: { id, name: category.name },
+    breadcrumb: await breadcrumb(tx, id),
+    facets: [],
+    seo,
+  };
+}
+export async function navigation(tx: TransactionContext): Promise<Schemas['NavigationView']> {
+  const categories = await activeCategories(tx),
+    routes = await ownerRoutes(
+      tx,
+      'category',
+      categories.map((c) => c.id),
+    );
+  return {
+    categories: categories.flatMap((c) => {
+      const r = routes.get(c.id);
+      return r ? [{ ...c, path: r.normalized_path }] : [];
+    }),
+    brands: [],
+    links: [],
+    evaluatedAt: await now(tx),
+  };
+}

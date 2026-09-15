@@ -1,0 +1,291 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import { appendEvent, audit, value, type Schemas } from '../../foundation/records.js';
+import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
+import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+export type OwnerType = 'product' | 'category' | 'brand';
+export interface RouteRecord {
+  id: string;
+  version: string;
+  namespace_id: string;
+  normalized_path: string;
+  kind: OwnerType | 'redirect';
+  owner_id: string | null;
+  target_route_id: string | null;
+  status: string;
+}
+export function normalizeRoute(path: string): string {
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    Buffer.byteLength(path) > 2048 ||
+    /[?#\\\u0000-\u001f\u007f]/.test(path) ||
+    /%(2f|5c)/i.test(path)
+  )
+    throw new DomainError('ValidationError');
+  let segments: string[];
+  try {
+    segments = path
+      .replace(/\/$/, '')
+      .slice(1)
+      .split('/')
+      .map((p) => decodeURIComponent(p).normalize('NFC'));
+  } catch {
+    throw new DomainError('ValidationError');
+  }
+  if (
+    segments.length < 2 ||
+    segments.some(
+      (p) =>
+        !p ||
+        p === '.' ||
+        p === '..' ||
+        /[\/\\\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(p),
+    ) ||
+    !['product', 'product-category', 'brand'].includes(segments[0]!)
+  )
+    throw new DomainError('ValidationError');
+  return (
+    '/' +
+    segments
+      .map((s) =>
+        encodeURIComponent(s).replace(
+          /[!'()*]/g,
+          (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase(),
+        ),
+      )
+      .join('/') +
+    '/'
+  );
+}
+export async function routeRecord(tx: TransactionContext, id: string): Promise<RouteRecord> {
+  return requiredRow(
+    (
+      await sql<RouteRecord>`select id,version,namespace_id,normalized_path,kind,coalesce(product_id,category_id,brand_id) as owner_id,target_route_id,status from route_claim where id=${id}`.execute(
+        tx,
+      )
+    ).rows[0],
+  );
+}
+export async function ownerRoute(
+  tx: TransactionContext,
+  type: OwnerType,
+  id: string,
+): Promise<RouteRecord | null> {
+  return (
+    (
+      await sql<RouteRecord>`select id,version,namespace_id,normalized_path,kind,coalesce(product_id,category_id,brand_id) as owner_id,target_route_id,status
+    from route_claim where ${sql.ref(type + '_id')}=${id}`.execute(tx)
+    ).rows[0] ?? null
+  );
+}
+export async function ownerRoutes(
+  tx: TransactionContext,
+  type: OwnerType,
+  ids: string[],
+): Promise<Map<string, RouteRecord>> {
+  const rows = ids.length
+    ? (
+        await sql<RouteRecord>`select id,version,namespace_id,normalized_path,kind,${sql.ref(type + '_id')} as owner_id,target_route_id,status
+    from route_claim where ${sql.ref(type + '_id')} in (${sql.join(ids)}) and status='active'`.execute(
+          tx,
+        )
+      ).rows
+    : [];
+  return new Map(rows.map((r) => [r.owner_id!, r]));
+}
+export async function lockNamespaces(tx: TransactionContext): Promise<void> {
+  await sql`select id from route_namespace order by id for update`.execute(tx);
+}
+export async function findRoute(tx: TransactionContext, path: string): Promise<RouteRecord> {
+  return requiredRow(
+    (
+      await sql<RouteRecord>`select id,version,namespace_id,normalized_path,kind,coalesce(product_id,category_id,brand_id) as owner_id,target_route_id,status
+    from route_claim where normalized_path=${normalizeRoute(path)} and status='active'`.execute(tx)
+    ).rows[0],
+  );
+}
+export async function routeAdmin(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['RouteAdmin']> {
+  const row = await routeRecord(tx, id);
+  return {
+    id: row.id,
+    version: row.version,
+    namespaceId: row.namespace_id,
+    path: row.normalized_path,
+    kind: row.kind === 'redirect' ? 'redirect' : 'entity',
+    ownerId: row.owner_id,
+    targetRouteId: row.target_route_id,
+    status: row.status as 'active' | 'retired',
+  };
+}
+export async function reserveRoute(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['RouteReserve'],
+): Promise<Schemas['RouteAdmin']> {
+  const path = normalizeRoute(input.path);
+  const prefix = { product: '/product/', category: '/product-category/', brand: '/brand/' }[
+    input.ownerType
+  ];
+  if (!path.startsWith(prefix)) throw new DomainError('ValidationError');
+  requiredRow(
+    (
+      await sql<{
+        id: string;
+      }>`select id from route_namespace where id=${input.namespaceId} and locale='fa' for update`.execute(
+        tx,
+      )
+    ).rows[0],
+  );
+  const id = randomUUID();
+  await sql`insert into route_claim(id,namespace_id,normalized_path,original_path,kind,${sql.id(input.ownerType + '_id')},status,created_by,updated_by)
+    values(${id},${input.namespaceId},${path},${input.path},${input.ownerType},${input.ownerId},'active',${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await sql`insert into seo_metadata(id,route_id,indexable,canonical_mode,created_by,updated_by) values(${randomUUID()},${id},true,'self',${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await audit(tx, actor, 'seo.route.reserve', 'RouteClaim', id, ['path'], input.reason);
+  await appendEvent(tx, actor, 'seo.route.changed.v1', 'RouteClaim', id, '1', {
+    routeId: id,
+    routeVersion: '1',
+    operationId: actor.operationId,
+  });
+  return routeAdmin(tx, id);
+}
+export async function seoView(
+  tx: TransactionContext,
+  route: RouteRecord,
+  title: string,
+  description: string | null,
+  visible: boolean,
+): Promise<Schemas['SeoView']> {
+  const row = requiredRow(
+    (
+      await sql<{
+        title: string | null;
+        description: string | null;
+        indexable: boolean;
+      }>`select title,description,indexable from seo_metadata where route_id=${route.id}`.execute(
+        tx,
+      )
+    ).rows[0],
+  );
+  return {
+    routeId: route.id,
+    path: route.normalized_path,
+    canonicalPath: route.normalized_path,
+    title: row.title?.trim() || title + ' | Daromarket',
+    description:
+      row.description?.trim() ||
+      [...(description?.replace(/<[^>]*>/g, '').trim() || title)].slice(0, 160).join(''),
+    indexable: visible && row.indexable,
+  };
+}
+export async function metadataAdmin(
+  tx: TransactionContext,
+  route: RouteRecord,
+  title: string,
+  description: string | null,
+  visible: boolean,
+): Promise<Schemas['MetadataAdmin']> {
+  const row = requiredRow(
+    (
+      await sql<{
+        id: string;
+        version: string;
+      }>`select id,version from seo_metadata where route_id=${route.id}`.execute(tx)
+    ).rows[0],
+  );
+  return {
+    ...(await seoView(tx, route, title, description, visible)),
+    metadataId: row.id,
+    metadataVersion: row.version,
+    canonicalMode: 'self',
+    canonicalRouteId: null,
+  };
+}
+export async function updateMetadata(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['MetadataWrite'],
+): Promise<void> {
+  const row = requiredRow(
+    (
+      await sql<{
+        version: string;
+      }>`select version from seo_metadata where route_id=${id} for update`.execute(tx)
+    ).rows[0],
+  );
+  requireVersion(row.version, expected);
+  await sql`update seo_metadata set title=${input.title?.trim() || null},description=${input.description?.trim() || null},indexable=${input.indexable},version=version+1,updated_at=now(),updated_by=${actor.principalId} where route_id=${id}`.execute(
+    tx,
+  );
+  await audit(
+    tx,
+    actor,
+    'seo.metadata.update',
+    'RouteClaim',
+    id,
+    ['title', 'description', 'indexable'],
+    input.reason,
+  );
+}
+export async function changeSlug(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['SlugChange'],
+): Promise<Schemas['RouteAdmin']> {
+  const before = await routeRecord(tx, id);
+  requireVersion(before.version, expected);
+  if (before.kind === 'redirect') throw new DomainError('InvalidStateTransition');
+  const next = normalizeRoute(input.newPath);
+  if (next.split('/')[1] !== before.normalized_path.split('/')[1])
+    throw new DomainError('ValidationError');
+  await sql`update route_claim set normalized_path=${next},original_path=${input.newPath},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    tx,
+  );
+  await sql`insert into route_claim(id,namespace_id,normalized_path,original_path,kind,target_route_id,status,created_by,updated_by)
+    values(${randomUUID()},${before.namespace_id},${before.normalized_path},${before.normalized_path},'redirect',${id},'active',${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await sql`insert into route_history(id,route_id,operation_id,previous_path,next_path,reason,actor_principal_id,request_id)
+    values(${randomUUID()},${id},${actor.operationId},${before.normalized_path},${next},${input.reason},${actor.principalId},${actor.requestId})`.execute(
+    tx,
+  );
+  await audit(tx, actor, 'seo.slug.change', 'RouteClaim', id, ['path'], input.reason);
+  await appendEvent(
+    tx,
+    actor,
+    'seo.route.changed.v1',
+    'RouteClaim',
+    id,
+    (BigInt(before.version) + 1n).toString(),
+    {
+      routeId: id,
+      routeVersion: (BigInt(before.version) + 1n).toString(),
+      operationId: actor.operationId,
+    },
+  );
+  return routeAdmin(tx, id);
+}
+export async function namespaces(tx: TransactionContext): Promise<Schemas['RouteNamespaceView']> {
+  return {
+    items: await value(
+      tx,
+      sql`select coalesce(jsonb_agg(jsonb_build_object('id',id,'version',version::text,'hostScope',host_scope,'locale',locale)),'[]'::jsonb) as value from route_namespace`,
+    ),
+  };
+}
+export async function provisionNamespace(tx: TransactionContext, origin: string): Promise<void> {
+  await sql`insert into route_namespace(id,host_scope,locale,normalization_version) values(${randomUUID()},${origin},'fa','route-path-v1') on conflict(host_scope,locale) do nothing`.execute(
+    tx,
+  );
+}

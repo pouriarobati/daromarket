@@ -8,6 +8,9 @@ export type LogEvent =
   | 'QueueError'
   | 'ConfigurationInvalid';
 export interface LogFields {
+  eventId?: string;
+  deliveryId?: string;
+  consumerCode?: string;
   requestId?: string;
   traceId?: string;
   route?: string;
@@ -39,6 +42,9 @@ export function createLogger(
       traceId: safeToken(fields.traceId, 32),
       route: safeToken(fields.route, 96),
       code: safeToken(fields.code, 64),
+      eventId: safeToken(fields.eventId, 64),
+      deliveryId: safeToken(fields.deliveryId, 64),
+      consumerCode: safeToken(fields.consumerCode, 64),
       ...(Number.isFinite(fields.durationMs) ? { durationMs: fields.durationMs } : {}),
       ...(Number.isInteger(fields.status) ? { status: fields.status } : {}),
     };

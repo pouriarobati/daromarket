@@ -6,7 +6,7 @@ This is a production-grade commerce platform, not a prototype. Inspect existing 
 
 ## Current phase
 
-Read and update [project status](docs/project-status.md). Phase04 is Complete (PASS), as recorded in [validation](docs/testing/phase-04-validation.md). Its scope was explicitly authorized by the [bootstrap brief](references/external/phase-04-request.original.txt): executable technical foundation only. Phase 03/03.5 contracts and original 20 ADRs remain approved inputs. Do not implement commerce entities/features, authentication, real payment capture, final designs or mock production data in this phase. Preserve discovery/source/design bytes and existing uncommitted documentation.
+Read and update [project status](docs/project-status.md). The [preserved Phase 05 brief](references/external/phase-05-request.original.txt) authorizes the first Product vertical slice; see [validation](docs/testing/phase-05-validation.md) and [operations](docs/implementation/phase-05-operations.md). Phase 04 remains Complete (PASS) as historical [foundation validation](docs/testing/phase-04-validation.md). Phase 03/03.5 and the original 20 ADRs remain approved inputs. Preserve discovery/source/design bytes and existing uncommitted documentation. Phase 06A.2 authorizes canonical design documentation only; [current specification](docs/design/canonical-design-principles.md) and [revalidation](docs/testing/phase-06a-validation.md#phase-06a2-revalidation) govern the handoff. Do not expand into Cart, Checkout, Payment, customer accounts, marketplace or runtime visual implementation without new authorization.
 
 Use Node 24.21.0 and pnpm 12.3.4, exact package pins and the frozen lockfile. See [compatibility](docs/implementation/technology-compatibility.md) and [supporting tooling ADR](docs/decisions/0021-foundation-tooling.md). Do not silently upgrade TypeScript 6.0.3 or bypass peer/declaration errors. The two narrow peer/Fastify selectors in pnpm-workspace.yaml are evidence-backed exceptions; no global warning suppression.
 
@@ -14,7 +14,7 @@ The only application roots are apps/api, apps/storefront and apps/admin. Worker 
 
 Run pnpm install --frozen-lockfile, pnpm env:init (once), pnpm infra:up, pnpm db:prepare and pnpm db:migrate for a new local setup. Runtime and migration credentials are separate; isolated test database guards must remain fail-closed. Never delete local data volumes or regenerate existing credentials automatically. No empty application migration baseline. Run pnpm lint, pnpm typecheck, pnpm test, pnpm test:integration, pnpm build, pnpm test:e2e, pnpm format:check and pnpm audit after relevant changes; the complete contract is pnpm check. Missing workspaces/tests/dependencies must fail. Browser prerequisites and production start commands are in README.
 
-Old documentation validators retain their historical phase/change scopes. Use python scripts/validate-foundation.py for Phase04 source preservation, Git-filter byte preservation and documentation verification. The complete spike was removed and clean Windows/Linux installation plus all required gates passed. Preserve that evidence; Phase05 feature work requires its task authorization. Final design assets remain unavailable and gate Phase 05 visual work.
+Old documentation validators retain their historical phase/change scopes. Use python scripts/validate-phase05.py for current source preservation, Git-filter byte preservation and documentation verification. The historical Phase04 validator remains unchanged. The complete spike was removed and clean Windows/Linux installation plus all required gates passed. Preserve that evidence. The Phase05 task permits temporary functional Persian/RTL UI. Final PNG/Figma remain unavailable; the recovered canonical specification now supplies Storefront design direction without claiming historical pixel approval. Any next phase requires its own authorization.
 
 ## First-party ownership
 
@@ -25,6 +25,14 @@ This excludes Shopify, WooCommerce, Magento, Adobe Commerce, Medusa, Saleor, Str
 ## Design
 
 Approved design references are the visual source of truth. Do not casually redesign approved UI. Follow the [source-of-truth policy](docs/design/source-of-truth.md), maintain the [manifest](docs/design/design-manifest.md) and [coverage](docs/design/coverage.md), and preserve original design bytes and filename traceability. Never fabricate missing design sources or claim unverified approval. Keep Admin design coverage separate from Storefront coverage.
+
+## Canonical design specification
+
+Use [canonical principles/index](docs/design/canonical-design-principles.md), [tokens](docs/design/canonical-design-tokens.md), [component spec](docs/design/canonical-component-spec.md) and linked page/RTL/accessibility/SEO contracts. The [recovered source](references/design/spec/daromarket-redesign-project-definition.md) is Approved / Recovered Product & UX Design Specification within the current request, not a final visual mockup. Preserve both it and the original DOCX bytes.
+
+Current approved Phase 02?05 architecture/ADRs override domain/API contracts, then validated runtime behavior, then recovered UX/UI, dated site evidence and new recommendations in that order of conflict resolution. Obsolete historical stack recommendations never authorize Medusa/Payload/Vendure, a CMS/commerce replacement, Redis/OpenSearch or alternate app/package roots. Record exclusions in [design conflicts](docs/design/design-conflicts.md).
+
+Distinguish **Recovered Requirement** / actual **Recovered Exact Value** from every new token **Recommendation**. Never promote approximate colors, geometry or breakpoints to historical approval. Future approved screens may supersede presentation through the [design decision record](docs/decisions/design/0001-canonical-recovered-specification.md); first implementation screenshots are reviewed baselines, not recovered pixel evidence. Admin visual coverage stays separate.
 
 ## Architecture
 
@@ -42,7 +50,7 @@ Follow the [Phase 02 baseline](docs/architecture/technology-stack.md), [ADRs](do
 - Phase 03 must freeze the Admin cookie/session/CSRF/CORS/Origin/revocation/RBAC/audit contract and media partial-failure/deletion/reassignment guards before dependent implementation. Unanswered rules require a question, safe abstraction and deadline; nullable/deferred designs need explicit justification.
 - Phase 02 selects supported version families. Keep TypeScript 6.x until the documented 7.1+ API/ecosystem/no-regression gate passes. Phase 04 Bootstrap must execute the [compatibility matrix](docs/architecture/technology-stack.md#mandatory-phase-04-compatibility-matrix) and commit accepted exact pins in the lockfile before feature work; never silently use latest. Use reviewed migrations, never automatic destructive schema sync.
 
-Approved final designs remain unavailable: architecture may proceed, but final Design System and pixel-level implementation must wait. Preserve the historical [Phase 02 question impacts](docs/architecture/open-question-impact.md) and [Phase 03 input](docs/architecture/phase-03-input.md); use Phase 03.5 approved decisions/current dispositions for superseded business gates. Never silently answer remaining Unknowns.
+Approved final PNG/Figma remain unavailable. The canonical Phase 06A.2 specification removes that source blocker for a separately authorized Storefront Design System phase; pixel matching is not claimed and Admin final visual design remains a separate gate. Preserve the historical [Phase 02 question impacts](docs/architecture/open-question-impact.md) and [Phase 03 input](docs/architecture/phase-03-input.md); use Phase 03.5 approved decisions/current dispositions for superseded business gates. Never silently answer remaining Unknowns.
 
 Phase 03 detailed decisions D03-01 through D03-12 stay within these approved ADRs. Product/SKU/Pricing/Inventory remain separate owners. Global stable SKU code and exact variant signatures, product-publish-v1 without positive stock/Brand/custom SEO requirement, explicit SaleEligibilityStatus and40 server capabilities/configurable templates are now approved detailed contracts. Tax/reservation/Payment and production legal policy remain scoped deferred gates. Read the [23 current question dispositions](docs/requirements/open-questions.md#phase-035-disposition), [vertical slice](docs/implementation/product-vertical-slice.md) and [Phase 03 validation](docs/testing/phase-03-validation.md) before dependent work. The Phase 03/03.5 validator and evidence retain their historical scopes. Phase 04 runtime work is separately authorized by its preserved brief; foundation readiness does not authorize feature implementation.
 
@@ -86,6 +94,8 @@ Consider authentication, authorization, RBAC, input validation, rate limiting, a
 Mock data may eventually exist only in controlled development/test fixtures. Production behavior must not depend on fake product arrays or fake APIs. Do not create mock commerce implementation during repository preparation.
 
 ## Change discipline
+
+Run the smallest test scope that reliably validates the change. Run the full validation suite only at defined phase gates or for high-risk cross-cutting changes. For Phase 06A.2 canonical specification use `python scripts/validate-phase06a2.py`; the original `validate-phase06a.py` and older phase validators retain their historical source/commit/change scopes and are not current revalidation commands. Runtime suites are not required for unchanged runtime code.
 
 Before consequential architectural changes, check existing project decisions, document the reason, and document trade-offs. Preserve source assets, avoid destructive data changes, and do not configure remotes without authorization.
 

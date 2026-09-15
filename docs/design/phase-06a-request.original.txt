@@ -1,0 +1,1608 @@
+You are preparing the approved Daromarket visual design sources for production implementation.
+
+This is:
+
+# PHASE 06A — FINAL DESIGN SOURCE INTEGRATION & DESIGN HANDOFF
+
+Phases 00–05 are complete.
+
+Phase 05 status:
+
+PASS
+
+The first real production commerce vertical slice is already implemented and validated:
+
+Admin
+→ Catalog
+→ Media
+→ Pricing
+→ Inventory
+→ Publish
+→ Transactional Outbox
+→ Worker
+→ Storefront PLP/PDP
+
+Do NOT redesign or destabilize that implementation in this phase.
+
+This phase exists to integrate, classify, analyze and document the approved final design sources BEFORE production UI implementation begins.
+
+This is primarily a:
+
+* design-source
+* UX-analysis
+* documentation
+* implementation-planning
+
+phase.
+
+It is NOT a runtime feature implementation phase.
+
+---
+
+# SESSION EXPECTATION
+
+This work should run in a fresh Codex session against the existing Daromarket repository.
+
+Expected branch:
+
+`phase/06-design-source-integration`
+
+Do NOT create commits automatically.
+
+The resulting diff will be reviewed before commit.
+
+---
+
+# PRIMARY OBJECTIVE
+
+By the end of this phase, future implementation agents must be able to answer:
+
+* Which design files are approved?
+* Which screens exist?
+* Which screens are missing?
+* What is confirmed versus inferred?
+* What reusable components exist?
+* What visual tokens can be derived?
+* What responsive behavior is observable?
+* What RTL/Persian behavior is required?
+* How does each UI element map to the real Phase 05 domain/API?
+* What states are missing from the supplied designs?
+* What conflicts exist between design and architecture?
+* What implementation sequence should Phase 06B follow?
+
+Do NOT implement the final Design System yet.
+
+---
+
+# MODEL OF AUTHORITY
+
+Use the following hierarchy:
+
+1. approved architecture and domain decisions
+2. approved final UI/UX design sources
+3. documented functional requirements
+4. validated Phase 05 implementation
+5. explicit assumptions
+
+Visual design is authoritative for approved visual presentation.
+
+Visual design is NOT allowed to override:
+
+* domain invariants
+* security
+* RBAC
+* pricing authority
+* inventory authority
+* transactional correctness
+* SEO correctness
+* accessibility
+* data ownership
+* Search authority rules
+* Outbox guarantees
+
+If a visual design conflicts with a validated system requirement:
+
+DO NOT silently change the system.
+
+Document the conflict.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before editing files:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read Phase 05 validation:
+   `docs/testing/phase-05-validation.md`
+5. Read Phase 05 operations documentation.
+6. Read existing design documentation from Phase 00.
+7. Read relevant Storefront/API/Admin contracts.
+8. Inspect:
+   `references/design/`
+9. Inspect every newly supplied design asset.
+10. Inspect current Git status.
+11. Inspect current branch.
+12. Verify whether runtime source code already has unrelated local changes.
+
+Do not modify unrelated existing work.
+
+---
+
+# DESIGN SOURCE GROUNDING RULE
+
+Only visual assets actually available in the current repository/workspace may be analyzed as design sources.
+
+Do NOT:
+
+* reconstruct missing designs from memory
+* use earlier conversational descriptions as a substitute for missing files
+* label an absent design as approved
+* invent missing screens
+* treat current production Daromarket UI as the approved future design
+* create speculative final layouts
+
+If an expected screen does not exist:
+
+record it as:
+
+`Missing`
+
+or:
+
+`Unknown`
+
+---
+
+# APPROVAL CLASSIFICATION
+
+Use these statuses consistently:
+
+## Approved
+
+Explicitly established as a final/approved source.
+
+## Confirmed
+
+Directly verified from source material or project decisions.
+
+## Observed
+
+Directly visible in the supplied asset.
+
+## Inferred
+
+Strongly suggested by available sources but not explicitly defined.
+
+## Unknown
+
+Insufficient evidence.
+
+## Missing
+
+Required source is not available.
+
+Never convert:
+
+Inferred
+or
+Unknown
+
+into:
+
+Approved
+
+without evidence.
+
+---
+
+# TASK 1 — INVENTORY ALL DESIGN SOURCES
+
+Inspect every supplied visual source.
+
+Potential source types include:
+
+* PNG
+* JPG
+* WebP
+* SVG
+* PDF
+* Figma export
+* design specification
+* flow diagram
+* annotation
+* desktop screen
+* mobile screen
+* component sheet
+* state sheet
+
+Create/update:
+
+`docs/design/design-manifest.md`
+
+For every source record:
+
+* canonical project filename
+* original filename
+* file type
+* classification
+* page/screen type
+* viewport dimensions if known
+* device class
+* desktop/mobile/tablet/unknown
+* approval status
+* source-of-truth status
+* visible sections
+* related screen(s)
+* notes
+* ambiguities
+
+Example structure:
+
+```text
+Asset:
+homepage.desktop.png
+
+Classification:
+Homepage
+
+Viewport:
+Desktop
+
+Approval:
+Approved
+
+Source of Truth:
+Yes
+
+Visible:
+- Header
+- Hero
+- Category shortcuts
+- Product sections
+- Promotional sections
+- Footer
+
+Related:
+homepage.mobile.png
+
+Unknown:
+Exact breakpoint between desktop and mobile.
+```
+
+Do not fabricate metadata.
+
+---
+
+# TASK 2 — PRESERVE ORIGINAL DESIGN SOURCES
+
+Original design files must remain immutable.
+
+Do NOT:
+
+* recompress
+* resize
+* crop
+* recolor
+* redraw
+* optimize
+* overwrite
+
+original sources.
+
+If a derived file is genuinely necessary for analysis:
+
+store it separately.
+
+Clearly mark it:
+
+`Derived — Not Source of Truth`
+
+Do not introduce unnecessary derived images.
+
+---
+
+# TASK 3 — NORMALIZE DESIGN STORAGE
+
+Where appropriate organize approved assets under a stable structure such as:
+
+```text
+references/design/
+  final/
+  supporting/
+  derived/
+```
+
+Only reorganize files when doing so improves traceability.
+
+Do not rename files in a way that loses their original identity.
+
+The manifest must preserve:
+
+Original Filename
+
+and
+
+Canonical Repository Filename.
+
+Do not move files if existing project references would break without benefit.
+
+---
+
+# TASK 4 — STOREFRONT COVERAGE MATRIX
+
+Update:
+
+`docs/design/coverage.md`
+
+Evaluate Storefront coverage for:
+
+* Global Header
+* Main Navigation
+* Mobile Navigation
+* Footer
+* Homepage
+* Category / PLP
+* Search Entry
+* Search Suggestions
+* Search Results
+* Product Detail
+* Cart
+* Checkout
+* Authentication
+* Account
+* Addresses
+* Order History
+* Order Detail
+* Content / Blog
+* Static Pages
+* 404
+* Error / Service Failure
+
+For each record:
+
+* Desktop coverage
+* Mobile coverage
+* Tablet coverage if supplied
+* interaction/state coverage
+* status
+
+Use:
+
+Complete
+
+Partial
+
+Missing
+
+Unknown
+
+---
+
+# TASK 5 — ADMIN COVERAGE MATRIX
+
+Evaluate Admin separately.
+
+Do NOT assume Storefront designs apply to Admin.
+
+Evaluate:
+
+* Admin Login
+* Navigation
+* Dashboard
+* Products List
+* Product Editor
+* Brand Management
+* Category Management
+* SKU / Variant Editing
+* Media Management
+* Pricing
+* Price History
+* Inventory
+* Inventory Adjustment
+* Inventory History
+* SEO
+* Orders
+* Order Detail
+* Customers
+* Users
+* Roles
+* Permissions
+* Audit Logs
+* Empty States
+* Error States
+* Permission Denied
+
+Record Desktop/Mobile coverage independently.
+
+If no approved Admin visual designs exist:
+
+state explicitly:
+
+`Admin Final Visual Design: Missing`
+
+Do not treat the Phase 05 functional UI as final design.
+
+---
+
+# TASK 6 — SCREEN ANALYSIS
+
+Create:
+
+`docs/design/screen-analysis.md`
+
+For every important approved screen identify:
+
+## Screen
+
+## Source Assets
+
+## User Goal
+
+## Business Goal
+
+## Primary Action
+
+## Secondary Actions
+
+## Information Hierarchy
+
+## Visible Components
+
+## Required Data
+
+## Relevant Domain
+
+## API Dependency
+
+## Authentication
+
+## Permission Requirements
+
+## SEO Importance
+
+## Responsive Evidence
+
+## Observed States
+
+## Missing States
+
+## Notes / Unknowns
+
+Separate observable design evidence from inferred behavior.
+
+---
+
+# TASK 7 — DESIGN TOKEN ANALYSIS
+
+Create:
+
+`docs/design/design-token-analysis.md`
+
+Extract candidate Design System tokens.
+
+Do NOT implement them yet.
+
+Analyze:
+
+## Typography
+
+* typeface
+* weights
+* font sizes
+* line heights
+* heading hierarchy
+* body styles
+* captions
+* price typography
+
+## Colors
+
+* background
+* surface
+* foreground
+* secondary text
+* muted text
+* border
+* brand/accent
+* success
+* warning
+* error
+* interactive states
+
+## Geometry
+
+* border radius
+* card geometry
+* input geometry
+* button geometry
+* image geometry
+* shadow/elevation
+
+## Spacing
+
+* base spacing rhythm
+* inline spacing
+* section spacing
+* card padding
+* form spacing
+
+## Layout
+
+* container width
+* grid
+* columns
+* gutters
+* alignment
+
+## Responsive
+
+* observed viewport sizes
+* component transformations
+* mobile layouts
+
+If values come from exact Figma/design metadata:
+
+mark:
+
+`Confirmed`
+
+If measured/estimated from screenshots:
+
+mark:
+
+`Inferred`
+
+Do not pretend screenshot estimates are exact tokens.
+
+---
+
+# TASK 8 — COMPONENT INVENTORY
+
+Create:
+
+`docs/design/component-inventory.md`
+
+Evaluate reusable components including where applicable:
+
+### Navigation
+
+* Header
+* Desktop Navigation
+* Mobile Navigation
+* Mega Menu
+* Footer
+* Breadcrumb
+
+### Input
+
+* Button
+* IconButton
+* Text Input
+* Search Input
+* Textarea
+* Select
+* Checkbox
+* Radio
+* Switch
+
+### Commerce
+
+* ProductCard
+* ProductImage
+* Price
+* DiscountPrice
+* Badge
+* StockState
+* QuantitySelector
+* SKU/Variant Selector
+
+### Information
+
+* Tabs
+* Accordion
+* Alert
+* Tooltip
+* Divider
+* Chip
+* Tag
+
+### Overlay
+
+* Modal
+* Drawer
+* Dropdown
+* Popover
+
+### Navigation/Data
+
+* Pagination
+* FilterGroup
+* SortControl
+
+### States
+
+* Skeleton
+* Spinner
+* EmptyState
+* ErrorState
+* PermissionDenied
+* NotFound
+
+For every component document:
+
+* observed usage
+* variants
+* visible states
+* required states not shown
+* responsive behavior
+* accessibility requirements
+* relevant data contract
+* reusable versus page-specific status
+
+Do NOT implement components yet.
+
+---
+
+# TASK 9 — COMPONENT STATE MATRIX
+
+Create:
+
+`docs/design/component-state-matrix.md`
+
+For interactive components identify applicable:
+
+* default
+* hover
+* focus-visible
+* active
+* pressed
+* selected
+* disabled
+* loading
+* error
+* success
+* empty
+
+Classify each:
+
+Shown
+
+Not Shown but Required
+
+Not Applicable
+
+Unknown
+
+Do not visually invent missing states.
+
+The later Design System phase will derive them conservatively.
+
+---
+
+# TASK 10 — RESPONSIVE CONTRACT
+
+Create:
+
+`docs/design/responsive-contract.md`
+
+Use supplied desktop/mobile sources together.
+
+Do NOT interpret responsive design as:
+
+desktop layout
+→ scaled smaller
+
+Identify real transformations such as:
+
+* desktop header → mobile header
+* nav → drawer
+* multi-column → single-column
+* fixed sidebar → filter drawer
+* horizontal gallery → mobile gallery
+* tab layout → accordion
+* reordered information
+* sticky mobile action area
+* grid column changes
+* hidden/condensed content
+
+For every transformation mark:
+
+Confirmed
+
+Inferred
+
+Unknown
+
+Do NOT choose final CSS breakpoints unless:
+
+* exact values are provided
+  or
+* existing design metadata defines them.
+
+Otherwise document approximate evidence only.
+
+---
+
+# TASK 11 — RTL / PERSIAN CONTRACT
+
+Create/update:
+
+`docs/design/rtl-guidelines.md`
+
+Analyze:
+
+* overall direction
+* text alignment
+* navigation direction
+* breadcrumbs
+* icon direction
+* arrows/chevrons
+* Persian text
+* English/Latin text
+* SKU codes
+* mixed-direction strings
+* phone numbers
+* prices
+* Toman labels
+* percentages
+* form fields
+* search input
+* product specs
+
+Document implementation requirements such as:
+
+* CSS logical properties
+* `dir`
+* bidi handling where relevant
+* numeric isolation where necessary
+
+Do NOT solve RTL with page-specific hacks.
+
+---
+
+# TASK 12 — DOMAIN ↔ UI MAPPING
+
+Create:
+
+`docs/design/domain-ui-mapping.md`
+
+Map design elements to Phase 05 authoritative sources.
+
+Examples:
+
+```text
+Product Name
+→ Catalog
+
+Brand
+→ Catalog / Brand
+
+Product Image
+→ Media
+
+Price
+→ Pricing
+
+Availability
+→ Inventory
+
+Product URL / Slug
+→ Catalog + SEO
+
+SEO Metadata
+→ SEO
+
+Publish Button
+→ Product Publish Command
+
+Publish Blocking Reasons
+→ Publish Readiness API
+
+Inventory Adjustment
+→ Inventory Command
+
+Price Change
+→ Pricing Command
+```
+
+For each important element document:
+
+* screen/component
+* domain owner
+* API/query
+* current implementation status
+* UI authority
+* notes
+
+Never move business truth into UI state.
+
+---
+
+# TASK 13 — DESIGN ↔ API MAPPING
+
+Create:
+
+`docs/design/api-ui-mapping.md`
+
+Focus on important planned surfaces:
+
+* Homepage
+* PLP
+* PDP
+* Search
+* Admin Product List
+* Admin Product Editor
+* Admin Media
+* Admin Pricing
+* Admin Inventory
+
+For each identify:
+
+* existing API/query
+* existing implementation
+* missing API
+* overfetching risk
+* underfetching risk
+* server/client boundary
+* SSR/client interaction
+
+Do NOT modify APIs in this phase.
+
+Only identify gaps.
+
+Do not create component-specific backend endpoints merely because a screenshot has a component.
+
+---
+
+# TASK 14 — DESIGN CONFLICT REGISTER
+
+Create:
+
+`docs/design/design-conflicts.md`
+
+Record material conflicts between design and validated platform behavior.
+
+For each:
+
+## Design Evidence
+
+## Existing Technical / Business Decision
+
+## Conflict
+
+## Severity
+
+Critical
+High
+Medium
+Low
+
+## Recommendation
+
+## Requires
+
+* design adjustment
+* business decision
+* implementation adjustment
+* none
+
+Examples of potential conflict classes:
+
+* design implies stock editing while domain requires Inventory Adjustment
+* UI shows price inside Product while Pricing is separate
+* UI appears to allow Publish without required readiness
+* UI hides SEO-critical content
+* design implies insecure media URL handling
+* mobile design removes crawlable navigation
+
+Do not invent conflicts that are not evidenced.
+
+---
+
+# TASK 15 — MISSING PRODUCTION STATES
+
+Create:
+
+`docs/design/missing-states.md`
+
+Check at minimum:
+
+* initial loading
+* partial loading
+* empty
+* no results
+* validation error
+* API error
+* permission denied
+* authentication expired
+* concurrency conflict
+* zero inventory
+* unavailable Product
+* media processing
+* media processing failed
+* media upload failed
+* stale Product edit
+* 404
+* 503 / temporary unavailable
+* Search unavailable
+* offline/network failure where appropriate
+
+For each document:
+
+Required?
+
+Design Available?
+
+Current Implementation?
+
+Future Design Requirement?
+
+Do NOT visually design missing states.
+
+---
+
+# TASK 16 — ACCESSIBILITY PRE-IMPLEMENTATION REVIEW
+
+Create:
+
+`docs/design/accessibility-review.md`
+
+Review design evidence for implementation requirements.
+
+Evaluate:
+
+* document hierarchy
+* heading hierarchy
+* semantic elements
+* form labels
+* input instructions
+* error communication
+* keyboard navigation
+* focus-visible
+* dialog/drawer focus management
+* touch targets
+* color contrast risks
+* reliance on color alone
+* image alt strategy
+* animation/motion
+* reduced motion
+* responsive zoom/readability
+
+Do NOT claim WCAG compliance from static screenshots.
+
+Classify:
+
+Confirmed Requirement
+
+Potential Risk
+
+Unknown
+
+---
+
+# TASK 17 — SEO DESIGN REVIEW
+
+Create/update:
+
+`docs/design/seo-design-review.md`
+
+Evaluate approved design against SEO architecture.
+
+Review:
+
+* H1
+* breadcrumbs
+* category copy/content
+* Product content
+* semantic Product title
+* internal linking
+* crawlable category navigation
+* ProductCard links
+* pagination
+* mobile hidden content
+* accordion/tab content
+* filter UX
+* lazy-rendered content
+* structured-data-visible-data consistency
+
+Do not allow aesthetic implementation choices to remove SEO-critical content.
+
+Document conflicts rather than modifying SEO architecture.
+
+---
+
+# TASK 18 — CURRENT FUNCTIONAL UI VS FINAL DESIGN
+
+Phase 05 already contains functional Admin and Storefront surfaces.
+
+Create:
+
+`docs/design/current-vs-target-ui.md`
+
+For:
+
+* Admin
+* PLP
+* PDP
+
+identify:
+
+Current Functional Implementation
+
+versus:
+
+Approved Target Design
+
+Do NOT criticize temporary styling as architectural debt.
+
+Separate:
+
+Functional behavior to preserve
+
+from
+
+Presentation to replace.
+
+This document will help prevent future UI implementation from accidentally removing working functionality.
+
+---
+
+# TASK 19 — IMPLEMENTATION PLAN
+
+Create:
+
+`docs/implementation/design-implementation-plan.md`
+
+Break future design implementation into controlled slices.
+
+Evaluate the actual design dependency graph.
+
+Possible structure:
+
+### 06B
+
+Design Tokens & UI Foundations
+
+### 06C
+
+Global App Shell / Navigation
+
+### 06D
+
+Product Discovery Components
+
+### 06E
+
+PLP
+
+### 06F
+
+PDP
+
+### 06G
+
+Homepage
+
+### Later
+
+Search / Cart / Checkout / Account / Admin visual system
+
+Do NOT blindly use these names/order.
+
+Derive the final sequence from:
+
+* supplied screens
+* component dependencies
+* existing Phase 05 functionality
+* business priorities
+
+For each slice define:
+
+* design sources
+* components
+* existing backend dependencies
+* new UI-only work
+* responsive requirements
+* accessibility requirements
+* SEO requirements
+* tests
+* visual regression
+* Definition of Done
+
+---
+
+# TASK 20 — VISUAL REGRESSION STRATEGY
+
+Create:
+
+`docs/testing/visual-regression-strategy.md`
+
+Define future screenshot/visual validation.
+
+Include:
+
+* representative desktop viewport(s)
+* representative mobile viewport(s)
+* tablet only if relevant
+* stable test data
+* font-loading requirements
+* image stabilization
+* dynamic content handling
+* page-level screenshots
+* component-level screenshots where useful
+* responsive screenshots
+
+Do NOT define an arbitrary zero-pixel-difference requirement.
+
+Visual regression should detect meaningful unintended changes.
+
+Document how intentional design changes should update baselines.
+
+---
+
+# TASK 21 — IMPLEMENTATION READINESS
+
+Create:
+
+`docs/testing/phase-06a-validation.md`
+
+Evaluate:
+
+## Design Sources Present
+
+PASS / FAIL
+
+## Design Manifest
+
+PASS / FAIL
+
+## Storefront Coverage Known
+
+PASS / FAIL
+
+## Admin Coverage Known
+
+PASS / FAIL
+
+## Token Analysis
+
+PASS / FAIL
+
+## Component Inventory
+
+PASS / FAIL
+
+## Component States
+
+PASS / FAIL
+
+## Responsive Contract
+
+PASS / FAIL
+
+## RTL Review
+
+PASS / FAIL
+
+## Domain/UI Mapping
+
+PASS / FAIL
+
+## API/UI Mapping
+
+PASS / FAIL
+
+## Design Conflicts
+
+PASS / FAIL
+
+## Missing States
+
+PASS / FAIL
+
+## Accessibility Review
+
+PASS / FAIL
+
+## SEO Design Review
+
+PASS / FAIL
+
+## Visual Regression Plan
+
+PASS / FAIL
+
+## Runtime Scope Compliance
+
+PASS / FAIL
+
+## Ready for Design System Implementation
+
+PASS / FAIL
+
+Do NOT mark readiness PASS unless the available visual evidence is sufficient to implement the approved target screens confidently.
+
+---
+
+# TOKEN / EXECUTION EFFICIENCY RULE
+
+This phase is intentionally documentation/design-source focused.
+
+DO NOT spend compute re-proving Phase 05 runtime behavior that has not changed.
+
+Use the smallest validation scope capable of verifying Phase 06A.
+
+Do NOT run the complete Phase 05 runtime test suite.
+
+Do NOT perform expensive checks simply because they existed in previous phase gates.
+
+---
+
+# REQUIRED VALIDATION FOR PHASE 06A
+
+Run only:
+
+1. documentation validation
+2. local documentation link validation
+3. design-manifest consistency
+4. design-coverage consistency
+5. source-file existence validation
+6. duplicate/missing design-reference checks where tooling exists
+7. `git diff --check`
+8. Git status inspection
+9. verify runtime application source code was not modified
+10. verify dependency/lockfile files were not modified
+
+If the repository has a lightweight documentation/design validator, use it.
+
+---
+
+# TESTS THAT MUST NOT RUN BY DEFAULT
+
+Unless runtime/configuration source code was ACTUALLY modified, do NOT run:
+
+* clean pnpm install
+* full lint
+* full TypeScript typecheck
+* full production build
+* PostgreSQL migrations
+* clean-schema migration tests
+* database integration tests
+* API integration tests
+* worker tests
+* transactional Outbox tests
+* pg-boss tests
+* S3/Garage tests
+* Sharp/media integration tests
+* Playwright Chromium E2E
+* full security audit
+* dependency compatibility spike
+* performance benchmarks
+* architecture runtime conformance suite
+
+These were already validated in Phase 05.
+
+Do not spend compute proving unchanged runtime behavior.
+
+---
+
+# CONDITIONAL VALIDATION
+
+If and ONLY if runtime/configuration files are modified unexpectedly:
+
+run the smallest relevant checks.
+
+Example:
+
+TypeScript runtime file changed
+→ affected package typecheck
+→ affected targeted tests
+
+Do NOT automatically escalate to the complete suite.
+
+If runtime modification was not necessary:
+
+revert the runtime modification instead.
+
+---
+
+# TEST STRATEGY GOING FORWARD
+
+Follow:
+
+## Tier 1 — Change-Level Validation
+
+For small changes:
+
+* targeted lint
+* affected typecheck
+* affected tests
+* `git diff --check`
+
+## Tier 2 — Phase Validation
+
+For implementation phases:
+
+* relevant lint
+* relevant typecheck
+* relevant unit/integration tests
+* affected builds
+* targeted E2E
+
+## Tier 3 — Full Platform Gate
+
+Reserved for:
+
+* major architecture milestones
+* Checkout/Payment
+* large cross-cutting migrations
+* pre-production readiness
+* release candidates
+
+Do not use Tier 3 for design-documentation-only work.
+
+---
+
+# RUNTIME CODE FREEZE
+
+Phase 06A should not modify runtime application behavior.
+
+Do NOT modify:
+
+`apps/api`
+
+`apps/storefront`
+
+`apps/admin`
+
+runtime packages
+
+database migrations
+
+worker code
+
+API implementations
+
+domain code
+
+unless required solely to fix an accidental documentation-tool issue and explicitly justified.
+
+Expected Phase 06A changes should primarily live under:
+
+* `docs/`
+* `references/design/`
+
+and potentially lightweight validation scripts specifically for design/document consistency.
+
+---
+
+# DO NOT IMPLEMENT
+
+Do NOT:
+
+* implement Design Tokens
+* implement CSS
+* restyle Storefront
+* restyle Admin
+* implement final components
+* implement Homepage
+* modify PLP presentation
+* modify PDP presentation
+* modify Product business logic
+* modify SKU behavior
+* modify Pricing
+* modify Inventory
+* modify Media behavior
+* modify Search authority
+* modify Outbox
+* implement Cart
+* implement Checkout
+* implement Payment
+* implement Account
+* invent missing screens
+
+---
+
+# PROJECT STATUS
+
+Update:
+
+`docs/project-status.md`
+
+If sufficient approved design evidence exists:
+
+```text
+Phase 06A:
+Complete
+
+Next Phase:
+06B — Production Design System & UI Foundations
+```
+
+If design evidence is incomplete:
+
+```text
+Phase 06A:
+Partial / Blocked
+
+Reason:
+<explicit missing approved design sources>
+```
+
+Do not mark it complete merely because documentation exists.
+
+---
+
+# AGENTS.MD
+
+Only update `AGENTS.md` if Phase 06A discovers durable implementation rules that all future agents must follow.
+
+Possible examples:
+
+* canonical approved design directory
+* design source-of-truth rule
+* responsive implementation rule
+* visual-regression requirement
+
+Do not add temporary observations.
+
+Also establish this durable test principle if it is not already present:
+
+`Run the smallest test scope that reliably validates the change. Run the full validation suite only at defined phase gates or for high-risk cross-cutting changes.`
+
+---
+
+# FINAL VALIDATION
+
+Before finishing verify:
+
+1. Every supplied design asset is inventoried.
+2. Original source files were preserved.
+3. No missing screen was fabricated.
+4. Approved vs inferred information is clearly separated.
+5. Storefront design coverage is known.
+6. Admin design coverage is known.
+7. Token analysis exists.
+8. Component inventory exists.
+9. Responsive behavior is documented.
+10. RTL requirements are documented.
+11. UI elements are mapped to actual domain/API ownership.
+12. Missing production states are recorded.
+13. Accessibility requirements are recorded.
+14. SEO constraints are recorded.
+15. Current Phase 05 functionality is distinguished from final presentation.
+16. Visual-regression strategy exists.
+17. Runtime source code remains unchanged unless explicitly justified.
+18. lockfile/dependency versions remain unchanged.
+19. no unnecessary runtime test suite was executed.
+20. `git diff --check` passes.
+21. documentation validation passes.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 06A Status
+
+PASS / PARTIAL / FAIL
+
+## Git / Scope
+
+Confirm branch and that runtime scope was preserved.
+
+## Design Sources Found
+
+List and classify supplied design assets.
+
+## Storefront Coverage
+
+Summarize:
+
+* complete
+* partial
+* missing
+
+screens.
+
+## Admin Coverage
+
+Summarize separately.
+
+## Design Tokens
+
+Summarize:
+
+Confirmed
+
+versus
+
+Inferred
+
+characteristics.
+
+## Component Inventory
+
+List major reusable component groups.
+
+## Responsive Behavior
+
+Summarize confirmed and inferred transformations.
+
+## RTL / Persian
+
+Summarize important implementation requirements.
+
+## Domain/UI Mapping
+
+Summarize important mappings.
+
+## API/UI Gaps
+
+List only material gaps.
+
+## Design Conflicts
+
+List material conflicts only.
+
+## Missing States
+
+Summarize important missing production states.
+
+## Accessibility
+
+Summarize significant requirements/risks.
+
+## SEO
+
+Summarize significant implementation constraints.
+
+## Current vs Target UI
+
+Explain what Phase 05 behavior must be preserved while presentation changes.
+
+## Visual Regression
+
+Summarize future validation strategy.
+
+## Validation Performed
+
+List ONLY checks actually executed.
+
+Explicitly confirm that unnecessary full runtime suites were skipped.
+
+## Ready for Production Design System?
+
+YES / NO
+
+## Files Created / Updated
+
+Summarize documentation/reference changes.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no final UI implementation performed
+* no runtime business behavior changed
+* no Product architecture changed
+* no Pricing architecture changed
+* no Inventory architecture changed
+* no Outbox architecture changed
+* no dependency versions changed
+* no missing design fabricated
+* no unnecessary full runtime test suite executed
+
+## Next Phase
+
+If ready:
+
+06B — Production Design System & UI Foundations
+
+If not ready:
+
+List exact missing approved design sources required before implementation.

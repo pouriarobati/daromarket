@@ -9,6 +9,18 @@ async function shared() {
 async function main() {
   assertRuntime();
   const task = process.argv[2];
+  if (
+    task === 'provision:references' ||
+    task === 'provision:staff' ||
+    task === 'provision:disable-staff'
+  ) {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['apps/api/dist/provision.js', task.slice(10), ...process.argv.slice(3)], {
+      env: await localEnvironment('api'),
+    });
+    return;
+  }
   if (task === 'contracts:generate' || task === 'contracts:check') {
     await runNode(['scripts/generate.mjs', ...(task.endsWith('check') ? ['--check'] : [])], {
       cwd: resolve(root, 'packages/api-contracts'),
@@ -51,6 +63,7 @@ async function main() {
   if (task === 'env:init' || task?.startsWith('infra:')) {
     const { infrastructure } = await import('./infrastructure.mjs');
     await infrastructure(task);
+    if (task === 'env:init') await runNode(['scripts/foundation/phase05-configure.mjs']);
     return;
   }
   if (task?.startsWith('db:')) {
@@ -63,6 +76,9 @@ async function main() {
     await shared();
     await runWorkspace('apps/api', 'build');
     await runNode(['--test', 'apps/api/dist/test/integration/*.test.js'], {
+      env: await localEnvironment('test'),
+    });
+    await runNode(['scripts/foundation/validate-migrations.mjs'], {
       env: await localEnvironment('test'),
     });
     return;
