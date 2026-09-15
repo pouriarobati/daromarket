@@ -1,5 +1,11 @@
 # Screen analysis — Phase 06A
 
+## Phase 06A.2 canonical handoff
+
+Canonical target hierarchy is now defined in [shell](storefront-shell-spec.md), [Homepage](homepage-spec.md), [PLP](plp-spec.md), [PDP](pdp-spec.md) and [mobile](mobile-experience-spec.md). The table below is the historical functional screen analysis; its target-Unknown/source-Missing statements refer to final visual assets, which remain missing. Canonical specifications now supply behavior without claiming a reviewed screen. Admin final visuals remain Missing.
+
+## Original Phase 06A evidence
+
 **Important approved screens available: 0.** No target hierarchy, component placement or primary visual action can be observed. [Manifest](design-manifest.md) L01–L04 describe functional screenshots only. The following is a functional handoff for planned surfaces, not analysis of invented approved screens. All source assets below are **Missing**; all target visual hierarchy, responsive design and target states are **Unknown**.
 
 | Screen | User goal / business goal (Inferred from function) | Primary / secondary actions (current function or future inference) | Information hierarchy / visible components | Required data / domain / API dependency | Authentication / permissions | SEO | Responsive evidence / observed states / missing states |

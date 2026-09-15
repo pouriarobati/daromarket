@@ -1,5 +1,23 @@
 # Component inventory — Phase 06A
 
+## Current canonical registry — Phase 06A.2
+
+The [canonical component specification](canonical-component-spec.md) now defines responsibility, semantics, states, RTL/responsive/a11y and authority for all requested foundations/navigation/controls/commerce/discovery/information/feedback components. Specifications are Current Recommendations grounded in R01, not evidence of implemented or screenshot-approved components. The 43-row table below remains the historical functional inventory; its target-Unknown statements are superseded for components covered by the canonical spec.
+
+| Canonical family | Components / correspondence | Availability |
+| --- | --- | --- |
+| Foundations | Container, Stack, Cluster, Grid | New reusable presentation specifications, no runtime implementation |
+| Navigation | Header, Main Navigation (historical Desktop Navigation), Mobile Navigation, Search Entry, Breadcrumb, Footer | Separate public/staff composition; Search dependencies explicit |
+| Controls | Button, IconButton, Input (Text Input), SearchInput (Search Input), Select, Checkbox, Radio, Switch | Native semantics/states specified; historical Textarea retained for existing forms |
+| Commerce | ProductCard, ProductImage, Price, OriginalPrice (historical DiscountPrice), DiscountBadge, Availability (StockState), ProductMeta, QuantitySelector | Names are conceptual mapping only, no file/component rename. QuantitySelector is future only |
+| Discovery | SortControl, FilterGroup, FilterChip (removable Chip), FilterDrawer (scoped Drawer), Pagination | Unsupported query controls remain gated |
+| Information | Badge, Tabs, Accordion, Alert, TrustBlock | Content/governance dependencies remain explicit |
+| Feedback | Skeleton, EmptyState, ErrorState, Loading (includes decorative Spinner), Toast | Consistent semantic token/state contracts |
+
+Historical additional candidates (Mega Menu, SKU/Variant Selector, Tooltip, Divider, Tag, Modal, Dropdown, Popover, PermissionDenied and NotFound) are retained, not removed or automatically scheduled. Each must use the shared contracts if an authorized composition needs it; complex variants/private screens keep their existing gates. ProductCard has its own [detailed specification](product-card-spec.md).
+
+## Historical Phase 06A functional inventory
+
 **Approved component evidence: Missing for every row.** Observed usage below refers exclusively to temporary Phase 05 screenshots or inspected code, never an approved component sheet. Candidate reusable status is **Inferred**; it does not authorize implementation or feature expansion. Sources: [manifest](design-manifest.md), [Storefront](../../apps/storefront/src/CommerceDocument.tsx), [Admin](../../apps/admin/src/CommerceApp.tsx), [API mapping](api-ui-mapping.md).
 
 Every component lacks approved visual states. For interactive candidates, default/focus/disabled/loading/error and other applicable gaps are specified in the [state matrix](component-state-matrix.md); optional components are required only if an approved screen actually uses them. All final responsive behavior is Unknown except the explicitly non-authoritative functional observations below.

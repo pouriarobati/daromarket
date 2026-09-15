@@ -1,0 +1,1184 @@
+# PHASE 06A.2 — CANONICAL DESIGN SPECIFICATION & VISUAL DIRECTION FINALIZATION
+
+You are completing the design-definition phase for the production Daromarket rebuild.
+
+Phases 00–05 are complete.
+
+Phase 06A completed with:
+
+PARTIAL
+
+because approved final PNG/Figma visual sources were unavailable.
+
+A historical Daromarket redesign specification has now been recovered and added to the repository.
+
+Primary recovered design specification:
+
+`references/design/spec/daromarket-redesign-project-definition.md`
+
+Original preserved source:
+
+`references/design/source/daromarket_redesign_project_definition_2026-09-10.docx`
+
+Your responsibility is to convert the valid UX/UI direction contained in this recovered specification into a canonical, implementation-ready Design Specification for the current Daromarket architecture.
+
+This phase does NOT implement production UI.
+
+---
+
+# IMPORTANT AUTHORITY RULE
+
+The recovered redesign document contains useful UX, UI, accessibility, IA, SEO and product-design decisions.
+
+However, some technical architecture recommendations inside that historical document are obsolete.
+
+The current approved architecture from Phases 02–05 overrides any conflicting architecture or technology recommendation in the recovered document.
+
+In particular:
+
+DO NOT reintroduce or recommend technologies merely because the recovered document mentions them.
+
+Do NOT replace the existing first-party commerce architecture.
+
+Do NOT introduce:
+
+* Medusa
+* Payload CMS
+* Vendure
+* WooCommerce
+* Shopify
+* Magento
+* other ready-made commerce backends or CMS platforms
+
+The validated Phase 05 architecture remains authoritative.
+
+Use the recovered document for:
+
+* UX direction
+* UI direction
+* information hierarchy
+* interaction requirements
+* responsive behavior
+* RTL requirements
+* accessibility
+* trust patterns
+* Product discovery
+* PLP behavior
+* PDP behavior
+* Homepage direction
+* content presentation
+* SEO-conscious UI behavior
+
+Do NOT use obsolete technology recommendations as implementation instructions.
+
+---
+
+# AUTHORITY ORDER
+
+Use:
+
+1. Current approved architecture and ADRs from Phases 02–05
+2. Current approved domain/API contracts
+3. Phase 05 validated runtime behavior
+4. Recovered Daromarket UX/UI redesign specification
+5. Current-site evidence where still relevant
+6. Explicitly documented new recommendations
+
+Never allow an older document to silently override a newer approved architecture decision.
+
+---
+
+# FIRST ACTIONS
+
+Before changing documentation:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read Phase 05 validation.
+5. Read Phase 06A validation.
+6. Read all existing files under `docs/design/`.
+7. Read:
+   `references/design/spec/daromarket-redesign-project-definition.md`
+8. Confirm the original DOCX exists.
+9. Read relevant Phase 03/05 Product, Pricing, Inventory, Media and SEO contracts.
+10. Inspect current Git status.
+
+Do not modify runtime application code.
+
+---
+
+# SOURCE CLASSIFICATION
+
+The recovered redesign document is NOT a pixel-perfect final visual mockup.
+
+Treat it as:
+
+`Approved / Recovered Product & UX Design Specification`
+
+where supported by project context.
+
+It may define:
+
+* principles
+* interaction requirements
+* information hierarchy
+* content requirements
+* responsive behavior
+* accessibility rules
+* design direction
+
+It does NOT automatically define exact:
+
+* pixel dimensions
+* spacing tokens
+* color hex values
+* typography sizes
+* breakpoints
+* shadows
+* component geometry
+
+unless the source explicitly provides them.
+
+Do not pretend approximate values are historically approved.
+
+---
+
+# OBJECTIVE
+
+Create a canonical design specification that is precise enough for Phase 06B to implement a coherent production Design System without depending on missing Figma/PNG mockups.
+
+Phase 06B should not need to invent:
+
+* visual philosophy
+* component hierarchy
+* basic token strategy
+* responsive strategy
+* RTL behavior
+* Homepage hierarchy
+* PLP behavior
+* PDP hierarchy
+* ProductCard information architecture
+* trust treatment
+* accessibility fundamentals
+
+Exact implementation tokens may be newly recommended where the original source does not define them.
+
+Clearly distinguish:
+
+Recovered Requirement
+
+from
+
+New Design-System Recommendation.
+
+---
+
+# TASK 1 — VERIFY RECOVERED SOURCE
+
+Compare the Markdown source against the preserved original DOCX sufficiently to verify that the Markdown is a faithful working representation.
+
+Do not attempt expensive OCR.
+
+The DOCX is the preserved archival source.
+
+The Markdown is the working source for implementation agents.
+
+Record:
+
+* source path
+* original source path
+* SHA/hash if available
+* document date/version
+* scope
+* authority
+* limitations
+
+Update:
+
+`docs/design/design-manifest.md`
+
+---
+
+# TASK 2 — EXTRACT DESIGN PRINCIPLES
+
+Create:
+
+`docs/design/canonical-design-principles.md`
+
+Extract and normalize the recovered requirements.
+
+Include where supported:
+
+## Persian / RTL First
+
+The interface is designed RTL-first rather than visually flipping an LTR implementation.
+
+## Typography
+
+Use the recovered typography direction.
+
+Where the source specifies Vazirmatn/self-hosted behavior, preserve that requirement unless current project constraints supersede it.
+
+## Accessibility
+
+Preserve at minimum:
+
+* WCAG AA implementation target
+* visible focus
+* semantic labels
+* keyboard usability
+* reflow
+* adequate contrast
+* accessible authentication
+* transaction error prevention
+
+## Touch
+
+Use at least the recovered minimum target-size direction.
+
+## Trust
+
+Preserve healthcare/pharmacy trust hierarchy.
+
+## Merchandising
+
+Avoid excessive carousel use.
+
+Prefer scannable Product grids.
+
+## Performance
+
+Preserve image dimensions/layout stability and controlled skeleton use.
+
+## Mobile
+
+Search must remain highly discoverable.
+
+Navigation must support the recovered high-priority destinations.
+
+Clearly identify every rule as:
+
+Recovered Requirement
+
+or:
+
+Current Recommendation.
+
+---
+
+# TASK 3 — CREATE CANONICAL DESIGN TOKENS
+
+Create:
+
+`docs/design/canonical-design-tokens.md`
+
+Because exact visual mockups are unavailable, create a controlled recommended token system derived from the recovered direction.
+
+Every token that was not explicit in the source must be labelled:
+
+`Recommendation`
+
+not:
+
+`Recovered Exact Value`.
+
+Define an implementation-ready system for:
+
+## Typography
+
+* font families
+* font weights
+* type scale
+* line heights
+* Persian text
+* Latin/SKU fallback
+* numbers
+* price typography
+
+## Colors
+
+Define semantic tokens rather than page-specific colors.
+
+Include:
+
+* canvas
+* surface
+* elevated surface
+* primary text
+* secondary text
+* muted text
+* border
+* primary brand
+* trust
+* discount
+* success
+* warning
+* danger
+* focus
+
+Follow the recovered direction:
+
+* dark teal / dark green trust family
+* neutral surfaces
+* amber-oriented discount emphasis
+* red reserved primarily for errors/warnings
+
+Do not introduce excessive branding colors.
+
+## Spacing
+
+Define a small reusable spacing scale.
+
+## Radius
+
+Define reusable radii.
+
+## Shadows
+
+Use restrained elevation.
+
+## Layout
+
+Define:
+
+* content container strategy
+* gutters
+* section spacing
+* product grids
+
+## Breakpoints
+
+Define a reasonable production breakpoint strategy based on component behavior.
+
+Do not claim breakpoints were recovered if they were not.
+
+---
+
+# TASK 4 — COMPONENT ARCHITECTURE
+
+Update:
+
+`docs/design/component-inventory.md`
+
+and create:
+
+`docs/design/canonical-component-spec.md`
+
+Define implementation-ready component expectations for:
+
+## Foundations
+
+* Container
+* Stack
+* Cluster
+* Grid
+
+## Navigation
+
+* Header
+* Main Navigation
+* Mobile Navigation
+* Search Entry
+* Breadcrumb
+* Footer
+
+## Controls
+
+* Button
+* IconButton
+* Input
+* SearchInput
+* Select
+* Checkbox
+* Radio
+* Switch
+
+## Commerce
+
+* ProductCard
+* ProductImage
+* Price
+* OriginalPrice
+* DiscountBadge
+* Availability
+* ProductMeta
+* QuantitySelector for future use
+
+## Discovery
+
+* SortControl
+* FilterGroup
+* FilterChip
+* FilterDrawer
+* Pagination
+
+## Information
+
+* Badge
+* Tabs
+* Accordion
+* Alert
+* TrustBlock
+
+## Feedback
+
+* Skeleton
+* EmptyState
+* ErrorState
+* Loading
+* Toast
+
+For each important component specify:
+
+* responsibility
+* semantic HTML expectations
+* required states
+* RTL behavior
+* responsive behavior
+* accessibility
+* relevant domain/API authority
+
+Do not put business rules in components.
+
+---
+
+# TASK 5 — PRODUCT CARD SPEC
+
+Create a detailed canonical ProductCard specification.
+
+The recovered source and current architecture should drive:
+
+* image
+* title
+* Brand where relevant
+* price
+* original/discount price where relevant
+* availability
+* discount indicator
+* meaningful Product link
+
+Define how unavailable Products are represented.
+
+ProductCard must not invent current pricing or inventory.
+
+Those remain authoritative domain data.
+
+Avoid visual overload.
+
+Prioritize scannability.
+
+---
+
+# TASK 6 — STOREFRONT SHELL
+
+Create:
+
+`docs/design/storefront-shell-spec.md`
+
+Define production shell behavior.
+
+Cover:
+
+## Desktop
+
+* Header
+* Search
+* category/navigation access
+* Account
+* Cart
+* content container
+
+## Mobile
+
+Use recovered direction including persistent/high-discoverability access to:
+
+* Home
+* Search
+* Cart
+* Account
+
+where appropriate.
+
+Define:
+
+* sticky behavior
+* navigation drawer behavior
+* focus behavior
+* scrolling behavior
+* responsive transformation
+
+Do not implement code.
+
+---
+
+# TASK 7 — HOMEPAGE CANONICAL SPEC
+
+Create:
+
+`docs/design/homepage-spec.md`
+
+Use recovered product-design direction.
+
+The Homepage should emphasize:
+
+1. strong search/discovery
+2. clear primary value proposition
+3. at most one dominant campaign/hero area
+4. category shortcuts
+5. shopping by need / understandable customer intent
+6. meaningful Product collections such as best-selling/new where supported
+7. pharmacy trust
+8. approved/editorially governed content
+
+Avoid recreating the current site's excessive carousel behavior.
+
+For every section document:
+
+* user goal
+* business goal
+* required data
+* component
+* responsive behavior
+* SEO considerations
+* empty behavior
+
+Do not invent marketing copy.
+
+---
+
+# TASK 8 — PLP CANONICAL SPEC
+
+Create:
+
+`docs/design/plp-spec.md`
+
+Preserve recovered requirements including where applicable:
+
+* real result count
+* clear sorting
+* availability filtering
+* discount filtering
+* Brand
+* goal/use-case
+* active ingredient
+* dosage/form
+* age/audience
+
+The actual enabled filters must still depend on structured Catalog data.
+
+Do not hard-code unsupported filters into frontend.
+
+Active filters must appear as removable chips.
+
+Mobile filters should use an appropriate full-height/full-screen drawer pattern according to recovered direction.
+
+Define:
+
+* hierarchy
+* Product grid
+* filter area
+* sorting
+* count
+* empty state
+* pagination
+* responsive behavior
+* SEO constraints
+* URL-state relationship
+
+Do not alter existing faceted-navigation SEO architecture.
+
+---
+
+# TASK 9 — PDP CANONICAL SPEC
+
+Create:
+
+`docs/design/pdp-spec.md`
+
+Define information hierarchy based on recovered requirements and Phase 05 authoritative data.
+
+Above/near primary action include as appropriate:
+
+* Product name
+* Brand
+* form/type
+* unit/count
+* price
+* availability
+* primary Product media
+* purchase-state information
+
+Future Add-to-Cart behavior must not be implemented in this phase.
+
+Define trust/information areas for:
+
+* authenticity
+* storage
+* shipping
+* returns
+* pharmacy/seller identity where appropriate
+
+For health-related content define presentation requirements for:
+
+* intended use using non-diagnostic language
+* usage information from approved source
+* contraindication/warning information where applicable
+* ingredient/composition data
+* reviewer
+* review date
+* source/version governance
+
+Do not fabricate medical information.
+
+Define:
+
+* gallery
+* primary information
+* specifications
+* governed content
+* related/alternative Product sections
+* desktop layout
+* mobile transformation
+* SEO structure
+
+---
+
+# TASK 10 — MOBILE EXPERIENCE
+
+Create:
+
+`docs/design/mobile-experience-spec.md`
+
+Define mobile-first behavior across:
+
+* Shell
+* Search
+* PLP
+* Filters
+* ProductCard
+* PDP
+* Drawer
+* touch controls
+
+Do not merely shrink desktop layouts.
+
+Preserve:
+
+* readable hierarchy
+* 44px-class minimum touch-target direction
+* accessible search
+* predictable navigation
+* low cognitive load
+
+---
+
+# TASK 11 — RESPONSIVE CONTRACT
+
+Update:
+
+`docs/design/responsive-contract.md`
+
+Replace unsupported screenshot-based unknowns with canonical component behavior where appropriate.
+
+Clearly mark:
+
+Recovered Requirement
+
+versus
+
+Recommended Responsive Rule.
+
+Do not label recommendations as historical facts.
+
+---
+
+# TASK 12 — DESIGN STATES
+
+Update:
+
+`docs/design/component-state-matrix.md`
+
+Define coherent Design System behavior for:
+
+* hover
+* focus-visible
+* pressed
+* selected
+* disabled
+* loading
+* error
+* success
+* empty
+* unavailable
+
+Because final screenshots do not exist, state styling may be recommended according to semantic tokens.
+
+Do not create inconsistent component-local state colors.
+
+---
+
+# TASK 13 — ACCESSIBILITY CONTRACT
+
+Turn previous accessibility analysis into implementation requirements.
+
+Create/update:
+
+`docs/design/accessibility-review.md`
+
+Define Design System constraints for:
+
+* focus
+* semantics
+* keyboard
+* dialogs
+* drawers
+* form labels
+* errors
+* target size
+* contrast
+* motion
+* RTL reading order
+* screen readers
+
+The eventual implementation should target WCAG 2.2 AA where applicable.
+
+---
+
+# TASK 14 — SEO / UI CONTRACT
+
+Update:
+
+`docs/design/seo-design-review.md`
+
+Define non-negotiable implementation behavior:
+
+* semantic H1
+* crawlable Product/Category links
+* server-rendered critical content
+* visible content matching structured data
+* Breadcrumb semantics
+* SEO-important content not hidden behind client-only interaction
+* pagination/facet behavior remaining compatible with approved SEO architecture
+
+---
+
+# TASK 15 — CURRENT VS TARGET
+
+Update:
+
+`docs/design/current-vs-target-ui.md`
+
+For Phase 05 PLP/PDP/Admin:
+
+identify:
+
+### Preserve
+
+validated behavior/domain integration.
+
+### Replace
+
+temporary functional presentation.
+
+### Extend Later
+
+features not in current phase.
+
+Do not recommend rewriting valid backend logic for visual reasons.
+
+---
+
+# TASK 16 — ADMIN DIRECTION
+
+No approved final Admin visual mockups exist.
+
+Do not invent a final Admin visual design.
+
+However create:
+
+`docs/design/admin-ux-principles.md`
+
+Define only durable operational UX principles based on current workflows:
+
+* desktop productivity first
+* efficient forms
+* explicit save state
+* field validation
+* permission visibility
+* Product Publish Readiness
+* inventory adjustment rather than raw stock overwrite
+* price-history visibility
+* media lifecycle
+* auditability
+* unsaved-change protection
+* destructive-action confirmation
+
+Admin visual design remains a later dedicated task.
+
+---
+
+# TASK 17 — DESIGN DECISION RECORD
+
+Create:
+
+`docs/decisions/design/`
+
+if not already present.
+
+Create a Design Decision Record documenting:
+
+Context:
+Final PNG/Figma sources were unavailable.
+
+Decision:
+The recovered Daromarket redesign specification plus current validated architecture will serve as the canonical design-input source.
+
+Exact unprovided visual token values will be treated as new explicit Design System recommendations, not recovered historical facts.
+
+Consequences:
+
+* implementation can proceed consistently
+* pixel matching to nonexistent screens is not claimed
+* future approved Figma/screens may supersede presentation decisions through explicit change control
+
+Document trade-offs.
+
+---
+
+# TASK 18 — IMPLEMENTATION PLAN
+
+Update:
+
+`docs/implementation/design-implementation-plan.md`
+
+The recommended next implementation dependency order should be evaluated as:
+
+06B — Design System Foundations
+
+06C — Storefront Shell
+
+06D — Product Discovery / ProductCard
+
+06E — PLP
+
+06F — PDP
+
+06G — Homepage
+
+Do not automatically accept this sequence if dependency analysis suggests a better one.
+
+For every implementation phase define:
+
+* scope
+* components
+* files likely affected
+* backend dependencies
+* test tier
+* visual/semantic validation
+* accessibility acceptance
+* SEO acceptance
+* Definition of Done
+
+---
+
+# TASK 19 — VISUAL VALIDATION STRATEGY WITHOUT MOCKUPS
+
+Update:
+
+`docs/testing/visual-regression-strategy.md`
+
+Because no final visual screenshots exist, do NOT claim screenshot-to-Figma matching.
+
+Instead plan:
+
+1. stable implementation screenshot baselines after the canonical Design System is approved
+2. component states
+3. representative mobile/desktop viewports
+4. review of intentional baseline changes
+5. regression detection against the approved implemented baseline
+
+The first implementation baseline is NOT evidence of historical pixel-perfect design approval.
+
+---
+
+# TASK 20 — PHASE 06A REVALIDATION
+
+Update:
+
+`docs/testing/phase-06a-validation.md`
+
+Preserve:
+
+Original Phase 06A:
+PARTIAL
+
+Add:
+
+Phase 06A.2 Revalidation
+
+Evaluate:
+
+## Recovered Design Specification
+
+PASS / FAIL
+
+## Source Provenance
+
+PASS / FAIL
+
+## Architecture Conflict Filtering
+
+PASS / FAIL
+
+## Canonical Design Principles
+
+PASS / FAIL
+
+## Canonical Token Strategy
+
+PASS / FAIL
+
+## Component Architecture
+
+PASS / FAIL
+
+## Storefront Shell Spec
+
+PASS / FAIL
+
+## Homepage Spec
+
+PASS / FAIL
+
+## PLP Spec
+
+PASS / FAIL
+
+## PDP Spec
+
+PASS / FAIL
+
+## Mobile / Responsive Contract
+
+PASS / FAIL
+
+## Accessibility Contract
+
+PASS / FAIL
+
+## SEO / UI Contract
+
+PASS / FAIL
+
+## Admin UX Principles
+
+PASS / FAIL
+
+## Design Decision Record
+
+PASS / FAIL
+
+## Implementation Plan
+
+PASS / FAIL
+
+## Ready for Phase 06B
+
+PASS / FAIL
+
+Do not force PASS if the recovered document proves insufficient to define a coherent implementation.
+
+---
+
+# EXECUTION EFFICIENCY
+
+This remains a documentation/design-specification phase.
+
+Do NOT rerun the complete runtime test suite.
+
+Required validation only:
+
+* documentation validator
+* local-link validator
+* source existence
+* source/hash/provenance validation if available
+* cross-document consistency
+* Git status
+* `git diff --check`
+* verify runtime code unchanged
+* verify lockfile unchanged
+
+Do NOT run by default:
+
+* clean dependency install
+* full lint
+* full typecheck
+* Storefront build
+* Admin build
+* API tests
+* PostgreSQL migrations
+* Outbox tests
+* Worker tests
+* S3 tests
+* Playwright
+* performance benchmarks
+* full dependency audit
+
+Do not spend compute proving unchanged runtime behavior.
+
+---
+
+# RUNTIME FREEZE
+
+Do NOT modify:
+
+* apps/api
+* apps/admin
+* apps/storefront
+* runtime packages
+* database migrations
+* worker implementation
+* domain implementation
+* API implementation
+* Pricing
+* Inventory
+* Media
+* Outbox
+
+This phase produces design specification only.
+
+---
+
+# AGENTS.MD
+
+Update only durable rules.
+
+Add if not already present:
+
+* canonical design-specification location
+* recovered source authority rule
+* distinction between recovered requirements and new token recommendations
+* architecture overrides obsolete historical stack recommendations
+* smallest-relevant-test-scope rule
+
+---
+
+# PROJECT STATUS
+
+If revalidation passes:
+
+Phase 06A:
+Complete after canonical specification recovery
+
+Next Phase:
+06B — Production Design System & UI Foundations
+
+If not:
+
+remain PARTIAL and state the exact missing decision.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 06A.2 Status
+
+PASS / PARTIAL / FAIL
+
+## Recovered Source
+
+Confirm files and authority.
+
+## Obsolete Decisions Filtered
+
+List historical technical recommendations explicitly excluded.
+
+## Canonical Design Direction
+
+Summarize the finalized visual/UX direction.
+
+## Design Tokens
+
+Separate:
+
+Recovered requirements
+
+from
+
+new recommendations.
+
+## Storefront Shell
+
+Summarize canonical behavior.
+
+## Homepage
+
+Summarize canonical hierarchy.
+
+## PLP
+
+Summarize canonical behavior.
+
+## PDP
+
+Summarize canonical hierarchy.
+
+## Responsive / Mobile
+
+Summarize behavior.
+
+## RTL / Persian
+
+Summarize implementation contract.
+
+## Accessibility
+
+Summarize binding requirements.
+
+## SEO
+
+Summarize binding UI constraints.
+
+## Admin
+
+State exact design status and UX principles.
+
+## Design Decision Record
+
+Confirm it was created.
+
+## Validation Performed
+
+List only checks actually executed.
+
+## Runtime Scope
+
+Confirm runtime source and lockfile remained untouched.
+
+## Phase 06B Readiness
+
+PASS / FAIL
+
+## Files Created / Updated
+
+Summarize documentation changes.
+
+## Violations Check
+
+Confirm:
+
+* no runtime implementation changed
+* no dependency changed
+* no architecture stack changed
+* no obsolete Medusa/Payload/Vendure/etc recommendation reintroduced
+* no nonexistent screenshot treated as final visual source
+* no unnecessary runtime test suite executed
+
+## Next Phase
+
+If PASS:
+
+06B — Production Design System & UI Foundations

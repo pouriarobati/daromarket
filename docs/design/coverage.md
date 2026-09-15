@@ -1,5 +1,25 @@
 # Design coverage — Phase 06A
 
+## Current canonical coverage — Phase 06A.2
+
+2026-09-15: final screenshot coverage remains zero; the historical tables below are preserved and are **not** canonical-spec readiness counts. One recovered prose source R01 now supports the [canonical specification](canonical-design-principles.md). Complete here means the requested design behavior is specified; it does not claim implemented functionality or visual approval.
+
+| Surface | Canonical specification coverage | Remaining implementation/input gate |
+| --- | --- | --- |
+| Foundations / controls / states | Complete; tokens, components, accessibility and state contracts | 06B implementation review, font/license verification and accepted screenshot baseline |
+| Header / navigation / Footer / Search entry | Complete; shell and mobile contracts | Public Search, Cart, Account and some policy content absent; staged delivery explicitly defined |
+| ProductCard / Category PLP | Complete; all current facts and future facet behavior specified | Actual advanced facets/sort/public query support needs separate authorization |
+| PDP | Complete; gallery, identity, offer, content/governance and states | Current body preserved; new provenance/related/advanced attributes require contracts/content |
+| Homepage | Complete; section hierarchy/data/empty/SEO rules | Actual home composition/merchandising/editorial data and approved copy |
+| Search suggestions/results | Direction only | Separate public Search/API/relevance/interaction task; no fabricated full screen |
+| 404 / service failure | Complete semantic/state requirements | Scoped implementation and visual baseline |
+| Cart / Checkout / customer / orders | Deferred | Outside 06A.2 and 06B–G presentation scope |
+| Admin | Operational principles complete; final visual design Missing | Dedicated Admin visual task; no Storefront-derived approval |
+
+No canonical-spec completion changes the historical **21 Storefront / 25 Admin Missing final-screen records** below. See [implementation plan](../implementation/design-implementation-plan.md).
+
+## Historical final-screen intake coverage
+
 As of 2026-09-14, approved final visual sources available: **0**. [Manifest](design-manifest.md) records all inspected locations and four non-authoritative local functional screenshots. These screenshots do not increase final coverage.
 
 Complete = sufficient approved evidence for the surface and its applicable viewports/states. Partial = some approved evidence, with explicit gaps. Missing = required source unavailable in this intake. Unknown = applicability or external existence not established. Desktop/mobile are Missing for the requested surfaces; tablet applicability is Unknown because none was supplied. This matrix inventories future scope, not authorization to build it.

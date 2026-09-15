@@ -1,5 +1,11 @@
 # Missing production states
 
+## Phase 06A.2 canonical handoff
+
+[Canonical component states](component-state-matrix.md) and [component specifications](canonical-component-spec.md) now supply recommended treatments for the states below. The historical Design Available=No column means no approved final screenshot; it no longer means there is no canonical behavior specification. Current implementation limitations are preserved. No new state is claimed implemented, clinically approved or visually certified.
+
+## Original Phase 06A evidence
+
 **Design Available: No (Missing approved source) for every row.** Current implementation is read-only source inspection plus historical [Phase 05 validation](../testing/phase-05-validation.md), not a new runtime test. [Admin](../../apps/admin/src/CommerceApp.tsx), [Storefront](../../apps/storefront/src/CommerceDocument.tsx) and [operations](../implementation/phase-05-operations.md) are the references.
 
 | State | Required? / surface | Design Available? | Current Implementation? | Future Design Requirement? |

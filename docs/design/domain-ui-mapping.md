@@ -1,5 +1,11 @@
 # Domain ↔ UI mapping
 
+## Phase 06A.2 canonical handoff
+
+[Canonical specifications](canonical-design-principles.md) now supply target component behavior; final visual source assets remain Missing. This owner mapping is unchanged in authority. Updated [ProductCard](product-card-spec.md), [PDP](pdp-spec.md) and [Admin principles](admin-ux-principles.md) explicitly preserve current Money, Inventory, Media, publication and permission boundaries; no new governance badge can be inferred from commerce eligibility.
+
+## Original Phase 06A evidence
+
 **Confirmed implementation mapping, not observed final design.** Source assets for all target elements are Missing. Evidence: [canonical OpenAPI](../../packages/api-contracts/openapi.json), [Storefront renderer](../../apps/storefront/src/CommerceDocument.tsx), [Admin implementation](../../apps/admin/src/CommerceApp.tsx), [operations](../implementation/phase-05-operations.md). Operation IDs below are actual current contract entries; exact paths appear in [API mapping](api-ui-mapping.md).
 
 | Screen/component / element | Domain owner | API/query and returned field | Current implementation status | UI authority / notes |

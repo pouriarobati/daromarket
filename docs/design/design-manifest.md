@@ -2,6 +2,34 @@
 
 Inventory date: 2026-09-14. Phase 00 inspection below is retained as history.
 
+Current update: 2026-09-15. **Recovered canonical UX specification count: 1 (R01, two representations). Approved final PNG/Figma visual count: 0.** The historical zero-source counts below describe earlier intake only. See [source authority](source-of-truth.md) and [DDR-0001](../decisions/design/0001-canonical-recovered-specification.md).
+
+## Phase 06A.2 recovered source R01
+
+| Field | Verified record |
+| --- | --- |
+| Working source | [daromarket-redesign-project-definition.md](../../references/design/spec/daromarket-redesign-project-definition.md), Markdown, 80,231 bytes |
+| Archival original | [daromarket_redesign_project_definition_2026-09-10.docx](../../references/design/source/daromarket_redesign_project_definition_2026-09-10.docx), DOCX, 77,746 bytes; original filename preserved |
+| Working SHA-256 | `5301a80c60e1027f9a25024974b922edfb6b4a797f0c13b66fe56010658cc343` |
+| Archival SHA-256 | `42bbdac0f6494ff3a59ebaec47bf31e0283122c379c930782c76565d27dabc3d` |
+| Document identity | Cover title: گزارش جامع بازطراحی و پیاده سازی دارومارکت; body states snapshot 10 September 2026 and version 1.0 |
+| File metadata | DOCX core revision 1, creator OpenAI; created/modified both 2013-12-23T23:15:00Z. These conflict with the body date and are not treated as reliable creation/recovery dates or approval evidence |
+| Intake provenance | Both files already tracked at clean commit `360f4d7e9282e27b23d4968e06fa8ed865ffa2c4`; user identifies them as recovered in the [preserved 06A.2 request](phase-06a2-request.original.txt). Prior export/conversion tool and human approval chain are Unknown |
+| Classification / authority | Approved / Recovered Product & UX Design Specification, under current 06A.2 authorization for valid UX/UI direction; subordinate to current architecture/domain/API/runtime |
+| Scope | Persian/RTL, typography direction, accessibility/touch, trust, navigation, discovery, Homepage/PLP/PDP, content presentation and SEO-conscious behavior; §6/7/9/10/15/17 primary design locators |
+| Viewport / visual status | Prose specification, no raster/frame dimensions, no final screen; 0 embedded media files in DOCX. No pixel-perfect PNG/Figma approval |
+| Limitations | Historical stack and some publication/content rules conflict with current decisions; statistics and medical/legal assertions not revalidated. Exact hex/type sizes/spacing/breakpoints/geometry absent |
+
+### DOCX to Markdown fidelity check
+
+Executed direct ZIP/OOXML text comparison, no OCR or archival modification. Found 33 tables, 1,332 paragraphs, 1,292 nonempty normalized paragraphs, no tracked insertions/deletions and no embedded media. After removing Markdown syntax, repeated link destinations and whitespace/formatting markers, **1,291 paragraphs match in order**, including table cells, design requirements, backlog IDs and all 27 references. The sole omitted paragraph is the cover title recorded above. No remaining trailing normalized text follows the matched final paragraph.
+
+Result: **PASS as a qualified faithful working representation of body requirements**, not an exact transcription of cover/layout. Both source bytes remain unchanged; the cover title is supplied here rather than silently patching the working source. Verification checks paragraph order and source hashes; it does not certify DOCX pagination/fonts, external citations, crawl counts or original clinical/legal approval. Reproduce with [Phase 06A.2 validator](../../scripts/validate-phase06a2.py); [input snapshot](../testing/phase-06a2-input-snapshot.json) preserves baseline source hashes.
+
+### Derived canonical documents
+
+[Canonical principles](canonical-design-principles.md) index normalized requirements; [tokens](canonical-design-tokens.md) explicitly label new values; [component specification](canonical-component-spec.md) and page specs supply new controlled behavior. These are derived design specifications, not archival screens. The [conflict register](design-conflicts.md) records excluded recommendations without altering R01.
+
 ## Inspection scope and result
 
 Observed: The complete workspace at the start of Phase 00 was empty, including hidden-file inspection. The supplied attachment directory contained only `pasted-text.txt`, the task brief. No PNG, JPG, WebP, SVG, PDF, Figma file/export, design screenshot, UX flow, annotation, or mobile/desktop screen was supplied in these inspected locations.

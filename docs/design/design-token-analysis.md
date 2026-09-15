@@ -1,4 +1,12 @@
-# Design token analysis — candidates only
+# Design token analysis — recovery update
+
+## Phase 06A.2 disposition
+
+R01 explicitly recovers Vazirmatn/self-hosted typography, the 44 × 44 minimum, trust/neutral/amber/error color direction and restrained grid/layout behavior. Exact new values are now defined in [canonical design tokens](canonical-design-tokens.md) and labelled **Recommendation**. Font identity and touch minimum alone are recovered exact values. No historical colors, sizes, breakpoints or geometry were discovered.
+
+The original unknown-value analysis below remains intake history. Its mockup-only gate is superseded by [DDR-0001](../decisions/design/0001-canonical-recovered-specification.md); actual implementation contrast/font/reflow acceptance still remains to be executed in 06B. No CSS or runtime tokens changed.
+
+## Historical Phase 06A token analysis
 
 **Confirmed final visual tokens: none. Inferred final visual values: none.** The [manifest](design-manifest.md) contains no approved screenshot, editable design metadata, font package or component sheet. Temporary functional CSS and local test screenshots are excluded from token derivation. No CSS, tokens or components are implemented.
 

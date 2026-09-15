@@ -1,5 +1,11 @@
 # RTL / Persian implementation contract
 
+## Phase 06A.2 canonical handoff
+
+[Canonical typography/tokens](canonical-design-tokens.md) now retain recovered self-hosted Vazirmatn, define recommended size/weight/number treatment and logical layout. [Shell](storefront-shell-spec.md) and [responsive](responsive-contract.md) define navigation and directional behavior. The table below preserves current contractual requirements; its font/geometry/target-Unknown notes are historical and superseded where the canonical specifications supply explicit recommendations. No source screenshot or identity-normalization rule is invented.
+
+## Original Phase 06A evidence
+
 Source basis: [approved rendering requirements](../architecture/storefront-seo-architecture.md), [Money](../contracts/money.md), [Search normalization](../contracts/search.md) and inspected Phase 05 source. Approved visual sources remain Missing; the following are implementation requirements, not invented final styling.
 
 | Area | Classification / requirement | Existing evidence / future check |

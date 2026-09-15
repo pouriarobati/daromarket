@@ -1,5 +1,21 @@
 # Current functional UI vs approved target
 
+## Canonical preserve / replace / extend — Phase 06A.2
+
+The [canonical specifications](canonical-design-principles.md) now define Storefront direction without final screens. They are not a pixel comparison. Current implementation evidence remains Phase 05; no runtime rewrite or new verification is claimed.
+
+| Surface | Preserve | Replace in later authorized presentation work | Extend Later / gates |
+| --- | --- | --- | --- |
+| PLP | Current aggregate hydration, exact count/order/price/availability, zero-stock discoverability, safe images, links, per-page SEO and 404/503 | Temporary spacing/type/card/grid/breadcrumb/pagination presentation with [PLP](plp-spec.md) and [ProductCard](product-card-spec.md); show availability independently even when price absent | Full public sort/facets, category editorial body and Search need real contracts; no client filtering or new backend for visual reasons |
+| PDP | Current Product body, Media, optional Brand, exact base amount, informational purchase state, same DTO for body/meta/schema, no fabricated Offer, route aliases/status | Temporary gallery/identity/facts layout, responsive typography and content disclosure with [PDP spec](pdp-spec.md) | Governed review/source fields, related Products, advanced variants, Cart/QuantitySelector and purchase flow are separate scope |
+| Admin | Staff password/TOTP, current grants/CSRF/Origin, owner-specific saves, versions/idempotency/reasons, readiness, histories and Media guards | Temporary presentation only after dedicated final Admin design; improve labelled errors/save state/conflict context under [operational UX principles](admin-ux-principles.md) | Dedicated visual design, general operational dashboards/audit/jobs, advanced variants/scheduling and broader staff/customer features remain gated |
+
+Presentation must not require backend replacement or combine valid owner commands. Distinguish absence of a new governed content field from invalidity of existing owner body text; preserve useful content. No price percentage, review badge, fake availability or permission is inferred for visual convenience.
+
+## Historical Phase 06A comparison
+
+The original target-Missing statements below describe final mockup availability. Canonical Storefront behavior is now specified above; Admin final visuals remain Missing.
+
 **Approved targets: Missing for Admin, PLP and PDP.** Temporary styling is intentional Phase 05 scope, not architectural debt. Local [manifest](design-manifest.md) L02–L04 and inspected source establish current evidence only. No final visual comparison can be completed.
 
 | Surface | Current functional implementation | Behavior to preserve | Presentation eligible for later replacement | Target / limits |

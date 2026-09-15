@@ -1,10 +1,10 @@
 # Project status
 
-Updated: 2026-09-14.
+Updated: 2026-09-15.
 
 ## Current Phase
 
-Phase 06A: **Partial / Blocked — Final Design Source Integration & Design Handoff**. The [preserved request](design/phase-06a-request.original.txt) authorizes documentation/source analysis only. Inspected repository and attachment contain **zero approved final visual sources**; four ignored Phase 05 functional screenshots are separately inventoried and do not establish target coverage. [Handoff validation](testing/phase-06a-validation.md), [manifest](design/design-manifest.md), [coverage](design/coverage.md) and [conditional implementation plan](implementation/design-implementation-plan.md) record the completed documentation and remaining source gate. Branch: `phase/06-design-source-integration`; no automatic commit, runtime change or dependency change.
+Phase 06A: **Complete after canonical specification recovery - Phase 06A.2 PASS**. Original Phase 06A remains **PARTIAL** in its preserved historical validation. The [06A.2 request](design/phase-06a2-request.original.txt) authorizes documentation only. R01 provides recovered product/UX direction; [canonical principles/index](design/canonical-design-principles.md), [tokens](design/canonical-design-tokens.md), [component/page specifications](design/canonical-component-spec.md) and [DDR-0001](decisions/design/0001-canonical-recovered-specification.md) define coherent Storefront behavior without missing mockups. Exact new visual values are Recommendations. [Revalidation](testing/phase-06a-validation.md#phase-06a2-revalidation) and [implementation plan](implementation/design-implementation-plan.md) establish 06B design-input readiness. No runtime/dependency change, automatic commit, branch switch or deployment. Admin final visual design remains Missing.
 
 Phase 05: **Complete (PASS)** — first production Product vertical slice. Real staff authentication, Catalog, S3/Sharp media, separate Pricing/Inventory, SEO, transactional publication/Outbox and SSR Storefront are implemented. Final combined validation passed 22 Node tests, clean/upgrade schema and runtime boot, all builds, real Chromium E2E, formatting and audit. See [validation](testing/phase-05-validation.md), [conformance](testing/architecture-conformance-phase-05.md), [operations](implementation/phase-05-operations.md) and [scope](implementation/phase-05-scope.md). No commit or deployment was made; final visual sources remain unavailable.
 
@@ -44,7 +44,7 @@ Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map
 
 | Area | Status / consequence |
 | --- | --- |
-| Approved final UI/UX assets | Rechecked in Phase 06A: zero final sources. Approved paired Storefront shell/PLP/PDP sources and typography/brand evidence are required for the proposed first visual slice; Homepage requires its own sources/composition scope and Admin its separate login/navigation/list/editor sources. Final Design System remains blocked. |
+| Design input and visual assets | Phase 06A.2 recovered specification and canonical recommendations complete Storefront design definition; 06B foundations are ready. Zero final PNG/Figma remain; no pixel approval claim. Licensed font/logo binaries need verification during implementation (system fallback/text identity defined). Admin final visual design remains a dedicated gate. Homepage/Search/facets/governed content need actual data and scoped authorization. |
 | Connected browser | Tool reported no browser available; screenshots, mobile/responsive rendering, autocomplete, and client-side selection were not verified. |
 | Cart/checkout limits | Anonymous add, quantity change, removal, same-session persistence, totals and populated checkout source verified. Browser UX, longer-term persistence, price/stock refresh, address-dependent delivery, coupon validation and final guest eligibility remain unverified. |
 | Authenticated account/orders | No accounts, OTPs, or credential submissions; successful auth, addresses/profile/history/session behavior unknown. |
@@ -54,7 +54,7 @@ Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map
 | Technology/provider integration verification | Families retained; mandatory Phase 04 exact-version compatibility spike and committed lockfile before any feature development. Iranian hosting/network/S3/OTLP access and operating costs remain procurement/deployment gates. Exact pins and final clean validation are PASS. Production procurement/network/deployment gates remain separate. |
 | Recovery/performance/retention | Proposed targets are Recommendations; no RPO/RTO/SLO or legal retention commitment approved or experimentally achieved. |
 
-These are scope-specific evidence and production/feature gates. Phase 04 readiness is **PASS**: repository structure, compatibility method, database tooling/foundational interfaces and first-slice contracts are sufficiently defined. Phase04 compatibility and runtime checks have now passed; approved final designs still gate pixel-level UI work.
+These are scope-specific evidence and production/feature gates. Phase 04 readiness is **PASS**: repository structure, compatibility method, database tooling/foundational interfaces and first-slice contracts are sufficiently defined. Phase04 compatibility and runtime checks have now passed. Phase 06A.2 canonical specification removes the mockup dependency for separately authorized Storefront foundations; Admin final visuals remain gated.
 
 ## Not Started
 
@@ -63,11 +63,18 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
 - Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
-- Evidence-specific final screen/token/responsive analysis awaits actual approved sources; Phase 06A has documented intake gaps and functional handoff. Final visual implementation remains not started.
+- Storefront visual implementation remains not started; canonical tokens/responsive/page behavior are now specified. Final screenshot-to-source matching is unavailable and not required for 06B; approval of the first implemented baseline remains future work.
 
 ## Next Phase
 
-Complete Phase 06A source intake first. **06B — Production Design System & UI Foundations: not ready.** Obtain the approved sources identified in the [intake gate](implementation/design-implementation-plan.md#intake-gate-before-implementation), inspect and classify them, resolve source/architecture conflicts, and reevaluate readiness. No final Design System, Cart/Checkout, customer or other runtime expansion is authorized by Phase 06A. Phase 05 remains Complete (PASS); its historical evidence is unchanged.
+**06B - Production Design System & UI Foundations. Design-input readiness: PASS.** Begin only under a separately authorized implementation task. Follow the [canonical plan](implementation/design-implementation-plan.md), retain exact toolchain/contracts and review recommended tokens/implemented component baselines. Public Search, full facets, Homepage curation, qualified health/legal content, Cart/Checkout/customer/Payment and Admin final visual design retain their explicit gates; none is silently authorized by canonical documentation.
+
+## Phase06A.2 delivered
+
+- Recovered DOCX/Markdown provenance and ordered text comparison: 1,291 paragraphs match, sole cover-title omission documented; source bytes preserved.
+- Canonical principles, explicitly recommended tokens, component/ProductCard contracts, shell/Home/PLP/PDP/mobile specifications and durable Admin UX principles.
+- Responsive/states/accessibility/SEO requirements, obsolete historical decision filtering, current-vs-target mapping and 06B-06G dependency plan.
+- Offline revalidation preserves original 06A PARTIAL evidence and unchanged runtime/lockfile; no runtime test suite executed.
 
 ## Phase05 delivered
 

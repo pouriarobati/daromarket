@@ -6,7 +6,7 @@ Daromarket next-generation commerce platform. The existing production website is
 
 ## Current phase
 
-Phase 06A is **Partial / Blocked**: design-source intake and functional UI handoff are documented, but approved final visual assets are still Missing. See [Phase 06A validation](docs/testing/phase-06a-validation.md) and the [conditional implementation plan](docs/implementation/design-implementation-plan.md). This phase changes documentation only; use `python scripts/validate-phase06a.py` for its offline scope. Phase 05 runtime acceptance below remains historical PASS.
+Phase 06A is **Complete after canonical specification recovery (Phase 06A.2 PASS)**. The [canonical design specification](docs/design/canonical-design-principles.md) combines recovered UX/UI requirements with current architecture and explicit new token recommendations. Final PNG/Figma remain unavailable; no historical pixel matching or Admin final visual design is claimed. See [revalidation](docs/testing/phase-06a-validation.md#phase-06a2-revalidation) and [implementation plan](docs/implementation/design-implementation-plan.md). Next: **06B - Production Design System & UI Foundations**, ready for separate implementation authorization. This phase changes documentation only; use `python scripts/validate-phase06a2.py`. Original Phase 06A PARTIAL and Phase 05 runtime PASS remain historical evidence.
 
 Phase 05 is **Complete (PASS)** and implements the authorized first Product vertical slice: real staff authentication ? Catalog ? Media/Pricing/Inventory/SEO ? publication ? SSR Storefront. Executed evidence is recorded in [Phase 05 validation](docs/testing/phase-05-validation.md); [operations and secure provisioning](docs/implementation/phase-05-operations.md) describe reproduction. Phase 04 remains Complete (PASS), and approved Phase 03/03.5 inputs are preserved. Final design assets remain unavailable. Cart, Checkout, Payment and customer identity are outside this slice.
 
@@ -16,15 +16,7 @@ The future system will consist of a Daromarket-owned Storefront, Backend/API, co
 
 ## Source of Truth
 
-Resolve project questions using this hierarchy:
-
-1. Approved project decisions.
-2. Approved final design assets for visual UI.
-3. Documented business requirements.
-4. Observed existing Daromarket behavior.
-5. Explicit assumptions.
-
-See the [design policy](docs/design/source-of-truth.md). No approved final design assets have been supplied. Current-site observations are documented separately from proposed future requirements and explicit assumptions.
+Resolve this design handoff using current approved architecture/ADRs, current domain/API contracts, validated Phase 05 behavior, recovered UX/UI specification, relevant historical site evidence, then explicit new recommendations. See the [design policy](docs/design/source-of-truth.md). No final PNG/Figma assets are supplied. [DDR-0001](docs/decisions/design/0001-canonical-recovered-specification.md) defines the canonical alternative and future change control; Admin final visuals remain separate.
 
 ## Documentation
 

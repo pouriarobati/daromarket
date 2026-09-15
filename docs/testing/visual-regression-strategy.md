@@ -1,5 +1,21 @@
 # Future visual regression strategy
 
+## Canonical baseline strategy — Phase 06A.2
+
+No final PNG/Figma mockups exist. **Do not claim screenshot-to-Figma matching.** R01 and the [canonical specifications](../design/canonical-design-principles.md) now define what reviewers assess; the earlier source-intake prerequisite below is historical and superseded for scoped Storefront implementation.
+
+1. In 06B accept the recommended token/component revision through the implementation review, verify font assets, and capture deterministic component states.
+2. Review the first implementation screenshots against canonical hierarchy, tokens, semantics, RTL/responsive behavior, accessibility and current data contracts. Record accepted commit, token revision, reviewer/date, viewport, browser/OS/DPR, font hashes and fixture identity. The first baseline is **not evidence of historical pixel-perfect approval**.
+3. Capture default/focus/hover/active/selected/disabled/loading/error/success/empty/unavailable where applicable; use [component state matrix](../design/component-state-matrix.md), not invented screenshot states.
+4. Use recommended 390 × 844 mobile, 1280 × 900 desktop, 768 × 1024 medium, 320 × 800 reflow and 844 × 390 landscape; check either side of 48/64/80rem boundaries. Exact viewport dimensions are engineering recommendations, not recovered frames.
+5. Future changes compare affected components/pages to the approved implemented baseline. Review intentional differences with a linked token/spec decision and before/after evidence; no automatic bulk baseline acceptance. New approved external designs may supersede presentation only through [DDR change control](../decisions/design/0001-canonical-recovered-specification.md).
+
+Baseline checklist: font loaded and fallback; image decode/ready/error; long Persian/Latin text; exact large Money; optional Brand; available/zero/unknown inventory; null payable; real empty/404/503; drawer open/focus and current route. Use deterministic isolated fixtures through guarded test mechanisms. Do not mask price, availability, validation or focus to force a visual pass. Pair screenshots with semantic/keyboard/screen-reader/status/SEO checks; visual similarity alone cannot prove correctness.
+
+No implementation screenshots or baseline approvals were produced in 06A.2. Existing L01–L04 functional screenshots remain non-authoritative and unchanged. Detailed capture/review discipline below remains applicable; references to waiting for original final sources are historical and now replaced by canonical-spec plus implemented-baseline review.
+
+## Original Phase 06A strategy and capture discipline
+
 Status: **plan only**. No screenshot suite ran in Phase 06A. Approved baseline sources are Missing; L01–L04 in the [manifest](../design/design-manifest.md) are functional outputs and must never become approved target baselines by default.
 
 ## Capture conditions

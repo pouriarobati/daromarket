@@ -68,3 +68,53 @@ The historical `validate-phase05.py` freezes existing Phase 00 design documents 
 Exact missing input categories and scoped prerequisites are in the [intake gate](../implementation/design-implementation-plan.md#intake-gate-before-implementation). No filenames are fabricated for absent sources. Approval of the task is not approval of a nonexistent image. Local support images are optional on other checkouts, with hashes verified whenever present; newly supplied sources require renewed intake and validator/snapshot records.
 
 No final UI/tokens/CSS/components, Product/Pricing/Inventory/Media/Search/Outbox behavior, database/migrations, dependency/lockfile/configuration changes, Cart/Checkout/Payment/Account, production data or missing screen fabrication. No unnecessary runtime suite, install, audit, build, migration or E2E run is part of this phase. Phase 05 remains historical Complete (PASS).
+
+
+## Phase 06A.2 Revalidation
+
+Date: 2026-09-15. **Phase 06A.2 Status: PASS. Ready for Phase 06B: PASS (design-input readiness).** Original Phase 06A above remains **PARTIAL** and is preserved byte-for-byte as the original prefix, including its old NO readiness and command evidence. This appended decision supersedes that source gate through explicit new authorization; it does not relabel historical runtime results.
+
+Authority: [preserved 06A.2 request](../design/phase-06a2-request.original.txt). Entry baseline: clean `360f4d7e9282e27b23d4968e06fa8ed865ffa2c4`, branch `phase/06-design-source-integration`. [New input snapshot](phase-06a2-input-snapshot.json) freezes 399 protected tracked inputs, source/brief hashes and the original validation prefix; only listed documentation and a new offline validator are mutable. Historical validators/snapshots remain unchanged and retain their original commit/source scopes.
+
+### Revalidation matrix
+
+PASS means a coherent, traced design specification is available for implementation; not implementation completion, clinical/legal approval, WCAG certification or historical pixel matching.
+
+| Area | Result | Evidence / limit |
+| --- | --- | --- |
+| Recovered Design Specification | PASS | R01 body/table/reference comparison matches 1,291 ordered paragraphs; sole cover-title omission recorded; [manifest](../design/design-manifest.md) |
+| Source Provenance | PASS | Existing DOCX/Markdown paths, exact SHA-256/byte lengths, body date/version and conflicting core timestamps recorded; prior approval chain Unknown |
+| Architecture Conflict Filtering | PASS | [Conflict register](../design/design-conflicts.md) excludes historical commerce/CMS/Redis/OpenSearch/roots/cache/publication/review/SEO implications |
+| Canonical Design Principles | PASS | [Principles](../design/canonical-design-principles.md) trace R01 section/backlog IDs and distinguish new recommendations |
+| Canonical Token Strategy | PASS | [Tokens](../design/canonical-design-tokens.md): font/touch recovered, all exact new palette/type/space/radius/shadow/layout/breakpoints Recommendation |
+| Component Architecture | PASS | [Component spec](../design/canonical-component-spec.md), updated inventory/states and [ProductCard](../design/product-card-spec.md); semantics/authority and required data states |
+| Storefront Shell Spec | PASS | [Shell](../design/storefront-shell-spec.md): desktop/compact/sticky/drawer/focus behavior; missing destinations explicitly gated |
+| Homepage Spec | PASS | [Homepage](../design/homepage-spec.md): all requested section goals/data/components/responsive/SEO/empty behavior; actual composition and copy gated |
+| PLP Spec | PASS | [PLP](../design/plp-spec.md): count/grid/filter/sort/chips/drawer/page/URL-state; unsupported query controls omitted |
+| PDP Spec | PASS | [PDP](../design/pdp-spec.md): hierarchy/gallery/facts/trust/content/governance/related/SEO; existing body preserved, no fabricated review or purchasing |
+| Mobile / Responsive Contract | PASS | [Mobile](../design/mobile-experience-spec.md) and [responsive](../design/responsive-contract.md) define recovered vs recommended behavior across widths/focus/keyboard |
+| Accessibility Contract | PASS | [Accessibility](../design/accessibility-review.md): WCAG 2.2 AA target, native semantics, labels/errors/focus/keyboard/contrast/reflow/44px product rule; no rendered conformance claim |
+| SEO / UI Contract | PASS | [SEO](../design/seo-design-review.md): SSR/current DTO parity, real links/H1/status, canonical/facet/page preservation |
+| Admin UX Principles | PASS | [Admin](../design/admin-ux-principles.md): durable operations only; final Admin visual design Missing |
+| Design Decision Record | PASS | [DDR-0001](../decisions/design/0001-canonical-recovered-specification.md): accepted canonical input method, explicit recommendations and future visual change control |
+| Implementation Plan | PASS | [06B-06G plan](../implementation/design-implementation-plan.md): scope/components/likely files/dependencies/test tiers/a11y/SEO/DoD; Search/Home/facets gates explicit |
+| Ready for Phase 06B | PASS | Foundations can proceed consistently under a separate implementation authorization; no missing mockup dependency, no runtime work authorized here |
+
+### Executed validation and scope
+
+Executed `python scripts/validate-phase06a2.py`: **PASS** for 33 documentation files, 2,105 local links/45 heading anchors, table/fence/whitespace checks, 399 protected tracked inputs, 261 Git-filter preservation checks, exact source/brief hashes, original validation-prefix preservation, DOCX fidelity and all 67 API operation mappings. Scoped sRGB token arithmetic also passed: 17 text pairs minimum 6.81:1 and 6 control/focus pairs minimum 4.34:1. Inspected Git status and changed paths; `git diff --check` passed. Runtime source, dependencies and lockfile remained untouched.
+
+No runtime suite is required or claimed. Reproduce with `python scripts/validate-phase06a2.py`; original `validate-phase06a.py` is preserved, not rewritten or rerun against an incompatible newer baseline. Manual cross-document review checked source classifications, new-token labels, component/page state contracts, phase dependencies, unsupported feature gates and current technical authority.
+
+Source fidelity uses ZIP/OOXML extraction and normalized ordered paragraph comparison, with 33 tables, 1,332 paragraphs/1,292 nonempty, 0 embedded media and 0 tracked insertions/deletions. It verifies text rather than visual pagination, avoids OCR and does not validate external research/medical claims. The cover title is recorded in the manifest; both source representations remain untouched. W3C WCAG 2.2 was consulted read-only to disambiguate its AA minimum from the stronger recovered 44px product rule.
+
+### Remaining gates and risks
+
+- New exact token values are Recommendations, ready for 06B implementation review; no historical visual approval implied. Font binary/license/version and actual rendered contrast/keyboard/AT/reflow require verification during implementation.
+- No final PNG/Figma exists; [visual strategy](visual-regression-strategy.md) requires an approved implemented baseline, not screenshot-to-Figma matching. Admin final visuals require a dedicated task.
+- Current public Search, full facets/sort, Homepage composition/need/rank data, advanced Product attributes/related and governed health provenance are absent or incomplete. Specifications define target behavior and safe omission, not API availability or backend authorization.
+- Production health/legal content approval, customer/Cart/Checkout/Tax/Payment and deployment policies retain existing gates. No mandatory second reviewer or new publication predicate was added.
+
+### Outcome
+
+**Phase 06A: Complete after canonical specification recovery. Next Phase: 06B - Production Design System & UI Foundations.** Documentation is implementation-ready for foundations; implementation itself remains not started. No runtime source, package/dependency, lockfile, migration, API/domain/worker or architecture stack change. No obsolete commerce/CMS recommendation adopted, nonexistent final screen fabricated, runtime suite/install/build/migration/audit/browser benchmark executed, commit or deployment made.

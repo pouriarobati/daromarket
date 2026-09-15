@@ -1,5 +1,11 @@
 # Design ↔ API mapping
 
+## Phase 06A.2 canonical handoff
+
+[Canonical page/component specs](canonical-design-principles.md) now define target behavior, replacing prior target-Unknown notes where scoped. The current-operation table below remains authoritative and unchanged: 67 executable operations; Home/Search/full facets/related/governed content remain absent or incomplete. A canonical UX requirement is not evidence that an API exists. [Shell](storefront-shell-spec.md), [PLP](plp-spec.md), [PDP](pdp-spec.md) and [Homepage](homepage-spec.md) define omission/staged-delivery behavior for these gaps.
+
+## Original Phase 06A evidence
+
 Authority for **implemented operations** is [canonical OpenAPI](../../packages/api-contracts/openapi.json), checked against [HTTP dispatch](../../apps/api/src/http/commerce.ts) and actual callers. The older [Storefront contract](../api/storefront/catalog.md) and [Admin contract](../api/admin/catalog.md) include future operations; their presence in Markdown does not mean they are implemented. No API changes are authorized here, and no screenshot-specific endpoints are proposed.
 
 | Planned surface | Existing query / implementation | Missing API or interaction support | Overfetching risk | Underfetching risk | Server/client and SSR boundary |
