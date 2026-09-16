@@ -1,0 +1,141 @@
+/* Phase 06B: canonical 06A.2 Recommendations, not recovered pixel values.
+   Recovered requirements: Vazirmatn/self-hosting direction and 44px targets.
+   No verified font asset exists yet; do not add an unverified @font-face. */
+:root {
+  --font-body: Vazirmatn, system-ui, sans-serif;
+  --font-latin: var(--font-body);
+  --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 700;
+  --type-caption: 0.875rem;
+  --type-caption-line-height: 1.75;
+  --type-body: 1rem;
+  --type-body-line-height: 1.8;
+  --type-label: 1rem;
+  --type-label-line-height: 1.5;
+  --type-card-title: 1rem;
+  --type-card-title-line-height: 1.75;
+  --type-subheading: 1.125rem;
+  --type-subheading-line-height: 1.65;
+  --type-section: 1.5rem;
+  --type-section-line-height: 1.5;
+  --type-page: 1.75rem;
+  --type-page-line-height: 1.5;
+  --type-hero: 2rem;
+  --type-hero-line-height: 1.4;
+  --type-price-card: 1.125rem;
+  --type-price-pdp: 1.5rem;
+  --type-price-line-height: 1.5;
+  --type-original-price: var(--type-caption);
+  --type-original-price-line-height: var(--type-caption-line-height);
+
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-elevated: var(--color-surface);
+  --color-surface-subtle: #f1f5f9;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+  --color-control-border: #64748b;
+  --color-brand: #115e59;
+  --color-brand-hover: #134e4a;
+  --color-brand-active: #042f2e;
+  --color-on-brand: #ffffff;
+  --color-trust: var(--color-brand);
+  --color-trust-surface: #f0fdfa;
+  --color-discount: #92400e;
+  --color-discount-surface: #fffbeb;
+  --color-success: #166534;
+  --color-success-surface: #f0fdf4;
+  --color-warning: var(--color-discount);
+  --color-warning-surface: var(--color-discount-surface);
+  --color-danger: #991b1b;
+  --color-danger-surface: #fef2f2;
+  --color-focus: var(--color-brand);
+  --color-focus-separator: var(--color-surface);
+  --color-disabled-text: var(--color-text-muted);
+  --color-disabled-surface: var(--color-surface-subtle);
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-none: 0;
+  --radius-small: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-overlay: 1rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --selected-width: 2px;
+  --focus-outer: 3px;
+  --focus-separation: 2px;
+  --shadow-none: none;
+  --shadow-raised: 0 1px 3px #0f172a14;
+  --shadow-overlay: 0 12px 32px #0f172a29;
+  --control-min-block-size: max(2.75rem, 44px);
+  --control-padding-inline: var(--space-4);
+  --control-gap: var(--space-2);
+  --motion-feedback: 120ms;
+  --motion-overlay: 180ms;
+  --motion-reduced: 0ms;
+  --layer-content: 0;
+  --layer-sticky-header: 10;
+  --layer-mobile-nav: 20;
+  --layer-backdrop: 30;
+  --layer-dialog: 40;
+  --layer-toast: 50;
+
+  --layout-container: 80rem;
+  --layout-prose: 65ch;
+  --layout-gutter: var(--space-4);
+  --layout-section-gap: var(--space-8);
+  --layout-grid-gap: var(--space-3);
+  --layout-card-columns: 2;
+  --layout-card-min: 9rem;
+  --layout-plp-sidebar: 15rem;
+  --layout-plp-gap: var(--space-6);
+  --layout-pdp-gap: var(--space-8);
+  --layout-image-ratio: 1;
+  --layout-mobile-nav-min: 4rem;
+  --layout-dialog-max: 30rem;
+}
+
+/* CSS custom properties cannot be used in media conditions. These are the
+   single foundation breakpoint definitions; consumers use responsive tokens. */
+@media (min-width: 48rem) {
+  :root {
+    --layout-gutter: var(--space-6);
+    --layout-section-gap: var(--space-12);
+    --layout-grid-gap: var(--space-4);
+    --layout-card-columns: 3;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --layout-gutter: var(--space-8);
+    --layout-section-gap: var(--space-16);
+    --layout-grid-gap: var(--space-6);
+    --layout-card-columns: 4;
+    --type-page: 2rem;
+    --type-hero: 2.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --layout-card-columns: 5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-feedback: var(--motion-reduced);
+    --motion-overlay: var(--motion-reduced);
+  }
+}

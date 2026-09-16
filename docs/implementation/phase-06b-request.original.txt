@@ -1,0 +1,1672 @@
+# PHASE 06B — PRODUCTION DESIGN SYSTEM & UI FOUNDATIONS
+
+You are implementing the first production UI foundation for the new Daromarket Storefront.
+
+Phases 00–05 are complete.
+
+Phase 06A completed after canonical design-specification recovery.
+
+Phase 06A.2 Status:
+
+PASS
+
+Phase 06B Readiness:
+
+PASS
+
+This phase has also passed a cross-functional review across:
+
+* Founder / Business
+* Technology / Architecture
+* Marketing / SEO
+* Sales / Commercial
+
+This is the first phase that converts the approved canonical design specification into production UI code.
+
+The objective is:
+
+DESIGN TOKENS
++
+UI FOUNDATIONS
++
+FOUNDATIONAL PRIMITIVES
+
+This phase does NOT implement final Storefront pages.
+
+---
+
+# SESSION EXPECTATION
+
+Expected branch:
+
+`phase/06b-design-system`
+
+Work in the existing Daromarket repository.
+
+Do NOT create commits automatically.
+
+The human will review the resulting diff before commit.
+
+---
+
+# PRIMARY OBJECTIVE
+
+Create a production-grade, reusable, accessible, performant and RTL-first UI foundation for later Storefront phases.
+
+The foundation must make these later phases easier:
+
+06C — Production Storefront Shell
+
+06D — Product Discovery / ProductCard
+
+06E — PLP
+
+06F — PDP
+
+06G — Homepage
+
+Do NOT implement those phases early.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before modifying runtime code:
+
+1. Read `AGENTS.md`.
+2. Read `README.md`.
+3. Read `docs/project-status.md`.
+4. Read all relevant Phase 06A design documentation.
+5. Read:
+   `docs/design/canonical-design-principles.md`
+6. Read:
+   `docs/design/canonical-design-tokens.md`
+7. Read:
+   `docs/design/canonical-component-spec.md`
+8. Read:
+   `docs/design/storefront-shell-spec.md`
+9. Read:
+   `docs/design/mobile-experience-spec.md`
+10. Read:
+    `docs/design/responsive-contract.md`
+11. Read:
+    `docs/design/accessibility-review.md`
+12. Read:
+    `docs/design/seo-design-review.md`
+13. Read:
+    `docs/design/current-vs-target-ui.md`
+14. Read:
+    `docs/implementation/design-implementation-plan.md`
+15. Read:
+    `docs/testing/phase-06a-validation.md`
+16. Read Phase 05 validation sufficiently to understand existing Storefront behavior.
+17. Inspect the actual Storefront source tree.
+18. Inspect existing global styles and temporary Phase 05 presentation.
+19. Inspect package boundaries.
+20. Inspect current dependency versions and lockfile.
+21. Inspect Git status and current branch.
+
+Repository documentation is authoritative.
+
+Do not rely on remembered assumptions if the repository contains the actual decision.
+
+---
+
+# AUTHORITY ORDER
+
+Use this hierarchy:
+
+1. Current ADRs and approved architecture
+2. Current domain/API contracts
+3. Validated Phase 05 runtime behavior
+4. Canonical Phase 06A design specification
+5. Explicit Phase 06B implementation decisions
+
+Do NOT resurrect obsolete technical recommendations from the historical recovered report.
+
+Specifically do NOT introduce:
+
+* Medusa
+* Payload
+* Vendure
+* WooCommerce
+* Shopify
+* Magento
+* another ready-made commerce backend
+* another CMS as the system of record
+* Redis solely because it appeared in historical documentation
+* OpenSearch solely because it appeared in historical documentation
+
+Current architecture from Phases 02–05 remains authoritative.
+
+---
+
+# FOUNDATION VERSION FREEZE
+
+Treat Phase 04/05 foundation dependency versions as frozen.
+
+Do NOT casually upgrade:
+
+* Node
+* pnpm
+* TypeScript
+* Next.js
+* React
+* Vite
+* React Router
+* Nest
+* Fastify
+* Kysely
+* pg
+* pg-boss
+* Ajv
+* OpenAPI tooling
+* Playwright
+
+A UI foundation task is NOT a reason for infrastructure/framework upgrades.
+
+If a real blocker appears:
+
+1. reproduce it
+2. document it
+3. determine whether application code can adapt
+4. only then consider dependency modification
+
+Do not upgrade dependencies as a debugging shortcut.
+
+---
+
+# CROSS-FUNCTIONAL PRODUCT GUARDRAILS
+
+This phase has passed a Founder / Technology / Marketing / Sales review.
+
+Preserve these constraints.
+
+## Founder / Business
+
+Phase 06B is UI foundation only.
+
+Do not expand scope into:
+
+* commercial feature design
+* merchandising behavior
+* Cart
+* Checkout
+* Payment
+* Promotions
+* Customer Account
+* Recommendations
+* Search business functionality
+
+Unresolved business policies must not be guessed in UI code.
+
+The Design System must remain flexible enough for later visual refinement without requiring domain rewrites.
+
+---
+
+## Marketing / Brand
+
+The current canonical visual system is based on an approved specification, NOT pixel-approved Figma/screens.
+
+Maintain an explicit distinction between:
+
+* Recovered Requirement
+* Design-System Recommendation
+
+Do not pretend recommended token values were recovered historical values.
+
+Do not fabricate:
+
+* campaign copy
+* medical claims
+* reviewer identities
+* popularity claims
+* bestseller claims
+* trust claims unsupported by actual data
+
+Analytics instrumentation for later conversion surfaces will be defined separately.
+
+Do NOT invent marketing-event semantics in Phase 06B.
+
+---
+
+## Sales / Commercial
+
+UI does not define commercial meaning.
+
+Do NOT invent semantics for:
+
+* Bestseller
+* Popular
+* New
+* Featured
+* Recommended
+* Special Offer
+* Campaign
+* Related Product
+* Alternative Product
+
+These require explicit business/backend contracts.
+
+Pricing authority remains in the Pricing domain.
+
+Availability authority remains in the Inventory domain.
+
+Discount calculations must reuse existing approved commerce logic.
+
+No commercial truth may be recreated inside UI components.
+
+---
+
+## Technology
+
+Server Components remain the default where practical.
+
+Avoid unnecessary client-side runtime.
+
+Do not introduce a styling/UI framework without an approved architectural decision.
+
+Do not create a shared UI package merely for hypothetical Admin reuse.
+
+Avoid premature generalization.
+
+Keep tokens and foundational components configurable enough for future visual tuning without weakening semantic consistency.
+
+---
+
+# EXECUTION / TOKEN EFFICIENCY
+
+The user explicitly wants efficient token and test consumption.
+
+Use:
+
+small implementation slice
+→ targeted validation
+→ next slice
+
+Do NOT:
+
+* perform broad unrelated research
+* repeatedly reread irrelevant backend documents
+* run the complete Phase 05 platform suite
+* run PostgreSQL/Outbox/S3 tests for CSS changes
+* perform full clean-install validation unless dependencies change
+* run expensive test suites merely because they existed in previous phase gates
+* refactor unrelated runtime code
+
+Use the smallest validation scope capable of proving this phase.
+
+---
+
+# PHASE 06B SCOPE
+
+Implement production Storefront foundations for:
+
+* design tokens
+* typography
+* semantic colors
+* spacing
+* radii
+* borders
+* elevation
+* layout/container behavior
+* responsive foundations
+* RTL foundations
+* focus behavior
+* global base styles
+* foundational controls
+* foundational form primitives
+* foundational feedback/state primitives
+* accessibility utilities
+
+Do NOT implement full commerce components or pages prematurely.
+
+---
+
+# PACKAGE-BOUNDARY DECISION
+
+Do not automatically create:
+
+`packages/ui`
+
+First inspect current architecture and actual reuse needs.
+
+Admin final visual design does not yet exist.
+
+Do not build abstractions for hypothetical Admin reuse.
+
+A shared UI package is justified only if:
+
+* an approved current architecture already requires it
+  or
+* multiple current application surfaces genuinely reuse the same implemented UI primitives now
+
+Otherwise prefer Storefront-local foundations.
+
+Document the decision in:
+
+`docs/implementation/phase-06b-ui-foundation.md`
+
+Avoid empty package proliferation.
+
+---
+
+# STYLING STRATEGY
+
+Do NOT add a CSS/UI framework by default.
+
+Do not introduce:
+
+* Tailwind
+* Bootstrap
+* Material UI
+* Chakra
+* Ant Design
+* another large UI framework
+
+unless the existing approved architecture explicitly requires one.
+
+Daromarket's Design System is first-party.
+
+Prefer existing platform capabilities and the approved styling strategy.
+
+Avoid runtime styling systems that add unnecessary client JavaScript.
+
+---
+
+# TASK 1 — AUDIT EXISTING STOREFRONT PRESENTATION
+
+Inspect Phase 05 Storefront implementation.
+
+Identify:
+
+* current global styles
+* temporary functional presentation
+* existing RTL handling
+* typography
+* current container/layout behavior
+* duplicated magic values
+* component boundaries
+* accessibility behavior
+* `"use client"` boundaries
+
+Create/update:
+
+`docs/implementation/phase-06b-ui-foundation.md`
+
+Include:
+
+## Existing State
+
+## Behavior That Must Be Preserved
+
+## Temporary Presentation to Replace Later
+
+## Phase 06B Implementation Strategy
+
+## Package Location Decision
+
+Do not describe intentionally temporary Phase 05 styling as architectural failure.
+
+---
+
+# TASK 2 — DESIGN TOKEN IMPLEMENTATION
+
+Implement the canonical token system defined in:
+
+`docs/design/canonical-design-tokens.md`
+
+Prefer semantic CSS custom properties or the existing approved equivalent.
+
+Token categories should include where defined:
+
+## Color
+
+* canvas
+* surface
+* surface-elevated
+* text-primary
+* text-secondary
+* text-muted
+* border
+* brand
+* brand-hover
+* trust
+* discount
+* success
+* warning
+* danger
+* focus
+
+Use existing canonical names when documented.
+
+Do NOT introduce parallel naming vocabularies unnecessarily.
+
+---
+
+# RAW COLOR RULE
+
+Raw palette values belong in a centralized token layer.
+
+Components should consume semantic tokens.
+
+Avoid arbitrary component CSS such as:
+
+`color: #123456`
+
+when an appropriate semantic token exists.
+
+Preserve canonical direction:
+
+* restrained dark teal / dark green trust family
+* neutral surfaces
+* amber-oriented discount emphasis
+* red primarily for danger/error
+
+Do not use semantic colors decoratively without meaning.
+
+---
+
+# TASK 3 — TYPOGRAPHY FOUNDATION
+
+Implement the canonical typography system.
+
+Requirements:
+
+* Persian-first
+* RTL-safe
+* readable on mobile
+* consistent headings
+* body styles
+* metadata/captions
+* price/numeric presentation
+* appropriate Latin/SKU fallback
+* predictable line heights
+
+The recovered design direction requires Vazirmatn/self-hosted typography.
+
+Use the canonical Phase 06A decision.
+
+If approved font binaries or an approved source already exist:
+
+use them according to their documented provenance/license.
+
+If they do not exist:
+
+do NOT download arbitrary font binaries.
+
+Do NOT pretend exact typography fidelity exists.
+
+Implement a safe fallback architecture and document the remaining typography asset limitation.
+
+If introducing a font package is genuinely required:
+
+document:
+
+* package
+* provenance
+* license
+* purpose
+* why browser/system fallback is insufficient
+
+Avoid unrelated dependency changes.
+
+---
+
+# TASK 4 — TYPOGRAPHY SEMANTICS
+
+Do not create typography classes solely around page names.
+
+Prefer semantic roles such as:
+
+* display
+* heading
+* body
+* body-strong
+* caption
+* metadata
+* price
+
+Use the exact canonical vocabulary if already specified.
+
+Avoid a huge typography scale.
+
+---
+
+# TASK 5 — SPACING SYSTEM
+
+Implement the canonical spacing scale.
+
+Requirements:
+
+* small
+* predictable
+* reusable
+* consistent
+
+Avoid dozens of near-identical values.
+
+Use spacing tokens in reusable components where practical.
+
+Do not convert every numeric CSS value into a token without architectural value.
+
+---
+
+# TASK 6 — RADIUS / BORDER / ELEVATION
+
+Implement canonical:
+
+* radius scale
+* border styles
+* elevation/shadows
+
+Follow the calm/restrained visual direction.
+
+Avoid:
+
+* excessive shadows
+* unnecessary raised cards
+* deeply nested surfaces
+* decorative borders everywhere
+
+Do not turn every content block into a Card.
+
+---
+
+# TASK 7 — LAYOUT FOUNDATION
+
+Implement practical foundational layout patterns for:
+
+* page/container
+* section
+* vertical stack
+* inline grouping
+* responsive grid
+
+Use the architecture and canonical component specification.
+
+Do not create a React abstraction for every CSS property.
+
+Prefer CSS/layout primitives where a React component provides no semantic value.
+
+---
+
+# CONTAINER CONTRACT
+
+Implement canonical responsive container behavior.
+
+Support:
+
+* mobile gutters
+* intermediate/tablet gutters
+* desktop max-width
+* documented wide-content exceptions
+
+Do not scatter page-specific container widths.
+
+---
+
+# TASK 8 — RESPONSIVE FOUNDATION
+
+Implement the canonical responsive strategy from:
+
+`docs/design/responsive-contract.md`
+
+Use consistent breakpoint definitions.
+
+Do not scatter arbitrary media-query numbers across files.
+
+Prefer component behavior over device-name assumptions.
+
+Implement mobile-first where practical.
+
+Do not destroy useful desktop density merely to share mobile layouts.
+
+---
+
+# TASK 9 — RTL FOUNDATION
+
+Daromarket is Persian-first.
+
+RTL should be the natural implementation path.
+
+Use:
+
+* semantic document direction
+* CSS logical properties
+* correct DOM reading order
+* correct focus order
+
+Prefer:
+
+* margin-inline
+* padding-inline
+* inset-inline
+* border-inline
+
+where appropriate.
+
+Avoid widespread physical-direction declarations when logical equivalents exist.
+
+Mixed Persian/Latin content such as:
+
+* SKU
+* codes
+* product identifiers
+* numbers
+
+must remain readable.
+
+Use bidi isolation where necessary.
+
+Do not blindly mirror every icon.
+
+---
+
+# TASK 10 — DIRECTIONAL ICON RULE
+
+Define a clear rule for:
+
+Directional icons:
+
+* previous / next
+* breadcrumb arrows
+* back / forward
+
+Non-directional icons:
+
+* search
+* account
+* cart
+* close
+* menu
+
+RTL must not indiscriminately mirror non-directional symbols.
+
+Document this behavior.
+
+---
+
+# TASK 11 — NUMBER / MONEY PRESENTATION
+
+Do NOT move business money logic into the Design System.
+
+Reuse existing Phase 05 canonical money utilities.
+
+The UI foundation may safely provide presentation behavior for:
+
+* numeric separators
+* bidi handling
+* Persian/Latin display rules where approved
+* Toman labels
+
+Do NOT:
+
+* independently convert IRR/Toman
+* independently calculate discounts
+* round authoritative money values
+* duplicate Pricing logic
+
+The Design System presents commercial truth.
+
+It does not create commercial truth.
+
+---
+
+# TASK 12 — GLOBAL BASE STYLES
+
+Implement only the necessary global baseline.
+
+Cover where appropriate:
+
+* box sizing
+* body
+* typography inheritance
+* canvas/background
+* default text
+* links
+* images
+* form font inheritance
+* reduced-motion behavior
+* focus handling
+
+Do not import a large third-party reset blindly.
+
+Never globally remove accessibility outlines without a replacement.
+
+---
+
+# TASK 13 — FOCUS SYSTEM
+
+Implement a consistent `:focus-visible` treatment.
+
+Requirements:
+
+* clearly visible
+* adequate contrast
+* consistent across controls
+* not accidentally clipped
+* usable on both light and relevant surfaces
+
+Do NOT use:
+
+`outline: none`
+
+without an accessible replacement.
+
+---
+
+# TASK 14 — BUTTON FOUNDATION
+
+Implement production Button behavior.
+
+Only implement variants justified by canonical design.
+
+Likely examples may include:
+
+* primary
+* secondary
+* subtle/quiet
+* danger only where semantically justified
+
+Do not invent excessive variants.
+
+Support relevant states:
+
+* default
+* hover
+* focus-visible
+* active
+* disabled
+* loading where appropriate
+
+Requirements:
+
+* semantic `<button>`
+* correct disabled semantics
+* minimum touch target direction
+* RTL-safe icon placement
+* duplicate-action prevention when a loading state is used
+
+No commerce-specific business behavior belongs here.
+
+---
+
+# TASK 15 — ICON BUTTON
+
+Implement IconButton only if foundational shell/components require it.
+
+Requirements:
+
+* accessible name required
+* adequate target size
+* focus-visible
+* disabled behavior
+
+Interactive icons without accessible names are prohibited.
+
+Do not create a large proprietary icon system in this phase.
+
+---
+
+# TASK 16 — INPUT FOUNDATION
+
+Implement foundational input/form presentation.
+
+Support:
+
+* visible label relationship
+* optional help text
+* error message
+* required indicator where appropriate
+* disabled state
+* invalid state
+* focus-visible
+
+Do not encode domain validation rules inside primitives.
+
+Server/domain validation remains authoritative.
+
+---
+
+# TASK 17 — SEARCH INPUT PRESENTATION
+
+A SearchInput presentation primitive may be implemented only if required by upcoming Storefront Shell work.
+
+Do NOT implement Search functionality.
+
+No Search API.
+
+No fake result list.
+
+No business ranking.
+
+The primitive may provide:
+
+* field
+* label
+* search affordance
+* clear affordance
+* loading visual state
+* accessible semantics
+
+Functionality belongs to a later Search phase.
+
+---
+
+# TASK 18 — SELECT / CHECKBOX / RADIO
+
+Implement only foundations actually required by upcoming Storefront work.
+
+Prefer native semantics.
+
+Do not replace native form behavior with inaccessible custom controls merely for appearance.
+
+Any visual customization must preserve:
+
+* keyboard behavior
+* form semantics
+* labels
+* disabled state
+* focus
+
+Do NOT implement PLP facets yet.
+
+---
+
+# TASK 19 — FEEDBACK PRIMITIVES
+
+Implement only justified generic feedback primitives such as:
+
+* Alert
+* Skeleton
+* EmptyState
+* ErrorState
+* LoadingIndicator
+
+Keep them generic.
+
+Do not embed:
+
+* Product rules
+* Search rules
+* Pricing rules
+* Inventory rules
+
+Skeleton behavior should minimize avoidable layout shift.
+
+Respect reduced-motion preferences.
+
+---
+
+# TASK 20 — SURFACE FOUNDATION
+
+If canonical design requires a reusable surface abstraction, implement the smallest useful primitive.
+
+Do NOT implement ProductCard.
+
+ProductCard belongs to Phase 06D.
+
+Do not create one generic Card that becomes the container for every future element.
+
+Prefer semantic components over excessive generic card abstraction.
+
+---
+
+# TASK 21 — ACCESSIBILITY UTILITIES
+
+Implement only small reusable accessibility utilities when justified, such as:
+
+* visually hidden text
+* accessible loading labels
+
+Do not create a large utilities framework.
+
+---
+
+# TASK 22 — COMPONENT API QUALITY
+
+Component APIs must remain:
+
+* typed
+* minimal
+* semantic
+* composable
+
+Avoid giant prop interfaces.
+
+Avoid boolean explosions such as:
+
+`isPrimary`
+`isSecondary`
+`isDanger`
+`isSmall`
+`isLarge`
+`hasIcon`
+
+when a bounded typed variant is clearer.
+
+Do not build a generic meta-framework.
+
+---
+
+# TASK 23 — SERVER / CLIENT BOUNDARY
+
+Next.js Server Components remain the default where appropriate.
+
+Do NOT add `"use client"` indiscriminately.
+
+Pure presentation components should remain server-compatible where practical.
+
+Only interactive primitives should become client components when technically required.
+
+Review whether importing a client component causes unnecessary client-boundary expansion.
+
+Document significant client boundaries.
+
+A Design System must not accidentally clientify the Storefront.
+
+---
+
+# TASK 24 — PERFORMANCE CONSTRAINTS
+
+The Design System must not materially degrade:
+
+* LCP
+* CLS
+* INP
+* bundle size
+
+Avoid:
+
+* runtime CSS-in-JS without architectural approval
+* large UI frameworks
+* large icon packages when unnecessary
+* unnecessary hydration
+* layout shift
+* unnecessary animation
+
+Do not make unsupported performance claims.
+
+---
+
+# TASK 25 — PRESERVE PHASE 05 BEHAVIOR
+
+Existing Phase 05 PLP/PDP behavior is validated.
+
+Do not fully redesign those pages now.
+
+It is acceptable if integration of global foundation changes:
+
+* base font
+* canvas
+* focus styles
+* base colors
+* common spacing
+* container behavior
+
+Do NOT restructure:
+
+* PLP information hierarchy
+* PDP information hierarchy
+* commerce behavior
+
+Final PLP belongs to 06E.
+
+Final PDP belongs to 06F.
+
+---
+
+# STRICT SCOPE EXCLUSIONS
+
+Do NOT implement:
+
+* final Header
+* final Navigation
+* final Mobile Navigation
+* final Footer
+* ProductCard
+* final PLP
+* final PDP
+* Homepage
+* Search functionality
+* Cart
+* Checkout
+* Payment
+* Customer Account
+* Recommendation engine
+* Merchandising semantics
+* Admin redesign
+
+Phase 06B is foundations only.
+
+---
+
+# TASK 26 — NO FAKE DESIGN CONTENT
+
+Do not create fake content solely to showcase components.
+
+Do not introduce production:
+
+* fake Products
+* fake discounts
+* fake medical copy
+* fake campaigns
+* fake ratings
+
+Narrow test fixtures are allowed in tests only.
+
+---
+
+# TASK 27 — COMPONENT DEMONSTRATION
+
+Do NOT add Storybook automatically.
+
+If Storybook already exists and is approved, it may be used.
+
+If it does not exist:
+
+do not add it solely to demonstrate foundational components.
+
+Use the existing test architecture.
+
+Do not expose a public `/design-system` production route.
+
+---
+
+# TASK 28 — ACCESSIBILITY VALIDATION
+
+Use existing tooling where practical.
+
+Validate foundational semantics.
+
+Do not claim full WCAG compliance.
+
+At minimum test relevant:
+
+* Button semantics
+* disabled controls
+* accessible IconButton names
+* Input label relationship
+* Input error relationship
+* focus behavior where testable
+* semantic loading/error states
+* RTL reading structure where practical
+
+Avoid meaningless snapshot-only tests.
+
+---
+
+# TASK 29 — RESPONSIVE VALIDATION
+
+Validate representative foundational behavior at canonical:
+
+* mobile viewport
+* desktop viewport
+
+Use targeted browser/component validation only if efficient within existing tooling.
+
+Do not run the complete commerce E2E suite.
+
+---
+
+# VISUAL VALIDATION POLICY
+
+No approved pixel-perfect final screenshots exist.
+
+Therefore:
+
+Do NOT claim pixel-perfect matching.
+
+Validate:
+
+* canonical token use
+* hierarchy
+* consistency
+* responsive behavior
+* accessibility
+* RTL behavior
+
+Future human-approved implementation screenshots may become visual-regression baselines.
+
+Those baselines must not be described as recovered historical mockups.
+
+---
+
+# TASK 30 — DEPENDENCY DISCIPLINE
+
+Prefer:
+
+ZERO new runtime dependencies.
+
+If a dependency is genuinely required, document:
+
+* package
+* exact reason
+* runtime/dev
+* alternative considered
+* bundle impact if relevant
+* license/provenance if asset-related
+
+Do not install libraries for trivial platform capabilities.
+
+Do not perform unrelated upgrades.
+
+---
+
+# TASK 31 — IMPLEMENTATION DOCUMENTATION
+
+Create/update:
+
+`docs/implementation/phase-06b-ui-foundation.md`
+
+Record:
+
+* implementation location
+* token categories
+* typography strategy
+* component list
+* server/client classification
+* RTL implementation
+* accessibility behavior
+* package-boundary decision
+* dependencies added
+* limitations
+* Phase 06C dependencies
+
+Keep it implementation-oriented.
+
+---
+
+# TASK 32 — CANONICAL TOKEN CHANGE CONTROL
+
+If implementation requires changing a Phase 06A recommended token:
+
+update:
+
+`docs/design/canonical-design-tokens.md`
+
+Record:
+
+Previous Recommendation
+
+Reason for Change
+
+New Recommendation
+
+Trade-offs
+
+Do not silently change canonical recommendations.
+
+Recovered requirements require stronger justification to modify.
+
+---
+
+# TASK 33 — CROSS-FUNCTIONAL CONFORMANCE CHECK
+
+Before finalizing, explicitly verify:
+
+## Founder / Business
+
+* scope remained UI foundation only
+* no unresolved commercial policy was invented
+
+## Technology
+
+* architecture boundaries remained intact
+* server/client boundaries remain disciplined
+* no unnecessary dependencies/frameworks were introduced
+
+## Marketing
+
+* design tokens remain adjustable
+* no unsupported marketing claims were created
+* recovered vs recommended design decisions remain distinguishable
+
+## Sales
+
+* Pricing remains authoritative
+* Inventory remains authoritative
+* no merchandising semantics were invented
+
+Record material findings in the validation report.
+
+---
+
+# TASK 34 — ARCHITECTURE CONFORMANCE
+
+Verify:
+
+* Storefront does not access PostgreSQL directly
+* no domain authority moved into UI
+* no Pricing logic duplicated
+* no Inventory logic duplicated
+* no Search business functionality created
+* no client-owned commerce truth created
+* no unnecessary UI package introduced
+* no excessive `"use client"` expansion
+* no obsolete platform introduced
+
+---
+
+# TEST STRATEGY
+
+This is a:
+
+TIER 2 — TARGETED UI FOUNDATION VALIDATION
+
+phase.
+
+Run the smallest checks that reliably validate changed scope.
+
+---
+
+# REQUIRED VALIDATION
+
+Run actual repository-native equivalents for:
+
+1. affected Storefront lint
+2. affected Storefront typecheck
+3. targeted UI/component tests
+4. relevant accessibility validation if currently configured
+5. Storefront production build
+6. targeted responsive/component validation where practical
+7. documentation validation
+8. `git diff --check`
+9. dependency/lockfile diff inspection
+10. Git status inspection
+
+Do not claim checks that were not executed.
+
+---
+
+# DO NOT RUN BY DEFAULT
+
+Unless a direct Phase 06B change requires them, do NOT run:
+
+* clean dependency install
+* PostgreSQL clean migrations
+* full database integration suite
+* Pricing integration suite
+* Inventory integration suite
+* Media/S3 integration suite
+* Transactional Outbox suite
+* pg-boss tests
+* Worker integration suite
+* full API integration suite
+* Admin full test suite
+* complete Chromium commerce E2E
+* performance benchmark suite
+* full dependency security audit
+
+Do not spend compute proving unchanged backend behavior.
+
+---
+
+# CONDITIONAL ESCALATION
+
+If a targeted check reveals a possible cross-system regression:
+
+run the next-smallest relevant validation.
+
+Example:
+
+Storefront generated-client compile problem
+
+→ run API-contract/generated-client validation
+
+NOT:
+
+→ run full PostgreSQL + Outbox + Media + E2E suite
+
+Escalate proportionally.
+
+---
+
+# RUNTIME SCOPE WARNING
+
+Avoid modifications to:
+
+* API business logic
+* Admin business behavior
+* database migrations
+* Product domain
+* Pricing domain
+* Inventory domain
+* Media
+* Outbox
+* Worker
+* authentication
+* RBAC
+
+If one becomes genuinely necessary:
+
+document why before modifying it.
+
+Treat such a need as a Phase 06B scope warning.
+
+---
+
+# PHASE 06B VALIDATION REPORT
+
+Create:
+
+`docs/testing/phase-06b-validation.md`
+
+Include:
+
+## Design Token Implementation
+
+PASS / FAIL
+
+## Typography
+
+PASS / FAIL
+
+## Color System
+
+PASS / FAIL
+
+## Spacing / Geometry
+
+PASS / FAIL
+
+## Layout Foundations
+
+PASS / FAIL
+
+## Responsive Foundation
+
+PASS / FAIL
+
+## RTL Foundation
+
+PASS / FAIL
+
+## Focus System
+
+PASS / FAIL
+
+## Buttons
+
+PASS / FAIL
+
+## Form Foundations
+
+PASS / FAIL
+
+## Feedback Components
+
+PASS / FAIL
+
+## Accessibility Utilities
+
+PASS / FAIL
+
+## Server / Client Boundaries
+
+PASS / FAIL
+
+## Dependency Discipline
+
+PASS / FAIL
+
+## Founder / Business Guardrails
+
+PASS / FAIL
+
+## Marketing Guardrails
+
+PASS / FAIL
+
+## Sales / Commercial Guardrails
+
+PASS / FAIL
+
+## Storefront Typecheck
+
+PASS / FAIL
+
+## Targeted Tests
+
+PASS / FAIL
+
+## Storefront Production Build
+
+PASS / FAIL
+
+## Documentation
+
+PASS / FAIL
+
+## Architecture Conformance
+
+PASS / FAIL
+
+## Runtime Scope Compliance
+
+PASS / FAIL
+
+## Phase 06C Readiness
+
+PASS / FAIL
+
+Every PASS must reference actual evidence.
+
+---
+
+# STOP CONDITIONS
+
+Do NOT force PASS.
+
+Report FAIL or PARTIAL if:
+
+1. canonical design specification contains an unresolved blocking contradiction
+2. typography requires an unresolved unsafe/unlicensed asset decision
+3. implementation requires a major unapproved dependency
+4. Design System unexpectedly requires backend architecture changes
+5. RTL cannot be correctly supported without structural redesign outside scope
+6. foundational components require excessive client JavaScript
+7. Storefront production build fails
+8. foundational accessibility is materially broken
+9. commercial/domain truth would need to move into UI
+10. scope cannot be completed without implementing later-phase components
+
+Give the smallest corrective recommendation.
+
+---
+
+# PROJECT STATUS
+
+If Phase 06B passes:
+
+update:
+
+`docs/project-status.md`
+
+to:
+
+Phase 06B:
+Complete
+
+Next Phase:
+06C — Production Storefront Shell
+
+Do NOT start 06C automatically.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 06B Status
+
+PASS / PARTIAL / FAIL
+
+## Git / Scope
+
+Confirm branch and major changed areas.
+
+## Design System Location
+
+Explain where the foundations were implemented and why.
+
+## Package Boundary Decision
+
+Explain whether UI remained Storefront-local or a shared package was justified.
+
+## Dependencies
+
+List every added dependency.
+
+If none:
+
+`No new dependencies.`
+
+## Design Tokens
+
+Summarize:
+
+* colors
+* typography
+* spacing
+* radii
+* borders
+* elevation
+* layout
+* breakpoints
+
+Clearly distinguish any implementation recommendation changes.
+
+## Typography
+
+Explain:
+
+* Vazirmatn status
+* provenance
+* self-hosting status
+* fallback
+* remaining limitation
+
+## RTL
+
+Summarize actual RTL/bidi implementation.
+
+## Layout Foundations
+
+List implemented primitives/patterns.
+
+## Components Implemented
+
+List actual foundational components only.
+
+## Server / Client Boundaries
+
+List client components and explain why each requires the client boundary.
+
+State whether any unnecessary clientification was found and corrected.
+
+## Accessibility
+
+Summarize implemented:
+
+* semantics
+* focus
+* labels
+* keyboard behavior
+* reduced motion
+* target sizing
+
+## Responsive
+
+Summarize implemented responsive foundations and checks.
+
+## Founder / Business Review
+
+Confirm no feature/business scope creep.
+
+## Marketing Review
+
+Confirm:
+
+* no unsupported claims
+* no analytics semantics invented
+* recommended tokens remain adjustable
+
+## Sales / Commercial Review
+
+Confirm:
+
+* Pricing remains authoritative
+* Inventory remains authoritative
+* no merchandising semantics invented
+
+## Current PLP / PDP Impact
+
+State exactly whether existing Phase 05 PLP/PDP changed:
+
+* visually
+* structurally
+* behaviorally
+
+## Tests / Validation
+
+List ONLY checks actually executed.
+
+Explicitly list intentionally skipped expensive backend suites.
+
+## Storefront Production Build
+
+PASS / FAIL
+
+## Architecture Conformance
+
+PASS / FAIL
+
+## Runtime Scope
+
+Confirm whether API/domain/database/worker remained unchanged.
+
+## Dependency Discipline
+
+Confirm foundation pins remain unchanged unless explicitly documented.
+
+## Technical Debt / Limitations
+
+List only actual remaining issues.
+
+## Phase 06C Readiness
+
+PASS / FAIL
+
+## Files Created / Updated
+
+Summarize major files.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no final Header implemented
+* no final Footer implemented
+* no final Navigation implemented
+* no ProductCard implemented
+* no final PLP implemented
+* no final PDP implemented
+* no Homepage implemented
+* no Search functionality implemented
+* no Cart implemented
+* no Checkout implemented
+* no Payment implemented
+* no Admin redesign implemented
+* no merchandising semantics invented
+* no commerce architecture changed
+* no obsolete commerce/CMS platform introduced
+* no unnecessary full backend test suite executed
+
+## Next Phase
+
+If PASS:
+
+06C — Production Storefront Shell
