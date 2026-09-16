@@ -1,0 +1,338 @@
+// Tier 2: real production renderer/gateway with isolated test-only public DTO transport.
+// No database, Admin, owner integration or production fixture route.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { chromium } from '@playwright/test';
+import {
+  navigation,
+  category,
+  product,
+} from '../../apps/storefront/.test-build/test/shell.fixture.js';
+import { root, assertRuntime, spawnCommand } from './process.mjs';
+import { waitReady, closeChildren } from './applications.mjs';
+
+assertRuntime();
+const output = resolve(root, 'test-results/phase-06c');
+await mkdir(output, { recursive: true });
+let navigationFails = false;
+let emptyNavigation = false;
+const requests = [];
+const api = createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  requests.push(url.pathname + url.search);
+  let status = 200;
+  let body;
+  if (url.pathname.endsWith('/navigation')) {
+    status = navigationFails ? 503 : 200;
+    body = emptyNavigation ? { ...navigation, categories: [] } : navigation;
+  } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
+  else if (url.pathname.endsWith('/storefront/route')) {
+    const path = url.searchParams.get('path');
+    const kind = path === '/category/' ? 'category' : path === '/product/' ? 'product' : null;
+    if (kind) body = { kind, resourceId: kind };
+    else if (path === '/old-product/') body = { kind: 'redirect', redirectPath: '/product/' };
+    else status = path === '/outage/' ? 503 : 404;
+  } else if (url.pathname.endsWith('/products/product')) body = product;
+  else if (url.pathname.endsWith('/categories/category/page')) {
+    const page = Number(url.searchParams.get('page') ?? 1);
+    if (page > 2) status = 404;
+    else
+      body = {
+        ...category,
+        pageInfo: { ...category.pageInfo, page },
+        seo: { ...category.seo, canonicalPath: '/category/' + (page === 1 ? '' : '?page=2') },
+      };
+  } else status = 404;
+  res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  res.end(
+    JSON.stringify(
+      status >= 400 ? { code: status === 404 ? 'NotFound' : 'ServiceUnavailable' } : body,
+    ),
+  );
+});
+api.listen(0, '127.0.0.1');
+await once(api, 'listening');
+async function freePort() {
+  const server = createServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const port = server.address().port;
+  await new Promise((done) => server.close(done));
+  return port;
+}
+const port = await freePort();
+let internalPort = await freePort();
+while (internalPort === port) internalPort = await freePort();
+const origin = `http://127.0.0.1:${port}`;
+const inherited = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !/^(DARO_|VITE_|NEXT_PUBLIC_)/.test(key)),
+);
+const child = spawnCommand(process.execPath, ['scripts/foundation/serve-storefront.mjs'], {
+  env: {
+    ...inherited,
+    NODE_ENV: 'production',
+    DARO_ENV: 'test',
+    PORT: String(port),
+    HOSTNAME: '127.0.0.1',
+    DARO_STOREFRONT_INTERNAL_PORT: String(internalPort),
+    DARO_API_ORIGIN: `http://127.0.0.1:${api.address().port}`,
+    DARO_PUBLIC_ORIGIN: origin,
+  },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+// Output contains fixture data only; cap it and report only on failure.
+let logs = '';
+for (const stream of [child.stdout, child.stderr])
+  stream.on('data', (data) => {
+    logs = (logs + data).slice(-10000);
+  });
+let browser;
+const channel = process.argv.find((value) => value.startsWith('--channel='))?.slice(10);
+if (channel && !['chrome', 'msedge'].includes(channel))
+  throw new Error('Unsupported browser channel');
+const require = createRequire(import.meta.url);
+const evidence = {
+  channel: channel ?? 'pinned Chromium',
+  playwright: require('@playwright/test/package.json').version,
+  viewports: [],
+  checks: [],
+};
+try {
+  await waitReady(origin, [child]);
+  browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+  evidence.browser = browser.version();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const path of ['/', '/category/', '/product/', '/foundation/', '/missing/']) {
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), path === '/missing/' ? 404 : 200, path);
+    for (const role of ['banner', 'main', 'contentinfo'])
+      assert.equal(await page.getByRole(role).count(), 1, path + ' ' + role);
+    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    assert.equal(await page.locator('header h1, footer h1').count(), 0);
+    assert.equal(
+      await page.getByRole('navigation', { name: 'راهبری اصلی', exact: true }).count(),
+      1,
+    );
+    const hrefs = await page
+      .locator('header a, footer a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    assert.ok(hrefs.every((href) => ['/', '/#categories'].includes(href)));
+    assert.equal(await page.locator('header [aria-current=page]').count(), path === '/' ? 1 : 0);
+    if (path === '/product/') {
+      assert.match(await page.locator('main').innerText(), /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰.*ریال/s);
+      assert.match(await page.locator('main').innerText(), /ناموجود/);
+      assert.equal(
+        await page.locator('link[rel=canonical]').getAttribute('href'),
+        origin + '/product/',
+      );
+      const json = JSON.parse(
+        await page.locator('script[type="application/ld+json"]').textContent(),
+      );
+      assert.deepEqual(json, product.structuredData[0]);
+    }
+    if (path === '/foundation/')
+      assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+  }
+  evidence.checks.push(
+    'Built Home/PLP/PDP/technical/404: one main/H1, named landmarks, real anchors, server-known current state, exact IRR/zero stock, canonical and JSON-LD parity, technical noindex',
+  );
+  // Exercise native links and focus with JS disabled as well as normal rendering.
+  const noJs = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const plain = await noJs.newPage();
+  await plain.goto(origin + '/product/');
+  await plain
+    .getByRole('navigation', { name: 'راهبری اصلی', exact: true })
+    .getByRole('link', { name: 'دسته‌بندی‌ها' })
+    .click();
+  assert.equal(new URL(plain.url()).hash, '#categories');
+  assert.equal(await plain.locator('#categories a').getAttribute('href'), '/category/');
+  await plain.locator('#categories a').click();
+  assert.equal(new URL(plain.url()).pathname, '/category/');
+  await noJs.close();
+  for (const [width, height] of [
+    [320, 800],
+    [390, 844],
+    [767, 900],
+    [768, 1024],
+    [769, 900],
+    [844, 390],
+    [1023, 900],
+    [1024, 900],
+    [1025, 900],
+    [1279, 900],
+    [1280, 900],
+    [1281, 900],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/product/');
+    const geometry = await page.evaluate(() => {
+      const box = (el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.x,
+          y: r.y,
+          width: r.width,
+          height: r.height,
+          right: r.right,
+          bottom: r.bottom,
+        };
+      };
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        header: box(document.querySelector('header')),
+        main: box(document.querySelector('main')),
+        footer: box(document.querySelector('footer')),
+        brand: box(document.querySelector('.shell-brand')),
+        links: [...document.querySelectorAll('header nav a, footer a')].map(box),
+        navDisplay: getComputedStyle(document.querySelector('header ul')).display,
+        gutter: getComputedStyle(document.querySelector('.shell-identity')).paddingInlineStart,
+      };
+    });
+    assert.equal(geometry.overflow, false, String(width));
+    assert.equal(geometry.navDisplay, width < 1024 ? 'grid' : 'flex');
+    assert.ok(geometry.brand.width >= 44 && geometry.brand.height >= 44);
+    assert.ok(
+      geometry.links.every((r) => r.width >= 44 && r.height >= 44 && r.x >= 0 && r.right <= width),
+    );
+    assert.ok(geometry.links[0].x > geometry.links[1].x, 'RTL visual order matches DOM');
+    assert.ok(geometry.links[0].x >= geometry.links[1].right, 'Header targets do not overlap');
+    assert.ok(
+      geometry.main.y >= geometry.header.bottom && geometry.footer.y >= geometry.main.bottom - 1,
+    );
+    // Native first Tab, Enter skip and subsequent Tab must bypass all header links.
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('href'), '#main-content');
+    const skip = await page.locator(':focus').boundingBox();
+    assert.ok(skip.y >= 0 && skip.height >= 44 && skip.width > 44);
+    assert.equal(
+      await page.locator(':focus').evaluate((el) => getComputedStyle(el).outlineWidth),
+      '3px',
+    );
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content');
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('main :focus').count());
+    const focus = await page.locator(':focus').boundingBox();
+    assert.ok(focus.y >= 0 && focus.y + focus.height <= height);
+    evidence.viewports.push({ width, height, ...geometry });
+    if ([390, 1280].includes(width)) {
+      await page.goto(origin + '/product/');
+      await page.screenshot({ path: resolve(output, `shell-${width}.png`), fullPage: true });
+    }
+  }
+  evidence.checks.push(
+    '13 viewports and 48/64/80rem edges: target sizes, no collisions/overflow, RTL order, footer/main geometry, keyboard skip focus and next Tab',
+  );
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(origin + '/');
+  await page.addStyleTag({
+    content:
+      'html { font-size:200%; } body { line-height:1.5; } p { margin-block-end:2em; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.screenshot({ path: resolve(output, 'shell-320-text-200.png'), fullPage: true });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.keyboard.press('Tab');
+  assert.equal(
+    await page.locator(':focus').evaluate((el) => getComputedStyle(el).outlineStyle),
+    'solid',
+  );
+  assert.equal(
+    await page.locator('header').evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  );
+  evidence.accessibilityTree = await page.locator('body').ariaSnapshot();
+  evidence.checks.push(
+    'No-JS directory navigation; 320px plus 200% text/increased spacing; reduced motion and forced-colors focus; accessibility tree captured',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
+  await page.goto(origin);
+  const ratios = await page.locator('header a, footer a, footer p').evaluateAll((elements) => {
+    const luminance = (color) => {
+      const values = color
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number)
+        .map((n) => {
+          const c = n / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+      return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+    };
+    return elements.map((element) => {
+      let ancestor = element;
+      let background;
+      do {
+        background = getComputedStyle(ancestor).backgroundColor;
+        ancestor = ancestor.parentElement;
+      } while (background === 'rgba(0, 0, 0, 0)' && ancestor);
+      const values = [luminance(getComputedStyle(element).color), luminance(background)].sort(
+        (a, b) => b - a,
+      );
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+  });
+  assert.ok(ratios.every((ratio) => ratio >= 4.5));
+  evidence.minimumShellTextContrast = Math.min(...ratios);
+  evidence.checks.push(
+    'Rendered brand, navigation, current-page and footer text contrast meets 4.5:1',
+  );
+  // Route/status contracts are verified through the unchanged production gateway.
+  for (const [path, expected] of [
+    ['/category/?page=2', 200],
+    ['/category/?page=3', 404],
+    ['/category/?page=0', 404],
+    ['/category/?q=x', 404],
+    ['/search/', 404],
+    ['/cart/', 404],
+    ['/account/', 404],
+    ['/old-product/', 308],
+    ['/outage/', 503],
+  ]) {
+    const response = await fetch(origin + path, { redirect: 'manual' });
+    assert.equal(response.status, expected, path);
+    if (expected === 308) assert.equal(response.headers.get('location'), '/product/');
+    if (expected === 503) {
+      assert.match(response.headers.get('cache-control'), /no-store/);
+      assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    }
+  }
+  emptyNavigation = true;
+  assert.match(await (await fetch(origin)).text(), /دسته‌بندی منتشرشده‌ای وجود ندارد/);
+  emptyNavigation = false;
+  navigationFails = true;
+  const offset = requests.length;
+  assert.equal((await fetch(origin + '/product/')).status, 200);
+  assert.equal(
+    requests.slice(offset).some((path) => path.endsWith('/navigation')),
+    false,
+  );
+  assert.equal((await fetch(origin)).status, 503);
+  evidence.checks.push(
+    'Pagination/invalid query/alias/404/outage status; successful empty directory distinct from 503; navigation outage does not affect PDP or trigger shell fetch',
+  );
+  assert.deepEqual(errors, []);
+  await writeFile(resolve(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
+  console.log(
+    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c`,
+  );
+} catch (error) {
+  console.error(logs);
+  throw error;
+} finally {
+  await browser?.close();
+  await closeChildren([child]);
+  api.closeAllConnections();
+  await new Promise((done) => api.close(done));
+}

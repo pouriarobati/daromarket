@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { StorefrontShell } from '../src/shell/StorefrontShell.js';
+import { CategoryContent, ProductContent } from '../src/CommerceDocument.js';
+import { category, product } from './shell.fixture.js';
+
+await test('shell supplies landmarks, early skip target and only verified route destinations', () => {
+  const html = renderToStaticMarkup(createElement(StorefrontShell, { children: 'content' }));
+  for (const tag of ['header', 'main', 'footer'])
+    assert.equal((html.match(new RegExp('<' + tag + '\\b', 'g')) ?? []).length, 1);
+  assert.doesNotMatch(html, /<h1\b|<button\b|<input\b|role="(?:search|dialog|menu)"/);
+  assert.ok(html.indexOf('href="#main-content"') < html.indexOf('<header'));
+  assert.match(html, /<main id="main-content" tabindex="-1"/);
+  assert.match(html, /aria-label="دارومارکت، خانه"/);
+  const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(new Set(destinations), new Set(['#main-content', '/', '/#categories']));
+  assert.doesNotMatch(html, /search|cart|account|admin|checkout|payment|foundation/);
+});
+
+await test('current Home state is server-known and never incorrectly marks Product or 404 as Home', () => {
+  for (const path of ['/', '/product/', undefined]) {
+    const html = renderToStaticMarkup(
+      createElement(StorefrontShell, { currentPath: path, children: 'content' }),
+    );
+    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 2 : 0);
+  }
+});
+
+await test('shell preserves page-owned headings, exact IRR, zero stock, content and pagination', () => {
+  for (const content of [
+    createElement(CategoryContent, { data: category }),
+    createElement(ProductContent, { data: product }),
+  ]) {
+    const html = renderToStaticMarkup(
+      createElement(StorefrontShell, { currentPath: '/product/', children: content }),
+    );
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+    assert.equal((html.match(/<main\b/g) ?? []).length, 1);
+    assert.match(html, /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰/);
+    assert.match(html, /ریال/);
+    assert.match(html, /ناموجود/);
+  }
+  const plp = renderToStaticMarkup(createElement(CategoryContent, { data: category }));
+  assert.match(plp, /rel="next" href="\/category\/\?page=2"/);
+  const pdp = renderToStaticMarkup(createElement(ProductContent, { data: product }));
+  assert.match(pdp, /متن اصلی محصول/);
+  assert.match(pdp, /خرید آنلاین در این مرحله فعال نیست/);
+});

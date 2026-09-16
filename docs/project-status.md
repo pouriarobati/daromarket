@@ -1,8 +1,12 @@
 # Project status
 
-Updated: 2026-09-15.
+Updated: 2026-09-16.
 
 ## Current Phase
+
+Phase 06C: **Complete — supported Shell subset accepted (PASS)** through Phase 06C.1 scope closure. The existing server Header/text brand, Home/category-directory navigation, main/skip boundary and minimal truthful Footer satisfy the accepted production stage scope. See [accepted subset and V1 navigation policy](implementation/phase-06c-storefront-shell.md#accepted-supported-subset) and [closure validation](testing/phase-06c-validation.md#phase-06c1-scope-closure). Original PARTIAL and runtime evidence remain preserved: eight Storefront tests, production build and 13-viewport browser checks passed in 06C, not rerun during this documentation-only closure. No runtime changes, new dependencies, commits or deployment. Manual accessibility/device/visual-review limitations remain documented. Ready for **06D.0 — Product Discovery & ProductCard Business Rules Closure only**; neither it nor 06D implementation has started. The earlier phase summaries below remain historical.
+
+Current deferred capabilities: public Search, curated category navigation, Cart, Account, mobile bottom navigation and expanded verified Footer content. They are future feature/IA/content dependencies, not Phase 06C completion failures.
 
 Phase 06B: **Complete (PASS)** - Production Design System & UI Foundations. Storefront-local semantic tokens, base/layout/RTL/focus styles, native controls and feedback primitives are implemented under the [06B brief](implementation/phase-06b-request.original.txt). See [implementation](implementation/phase-06b-ui-foundation.md) and [targeted validation](testing/phase-06b-validation.md). No new dependencies or client boundaries; Phase 05 commerce behavior remains unchanged. Font binaries and human assistive-technology/visual-baseline review remain documented limitations. No commit or deployment.
 
@@ -65,11 +69,25 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
 - Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
-- Final Storefront page/shell implementation remains not started. Phase 06B foundations are implemented and validated; screenshot candidates await human baseline approval. Final screenshot-to-source matching remains unavailable.
+- Final Storefront page implementation remains not started. Phase 06C supported shell is complete and accepted through 06C.1; Phase 06B foundations remain implemented and validated. Future expanded Shell capabilities are deferred. Screenshot candidates still await human visual-baseline approval; final screenshot-to-source matching remains unavailable.
 
 ## Next Phase
 
-**06C - Production Storefront Shell. Foundation readiness: PASS.** Begin only with new authorization; 06C was not started. Follow the [shell specification](design/storefront-shell-spec.md) and [06B handoff](implementation/phase-06b-ui-foundation.md#limitations-and-phase-06c-dependencies). Public Search, Cart/customer identity and governed links/content remain explicit capability gates.
+**06D.0 — Product Discovery & ProductCard Business Rules Closure. Planning-gate readiness: PASS.** Do not proceed directly to 06D implementation or start 06D.0 automatically. A separate request must first resolve ProductCard information hierarchy, availability/discount presentation, Product badges, New/Bestseller/Popular/Featured semantics if used, related/recommended semantics, ordering/ranking ownership and Catalog/Pricing/Inventory field ownership. Undefined labels/features stay absent. This records the required gate without choosing its business rules. See [mandatory next planning gate](implementation/phase-06c-storefront-shell.md#mandatory-next-planning-gate-06d0).
+
+## Phase06C.1 closure
+
+- Accepted the existing Home/category-directory navigation and minimal truthful Footer; Search/Cart/Account remain gated and curated/bottom navigation deferred.
+- Superseded the original PARTIAL completion interpretation while preserving the original report and all technical evidence.
+- Updated five documentation files only; verified application/tooling diff and dependency/lockfile preservation. No runtime tests/build/browser harness rerun, commit or deployment.
+- [Closure assessment](testing/phase-06c-validation.md#phase-06c1-scope-closure): PASS for supported Shell completion and readiness for 06D.0 planning only.
+
+## Phase06C delivered
+
+- Pure server shell with named navigation, accessible text Home link, stable single main/skip target and a small responsive Footer; no new client files or dependencies.
+- Real Home and existing API-backed directory navigation without invented category selection, Search, Cart/count, Account or trust content.
+- Eight Node tests; affected lint/typecheck/build; built renderer and gateway browser checks across 13 widths, no-JS navigation, keyboard/focus/contrast and targeted PLP/PDP/SEO/status preservation.
+- [Original validation and manual limitations](testing/phase-06c-validation.md) remain historical; [06C.1 closure](testing/phase-06c-validation.md#phase-06c1-scope-closure) accepts the supported Shell subset as Complete (PASS). No human visual-baseline approval, full WCAG certification, commit or deployment claimed.
 
 ## Phase06B delivered
 

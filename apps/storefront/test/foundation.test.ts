@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FoundationPage } from '../src/FoundationPage.js';
+import { StorefrontShell } from '../src/shell/StorefrontShell.js';
 import { loadStorefrontConfig } from '../src/config/server.js';
 await test('technical server render expresses availability accessibly', () => {
   assert.match(
-    renderToStaticMarkup(createElement(FoundationPage, { available: true })),
-    /<main>.*Service available/,
+    renderToStaticMarkup(
+      createElement(StorefrontShell, {
+        currentPath: '/foundation',
+        children: createElement(FoundationPage, { available: true }),
+      }),
+    ),
+    /<main\b[^>]*>.*Service available/,
   );
   assert.match(
     renderToStaticMarkup(createElement(FoundationPage, { available: false })),
