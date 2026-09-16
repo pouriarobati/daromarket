@@ -1,8 +1,7 @@
-/* Temporary Phase 05 page presentation. Final shell/PLP/PDP belong to 06C/E/F.
+/* Temporary Phase 05 page presentation. Final PLP/PDP belong to 06E/F.
    The legacy 600px product/media boundary is intentionally retained together
    with CommerceDocument's sizes contract until the page presentation phase. */
-header,
-main {
+main:not(.shell-main) {
   inline-size: 100%;
   max-inline-size: var(--layout-container);
   margin-inline: auto;
@@ -26,7 +25,7 @@ picture {
 .products h2 {
   font-size: 1.2rem;
 }
-nav a {
+main nav a {
   display: inline-block;
   padding: var(--space-2);
   min-inline-size: var(--control-min-block-size);

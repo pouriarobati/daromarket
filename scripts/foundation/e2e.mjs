@@ -49,7 +49,7 @@ try {
   ])
     await waitReady(url, services.children);
   const html = await (await fetch('http://127.0.0.1:3000/foundation/')).text();
-  assert.match(html, /<main>.*Daromarket foundation/);
+  assert.match(html, /<main\b[^>]*>.*Daromarket foundation/);
   assert.match(html, /Service available/);
   assert.match(html, /noindex/);
   // The default is Playwright's pinned Chromium. An installed browser is never silently substituted.

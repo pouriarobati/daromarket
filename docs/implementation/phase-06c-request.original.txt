@@ -1,0 +1,1334 @@
+# PHASE 06C — PRODUCTION STOREFRONT SHELL
+
+You are implementing the production Storefront Shell for the new Daromarket platform.
+
+Phases 00–05 are complete.
+
+Phase 06A:
+PASS — canonical design specification recovered and finalized.
+
+Phase 06B:
+PASS — production Design System and UI foundations implemented, independently reviewed, and committed.
+
+Phase 06C is now authorized.
+
+This phase implements the persistent Storefront experience:
+
+* Header
+* Brand/Home affordance
+* Primary navigation
+* Search affordance only where supported
+* Responsive/mobile navigation
+* Main-content shell
+* Skip navigation
+* Footer
+* Shell-level accessibility
+* Shell-level responsive behavior
+
+This phase does NOT implement Product Discovery, ProductCard, final PLP, final PDP, Homepage merchandising, Search business functionality, Cart, Checkout, Payment or Account features.
+
+---
+
+# SESSION / GIT
+
+Expected branch:
+
+`phase/06c-storefront-shell`
+
+Work in the existing Daromarket repository.
+
+Do NOT create commits.
+
+The human will review the implementation before commit.
+
+Before modifying files:
+
+* confirm current branch
+* confirm working tree state
+* identify the Phase 06B baseline commit
+
+If the branch or baseline is unexpected, document it before proceeding.
+
+---
+
+# CROSS-FUNCTIONAL GATE
+
+Phase 06C has passed review from:
+
+* Founder / Business
+* Technology / Architecture
+* Marketing / SEO
+* Sales / Commercial
+
+The phase is approved under one central condition:
+
+THE SHELL MUST REPRESENT REAL PLATFORM CAPABILITY.
+
+Do not turn future functionality into fake production UI.
+
+Specifically:
+
+* no dead Search
+* no fake Cart
+* no fake Cart count
+* no fake Account state
+* no fake logged-in user
+* no fabricated category hierarchy
+* no fake campaign navigation
+* no links to nonexistent routes
+* no placeholder legal/trust claims presented as real
+
+A missing capability should remain explicitly gated rather than being visually simulated.
+
+---
+
+# AUTHORITY ORDER
+
+Use:
+
+1. Current ADRs and architecture
+2. Current API/domain contracts
+3. Validated Phase 05 Storefront behavior
+4. Phase 06A canonical design specifications
+5. Phase 06B Design System implementation
+6. Explicit Phase 06C implementation decisions
+
+Do not resurrect historical architecture or outdated redesign recommendations.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before implementation read:
+
+1. `AGENTS.md`
+2. `README.md`
+3. `docs/project-status.md`
+4. `docs/testing/phase-06b-validation.md`
+5. `docs/implementation/phase-06b-ui-foundation.md`
+6. `docs/design/canonical-design-principles.md`
+7. `docs/design/canonical-design-tokens.md`
+8. `docs/design/canonical-component-spec.md`
+9. `docs/design/storefront-shell-spec.md`
+10. `docs/design/mobile-experience-spec.md`
+11. `docs/design/responsive-contract.md`
+12. `docs/design/accessibility-review.md`
+13. `docs/design/seo-design-review.md`
+14. `docs/design/current-vs-target-ui.md`
+15. `docs/implementation/design-implementation-plan.md`
+
+Then inspect:
+
+* current Storefront layout/root
+* Phase 05 temporary Header/navigation
+* current public routes
+* current Category routes
+* current API-client capabilities relevant to navigation
+* current static assets/logo assets
+* current footer/help/legal routes if any
+* current UI foundations under the Phase 06B location
+* current `"use client"` boundaries
+* current Storefront tests
+* Git diff/status
+
+Do NOT assume Search, Cart, Account or navigation APIs exist.
+
+Verify.
+
+---
+
+# PHASE OBJECTIVE
+
+Build a production-grade persistent shell that provides:
+
+* clear Daromarket identity
+* Home navigation
+* useful navigation into CURRENTLY SUPPORTED Storefront destinations
+* strong Search discoverability ONLY when an actual Search capability exists
+* accessible responsive navigation
+* reliable main-content structure
+* trustworthy Footer using only real content/destinations
+* correct RTL behavior
+* SSR-friendly navigation
+* minimal client JavaScript
+* no layout instability
+
+The shell should be reusable across existing PLP/PDP routes and later Homepage/Search/Cart pages without requiring another architectural rewrite.
+
+---
+
+# NON-GOALS
+
+Do NOT implement:
+
+* ProductCard
+* Product collection components
+* Product recommendations
+* Search backend
+* Search results
+* autocomplete
+* Search ranking
+* Search analytics
+* Cart state
+* Cart count
+* Add to Cart
+* Checkout
+* Payment
+* Account authentication
+* Account dashboard
+* Wishlist
+* promotions
+* campaign engine
+* merchandising ranking
+* final Homepage
+* final PLP
+* final PDP
+* Admin redesign
+
+Do not blur phase boundaries.
+
+---
+
+# TASK 1 — AUDIT CURRENT SHELL
+
+Before replacement, document the current shell.
+
+Create:
+
+`docs/implementation/phase-06c-storefront-shell.md`
+
+Include:
+
+## Existing Phase 05 Shell
+
+## Existing Routes
+
+## Existing Navigation Capabilities
+
+## Unsupported Future Capabilities
+
+## Behavior to Preserve
+
+## Presentation to Replace
+
+## 06C Architecture
+
+Explicitly distinguish:
+
+* functional current route
+* future planned route
+* unavailable capability
+
+---
+
+# TASK 2 — NAVIGATION SOURCE OF TRUTH
+
+Navigation must use real platform information.
+
+Inspect whether the current public API/domain exposes a suitable category/navigation contract.
+
+If a current public Category contract safely supports navigation:
+
+reuse it.
+
+Do NOT duplicate Catalog truth in frontend code.
+
+If there is no suitable category-list/navigation contract:
+
+do NOT create a new backend API solely to make Phase 06C pass.
+
+Do NOT fabricate a taxonomy.
+
+Instead:
+
+* implement the shell with currently verifiable stable destinations
+* document the missing navigation-data capability
+* mark the relevant part PARTIAL if necessary
+
+A truthful limited navigation is preferable to fabricated completeness.
+
+---
+
+# TASK 3 — HEADER
+
+Implement the production Header using Phase 06B foundations.
+
+The Header should support, as justified by current capabilities:
+
+* Daromarket identity
+* link to Home where valid
+* primary Storefront navigation
+* Search entry where functional capability allows
+* other verified high-priority actions
+
+Requirements:
+
+* semantic `<header>`
+* appropriate `<nav>`
+* RTL-first
+* stable geometry
+* responsive behavior
+* keyboard accessible
+* crawlable links for SEO-relevant destinations
+* no unnecessary client hydration
+
+Do not overload the Header with low-priority links.
+
+---
+
+# TASK 4 — BRAND / LOGO
+
+Inspect repository assets.
+
+If an approved Daromarket logo asset exists:
+
+use it appropriately.
+
+If no approved logo asset exists:
+
+use a clean textual Daromarket brand treatment based on canonical typography.
+
+Do NOT:
+
+* generate a fake logo
+* download an arbitrary logo
+* redraw the legacy logo from memory
+* claim visual brand approval that does not exist
+
+The brand/home link must have an accessible name.
+
+Decorative images must not create duplicate screen-reader text.
+
+---
+
+# TASK 5 — SEARCH AFFORDANCE
+
+Canonical design strongly prioritizes Search.
+
+However:
+
+Search capability must not be fabricated.
+
+First verify the current public Search implementation/API.
+
+## If Search exists
+
+Implement the Shell integration using the actual contract.
+
+Do not redesign Search ranking/results in this phase.
+
+## If Search does NOT exist
+
+Do NOT create:
+
+* fake search submission
+* fake results
+* `/search` placeholder that returns 200
+* dead controls
+* inaccessible dummy SearchInput
+
+Do not mislead the user into believing Search works.
+
+You may preserve structural accommodation for a future Search entry only if it produces no false interactive affordance.
+
+Document the gap clearly.
+
+Search functionality itself remains a separate future capability.
+
+---
+
+# TASK 6 — CATEGORY / PRIMARY NAVIGATION
+
+Primary navigation should optimize product discovery without reproducing the current site's overly large taxonomy.
+
+Requirements:
+
+* concise
+* understandable
+* keyboard accessible
+* crawlable where links are SEO-relevant
+* data-authoritative
+* responsive
+* no hundreds-link mega-menu
+
+Do not expose every Category simply because the domain contains it.
+
+Do not invent which categories are strategically featured unless an approved IA rule exists.
+
+If ranking/selection semantics are missing, use only explicitly approved/stable top-level navigation behavior.
+
+---
+
+# TASK 7 — DESKTOP NAVIGATION
+
+Implement the canonical desktop shell.
+
+Evaluate:
+
+* brand/home
+* navigation hierarchy
+* Search position where available
+* utility actions where real
+* content width
+* sticky behavior where canonical spec recommends it
+
+Sticky behavior must not:
+
+* cover focused elements
+* cover anchor targets
+* create significant CLS
+* consume excessive viewport height
+* break zoom/reflow
+
+Use CSS before JavaScript where appropriate.
+
+---
+
+# TASK 8 — MOBILE HEADER
+
+Mobile is not a compressed desktop Header.
+
+Implement canonical mobile behavior.
+
+Prioritize:
+
+* clear identity
+* primary navigation access
+* Search discoverability when functional
+* adequate touch targets
+* low cognitive load
+
+Respect safe-area insets where relevant.
+
+Do not show unsupported actions just because historical designs expected them.
+
+---
+
+# TASK 9 — MOBILE NAVIGATION / DRAWER
+
+If a navigation drawer is required:
+
+implement it as a deliberately small interactive island.
+
+Prefer platform semantics where practical.
+
+Requirements:
+
+* semantic trigger
+* accessible name
+* correct `aria-expanded`/relationship where appropriate
+* keyboard opening
+* Escape closing
+* predictable initial focus
+* focus containment for a modal experience
+* focus restoration to trigger
+* scroll behavior
+* no inaccessible background interaction
+* usable at 200%/400% zoom
+* reduced-motion respect
+
+If native `<dialog>` is appropriate and compatible with project requirements, evaluate it before implementing a custom modal framework.
+
+Do NOT add a dependency for a basic drawer.
+
+---
+
+# TASK 10 — MOBILE BOTTOM NAVIGATION
+
+The recovered design direction mentions high-priority access such as:
+
+* Home
+* Search
+* Cart
+* Account
+
+BUT this is not permission to fabricate capabilities.
+
+Only render interactive destinations that currently exist and are valid.
+
+Never create:
+
+* fake Cart count
+* fake Account
+* dead Search tab
+* placeholder navigation route
+
+If current capability does not justify a production bottom navigation yet:
+
+document that decision instead of forcing the historical pattern.
+
+Recovered direction is subordinate to truthful current platform capability.
+
+---
+
+# TASK 11 — MAIN CONTENT LANDMARK
+
+Implement a stable Shell content boundary.
+
+Requirements:
+
+* exactly appropriate semantic main landmark
+* existing page content remains server-rendered
+* page-level H1 remains page-owned
+* Shell must NOT introduce a global H1
+* Shell must not change Product/Category SEO hierarchy
+
+Provide a stable target for Skip Navigation.
+
+---
+
+# TASK 12 — SKIP LINK
+
+Implement an accessible skip-to-main link.
+
+Requirements:
+
+* first/early focusable element
+* visually hidden until focused where appropriate
+* clearly visible on focus
+* target always exists
+* not obscured by sticky Header
+
+Test this behavior in a real browser.
+
+---
+
+# TASK 13 — FOOTER
+
+Implement a production Footer based only on real, approved information.
+
+Potential categories may include:
+
+* navigation
+* customer help
+* legal/policy
+* pharmacy/trust information
+* contact information
+
+BUT only include links/content actually available and verified.
+
+Do NOT invent:
+
+* license numbers
+* pharmacy credentials
+* regulatory badges
+* delivery promises
+* return guarantees
+* contact details
+* service hours
+* social accounts
+* certification claims
+
+Do not link to nonexistent policy/help pages.
+
+A smaller truthful Footer is preferable to a fake complete Footer.
+
+---
+
+# TASK 14 — SEO NAVIGATION CONTRACT
+
+Shell navigation must remain SEO-safe.
+
+Requirements:
+
+* important destinations use real anchors
+* `href` values resolve to real routes
+* no `href="#"` navigation
+* no JavaScript-only crawling requirement for essential links
+* no shell-level H1
+* no hidden keyword blocks
+* avoid duplicate navigation explosions
+* preserve canonical URL architecture
+* avoid adding query parameters for navigation without reason
+
+Mobile navigation may be interactive while still providing real anchor links.
+
+---
+
+# TASK 15 — CURRENT-PAGE STATE
+
+Where meaningful, provide current-page indication.
+
+Use semantic:
+
+`aria-current="page"`
+
+or appropriate navigation semantics.
+
+Do not rely on color alone.
+
+Avoid introducing a large client router-state dependency solely for Header highlighting.
+
+Use server-known path/state where practical.
+
+---
+
+# TASK 16 — RTL / BIDI
+
+Apply Phase 06B RTL foundations.
+
+Verify:
+
+* DOM reading order
+* tab order
+* logical spacing
+* directional icons
+* drawer side
+* breadcrumb/navigation direction
+* mixed Persian/Latin labels
+* SKU/code safety where Shell surfaces any
+
+Do not use transforms to fake RTL.
+
+---
+
+# TASK 17 — ICONS
+
+Use the smallest existing approved icon solution.
+
+Do not import a large icon library.
+
+If icons already exist:
+
+reuse them.
+
+If a trivial icon is required:
+
+prefer an appropriately scoped implementation.
+
+Every actionable icon requires an accessible label unless visible text provides it.
+
+Do not blindly mirror non-directional icons.
+
+---
+
+# TASK 18 — CLIENT BOUNDARY
+
+The Shell should remain server-first.
+
+Pure parts should remain Server Components where practical:
+
+* Header structure
+* Footer
+* navigation links
+* main shell
+
+Only genuinely interactive pieces should use client boundaries.
+
+Examples that MAY justify a client boundary:
+
+* modal/drawer state
+* interactive Search clear behavior if actually used
+
+Do not mark the root layout `"use client"`.
+
+Do not clientify all Header/Footer code because one mobile menu button needs state.
+
+Document every new `"use client"` boundary.
+
+---
+
+# TASK 19 — NO GLOBAL STATE LIBRARY
+
+Do not add Redux/Zustand/MobX/Context architecture merely for Shell navigation.
+
+Local UI state should remain local.
+
+No new runtime dependency should be required for basic navigation.
+
+---
+
+# TASK 20 — PERFORMANCE
+
+Protect:
+
+* LCP
+* CLS
+* INP
+* JS bundle size
+
+Specific concerns:
+
+* reserve Header geometry
+* avoid font-induced unexpected layout changes
+* keep SVG/icon footprint small
+* avoid unnecessary hydration
+* do not preload excessive resources
+* avoid giant navigation payloads
+
+Do not make unsupported performance claims.
+
+---
+
+# TASK 21 — PRESERVE PHASE 05 ROUTES
+
+Existing Phase 05 PLP/PDP behavior must remain intact.
+
+The Shell may wrap those pages.
+
+Do NOT alter:
+
+* Product rendering rules
+* pricing authority
+* availability behavior
+* Product structured data
+* Category result behavior
+* pagination semantics
+
+unless a Shell integration defect requires a minimal correction.
+
+Any such correction must be explicitly documented.
+
+---
+
+# TASK 22 — PRESERVE PHASE 06B FOUNDATIONS
+
+Use existing:
+
+* tokens
+* layout primitives
+* Button
+* IconButton
+* form primitives
+* feedback primitives
+* accessibility utilities
+
+Do not fork parallel design primitives inside Header/Footer.
+
+If 06C reveals a legitimate missing foundation:
+
+extend the Design System minimally.
+
+Document:
+
+Previous capability
+Reason
+New foundation
+Trade-off
+
+Do not create page-local duplicate primitives.
+
+---
+
+# TASK 23 — RESPONSIVE CONTRACT
+
+Test boundary behavior around canonical breakpoints.
+
+Do not test only:
+
+390px
+and
+1440px.
+
+Include values around actual transition points.
+
+Check:
+
+* nav collision
+* logo wrapping
+* control overlap
+* search width
+* drawer trigger transition
+* Footer wrapping
+* horizontal overflow
+* zoom/reflow
+
+Use the actual tokenized breakpoints established in 06B.
+
+---
+
+# TASK 24 — ACCESSIBILITY
+
+Target WCAG 2.2 AA implementation behavior.
+
+Explicitly validate:
+
+* landmarks
+* skip link
+* keyboard navigation
+* visible focus
+* mobile menu semantics
+* Escape behavior if drawer/modal
+* focus return
+* accessible names
+* current-page state
+* target size
+* reflow
+* reduced motion
+* contrast
+* no focus clipping by sticky elements
+
+Do not claim complete WCAG conformance from automation alone.
+
+Manual/screen-reader review may remain documented separately.
+
+---
+
+# TASK 25 — TESTS
+
+Add meaningful targeted tests.
+
+Avoid snapshots that merely freeze markup.
+
+Test behavior such as:
+
+## Server/markup tests
+
+* Shell has correct landmarks
+* no Shell-level H1
+* Logo/Home link semantics
+* valid navigation destinations
+* unsupported capabilities are not exposed as fake links
+* Footer contains no nonexistent destinations
+
+## Interactive tests
+
+If a mobile drawer exists:
+
+* trigger semantics
+* keyboard opening
+* Escape closes
+* focus behavior
+* focus restoration
+
+## Browser tests
+
+At representative and breakpoint-edge widths:
+
+* no horizontal overflow
+* Header controls do not collide
+* Footer reflows
+* touch targets remain valid
+* skip link is visible/focusable
+* sticky Header does not obscure focus
+* RTL positioning is correct
+
+Tests must validate behavior, not implementation trivia.
+
+---
+
+# TASK 26 — HUMAN REVIEW ARTIFACTS
+
+Because no approved pixel-perfect mockup exists, do not claim visual perfection.
+
+If practical, capture stable screenshots for HUMAN REVIEW only at representative:
+
+* mobile
+* desktop
+
+These are review artifacts, NOT historical approved baselines.
+
+Do not automatically commit large screenshot files unless existing project policy calls for it.
+
+Document any manual visual review still required.
+
+---
+
+# TASK 27 — CROSS-FUNCTIONAL REVIEW
+
+Before finalizing, perform a structured review.
+
+## Founder / Business
+
+Check:
+
+* Shell improves discovery
+* no scope creep
+* unsupported capability not implied
+
+## Technology
+
+Check:
+
+* server-first
+* minimal hydration
+* architecture preserved
+* no unnecessary dependency
+* Category/Nav source is authoritative
+
+## Marketing / SEO
+
+Check:
+
+* crawlable navigation
+* semantic landmarks
+* no duplicated/keyword-stuffed navigation
+* Header hierarchy does not interfere with page H1
+* Footer claims are real
+
+## Sales / Commercial
+
+Check:
+
+* no fake Cart
+* no fake promotions
+* no merchandising semantics
+* no popularity/bestseller assumptions
+
+Record this in the Phase 06C validation report.
+
+---
+
+# TASK 28 — DOCUMENTATION
+
+Create/update:
+
+`docs/implementation/phase-06c-storefront-shell.md`
+
+Document:
+
+* Shell architecture
+* component paths
+* navigation source
+* supported destinations
+* gated capabilities
+* server/client boundary
+* responsive behavior
+* sticky behavior
+* Footer source decisions
+* accessibility behavior
+* known limitations
+* dependencies for Phase 06D
+
+Keep it concise and implementation-oriented.
+
+---
+
+# TASK 29 — VALIDATION REPORT
+
+Create:
+
+`docs/testing/phase-06c-validation.md`
+
+Include evidence-based sections:
+
+## Git / Baseline
+
+PASS / FAIL
+
+## Header
+
+PASS / FAIL
+
+## Brand / Home
+
+PASS / FAIL
+
+## Primary Navigation
+
+PASS / PARTIAL / FAIL
+
+## Navigation Data Authority
+
+PASS / PARTIAL / FAIL
+
+## Search Integration
+
+PASS / GATED / FAIL
+
+## Mobile Navigation
+
+PASS / PARTIAL / FAIL
+
+## Footer
+
+PASS / PARTIAL / FAIL
+
+## Semantic Landmarks
+
+PASS / FAIL
+
+## Skip Navigation
+
+PASS / FAIL
+
+## RTL
+
+PASS / FAIL
+
+## Responsive Behavior
+
+PASS / FAIL
+
+## Accessibility Automation
+
+PASS / FAIL
+
+## Server / Client Boundary
+
+PASS / FAIL
+
+## SEO Conformance
+
+PASS / FAIL
+
+## Performance Discipline
+
+PASS / FAIL
+
+## Phase 05 Behavior Preservation
+
+PASS / FAIL
+
+## Phase 06B Design System Reuse
+
+PASS / FAIL
+
+## Founder Guardrails
+
+PASS / FAIL
+
+## Technology Guardrails
+
+PASS / FAIL
+
+## Marketing / SEO Guardrails
+
+PASS / FAIL
+
+## Sales / Commercial Guardrails
+
+PASS / FAIL
+
+## Storefront Lint
+
+PASS / FAIL
+
+## Storefront Typecheck
+
+PASS / FAIL
+
+## Targeted Tests
+
+PASS / FAIL
+
+## Storefront Production Build
+
+PASS / FAIL
+
+## Dependency Discipline
+
+PASS / FAIL
+
+## Phase 06D Readiness
+
+PASS / FAIL
+
+Do not convert a deliberately gated future capability into FAIL unless the Shell incorrectly depends on it.
+
+---
+
+# TEST SCOPE
+
+This is:
+
+TIER 2 — TARGETED STOREFRONT SHELL VALIDATION
+
+Run:
+
+1. Storefront lint
+2. Storefront typecheck
+3. targeted Shell/component tests
+4. targeted browser/responsive Shell checks
+5. relevant accessibility automation already available
+6. Storefront production build
+7. documentation validator
+8. `git diff --check`
+9. dependency/lockfile inspection
+10. Git status
+
+Reuse Phase 06B browser harness patterns where useful.
+
+---
+
+# DO NOT RUN BY DEFAULT
+
+Do NOT run unrelated:
+
+* clean dependency installation
+* database migration suite
+* Product integration suite
+* Pricing integration suite
+* Inventory integration suite
+* Media/S3 suite
+* Outbox suite
+* Worker suite
+* Admin suite
+* full commerce E2E
+* Checkout E2E
+* Payment tests
+* full security audit
+* unrelated performance benchmark
+
+Escalate only if a targeted result indicates a relevant cross-system regression.
+
+---
+
+# DEPENDENCY DISCIPLINE
+
+Prefer:
+
+NO NEW DEPENDENCIES.
+
+A production Header/Footer/mobile drawer does not justify a large library.
+
+If any dependency is required:
+
+document:
+
+* exact package
+* purpose
+* why platform capability is insufficient
+* alternatives considered
+* client bundle effect
+* license
+
+Do not upgrade foundation versions.
+
+---
+
+# STOP CONDITIONS
+
+Do NOT force PASS.
+
+Report PARTIAL or FAIL when:
+
+1. Shell requires a missing navigation-data contract and no truthful implementation is possible
+2. Search would need to be faked
+3. Cart/Account would need placeholder routes
+4. Header requires a major backend change
+5. mobile navigation cannot be made accessible without architectural rework
+6. production build fails
+7. existing PLP/PDP behavior regresses
+8. navigation creates SEO/crawlability problems
+9. excessive client-side hydration becomes necessary
+10. a major new dependency appears required
+
+Prefer a truthful PARTIAL over fabricated completeness.
+
+---
+
+# STRICT VIOLATIONS
+
+Do NOT:
+
+* create fake Search
+* create fake Cart
+* create fake Account
+* create fake user state
+* create fake Cart quantity
+* hardcode unapproved taxonomy
+* create a huge mega menu
+* implement ProductCard
+* implement final PLP
+* implement final PDP
+* implement Homepage merchandising
+* add Promotions
+* add Checkout
+* add Payment
+* redesign Admin
+* move commerce truth into frontend
+* add a UI framework
+* change backend architecture to satisfy presentation
+
+---
+
+# PROJECT STATUS
+
+If Phase 06C passes:
+
+update:
+
+`docs/project-status.md`
+
+with:
+
+Phase 06C:
+Complete
+
+Next Phase:
+06D — Product Discovery & ProductCard
+
+If truthful navigation/search limitations prevent full completion:
+
+mark Phase 06C PARTIAL and state the exact dependency.
+
+Do NOT start Phase 06D.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 06C Status
+
+PASS / PARTIAL / FAIL
+
+## Git / Scope
+
+Branch, baseline and major changed areas.
+
+## Shell Architecture
+
+Explain Server/Client composition.
+
+## Header
+
+What was implemented.
+
+## Brand
+
+Logo/text treatment and source/provenance.
+
+## Navigation Source
+
+Exactly where navigation data comes from.
+
+State whether it is:
+
+* domain/API-backed
+* approved static IA
+* intentionally limited
+
+## Primary Navigation
+
+Actual destinations implemented.
+
+## Search
+
+State exactly:
+
+* implemented
+* integrated existing capability
+* gated because unavailable
+
+Do not blur presentation and functionality.
+
+## Mobile Navigation
+
+Describe actual implementation and keyboard/focus behavior.
+
+## Bottom Navigation
+
+Implemented / Deferred
+
+Explain why.
+
+## Footer
+
+List real information/destination groups implemented.
+
+Identify anything deliberately omitted because no verified content exists.
+
+## Semantic Structure
+
+Header / Nav / Main / Footer / Skip Link.
+
+## RTL
+
+Actual behavior.
+
+## Responsive
+
+Widths/boundaries checked.
+
+## Server / Client Boundaries
+
+List every new `"use client"` file and justify it.
+
+If none, state none.
+
+## Accessibility
+
+Evidence from tests.
+
+List manual limitations separately.
+
+## SEO
+
+Describe navigation crawlability and page-heading preservation.
+
+## Founder Review
+
+PASS / concern.
+
+## Technology Review
+
+PASS / concern.
+
+## Marketing / SEO Review
+
+PASS / concern.
+
+## Sales / Commercial Review
+
+PASS / concern.
+
+## Phase 05 Regression Review
+
+Confirm PLP/PDP behavior preservation.
+
+## Phase 06B Reuse
+
+List Design System primitives reused/extended.
+
+## Dependencies
+
+If none:
+
+`No new dependencies.`
+
+## Tests Executed
+
+List ONLY actual commands/checks.
+
+## Intentionally Skipped Tests
+
+List expensive irrelevant suites intentionally skipped.
+
+## Storefront Production Build
+
+PASS / FAIL
+
+## Technical Debt / Limitations
+
+Only real remaining limitations.
+
+## Phase 06D Readiness
+
+PASS / FAIL
+
+If FAIL, give exact blockers.
+
+## Files Created / Updated
+
+Summarize.
+
+## Violations Check
+
+Explicitly confirm:
+
+* no fake Search
+* no fake Cart
+* no fake Account
+* no fake Cart count
+* no ProductCard
+* no final PLP
+* no final PDP
+* no Homepage merchandising
+* no Checkout
+* no Payment
+* no Admin redesign
+* no fabricated taxonomy
+* no commerce authority moved into UI
+* no unnecessary UI framework/dependency
+* no unnecessary full backend suite
+
+## Next Phase
+
+If PASS:
+
+06D — Product Discovery & ProductCard
+
+Do NOT begin it.

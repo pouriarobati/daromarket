@@ -1,0 +1,116 @@
+/* Phase 06C supported shell. Geometry is a new implementation decision,
+   not recovered pixel evidence. No fixed/sticky surfaces or client state. */
+.storefront-shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+.storefront-shell .ui-container {
+  padding-inline-start: max(var(--layout-gutter), env(safe-area-inset-right, 0px));
+  padding-inline-end: max(var(--layout-gutter), env(safe-area-inset-left, 0px));
+}
+.shell-header {
+  padding-block-start: env(safe-area-inset-top, 0px);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+.shell-identity {
+  padding-block: var(--space-4);
+}
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min-block-size);
+  min-inline-size: var(--control-min-block-size);
+  font-size: var(--type-section);
+  line-height: var(--type-section-line-height);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+.shell-navigation {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+.shell-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.shell-header .shell-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shell-links a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-min-block-size);
+  min-inline-size: var(--control-min-block-size);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+}
+.shell-navigation .ui-container {
+  padding-block: var(--space-2);
+}
+.shell-links a[aria-current='page'] {
+  font-weight: var(--weight-strong);
+  text-decoration-thickness: var(--selected-width);
+  background: var(--color-trust-surface);
+}
+.shell-main {
+  flex: 1;
+  padding-block: var(--space-6) var(--space-12);
+  scroll-margin-block: var(--space-4);
+}
+/* The main container reaches the viewport edge; keep its skip-target ring inside. */
+.shell-main:focus-visible {
+  outline-offset: calc(-1 * (var(--focus-outer) + var(--focus-separation)));
+  box-shadow: none;
+}
+.shell-footer {
+  border-block-start: var(--border-width) solid var(--color-border);
+  padding-block: var(--space-6) max(var(--space-6), env(safe-area-inset-bottom, 0px));
+}
+.shell-footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.shell-footer-content > p {
+  margin: 0;
+}
+.shell-skip {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shell-skip:focus {
+  position: fixed;
+  z-index: var(--layer-toast);
+  inset-block-start: max(var(--space-2), env(safe-area-inset-top, 0px));
+  inset-inline: var(--layout-gutter);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--layout-gutter));
+  block-size: auto;
+  min-block-size: var(--control-min-block-size);
+  padding: var(--space-2) var(--space-4);
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+}
+/* Canonical wide boundary; no new breakpoint or token value. */
+@media (min-width: 64rem) {
+  .shell-header .shell-links {
+    display: flex;
+  }
+  .shell-footer-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

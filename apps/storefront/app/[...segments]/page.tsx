@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { createCommerceClient, CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import { ProductContent, CategoryContent } from '../../src/CommerceDocument';
+import { StorefrontShell } from '../../src/shell/StorefrontShell';
 export const dynamic = 'force-dynamic';
 interface Props {
   params: Promise<{ segments: string[] }>;
@@ -60,7 +61,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const value = await data(props);
   return (
-    <main>
+    <StorefrontShell currentPath={value.seo.path}>
       {'product' in value ? (
         <>
           <ProductContent data={value} />
@@ -80,6 +81,6 @@ export default async function Page(props: Props) {
       ) : (
         <CategoryContent data={value} />
       )}
-    </main>
+    </StorefrontShell>
   );
 }
