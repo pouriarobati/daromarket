@@ -1,0 +1,201 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-family: var(--font-body);
+  font-synthesis: none;
+  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  line-height: var(--type-body-line-height);
+}
+body {
+  margin: 0;
+  font-size: var(--type-body);
+  overflow-wrap: anywhere;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+a {
+  color: var(--color-brand);
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-brand-hover);
+    text-decoration: underline;
+  }
+}
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+h1,
+.ui-type-page {
+  font-size: var(--type-page);
+  line-height: var(--type-page-line-height);
+  font-weight: var(--weight-strong);
+}
+h2,
+.ui-type-section {
+  font-size: var(--type-section);
+  line-height: var(--type-section-line-height);
+  font-weight: var(--weight-strong);
+}
+h3,
+.ui-type-subheading {
+  font-size: var(--type-subheading);
+  line-height: var(--type-subheading-line-height);
+  font-weight: var(--weight-strong);
+}
+.ui-type-hero {
+  font-size: var(--type-hero);
+  line-height: var(--type-hero-line-height);
+  font-weight: var(--weight-strong);
+}
+.ui-type-body,
+.ui-type-body-strong {
+  font-size: var(--type-body);
+  line-height: var(--type-body-line-height);
+}
+strong,
+b,
+.ui-type-body-strong {
+  font-weight: var(--weight-strong);
+}
+.ui-type-caption,
+.ui-type-metadata {
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-line-height);
+  color: var(--color-text-muted);
+}
+.ui-type-label {
+  font-size: var(--type-label);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--weight-medium);
+}
+.ui-type-card-title {
+  font-size: var(--type-card-title);
+  line-height: var(--type-card-title-line-height);
+  font-weight: var(--weight-medium);
+}
+.ui-type-price-card,
+.ui-type-price-pdp {
+  font-size: var(--type-price-card);
+  line-height: var(--type-price-line-height);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.ui-type-price-pdp {
+  font-size: var(--type-price-pdp);
+}
+.ui-type-original-price {
+  font-size: var(--type-original-price);
+  line-height: var(--type-original-price-line-height);
+  color: var(--color-text-secondary);
+}
+.ui-code {
+  font-family: var(--font-code);
+}
+.ui-latin {
+  font-family: var(--font-latin);
+}
+.ui-number {
+  font-variant-numeric: tabular-nums;
+}
+/* Use bdi dir=ltr for identifiers; this preserves bytes and punctuation. */
+bdi {
+  unicode-bidi: isolate;
+}
+:focus-visible {
+  outline: var(--focus-outer) solid var(--color-focus);
+  outline-offset: var(--focus-separation);
+  box-shadow: 0 0 0 var(--focus-separation) var(--color-focus-separator);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+.ui-container {
+  inline-size: 100%;
+  max-inline-size: var(--layout-container);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+.ui-prose {
+  inline-size: 100%;
+  max-inline-size: var(--layout-prose);
+}
+.ui-section {
+  margin-block: var(--layout-section-gap);
+}
+.ui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ui-stack > * {
+  margin-block: 0;
+}
+.ui-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-grid {
+  display: grid;
+  gap: var(--layout-grid-gap);
+  /* Reduce the column count when the canonical 9rem floor cannot fit. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--layout-card-min),
+          (100% - (var(--layout-card-columns) - 1) * var(--layout-grid-gap)) /
+            var(--layout-card-columns)
+        )
+      ),
+      1fr
+    )
+  );
+}
+.ui-stack > *,
+.ui-cluster > *,
+.ui-grid > * {
+  min-inline-size: 0;
+}
+.ui-surface {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.ui-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* Opt in only on a horizontal arrow designed with LTR meaning. */
+.ui-icon-directional:dir(rtl) {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+}

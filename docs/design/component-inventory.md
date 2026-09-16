@@ -1,5 +1,9 @@
 # Component inventory — Phase 06A
 
+## Implemented foundation inventory — Phase 06B
+
+[Phase 06B implementation](../implementation/phase-06b-ui-foundation.md) now supplies Storefront-local CSS Container/Stack/Cluster/Grid/Section/Prose/Surface and semantic typography, plus Button, IconButton, Input, Select, Checkbox, Radio, Fieldset, Alert, LoadingIndicator, Skeleton, EmptyState and ErrorState. Native focus/disabled/busy/invalid/checked and relevant hover/active states are covered by [targeted validation](../testing/phase-06b-validation.md). All are server-compatible. SearchInput, Switch, overlays, shell, commerce and final page compositions remain deferred. This is implemented canonical groundwork with review-candidate screenshots, not historical pixel approval or Admin visual coverage. The inventories below retain their original phase scope.
+
 ## Current canonical registry — Phase 06A.2
 
 The [canonical component specification](canonical-component-spec.md) now defines responsibility, semantics, states, RTL/responsive/a11y and authority for all requested foundations/navigation/controls/commerce/discovery/information/feedback components. Specifications are Current Recommendations grounded in R01, not evidence of implemented or screenshot-approved components. The 43-row table below remains the historical functional inventory; its target-Unknown statements are superseded for components covered by the canonical spec.

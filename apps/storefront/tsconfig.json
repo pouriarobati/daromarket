@@ -18,6 +18,7 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "src/**/*.ts",
+    "src/**/*.tsx",
     "next.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

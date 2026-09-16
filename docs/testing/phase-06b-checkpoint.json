@@ -1,0 +1,157 @@
+{
+  "date": "2026-09-15",
+  "baselineCommit": "dec7fb25a369bf0464c07dac1e5aedc1d3129cc1",
+  "branch": "phase/06b-design-system",
+  "initialGitStatus": "clean",
+  "briefSha256": "71a50f85e6f2220946b0ca7961dd8577e1cdc9e85dd3ce534b76b352281bec6f",
+  "node": "24.21.0",
+  "pnpm": "12.3.4",
+  "dependencySha256": {
+    "package.json": "c5ea97221b9590ee93e93f093c6b6d32d10dc319435e2f5d6bfc609afacdf1a0",
+    "pnpm-lock.yaml": "0475f8f2b1e7efe40b8bd2f81c9cc43f79ae7c4a39b0533eb248b984755b17de",
+    "pnpm-workspace.yaml": "05f0f88ad8e8b5200d63e1b17bd7bc0a146264b6cc8a5ceab2d474f6745994ec",
+    "apps/admin/package.json": "8ef8628065884a9d94854d31a95111efe978650781e5f95188af29ab52fb575a",
+    "apps/api/package.json": "f76a69170121d389677cc735731de063e9fdf3e4c59cfde6abe36ac7b267f5b0",
+    "apps/storefront/package.json": "eb71189ff06d7bd622b0b8722562b50e422fdc653442d0cce7da24d1165666d8",
+    "packages/api-client/package.json": "b28c1e8c82d886bdddbccb01fce7d15e29e077fba7ed3c7cbc09fd514347ed36",
+    "packages/api-contracts/package.json": "3a71cb33474da6b7aa9a7a880b88eb3f1a5709b940bd9a4ad4ee49dab8d8da9b",
+    "packages/tooling/package.json": "2313cf9c58736d515cd185363a8c288f06fbde518d173b5dae205304f5e4c6e0"
+  },
+  "browserEvidence": {
+    "browser": "153.0.8010.36",
+    "playwright": "1.63.0",
+    "channel": "chrome",
+    "cssFiles": [
+      "chunks\\33i2zlllmlv7t.css"
+    ],
+    "viewports": [
+      {
+        "width": 320,
+        "height": 800,
+        "overflow": false,
+        "containerWidth": 320,
+        "gutter": 16,
+        "columns": 1,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "containerWidth": 390,
+        "gutter": 16,
+        "columns": 2,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 767,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 767,
+        "gutter": 16,
+        "columns": 2,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "overflow": false,
+        "containerWidth": 768,
+        "gutter": 24,
+        "columns": 3,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "overflow": false,
+        "containerWidth": 844,
+        "gutter": 24,
+        "columns": 3,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 1023,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 1023,
+        "gutter": 24,
+        "columns": 3,
+        "font": "28px",
+        "targets": 17
+      },
+      {
+        "width": 1024,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 1024,
+        "gutter": 32,
+        "columns": 4,
+        "font": "32px",
+        "targets": 17
+      },
+      {
+        "width": 1279,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 1279,
+        "gutter": 32,
+        "columns": 4,
+        "font": "32px",
+        "targets": 17
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 1280,
+        "gutter": 32,
+        "columns": 5,
+        "font": "32px",
+        "targets": 17
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "containerWidth": 1280,
+        "gutter": 32,
+        "columns": 5,
+        "font": "32px",
+        "targets": 17
+      }
+    ],
+    "checks": [
+      "Accessible names, labels/descriptions, fieldset, status/error roles, bidi bytes, native disabled/loading, Tab order, checkbox Space, radio arrows, select arrows, ZWNJ input",
+      "Production CSS rendered at 10 viewports, both sides of breakpoints, gutters/max width/grid/type, 44px targets, text and control contrast, hover and active states",
+      "320 CSS px plus 200% text/spacing reflow, reduced-motion zero-duration/static skeleton, forced-colors focus outline"
+    ],
+    "minimumRestingTextContrast": 6.811651629293788
+  },
+  "limitations": [
+    "System font fallback; no verified Vazirmatn binary",
+    "Human screen-reader and physical-device review not executed",
+    "Screenshots are review candidates, not approved baselines",
+    "No CWV benchmark or full WCAG claim"
+  ],
+  "verification": {
+    "storefrontLint": "PASS",
+    "storefrontTypecheck": "PASS",
+    "storefrontNodeTests": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "storefrontProductionBuild": "PASS",
+    "targetedBrowser": "PASS",
+    "boundaries": "PASS",
+    "documentation": "PASS",
+    "formatCheck": "PASS",
+    "diffCheck": "PASS"
+  }
+}

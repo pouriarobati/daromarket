@@ -109,3 +109,9 @@ The 9rem card floor and fallback are recommendations to protect long Persian nam
 ## Acceptance and change control
 
 Token IDs are proposed semantic API names, not new runtime package names. Implement within existing approved roots; creating packages/ui or upgrading tooling requires separate architectural authorization. 06B records accepted token revision, verifies font provenance, contrast/state pairs and reflow, then approves an implemented baseline. Any revision updates this registry, affected component states and screenshots together. Final PNG/Figma matching is not claimed.
+
+## Phase 06B implementation record
+
+Revision 1.0 is implemented as the review candidate in [Storefront tokens.css](../../apps/storefront/src/ui/tokens.css), with dotted names mapped directly to kebab-case CSS custom properties. **No exact recommended token value changed.** The earlier statement that no runtime token file exists describes the original documentation phase. Recovered font identity/44px direction and new Recommendations remain distinct.
+
+Additional component pairing: danger Button hover/active uses on-brand text on danger fill; rendered contrast is tested in the [06B validation](../testing/phase-06b-validation.md). This adds a semantically justified destructive-control state, not another palette value or commercial state. Font binaries remain unavailable: safe system fallback is implemented, with no unverified download/self-hosting claim. Browser captures are implementation review candidates; human approval is still required before adopting visual-regression baselines. See [implementation details](../implementation/phase-06b-ui-foundation.md).

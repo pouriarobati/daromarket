@@ -4,6 +4,8 @@ Updated: 2026-09-15.
 
 ## Current Phase
 
+Phase 06B: **Complete (PASS)** - Production Design System & UI Foundations. Storefront-local semantic tokens, base/layout/RTL/focus styles, native controls and feedback primitives are implemented under the [06B brief](implementation/phase-06b-request.original.txt). See [implementation](implementation/phase-06b-ui-foundation.md) and [targeted validation](testing/phase-06b-validation.md). No new dependencies or client boundaries; Phase 05 commerce behavior remains unchanged. Font binaries and human assistive-technology/visual-baseline review remain documented limitations. No commit or deployment.
+
 Phase 06A: **Complete after canonical specification recovery - Phase 06A.2 PASS**. Original Phase 06A remains **PARTIAL** in its preserved historical validation. The [06A.2 request](design/phase-06a2-request.original.txt) authorizes documentation only. R01 provides recovered product/UX direction; [canonical principles/index](design/canonical-design-principles.md), [tokens](design/canonical-design-tokens.md), [component/page specifications](design/canonical-component-spec.md) and [DDR-0001](decisions/design/0001-canonical-recovered-specification.md) define coherent Storefront behavior without missing mockups. Exact new visual values are Recommendations. [Revalidation](testing/phase-06a-validation.md#phase-06a2-revalidation) and [implementation plan](implementation/design-implementation-plan.md) establish 06B design-input readiness. No runtime/dependency change, automatic commit, branch switch or deployment. Admin final visual design remains Missing.
 
 Phase 05: **Complete (PASS)** — first production Product vertical slice. Real staff authentication, Catalog, S3/Sharp media, separate Pricing/Inventory, SEO, transactional publication/Outbox and SSR Storefront are implemented. Final combined validation passed 22 Node tests, clean/upgrade schema and runtime boot, all builds, real Chromium E2E, formatting and audit. See [validation](testing/phase-05-validation.md), [conformance](testing/architecture-conformance-phase-05.md), [operations](implementation/phase-05-operations.md) and [scope](implementation/phase-05-scope.md). No commit or deployment was made; final visual sources remain unavailable.
@@ -44,7 +46,7 @@ Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map
 
 | Area | Status / consequence |
 | --- | --- |
-| Design input and visual assets | Phase 06A.2 recovered specification and canonical recommendations complete Storefront design definition; 06B foundations are ready. Zero final PNG/Figma remain; no pixel approval claim. Licensed font/logo binaries need verification during implementation (system fallback/text identity defined). Admin final visual design remains a dedicated gate. Homepage/Search/facets/governed content need actual data and scoped authorization. |
+| Design input and visual assets | Phase 06B foundations are implemented and validated from the canonical specification. Zero final PNG/Figma remain; captures await human baseline approval. Licensed font/logo binaries remain unavailable; system fallback/text identity are retained. Admin final visual design remains a dedicated gate. Homepage/Search/facets/governed content need actual data and scoped authorization. |
 | Connected browser | Tool reported no browser available; screenshots, mobile/responsive rendering, autocomplete, and client-side selection were not verified. |
 | Cart/checkout limits | Anonymous add, quantity change, removal, same-session persistence, totals and populated checkout source verified. Browser UX, longer-term persistence, price/stock refresh, address-dependent delivery, coupon validation and final guest eligibility remain unverified. |
 | Authenticated account/orders | No accounts, OTPs, or credential submissions; successful auth, addresses/profile/history/session behavior unknown. |
@@ -63,11 +65,18 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
 - Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
-- Storefront visual implementation remains not started; canonical tokens/responsive/page behavior are now specified. Final screenshot-to-source matching is unavailable and not required for 06B; approval of the first implemented baseline remains future work.
+- Final Storefront page/shell implementation remains not started. Phase 06B foundations are implemented and validated; screenshot candidates await human baseline approval. Final screenshot-to-source matching remains unavailable.
 
 ## Next Phase
 
-**06B - Production Design System & UI Foundations. Design-input readiness: PASS.** Begin only under a separately authorized implementation task. Follow the [canonical plan](implementation/design-implementation-plan.md), retain exact toolchain/contracts and review recommended tokens/implemented component baselines. Public Search, full facets, Homepage curation, qualified health/legal content, Cart/Checkout/customer/Payment and Admin final visual design retain their explicit gates; none is silently authorized by canonical documentation.
+**06C - Production Storefront Shell. Foundation readiness: PASS.** Begin only with new authorization; 06C was not started. Follow the [shell specification](design/storefront-shell-spec.md) and [06B handoff](implementation/phase-06b-ui-foundation.md#limitations-and-phase-06c-dependencies). Public Search, Cart/customer identity and governed links/content remain explicit capability gates.
+
+## Phase06B delivered
+
+- Storefront-local canonical tokens, Persian/system typography fallback, responsive CSS layout, native controls, semantic feedback and accessibility utilities.
+- Five passing Storefront tests, lint/typecheck/build, targeted production-CSS browser validation across 10 viewports, contrast/focus/keyboard/reflow checks, boundary and documentation validation.
+- Zero dependency, API/domain/database/worker or Admin behavior changes. No final shell/ProductCard/PLP/PDP/Homepage or purchase flow.
+- [Validation evidence and limitations](testing/phase-06b-validation.md); reviewed implementation candidates, no claimed recovered pixel match or full WCAG certification.
 
 ## Phase06A.2 delivered
 
