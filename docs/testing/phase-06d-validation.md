@@ -1,0 +1,175 @@
+# Phase 06D validation
+
+Date: 2026-09-17. **Phase 06D: PASS / Complete. Phase 06E readiness: PASS for a separately authorized PLP phase.** This is targeted Product Discovery acceptance, not production deployment, historical pixel approval or full WCAG certification. Authority: Phase 06D.0 business closure plus the separately approved Phase 06D implementation request.
+
+Baseline: clean `0465de8f5956e6d64e7af09a24ea7ff3a3e57fe1`, branch `phase/06d-product-discovery`. No commit, push, remote change or deployment was performed. [Implementation](../implementation/phase-06d-product-discovery.md) records the resulting boundaries.
+
+## Evidence and reproduction
+
+Use repository-pinned Node 24.21.0 and existing pnpm/tooling. No install or dependency update is required.
+
+```text
+pnpm --filter @daromarket/storefront lint
+pnpm --filter @daromarket/storefront typecheck
+pnpm --filter @daromarket/storefront test
+pnpm --filter @daromarket/storefront build
+node scripts/foundation/test-storefront-product-discovery.mjs --channel=chrome
+node scripts/foundation/test-storefront-shell.mjs --channel=chrome
+node scripts/foundation/boundaries.mjs
+python scripts/validate-phase06d.py
+git diff --check
+git diff --name-only -- package.json pnpm-lock.yaml pnpm-workspace.yaml apps/*/package.json packages/*/package.json
+git status --short
+```
+
+Scoped Prettier write/check was run only on changed 06D source, tests, tooling and documentation. Browser artifacts are ignored under `test-results/phase-06d`.
+
+## Git / Baseline
+
+**PASS.** Expected branch and baseline confirmed. Initial working tree was clean at phase start. The final tree contains only reviewed 06D runtime/test/tooling/documentation changes and remains uncommitted.
+
+## Money Presentation Boundary
+
+**PASS.** Storefront-local `money.ts` consumes generated Money types and uses bigint/string arithmetic. No backend Pricing import, new workspace, floating-point money conversion or duplicated rounding policy exists.
+
+## Exact IRR → Toman Tests
+
+**PASS.** Tests cover `12350 IRR -> ۱٬۲۳۵`, generic `1234 IRR -> ۱۲۳٫۴` without rounding, a value beyond Number safety, generic zero, repeated formatting without mutation, invalid tuple/range and invalid zero/nonquantized sellable values.
+
+## ProductCard
+
+**PASS.** One canonical ProductCard consumes the generated listing DTO. Required identity is validated; optional fields collapse safely. No speculative card variant or frontend commercial model was introduced.
+
+## Media
+
+**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes with positive `naturalWidth`; an intentionally failed network image retains square geometry and the named Product destination. No carousel, hover alternate, zoom or client image switching exists.
+
+## Brand
+
+**PASS.** Present Brand renders before the visually dominant title; absent Brand omits cleanly. No manufacturer/supplier/category substitution is used.
+
+## Price
+
+**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه`. Missing, invalid or zero paid selling renders `قیمت در دسترس نیست`. ProductCard never falls back to public IRR.
+
+## Comparison Price
+
+**PASS.** Comparison appears only when independently valid and strictly greater than valid selling. Equal, lower and malformed comparison are suppressed without hiding valid selling. No discount, sale, savings, percentage, prior-price or promotional claim is inferred.
+
+## Availability
+
+**PASS.** `available`, `unavailable`, `unknown` and null-offer behavior match the approved Persian labels. Availability remains visible when price is absent/invalid.
+
+## Zero Stock
+
+**PASS.** Unavailable Products remain in the list with canonical links and independently valid price. No local hiding, dimming, reordering or alternate-offer selection occurs.
+
+## Product Link
+
+**PASS.** One crawlable root-relative Product anchor contains image/identity and uses the supplied DTO path. Essential blank/unsafe identity fails rather than fabricating a slug or destination.
+
+## Deferred Badge Enforcement
+
+**PASS.** No Discount, New, Bestseller, Popular, Featured, Recommended, Special Offer, Campaign, Exclusive, urgency or medical badge/claim is rendered or reserved.
+
+## Server / Client Boundary
+
+**PASS.** No new `use client` directive, hook or hydration boundary. ProductCard and Money presentation are pure server-compatible code; interaction is ordinary anchor/CSS/platform behavior.
+
+## Design System Reuse
+
+**PASS.** ProductCard CSS uses existing semantic spacing, typography, surface, text, border, radius and focus tokens. No local raw palette or parallel token system was added. Browser review caught and removed an initially referenced nonexistent surface token before acceptance.
+
+## Responsive
+
+**PASS for scoped automation.** Browser checks at 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px validate 1/2/3/4/5-column behavior, both sides of 48/64/80rem, square media geometry, >=44px Product destinations and no horizontal overflow. 320px plus 200% text/increased spacing reflows to one column.
+
+## RTL
+
+**PASS.** Existing `lang=fa` / `dir=rtl`, logical CSS, DOM order, Persian/Latin/ZWNJ wrapping and `bdi` money isolation remain intact. Browser geometry shows no directional overflow or reversed content.
+
+## Accessibility
+
+**PASS for scoped automated acceptance.** Semantic list/listitem/article/h2 structure, one named Product link, no nested controls, independent labelled price/status, keyboard-visible focus, forced-colors outline, 44px destination, no color-only availability and accessibility-tree reading order pass. Rendered ProductCard text contrast minimum is **7.58:1**.
+
+Manual limits remain: no real screen-reader walkthrough, physical-device review, cross-engine pass or actual browser-chrome 400% zoom. These are not represented as completed WCAG certification.
+
+## SEO
+
+**PASS.** Product title and supplied PDP anchors are present in server-rendered HTML and remain usable without JavaScript. No ProductCard-owned canonical, fake Offer/review schema, JS-only navigation or URL construction policy was added. Page-owned metadata/JSON-LD/status handling remains outside the card.
+
+## Category Integration
+
+**PASS.** Current `CategoryPage.items` drives the canonical card directly. Tests/browser fixture preserve received order, exact DTO facts, total and supplied paths; there is no alternate mock production pipeline or per-card data request.
+
+## Pagination Preservation
+
+**PASS.** Existing previous/next construction and `pageInfo` ownership remain unchanged. Category regression and browser accessibility tree retain the real next-page anchor.
+
+## Phase 05 Behavior Preservation
+
+**PASS within the authorized scope.** ProductContent/PDP renderer is byte-preserved from the 06D baseline; 06D changes only category Product discovery presentation. Existing Shell browser regression passes across 13 viewports. API/backend/domain/database behavior is unchanged.
+
+## Dependency Discipline
+
+**PASS. No new dependencies.** Package manifests, workspace configuration and lockfile have no diff from baseline. Existing React/Next/TypeScript/Playwright tooling is reused.
+
+## Storefront Lint
+
+**PASS.** Affected Storefront lint completed without errors.
+
+## Storefront Typecheck
+
+**PASS.** Strict TypeScript and Next route type generation completed without errors.
+
+## Targeted Tests
+
+**PASS.** Storefront Node tests: **18 passed, 0 failed, 0 skipped**. Product Discovery tests cover Money, Brand, media/fallback, selling/comparison edge cases, all approved availability states, zero stock, restrictions, unsupported semantics and invalid identity.
+
+## Browser Validation
+
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
+
+Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
+
+## Production Build
+
+**PASS.** Next 16.3.5 production build succeeds with the unchanged route set `/`, `/_not-found`, `/[...segments]`, `/foundation`.
+
+## Founder Review
+
+**PASS — structured implementation self-review, not a new stakeholder sign-off.** The card is useful for Product identification/discovery, keeps scope narrow, exposes truthful price/availability and promises no unsupported purchase/merchandising capability.
+
+## Technology Review
+
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance.
+
+## Marketing / SEO Review
+
+**PASS — structured self-review.** Product identity and canonical destinations remain crawlable; zero-stock Products remain discoverable; no unsupported demand, discount, rating, clinical or merchandising claim exists.
+
+## Sales / Commercial Review
+
+**PASS — structured self-review.** Selling/comparison remain Pricing-owned exact facts, availability remains Inventory-owned, comparison is not misrepresented as discount, and no fake purchasing capability appears.
+
+## Phase 06E Readiness
+
+**PASS.** Canonical ProductCard, exact Toman boundary and bounded category integration are reusable inputs for separately authorized final PLP work. Phase 06E still owns PLP hierarchy plus any enabled sort/filter/facet/query/indexability behavior. Do not start automatically.
+
+## Intentionally Skipped
+
+No clean install, database migration/integration suite, Admin suite, Media storage/S3 integration, worker/Outbox, Cart, Checkout, Payment, full platform E2E, unrelated security audit or performance benchmark. No changed owner or cross-system failure justified those suites.
+
+## Technical Debt / Limitations
+
+Final visual screenshots are reviewed implementation candidates, not recovered/approved pixel baselines. Licensed final font/logo assets remain separate project limitations. Manual AT/physical-device/cross-engine/400% zoom review remains unexecuted. Public Search, final PLP filters/sort/facets, Cart/customer capabilities and merchandising semantics remain separate gates.
+
+## Files Created / Updated
+
+New Product Discovery source/tests/tooling include the app-local Money boundary, canonical ProductCard/styles, targeted fixture/tests, browser harness, this validation report, implementation record and dedicated offline validator. Existing CategoryContent, root style import, Storefront test compiler compatibility and affected regression tests are updated. Current status/handoff documentation is updated; historical phase evidence remains preserved.
+
+## Violations Check
+
+**PASS.** No final PLP, filters/sort, Search, Homepage, Cart, Add to Cart, Checkout, Payment, Wishlist, recommendations, Bestseller, Popular, Featured, New, promotional discount semantics, frontend-owned ranking, duplicated Pricing authority, duplicated Inventory authority, public ProductCard IRR fallback, unnecessary clientification, unnecessary dependency or unrelated backend/full-platform suite.
+
+No commit or deployment was created. Human review remains required before commit. Next phase after explicit authorization: **06E — Production PLP**.

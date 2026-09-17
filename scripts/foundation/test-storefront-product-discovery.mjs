@@ -1,0 +1,247 @@
+// Tier 2 Product Discovery browser checks using real generated CategoryPage fixtures and production CSS.
+import assert from 'node:assert/strict';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { chromium } from '@playwright/test';
+import { CategoryContent } from '../../apps/storefront/.test-build/src/CommerceDocument.js';
+import { productDiscoveryCategory } from '../../apps/storefront/.test-build/test/product-discovery.fixture.js';
+import { root, assertRuntime } from './process.mjs';
+
+assertRuntime();
+const output = resolve(root, 'test-results/phase-06d');
+await mkdir(output, { recursive: true });
+const cssDirectory = resolve(root, 'apps/storefront/.next/static');
+const cssFiles = (await readdir(cssDirectory, { recursive: true })).filter((name) =>
+  name.endsWith('.css'),
+);
+assert.ok(cssFiles.length, 'Build the Storefront first; production CSS must exist');
+const css = (
+  await Promise.all(cssFiles.map((name) => readFile(resolve(cssDirectory, name), 'utf8')))
+).join('\n');
+const appRequire = createRequire(resolve(root, 'apps/storefront/package.json'));
+const { createElement } = appRequire('react');
+const { renderToStaticMarkup } = appRequire('react-dom/server');
+const body = renderToStaticMarkup(
+  createElement(CategoryContent, { data: productDiscoveryCategory }),
+);
+const html = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><main class="ui-container shell-main">${body}</main></body></html>`;
+const channel = process.argv.find((value) => value.startsWith('--channel='))?.slice(10);
+if (channel && !['chrome', 'msedge'].includes(channel))
+  throw new Error('Unsupported browser channel');
+const browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+const require = createRequire(import.meta.url);
+const evidence = {
+  browser: browser.version(),
+  playwright: require('@playwright/test/package.json').version,
+  channel: channel ?? 'pinned Chromium',
+  cssFiles,
+  viewports: [],
+  checks: [],
+};
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://assets.example.test/**', (route) => route.abort('failed'));
+  await page.setContent(html, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  assert.equal(await page.locator('.product-grid > li').count(), 5);
+  assert.equal(await page.locator('.product-card').count(), 5);
+  assert.equal(await page.locator('.product-card h2').count(), 5);
+  assert.equal(await page.locator('.product-card button').count(), 0);
+  assert.match(await page.locator('main').innerText(), /۱٬۲۳۵ تومان/);
+  assert.match(await page.locator('main').innerText(), /قیمت مقایسه‌ای: ۱٬۵۰۰ تومان/);
+  assert.doesNotMatch(await page.locator('main').innerText(), /ریال|تخفیف|٪/);
+  for (const text of ['موجود', 'ناموجود', 'موجودی نامشخص', 'قیمت در دسترس نیست'])
+    assert.match(await page.locator('main').innerText(), new RegExp(text));
+  const hrefs = await page
+    .locator('.product-card__link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  assert.deepEqual(hrefs, [
+    '/available/',
+    '/unavailable/',
+    '/unknown/',
+    '/comparison/',
+    '/broken/',
+  ]);
+  assert.equal(
+    await page.locator('.product-card__link').first().getAttribute('aria-label'),
+    productDiscoveryCategory.items[0].title,
+  );
+  assert.ok(
+    (await page.locator('a[href="/available/"] img').evaluate((image) => image.naturalWidth)) > 0,
+    'available media must decode successfully',
+  );
+  assert.ok(
+    (await page.locator('a[href="/comparison/"] img').evaluate((image) => image.naturalWidth)) > 0,
+    'comparison media must decode successfully',
+  );
+  assert.equal(
+    await page.locator('a[href="/broken/"] img').evaluate((image) => image.naturalWidth),
+    0,
+  );
+  const brokenGeometry = await page.locator('a[href="/broken/"] picture').boundingBox();
+  assert.ok(brokenGeometry && Math.abs(brokenGeometry.width - brokenGeometry.height) < 1);
+  assert.equal(
+    await page.getByRole('link', { name: productDiscoveryCategory.items[4].title }).count(),
+    1,
+  );
+  evidence.checks.push(
+    'SSR facts: five cards in API order, canonical anchors, Toman/comparison/availability states, no IRR/discount/purchase button, successful media decodes; broken image retains square geometry and named destination',
+  );
+
+  const expectedColumns = (width) =>
+    width < 352 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5;
+  for (const [width, height] of [
+    [320, 800],
+    [390, 844],
+    [767, 900],
+    [768, 1024],
+    [1023, 900],
+    [1024, 900],
+    [1279, 900],
+    [1280, 900],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.setContent(html, { waitUntil: 'networkidle' });
+    const geometry = await page.evaluate(() => {
+      const grid = document.querySelector('.product-grid');
+      const cards = [...document.querySelectorAll('.product-card')];
+      const links = [...document.querySelectorAll('.product-card__link')];
+      const pictures = [
+        ...document.querySelectorAll('.product-card__picture, .product-card__image-placeholder'),
+      ];
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        cardWidths: cards.map((card) => card.getBoundingClientRect().width),
+        linkHeights: links.map((link) => link.getBoundingClientRect().height),
+        squareDelta: pictures.map((picture) => {
+          const rect = picture.getBoundingClientRect();
+          return Math.abs(rect.width - rect.height);
+        }),
+      };
+    });
+    assert.equal(geometry.overflow, false, `overflow ${width}px`);
+    assert.equal(geometry.columns, expectedColumns(width), `columns ${width}px`);
+    assert.ok(geometry.cardWidths.every((value) => value > 0));
+    assert.ok(
+      geometry.linkHeights.every((value) => value >= 44),
+      `target ${width}px`,
+    );
+    assert.ok(
+      geometry.squareDelta.every((value) => value < 1),
+      `image ratio ${width}px`,
+    );
+    evidence.viewports.push({ width, height, ...geometry });
+    if ([390, 1280].includes(width))
+      await page.screenshot({ path: resolve(output, `product-grid-${width}.png`), fullPage: true });
+  }
+  evidence.checks.push(
+    'Nine viewports including both sides of 48/64/80rem: 1/2/3/4/5-column contract, no horizontal overflow, 44px destinations and stable square media geometry',
+  );
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.setContent(html, { waitUntil: 'networkidle' });
+  await page.addStyleTag({
+    content:
+      'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:.12em !important; word-spacing:.16em !important; }',
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  assert.equal(
+    await page
+      .locator('.product-grid')
+      .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+    1,
+  );
+  await page.screenshot({ path: resolve(output, 'product-grid-320-text-200.png'), fullPage: true });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.keyboard.press('Tab');
+  const focused = page.locator(':focus');
+  assert.match(await focused.getAttribute('href'), /^\//);
+  assert.equal(
+    await focused.evaluate((element) => getComputedStyle(element).outlineStyle),
+    'solid',
+  );
+  assert.ok(
+    Number.parseFloat(
+      await focused.evaluate((element) => getComputedStyle(element).outlineWidth),
+    ) >= 2,
+  );
+  assert.equal(
+    await focused.evaluate((element) => getComputedStyle(element).transitionDuration),
+    '0s',
+  );
+  evidence.accessibilityTree = await page.locator('main').ariaSnapshot();
+  evidence.checks.push(
+    '320px plus 200% text/increased spacing reflows to one column; keyboard focus remains visible in forced colors; no motion dependency; accessibility tree captured',
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setContent(html, { waitUntil: 'networkidle' });
+  const contrastRatios = await page
+    .locator(
+      '.product-card__title, .product-card__brand, .product-card__comparison, .product-card__price, .product-card__availability, .product-card__restriction, .product-card__image-placeholder',
+    )
+    .evaluateAll((elements) => {
+      const luminance = (color) => {
+        const values = color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number)
+          .map((n) => {
+            const value = n / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          });
+        return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+      };
+      return elements.map((element) => {
+        let ancestor = element;
+        let background = 'rgba(0, 0, 0, 0)';
+        while (ancestor && background === 'rgba(0, 0, 0, 0)') {
+          background = getComputedStyle(ancestor).backgroundColor;
+          ancestor = ancestor.parentElement;
+        }
+        const pair = [luminance(getComputedStyle(element).color), luminance(background)].sort(
+          (a, b) => b - a,
+        );
+        return (pair[0] + 0.05) / (pair[1] + 0.05);
+      });
+    });
+  assert.ok(contrastRatios.every((ratio) => ratio >= 4.5));
+  evidence.minimumTextContrast = Math.min(...contrastRatios);
+  evidence.checks.push('Rendered ProductCard text contrast meets 4.5:1');
+
+  const noJs = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const plain = await noJs.newPage();
+  await plain.route('https://assets.example.test/**', (route) => route.abort('failed'));
+  await plain.setContent(html, { waitUntil: 'domcontentloaded' });
+  assert.equal(await plain.locator('.product-card__link').count(), 5);
+  assert.equal(
+    await plain
+      .getByRole('link', { name: productDiscoveryCategory.items[0].title })
+      .getAttribute('href'),
+    '/available/',
+  );
+  assert.match(await plain.locator('main').innerText(), /۱٬۲۳۵ تومان/);
+  await noJs.close();
+  evidence.checks.push(
+    'Important Product facts and canonical anchors remain present with JavaScript disabled',
+  );
+
+  assert.deepEqual(errors, []);
+  await writeFile(resolve(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
+  console.log(
+    `PASS: Product Discovery browser checks, ${evidence.viewports.length} viewports; ${evidence.channel} ${evidence.browser}; minimum text contrast ${evidence.minimumTextContrast.toFixed(2)}:1`,
+  );
+  console.log(
+    'Evidence: test-results/phase-06d (screenshots are review candidates, not approved baselines).',
+  );
+} finally {
+  await browser.close();
+}

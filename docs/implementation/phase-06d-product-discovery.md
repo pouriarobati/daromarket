@@ -1,0 +1,73 @@
+# Phase 06D Product Discovery implementation
+
+Date: 2026-09-17. Status: **Complete (PASS)** after scoped runtime, browser and documentation validation. Authority is the approved [Product Discovery contract](../product/product-discovery-contract.md), [decision matrix](../product/product-discovery-decision-matrix.md), [DDR-0002](../decisions/design/0002-product-discovery-semantics.md) and the Phase 06D implementation request. Baseline is merge commit `0465de8`; branch is `phase/06d-product-discovery`. No commit, push or deployment was created by this phase.
+
+## Money Presentation Boundary
+
+Location: `apps/storefront/src/product-discovery/money.ts`. The boundary consumes the generated API `Money` type from `@daromarket/api-client`; it does not import backend Pricing code or duplicate Pricing normalization/rounding.
+
+`parseIrrMoney` validates the canonical tuple and numeric(38,0)-compatible non-negative decimal grammar. `formatTomanMoney` converts exact IRR to Toman with bigint/string arithmetic only: `1 Toman = 10 IRR`. Generic Money preserves one fractional Toman digit without rounding. `formatSellableToman` additionally requires a positive value quantized to 10 IRR, matching the approved paid-price contract.
+
+Persian grouping/digits use `Intl.NumberFormat('fa-IR')`. Components supply the explicit `تومان` label and wrap numeric output in `bdi`. There is no public ProductCard IRR fallback, floating-point conversion, tax/payable calculation or new rounding policy.
+
+## ProductCard Architecture
+
+Location: `apps/storefront/src/product-discovery/ProductCard.tsx`; presentation styles are in `product-card.css`. The component is a pure server-compatible component with no `use client`, hooks or hydration requirement.
+
+Input is exactly the generated `components['schemas']['ProductCard']`, plus a presentation-only `primary` image-loading hint. There is no duplicated frontend commerce view model, per-card request or offer-selection algorithm.
+
+The component validates essential `id`, nonblank title and safe root-relative supplied path. Invalid essential identity fails rather than fabricating a title, slug or destination.
+
+## Field Ownership
+
+Catalog owns Product identity/title and optional Brand relation. Routing/SEO supplies the canonical Product destination in `path`. Media supplies ready derivatives. Pricing supplies selling/comparison IRR and price basis. Inventory supplies the availability enum. ProductCard formats and arranges these facts only; it does not take ownership of any domain truth.
+
+## ProductCard Hierarchy
+
+The implemented DOM order is: contained square media/neutral placeholder; optional Brand; full Product title as h2 inside the single canonical Product anchor; optional neutral comparison text; labelled base/selling price; independent availability; and a neutral purchase-restriction explanation only when eligibility is not approved.
+
+The image and title share one real anchor. The linked image uses empty alt to avoid duplicate announcement because the visible title names the same destination. Missing media uses the same reserved geometry and `تصویر در دسترس نیست`; failed network media retains geometry and the usable title destination.
+
+## Availability
+
+`available` maps to `موجود`, `unavailable` to `ناموجود`, and `unknown` or null offer to `موجودی نامشخص`. Availability is rendered independently of selling price. Zero-stock Products remain in the supplied collection, keep valid price and canonical PDP navigation, and are never hidden or reordered locally.
+
+## Comparison Price
+
+Comparison renders only when selling is independently valid and the authoritative comparison tuple is valid and strictly greater than selling. Both amounts use the same Toman boundary. Equal, lower or invalid comparison is omitted without suppressing an otherwise valid selling price.
+
+The UI does not infer previous price, sale, discount, savings, percentage, campaign or special offer. There is no strikethrough or DiscountBadge.
+
+## Server / Client Boundary
+
+No new client component exists. ProductCard, Money formatting and category integration are server-compatible. CSS/platform behavior handles hover, focus, responsive layout, forced colors and image rendering.
+
+## Category Integration
+
+`CategoryContent` replaces the Phase 05 temporary article loop with a semantic `ul`/`li` collection and the canonical ProductCard. The original `data.items` sequence, total, `pageInfo`, previous/next anchors, breadcrumb, H1, empty state, routing/query behavior and page-owned SEO remain unchanged.
+
+The integration does not fetch additional Product data, calculate counts, select another SKU/offer or create local filtering/ranking. The first supplied item receives only the presentation loading-priority hint.
+
+## Responsive and Design-System Reuse
+
+The grid uses existing 48/64/80rem breakpoints and semantic spacing, color, border, radius, focus and typography tokens. Compact layout is one column at 320px and two columns when each track can remain at least 9rem; medium/wide/large ceilings are three/four/five columns. Important facts never disappear by viewport.
+
+Browser evidence covers 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px; 320px plus 200% text and increased spacing reflows to one column without horizontal overflow. Forced-colors focus remains visible. Review screenshots are local ignored artifacts, not approved pixel baselines.
+
+## Deferred Features
+
+Phase 06D does not implement Cart, purchase controls, quantity, Wishlist, Compare, Quick View, Search, final PLP filters/sort/facets, Homepage collections, ratings/reviews, analytics, related/alternative/recommended Products, or New/Bestseller/Popular/Featured/Special Offer/Campaign/Exclusive semantics.
+
+The observed backend order `updated_at DESC, id DESC` remains an implementation fallback only. The card preserves the received order and attaches no merchandising or SEO-ranking meaning to it.
+
+## Phase 06E Dependencies
+
+Phase 06E owns final PLP composition. It may reuse ProductCard and the bounded discovery grid, but must separately resolve any enabled sort/filter/facet/query/indexability behavior, PLP hierarchy and compact filter interaction. Existing public Search remains a separate capability gate.
+
+PDP visual/commercial presentation remains Phase 06F. Its historical Phase 05 renderer is intentionally unchanged by 06D, including its user-facing IRR output; this is not a ProductCard fallback or a new money decision.
+
+## Verification Summary
+
+Storefront lint, strict typecheck, 18 Node tests and the Next production build pass. The dedicated Product Discovery browser harness passes nine viewport/boundary cases, successful and failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and rendered text contrast. Existing Phase 06C shell browser regression and workspace boundary checks also pass.
+
+No manifest, lockfile, dependency, API, backend, database, migration, Admin or domain-owner change was required. Manual screen-reader walkthrough, physical-device testing, cross-engine rendering and actual browser-chrome 400% zoom remain explicit human/device limitations rather than automated claims.

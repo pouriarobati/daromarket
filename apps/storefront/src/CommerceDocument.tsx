@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { ProductCard } from './product-discovery/ProductCard.tsx';
 type S = components['schemas'];
 function Media({ media, primary = false }: { media: S['MediaView']; primary?: boolean }) {
   const images = media.derivatives.filter((d) => d.mimeType === 'image/webp');
@@ -91,22 +92,13 @@ export function CategoryContent({ data }: { data: S['CategoryPage'] }) {
       <h1>{data.category.name}</h1>
       <p>{data.pageInfo.total} محصول</p>
       {data.items.length ? (
-        <div className="products">
-          {data.items.map((p, i) => (
-            <article key={p.id}>
-              {p.media && (
-                <a href={p.path}>
-                  <Media media={p.media} primary={i === 0} />
-                </a>
-              )}
-              <h2>
-                <a href={p.path}>{p.title}</a>
-              </h2>
-              {p.brand && <p>{p.brand.name}</p>}
-              <Price offer={p.offer} />
-            </article>
+        <ul className="product-grid">
+          {data.items.map((product, index) => (
+            <li key={product.id}>
+              <ProductCard product={product} primary={index === 0} />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <p>هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.</p>
       )}
