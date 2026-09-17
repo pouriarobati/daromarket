@@ -1,5 +1,11 @@
 # Canonical ProductCard
 
+## Phase 06D.0 business closure
+
+Completed 2026-09-17: [Product Discovery contract](../product/product-discovery-contract.md) and [DDR-0002](../decisions/design/0002-product-discovery-semantics.md) resolve the conditional semantics below for separately authorized 06D. One canonical simple-SKU card retains image, optional Brand before dominant full title, optional neutral comparison, base price, independent availability and the real PDP link. **Display Toman through the approved central Money presentation boundary**; authoritative API/domain amounts remain exact IRR. The backend-only helper creates mandatory 06D utility prerequisite P1, not permission for a public IRR workaround. Comparison strictly greater than valid selling may be labelled `قیمت مقایسه‌ای` without strikethrough or prior-price/discount claim. No percentage, savings amount, generic discount badge, structured ProductMeta, merchandising badge or relationship module is authorized. Only Inventory status has current badge-like semantics. The historical candidate list below is constrained by this closure, not an instruction to implement every candidate. Runtime remains unchanged in 06D.0.
+
+## Canonical presentation baseline
+
 Version 1.0. **Recovered Requirement:** consistent price/discount/availability/Brand/action across viewports (R01 DES-03); scannable grids (R01 §6). All exact layout and interaction choices here are **Current Recommendation**, constrained by the current [ProductCard/OfferView API](../../packages/api-contracts/openapi.json), [Pricing](../domain/pricing.md), [Inventory](../domain/inventory.md) and [Media](../domain/media.md).
 
 ## Responsibility and information order
@@ -22,7 +28,7 @@ The title link uses DTO path and full title. Recommendation: one enclosing image
 | media present | Ready sanitized derivative, intrinsic width/height, srcset/sizes tied to actual grid | No private source/quarantine URL; no per-card fetch |
 | media absent or image fails | Same-size neutral placeholder plus concise missing-image text where helpful | Placeholder is UI state, not fake Product photography; Product link remains usable |
 | brand absent | Omit Brand row without an empty badge | Brand is optional and never a publication blocker |
-| offer.selling present | Label base/sellable amount while consumerPayable is unresolved | Exact IRR; Toman only through shared lossless formatter; no Number arithmetic |
+| offer.selling present | Display Toman; base label only because priceBasis=base_sellable while consumerPayable is unresolved | Exact IRR source through shared lossless formatter; implement/test P1 in 06D, no Number arithmetic |
 | offer or selling absent | Price unavailable message, never zero/free | Render availability independently if supplied, even without price; absence is not out of stock |
 | comparison absent/equal | Omit comparison and discount treatment | No fabricated savings |
 | comparison greater than selling | Show only approved truthful comparison meaning with explicit label | No claim of prior price or active promotion based solely on arithmetic; no locally computed percentage |

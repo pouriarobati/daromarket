@@ -1,0 +1,1302 @@
+# PHASE 06D.0 — PRODUCT DISCOVERY & PRODUCTCARD BUSINESS RULES CLOSURE
+
+You are defining the authoritative business and presentation contract for Product Discovery and ProductCard before any Phase 06D implementation begins.
+
+Phases 00–05 are complete.
+
+Phase 06A:
+PASS — canonical design specification complete.
+
+Phase 06B:
+PASS — production Design System foundations complete.
+
+Phase 06C:
+PASS — supported production Storefront Shell subset accepted and complete.
+
+Phase 06D implementation has NOT started.
+
+This is a DECISION / CONTRACT phase.
+
+Do NOT implement ProductCard yet.
+
+---
+
+# SESSION / GIT
+
+Expected branch:
+
+`phase/06d0-product-discovery-rules`
+
+Work in the existing Daromarket repository.
+
+Do NOT create commits automatically.
+
+The human will review the decisions before Phase 06D implementation.
+
+---
+
+# PRIMARY OBJECTIVE
+
+Close the business-rule ambiguity around Product Discovery and ProductCard so Phase 06D can implement a truthful production component without:
+
+* inventing merchandising semantics
+* duplicating Pricing logic
+* duplicating Inventory logic
+* fabricating badges
+* introducing frontend-owned ranking
+* creating recommendation logic without authority
+
+At the end of this phase, implementation agents must know exactly:
+
+* what ProductCard may display
+* where each displayed field comes from
+* which Product states exist
+* which badges are allowed
+* which badges are forbidden/deferred
+* how price is represented
+* how availability is represented
+* whether discounts are represented and how
+* what ProductCard actions are allowed
+* who owns sorting/ranking
+* how ProductCards behave in PLP vs future Homepage/Search
+* which semantics remain deferred
+
+---
+
+# CROSS-FUNCTIONAL REVIEW
+
+Treat this as a joint decision by:
+
+* Founder / Product
+* Technology / Architecture
+* Marketing / SEO
+* Sales / Commercial
+
+Every material decision must be assessed through all four lenses.
+
+Avoid optimizing ProductCard aesthetics at the expense of domain correctness.
+
+---
+
+# AUTHORITY ORDER
+
+Use:
+
+1. Current approved ADRs
+2. Phase 03/03.5 business decisions
+3. Current Product/Catalog contracts
+4. Pricing domain contracts
+5. Inventory domain contracts
+6. Media contracts
+7. Phase 05 validated Storefront behavior
+8. Phase 06A canonical UI specification
+9. Phase 06B Design System
+10. Phase 06C Storefront Shell
+11. New explicit 06D.0 decisions
+
+Do NOT use obsolete architecture from the historical redesign document to override current architecture.
+
+---
+
+# FIRST ACTIONS — MANDATORY
+
+Before writing decisions, read:
+
+* `AGENTS.md`
+* `README.md`
+* `docs/project-status.md`
+
+Relevant architecture and domain decisions, especially:
+
+* Product / Catalog
+* SKU
+* Pricing
+* Inventory
+* Media
+* Publication / Sale Eligibility
+* Search projection
+* API authority
+* Money representation
+
+Read:
+
+* Phase 03.5 business closure
+* Phase 05 validation
+* Phase 05 Storefront implementation documentation
+* Phase 06A canonical ProductCard/component specification
+* canonical design tokens
+* responsive contract
+* accessibility review
+* SEO design review
+* Phase 06B validation
+* Phase 06C validation
+* design implementation plan
+
+Inspect actual current API contracts and Storefront DTOs/types for:
+
+* Product list/category responses
+* Product detail responses
+* price fields
+* inventory/availability fields
+* media fields
+* Brand
+* SKU exposure
+* Category data
+* publication status
+
+Do NOT rely only on documentation if actual current contracts are available.
+
+---
+
+# HARD ARCHITECTURAL RULES
+
+Maintain these already-approved truths:
+
+## Catalog
+
+Product and SKU are distinct.
+
+Every purchasable unit has exactly one SKU.
+
+Product identity does not own mutable Pricing or Inventory truth.
+
+## Pricing
+
+Pricing domain is authoritative.
+
+Persisted canonical money is IRR.
+
+Presentation may show Toman only through the approved conversion boundary.
+
+UI must not independently redefine rounding or commercial price truth.
+
+## Inventory
+
+Inventory domain is authoritative.
+
+Current model includes:
+
+* OnHand
+* Reserved
+* Available
+
+with:
+
+Available = OnHand - Reserved
+
+Do not infer availability from arbitrary Product fields.
+
+## Publication
+
+A Product may be published with zero stock.
+
+Positive inventory is NOT a Product publication requirement.
+
+Therefore:
+
+Published
+and
+Currently purchasable/in stock
+
+are different concepts.
+
+## Search / Projection
+
+Search and discovery projections may own:
+
+* identifiers
+* ranking data
+* discovery indexes
+
+They do NOT own mutable Pricing or Inventory truth.
+
+---
+
+# TASK 1 — PRODUCTCARD PURPOSE
+
+Create:
+
+`docs/product/product-discovery-contract.md`
+
+Define ProductCard as a PRESENTATION of authoritative Product Discovery data.
+
+Clarify its responsibilities.
+
+Expected ProductCard responsibilities may include:
+
+* Product identity
+* primary media
+* Brand where available
+* Product name
+* current commercial price presentation
+* optional valid comparison/list price where authoritative
+* availability presentation
+* link to canonical PDP
+* permitted status/badge presentation
+
+ProductCard must NOT become an aggregate business-logic engine.
+
+---
+
+# TASK 2 — FIELD OWNERSHIP MATRIX
+
+Create an explicit field ownership matrix.
+
+At minimum evaluate:
+
+| Field                 | Source Domain          | UI May Derive?            | Required?                     | Fallback |
+| --------------------- | ---------------------- | ------------------------- | ----------------------------- | -------- |
+| Product ID            | Catalog                | No                        | internal                      | none     |
+| Product slug          | Catalog                | No                        | yes                           | none     |
+| Product title         | Catalog                | No                        | yes                           | none     |
+| Brand                 | Catalog                | No                        | optional/required?            | decide   |
+| Primary media         | Media/Catalog relation | No                        | canonical publish requirement | decide   |
+| SKU                   | Catalog                | No                        | decide visibility             |          |
+| Current price         | Pricing                | No                        | commerce presentation         | decide   |
+| Comparison/list price | Pricing                | No                        | optional                      | none     |
+| Discount %            | Pricing/presentation   | Decide explicitly         | optional                      | absent   |
+| Availability          | Inventory              | limited presentation only | yes/optional                  | decide   |
+| Badge                 | owning domain          | No unless purely visual   | optional                      | absent   |
+| Rating                | Reviews                | No                        | future                        | absent   |
+| Campaign              | Promotion              | No                        | future                        | absent   |
+
+Use actual repository field names where possible.
+
+Do not invent fields absent from current contracts.
+
+---
+
+# TASK 3 — PRODUCTCARD INFORMATION HIERARCHY
+
+Define canonical hierarchy for Phase 06D.
+
+Evaluate and decide ordering for:
+
+1. media
+2. Product title
+3. Brand
+4. commercial price
+5. comparison price / discount
+6. availability
+7. permitted badge
+8. action/link
+
+Keep scanning efficiency high.
+
+Do not overload cards with:
+
+* SKU unless user-facing value is justified
+* long descriptions
+* ingredients
+* medical claims
+* category breadcrumbs
+* multiple CTA buttons
+* excessive metadata
+
+Document desktop and mobile hierarchy.
+
+---
+
+# TASK 4 — PRODUCTCARD ACTION MODEL
+
+Current Cart capability is not implemented.
+
+Therefore define permitted Phase 06D actions.
+
+Default preferred direction:
+
+ProductCard should primarily navigate to the canonical PDP.
+
+Do NOT introduce:
+
+* Add to Cart
+* Buy Now
+* quantity selector
+* wishlist
+* comparison
+* quick view
+
+unless a currently approved production capability actually exists.
+
+A ProductCard must not visually promise future capabilities.
+
+Use real crawlable PDP anchors for the primary Product destination.
+
+---
+
+# TASK 5 — AVAILABILITY SEMANTICS
+
+Define the exact UI vocabulary derived from authoritative Inventory state.
+
+Evaluate at minimum:
+
+* Available > 0
+* Available = 0
+* unknown/unavailable inventory state if technically possible
+
+Decide which Persian labels are appropriate at the semantic level.
+
+Do not invent urgency.
+
+Specifically do NOT show:
+
+* "Only 2 left"
+* "Selling fast"
+* "Almost sold out"
+
+unless explicit inventory/marketing rules are later approved.
+
+Do not expose raw OnHand/Reserved values publicly unless explicitly required.
+
+Document whether zero-stock Products remain visible in PLP.
+
+Preserve Phase 05 validated behavior unless a new approved decision explicitly changes it.
+
+---
+
+# TASK 6 — PRICE PRESENTATION
+
+Define ProductCard price rules.
+
+Pricing domain remains authoritative.
+
+Clarify:
+
+* canonical source field
+* UI conversion boundary
+* Toman presentation
+* thousand separators
+* original/list price display
+* sale/current price display
+* invalid/missing price behavior
+* zero price behavior
+* directionality
+
+Do not create a second rounding rule.
+
+Do not duplicate Pricing logic.
+
+Document exact behavior when:
+
+* current price is unavailable
+* comparison price equals current price
+* comparison price is lower than current price
+* invalid price data somehow reaches presentation
+
+Prefer fail-safe truthful display over misleading commerce UI.
+
+---
+
+# TASK 7 — DISCOUNT SEMANTICS
+
+Explicitly decide whether ProductCard may show:
+
+* reduced/list price
+* discount amount
+* discount percentage
+* generic "تخفیف" badge
+
+Separate:
+
+PRICE FACT
+
+from:
+
+PROMOTIONAL CLAIM.
+
+If percentage discount can be safely and deterministically derived from authoritative Pricing fields at the presentation boundary, document:
+
+* formula
+* rounding authority
+* edge cases
+
+Otherwise require the backend/Pricing contract to expose it.
+
+Do NOT casually create frontend discount math.
+
+Do not display discount when:
+
+* comparison/list price is invalid
+* comparison price <= current price
+* values are missing
+* price state is inconsistent
+
+---
+
+# TASK 8 — BADGE TAXONOMY
+
+Audit potential ProductCard badges.
+
+Classify each as:
+
+SUPPORTED NOW
+DEFERRED
+PROHIBITED WITHOUT NEW CONTRACT
+
+Evaluate:
+
+* Available / unavailable
+* Discount
+* New
+* Bestseller
+* Popular
+* Featured
+* Recommended
+* Special Offer
+* Campaign
+* Exclusive
+* Limited stock
+
+For every badge that is allowed, specify:
+
+* semantic definition
+* owning domain
+* source field/event
+* expiration behavior if applicable
+* who can set it
+* whether Admin support exists
+
+Do not permit a badge merely because it looks useful.
+
+---
+
+# DEFAULT SAFETY POSITION FOR MERCHANDISING BADGES
+
+Unless repository evidence already provides an explicit authoritative contract:
+
+treat:
+
+* New
+* Bestseller
+* Popular
+* Featured
+* Recommended
+* Special Offer
+* Exclusive
+
+as DEFERRED.
+
+The absence of these badges is preferable to unsupported marketing semantics.
+
+Do not create Product boolean fields solely for UI convenience.
+
+---
+
+# TASK 9 — "NEW" SEMANTICS
+
+If no existing rule exists, do NOT invent one.
+
+Do not decide silently between:
+
+* Product created_at
+* Product published_at
+* SKU created_at
+* first inventory availability
+* first commercial availability
+
+Record the ambiguity.
+
+If the business genuinely needs a New badge later, recommend a separate explicit definition/contract.
+
+---
+
+# TASK 10 — BESTSELLER / POPULAR
+
+Do not equate these concepts.
+
+Define why they are distinct.
+
+Potential Bestseller inputs may eventually involve paid/completed order lines.
+
+Potential Popular inputs may eventually involve behavioral analytics.
+
+But do not implement or approve a rule unless current architecture/business requirements support it.
+
+Do not derive popularity from:
+
+* page views alone
+* arbitrary Product order
+* manual frontend arrays
+
+Document ownership for a future merchandising/ranking system.
+
+---
+
+# TASK 11 — FEATURED
+
+Determine whether a manual merchandising concept currently exists.
+
+If no authoritative field/admin workflow exists:
+
+Featured remains deferred.
+
+Do not add:
+
+`isFeatured`
+
+to Product merely to make a Homepage section possible.
+
+If this capability is later needed, specify likely ownership rather than implementing now.
+
+---
+
+# TASK 12 — RANKING / ORDERING OWNERSHIP
+
+ProductCard itself must NOT own ranking.
+
+Explicitly define ownership boundaries for future:
+
+## Category / PLP ordering
+
+Potential authority:
+Catalog/Search/Discovery query contract.
+
+## Search ordering
+
+Authority:
+Search ranking/projection.
+
+## Homepage curated collections
+
+Authority:
+future merchandising/content contract.
+
+## Bestseller ordering
+
+Authority:
+future commercial analytics/merchandising contract.
+
+The component only renders the ordered products it receives.
+
+Do not embed ranking rules inside React.
+
+---
+
+# TASK 13 — RELATED / ALTERNATIVE / RECOMMENDED PRODUCTS
+
+These concepts must be separated.
+
+Define:
+
+## Related
+
+Potential relationship by category/use/metadata.
+
+## Alternative
+
+Requires an explicit comparable-substitution/business rule.
+
+For healthcare-related products this must not accidentally become medical substitution advice.
+
+## Recommended
+
+May imply editorial, behavioral or commercial authority.
+
+Do NOT implement any of these in Phase 06D unless a current explicit contract exists.
+
+Classify current readiness.
+
+---
+
+# TASK 14 — MEDICAL / HEALTH CLAIM SAFETY
+
+ProductCard must remain primarily commercial/catalog discovery UI.
+
+Do not put medical claims on the card such as:
+
+* treats X
+* prevents Y
+* best for condition Z
+
+unless explicitly governed and approved by the content model.
+
+ProductCard may use approved factual catalog fields only.
+
+Do not transform controlled content into aggressive marketing claims.
+
+---
+
+# TASK 15 — BRAND
+
+Define Brand presentation.
+
+Answer:
+
+* Is Brand available in current listing DTO?
+* Is it authoritative?
+* Is it always present?
+* Should absence collapse cleanly?
+* Is Brand a Product identity element or optional secondary metadata?
+
+Do not display manufacturer as Brand unless the domain explicitly says so.
+
+Preserve Brand / manufacturer distinction.
+
+---
+
+# TASK 16 — MEDIA
+
+Define ProductCard media behavior.
+
+Use authoritative primary media.
+
+Specify:
+
+* aspect ratio
+* object-fit strategy
+* alt-text source
+* fallback behavior
+* layout stability
+* image optimization
+* whether hover alternate images are allowed
+
+Default recommendation:
+
+No image carousel or alternate-image JS in ProductCard unless justified.
+
+Avoid layout shift.
+
+Do not invent alt text from medical claims.
+
+---
+
+# TASK 17 — ZERO STOCK
+
+Make this an explicit decision.
+
+Current approved architecture permits:
+
+Published Product
++
+Available = 0
+
+Therefore decide ProductCard behavior for zero stock.
+
+Likely principles:
+
+* remain discoverable where current PLP contract includes it
+* clearly show unavailable state
+* no fake purchase CTA
+* price truth remains separate from availability
+* do not hide Product solely because stock is zero unless query/business policy explicitly requires it
+
+Preserve current validated semantics unless evidence warrants change.
+
+---
+
+# TASK 18 — MISSING / INVALID DATA
+
+Define safe presentation behavior for:
+
+* missing Brand
+* missing media unexpectedly
+* missing price
+* invalid Pricing state
+* inventory unavailable
+* malformed title
+* unpublished Product reaching client unexpectedly
+
+Differentiate:
+
+presentation fallback
+
+from:
+
+data-quality violation.
+
+Do not allow UI fallback to hide serious domain inconsistencies silently.
+
+Record which cases should produce:
+
+* normal fallback
+* unavailable state
+* omit optional field
+* structured error
+* telemetry/logging
+* upstream validation blocker
+
+---
+
+# TASK 19 — SEO CONTRACT
+
+ProductCards in crawlable discovery surfaces must preserve:
+
+* real `<a href>`
+* canonical PDP URL
+* crawlable title link
+* meaningful image alt behavior
+* no JS-only navigation
+* stable SSR content for SEO-important listing data
+
+Do not wrap unrelated large interactive surfaces in invalid nested anchors.
+
+Avoid keyword stuffing.
+
+ProductCard does not own page canonical metadata.
+
+---
+
+# TASK 20 — ACCESSIBILITY CONTRACT
+
+Define:
+
+* semantic article/list-item expectations
+* Product title/link accessible name
+* image behavior
+* price reading order
+* old/new price semantics
+* availability text
+* badge announcement behavior
+* focus-visible
+* target size
+* RTL
+* text zoom/reflow
+
+Do not make color the only availability/discount cue.
+
+Do not create excessive screen-reader repetition.
+
+---
+
+# TASK 21 — RESPONSIVE CONTRACT
+
+Define ProductCard behavior across canonical breakpoints.
+
+Focus on:
+
+* information priority
+* media stability
+* title wrapping
+* price wrapping
+* badge overflow
+* minimum touch target
+* grid density compatibility
+
+Do NOT create separate mobile/desktop business information.
+
+Presentation may adapt; commercial truth remains identical.
+
+---
+
+# TASK 22 — PRODUCTCARD VARIANTS
+
+Avoid unnecessary ProductCard variants.
+
+Determine whether Phase 06D genuinely needs:
+
+one canonical ProductCard
+
+or multiple variants.
+
+Default preference:
+
+ONE canonical ProductCard for PLP/discovery.
+
+Do not prematurely create:
+
+* compact
+* featured
+* horizontal
+* carousel
+* homepage
+* search
+* promotion
+
+variants without current use cases.
+
+Future surfaces may introduce justified variants later.
+
+---
+
+# TASK 23 — PRODUCTCARD DOMAIN INPUT CONTRACT
+
+Define the minimum typed input ProductCard should receive.
+
+Do not pass the entire backend Product entity blindly.
+
+Prefer a purpose-specific, authoritative view model/API DTO when current architecture supports it.
+
+However:
+
+do not create duplicated frontend business truth.
+
+Evaluate whether current API listing contract already supplies the correct shape.
+
+Document:
+
+CURRENT CONTRACT SUFFICIENT
+
+or
+
+CONTRACT GAP
+
+Do not modify the API in 06D.0.
+
+---
+
+# TASK 24 — API GAP ANALYSIS
+
+Identify only real gaps blocking ProductCard implementation.
+
+For each gap classify:
+
+A — Must resolve before 06D implementation
+
+B — Can safely degrade/omit in 06D
+
+C — Future merchandising capability
+
+Examples:
+
+* no primary media
+* no Brand
+* no authoritative current price
+* no availability
+* no canonical slug
+
+would likely be category A if actually missing.
+
+"Best Seller" metadata would likely be C.
+
+Do not classify nice-to-have marketing features as implementation blockers.
+
+---
+
+# TASK 25 — ADMIN / BACKOFFICE IMPLICATIONS
+
+For every proposed merchandising semantic ask:
+
+Does Admin currently have an authoritative workflow to manage this?
+
+Do not design a frontend badge whose state nobody can correctly administer.
+
+Record future Admin implications for:
+
+* Featured
+* campaign assignment
+* manual merchandising
+* editorial recommendations
+
+Do not implement Admin changes.
+
+---
+
+# TASK 26 — ANALYTICS BOUNDARY
+
+ProductCard implementation must not invent analytics semantics.
+
+However document future event boundaries that may eventually require a separate analytics contract, such as:
+
+* Product impression
+* Product click
+* discovery source
+* position/rank
+
+Do NOT define final event names/schema unless an approved analytics contract already exists.
+
+Analytics must not become the source of commerce truth.
+
+---
+
+# TASK 27 — CROSS-FUNCTIONAL DECISION TABLE
+
+Create:
+
+`docs/product/product-discovery-decision-matrix.md`
+
+For each key decision record:
+
+* Topic
+* Current State
+* Founder/Product concern
+* Tech concern
+* Marketing/SEO concern
+* Sales concern
+* Decision
+* Owner
+* Deferred Work
+
+At minimum include:
+
+* ProductCard fields
+* Brand
+* media
+* price
+* availability
+* discount
+* badges
+* New
+* Bestseller
+* Popular
+* Featured
+* Recommendations
+* ordering
+* zero-stock
+* ProductCard CTA
+* SEO
+* analytics
+
+---
+
+# TASK 28 — ADR / PRODUCT DECISION RECORD
+
+Create an explicit decision record for Product Discovery semantics.
+
+Use the project's existing decision-record convention.
+
+Include:
+
+## Context
+
+Phase 06D requires a reusable ProductCard, but merchandising semantics must not be invented in frontend code.
+
+## Decision
+
+State exact authoritative boundaries.
+
+## Alternatives
+
+Examples:
+
+* frontend-owned badges
+* generic Product metadata flags
+* backend-owned explicit semantics
+* defer unsupported semantics
+
+## Consequences
+
+Explain what Phase 06D will and will not implement.
+
+## Trade-offs
+
+A simpler ProductCard now may have fewer marketing badges but stronger correctness and future maintainability.
+
+---
+
+# TASK 29 — RECOMMENDED PHASE 06D IMPLEMENTATION SCOPE
+
+Create/update the implementation plan with the exact allowed Phase 06D implementation.
+
+The expected scope should be evaluated around:
+
+* canonical ProductCard
+* Product media presentation
+* Product identity
+* Brand if supported
+* authoritative price display
+* availability state
+* valid discount presentation if approved
+* canonical PDP link
+* reusable discovery grid integration where needed
+* states/accessibility/responsive tests
+
+Explicitly exclude unsupported merchandising capabilities.
+
+---
+
+# TASK 30 — DETERMINE PLP RELATIONSHIP
+
+Phase 06D builds discovery primitives.
+
+Phase 06E owns final PLP.
+
+Therefore specify what 06D may integrate into the current Phase 05 listing for validation without prematurely redesigning PLP.
+
+Prefer:
+
+ProductCard can be validated against real list data
+
+without:
+
+rebuilding filters/sort/pagination/page hierarchy.
+
+Define this boundary clearly.
+
+---
+
+# TASK 31 — STORE CURRENT DEFERRED CAPABILITIES
+
+Do not accidentally mix Phase 06C deferrals into ProductCard.
+
+These remain separately deferred:
+
+* public Search
+* curated category navigation
+* Cart
+* Account
+* mobile bottom navigation
+* expanded Footer
+
+Phase 06D should not implement them.
+
+---
+
+# RUNTIME FREEZE
+
+This is a decision/documentation phase.
+
+Expected runtime changes:
+
+NONE.
+
+Do NOT change:
+
+* Storefront components
+* CSS
+* API
+* database
+* migrations
+* domain code
+* Pricing
+* Inventory
+* Catalog
+* Search projection
+* Admin
+* dependencies
+
+If documentation uncovers a contract defect, RECORD it.
+
+Do not fix it in this phase.
+
+---
+
+# TEST / VALIDATION SCOPE
+
+This is a lightweight contract-definition phase.
+
+Run only:
+
+* documentation validation
+* local links
+* cross-document consistency
+* current API/contract inspection
+* decision-matrix completeness
+* `git diff --check`
+* Git status
+* verify runtime unchanged
+* verify lockfile/dependencies unchanged
+
+Do NOT run:
+
+* production builds
+* browser tests
+* component tests
+* backend test suite
+* migrations
+* Outbox
+* worker
+* S3
+* full E2E
+
+unless runtime code unexpectedly changes.
+
+Do not spend compute proving unchanged runtime behavior.
+
+---
+
+# STOP CONDITIONS
+
+Do NOT force implementation readiness.
+
+Phase 06D implementation readiness is FAIL if any essential ProductCard fact lacks authority, including:
+
+* canonical Product URL
+* Product identity/title
+* authoritative price
+* availability representation
+* primary media required by current publish contract
+
+if those are unavailable in the current listing contract and cannot be safely obtained through existing architecture.
+
+Marketing badges are NOT essential blockers.
+
+Search is NOT a Phase 06D blocker.
+
+Cart is NOT a Phase 06D blocker.
+
+---
+
+# PROJECT STATUS
+
+If decisions close successfully:
+
+update project status to:
+
+Phase 06D.0:
+Complete
+
+Next Phase:
+06D — Production Product Discovery & ProductCard
+
+Do NOT start 06D implementation.
+
+---
+
+# FINAL RESPONSE FORMAT
+
+Return:
+
+## Phase 06D.0 Status
+
+PASS / PARTIAL / FAIL
+
+## ProductCard Core Contract
+
+List approved ProductCard information.
+
+## Field Ownership
+
+Summarize authority by domain.
+
+## Price
+
+Exact approved presentation rules.
+
+## Availability
+
+Exact approved states and authority.
+
+## Zero Stock
+
+Exact decision.
+
+## Discount
+
+State:
+
+SUPPORTED
+LIMITED
+DEFERRED
+
+and why.
+
+## Badges
+
+Table:
+
+Supported Now / Deferred / Prohibited Without Contract
+
+## New
+
+Exact decision.
+
+## Bestseller
+
+Exact decision.
+
+## Popular
+
+Exact decision.
+
+## Featured
+
+Exact decision.
+
+## Related / Alternative / Recommended
+
+Exact readiness of each.
+
+## Brand
+
+Exact decision.
+
+## Media
+
+Exact decision.
+
+## ProductCard Action
+
+Exact permitted CTA/link behavior.
+
+## Ranking Ownership
+
+State who owns ordering and confirm ProductCard does not.
+
+## SEO
+
+ProductCard requirements.
+
+## Accessibility
+
+ProductCard requirements.
+
+## Responsive
+
+Canonical behavior.
+
+## API Contract Sufficiency
+
+PASS / GAP
+
+List only real gaps.
+
+## Admin Implications
+
+Future implications only.
+
+## Analytics Boundary
+
+State what remains undefined/deferred.
+
+## Founder Review
+
+Decision summary.
+
+## Technology Review
+
+Decision summary.
+
+## Marketing / SEO Review
+
+Decision summary.
+
+## Sales / Commercial Review
+
+Decision summary.
+
+## Phase 06D Implementation Scope
+
+Exact permitted implementation.
+
+## Runtime Changes
+
+Expected:
+
+None.
+
+## Validation Performed
+
+List only checks actually executed.
+
+## Phase 06D Readiness
+
+PASS / FAIL
+
+## Files Created / Updated
+
+Summarize.
+
+## Violations Check
+
+Confirm:
+
+* no ProductCard implemented
+* no runtime code changed
+* no API changed
+* no DB/migration changed
+* no Pricing logic duplicated
+* no Inventory logic duplicated
+* no merchandising semantics invented
+* no badges added without authority
+* no Search implemented
+* no Cart implemented
+* no dependencies changed
+* no unnecessary runtime suite executed
+
+## Next Phase
+
+If PASS:
+
+06D — Production Product Discovery & ProductCard
+
+Do NOT start automatically.

@@ -27,3 +27,8 @@ See the records below and [target architecture](../architecture/target-architect
 
 
 Phase 04 adds [0021 — Supporting foundation tooling](0021-foundation-tooling.md), accepted after its isolated compatibility checks. It does not replace ADR0001–0020.
+
+## Design and product decisions
+
+- [DDR-0001 — Canonical recovered specification](design/0001-canonical-recovered-specification.md): design-input method; no historical pixel approval.
+- [DDR-0002 — Product Discovery semantics](design/0002-product-discovery-semantics.md): Phase 06D.0 contract closure for human review before separately authorized ProductCard implementation; existing architecture ADRs remain unchanged.
