@@ -45,6 +45,8 @@ Input and Select errors retain drafts. A server version conflict requires reconc
 
 ## Commerce
 
+**Phase 06D.0 closure (2026-09-17):** the [business contract](../product/product-discovery-contract.md) narrows the future candidates below. In 06D use one card, optional Brand, central exact Toman presentation of authoritative IRR, neutral comparison text only when valid and greater, independent Inventory status and a PDP anchor. OriginalPrice with strikethrough, DiscountBadge, structured ProductMeta beyond Brand, QuantitySelector and merchandising/relationship features remain deferred. Toman is the approved display unit. The missing Storefront-safe utility is a bounded mandatory 06D implementation prerequisite (P1), with boundary tests before price acceptance; no public IRR workaround or preselected workspace. Candidate rows below do not independently authorize implementation; see the [revised 06D plan](../implementation/design-implementation-plan.md#06d---product-discovery--productcard).
+
 | Component | Responsibility / semantic HTML | Required states | RTL / responsive / accessibility | Domain/API authority |
 | --- | --- | --- | --- | --- |
 | ProductCard | Scannable Product identity and commercial summary; li/article/heading/link | Image present/missing/failure; priced/unpriced; available/unavailable/unknown; optional Brand/comparison | Same information order at every width; full [detailed spec](product-card-spec.md) | ProductCard DTO, R01 DES-03; no card fetch |

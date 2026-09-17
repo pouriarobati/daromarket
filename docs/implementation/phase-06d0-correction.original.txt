@@ -1,0 +1,351 @@
+# PHASE 06D.0 — FINAL MONEY / OWNERSHIP CORRECTION
+
+Phase 06D.0 has completed its Product Discovery business-rule analysis, but human review found one conflict with an already-approved Phase 03.5 business decision.
+
+Do NOT begin Phase 06D implementation.
+
+Do NOT modify runtime code.
+
+This task only corrects the canonical documentation before Phase 06D.0 is committed.
+
+---
+
+# 1 — RESTORE THE APPROVED MONEY DECISION
+
+The approved project decision is:
+
+* canonical persisted/commercial money remains IRR
+* authoritative API/domain amounts remain exact IRR
+* Storefront user-facing monetary presentation is Toman
+* Admin user-facing monetary presentation is Toman where applicable
+* 1 Toman = 10 IRR
+* conversion must be centralized and exact
+* presentation code must not independently invent rounding/conversion rules
+
+Therefore ProductCard MUST NOT establish user-facing IRR as the target Storefront presentation merely because the existing reusable formatter is backend-only.
+
+Correct the Product Discovery contract accordingly.
+
+The canonical ProductCard money flow is:
+
+Authoritative Pricing amount in IRR
+→ approved shared/presentation money boundary
+→ Toman
+→ Persian-formatted Storefront presentation
+
+Do not redefine the source-of-truth unit.
+
+---
+
+# 2 — FORMATTER GAP
+
+Current evidence indicates the existing suitable money helper is backend-only.
+
+Classify this as:
+
+IMPLEMENTATION PREREQUISITE / SHARED PRESENTATION UTILITY GAP
+
+not:
+
+reason to display IRR publicly.
+
+Phase 06D implementation must resolve this through the smallest architecture-consistent approach.
+
+Requirements for that future implementation:
+
+* exact IRR → Toman conversion
+* no floating-point money math
+* no independent ProductCard-specific conversion
+* no duplicate rounding policy
+* reusable by Storefront presentation
+* type-safe
+* tested at the money boundary
+* architecture-compatible with existing first-party packages
+
+Do NOT implement the formatter during 06D.0.
+
+Do NOT pre-decide a new workspace package unless repository architecture justifies it.
+
+Record the implementation requirement.
+
+---
+
+# 3 — PRODUCTCARD PRICE CONTRACT
+
+Correct the ProductCard price rules.
+
+## Source
+
+Pricing remains authoritative.
+
+ProductCard receives exact authoritative monetary values in IRR through the current approved data contract.
+
+## User-facing display
+
+Storefront ProductCard displays Toman through the approved money presentation boundary.
+
+## Formatting
+
+Use:
+
+* Persian digits where canonical UI rules require them
+* grouping separators
+* explicit `تومان` where needed for clarity
+* bidi-safe presentation
+
+Do NOT display user-facing `ریال` as the normal ProductCard currency.
+
+## Missing / invalid / zero sellable price
+
+Preserve the existing safe unavailable-price behavior according to current Pricing/publication contracts.
+
+Do not invent a purchasable zero-price state.
+
+Use the canonical Persian unavailable-price wording already approved by the Product Discovery contract.
+
+---
+
+# 4 — DO NOT INVENT "BASE PRICE"
+
+Review the proposed label:
+
+`قیمت پایه`
+
+Use it only if the Pricing domain actually exposes a semantically authoritative Base Price concept with that meaning.
+
+Do NOT rename current selling price to `Base Price` merely as UI copy.
+
+If no such domain semantic exists, prefer a neutral consumer-facing presentation:
+
+amount + Toman
+
+without an invented commercial label.
+
+Update documentation accordingly.
+
+---
+
+# 5 — COMPARISON PRICE
+
+Keep the conservative comparison-price decision.
+
+A comparison/list amount may be rendered only when authoritative and valid.
+
+Maintain:
+
+comparison amount > current selling amount
+
+as the minimum consistency condition where supported by existing contracts.
+
+Do NOT turn the existence of a comparison amount into an unsupported promotional claim.
+
+Do NOT automatically label it:
+
+* discount
+* sale
+* special offer
+* savings
+
+unless an authoritative promotion/pricing contract establishes that semantic.
+
+Discount percentage remains deferred unless separately approved.
+
+---
+
+# 6 — ORDERING / RANKING CLARIFICATION
+
+Current category results reportedly use:
+
+`updated_at DESC, id DESC`
+
+Document this as:
+
+`Observed current backend fallback ordering`
+
+NOT:
+
+* New ranking
+* popularity ranking
+* merchandising ranking
+* SEO priority
+* business-approved category ranking
+
+ProductCard receives Products in supplied order and must never interpret this ordering semantically.
+
+Future Category/Search/Merchandising ranking remains owned by the appropriate query/discovery contract.
+
+---
+
+# 7 — CANONICAL URL OWNERSHIP CLARIFICATION
+
+Clarify ownership language.
+
+Catalog owns Product identity and slug data.
+
+Routing/SEO policy determines the canonical public URL using authoritative Product identity/slug according to the approved URL architecture.
+
+Do not imply that SEO independently owns or mutates Catalog identity.
+
+ProductCard consumes the canonical PDP destination exposed/constructed through the approved routing contract.
+
+Do not duplicate URL policy inside ProductCard.
+
+---
+
+# 8 — API CONTRACT SUFFICIENCY
+
+Re-evaluate:
+
+`API Contract Sufficiency`
+
+The lack of a Storefront-safe Toman formatter is NOT necessarily an API-data gap because authoritative IRR amounts are available.
+
+Separate:
+
+## Data contract sufficiency
+
+from:
+
+## Presentation utility readiness
+
+Expected classification if evidence still supports it:
+
+Data contract:
+PASS
+
+Storefront money-presentation utility:
+GAP — must be resolved during Phase 06D implementation before ProductCard price presentation is accepted.
+
+If repository evidence contradicts this, report the actual result instead.
+
+---
+
+# 9 — PHASE 06D READINESS
+
+Phase 06D may remain implementation-ready only if the formatter gap is clearly bounded as a Phase 06D implementation prerequisite and does not require unresolved business decisions.
+
+The future implementation must NOT ship a ProductCard using IRR as a workaround.
+
+If exact centralized Toman presentation cannot be implemented without a new unresolved architecture decision, mark Phase 06D readiness FAIL.
+
+Do not force PASS.
+
+---
+
+# 10 — UPDATE ALL AFFECTED DOCUMENTS
+
+Audit and correct every 06D.0 document containing the conflicting money or ownership statements, especially:
+
+* `docs/product/product-discovery-contract.md`
+* `docs/product/product-discovery-decision-matrix.md`
+* Product Discovery decision record / DDR
+* implementation plan
+* validation report
+* project status if necessary
+
+Ensure there is no contradictory statement elsewhere saying Storefront ProductCard canonical display unit is IRR.
+
+---
+
+# VALIDATION
+
+Documentation-only correction.
+
+Run:
+
+* documentation validator
+* local-link validation
+* 06D.0 decision consistency checks
+* search for contradictory ProductCard IRR-display rules
+* `git diff --check`
+* Git status
+* dependency/lockfile unchanged verification
+* runtime unchanged verification
+
+Do NOT run:
+
+* build
+* browser tests
+* component tests
+* backend tests
+* migrations
+* E2E
+
+No runtime changed.
+
+---
+
+# FINAL RESPONSE
+
+Return:
+
+## Phase 06D.0 Correction Status
+
+PASS / PARTIAL / FAIL
+
+## Money Authority
+
+Confirm authoritative canonical unit.
+
+## Storefront Display Unit
+
+Confirm approved user-facing unit.
+
+## Money Presentation Gap
+
+Describe the exact implementation prerequisite.
+
+## Base Price Terminology
+
+Confirm whether `قیمت پایه` remains or was removed and why.
+
+## Comparison Price
+
+Confirm semantic limitations.
+
+## Ranking
+
+Confirm `updated_at DESC, id DESC` is only observed current fallback ordering.
+
+## URL Ownership
+
+Clarify Catalog vs routing/SEO responsibility.
+
+## API Data Contract
+
+PASS / GAP
+
+## Storefront Presentation Utility
+
+PASS / GAP
+
+## Phase 06D Readiness
+
+PASS / FAIL
+
+## Runtime Changes
+
+Expected:
+
+None.
+
+## Validation Performed
+
+List actual lightweight checks.
+
+## Files Updated
+
+Summarize.
+
+## Violations
+
+Confirm:
+
+* no runtime code changed
+* ProductCard was not implemented
+* no frontend-specific money rule was invented
+* IRR remains authoritative source money
+* Toman remains Storefront-facing presentation
+* no ranking semantics were inferred
+* no dependency changed
+* no unnecessary runtime tests executed

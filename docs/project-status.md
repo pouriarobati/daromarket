@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 2026-09-16.
+Updated: 2026-09-17.
 
 ## Current Phase
+
+Phase 06D.0: **Complete (PASS)** - Product Discovery & ProductCard Business Rules Closure. [Contract](product/product-discovery-contract.md), [four-lens decision matrix](product/product-discovery-decision-matrix.md), [DDR-0002](decisions/design/0002-product-discovery-semantics.md) and [validation](testing/phase-06d0-validation.md) close the planning gate. **Data contract: PASS. Storefront money-presentation utility: GAP (P1). Scoped 06D implementation readiness: PASS.** No essential A-class API-data gap found; B limitations have explicit truthful fallbacks. P1 is a bounded implementation prerequisite that 06D must resolve and test before price acceptance, not a display-unit decision or optional fallback. One canonical simple-SKU card will use current identity/path/media, optional Brand, authoritative IRR presented centrally as Toman, neutral valid comparison text, independent availability and a PDP anchor. Zero-stock discovery remains; merchandising/discount claims, related/alternative/recommended and analytics remain gated. Toman is the approved display unit; the missing shared utility must be provided during 06D with no IRR workaround. This is a documentation-only decision package for human review, not stakeholder sign-off. No runtime/API/database/Admin/dependency changes or commits. **06D implementation has not started.** Earlier phase handoffs below are historical.
 
 Phase 06C: **Complete — supported Shell subset accepted (PASS)** through Phase 06C.1 scope closure. The existing server Header/text brand, Home/category-directory navigation, main/skip boundary and minimal truthful Footer satisfy the accepted production stage scope. See [accepted subset and V1 navigation policy](implementation/phase-06c-storefront-shell.md#accepted-supported-subset) and [closure validation](testing/phase-06c-validation.md#phase-06c1-scope-closure). Original PARTIAL and runtime evidence remain preserved: eight Storefront tests, production build and 13-viewport browser checks passed in 06C, not rerun during this documentation-only closure. No runtime changes, new dependencies, commits or deployment. Manual accessibility/device/visual-review limitations remain documented. Ready for **06D.0 — Product Discovery & ProductCard Business Rules Closure only**; neither it nor 06D implementation has started. The earlier phase summaries below remain historical.
 
@@ -73,7 +75,14 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 
 ## Next Phase
 
-**06D.0 — Product Discovery & ProductCard Business Rules Closure. Planning-gate readiness: PASS.** Do not proceed directly to 06D implementation or start 06D.0 automatically. A separate request must first resolve ProductCard information hierarchy, availability/discount presentation, Product badges, New/Bestseller/Popular/Featured semantics if used, related/recommended semantics, ordering/ranking ownership and Catalog/Pricing/Inventory field ownership. Undefined labels/features stay absent. This records the required gate without choosing its business rules. See [mandatory next planning gate](implementation/phase-06c-storefront-shell.md#mandatory-next-planning-gate-06d0).
+**06D - Production Product Discovery & ProductCard. Implementation readiness: PASS for the scoped contract.** Human review and a separate implementation request are required; do not start automatically. Follow the [revised 06D scope](implementation/design-implementation-plan.md#06d---product-discovery--productcard): the required exact central Toman utility, presentation primitives and bounded integration into the existing real category listing only. Final PLP remains 06E; no filters/sort/pagination redesign, new API, merchandising, Search or Cart. Current shell deferrals remain separate.
+
+## Phase06D.0 delivered
+
+- Authoritative field/input/state, price/comparison/availability, zero-stock, badge, ordering and relationship decisions with explicit source inspection.
+- Four-lens decision matrix, product/design decision record and precise 06D versus 06E handoff; no human sign-off or runtime implementation claimed.
+- Current ProductCard/OfferView/MediaView and category/detail contracts are sufficient for simple-SKU discovery with authoritative IRR source data and mandatory Toman presentation. Documented the P1 utility prerequisite and optional/deferred gaps and existing presentation/schema limitations without changing runtime.
+- Lightweight documentation/links/decision completeness, baseline/brief/source preservation, runtime/manifest/lockfile freeze and Git checks only; [validation evidence](testing/phase-06d0-validation.md).
 
 ## Phase06C.1 closure
 
