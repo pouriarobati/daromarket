@@ -81,6 +81,8 @@ def main():
     assert "currentOffer.taxStatus === 'not_calculated'" in product_card
     assert 'Array.isArray(value.derivatives)' in product_card
     assert 'value.derivatives.every(isMediaDerivative)' in product_card
+    assert 'Number.isInteger(value.width)' in product_card
+    assert 'Number.isInteger(value.height)' in product_card
     assert 'media === null' in product_card
     assert 'product.brand !== null' in product_card
     assert 'currentOffer.selling !== null' in product_card

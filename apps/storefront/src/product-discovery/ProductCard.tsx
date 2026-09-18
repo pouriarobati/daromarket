@@ -53,8 +53,10 @@ function isMediaDerivative(value: unknown): value is MediaDerivative {
     value.url.length > 0 &&
     typeof value.width === 'number' &&
     Number.isFinite(value.width) &&
+    Number.isInteger(value.width) &&
     typeof value.height === 'number' &&
     Number.isFinite(value.height) &&
+    Number.isInteger(value.height) &&
     (value.mimeType === 'image/png' ||
       value.mimeType === 'image/jpeg' ||
       value.mimeType === 'image/webp')

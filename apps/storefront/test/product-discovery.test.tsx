@@ -152,6 +152,14 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
   for (const malformed of [
     { ...media(), derivatives: undefined },
     { ...media(), derivatives: [null] },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, width: 320.5 }],
+    },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, height: 320.5 }],
+    },
     false,
   ]) {
     const result = captureWarnings(() =>
