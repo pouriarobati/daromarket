@@ -25,19 +25,20 @@ const webpDerivative = (name: string, width: number): Derivative => ({
   height: width,
   mimeType: 'image/webp',
 });
-const image = (name: string): S['MediaView'] => ({
+const pngDerivative = (name: string, width: number): Derivative => ({
+  profile: `card-png-${width}`,
+  url: `https://assets.example.test/${name}-${width}.png`,
+  width,
+  height: width,
+  mimeType: 'image/png',
+});
+const image = (name: string, webp = true): S['MediaView'] => ({
   assetId: `asset-${name}`,
   manifestVersion: '1',
   alt: 'fixture media',
   derivatives: [
-    ...[320, 640, 960, 1280].map((width) => webpDerivative(name, width)),
-    {
-      profile: 'card-png',
-      url: `https://assets.example.test/${name}-1280.png`,
-      width: 1280,
-      height: 1280,
-      mimeType: 'image/png',
-    },
+    ...(webp ? [320, 640, 960, 1280].map((width) => webpDerivative(name, width)) : []),
+    ...[320, 640, 960, 1280].map((width) => pngDerivative(name, width)),
   ],
 });
 export const productDiscoveryCategory: S['CategoryPage'] = {
@@ -85,7 +86,7 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
         'محصول مقایسه‌ای با عنوان بسیار طولانی برای بررسی شکستن سطر، نیم‌فاصله‌دار و Latin Model X200 بدون حذف محتوا',
       path: '/comparison/',
       brand: { id: 'brand-2', name: 'برند دوم' },
-      media: image('comparison'),
+      media: image('comparison', false),
       offer: offer({ comparison: money('15000') }),
     },
     {

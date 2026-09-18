@@ -111,6 +111,8 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /fetchPriority="high"/);
   assert.match(html, /alt=""/);
   assert.ok(html.includes('sizes="(max-width: 22rem) 100vw'));
+  assert.equal((html.match(/sizes="/g) ?? []).length, 2);
+  assert.match(html, /product\.jpg 480w/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
   assert.match(html, /<h2[^>]*>محصول آزمایشی/);
 });
@@ -260,6 +262,17 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
     ),
   );
   assert.deepEqual(warningCodes(inconsistent.warnings), ['invalid-offer-price-contract']);
+
+  const unexpectedTax = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({
+          offer: { ...offer(), taxStatus: 'calculated' } as unknown as S['OfferView'],
+        }),
+      }),
+    ),
+  );
+  assert.deepEqual(warningCodes(unexpectedTax.warnings), ['invalid-offer-price-contract']);
 });
 
 await test('ProductCard renders no deferred badge, ranking or merchandising semantics', () => {
@@ -277,6 +290,8 @@ await test('ProductCard rejects malformed essential identity instead of fabricat
     card({ title: ' ' }),
     card({ path: 'https://example.test/product/' }),
     card({ path: '//example.test/product/' }),
+    card({ path: '/\\evil.example/product' }),
+    card({ path: '/product/\u0000' }),
     card({ path: ' /product/' }),
   ]) {
     assert.throws(

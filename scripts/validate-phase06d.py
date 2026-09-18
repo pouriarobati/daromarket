@@ -77,6 +77,9 @@ def main():
     assert not re.search(r'\bNumber\s*\(|parseFloat\s*\(|parseInt\s*\(', money)
     assert 'BigInt' in money and "Intl.NumberFormat('fa-IR'" in money
     assert 'formatSellableToman' in product_card and 'parseIrrMoney' in product_card
+    assert "offer.taxStatus === 'not_calculated'" in product_card
+    assert 'srcSet={fallbackSrcSet || undefined}' in product_card
+    assert 'hasSafePath(product.path)' in product_card
     assert not re.search(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(', css), 'Local palette fork'
     assert re.findall(r'@media\s*\(min-width:\s*([^)]*)\)', css) == ['48rem', '64rem', '80rem']
     for forbidden in ['تخفیف', 'Bestseller', 'Popular', 'Featured', 'Recommended']:

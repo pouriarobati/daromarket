@@ -42,7 +42,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Media
 
-**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. A 320px/DPR=2 check verifies the one-column `sizes` hint selects the 640w WebP candidate. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
@@ -50,7 +50,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Price
 
-**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه`. Missing selling is a normal unavailable-price state; invalid/zero/nonquantized selling suppresses price, renders `قیمت در دسترس نیست` and emits a safe structured diagnostic. ProductCard never falls back to public IRR.
+**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه` only when the current offer contract is `priceBasis=base_sellable`, `taxStatus=not_calculated`, `consumerPayable=null` and `purchasable=false`. Missing selling is a normal unavailable-price state; malformed offer shape or invalid/zero/nonquantized selling suppresses price, renders `قیمت در دسترس نیست` and emits a safe structured diagnostic. ProductCard never falls back to public IRR.
 
 ## Comparison Price
 
@@ -66,7 +66,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Product Link
 
-**PASS.** One crawlable root-relative Product anchor contains image/identity and uses the supplied DTO path. Essential blank/unsafe identity fails rather than fabricating a slug or destination.
+**PASS.** One crawlable root-relative Product anchor contains image/identity and uses the supplied DTO path. Essential blank/unsafe identity fails rather than fabricating a slug or destination. Protocol-relative, backslash/control-character and URL-parser cross-origin forms are rejected before the anchor is rendered.
 
 ## Deferred Badge Enforcement
 
@@ -128,7 +128,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Browser Validation
 
-**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP and non-WebP responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
 
 Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing and silent response-contract violations.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance and browser-normalized unsafe path forms.
 
 ## Marketing / SEO Review
 

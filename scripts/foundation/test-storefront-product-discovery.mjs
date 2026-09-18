@@ -135,9 +135,28 @@ try {
   });
   const selectedSource = await dprImage.evaluate((image) => image.currentSrc);
   assert.match(selectedSource, /available-640\.webp$/);
-  evidence.dpr2 = { width: 320, deviceScaleFactor: 2, selectedSource };
+
+  const fallbackImage = dprPage.locator('a[href="/comparison/"] img');
+  assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
+  assert.equal(
+    await fallbackImage.getAttribute('sizes'),
+    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw',
+  );
+  assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
+  await fallbackImage.evaluate(async (image) => {
+    await image.decode();
+  });
+  const fallbackSelectedSource = await fallbackImage.evaluate((image) => image.currentSrc);
+  assert.match(fallbackSelectedSource, /comparison-640\.png$/);
+
+  evidence.dpr2 = {
+    width: 320,
+    deviceScaleFactor: 2,
+    selectedSource,
+    fallbackSelectedSource,
+  };
   evidence.checks.push(
-    '320px DPR=2 responsive image hint selects the 640w WebP candidate for the one-column card',
+    '320px DPR=2 responsive hints select 640w candidates for both WebP picture source and non-WebP img srcset',
   );
   await dprContext.close();
 

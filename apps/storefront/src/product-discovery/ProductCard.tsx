@@ -64,7 +64,15 @@ function CardImage({
   if (hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
   const derivatives = media.derivatives.filter((item) => item.width > 0 && item.height > 0);
   const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
-  const fallback = derivatives.find((item) => item.mimeType !== 'image/webp') ?? webp[0];
+  const nonWebp = derivatives.filter((item) => item.mimeType !== 'image/webp');
+  const fallback = nonWebp[0] ?? webp[0];
+  const fallbackSrcSet =
+    fallback && fallback.mimeType !== 'image/webp'
+      ? nonWebp
+          .filter((item) => item.mimeType === fallback.mimeType)
+          .map((item) => `${item.url} ${item.width}w`)
+          .join(', ')
+      : '';
   if (!fallback) {
     if (!hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
@@ -80,6 +88,8 @@ function CardImage({
       )}{' '}
       <img
         src={fallback.url}
+        srcSet={fallbackSrcSet || undefined}
+        sizes={fallbackSrcSet ? PRODUCT_CARD_IMAGE_SIZES : undefined}
         width={fallback.width}
         height={fallback.height}
         alt=""
@@ -103,6 +113,7 @@ function CommercialFacts({
   if (offer) {
     const expectedPriceContract =
       offer.priceBasis === 'base_sellable' &&
+      offer.taxStatus === 'not_calculated' &&
       offer.consumerPayable === null &&
       offer.purchasable === false;
 
@@ -158,16 +169,29 @@ function CommercialFacts({
   );
 }
 
+function hasSafePath(value: unknown): boolean {
+  if (
+    typeof value !== 'string' ||
+    value !== value.trim() ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    /[\\\u0000-\u001f\u007f]/.test(value)
+  )
+    return false;
+  try {
+    return new URL(value, 'https://storefront.invalid').origin === 'https://storefront.invalid';
+  } catch {
+    return false;
+  }
+}
+
 function hasSafeIdentity(product: S['ProductCard']): boolean {
   return (
     typeof product.id === 'string' &&
     product.id.trim().length > 0 &&
     typeof product.title === 'string' &&
     product.title.trim().length > 0 &&
-    typeof product.path === 'string' &&
-    product.path === product.path.trim() &&
-    product.path.startsWith('/') &&
-    !product.path.startsWith('//')
+    hasSafePath(product.path)
   );
 }
 
