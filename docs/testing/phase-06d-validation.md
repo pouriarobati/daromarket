@@ -42,7 +42,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Media
 
-**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence stays on the 640w candidate rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
@@ -128,7 +128,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Browser Validation
 
-**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP and non-WebP responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow, very-large-money wrapping and contrast all pass. Local screenshots are review candidates only.
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP/non-WebP responsive-source selection and a 1920px/DPR=2 wide-screen cap check, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow, very-large-money wrapping and contrast all pass. Local screenshots are review candidates only.
 
 Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion and very-large-money reflow.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow and wide-screen responsive-image over-fetch.
 
 ## Marketing / SEO Review
 

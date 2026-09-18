@@ -15,8 +15,9 @@ type ViolationCode =
   | 'invalid-comparison-money'
   | 'comparison-below-selling';
 
+// Wide cap reflects the 80rem container after gutters, grid gaps and card padding.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw';
+  '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';

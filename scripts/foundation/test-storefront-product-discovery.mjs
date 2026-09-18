@@ -127,7 +127,7 @@ try {
   const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
   assert.equal(
     await responsiveSource.getAttribute('sizes'),
-    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw',
+    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem',
   );
   const dprImage = dprPage.locator('a[href="/available/"] img');
   await dprImage.evaluate(async (image) => {
@@ -140,7 +140,7 @@ try {
   assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
   assert.equal(
     await fallbackImage.getAttribute('sizes'),
-    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw',
+    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem',
   );
   assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
   await fallbackImage.evaluate(async (image) => {
@@ -159,6 +159,32 @@ try {
     '320px DPR=2 responsive hints select 640w candidates for both WebP picture source and non-WebP img srcset',
   );
   await dprContext.close();
+
+  const wideContext = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 2,
+  });
+  const widePage = await wideContext.newPage();
+  await widePage.route('https://assets.example.test/**', routeMedia);
+  await widePage.setContent(html, { waitUntil: 'networkidle' });
+  const wideWebpImage = widePage.locator('a[href="/available/"] img');
+  await wideWebpImage.evaluate(async (image) => image.decode());
+  const wideWebpSelectedSource = await wideWebpImage.evaluate((image) => image.currentSrc);
+  assert.match(wideWebpSelectedSource, /available-640\.webp$/);
+  const wideFallbackImage = widePage.locator('a[href="/comparison/"] img');
+  await wideFallbackImage.evaluate(async (image) => image.decode());
+  const wideFallbackSelectedSource = await wideFallbackImage.evaluate((image) => image.currentSrc);
+  assert.match(wideFallbackSelectedSource, /comparison-640\.png$/);
+  evidence.wideDpr2 = {
+    width: 1920,
+    deviceScaleFactor: 2,
+    wideWebpSelectedSource,
+    wideFallbackSelectedSource,
+  };
+  evidence.checks.push(
+    '1920px DPR=2 wide-screen size cap keeps both WebP and non-WebP image selection on 640w candidates',
+  );
+  await wideContext.close();
 
   const expectedColumns = (width) =>
     width < 352 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5;

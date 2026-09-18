@@ -122,7 +122,11 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /loading="eager"/);
   assert.match(html, /fetchPriority="high"/);
   assert.match(html, /alt=""/);
-  assert.ok(html.includes('sizes="(max-width: 22rem) 100vw'));
+  assert.ok(
+    html.includes(
+      'sizes="(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem"',
+    ),
+  );
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);
   assert.match(html, /product\.jpg 480w/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
