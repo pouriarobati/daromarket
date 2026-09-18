@@ -42,19 +42,19 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Media
 
-**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence stays on the 640w candidate rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media, null missing-media fallback and malformed non-null media. Missing/non-array derivative collections, null derivative entries and primitive media values are rejected before iteration, emit `invalid-media` and preserve the stable placeholder rather than throwing the Category render. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence stays on the 640w candidate rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
-**PASS.** Present Brand renders before the visually dominant title; absent Brand omits cleanly. No manufacturer/supplier/category substitution is used.
+**PASS.** Present Brand renders before the visually dominant title; schema-null Brand omits cleanly. Malformed non-null Brand values omit the row and emit a safe diagnostic. No manufacturer/supplier/category substitution is used.
 
 ## Price
 
-**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه` only when the current offer contract is `priceBasis=base_sellable`, `taxStatus=not_calculated`, `consumerPayable=null` and `purchasable=false`. Missing selling is a normal unavailable-price state; malformed offer shape or invalid/zero/nonquantized selling suppresses price, renders `قیمت در دسترس نیست` and emits a safe structured diagnostic. ProductCard never falls back to public IRR.
+**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه` only when the current offer contract is `priceBasis=base_sellable`, `taxStatus=not_calculated`, `consumerPayable=null` and `purchasable=false`. `selling=null` is the normal unavailable-price state; malformed offer shape, falsey non-null selling (`0`, `false`, empty string), or invalid/zero/nonquantized Money suppresses price, renders `قیمت در دسترس نیست` and emits a safe structured diagnostic. ProductCard never falls back to public IRR.
 
 ## Comparison Price
 
-**PASS.** Comparison appears only when independently valid and strictly greater than valid selling. Equal comparison is normally suppressed; lower and malformed comparison are suppressed without hiding valid selling and emit safe pricing-consistency diagnostics. No discount, sale, savings, percentage, prior-price or promotional claim is inferred.
+**PASS.** Comparison appears only when independently valid and strictly greater than valid selling. `comparison=null` is the only absent comparison state; falsey non-null, lower and malformed comparison values are suppressed without hiding valid selling and emit safe pricing-consistency diagnostics. Equal comparison remains the normal non-diagnostic suppression case. No discount, sale, savings, percentage, prior-price or promotional claim is inferred.
 
 ## Availability
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow and wide-screen responsive-image over-fetch.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow, wide-screen responsive-image over-fetch, malformed derivative-list iteration and falsey non-null nullable payload handling.
 
 ## Marketing / SEO Review
 

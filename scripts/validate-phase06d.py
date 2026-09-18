@@ -78,7 +78,13 @@ def main():
     assert 'BigInt' in money and "Intl.NumberFormat('fa-IR'" in money
     assert "typeof value.minor !== 'string'" in money
     assert 'formatSellableToman' in product_card and 'parseIrrMoney' in product_card
-    assert "offer.taxStatus === 'not_calculated'" in product_card
+    assert "currentOffer.taxStatus === 'not_calculated'" in product_card
+    assert 'Array.isArray(value.derivatives)' in product_card
+    assert 'value.derivatives.every(isMediaDerivative)' in product_card
+    assert 'media === null' in product_card
+    assert 'product.brand !== null' in product_card
+    assert 'currentOffer.selling !== null' in product_card
+    assert 'currentOffer.comparison !== null' in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
     assert '12.5rem' in product_card
     assert 'hasSafePath(product.path)' in product_card

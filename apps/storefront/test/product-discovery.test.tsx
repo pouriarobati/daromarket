@@ -148,6 +148,22 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
   );
   assert.match(invalid.html, /product-card__image-placeholder/);
   assert.deepEqual(warningCodes(invalid.warnings), ['invalid-media']);
+
+  for (const malformed of [
+    { ...media(), derivatives: undefined },
+    { ...media(), derivatives: [null] },
+    false,
+  ]) {
+    const result = captureWarnings(() =>
+      renderToStaticMarkup(
+        createElement(ProductCard, {
+          product: card({ media: malformed as unknown as S['MediaView'] }),
+        }),
+      ),
+    );
+    assert.match(result.html, /product-card__image-placeholder/);
+    assert.deepEqual(warningCodes(result.warnings), ['invalid-media']);
+  }
 });
 await test('ProductCard shows only valid comparison while preserving valid selling', () => {
   for (const [comparison, shouldShow] of [
@@ -286,6 +302,56 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   );
   assert.match(numericSelling.html, /قیمت در دسترس نیست/);
   assert.deepEqual(warningCodes(numericSelling.warnings), ['invalid-selling-money']);
+
+  for (const selling of [0, false, ''] as const) {
+    const falseySelling = captureWarnings(() =>
+      renderToStaticMarkup(
+        createElement(ProductCard, {
+          product: card({
+            offer: offer({ selling: selling as unknown as S['Money'] }),
+          }),
+        }),
+      ),
+    );
+    assert.match(falseySelling.html, /قیمت در دسترس نیست/);
+    assert.deepEqual(warningCodes(falseySelling.warnings), ['invalid-selling-money']);
+  }
+
+  for (const comparison of [0, false, ''] as const) {
+    const falseyComparison = captureWarnings(() =>
+      renderToStaticMarkup(
+        createElement(ProductCard, {
+          product: card({
+            offer: offer({ comparison: comparison as unknown as S['Money'] }),
+          }),
+        }),
+      ),
+    );
+    assert.match(falseyComparison.html, /قیمت پایه/);
+    assert.doesNotMatch(falseyComparison.html, /قیمت مقایسه‌ای/);
+    assert.deepEqual(warningCodes(falseyComparison.warnings), ['invalid-comparison-money']);
+  }
+
+  const invalidOffer = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({ offer: false as unknown as S['OfferView'] }),
+      }),
+    ),
+  );
+  assert.match(invalidOffer.html, /قیمت در دسترس نیست/);
+  assert.match(invalidOffer.html, /موجودی نامشخص/);
+  assert.deepEqual(warningCodes(invalidOffer.warnings), ['invalid-offer-price-contract']);
+
+  const invalidBrand = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({ brand: false as unknown as S['ProductCard']['brand'] }),
+      }),
+    ),
+  );
+  assert.doesNotMatch(invalidBrand.html, /product-card__brand/);
+  assert.deepEqual(warningCodes(invalidBrand.warnings), ['invalid-brand']);
 
   const inconsistent = captureWarnings(() =>
     renderToStaticMarkup(
