@@ -42,7 +42,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Media
 
-**PASS.** Unit tests cover ready media, null missing-media fallback and malformed non-null media. Missing/non-array derivative collections, null derivative entries and primitive media values are rejected before iteration, emit `invalid-media` and preserve the stable placeholder rather than throwing the Category render. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence stays on the 640w candidate rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media, null missing-media fallback and malformed non-null media. Missing/non-array derivative collections, null derivative entries and primitive media values are rejected before iteration, emit `invalid-media` and preserve the stable placeholder rather than throwing the Category render. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. Descending `min-width` hints align exactly with grid inclusivity; 352, 768 and 1024px DPR=2 checks keep both media paths on 640w candidates. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence also stays on 640w rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
@@ -58,7 +58,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Availability
 
-**PASS.** `available`, `unavailable`, `unknown` and null-offer behavior match the approved Persian labels. Malformed non-null availability falls back to unknown and emits a safe diagnostic. Availability remains visible when price is absent/invalid.
+**PASS.** `available`, `unavailable`, `unknown` and null-offer behavior match the approved Persian labels. Malformed non-null availability falls back to unknown and emits a safe diagnostic. Sale eligibility accepts only the four generated states; missing/unknown runtime values keep the conservative restriction and emit `invalid-sale-eligibility`. Availability remains visible when price is absent/invalid.
 
 ## Zero Stock
 
@@ -82,7 +82,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Responsive
 
-**PASS for scoped automation.** Browser checks at 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px validate 1/2/3/4/5-column behavior, both sides of 48/64/80rem, square media geometry, >=44px Product destinations and no horizontal overflow. At 320px plus 200% text/increased spacing the layout reflows to one column, and a valid near-`numeric(38,0)` sellable amount wraps across line boxes inside the price container without digit truncation or horizontal overflow.
+**PASS for scoped automation.** Browser checks at 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px validate 1/2/3/4/5-column behavior, both sides of 48/64/80rem, square media geometry, >=44px Product destinations and no horizontal overflow. Dedicated DPR=2 checks at 352/768/1024px verify that image-source hints switch on the same inclusive side as the grid breakpoints. At 320px plus 200% text/increased spacing the layout reflows to one column, and a valid near-`numeric(38,0)` sellable amount wraps across line boxes inside the price container without digit truncation or horizontal overflow.
 
 ## RTL
 
@@ -128,7 +128,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Browser Validation
 
-**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP/non-WebP responsive-source selection and a 1920px/DPR=2 wide-screen cap check, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow, very-large-money wrapping and contrast all pass. Local screenshots are review candidates only.
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 source selection, exact 352/768/1024px DPR=2 breakpoint-selection checks and a 1920px/DPR=2 wide-screen cap check, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow, very-large-money wrapping and contrast all pass. Local screenshots are review candidates only.
 
 Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow, wide-screen responsive-image over-fetch, malformed derivative-list iteration and falsey non-null nullable payload handling.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow, wide-screen responsive-image over-fetch, malformed derivative-list iteration, falsey non-null nullable payload handling, responsive-image breakpoint inclusivity and unknown sale-eligibility diagnostics.
 
 ## Marketing / SEO Review
 

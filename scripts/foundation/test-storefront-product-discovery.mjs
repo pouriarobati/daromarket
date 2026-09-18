@@ -90,19 +90,21 @@ try {
     await page.locator('.product-card__link').first().getAttribute('aria-label'),
     productDiscoveryCategory.items[0].title,
   );
-  assert.ok(
-    (await page.locator('a[href="/available/"] img').evaluate((image) => image.naturalWidth)) > 0,
-    'available media must decode successfully',
-  );
+  const availableState = await page.locator('a[href="/available/"] img').evaluate(async (image) => {
+    await image.decode();
+    return { complete: image.complete, currentSrc: image.currentSrc };
+  });
+  assert.equal(availableState.complete, true);
+  assert.match(availableState.currentSrc, /available-(?:320|640|960|1280)\.webp$/);
+
   const comparisonImage = page.locator('a[href="/comparison/"] img');
   await comparisonImage.scrollIntoViewIfNeeded();
-  assert.ok(
-    (await comparisonImage.evaluate(async (image) => {
-      await image.decode();
-      return image.naturalWidth;
-    })) > 0,
-    'comparison media must decode successfully',
-  );
+  const comparisonState = await comparisonImage.evaluate(async (image) => {
+    await image.decode();
+    return { complete: image.complete, currentSrc: image.currentSrc };
+  });
+  assert.equal(comparisonState.complete, true);
+  assert.match(comparisonState.currentSrc, /comparison-(?:320|640|960|1280)\.png$/);
   assert.equal(
     await page.locator('a[href="/broken/"] img').evaluate((image) => image.naturalWidth),
     0,
@@ -127,7 +129,7 @@ try {
   const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
   assert.equal(
     await responsiveSource.getAttribute('sizes'),
-    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw',
   );
   const dprImage = dprPage.locator('a[href="/available/"] img');
   await dprImage.evaluate(async (image) => {
@@ -140,7 +142,7 @@ try {
   assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
   assert.equal(
     await fallbackImage.getAttribute('sizes'),
-    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw',
   );
   assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
   await fallbackImage.evaluate(async (image) => {
@@ -159,6 +161,34 @@ try {
     '320px DPR=2 responsive hints select 640w candidates for both WebP picture source and non-WebP img srcset',
   );
   await dprContext.close();
+
+  const breakpointDpr2 = [];
+  for (const width of [352, 768, 1024]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      deviceScaleFactor: 2,
+    });
+    const breakpointPage = await context.newPage();
+    await breakpointPage.route('https://assets.example.test/**', routeMedia);
+    await breakpointPage.setContent(html, { waitUntil: 'networkidle' });
+
+    const webpImage = breakpointPage.locator('a[href="/available/"] img');
+    await webpImage.evaluate(async (image) => image.decode());
+    const webpSelectedSource = await webpImage.evaluate((image) => image.currentSrc);
+    assert.match(webpSelectedSource, /available-640\.webp$/);
+
+    const pngImage = breakpointPage.locator('a[href="/comparison/"] img');
+    await pngImage.evaluate(async (image) => image.decode());
+    const pngSelectedSource = await pngImage.evaluate((image) => image.currentSrc);
+    assert.match(pngSelectedSource, /comparison-640\.png$/);
+
+    breakpointDpr2.push({ width, webpSelectedSource, pngSelectedSource });
+    await context.close();
+  }
+  evidence.breakpointDpr2 = breakpointDpr2;
+  evidence.checks.push(
+    '352/768/1024px DPR=2 breakpoint inclusivity keeps WebP and non-WebP selection on 640w candidates',
+  );
 
   const wideContext = await browser.newContext({
     viewport: { width: 1920, height: 1080 },

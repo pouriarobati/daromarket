@@ -124,7 +124,7 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /alt=""/);
   assert.ok(
     html.includes(
-      'sizes="(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem"',
+      'sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw"',
     ),
   );
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);
@@ -225,6 +225,23 @@ await test('ProductCard maps all approved availability states and neutral purcha
   );
   assert.match(restricted, /خرید این محصول فعال نیست/);
   assert.doesNotMatch(restricted, /pending_review/);
+
+  for (const saleEligibilityStatus of ['unexpected', undefined] as const) {
+    const malformed = captureWarnings(() =>
+      renderToStaticMarkup(
+        createElement(ProductCard, {
+          product: card({
+            offer: {
+              ...offer(),
+              saleEligibilityStatus,
+            } as unknown as S['OfferView'],
+          }),
+        }),
+      ),
+    );
+    assert.match(malformed.html, /خرید این محصول فعال نیست/);
+    assert.deepEqual(warningCodes(malformed.warnings), ['invalid-sale-eligibility']);
+  }
 });
 
 await test('ProductCard reports only safe structured contract diagnostics', () => {

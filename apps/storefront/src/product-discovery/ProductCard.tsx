@@ -9,15 +9,16 @@ type ViolationCode =
   | 'missing-media'
   | 'invalid-media'
   | 'invalid-availability'
+  | 'invalid-sale-eligibility'
   | 'invalid-offer-price-contract'
   | 'invalid-selling-money'
   | 'comparison-without-selling'
   | 'invalid-comparison-money'
   | 'comparison-below-selling';
 
-// Wide cap reflects the 80rem container after gutters, grid gaps and card padding.
+// Min-width ordering matches the grid transitions; the wide cap reflects the 80rem container.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 12.5rem';
+  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';
@@ -72,6 +73,15 @@ function isMediaView(value: unknown): value is S['MediaView'] {
   )
     return false;
   return value.derivatives.every(isMediaDerivative);
+}
+
+function isSaleEligibilityStatus(value: unknown): value is S['OfferView']['saleEligibilityStatus'] {
+  return (
+    value === 'pending_review' ||
+    value === 'approved' ||
+    value === 'restricted' ||
+    value === 'rejected'
+  );
 }
 
 function availabilityText(offer: S['OfferView'] | null, productId: string): string {
@@ -156,7 +166,14 @@ function CommercialFacts({
   if (offer !== null && currentOffer === null)
     reportContractViolation(productId, 'invalid-offer-price-contract');
 
+  let saleEligibilityStatus: S['OfferView']['saleEligibilityStatus'] | null = null;
   if (currentOffer) {
+    if (isSaleEligibilityStatus(currentOffer.saleEligibilityStatus)) {
+      saleEligibilityStatus = currentOffer.saleEligibilityStatus;
+    } else {
+      reportContractViolation(productId, 'invalid-sale-eligibility');
+    }
+
     const expectedPriceContract =
       currentOffer.priceBasis === 'base_sellable' &&
       currentOffer.taxStatus === 'not_calculated' &&
@@ -208,7 +225,7 @@ function CommercialFacts({
         )}
       </p>
       <p className="product-card__availability">{availabilityText(currentOffer, productId)}</p>
-      {currentOffer && currentOffer.saleEligibilityStatus !== 'approved' && (
+      {currentOffer && saleEligibilityStatus !== 'approved' && (
         <p className="product-card__restriction">خرید این محصول فعال نیست</p>
       )}
     </div>

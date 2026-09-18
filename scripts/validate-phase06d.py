@@ -85,8 +85,10 @@ def main():
     assert 'product.brand !== null' in product_card
     assert 'currentOffer.selling !== null' in product_card
     assert 'currentOffer.comparison !== null' in product_card
+    assert 'isSaleEligibilityStatus' in product_card
+    assert "'invalid-sale-eligibility'" in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
-    assert '12.5rem' in product_card
+    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw" in product_card
     assert 'hasSafePath(product.path)' in product_card
     assert re.search(r'\.product-card__price bdi,\s*\.product-card__comparison bdi\s*\{[^}]*overflow-wrap:\s*anywhere;', css, re.S)
     assert not re.search(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(', css), 'Local palette fork'
