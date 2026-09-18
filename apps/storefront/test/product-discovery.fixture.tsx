@@ -17,18 +17,25 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   evaluatedAt,
   ...overrides,
 });
-const validPng =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zzj0AAAAASUVORK5CYII=';
+type Derivative = S['MediaView']['derivatives'][number];
+const webpDerivative = (name: string, width: number): Derivative => ({
+  profile: `card-webp-${width}`,
+  url: `https://assets.example.test/${name}-${width}.webp`,
+  width,
+  height: width,
+  mimeType: 'image/webp',
+});
 const image = (name: string): S['MediaView'] => ({
   assetId: `asset-${name}`,
   manifestVersion: '1',
-  alt: `تصویر ${name}`,
+  alt: 'fixture media',
   derivatives: [
+    ...[320, 640, 960, 1280].map((width) => webpDerivative(name, width)),
     {
       profile: 'card-png',
-      url: name === 'broken' ? 'https://assets.example.test/broken.png' : validPng,
-      width: 480,
-      height: 480,
+      url: `https://assets.example.test/${name}-1280.png`,
+      width: 1280,
+      height: 1280,
       mimeType: 'image/png',
     },
   ],

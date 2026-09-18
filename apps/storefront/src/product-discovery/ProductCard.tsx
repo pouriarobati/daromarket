@@ -3,29 +3,79 @@ import { formatSellableToman, parseIrrMoney } from './money.ts';
 
 type S = components['schemas'];
 type Props = { product: S['ProductCard']; primary?: boolean };
+type ViolationCode =
+  | 'invalid-identity'
+  | 'invalid-brand'
+  | 'missing-media'
+  | 'invalid-media'
+  | 'invalid-availability'
+  | 'invalid-offer-price-contract'
+  | 'invalid-selling-money'
+  | 'comparison-without-selling'
+  | 'invalid-comparison-money'
+  | 'comparison-below-selling';
 
-function availabilityText(offer: S['OfferView'] | null): string {
-  if (!offer) return 'موجودی نامشخص';
-  return offer.availability === 'available'
-    ? 'موجود'
-    : offer.availability === 'unavailable'
-      ? 'ناموجود'
-      : 'موجودی نامشخص';
+const PRODUCT_CARD_IMAGE_SIZES =
+  '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw';
+
+function safeProductId(value: unknown): string {
+  if (typeof value !== 'string') return 'unknown';
+  const normalized = value.trim();
+  return normalized.length > 0 && normalized.length <= 128 && /^[a-zA-Z0-9._:-]+$/.test(normalized)
+    ? normalized
+    : 'unknown';
+}
+function reportContractViolation(productId: unknown, code: ViolationCode): void {
+  console.warn(
+    JSON.stringify({
+      event: 'ProductDiscoveryContractViolation',
+      category: 'product-discovery-contract',
+      code,
+      productId: safeProductId(productId),
+    }),
+  );
 }
 
-function CardImage({ media, primary }: { media: S['MediaView'] | null; primary: boolean }) {
-  const derivatives = media?.derivatives.filter((item) => item.width > 0 && item.height > 0) ?? [];
+function availabilityText(offer: S['OfferView'] | null, productId: string): string {
+  if (!offer) return 'موجودی نامشخص';
+  if (offer.availability === 'available') return 'موجود';
+  if (offer.availability === 'unavailable') return 'ناموجود';
+  if (offer.availability === 'unknown') return 'موجودی نامشخص';
+  reportContractViolation(productId, 'invalid-availability');
+  return 'موجودی نامشخص';
+}
+
+function CardImage({
+  media,
+  primary,
+  productId,
+}: {
+  media: S['MediaView'] | null;
+  primary: boolean;
+  productId: string;
+}) {
+  if (!media) {
+    reportContractViolation(productId, 'missing-media');
+    return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
+  }
+  const hasInvalidDimensions = media.derivatives.some(
+    (item) => item.width <= 0 || item.height <= 0,
+  );
+  if (hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
+  const derivatives = media.derivatives.filter((item) => item.width > 0 && item.height > 0);
   const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
   const fallback = derivatives.find((item) => item.mimeType !== 'image/webp') ?? webp[0];
-  if (!media || !fallback)
+  if (!fallback) {
+    if (!hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
+  }
   return (
     <picture className="product-card__picture">
       {webp.length > 0 && (
         <source
           type="image/webp"
           srcSet={webp.map((item) => `${item.url} ${item.width}w`).join(', ')}
-          sizes="(max-width: 48rem) 50vw, 20vw"
+          sizes={PRODUCT_CARD_IMAGE_SIZES}
         />
       )}{' '}
       <img
@@ -39,30 +89,48 @@ function CardImage({ media, primary }: { media: S['MediaView'] | null; primary: 
     </picture>
   );
 }
-
-function CommercialFacts({ offer }: { offer: S['OfferView'] | null }) {
+function CommercialFacts({
+  offer,
+  productId,
+}: {
+  offer: S['OfferView'] | null;
+  productId: string;
+}) {
   let selling: string | null = null;
+  let sellingMinor: bigint | null = null;
   let comparison: string | null = null;
-  if (
-    offer?.selling &&
-    offer.priceBasis === 'base_sellable' &&
-    offer.consumerPayable === null &&
-    offer.purchasable === false
-  ) {
-    try {
-      selling = formatSellableToman(offer.selling);
-    } catch {
-      selling = null;
-    }
-    if (selling && offer.comparison) {
+
+  if (offer) {
+    const expectedPriceContract =
+      offer.priceBasis === 'base_sellable' &&
+      offer.consumerPayable === null &&
+      offer.purchasable === false;
+
+    if (!expectedPriceContract) {
+      reportContractViolation(productId, 'invalid-offer-price-contract');
+    } else if (offer.selling) {
       try {
-        if (parseIrrMoney(offer.comparison) > parseIrrMoney(offer.selling))
-          comparison = formatSellableToman(offer.comparison);
+        selling = formatSellableToman(offer.selling);
+        sellingMinor = parseIrrMoney(offer.selling);
       } catch {
-        comparison = null;
+        reportContractViolation(productId, 'invalid-selling-money');
+      }
+    } else if (offer.comparison) {
+      reportContractViolation(productId, 'comparison-without-selling');
+    }
+    if (selling && sellingMinor !== null && offer.comparison) {
+      try {
+        const formattedComparison = formatSellableToman(offer.comparison);
+        const comparisonMinor = parseIrrMoney(offer.comparison);
+        if (comparisonMinor > sellingMinor) comparison = formattedComparison;
+        else if (comparisonMinor < sellingMinor)
+          reportContractViolation(productId, 'comparison-below-selling');
+      } catch {
+        reportContractViolation(productId, 'invalid-comparison-money');
       }
     }
   }
+
   return (
     <div className="product-card__commercial">
       {comparison && (
@@ -82,7 +150,7 @@ function CommercialFacts({ offer }: { offer: S['OfferView'] | null }) {
           'قیمت در دسترس نیست'
         )}
       </p>
-      <p className="product-card__availability">{availabilityText(offer)}</p>
+      <p className="product-card__availability">{availabilityText(offer, productId)}</p>
       {offer && offer.saleEligibilityStatus !== 'approved' && (
         <p className="product-card__restriction">خرید این محصول فعال نیست</p>
       )}
@@ -92,27 +160,46 @@ function CommercialFacts({ offer }: { offer: S['OfferView'] | null }) {
 
 function hasSafeIdentity(product: S['ProductCard']): boolean {
   return (
+    typeof product.id === 'string' &&
     product.id.trim().length > 0 &&
+    typeof product.title === 'string' &&
     product.title.trim().length > 0 &&
+    typeof product.path === 'string' &&
     product.path === product.path.trim() &&
     product.path.startsWith('/') &&
     !product.path.startsWith('//')
   );
 }
+
 export function ProductCard({ product, primary = false }: Props) {
-  if (!hasSafeIdentity(product)) throw new Error('InvalidProductCardIdentity');
+  if (!hasSafeIdentity(product)) {
+    reportContractViolation(product.id, 'invalid-identity');
+    throw new Error('InvalidProductCardIdentity');
+  }
+  let brandName: string | null = null;
+  if (product.brand) {
+    if (
+      typeof product.brand.id === 'string' &&
+      product.brand.id.trim().length > 0 &&
+      typeof product.brand.name === 'string' &&
+      product.brand.name.trim().length > 0
+    ) {
+      brandName = product.brand.name;
+    } else {
+      reportContractViolation(product.id, 'invalid-brand');
+    }
+  }
+
   return (
     <article className="product-card">
       <a className="product-card__link" href={product.path} aria-label={product.title}>
-        <CardImage media={product.media} primary={primary} />
+        <CardImage media={product.media} primary={primary} productId={product.id} />
         <span className="product-card__identity">
-          {product.brand?.name?.trim() && (
-            <span className="product-card__brand">{product.brand.name}</span>
-          )}
+          {brandName && <span className="product-card__brand">{brandName}</span>}
           <h2 className="product-card__title">{product.title}</h2>
         </span>
       </a>
-      <CommercialFacts offer={product.offer} />
+      <CommercialFacts offer={product.offer} productId={product.id} />
     </article>
   );
 }

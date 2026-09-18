@@ -1,8 +1,8 @@
 # Phase 06D validation
 
-Date: 2026-09-17. **Phase 06D: PASS / Complete. Phase 06E readiness: PASS for a separately authorized PLP phase.** This is targeted Product Discovery acceptance, not production deployment, historical pixel approval or full WCAG certification. Authority: Phase 06D.0 business closure plus the separately approved Phase 06D implementation request.
+Date: 2026-09-18. **Phase 06D: PASS / Complete after PR review corrections. Phase 06E readiness: PASS for a separately authorized PLP phase.** This is targeted Product Discovery acceptance, not production deployment, historical pixel approval or full WCAG certification. Authority: Phase 06D.0 business closure plus the separately approved Phase 06D implementation request.
 
-Baseline: clean `0465de8f5956e6d64e7af09a24ea7ff3a3e57fe1`, branch `phase/06d-product-discovery`. No commit, push, remote change or deployment was performed. [Implementation](../implementation/phase-06d-product-discovery.md) records the resulting boundaries.
+Baseline: `0465de8f5956e6d64e7af09a24ea7ff3a3e57fe1`; implementation branch `phase/06d-product-discovery`, PR #1. The initial 06D commit/push and push/PR CI runs preceded this correction review; no deployment or merge to `main` is included here. [Implementation](../implementation/phase-06d-product-discovery.md) records the resulting boundaries.
 
 ## Evidence and reproduction
 
@@ -26,7 +26,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Git / Baseline
 
-**PASS.** Expected branch and baseline confirmed. Initial working tree was clean at phase start. The final tree contains only reviewed 06D runtime/test/tooling/documentation changes and remains uncommitted.
+**PASS.** Baseline and scoped paths are confirmed. The reusable Phase 06D validator no longer requires the ephemeral development branch name, so it can validate the corrected commit on the feature branch, detached checkout and post-merge `main` snapshot.
 
 ## Money Presentation Boundary
 
@@ -42,7 +42,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Media
 
-**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes with positive `naturalWidth`; an intentionally failed network image retains square geometry and the named Product destination. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media and neutral missing-media fallback. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. A 320px/DPR=2 check verifies the one-column `sizes` hint selects the 640w WebP candidate. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
@@ -50,15 +50,15 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Price
 
-**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه`. Missing, invalid or zero paid selling renders `قیمت در دسترس نیست`. ProductCard never falls back to public IRR.
+**PASS.** Valid base-sellable price renders in Toman with explicit `قیمت پایه`. Missing selling is a normal unavailable-price state; invalid/zero/nonquantized selling suppresses price, renders `قیمت در دسترس نیست` and emits a safe structured diagnostic. ProductCard never falls back to public IRR.
 
 ## Comparison Price
 
-**PASS.** Comparison appears only when independently valid and strictly greater than valid selling. Equal, lower and malformed comparison are suppressed without hiding valid selling. No discount, sale, savings, percentage, prior-price or promotional claim is inferred.
+**PASS.** Comparison appears only when independently valid and strictly greater than valid selling. Equal comparison is normally suppressed; lower and malformed comparison are suppressed without hiding valid selling and emit safe pricing-consistency diagnostics. No discount, sale, savings, percentage, prior-price or promotional claim is inferred.
 
 ## Availability
 
-**PASS.** `available`, `unavailable`, `unknown` and null-offer behavior match the approved Persian labels. Availability remains visible when price is absent/invalid.
+**PASS.** `available`, `unavailable`, `unknown` and null-offer behavior match the approved Persian labels. Malformed non-null availability falls back to unknown and emits a safe diagnostic. Availability remains visible when price is absent/invalid.
 
 ## Zero Stock
 
@@ -124,11 +124,11 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Targeted Tests
 
-**PASS.** Storefront Node tests: **18 passed, 0 failed, 0 skipped**. Product Discovery tests cover Money, Brand, media/fallback, selling/comparison edge cases, all approved availability states, zero stock, restrictions, unsupported semantics and invalid identity.
+**PASS.** Storefront Node tests: **19 passed, 0 failed, 0 skipped**. Product Discovery tests cover Money, Brand, media/fallback, selling/comparison edge cases, all approved availability states, zero stock, restrictions, unsupported semantics and invalid identity.
 
 ## Browser Validation
 
-**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
 
 Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing and silent response-contract violations.
 
 ## Marketing / SEO Review
 
@@ -172,4 +172,4 @@ New Product Discovery source/tests/tooling include the app-local Money boundary,
 
 **PASS.** No final PLP, filters/sort, Search, Homepage, Cart, Add to Cart, Checkout, Payment, Wishlist, recommendations, Bestseller, Popular, Featured, New, promotional discount semantics, frontend-owned ranking, duplicated Pricing authority, duplicated Inventory authority, public ProductCard IRR fallback, unnecessary clientification, unnecessary dependency or unrelated backend/full-platform suite.
 
-No commit or deployment was created. Human review remains required before commit. Next phase after explicit authorization: **06E — Production PLP**.
+This correction is tracked in PR #1. Merge remains externally gated on the corrected commit's PR CI/review; this repository validation record claims no deployment or merge. Next phase after explicit authorization: **06E — Production PLP**.

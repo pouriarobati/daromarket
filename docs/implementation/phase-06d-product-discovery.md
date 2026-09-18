@@ -1,6 +1,6 @@
 # Phase 06D Product Discovery implementation
 
-Date: 2026-09-17. Status: **Complete (PASS)** after scoped runtime, browser and documentation validation. Authority is the approved [Product Discovery contract](../product/product-discovery-contract.md), [decision matrix](../product/product-discovery-decision-matrix.md), [DDR-0002](../decisions/design/0002-product-discovery-semantics.md) and the Phase 06D implementation request. Baseline is merge commit `0465de8`; branch is `phase/06d-product-discovery`. No commit, push or deployment was created by this phase.
+Date: 2026-09-18. Status: **Complete (PASS)** after scoped runtime/browser validation plus PR review corrections. Authority is the approved [Product Discovery contract](../product/product-discovery-contract.md), [decision matrix](../product/product-discovery-decision-matrix.md), [DDR-0002](../decisions/design/0002-product-discovery-semantics.md) and the Phase 06D implementation request. Baseline is merge commit `0465de8`; implementation is reviewed in PR #1 from `phase/06d-product-discovery`. No deployment or merge to `main` is part of this record.
 
 ## Money Presentation Boundary
 
@@ -16,7 +16,7 @@ Location: `apps/storefront/src/product-discovery/ProductCard.tsx`; presentation 
 
 Input is exactly the generated `components['schemas']['ProductCard']`, plus a presentation-only `primary` image-loading hint. There is no duplicated frontend commerce view model, per-card request or offer-selection algorithm.
 
-The component validates essential `id`, nonblank title and safe root-relative supplied path. Invalid essential identity fails rather than fabricating a title, slug or destination.
+The component validates essential `id`, nonblank title and safe root-relative supplied path. Invalid essential identity fails rather than fabricating a title, slug or destination. Detectable response-contract violations emit a structured server diagnostic containing only the fixed event/category, a bounded violation code and a sanitized Product ID; raw Money, title, path and DTO payloads are never logged.
 
 ## Field Ownership
 
@@ -26,15 +26,15 @@ Catalog owns Product identity/title and optional Brand relation. Routing/SEO sup
 
 The implemented DOM order is: contained square media/neutral placeholder; optional Brand; full Product title as h2 inside the single canonical Product anchor; optional neutral comparison text; labelled base/selling price; independent availability; and a neutral purchase-restriction explanation only when eligibility is not approved.
 
-The image and title share one real anchor. The linked image uses empty alt to avoid duplicate announcement because the visible title names the same destination. Missing media uses the same reserved geometry and `تصویر در دسترس نیست`; failed network media retains geometry and the usable title destination.
+The image and title share one real anchor. The linked image uses empty alt to avoid duplicate announcement because the visible title names the same destination. Missing/invalid media uses the same reserved geometry and `تصویر در دسترس نیست` plus a safe diagnostic; failed network media retains geometry and the usable title destination. Responsive image hints use full-width intent through the intrinsic 22rem one-column boundary before the compact two-column hint; browser evidence at 320px/DPR=2 selects the 640w WebP candidate.
 
 ## Availability
 
-`available` maps to `موجود`, `unavailable` to `ناموجود`, and `unknown` or null offer to `موجودی نامشخص`. Availability is rendered independently of selling price. Zero-stock Products remain in the supplied collection, keep valid price and canonical PDP navigation, and are never hidden or reordered locally.
+`available` maps to `موجود`, `unavailable` to `ناموجود`, and `unknown` or null offer to `موجودی نامشخص`. A malformed non-null availability value falls back to the unknown label and emits a safe contract diagnostic. Availability is rendered independently of selling price. Zero-stock Products remain in the supplied collection, keep valid price and canonical PDP navigation, and are never hidden or reordered locally.
 
 ## Comparison Price
 
-Comparison renders only when selling is independently valid and the authoritative comparison tuple is valid and strictly greater than selling. Both amounts use the same Toman boundary. Equal, lower or invalid comparison is omitted without suppressing an otherwise valid selling price.
+Comparison renders only when selling is independently valid and the authoritative comparison tuple is valid and strictly greater than selling. Both amounts use the same Toman boundary. Equal comparison is omitted normally; lower or invalid comparison is omitted without suppressing an otherwise valid selling price and emits a pricing-consistency diagnostic.
 
 The UI does not infer previous price, sale, discount, savings, percentage, campaign or special offer. There is no strikethrough or DiscountBadge.
 
@@ -68,6 +68,6 @@ PDP visual/commercial presentation remains Phase 06F. Its historical Phase 05 re
 
 ## Verification Summary
 
-Storefront lint, strict typecheck, 18 Node tests and the Next production build pass. The dedicated Product Discovery browser harness passes nine viewport/boundary cases, successful and failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and rendered text contrast. Existing Phase 06C shell browser regression and workspace boundary checks also pass.
+Storefront lint, strict typecheck, 19 Node tests and the Next production build pass. The dedicated Product Discovery browser harness passes nine viewport/boundary cases, successful and failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and rendered text contrast. Existing Phase 06C shell browser regression and workspace boundary checks also pass.
 
 No manifest, lockfile, dependency, API, backend, database, migration, Admin or domain-owner change was required. Manual screen-reader walkthrough, physical-device testing, cross-engine rendering and actual browser-chrome 400% zoom remain explicit human/device limitations rather than automated claims.

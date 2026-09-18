@@ -30,6 +30,27 @@ const channel = process.argv.find((value) => value.startsWith('--channel='))?.sl
 if (channel && !['chrome', 'msedge'].includes(channel))
   throw new Error('Unsupported browser channel');
 const browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+const validWebp = Buffer.from(
+  'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=',
+  'base64',
+);
+const validPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zzj0AAAAASUVORK5CYII=',
+  'base64',
+);
+const routeMedia = async (route) => {
+  const url = route.request().url();
+  if (url.includes('/broken-')) {
+    await route.abort('failed');
+    return;
+  }
+  const webp = url.endsWith('.webp');
+  await route.fulfill({
+    status: 200,
+    contentType: webp ? 'image/webp' : 'image/png',
+    body: webp ? validWebp : validPng,
+  });
+};
 const require = createRequire(import.meta.url);
 const evidence = {
   browser: browser.version(),
@@ -43,7 +64,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('https://assets.example.test/**', (route) => route.abort('failed'));
+  await page.route('https://assets.example.test/**', routeMedia);
   await page.setContent(html, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.equal(await page.locator('.product-grid > li').count(), 5);
@@ -73,8 +94,13 @@ try {
     (await page.locator('a[href="/available/"] img').evaluate((image) => image.naturalWidth)) > 0,
     'available media must decode successfully',
   );
+  const comparisonImage = page.locator('a[href="/comparison/"] img');
+  await comparisonImage.scrollIntoViewIfNeeded();
   assert.ok(
-    (await page.locator('a[href="/comparison/"] img').evaluate((image) => image.naturalWidth)) > 0,
+    (await comparisonImage.evaluate(async (image) => {
+      await image.decode();
+      return image.naturalWidth;
+    })) > 0,
     'comparison media must decode successfully',
   );
   assert.equal(
@@ -90,6 +116,30 @@ try {
   evidence.checks.push(
     'SSR facts: five cards in API order, canonical anchors, Toman/comparison/availability states, no IRR/discount/purchase button, successful media decodes; broken image retains square geometry and named destination',
   );
+
+  const dprContext = await browser.newContext({
+    viewport: { width: 320, height: 800 },
+    deviceScaleFactor: 2,
+  });
+  const dprPage = await dprContext.newPage();
+  await dprPage.route('https://assets.example.test/**', routeMedia);
+  await dprPage.setContent(html, { waitUntil: 'networkidle' });
+  const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
+  assert.equal(
+    await responsiveSource.getAttribute('sizes'),
+    '(max-width: 22rem) 100vw, (max-width: 48rem) 50vw, (max-width: 64rem) 33.333vw, (max-width: 80rem) 25vw, 20vw',
+  );
+  const dprImage = dprPage.locator('a[href="/available/"] img');
+  await dprImage.evaluate(async (image) => {
+    await image.decode();
+  });
+  const selectedSource = await dprImage.evaluate((image) => image.currentSrc);
+  assert.match(selectedSource, /available-640\.webp$/);
+  evidence.dpr2 = { width: 320, deviceScaleFactor: 2, selectedSource };
+  evidence.checks.push(
+    '320px DPR=2 responsive image hint selects the 640w WebP candidate for the one-column card',
+  );
+  await dprContext.close();
 
   const expectedColumns = (width) =>
     width < 352 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5;
@@ -219,7 +269,7 @@ try {
     viewport: { width: 390, height: 844 },
   });
   const plain = await noJs.newPage();
-  await plain.route('https://assets.example.test/**', (route) => route.abort('failed'));
+  await plain.route('https://assets.example.test/**', routeMedia);
   await plain.setContent(html, { waitUntil: 'domcontentloaded' });
   assert.equal(await plain.locator('.product-card__link').count(), 5);
   assert.equal(

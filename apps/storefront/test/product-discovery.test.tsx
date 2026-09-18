@@ -9,29 +9,6 @@ import { formatTomanMoney, formatSellableToman } from '../src/product-discovery/
 type S = components['schemas'];
 const money = (minor: string): S['Money'] => ({ minor, currency: 'IRR', unit: 'rial', scale: 0 });
 const invalidMoney = (value: object): S['Money'] => value as S['Money'];
-const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
-  skuId: 'sku',
-  saleEligibilityStatus: 'approved',
-  priceBasis: 'base_sellable',
-  taxStatus: 'not_calculated',
-  consumerPayable: null,
-  purchasable: false,
-  issues: [],
-  selling: money('12350'),
-  comparison: null,
-  availability: 'available',
-  evaluatedAt: '2026-09-17T00:00:00Z',
-  ...overrides,
-});
-const card = (overrides: Partial<S['ProductCard']> = {}): S['ProductCard'] => ({
-  id: 'product',
-  title: 'محصول آزمایشی ZWNJ‌دار با نام کامل',
-  path: '/product/',
-  media: null,
-  brand: null,
-  offer: offer(),
-  ...overrides,
-});
 const media = (overrides: Partial<S['MediaView']> = {}): S['MediaView'] => ({
   assetId: 'asset',
   manifestVersion: '1',
@@ -52,6 +29,41 @@ const media = (overrides: Partial<S['MediaView']> = {}): S['MediaView'] => ({
       mimeType: 'image/jpeg',
     },
   ],
+  ...overrides,
+});
+const card = (overrides: Partial<S['ProductCard']> = {}): S['ProductCard'] => ({
+  id: 'product',
+  title: 'محصول آزمایشی ZWNJ‌دار با نام کامل',
+  path: '/product/',
+  media: media(),
+  brand: null,
+  offer: offer(),
+  ...overrides,
+});
+const captureWarnings = (render: () => string) => {
+  const warnings: string[] = [];
+  const original = console.warn;
+  console.warn = (...args: unknown[]) => warnings.push(args.map(String).join(' '));
+  try {
+    return { html: render(), warnings };
+  } finally {
+    console.warn = original;
+  }
+};
+const warningCodes = (warnings: string[]) =>
+  warnings.map((line) => (JSON.parse(line) as { code: string }).code);
+const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
+  skuId: 'sku',
+  saleEligibilityStatus: 'approved',
+  priceBasis: 'base_sellable',
+  taxStatus: 'not_calculated',
+  consumerPayable: null,
+  purchasable: false,
+  issues: [],
+  selling: money('12350'),
+  comparison: null,
+  availability: 'available',
+  evaluatedAt: '2026-09-17T00:00:00Z',
   ...overrides,
 });
 
@@ -98,18 +110,26 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /loading="eager"/);
   assert.match(html, /fetchPriority="high"/);
   assert.match(html, /alt=""/);
+  assert.ok(html.includes('sizes="(max-width: 22rem) 100vw'));
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
   assert.match(html, /<h2[^>]*>محصول آزمایشی/);
 });
 
 await test('ProductCard omits absent Brand and uses stable neutral media fallback', () => {
-  const html = renderToStaticMarkup(createElement(ProductCard, { product: card() }));
-  assert.match(html, /تصویر در دسترس نیست/);
-  assert.doesNotMatch(html, /product-card__brand/);
-  const invalid = renderToStaticMarkup(
-    createElement(ProductCard, { product: card({ media: media({ derivatives: [] }) }) }),
+  const missing = captureWarnings(() =>
+    renderToStaticMarkup(createElement(ProductCard, { product: card({ media: null }) })),
   );
-  assert.match(invalid, /تصویر در دسترس نیست/);
+  assert.match(missing.html, /product-card__image-placeholder/);
+  assert.doesNotMatch(missing.html, /product-card__brand/);
+  assert.deepEqual(warningCodes(missing.warnings), ['missing-media']);
+
+  const invalid = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, { product: card({ media: media({ derivatives: [] }) }) }),
+    ),
+  );
+  assert.match(invalid.html, /product-card__image-placeholder/);
+  assert.deepEqual(warningCodes(invalid.warnings), ['invalid-media']);
 });
 await test('ProductCard shows only valid comparison while preserving valid selling', () => {
   for (const [comparison, shouldShow] of [
@@ -171,6 +191,75 @@ await test('ProductCard maps all approved availability states and neutral purcha
   );
   assert.match(restricted, /خرید این محصول فعال نیست/);
   assert.doesNotMatch(restricted, /pending_review/);
+});
+
+await test('ProductCard reports only safe structured contract diagnostics', () => {
+  const malformedOffer = {
+    ...offer(),
+    selling: invalidMoney({ minor: 'SECRET-MONEY', currency: 'IRR', unit: 'rial', scale: 0 }),
+    availability: 'broken-state',
+  } as unknown as S['OfferView'];
+  const result = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({
+          id: 'product-safe',
+          title: 'Sensitive Product Title',
+          path: '/sensitive-path/',
+          brand: { id: '', name: '' },
+          media: null,
+          offer: malformedOffer,
+        }),
+      }),
+    ),
+  );
+  const parsed = result.warnings.map((line) => JSON.parse(line) as Record<string, unknown>);
+  assert.deepEqual(
+    parsed.map((entry) => entry.code).sort(),
+    ['invalid-availability', 'invalid-brand', 'invalid-selling-money', 'missing-media'].sort(),
+  );
+  for (const entry of parsed) {
+    assert.equal(entry.event, 'ProductDiscoveryContractViolation');
+    assert.equal(entry.category, 'product-discovery-contract');
+    assert.equal(entry.productId, 'product-safe');
+  }
+  assert.doesNotMatch(
+    result.warnings.join(' '),
+    /SECRET-MONEY|Sensitive Product Title|sensitive-path/,
+  );
+
+  const lower = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({ offer: offer({ comparison: money('10000') }) }),
+      }),
+    ),
+  );
+  assert.deepEqual(warningCodes(lower.warnings), ['comparison-below-selling']);
+
+  const invalidComparison = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({
+          offer: offer({
+            comparison: invalidMoney({ minor: 'oops', currency: 'IRR', unit: 'rial', scale: 0 }),
+          }),
+        }),
+      }),
+    ),
+  );
+  assert.deepEqual(warningCodes(invalidComparison.warnings), ['invalid-comparison-money']);
+
+  const inconsistent = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({
+          offer: { ...offer(), purchasable: true } as unknown as S['OfferView'],
+        }),
+      }),
+    ),
+  );
+  assert.deepEqual(warningCodes(inconsistent.warnings), ['invalid-offer-price-contract']);
 });
 
 await test('ProductCard renders no deferred badge, ranking or merchandising semantics', () => {

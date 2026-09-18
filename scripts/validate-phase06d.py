@@ -37,8 +37,6 @@ def read(name):
 
 def main():
     git('cat-file', '-e', BASELINE + '^{commit}')
-    branch = git('branch', '--show-current').decode().strip()
-    assert branch == 'phase/06d-product-discovery', branch
     changed = names(git('diff', '--name-only', BASELINE, '-z')) | names(
         git('ls-files', '--others', '--exclude-standard', '-z')
     )
@@ -111,7 +109,7 @@ def main():
                 assert line == line.rstrip(), 'Trailing whitespace: ' + name
 
     subprocess.run(['git', 'diff', '--check'], cwd=ROOT, check=True)
-    print(f'PASS: branch/baseline; {len(changed)} scoped paths; dependency freeze; protected documentation bytes.')
+    print(f'PASS: baseline/scope; {len(changed)} scoped paths; dependency freeze; protected documentation bytes.')
     print('PASS: PDP preserved; generated ProductCard input; exact Toman boundary; no clientification/palette/breakpoint drift.')
     print(f'PASS: {links} local links/{anchors} anchors; git diff --check.')
     print('LIMIT: runtime/browser results are recorded separately in docs/testing/phase-06d-validation.md.')
