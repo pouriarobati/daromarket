@@ -95,7 +95,10 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
       path: '/broken/',
       brand: null,
       media: image('broken'),
-      offer: offer({ saleEligibilityStatus: 'pending_review' }),
+      offer: offer({
+        saleEligibilityStatus: 'pending_review',
+        selling: money('99999999999999999999999999999999999990'),
+      }),
     },
   ],
 };

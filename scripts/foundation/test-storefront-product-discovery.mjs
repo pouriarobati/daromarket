@@ -225,6 +225,22 @@ try {
       .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
     1,
   );
+  const largeAmount = page
+    .locator('.product-card')
+    .filter({ has: page.locator('a[href="/broken/"]') })
+    .locator('.product-card__price bdi');
+  const largeAmountGeometry = await largeAmount.evaluate((element) => {
+    const price = element.closest('.product-card__price');
+    return {
+      overflowWrap: getComputedStyle(element).overflowWrap,
+      lineBoxes: element.getClientRects().length,
+      width: element.getBoundingClientRect().width,
+      priceWidth: price.getBoundingClientRect().width,
+    };
+  });
+  assert.equal(largeAmountGeometry.overflowWrap, 'anywhere');
+  assert.ok(largeAmountGeometry.lineBoxes > 1, 'large valid money must wrap at 320px / 200% text');
+  assert.ok(largeAmountGeometry.width <= largeAmountGeometry.priceWidth + 1);
   await page.screenshot({ path: resolve(output, 'product-grid-320-text-200.png'), fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.keyboard.press('Tab');

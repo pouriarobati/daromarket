@@ -34,7 +34,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Exact IRR → Toman Tests
 
-**PASS.** Tests cover `12350 IRR -> ۱٬۲۳۵`, generic `1234 IRR -> ۱۲۳٫۴` without rounding, a value beyond Number safety, generic zero, repeated formatting without mutation, invalid tuple/range and invalid zero/nonquantized sellable values.
+**PASS.** Tests cover `12350 IRR -> ۱٬۲۳۵`, generic `1234 IRR -> ۱۲۳٫۴` without rounding, a value beyond Number safety, generic zero, repeated formatting without mutation, invalid tuple/range and invalid zero/nonquantized sellable values. Runtime JSON with numeric `minor` is rejected before regex coercion/BigInt conversion and ProductCard preserves the safe unavailable-price diagnostic fallback.
 
 ## ProductCard
 
@@ -82,7 +82,7 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Responsive
 
-**PASS for scoped automation.** Browser checks at 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px validate 1/2/3/4/5-column behavior, both sides of 48/64/80rem, square media geometry, >=44px Product destinations and no horizontal overflow. 320px plus 200% text/increased spacing reflows to one column.
+**PASS for scoped automation.** Browser checks at 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px validate 1/2/3/4/5-column behavior, both sides of 48/64/80rem, square media geometry, >=44px Product destinations and no horizontal overflow. At 320px plus 200% text/increased spacing the layout reflows to one column, and a valid near-`numeric(38,0)` sellable amount wraps across line boxes inside the price container without digit truncation or horizontal overflow.
 
 ## RTL
 
@@ -128,7 +128,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Browser Validation
 
-**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP and non-WebP responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow and contrast all pass. Local screenshots are review candidates only.
+**PASS.** Dedicated Product Discovery harness uses Playwright 1.63.0 with installed Chrome **153.0.8010.48**, production CSS and generated DTO fixtures. Nine viewport/boundary checks plus 320px/DPR=2 WebP and non-WebP responsive-source selection, successful/failed media, no-JS facts/links, keyboard/forced-colors focus, 200% text reflow, very-large-money wrapping and contrast all pass. Local screenshots are review candidates only.
 
 Existing Phase 06C shell browser harness was rerun as a regression check and passes 13 viewports. No browser error was observed.
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance and browser-normalized unsafe path forms.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion and very-large-money reflow.
 
 ## Marketing / SEO Review
 

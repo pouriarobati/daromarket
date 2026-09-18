@@ -6,7 +6,7 @@ Date: 2026-09-18. Status: **Complete (PASS)** after scoped runtime/browser valid
 
 Location: `apps/storefront/src/product-discovery/money.ts`. The boundary consumes the generated API `Money` type from `@daromarket/api-client`; it does not import backend Pricing code or duplicate Pricing normalization/rounding.
 
-`parseIrrMoney` validates the canonical tuple and numeric(38,0)-compatible non-negative decimal grammar. `formatTomanMoney` converts exact IRR to Toman with bigint/string arithmetic only: `1 Toman = 10 IRR`. Generic Money preserves one fractional Toman digit without rounding. `formatSellableToman` additionally requires a positive value quantized to 10 IRR, matching the approved paid-price contract.
+`parseIrrMoney` validates the canonical tuple, requires runtime JSON `minor` to remain a string, and then applies the numeric(38,0)-compatible non-negative decimal grammar. This rejects serializer regressions before regex coercion or bigint conversion. `formatTomanMoney` converts exact IRR to Toman with bigint/string arithmetic only: `1 Toman = 10 IRR`. Generic Money preserves one fractional Toman digit without rounding. `formatSellableToman` additionally requires a positive value quantized to 10 IRR, matching the approved paid-price contract.
 
 Persian grouping/digits use `Intl.NumberFormat('fa-IR')`. Components supply the explicit `تومان` label and wrap numeric output in `bdi`. There is no public ProductCard IRR fallback, floating-point conversion, tax/payable calculation or new rounding policy.
 
@@ -52,7 +52,7 @@ The integration does not fetch additional Product data, calculate counts, select
 
 The grid uses existing 48/64/80rem breakpoints and semantic spacing, color, border, radius, focus and typography tokens. Compact layout is one column at 320px and two columns when each track can remain at least 9rem; medium/wide/large ceilings are three/four/five columns. Important facts never disappear by viewport.
 
-Browser evidence covers 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px; 320px plus 200% text and increased spacing reflows to one column without horizontal overflow. Forced-colors focus remains visible. Review screenshots are local ignored artifacts, not approved pixel baselines.
+Browser evidence covers 320, 390, 767, 768, 1023, 1024, 1279, 1280 and 1440 CSS px; 320px plus 200% text and increased spacing reflows to one column without horizontal overflow. Selling/comparison numeric isolates permit safe wrapping for very large valid monetary strings without truncating or changing digits. Forced-colors focus remains visible. Review screenshots are local ignored artifacts, not approved pixel baselines.
 
 ## Deferred Features
 

@@ -86,6 +86,18 @@ await test('money boundary rejects invalid tuples and invalid sellable values', 
   assert.throws(() =>
     formatTomanMoney(invalidMoney({ minor: '100', currency: 'USD', unit: 'rial', scale: 0 })),
   );
+  assert.throws(
+    () =>
+      formatTomanMoney(
+        invalidMoney({
+          minor: 144115188075855990,
+          currency: 'IRR',
+          unit: 'rial',
+          scale: 0,
+        }),
+      ),
+    /InvalidMoneyTuple/,
+  );
   assert.throws(() =>
     formatTomanMoney(
       invalidMoney({
@@ -251,6 +263,25 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
     ),
   );
   assert.deepEqual(warningCodes(invalidComparison.warnings), ['invalid-comparison-money']);
+
+  const numericSelling = captureWarnings(() =>
+    renderToStaticMarkup(
+      createElement(ProductCard, {
+        product: card({
+          offer: offer({
+            selling: invalidMoney({
+              minor: 144115188075855990,
+              currency: 'IRR',
+              unit: 'rial',
+              scale: 0,
+            }),
+          }),
+        }),
+      }),
+    ),
+  );
+  assert.match(numericSelling.html, /قیمت در دسترس نیست/);
+  assert.deepEqual(warningCodes(numericSelling.warnings), ['invalid-selling-money']);
 
   const inconsistent = captureWarnings(() =>
     renderToStaticMarkup(

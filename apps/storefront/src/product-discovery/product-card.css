@@ -83,6 +83,10 @@
   font-size: var(--type-price-card);
   line-height: var(--type-price-line-height);
 }
+.product-card__price bdi,
+.product-card__comparison bdi {
+  overflow-wrap: anywhere;
+}
 @media (min-width: 48rem) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
