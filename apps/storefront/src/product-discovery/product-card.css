@@ -31,10 +31,6 @@
 .product-card__link:hover .product-card__title {
   text-decoration: underline;
 }
-.product-card__link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
-}
 .product-card__picture,
 .product-card__image-placeholder {
   display: grid;
@@ -108,8 +104,5 @@
 @media (forced-colors: active) {
   .product-card {
     border-color: CanvasText;
-  }
-  .product-card__link:focus-visible {
-    outline-color: Highlight;
   }
 }

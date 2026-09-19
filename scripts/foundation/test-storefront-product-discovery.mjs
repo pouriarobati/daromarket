@@ -132,7 +132,7 @@ try {
   const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
   assert.equal(
     await responsiveSource.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw',
   );
   const dprImage = dprPage.locator('a[href="/available/"] img');
   await dprImage.evaluate(async (image) => {
@@ -145,7 +145,7 @@ try {
   assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
   assert.equal(
     await fallbackImage.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw',
   );
   assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
   await fallbackImage.evaluate(async (image) => {
@@ -166,7 +166,13 @@ try {
   await dprContext.close();
 
   const breakpointDpr2 = [];
-  for (const width of [352, 768, 1024]) {
+  for (const { width, expectedWidth } of [
+    { width: 352, expectedWidth: 320 },
+    { width: 390, expectedWidth: 320 },
+    { width: 416, expectedWidth: 320 },
+    { width: 768, expectedWidth: 640 },
+    { width: 1024, expectedWidth: 640 },
+  ]) {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       deviceScaleFactor: 2,
@@ -178,19 +184,19 @@ try {
     const webpImage = breakpointPage.locator('a[href="/available/"] img');
     await webpImage.evaluate(async (image) => image.decode());
     const webpSelectedSource = await webpImage.evaluate((image) => image.currentSrc);
-    assert.match(webpSelectedSource, /available-640\.webp$/);
+    assert.match(webpSelectedSource, new RegExp(`available-${expectedWidth}\\.webp$`));
 
     const pngImage = breakpointPage.locator('a[href="/comparison/"] img');
     await pngImage.evaluate(async (image) => image.decode());
     const pngSelectedSource = await pngImage.evaluate((image) => image.currentSrc);
-    assert.match(pngSelectedSource, /comparison-640\.png$/);
+    assert.match(pngSelectedSource, new RegExp(`comparison-${expectedWidth}\\.png$`));
 
-    breakpointDpr2.push({ width, webpSelectedSource, pngSelectedSource });
+    breakpointDpr2.push({ width, expectedWidth, webpSelectedSource, pngSelectedSource });
     await context.close();
   }
   evidence.breakpointDpr2 = breakpointDpr2;
   evidence.checks.push(
-    '352/768/1024px DPR=2 breakpoint inclusivity keeps WebP and non-WebP selection on 640w candidates',
+    '352/390/416px DPR=2 compact two-column sizing selects 320w candidates; 768/1024px breakpoint checks select 640w candidates for WebP and non-WebP paths',
   );
 
   const wideContext = await browser.newContext({
@@ -301,10 +307,22 @@ try {
   assert.ok(largeAmountGeometry.lineBoxes > 1, 'large valid money must wrap at 320px / 200% text');
   assert.ok(largeAmountGeometry.width <= largeAmountGeometry.priceWidth + 1);
   await page.screenshot({ path: resolve(output, 'product-grid-320-text-200.png'), fullPage: true });
-  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
   await page.keyboard.press('Tab');
   const focused = page.locator(':focus');
   assert.match(await focused.getAttribute('href'), /^\//);
+  assert.equal(
+    await focused.evaluate((element) => getComputedStyle(element).outlineStyle),
+    'solid',
+  );
+  assert.equal(await focused.evaluate((element) => getComputedStyle(element).outlineWidth), '3px');
+  assert.equal(await focused.evaluate((element) => getComputedStyle(element).outlineOffset), '2px');
+  assert.notEqual(await focused.evaluate((element) => getComputedStyle(element).boxShadow), 'none');
+  assert.equal(
+    await focused.evaluate((element) => getComputedStyle(element).transitionDuration),
+    '0s',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   assert.equal(
     await focused.evaluate((element) => getComputedStyle(element).outlineStyle),
     'solid',
@@ -314,13 +332,9 @@ try {
       await focused.evaluate((element) => getComputedStyle(element).outlineWidth),
     ) >= 2,
   );
-  assert.equal(
-    await focused.evaluate((element) => getComputedStyle(element).transitionDuration),
-    '0s',
-  );
   evidence.accessibilityTree = await page.locator('main').ariaSnapshot();
   evidence.checks.push(
-    '320px plus 200% text/increased spacing reflows to one column; keyboard focus remains visible in forced colors; no motion dependency; accessibility tree captured',
+    '320px plus 200% text/increased spacing reflows to one column; canonical 3px/2px focus ring is visible in normal and forced colors; no motion dependency; accessibility tree captured',
   );
   await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
   await page.setViewportSize({ width: 1280, height: 900 });

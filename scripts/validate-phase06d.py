@@ -94,13 +94,15 @@ def main():
     assert 'isSaleEligibilityStatus' in product_card
     assert "'invalid-sale-eligibility'" in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
-    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw" in product_card
+    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw" in product_card
     assert 'hasSafePath(product.path)' in product_card
     assert "client.request('storefront.category'" in route_page
     assert "response.headers.get('x-request-id')" in route_page
     assert 'requestId={requestId}' in current
     assert re.search(r'\.product-card__price bdi,\s*\.product-card__comparison bdi\s*\{[^}]*overflow-wrap:\s*anywhere;', css, re.S)
     assert not re.search(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(', css), 'Local palette fork'
+    assert '--focus-ring-width' not in css and '--focus-ring-offset' not in css
+    assert '.product-card__link:focus-visible' not in css
     assert re.findall(r'@media\s*\(min-width:\s*([^)]*)\)', css) == ['48rem', '64rem', '80rem']
     for forbidden in ['تخفیف', 'Bestseller', 'Popular', 'Featured', 'Recommended']:
         assert forbidden not in product_card, forbidden
