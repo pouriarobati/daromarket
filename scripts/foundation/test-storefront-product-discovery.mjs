@@ -23,7 +23,10 @@ const appRequire = createRequire(resolve(root, 'apps/storefront/package.json'));
 const { createElement } = appRequire('react');
 const { renderToStaticMarkup } = appRequire('react-dom/server');
 const body = renderToStaticMarkup(
-  createElement(CategoryContent, { data: productDiscoveryCategory }),
+  createElement(CategoryContent, {
+    requestId: 'req-browser-product-discovery',
+    data: productDiscoveryCategory,
+  }),
 );
 const html = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><main class="ui-container shell-main">${body}</main></body></html>`;
 const channel = process.argv.find((value) => value.startsWith('--channel='))?.slice(10);

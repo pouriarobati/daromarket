@@ -16,6 +16,7 @@ ALLOWED = {
     'scripts/validate-phase06d.py',
     'scripts/foundation/test-storefront-product-discovery.mjs',
     'apps/storefront/app/layout.tsx',
+    'apps/storefront/app/[...segments]/page.tsx',
     'apps/storefront/src/CommerceDocument.tsx',
     'apps/storefront/src/product-discovery/money.ts',
     'apps/storefront/src/product-discovery/ProductCard.tsx',
@@ -69,6 +70,7 @@ def main():
     assert current[current_start:current_end] == previous[start:end], 'PDP renderer changed in 06D'
 
     product_card = read('apps/storefront/src/product-discovery/ProductCard.tsx')
+    route_page = read('apps/storefront/app/[...segments]/page.tsx')
     money = read('apps/storefront/src/product-discovery/money.ts')
     css = read('apps/storefront/src/product-discovery/product-card.css')
     assert 'components[\'schemas\'][\'ProductCard\']' not in product_card
@@ -83,6 +85,8 @@ def main():
     assert 'value.derivatives.every(isMediaDerivative)' in product_card
     assert 'Number.isInteger(value.width)' in product_card
     assert 'Number.isInteger(value.height)' in product_card
+    assert "reportContractViolation(productId, requestId, 'invalid-media')" in product_card
+    assert 'requestId: safeRequestId(requestId)' in product_card
     assert 'media === null' in product_card
     assert 'product.brand !== null' in product_card
     assert 'currentOffer.selling !== null' in product_card
@@ -92,6 +96,9 @@ def main():
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
     assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) 50vw, 100vw" in product_card
     assert 'hasSafePath(product.path)' in product_card
+    assert "client.request('storefront.category'" in route_page
+    assert "response.headers.get('x-request-id')" in route_page
+    assert 'requestId={requestId}' in current
     assert re.search(r'\.product-card__price bdi,\s*\.product-card__comparison bdi\s*\{[^}]*overflow-wrap:\s*anywhere;', css, re.S)
     assert not re.search(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(', css), 'Local palette fork'
     assert re.findall(r'@media\s*\(min-width:\s*([^)]*)\)', css) == ['48rem', '64rem', '80rem']

@@ -85,7 +85,13 @@ export function ProductContent({ data }: { data: S['ProductPage'] }) {
     </>
   );
 }
-export function CategoryContent({ data }: { data: S['CategoryPage'] }) {
+export function CategoryContent({
+  data,
+  requestId,
+}: {
+  data: S['CategoryPage'];
+  requestId: string;
+}) {
   return (
     <>
       <Breadcrumb items={data.breadcrumb} />
@@ -95,7 +101,7 @@ export function CategoryContent({ data }: { data: S['CategoryPage'] }) {
         <ul className="product-grid">
           {data.items.map((product, index) => (
             <li key={product.id}>
-              <ProductCard product={product} primary={index === 0} />
+              <ProductCard product={product} requestId={requestId} primary={index === 0} />
             </li>
           ))}
         </ul>

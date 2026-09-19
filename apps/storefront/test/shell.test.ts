@@ -29,7 +29,7 @@ await test('current Home state is server-known and never incorrectly marks Produ
 });
 await test('shell preserves page-owned headings, scoped ProductCard Toman and PDP behavior', () => {
   for (const content of [
-    createElement(CategoryContent, { data: category }),
+    createElement(CategoryContent, { requestId: 'req-shell-test', data: category }),
     createElement(ProductContent, { data: product }),
   ]) {
     const html = renderToStaticMarkup(
@@ -39,7 +39,9 @@ await test('shell preserves page-owned headings, scoped ProductCard Toman and PD
     assert.equal((html.match(/<main\b/g) ?? []).length, 1);
     assert.match(html, /ناموجود/);
   }
-  const plp = renderToStaticMarkup(createElement(CategoryContent, { data: category }));
+  const plp = renderToStaticMarkup(
+    createElement(CategoryContent, { requestId: 'req-shell-test', data: category }),
+  );
   assert.match(plp, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
   assert.match(plp, /تومان/);
   assert.match(plp, /rel="next" href="\/category\/\?page=2"/);

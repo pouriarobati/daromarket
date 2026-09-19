@@ -38,11 +38,11 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## ProductCard
 
-**PASS.** One canonical ProductCard consumes the generated listing DTO. Required identity is validated; optional fields collapse safely. No speculative card variant or frontend commercial model was introduced.
+**PASS.** One canonical ProductCard consumes the generated listing DTO. Required identity is validated; optional fields collapse safely. Request correlation is supplied separately as presentation/observability context and is not added to the commerce DTO. No speculative card variant or frontend commercial model was introduced.
 
 ## Media
 
-**PASS.** Unit tests cover ready media, null missing-media fallback and malformed non-null media. Missing/non-array derivative collections, null derivative entries, fractional dimensions and primitive media values are rejected before iteration, emit `invalid-media` and preserve the stable placeholder rather than throwing the Category render. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. Descending `min-width` hints align exactly with grid inclusivity; 352, 768 and 1024px DPR=2 checks keep both media paths on 640w candidates. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence also stays on 640w rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
+**PASS.** Unit tests cover ready media, null missing-media fallback and malformed non-null media. Missing/non-array derivative collections, null derivative entries, fractional dimensions and primitive media values are rejected before iteration. A manifest containing any zero/negative dimension alongside otherwise valid derivatives also emits `invalid-media` and uses the stable placeholder for the whole card image rather than partially salvaging the manifest. Browser evidence proves valid fixture media decodes; an intentionally failed network image retains square geometry and the named Product destination. At 320px/DPR=2, the one-column `sizes` contract selects a 640w candidate through both the WebP `<source srcSet>` path and the same-MIME non-WebP `<img srcSet>` fallback path. Descending `min-width` hints align exactly with grid inclusivity; 352, 768 and 1024px DPR=2 checks keep both media paths on 640w candidates. The final source-size hint is capped at 12.5rem for the 80rem five-column container; 1920px/DPR=2 evidence also stays on 640w rather than over-fetching 960/1280w assets. No carousel, hover alternate, zoom or client image switching exists.
 
 ## Brand
 
@@ -100,7 +100,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Category Integration
 
-**PASS.** Current `CategoryPage.items` drives the canonical card directly. Tests/browser fixture preserve received order, exact DTO facts, total and supplied paths; there is no alternate mock production pipeline or per-card data request.
+**PASS.** Current `CategoryPage.items` drives the canonical card directly. The catch-all route reads the final API response through existing `client.request`, preserves the body and propagates its `X-Request-Id` header to CategoryContent/ProductCard for diagnostics. Tests/browser fixture preserve received order, exact DTO facts, total and supplied paths; there is no alternate mock production pipeline or per-card data request.
 
 ## Pagination Preservation
 
@@ -108,7 +108,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Phase 05 Behavior Preservation
 
-**PASS within the authorized scope.** ProductContent/PDP renderer is byte-preserved from the 06D baseline; 06D changes only category Product discovery presentation. Existing Shell browser regression passes across 13 viewports. API/backend/domain/database behavior is unchanged.
+**PASS within the authorized scope.** ProductContent/PDP renderer is byte-preserved from the 06D baseline. The catch-all route now uses the existing successful-response `client.request` form for the final Product/Category read solely to retain `X-Request-Id`; endpoint, response body, status/error handling and PDP rendering remain unchanged. Existing Shell browser regression passes across 13 viewports. API/backend/domain/database behavior is unchanged.
 
 ## Dependency Discipline
 
@@ -124,7 +124,7 @@ Manual limits remain: no real screen-reader walkthrough, physical-device review,
 
 ## Targeted Tests
 
-**PASS.** Storefront Node tests: **19 passed, 0 failed, 0 skipped**. Product Discovery tests cover Money, Brand, media/fallback, selling/comparison edge cases, all approved availability states, zero stock, restrictions, unsupported semantics and invalid identity.
+**PASS.** Storefront Node tests: **19 passed, 0 failed, 0 skipped**. Product Discovery tests cover Money, Brand, media/fallback including mixed valid+invalid dimensions, selling/comparison edge cases, all approved availability states, zero stock, restrictions, safe request-correlated diagnostics, unsupported semantics and invalid identity.
 
 ## Browser Validation
 
@@ -142,7 +142,7 @@ Existing Phase 06C shell browser harness was rerun as a regression check and pas
 
 ## Technology Review
 
-**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow, wide-screen responsive-image over-fetch, malformed derivative-list iteration, falsey non-null nullable payload handling, responsive-image breakpoint inclusivity, unknown sale-eligibility diagnostics and fractional media dimensions.
+**PASS — source/diff/test review.** Domain ownership remains server-side; Money presentation is centralized; no new client boundary/dependency/API exists; ranking/offer selection is not duplicated. Review found and corrected comparison-isolation, compact-grid and missing-token defects before acceptance. PR review additionally corrected reusable-validator branch coupling, narrow responsive-image sizing, silent response-contract violations, non-WebP responsive fallback sizing, unsupported tax-status acceptance, browser-normalized unsafe path forms, numeric-JSON Money coercion, very-large-money reflow, wide-screen responsive-image over-fetch, malformed derivative-list iteration, falsey non-null nullable payload handling, responsive-image breakpoint inclusivity, unknown sale-eligibility diagnostics, fractional/non-positive media dimensions and missing request correlation.
 
 ## Marketing / SEO Review
 
@@ -166,7 +166,7 @@ Final visual screenshots are reviewed implementation candidates, not recovered/a
 
 ## Files Created / Updated
 
-New Product Discovery source/tests/tooling include the app-local Money boundary, canonical ProductCard/styles, targeted fixture/tests, browser harness, this validation report, implementation record and dedicated offline validator. Existing CategoryContent, root style import, Storefront test compiler compatibility and affected regression tests are updated. Current status/handoff documentation is updated; historical phase evidence remains preserved.
+New Product Discovery source/tests/tooling include the app-local Money boundary, canonical ProductCard/styles, targeted fixture/tests, browser harness, this validation report, implementation record and dedicated offline validator. Existing CategoryContent, the catch-all route's successful-response header access, root style import, Storefront test compiler compatibility and affected regression tests are updated; API contracts and api-client implementation remain unchanged. Current status/handoff documentation is updated; historical phase evidence remains preserved.
 
 ## Violations Check
 

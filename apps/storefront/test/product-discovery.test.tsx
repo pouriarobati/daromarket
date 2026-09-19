@@ -7,6 +7,7 @@ import { ProductCard } from '../src/product-discovery/ProductCard.js';
 import { formatTomanMoney, formatSellableToman } from '../src/product-discovery/money.js';
 
 type S = components['schemas'];
+const REQUEST_ID = 'req-product-discovery-test';
 const money = (minor: string): S['Money'] => ({ minor, currency: 'IRR', unit: 'rial', scale: 0 });
 const invalidMoney = (value: object): S['Money'] => value as S['Money'];
 const media = (overrides: Partial<S['MediaView']> = {}): S['MediaView'] => ({
@@ -113,6 +114,7 @@ await test('money boundary rejects invalid tuples and invalid sellable values', 
 await test('ProductCard renders optional Brand and ready media with one canonical destination', () => {
   const html = renderToStaticMarkup(
     createElement(ProductCard, {
+      requestId: REQUEST_ID,
       product: card({ brand: { id: 'brand', name: 'Brand آزمایشی' }, media: media() }),
       primary: true,
     }),
@@ -135,7 +137,9 @@ await test('ProductCard renders optional Brand and ready media with one canonica
 
 await test('ProductCard omits absent Brand and uses stable neutral media fallback', () => {
   const missing = captureWarnings(() =>
-    renderToStaticMarkup(createElement(ProductCard, { product: card({ media: null }) })),
+    renderToStaticMarkup(
+      createElement(ProductCard, { requestId: REQUEST_ID, product: card({ media: null }) }),
+    ),
   );
   assert.match(missing.html, /product-card__image-placeholder/);
   assert.doesNotMatch(missing.html, /product-card__brand/);
@@ -143,7 +147,10 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
 
   const invalid = captureWarnings(() =>
     renderToStaticMarkup(
-      createElement(ProductCard, { product: card({ media: media({ derivatives: [] }) }) }),
+      createElement(ProductCard, {
+        requestId: REQUEST_ID,
+        product: card({ media: media({ derivatives: [] }) }),
+      }),
     ),
   );
   assert.match(invalid.html, /product-card__image-placeholder/);
@@ -160,11 +167,16 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
       ...media(),
       derivatives: [{ ...media().derivatives[0]!, height: 320.5 }],
     },
+    {
+      ...media(),
+      derivatives: [...media().derivatives, { ...media().derivatives[0]!, width: 0 }],
+    },
     false,
   ]) {
     const result = captureWarnings(() =>
       renderToStaticMarkup(
         createElement(ProductCard, {
+          requestId: REQUEST_ID,
           product: card({ media: malformed as unknown as S['MediaView'] }),
         }),
       ),
@@ -181,7 +193,10 @@ await test('ProductCard shows only valid comparison while preserving valid selli
     [invalidMoney({ minor: 'oops', currency: 'IRR', unit: 'rial', scale: 0 }), false],
   ] as const) {
     const html = renderToStaticMarkup(
-      createElement(ProductCard, { product: card({ offer: offer({ comparison }) }) }),
+      createElement(ProductCard, {
+        requestId: REQUEST_ID,
+        product: card({ offer: offer({ comparison }) }),
+      }),
     );
     assert.match(html, /قیمت پایه/);
     assert.match(html, /۱٬۲۳۵/);
@@ -197,7 +212,9 @@ await test('ProductCard keeps availability independent from missing or invalid s
     [card({ offer: offer({ selling: money('1234'), availability: 'unknown' }) }), 'موجودی نامشخص'],
     [card({ offer: null }), 'موجودی نامشخص'],
   ] as const) {
-    const html = renderToStaticMarkup(createElement(ProductCard, { product }));
+    const html = renderToStaticMarkup(
+      createElement(ProductCard, { requestId: REQUEST_ID, product }),
+    );
     assert.match(html, /قیمت در دسترس نیست/);
     assert.match(html, new RegExp(availability));
     assert.match(html, /href="\/product\/"/);
@@ -207,6 +224,7 @@ await test('ProductCard keeps availability independent from missing or invalid s
 await test('zero-stock Product stays discoverable with valid price and no purchase action', () => {
   const html = renderToStaticMarkup(
     createElement(ProductCard, {
+      requestId: REQUEST_ID,
       product: card({ offer: offer({ availability: 'unavailable' }) }),
     }),
   );
@@ -222,12 +240,16 @@ await test('ProductCard maps all approved availability states and neutral purcha
     ['unknown', 'موجودی نامشخص'],
   ] as const) {
     const html = renderToStaticMarkup(
-      createElement(ProductCard, { product: card({ offer: offer({ availability }) }) }),
+      createElement(ProductCard, {
+        requestId: REQUEST_ID,
+        product: card({ offer: offer({ availability }) }),
+      }),
     );
     assert.match(html, new RegExp(expected));
   }
   const restricted = renderToStaticMarkup(
     createElement(ProductCard, {
+      requestId: REQUEST_ID,
       product: card({ offer: offer({ saleEligibilityStatus: 'pending_review' }) }),
     }),
   );
@@ -238,6 +260,7 @@ await test('ProductCard maps all approved availability states and neutral purcha
     const malformed = captureWarnings(() =>
       renderToStaticMarkup(
         createElement(ProductCard, {
+          requestId: REQUEST_ID,
           product: card({
             offer: {
               ...offer(),
@@ -261,6 +284,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const result = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({
           id: 'product-safe',
           title: 'Sensitive Product Title',
@@ -280,6 +304,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   for (const entry of parsed) {
     assert.equal(entry.event, 'ProductDiscoveryContractViolation');
     assert.equal(entry.category, 'product-discovery-contract');
+    assert.equal(entry.requestId, REQUEST_ID);
     assert.equal(entry.productId, 'product-safe');
   }
   assert.doesNotMatch(
@@ -290,6 +315,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const lower = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({ offer: offer({ comparison: money('10000') }) }),
       }),
     ),
@@ -299,6 +325,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const invalidComparison = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({
           offer: offer({
             comparison: invalidMoney({ minor: 'oops', currency: 'IRR', unit: 'rial', scale: 0 }),
@@ -312,6 +339,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const numericSelling = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({
           offer: offer({
             selling: invalidMoney({
@@ -332,6 +360,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
     const falseySelling = captureWarnings(() =>
       renderToStaticMarkup(
         createElement(ProductCard, {
+          requestId: REQUEST_ID,
           product: card({
             offer: offer({ selling: selling as unknown as S['Money'] }),
           }),
@@ -346,6 +375,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
     const falseyComparison = captureWarnings(() =>
       renderToStaticMarkup(
         createElement(ProductCard, {
+          requestId: REQUEST_ID,
           product: card({
             offer: offer({ comparison: comparison as unknown as S['Money'] }),
           }),
@@ -360,6 +390,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const invalidOffer = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({ offer: false as unknown as S['OfferView'] }),
       }),
     ),
@@ -371,6 +402,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const invalidBrand = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({ brand: false as unknown as S['ProductCard']['brand'] }),
       }),
     ),
@@ -381,6 +413,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const inconsistent = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({
           offer: { ...offer(), purchasable: true } as unknown as S['OfferView'],
         }),
@@ -392,6 +425,7 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
   const unexpectedTax = captureWarnings(() =>
     renderToStaticMarkup(
       createElement(ProductCard, {
+        requestId: REQUEST_ID,
         product: card({
           offer: { ...offer(), taxStatus: 'calculated' } as unknown as S['OfferView'],
         }),
@@ -402,7 +436,9 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
 });
 
 await test('ProductCard renders no deferred badge, ranking or merchandising semantics', () => {
-  const html = renderToStaticMarkup(createElement(ProductCard, { product: card() }));
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, { requestId: REQUEST_ID, product: card() }),
+  );
   assert.doesNotMatch(
     html,
     /Bestseller|Popular|Featured|Recommended|New|پرفروش|محبوب|ویژه|پیشنهاد|جدید|کم مانده|فروش سریع/,
@@ -421,7 +457,7 @@ await test('ProductCard rejects malformed essential identity instead of fabricat
     card({ path: ' /product/' }),
   ]) {
     assert.throws(
-      () => renderToStaticMarkup(createElement(ProductCard, { product })),
+      () => renderToStaticMarkup(createElement(ProductCard, { requestId: REQUEST_ID, product })),
       /InvalidProductCardIdentity/,
     );
   }

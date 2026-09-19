@@ -2,7 +2,7 @@ import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from './money.ts';
 
 type S = components['schemas'];
-type Props = { product: S['ProductCard']; primary?: boolean };
+type Props = { product: S['ProductCard']; requestId: string; primary?: boolean };
 type ViolationCode =
   | 'invalid-identity'
   | 'invalid-brand'
@@ -27,12 +27,24 @@ function safeProductId(value: unknown): string {
     ? normalized
     : 'unknown';
 }
-function reportContractViolation(productId: unknown, code: ViolationCode): void {
+function safeRequestId(value: unknown): string {
+  if (typeof value !== 'string') return 'unknown';
+  const normalized = value.trim();
+  return normalized.length > 0 && normalized.length <= 128 && /^[a-zA-Z0-9._:-]+$/.test(normalized)
+    ? normalized
+    : 'unknown';
+}
+function reportContractViolation(
+  productId: unknown,
+  requestId: unknown,
+  code: ViolationCode,
+): void {
   console.warn(
     JSON.stringify({
       event: 'ProductDiscoveryContractViolation',
       category: 'product-discovery-contract',
       code,
+      requestId: safeRequestId(requestId),
       productId: safeProductId(productId),
     }),
   );
@@ -86,12 +98,16 @@ function isSaleEligibilityStatus(value: unknown): value is S['OfferView']['saleE
   );
 }
 
-function availabilityText(offer: S['OfferView'] | null, productId: string): string {
+function availabilityText(
+  offer: S['OfferView'] | null,
+  productId: string,
+  requestId: string,
+): string {
   if (offer === null) return 'موجودی نامشخص';
   if (offer.availability === 'available') return 'موجود';
   if (offer.availability === 'unavailable') return 'ناموجود';
   if (offer.availability === 'unknown') return 'موجودی نامشخص';
-  reportContractViolation(productId, 'invalid-availability');
+  reportContractViolation(productId, requestId, 'invalid-availability');
   return 'موجودی نامشخص';
 }
 
@@ -99,24 +115,29 @@ function CardImage({
   media,
   primary,
   productId,
+  requestId,
 }: {
   media: S['MediaView'] | null;
   primary: boolean;
   productId: string;
+  requestId: string;
 }) {
   if (media === null) {
-    reportContractViolation(productId, 'missing-media');
+    reportContractViolation(productId, requestId, 'missing-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
   }
   if (!isMediaView(media)) {
-    reportContractViolation(productId, 'invalid-media');
+    reportContractViolation(productId, requestId, 'invalid-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
   }
   const hasInvalidDimensions = media.derivatives.some(
     (item) => item.width <= 0 || item.height <= 0,
   );
-  if (hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
-  const derivatives = media.derivatives.filter((item) => item.width > 0 && item.height > 0);
+  if (hasInvalidDimensions) {
+    reportContractViolation(productId, requestId, 'invalid-media');
+    return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
+  }
+  const derivatives = media.derivatives;
   const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
   const nonWebp = derivatives.filter((item) => item.mimeType !== 'image/webp');
   const fallback = nonWebp[0] ?? webp[0];
@@ -128,7 +149,7 @@ function CardImage({
           .join(', ')
       : '';
   if (!fallback) {
-    if (!hasInvalidDimensions) reportContractViolation(productId, 'invalid-media');
+    reportContractViolation(productId, requestId, 'invalid-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
   }
   return (
@@ -156,9 +177,11 @@ function CardImage({
 function CommercialFacts({
   offer,
   productId,
+  requestId,
 }: {
   offer: S['OfferView'] | null;
   productId: string;
+  requestId: string;
 }) {
   let selling: string | null = null;
   let sellingMinor: bigint | null = null;
@@ -166,14 +189,14 @@ function CommercialFacts({
 
   const currentOffer = offer === null ? null : isRecord(offer) ? offer : null;
   if (offer !== null && currentOffer === null)
-    reportContractViolation(productId, 'invalid-offer-price-contract');
+    reportContractViolation(productId, requestId, 'invalid-offer-price-contract');
 
   let saleEligibilityStatus: S['OfferView']['saleEligibilityStatus'] | null = null;
   if (currentOffer) {
     if (isSaleEligibilityStatus(currentOffer.saleEligibilityStatus)) {
       saleEligibilityStatus = currentOffer.saleEligibilityStatus;
     } else {
-      reportContractViolation(productId, 'invalid-sale-eligibility');
+      reportContractViolation(productId, requestId, 'invalid-sale-eligibility');
     }
 
     const expectedPriceContract =
@@ -183,16 +206,16 @@ function CommercialFacts({
       currentOffer.purchasable === false;
 
     if (!expectedPriceContract) {
-      reportContractViolation(productId, 'invalid-offer-price-contract');
+      reportContractViolation(productId, requestId, 'invalid-offer-price-contract');
     } else if (currentOffer.selling !== null) {
       try {
         selling = formatSellableToman(currentOffer.selling);
         sellingMinor = parseIrrMoney(currentOffer.selling);
       } catch {
-        reportContractViolation(productId, 'invalid-selling-money');
+        reportContractViolation(productId, requestId, 'invalid-selling-money');
       }
     } else if (currentOffer.comparison !== null) {
-      reportContractViolation(productId, 'comparison-without-selling');
+      reportContractViolation(productId, requestId, 'comparison-without-selling');
     }
     if (selling !== null && sellingMinor !== null && currentOffer.comparison !== null) {
       try {
@@ -200,9 +223,9 @@ function CommercialFacts({
         const comparisonMinor = parseIrrMoney(currentOffer.comparison);
         if (comparisonMinor > sellingMinor) comparison = formattedComparison;
         else if (comparisonMinor < sellingMinor)
-          reportContractViolation(productId, 'comparison-below-selling');
+          reportContractViolation(productId, requestId, 'comparison-below-selling');
       } catch {
-        reportContractViolation(productId, 'invalid-comparison-money');
+        reportContractViolation(productId, requestId, 'invalid-comparison-money');
       }
     }
   }
@@ -226,7 +249,9 @@ function CommercialFacts({
           'قیمت در دسترس نیست'
         )}
       </p>
-      <p className="product-card__availability">{availabilityText(currentOffer, productId)}</p>
+      <p className="product-card__availability">
+        {availabilityText(currentOffer, productId, requestId)}
+      </p>
       {currentOffer && saleEligibilityStatus !== 'approved' && (
         <p className="product-card__restriction">خرید این محصول فعال نیست</p>
       )}
@@ -260,9 +285,9 @@ function hasSafeIdentity(product: S['ProductCard']): boolean {
   );
 }
 
-export function ProductCard({ product, primary = false }: Props) {
+export function ProductCard({ product, requestId, primary = false }: Props) {
   if (!hasSafeIdentity(product)) {
-    reportContractViolation(product.id, 'invalid-identity');
+    reportContractViolation(product.id, requestId, 'invalid-identity');
     throw new Error('InvalidProductCardIdentity');
   }
   let brandName: string | null = null;
@@ -276,20 +301,25 @@ export function ProductCard({ product, primary = false }: Props) {
     ) {
       brandName = product.brand.name;
     } else {
-      reportContractViolation(product.id, 'invalid-brand');
+      reportContractViolation(product.id, requestId, 'invalid-brand');
     }
   }
 
   return (
     <article className="product-card">
       <a className="product-card__link" href={product.path} aria-label={product.title}>
-        <CardImage media={product.media} primary={primary} productId={product.id} />
+        <CardImage
+          media={product.media}
+          primary={primary}
+          productId={product.id}
+          requestId={requestId}
+        />
         <span className="product-card__identity">
           {brandName && <span className="product-card__brand">{brandName}</span>}
           <h2 className="product-card__title">{product.title}</h2>
         </span>
       </a>
-      <CommercialFacts offer={product.offer} productId={product.id} />
+      <CommercialFacts offer={product.offer} productId={product.id} requestId={requestId} />
     </article>
   );
 }
