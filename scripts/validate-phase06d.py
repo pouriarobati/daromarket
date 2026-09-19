@@ -83,6 +83,7 @@ def main():
     assert "currentOffer.taxStatus === 'not_calculated'" in product_card
     assert 'Array.isArray(value.derivatives)' in product_card
     assert 'value.derivatives.every(isMediaDerivative)' in product_card
+    assert "value.url.trim().length > 0" in product_card
     assert 'Number.isInteger(value.width)' in product_card
     assert 'Number.isInteger(value.height)' in product_card
     assert "reportContractViolation(productId, requestId, 'invalid-media')" in product_card

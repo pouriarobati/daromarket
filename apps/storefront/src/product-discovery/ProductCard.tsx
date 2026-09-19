@@ -62,7 +62,7 @@ function isMediaDerivative(value: unknown): value is MediaDerivative {
     typeof value.profile === 'string' &&
     value.profile.length > 0 &&
     typeof value.url === 'string' &&
-    value.url.length > 0 &&
+    value.url.trim().length > 0 &&
     typeof value.width === 'number' &&
     Number.isFinite(value.width) &&
     Number.isInteger(value.width) &&

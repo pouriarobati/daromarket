@@ -169,6 +169,10 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
     },
     {
       ...media(),
+      derivatives: [{ ...media().derivatives[0]!, url: '   ' }],
+    },
+    {
+      ...media(),
       derivatives: [...media().derivatives, { ...media().derivatives[0]!, width: 0 }],
     },
     false,
