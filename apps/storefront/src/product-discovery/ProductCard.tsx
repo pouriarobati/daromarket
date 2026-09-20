@@ -84,10 +84,14 @@ function isMediaDerivative(value: unknown): value is MediaDerivative {
     isAbsoluteHttpUrl(value.url) &&
     typeof value.width === 'number' &&
     Number.isFinite(value.width) &&
-    Number.isInteger(value.width) &&
+    Number.isSafeInteger(value.width) &&
+    value.width > 0 &&
+    value.width <= 10_000 &&
     typeof value.height === 'number' &&
     Number.isFinite(value.height) &&
-    Number.isInteger(value.height) &&
+    Number.isSafeInteger(value.height) &&
+    value.height > 0 &&
+    value.height <= 10_000 &&
     (value.mimeType === 'image/png' ||
       value.mimeType === 'image/jpeg' ||
       value.mimeType === 'image/webp')

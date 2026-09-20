@@ -100,7 +100,7 @@ export function CategoryContent({
       {data.items.length ? (
         <ul className="product-grid">
           {data.items.map((product, index) => (
-            <li key={product.id}>
+            <li key={productListKey(product, index)}>
               <ProductCard product={product} requestId={requestId} primary={index === 0} />
             </li>
           ))}
@@ -127,4 +127,18 @@ export function CategoryContent({
       </nav>
     </>
   );
+}
+
+function productListKey(product: S['ProductCard'], index: number): string {
+  const value = product as unknown;
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0
+  ) {
+    return value.id;
+  }
+  return `invalid-product-${index}`;
 }

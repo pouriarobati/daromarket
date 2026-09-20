@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { components } from '@daromarket/api-client';
+import { CategoryContent } from '../src/CommerceDocument.js';
 import { ProductCard } from '../src/product-discovery/ProductCard.js';
 import { formatTomanMoney, formatSellableToman } from '../src/product-discovery/money.js';
+import { productDiscoveryCategory } from './product-discovery.fixture.js';
 
 type S = components['schemas'];
 const REQUEST_ID = 'req-product-discovery-test';
@@ -180,6 +182,14 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
     {
       ...media(),
       derivatives: [{ ...media().derivatives[0]!, height: 320.5 }],
+    },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, width: 10_001 }],
+    },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, height: 1e21 }],
     },
     {
       ...media(),
@@ -479,6 +489,23 @@ await test('ProductCard renders no deferred badge, ranking or merchandising sema
     /Bestseller|Popular|Featured|Recommended|New|پرفروش|محبوب|ویژه|پیشنهاد|جدید|کم مانده|فروش سریع/,
   );
   assert.doesNotMatch(html, /data-rank|data-position|badge/i);
+});
+
+await test('CategoryContent lets ProductCard diagnose malformed list items before key access', () => {
+  const data = {
+    ...productDiscoveryCategory,
+    items: [null as unknown as S['ProductCard']],
+  };
+  const result = captureWarnings(() => {
+    assert.throws(
+      () => renderToStaticMarkup(createElement(CategoryContent, { data, requestId: REQUEST_ID })),
+      /InvalidProductCardIdentity/,
+    );
+    return '';
+  });
+  assert.deepEqual(warningCodes(result.warnings), ['invalid-identity']);
+  const diagnostic = JSON.parse(result.warnings[0]!) as { requestId: string };
+  assert.equal(diagnostic.requestId, REQUEST_ID);
 });
 
 await test('ProductCard rejects malformed essential identity instead of fabricating it', () => {

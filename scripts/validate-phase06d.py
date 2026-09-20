@@ -89,8 +89,10 @@ def main():
     assert r"/[\s\u0000-\u001f\u007f,]/u.test(value)" in product_card
     assert "parsed.protocol === 'https:'" in product_card
     assert "parsed.protocol === 'http:'" in product_card
-    assert 'Number.isInteger(value.width)' in product_card
-    assert 'Number.isInteger(value.height)' in product_card
+    assert 'Number.isSafeInteger(value.width)' in product_card
+    assert 'value.width > 0' in product_card and 'value.width <= 10_000' in product_card
+    assert 'Number.isSafeInteger(value.height)' in product_card
+    assert 'value.height > 0' in product_card and 'value.height <= 10_000' in product_card
     assert "reportContractViolation(productId, requestId, 'invalid-media')" in product_card
     assert 'requestId: safeRequestId(requestId)' in product_card
     assert 'media === null' in product_card
@@ -107,6 +109,8 @@ def main():
     assert "client.request('storefront.category'" in route_page
     assert "response.headers.get('x-request-id')" in route_page
     assert 'requestId={requestId}' in current
+    assert 'productListKey(product, index)' in current
+    assert "return `invalid-product-${index}`" in current
     assert re.search(r'\.product-card__price bdi,\s*\.product-card__comparison bdi\s*\{[^}]*overflow-wrap:\s*anywhere;', css, re.S)
     assert not re.search(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(', css), 'Local palette fork'
     assert '--focus-ring-width' not in css and '--focus-ring-offset' not in css
