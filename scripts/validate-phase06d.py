@@ -95,7 +95,7 @@ def main():
     assert 'isSaleEligibilityStatus' in product_card
     assert "'invalid-sale-eligibility'" in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
-    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw" in product_card
+    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw" in product_card
     assert 'hasSafePath(product.path)' in product_card
     assert "client.request('storefront.category'" in route_page
     assert "response.headers.get('x-request-id')" in route_page

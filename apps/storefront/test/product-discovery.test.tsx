@@ -126,7 +126,7 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /alt=""/);
   assert.ok(
     html.includes(
-      'sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw"',
+      'sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw"',
     ),
   );
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);

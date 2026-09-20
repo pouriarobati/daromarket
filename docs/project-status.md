@@ -81,8 +81,8 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Exact Storefront IRR→Toman presentation boundary with generated Money type, bigint/string arithmetic, Persian formatting and no new rounding policy.
 - One server-compatible canonical ProductCard with optional Brand, stable media/fallback, neutral valid comparison, independent availability, zero-stock retention and canonical PDP navigation.
 - Existing Category listing integrated as semantic list/grid without changing API order/count/pagination, route policy or PDP renderer.
-- 18 passing Node tests; Storefront lint/typecheck/build; nine-viewport Product Discovery browser checks; 13-viewport Shell regression; workspace/import and offline 06D validator PASS.
-- No new dependency, API/backend/database/Admin/migration, client boundary, merchandising/ranking meaning, commit or deployment. Manual AT/device/cross-engine/400% zoom and pixel-baseline approval remain explicit limits.
+- 19 passing Node tests; Storefront lint/typecheck/build; nine-viewport Product Discovery browser checks plus dedicated DPR2 source-selection boundaries; 13-viewport Shell regression; workspace/import and offline 06D validator PASS.
+- No new dependency, API/backend/database/Admin/migration, client boundary, merchandising/ranking meaning or deployment. Manual AT/device/cross-engine/400% zoom and pixel-baseline approval remain explicit limits.
 - [Implementation](implementation/phase-06d-product-discovery.md) and [validation](testing/phase-06d-validation.md).
 
 ## Phase06D.0 delivered

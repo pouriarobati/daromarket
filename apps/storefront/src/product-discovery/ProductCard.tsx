@@ -18,7 +18,7 @@ type ViolationCode =
 
 // Min-width ordering matches the grid transitions; the wide cap reflects the 80rem container.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw';
+  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';

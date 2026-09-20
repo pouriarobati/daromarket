@@ -132,7 +132,7 @@ try {
   const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
   assert.equal(
     await responsiveSource.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw',
   );
   const dprImage = dprPage.locator('a[href="/available/"] img');
   await dprImage.evaluate(async (image) => {
@@ -145,7 +145,7 @@ try {
   assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
   assert.equal(
     await fallbackImage.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 22rem) calc(50vw - 3rem - 2px), 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw',
   );
   assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
   await fallbackImage.evaluate(async (image) => {
@@ -167,7 +167,10 @@ try {
 
   const breakpointDpr2 = [];
   for (const { width, expectedWidth } of [
-    { width: 352, expectedWidth: 320 },
+    { width: 335, expectedWidth: 960 },
+    { width: 336, expectedWidth: 320 },
+    { width: 344, expectedWidth: 320 },
+    { width: 351, expectedWidth: 320 },
     { width: 390, expectedWidth: 320 },
     { width: 416, expectedWidth: 320 },
     { width: 768, expectedWidth: 640 },
@@ -180,6 +183,14 @@ try {
     const breakpointPage = await context.newPage();
     await breakpointPage.route('https://assets.example.test/**', routeMedia);
     await breakpointPage.setContent(html, { waitUntil: 'networkidle' });
+
+    const expectedCompactColumns = width < 336 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : 4;
+    assert.equal(
+      await breakpointPage
+        .locator('.product-grid')
+        .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+      expectedCompactColumns,
+    );
 
     const webpImage = breakpointPage.locator('a[href="/available/"] img');
     await webpImage.evaluate(async (image) => image.decode());
@@ -196,7 +207,7 @@ try {
   }
   evidence.breakpointDpr2 = breakpointDpr2;
   evidence.checks.push(
-    '352/390/416px DPR=2 compact two-column sizing selects 320w candidates; 768/1024px breakpoint checks select 640w candidates for WebP and non-WebP paths',
+    '335px DPR=2 remains one-column and selects 960w; 336/344/351/390/416px DPR=2 use the real compact two-column threshold and select 320w; 768/1024px breakpoint checks select 640w candidates for WebP and non-WebP paths',
   );
 
   const wideContext = await browser.newContext({
@@ -226,7 +237,7 @@ try {
   await wideContext.close();
 
   const expectedColumns = (width) =>
-    width < 352 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5;
+    width < 336 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5;
   for (const [width, height] of [
     [320, 800],
     [390, 844],
