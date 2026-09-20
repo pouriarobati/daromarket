@@ -126,7 +126,7 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /alt=""/);
   assert.ok(
     html.includes(
-      'sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw"',
+      'sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)"',
     ),
   );
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);
@@ -170,6 +170,14 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
     {
       ...media(),
       derivatives: [{ ...media().derivatives[0]!, url: '   ' }],
+    },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, url: 'not-a-url' }],
+    },
+    {
+      ...media(),
+      derivatives: [{ ...media().derivatives[0]!, url: 'javascript:alert(1)' }],
     },
     {
       ...media(),

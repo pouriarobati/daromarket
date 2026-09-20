@@ -18,7 +18,7 @@ type ViolationCode =
 
 // Min-width ordering matches the grid transitions; the wide cap reflects the 80rem container.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw';
+  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';
@@ -56,13 +56,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 type MediaDerivative = S['MediaView']['derivatives'][number];
 
+function isAbsoluteHttpUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0 || value !== value.trim()) return false;
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      parsed.username === '' &&
+      parsed.password === ''
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isMediaDerivative(value: unknown): value is MediaDerivative {
   if (!isRecord(value)) return false;
   return (
     typeof value.profile === 'string' &&
     value.profile.length > 0 &&
-    typeof value.url === 'string' &&
-    value.url.trim().length > 0 &&
+    isAbsoluteHttpUrl(value.url) &&
     typeof value.width === 'number' &&
     Number.isFinite(value.width) &&
     Number.isInteger(value.width) &&

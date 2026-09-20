@@ -83,7 +83,9 @@ def main():
     assert "currentOffer.taxStatus === 'not_calculated'" in product_card
     assert 'Array.isArray(value.derivatives)' in product_card
     assert 'value.derivatives.every(isMediaDerivative)' in product_card
-    assert "value.url.trim().length > 0" in product_card
+    assert 'isAbsoluteHttpUrl' in product_card
+    assert "parsed.protocol === 'https:'" in product_card
+    assert "parsed.protocol === 'http:'" in product_card
     assert 'Number.isInteger(value.width)' in product_card
     assert 'Number.isInteger(value.height)' in product_card
     assert "reportContractViolation(productId, requestId, 'invalid-media')" in product_card
@@ -95,7 +97,7 @@ def main():
     assert 'isSaleEligibilityStatus' in product_card
     assert "'invalid-sale-eligibility'" in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
-    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw" in product_card
+    assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)" in product_card
     assert 'hasSafePath(product.path)' in product_card
     assert "client.request('storefront.category'" in route_page
     assert "response.headers.get('x-request-id')" in route_page

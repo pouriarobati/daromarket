@@ -132,7 +132,7 @@ try {
   const responsiveSource = dprPage.locator('a[href="/available/"] source[type="image/webp"]');
   assert.equal(
     await responsiveSource.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)',
   );
   const dprImage = dprPage.locator('a[href="/available/"] img');
   await dprImage.evaluate(async (image) => {
@@ -145,7 +145,7 @@ try {
   assert.equal(await dprPage.locator('a[href="/comparison/"] source').count(), 0);
   assert.equal(
     await fallbackImage.getAttribute('sizes'),
-    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), 100vw',
+    '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)',
   );
   assert.match(await fallbackImage.getAttribute('srcset'), /comparison-640\.png 640w/);
   await fallbackImage.evaluate(async (image) => {
@@ -167,7 +167,8 @@ try {
 
   const breakpointDpr2 = [];
   for (const { width, expectedWidth } of [
-    { width: 335, expectedWidth: 960 },
+    { width: 321, expectedWidth: 640 },
+    { width: 335, expectedWidth: 640 },
     { width: 336, expectedWidth: 320 },
     { width: 344, expectedWidth: 320 },
     { width: 351, expectedWidth: 320 },
@@ -207,7 +208,7 @@ try {
   }
   evidence.breakpointDpr2 = breakpointDpr2;
   evidence.checks.push(
-    '335px DPR=2 remains one-column and selects 960w; 336/344/351/390/416px DPR=2 use the real compact two-column threshold and select 320w; 768/1024px breakpoint checks select 640w candidates for WebP and non-WebP paths',
+    '321/335px DPR=2 remain one-column and select 640w using inner-card sizing; 336/344/351/390/416px DPR=2 use the real compact two-column threshold and select 320w; 768/1024px breakpoint checks select 640w candidates for WebP and non-WebP paths',
   );
 
   const wideContext = await browser.newContext({
