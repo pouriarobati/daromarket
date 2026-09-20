@@ -1,10 +1,12 @@
 # Project status
 
-Updated: 2026-09-19.
+Updated: 2026-09-20.
 
 ## Current Phase
 
-Phase 06D: **Complete (PASS)** — Production Product Discovery & ProductCard. The 06D.0 semantic closure remains authoritative. P1 is resolved by a Storefront-local exact IRR→Toman presentation boundary using bigint/string arithmetic; one server-compatible generated-DTO ProductCard is integrated into the real Category listing with optional Brand, stable media/fallback, neutral valid comparison, independent availability, zero-stock retention and supplied canonical PDP paths. API order/count/pagination and PDP behavior remain unchanged. Storefront lint/typecheck, 20 Node tests, production build, nine-viewport Product Discovery browser checks, existing 13-viewport Shell regression, workspace boundaries and `python scripts/validate-phase06d.py` pass. No new dependency, API/backend/database/Admin/migration change, clientification or deployment. Manual AT/physical-device/cross-engine/400% zoom and pixel-baseline approval remain explicit limits. See [implementation](implementation/phase-06d-product-discovery.md) and [validation](testing/phase-06d-validation.md). **Next phase: 06E — Production PLP, only after separate authorization.**
+Phase 06E: **Complete (PASS) for the supported Production PLP subset.** The real Category route now composes breadcrumb, Category H1, localized authoritative total, the canonical 06D ProductCard grid, explicit successful-empty state and crawlable previous/next pagination with current-page context. Page 2 retains its backend canonical; invalid/out-of-range queries remain 404 and authoritative outage remains no-store 503. Query ownership is route-specific: Category accepts `page` but rejects `selectedSkuId`; Product accepts `selectedSkuId` but rejects `page`. No Filter/Sort/facet controls or editorial Category copy are fabricated because current request contracts do not support them. Storefront lint/typecheck, 23 Node tests, production build, targeted PLP/browser checks, Product Discovery regression, boundaries, audit and `python scripts/validate-phase06e.py` pass. See [implementation](implementation/phase-06e-plp.md) and [validation](testing/phase-06e-validation.md). **Next phase: 06F — Production PDP.**
+
+Phase 06D: **Complete (PASS)** — Production Product Discovery & ProductCard. The 06D.0 semantic closure remains authoritative. P1 is resolved by a Storefront-local exact IRR→Toman presentation boundary using bigint/string arithmetic; one server-compatible generated-DTO ProductCard is integrated into the real Category listing with optional Brand, stable media/fallback, neutral valid comparison, independent availability, zero-stock retention and supplied canonical PDP paths. API order/count/pagination and PDP behavior remain unchanged. Storefront lint/typecheck, 20 Node tests, production build, nine-viewport Product Discovery browser checks, existing 13-viewport Shell regression, workspace boundaries and `python scripts/validate-phase06d.py` pass. No new dependency, API/backend/database/Admin/migration change, clientification or deployment. Manual AT/physical-device/cross-engine/400% zoom and pixel-baseline approval remain explicit limits. See [implementation](implementation/phase-06d-product-discovery.md) and [validation](testing/phase-06d-validation.md). Phase 06E has since completed as a supported PLP subset.
 
 Phase 06C: **Complete — supported Shell subset accepted (PASS)** through Phase 06C.1 scope closure. The existing server Header/text brand, Home/category-directory navigation, main/skip boundary and minimal truthful Footer satisfy the accepted production stage scope. See [accepted subset and V1 navigation policy](implementation/phase-06c-storefront-shell.md#accepted-supported-subset) and [closure validation](testing/phase-06c-validation.md#phase-06c1-scope-closure). Original PARTIAL and runtime evidence remain preserved: eight Storefront tests, production build and 13-viewport browser checks passed in 06C, not rerun during this documentation-only closure. No runtime changes, new dependencies, commits or deployment. Manual accessibility/device/visual-review limitations remain documented. At the time of 06C closure, the next gate was 06D.0; that handoff is preserved as historical evidence and has since been completed through 06D.
 
@@ -70,11 +72,21 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Approved final Storefront/Admin visual design and broader production UX; functional first-slice screens are implemented.
 - Customer authentication, payment integration and real capture; first-party staff password/TOTP sessions are implemented.
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
-- Storefront page implementation is staged: Phase 06D Product Discovery is complete; Phase 06E PLP, 06F PDP and 06G Homepage remain separately authorized page phases. Phase 06C supported shell and 06B foundations remain complete. Screenshot candidates still await human visual-baseline approval; final screenshot-to-source matching remains unavailable.
+- Storefront page implementation is staged: Phase 06D Product Discovery and the supported Phase 06E PLP are complete; Phase 06F PDP and 06G Homepage remain page phases. Full PLP filters/sort/facets remain a separate API/SEO capability gate. Phase 06C supported shell and 06B foundations remain complete. Screenshot candidates still await human visual-baseline approval; final screenshot-to-source matching remains unavailable.
 
 ## Next Phase
 
-**06E — Production PLP.** Phase 06D Product Discovery/ProductCard is Complete (PASS). 06E may reuse the canonical card and exact Toman boundary, but owns final PLP hierarchy and any authorized filters/sort/facets/query/indexability behavior. Public Search remains a separate capability gate. Do not start 06E automatically; a separate implementation request is required.
+**06F — Production PDP.** Phase 06E supported PLP is Complete (PASS). 06F owns the current informational PDP hierarchy/gallery/facts/content presentation while preserving one authoritative ProductPage DTO, existing canonical/status behavior and the no-purchase boundary. Structured health provenance, recommendations, advanced variants and Add-to-Cart remain separate data/commerce gates.
+
+## Phase06E delivered
+
+- Production Category hierarchy with breadcrumb, one H1, localized authoritative total, canonical ProductCard grid and explicit successful-empty state.
+- Server-rendered previous/next pagination with current-page context and preserved per-page canonical.
+- Route-specific query ownership: Category rejects `selectedSkuId`; Product rejects `page`; unknown/array queries remain rejected.
+- No fake Filter/Sort/facet controls, client-side filtering, editorial Category copy, API/backend/database/Admin/migration/dependency change or client boundary.
+- 23 passing Storefront Node tests; production build; targeted PLP checks at 320/390/768/1024/1280; existing 13-viewport shell and nine-viewport Product Discovery regression; audit/boundaries/offline validator PASS.
+- Local pinned Playwright E2E remains environment-blocked by a regional CDN 403; manual AT/device/cross-engine/400% zoom and human baseline approval remain limits.
+- [Implementation](implementation/phase-06e-plp.md) and [validation](testing/phase-06e-validation.md).
 
 ## Phase06D delivered
 

@@ -17,9 +17,12 @@ import { waitReady, closeChildren } from './applications.mjs';
 
 assertRuntime();
 const output = resolve(root, 'test-results/phase-06c');
+const plpOutput = resolve(root, 'test-results/phase-06e');
 await mkdir(output, { recursive: true });
+await mkdir(plpOutput, { recursive: true });
 let navigationFails = false;
 let emptyNavigation = false;
+let emptyCategory = false;
 const requests = [];
 const api = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
@@ -43,7 +46,10 @@ const api = createServer((req, res) => {
     else
       body = {
         ...category,
-        pageInfo: { ...category.pageInfo, page },
+        items: emptyCategory ? [] : category.items,
+        pageInfo: emptyCategory
+          ? { ...category.pageInfo, page: 1, total: 0, pageCount: 0 }
+          : { ...category.pageInfo, page },
         seo: { ...category.seo, canonicalPath: '/category/' + (page === 1 ? '' : '?page=2') },
       };
   } else status = 404;
@@ -99,6 +105,7 @@ const evidence = {
   channel: channel ?? 'pinned Chromium',
   playwright: require('@playwright/test/package.json').version,
   viewports: [],
+  plpViewports: [],
   checks: [],
 };
 try {
@@ -115,7 +122,7 @@ try {
     for (const role of ['banner', 'main', 'contentinfo'])
       assert.equal(await page.getByRole(role).count(), 1, path + ' ' + role);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
-    assert.equal(await page.locator('header h1, footer h1').count(), 0);
+    assert.equal(await page.locator('.shell-header h1, .shell-footer h1').count(), 0);
     assert.equal(
       await page.getByRole('navigation', { name: 'راهبری اصلی', exact: true }).count(),
       1,
@@ -140,8 +147,42 @@ try {
     if (path === '/foundation/')
       assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   }
+
+  await page.goto(origin + '/category/');
+  assert.match(await page.locator('main').innerText(), /۲ محصول/);
+  assert.match(await page.locator('.plp__page').innerText(), /صفحه ۱ از ۲/);
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    '/category/?page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/',
+  );
+
+  await page.goto(origin + '/category/?page=2');
+  assert.match(await page.locator('.plp__page').innerText(), /صفحه ۲ از ۲/);
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    '/category/',
+  );
+  assert.equal(await page.locator('.plp__pagination a[rel=next]').count(), 0);
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?page=2',
+  );
+
+  emptyCategory = true;
+  await page.goto(origin + '/category/');
+  assert.match(await page.locator('main').innerText(), /۰ محصول/);
+  assert.equal(await page.getByRole('heading', { name: 'محصولی برای نمایش نیست' }).count(), 1);
+  assert.equal(await page.locator('.product-grid').count(), 0);
+  assert.equal(await page.getByRole('navigation', { name: 'صفحه‌بندی' }).count(), 0);
+  emptyCategory = false;
+
   evidence.checks.push(
     'Built Home/PLP/PDP/technical/404: one main/H1, named landmarks, real anchors, server-known current state, exact IRR/zero stock, canonical and JSON-LD parity, technical noindex',
+    'PLP page 1/2 localized count and pagination, per-page canonical, explicit current page, and successful empty state',
   );
   // Exercise native links and focus with JS disabled as well as normal rendering.
   const noJs = await browser.newContext({
@@ -159,6 +200,39 @@ try {
   await plain.locator('#categories a').click();
   assert.equal(new URL(plain.url()).pathname, '/category/');
   await noJs.close();
+
+  for (const [width, height] of [
+    [320, 800],
+    [390, 844],
+    [768, 1024],
+    [1024, 900],
+    [1280, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/category/');
+    const plpGeometry = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      paginationTargets: [...document.querySelectorAll('.plp__pagination a')].map((link) => {
+        const rect = link.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
+      }),
+    }));
+    assert.equal(plpGeometry.overflow, false, `PLP overflow ${width}px`);
+    assert.ok(
+      plpGeometry.paginationTargets.every(
+        (target) =>
+          target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width,
+      ),
+      `PLP pagination target ${width}px`,
+    );
+    evidence.plpViewports.push({ width, height, ...plpGeometry });
+    if ([390, 1280].includes(width))
+      await page.screenshot({ path: resolve(plpOutput, `plp-${width}.png`), fullPage: true });
+  }
+  evidence.checks.push(
+    'PLP 320/390/768/1024/1280: no horizontal overflow and visible pagination targets remain at least 44px',
+  );
+
   for (const [width, height] of [
     [320, 800],
     [390, 844],
@@ -294,6 +368,8 @@ try {
     ['/category/?page=3', 404],
     ['/category/?page=0', 404],
     ['/category/?q=x', 404],
+    ['/category/?selectedSkuId=00000000-0000-4000-8000-000000000000', 404],
+    ['/product/?page=2', 404],
     ['/search/', 404],
     ['/cart/', 404],
     ['/account/', 404],
@@ -324,8 +400,18 @@ try {
   );
   assert.deepEqual(errors, []);
   await writeFile(resolve(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
+  const plpEvidence = {
+    browser: evidence.browser,
+    playwright: evidence.playwright,
+    channel: evidence.channel,
+    viewports: evidence.plpViewports,
+    checks: evidence.checks.filter(
+      (check) => check.startsWith('PLP') || check.startsWith('Pagination/invalid query'),
+    ),
+  };
+  await writeFile(resolve(plpOutput, 'evidence.json'), JSON.stringify(plpEvidence, null, 2) + '\n');
   console.log(
-    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c`,
+    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c and phase-06e`,
   );
 } catch (error) {
   console.error(logs);

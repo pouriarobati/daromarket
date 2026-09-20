@@ -29,7 +29,6 @@ git status --short
 
 A capture command such as `python scripts/capture-current-site.py references/current-site/plan-01.json` requires public network access. Existing records are skipped without a new request. Never repurpose it for form submissions, account creation, purchases, payments, or an unbounded crawl.
 
-
 ## Phase 04 foundation
 
 Current runtime commands are documented in [README](../README.md). [foundation/run.mjs](foundation/run.mjs) orchestrates all required workspaces; [foundation/boundaries.mjs](foundation/boundaries.mjs) enforces imports and configuration ownership. [validate-foundation.py](validate-foundation.py) checks protected input hashes, links, private-path exclusions and technical-only scope. Earlier validators retain historical change scopes and must not be weakened to accept runtime files.
@@ -37,3 +36,9 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 05 Product slice
 
 [validate-phase05.py](validate-phase05.py) verifies protected source bytes, Git filtering, documentation links and authorized scope. [foundation/validate-migrations.mjs](foundation/validate-migrations.mjs) verifies clean/upgrade application schema and runtime boot in a guarded test namespace. The root full gate now includes the real commerce integration and Chromium E2E. See [operations](../docs/implementation/phase-05-operations.md) for local setup, deliberate staff provisioning and recovery.
+
+## Phase 06 Storefront
+
+[validate-phase06e.py](validate-phase06e.py) is the current supported-PLP offline gate. It freezes dependencies/API/backend/ProductCard ownership against the completed 06D baseline, checks the PLP hierarchy/pagination/query-ownership implementation, validates local documentation links/anchors and runs `git diff --check`. Runtime/browser evidence remains separate in [Phase 06E validation](../docs/testing/phase-06e-validation.md).
+
+Historical Phase 06A/06B/06C/06D validators retain their original phase scope and must not be weakened to accept later changes.
