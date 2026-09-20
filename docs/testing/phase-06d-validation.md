@@ -34,11 +34,11 @@ Scoped Prettier write/check was run only on changed 06D source, tests, tooling a
 
 ## Exact IRR → Toman Tests
 
-**PASS.** Tests cover `12350 IRR -> ۱٬۲۳۵`, generic `1234 IRR -> ۱۲۳٫۴` without rounding, a value beyond Number safety, generic zero, repeated formatting without mutation, invalid tuple/range and invalid zero/nonquantized sellable values. Runtime JSON with numeric `minor` is rejected before regex coercion/BigInt conversion and ProductCard preserves the safe unavailable-price diagnostic fallback.
+**PASS.** Tests cover `12350 IRR -> ۱٬۲۳۵`, generic `1234 IRR -> ۱۲۳٫۴` without rounding, a value beyond Number safety, generic zero, repeated formatting without mutation, invalid tuple/range and invalid zero/nonquantized sellable values. Runtime JSON with null/primitive Money, numeric `minor`, or more than 38 decimal digits is rejected before field-dependent parsing/regex/BigInt conversion, preventing raw TypeErrors and oversized integer allocation; ProductCard preserves the safe unavailable-price diagnostic fallback.
 
 ## ProductCard
 
-**PASS.** One canonical ProductCard consumes the generated listing DTO. Required identity is validated; optional fields collapse safely. Request correlation is supplied separately as presentation/observability context and is not added to the commerce DTO. No speculative card variant or frontend commercial model was introduced.
+**PASS.** One canonical ProductCard consumes the generated listing DTO. The unvalidated root item itself is record-checked before any identity field access; null/primitive items fail with the controlled `invalid-identity` diagnostic and request correlation instead of a raw TypeError. Required identity is validated; optional fields collapse safely. Request correlation is supplied separately as presentation/observability context and is not added to the commerce DTO. No speculative card variant or frontend commercial model was introduced.
 
 ## Media
 

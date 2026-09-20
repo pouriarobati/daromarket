@@ -296,6 +296,7 @@ function hasSafePath(value: unknown): boolean {
 
 function hasSafeIdentity(product: S['ProductCard']): boolean {
   return (
+    isRecord(product) &&
     typeof product.id === 'string' &&
     product.id.trim().length > 0 &&
     typeof product.title === 'string' &&
@@ -306,7 +307,11 @@ function hasSafeIdentity(product: S['ProductCard']): boolean {
 
 export function ProductCard({ product, requestId, primary = false }: Props) {
   if (!hasSafeIdentity(product)) {
-    reportContractViolation(product.id, requestId, 'invalid-identity');
+    reportContractViolation(
+      isRecord(product) ? product.id : undefined,
+      requestId,
+      'invalid-identity',
+    );
     throw new Error('InvalidProductCardIdentity');
   }
   let brandName: string | null = null;

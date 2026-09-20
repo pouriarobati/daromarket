@@ -78,7 +78,9 @@ def main():
     assert not re.search(r'''["']use client["']|\buse(?:State|Effect|Memo|Callback)\b''', product_card)
     assert not re.search(r'\bNumber\s*\(|parseFloat\s*\(|parseInt\s*\(', money)
     assert 'BigInt' in money and "Intl.NumberFormat('fa-IR'" in money
+    assert "typeof value !== 'object'" in money and 'value === null' in money
     assert "typeof value.minor !== 'string'" in money
+    assert 'value.minor.length > 38' in money
     assert 'formatSellableToman' in product_card and 'parseIrrMoney' in product_card
     assert "currentOffer.taxStatus === 'not_calculated'" in product_card
     assert 'Array.isArray(value.derivatives)' in product_card
@@ -99,6 +101,8 @@ def main():
     assert "'invalid-sale-eligibility'" in product_card
     assert 'srcSet={fallbackSrcSet || undefined}' in product_card
     assert "(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)" in product_card
+    assert "hasSafeIdentity(product: S['ProductCard']): boolean" in product_card
+    assert 'isRecord(product) &&' in product_card
     assert 'hasSafePath(product.path)' in product_card
     assert "client.request('storefront.category'" in route_page
     assert "response.headers.get('x-request-id')" in route_page

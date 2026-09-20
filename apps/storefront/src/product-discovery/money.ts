@@ -7,7 +7,10 @@ const faInteger = new Intl.NumberFormat('fa-IR', { useGrouping: true, maximumFra
 
 export function parseIrrMoney(value: Money): bigint {
   if (
+    typeof value !== 'object' ||
+    value === null ||
     typeof value.minor !== 'string' ||
+    value.minor.length > 38 ||
     value.currency !== 'IRR' ||
     value.unit !== 'rial' ||
     value.scale !== 0 ||

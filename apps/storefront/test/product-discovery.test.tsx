@@ -79,6 +79,8 @@ await test('money boundary converts exact IRR to Persian Toman without mutation 
   assert.equal(formatTomanMoney(money('0')), '۰');
 });
 await test('money boundary rejects invalid tuples and invalid sellable values', () => {
+  assert.throws(() => formatTomanMoney(null as unknown as S['Money']), /InvalidMoneyTuple/);
+  assert.throws(() => formatTomanMoney(false as unknown as S['Money']), /InvalidMoneyTuple/);
   assert.throws(() => formatSellableToman(money('0')));
   assert.throws(() => formatSellableToman(money('1234')));
   assert.throws(() =>
@@ -108,6 +110,18 @@ await test('money boundary rejects invalid tuples and invalid sellable values', 
         scale: 0,
       }),
     ),
+  );
+  assert.throws(
+    () =>
+      formatTomanMoney(
+        invalidMoney({
+          minor: '9'.repeat(10000),
+          currency: 'IRR',
+          unit: 'rial',
+          scale: 0,
+        }),
+      ),
+    /InvalidMoneyTuple/,
   );
 });
 
@@ -469,6 +483,8 @@ await test('ProductCard renders no deferred badge, ranking or merchandising sema
 
 await test('ProductCard rejects malformed essential identity instead of fabricating it', () => {
   for (const product of [
+    null as unknown as S['ProductCard'],
+    false as unknown as S['ProductCard'],
     card({ id: ' ' }),
     card({ title: ' ' }),
     card({ path: 'https://example.test/product/' }),
@@ -477,9 +493,15 @@ await test('ProductCard rejects malformed essential identity instead of fabricat
     card({ path: '/product/\u0000' }),
     card({ path: ' /product/' }),
   ]) {
-    assert.throws(
-      () => renderToStaticMarkup(createElement(ProductCard, { requestId: REQUEST_ID, product })),
-      /InvalidProductCardIdentity/,
-    );
+    const result = captureWarnings(() => {
+      assert.throws(
+        () => renderToStaticMarkup(createElement(ProductCard, { requestId: REQUEST_ID, product })),
+        /InvalidProductCardIdentity/,
+      );
+      return '';
+    });
+    assert.deepEqual(warningCodes(result.warnings), ['invalid-identity']);
+    const diagnostic = JSON.parse(result.warnings[0]!) as { requestId: string };
+    assert.equal(diagnostic.requestId, REQUEST_ID);
   }
 });
