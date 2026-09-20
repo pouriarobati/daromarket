@@ -84,6 +84,7 @@ def main():
     assert 'Array.isArray(value.derivatives)' in product_card
     assert 'value.derivatives.every(isMediaDerivative)' in product_card
     assert 'isAbsoluteHttpUrl' in product_card
+    assert r"/[\s\u0000-\u001f\u007f,]/u.test(value)" in product_card
     assert "parsed.protocol === 'https:'" in product_card
     assert "parsed.protocol === 'http:'" in product_card
     assert 'Number.isInteger(value.width)' in product_card

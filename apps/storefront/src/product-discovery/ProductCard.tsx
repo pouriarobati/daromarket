@@ -57,7 +57,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 type MediaDerivative = S['MediaView']['derivatives'][number];
 
 function isAbsoluteHttpUrl(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length === 0 || value !== value.trim()) return false;
+  if (
+    typeof value !== 'string' ||
+    value.length === 0 ||
+    value !== value.trim() ||
+    /[\s\u0000-\u001f\u007f,]/u.test(value)
+  )
+    return false;
   try {
     const parsed = new URL(value);
     return (
