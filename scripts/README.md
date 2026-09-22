@@ -39,6 +39,6 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 
 ## Phase 06 Storefront
 
-[validate-phase06f.py](validate-phase06f.py) is the current informational-PDP offline gate. It freezes dependencies/API/backend/PLP/ProductCard ownership against the completed 06E baseline, checks exact Toman reuse, one-SKU fail-closed behavior, safe media/content presentation, local documentation links/anchors and `git diff --check`. Runtime/browser evidence remains separate in [Phase 06F validation](../docs/testing/phase-06f-validation.md).
+[validate-phase06g.py](validate-phase06g.py) is the current supported-Homepage offline gate. It freezes dependencies/API/backend and completed Product/PLP/PDP surfaces against the 06F baseline, checks direct API-ordered Category rendering, unsupported-module omission, local documentation links/anchors and `git diff --check`. Runtime/browser evidence remains separate in [Phase 06G validation](../docs/testing/phase-06g-validation.md).
 
-[validate-phase06e.py](validate-phase06e.py) retains the supported-PLP scope against the completed 06D baseline. Historical Phase 06A/06B/06C/06D/06E validators retain their original phase scope and must not be weakened to accept later changes.
+[validate-phase06f.py](validate-phase06f.py) retains the informational-PDP scope against the completed 06E baseline; [validate-phase06e.py](validate-phase06e.py) retains the supported-PLP scope against 06D. Historical Phase 06A–06G validators retain their original phase scope and must not be weakened to accept later changes.

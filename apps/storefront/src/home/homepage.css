@@ -1,0 +1,48 @@
+/* Phase 06G supported Homepage subset: real navigation categories only. */
+.home {
+  display: grid;
+  gap: var(--layout-section-gap);
+}
+.home__intro,
+.home__categories,
+.home__empty {
+  display: grid;
+  gap: var(--space-4);
+}
+.home__intro h1,
+.home__categories h2,
+.home__empty h2,
+.home__empty p {
+  margin: 0;
+}
+.home__category-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home__category-grid > li {
+  display: flex;
+  min-inline-size: 0;
+}
+.home__category-link {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+.home__category-link:hover {
+  text-decoration: underline;
+}
+.home__empty {
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}

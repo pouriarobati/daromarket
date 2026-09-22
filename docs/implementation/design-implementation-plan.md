@@ -89,14 +89,15 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 
 ## 06G - Homepage
 
-- **Scope/components:** [Homepage](../design/homepage-spec.md) value proposition/single campaign, category/need shortcuts, justified Product collections, TrustBlock, governed-content cards and Footer using prior components.
-- **Likely files:** apps/storefront/app/page.tsx, root commerce renderer and app-local section components/styles/tests. Exact existing file ownership is reinspected when phase starts; paths here are likely scope, not rename instructions.
-- **Backend dependencies:** navigation exists; home aggregate/curation/need landings/editorial pipeline do not. Require approved first-party composition and data support, real rank definitions, governed copy/media/policy links before sections are enabled. No fake production arrays or UI-owned ranking.
-- **Test tier:** Tier 2 for approved section compositions, optional empty/failure, campaign validity and current Product data; measure performance in the implementation phase if changes affect its budget.
-- **Visual/semantic validation:** one dominant campaign at most, clear hierarchy, stable images, grid collections, truthful trust/author information; graceful absence of optional modules.
-- **Accessibility acceptance:** H1/section structure, keyboard links, mobile Search when operational, readable authorship, no autoplay or hover-only discovery.
-- **SEO acceptance:** real approved landing/Product/content links and SSR H1; schema only for corresponding visible facts; no invented SEO landing/indexability policies.
-- **Definition of Done:** every enabled section has authoritative real data and approved content, empty behavior and baseline coverage; unresolved composition means the full Homepage phase cannot claim complete, even if the shell renders correctly.
+**06G closure, completed 2026-09-22: PASS for the supported Homepage category-discovery subset.** [Implementation](phase-06g-homepage.md) and [validation](../testing/phase-06g-validation.md) record the delivered runtime scope. The fuller recovered Homepage remains gated by executable composition/content contracts.
+
+- **Delivered components:** [Homepage](../design/homepage-spec.md) identity/H1 plus Category shortcuts from `storefront.navigation`, with a successful empty state. Existing Shell/Footer remain unchanged.
+- **Data boundary:** every API-supplied Category is rendered in source order with its supplied path. No `storefront.home`, hard-coded Product array, frontend sort/filter/slice, curation, ranking or generated slug exists.
+- **Explicit omissions:** Search, campaign/value-proposition content, Shop-by-need, Product collections, trust/service facts and governed content cards remain absent because their executable contracts/data ownership are absent.
+- **Test tier:** Tier 2. 32 Node tests pass; production Home/Shell browser checks cover 320/390/768/1024/1280, 1/2/3/4/5 columns, 44px links, no overflow, no-JS and 320px/200% text. Product Discovery regression remains green.
+- **Accessibility/responsive:** one H1, one Category section heading, named native navigation, semantic list/links and successful empty state; no dead controls or client interaction.
+- **SEO acceptance:** H1 and Category anchors are server HTML. Existing Home title/robots are preserved. Root canonical/editorial metadata are not invented because backend SEO owns canonical/index policy and no executable Home SEO/composition DTO exists.
+- **Definition of Done:** satisfied for the supported category-discovery subset. Fuller Home modules require separately approved executable contracts. No approved Phase 07 is defined; proceed through post-06G capability prioritization before further implementation.
 
 ## Admin and later work
 

@@ -19,12 +19,24 @@ assertRuntime();
 const output = resolve(root, 'test-results/phase-06c');
 const plpOutput = resolve(root, 'test-results/phase-06e');
 const pdpOutput = resolve(root, 'test-results/phase-06f');
+const homeOutput = resolve(root, 'test-results/phase-06g');
 await mkdir(output, { recursive: true });
 await mkdir(plpOutput, { recursive: true });
 await mkdir(pdpOutput, { recursive: true });
+await mkdir(homeOutput, { recursive: true });
 let navigationFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
+const homepageNavigation = {
+  ...navigation,
+  categories: [
+    navigation.categories[0],
+    { id: 'category-2', name: 'مکمل‌های غذایی', path: '/category-2/', parentId: null },
+    { id: 'category-3', name: 'مراقبت پوست', path: '/category-3/', parentId: null },
+    { id: 'category-4', name: 'بهداشت شخصی', path: '/category-4/', parentId: null },
+    { id: 'category-5', name: 'تجهیزات سلامت', path: '/category-5/', parentId: null },
+  ],
+};
 const requests = [];
 const api = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
@@ -33,7 +45,7 @@ const api = createServer((req, res) => {
   let body;
   if (url.pathname.endsWith('/navigation')) {
     status = navigationFails ? 503 : 200;
-    body = emptyNavigation ? { ...navigation, categories: [] } : navigation;
+    body = emptyNavigation ? { ...homepageNavigation, categories: [] } : homepageNavigation;
   } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
   else if (url.pathname.endsWith('/storefront/route')) {
     const path = url.searchParams.get('path');
@@ -109,6 +121,7 @@ const evidence = {
   viewports: [],
   plpViewports: [],
   pdpViewports: [],
+  homeViewports: [],
   checks: [],
 };
 try {
@@ -158,6 +171,63 @@ try {
       assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   }
 
+  await page.goto(origin + '/');
+  assert.equal(
+    await page.locator('.home__category-link').count(),
+    homepageNavigation.categories.length,
+  );
+  assert.deepEqual(
+    await page
+      .locator('.home__category-link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+    homepageNavigation.categories.map((item) => item.path),
+  );
+  assert.equal(await page.getByRole('heading', { level: 1, name: 'دارومارکت' }).count(), 1);
+  assert.equal(await page.getByRole('heading', { level: 2, name: 'دسته‌بندی محصولات' }).count(), 1);
+  assert.equal(await page.locator('.home button, .home input, .home .product-card').count(), 0);
+  assert.doesNotMatch(
+    await page.locator('main').innerText(),
+    /پرفروش|جدیدترین|کمپین|تخفیف|داروساز|مجوز|سبد خرید/,
+  );
+
+  for (const [width, height, columns] of [
+    [320, 800, 1],
+    [390, 844, 2],
+    [768, 1024, 3],
+    [1024, 900, 4],
+    [1280, 900, 5],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/');
+    const homeGeometry = await page.evaluate(() => {
+      const grid = document.querySelector('.home__category-grid');
+      const links = [...document.querySelectorAll('.home__category-link')];
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        targets: links.map((link) => {
+          const rect = link.getBoundingClientRect();
+          return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
+        }),
+      };
+    });
+    assert.equal(homeGeometry.overflow, false, `Home overflow ${width}px`);
+    assert.equal(homeGeometry.columns, columns, `Home columns ${width}px`);
+    assert.ok(
+      homeGeometry.targets.every(
+        (target) =>
+          target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width,
+      ),
+      `Home target ${width}px`,
+    );
+    evidence.homeViewports.push({ width, height, ...homeGeometry });
+    if ([390, 1280].includes(width))
+      await page.screenshot({ path: resolve(homeOutput, `home-${width}.png`), fullPage: true });
+  }
+  evidence.checks.push(
+    'Homepage uses five API-ordered Category anchors only; 320/390/768/1024/1280 reflows 1/2/3/4/5 columns with no horizontal overflow and 44px targets',
+  );
+
   await page.goto(origin + '/category/');
   assert.match(await page.locator('main').innerText(), /۲ محصول/);
   assert.match(await page.locator('.plp__page').innerText(), /صفحه ۱ از ۲/);
@@ -206,8 +276,8 @@ try {
     .getByRole('link', { name: 'دسته‌بندی‌ها' })
     .click();
   assert.equal(new URL(plain.url()).hash, '#categories');
-  assert.equal(await plain.locator('#categories a').getAttribute('href'), '/category/');
-  await plain.locator('#categories a').click();
+  assert.equal(await plain.locator('#categories a').first().getAttribute('href'), '/category/');
+  await plain.locator('#categories a').first().click();
   assert.equal(new URL(plain.url()).pathname, '/category/');
   await noJs.close();
 
@@ -384,7 +454,14 @@ try {
       'html { font-size:200%; } body { line-height:1.5; } p { margin-block-end:2em; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  assert.equal(
+    await page
+      .locator('.home__category-grid')
+      .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+    1,
+  );
   await page.screenshot({ path: resolve(output, 'shell-320-text-200.png'), fullPage: true });
+  await page.screenshot({ path: resolve(homeOutput, 'home-320-text-200.png'), fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
   await page.keyboard.press('Tab');
   assert.equal(
@@ -392,7 +469,7 @@ try {
     'solid',
   );
   assert.equal(
-    await page.locator('header').evaluate((el) => getComputedStyle(el).animationName),
+    await page.locator('.shell-header').evaluate((el) => getComputedStyle(el).animationName),
     'none',
   );
   evidence.accessibilityTree = await page.locator('body').ariaSnapshot();
@@ -492,8 +569,24 @@ try {
     ),
   };
   await writeFile(resolve(pdpOutput, 'evidence.json'), JSON.stringify(pdpEvidence, null, 2) + '\n');
+  const homeEvidence = {
+    browser: evidence.browser,
+    playwright: evidence.playwright,
+    channel: evidence.channel,
+    viewports: evidence.homeViewports,
+    checks: evidence.checks.filter(
+      (check) =>
+        check.startsWith('Homepage') ||
+        check.startsWith('No-JS directory navigation') ||
+        check.startsWith('Pagination/invalid query'),
+    ),
+  };
+  await writeFile(
+    resolve(homeOutput, 'evidence.json'),
+    JSON.stringify(homeEvidence, null, 2) + '\n',
+  );
   console.log(
-    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c, phase-06e and phase-06f`,
+    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c through phase-06g`,
   );
 } catch (error) {
   console.error(logs);
