@@ -1,0 +1,128 @@
+/* Phase 06F informational PDP. No purchase action or client interaction. */
+.pdp {
+  display: grid;
+  gap: var(--layout-section-gap);
+}
+.pdp__identity {
+  display: grid;
+  gap: var(--space-1);
+}
+.pdp__identity h1,
+.pdp__identity p,
+.pdp__facts p,
+.pdp__offer h2,
+.pdp__offer p,
+.pdp__content h2 {
+  margin: 0;
+}
+.pdp__brand {
+  color: var(--color-text-muted);
+  font-size: var(--type-small, var(--type-caption));
+}
+.pdp__core {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--layout-pdp-gap);
+}
+.pdp__gallery,
+.pdp__facts {
+  min-inline-size: 0;
+}
+.pdp__media-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pdp__picture,
+.pdp__media-placeholder {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: none;
+  aspect-ratio: var(--layout-image-ratio);
+  margin: 0;
+  place-items: center;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.pdp__picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.pdp__media-placeholder {
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+  background: var(--color-surface-subtle);
+  text-align: center;
+}
+.pdp__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.pdp__summary {
+  font-size: var(--type-subheading);
+  line-height: var(--type-subheading-line-height);
+}
+.pdp__offer {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.pdp__offer h2 {
+  font-size: var(--type-subheading);
+  line-height: var(--type-subheading-line-height);
+}
+.pdp__price strong {
+  font-size: var(--type-price-pdp);
+  line-height: var(--type-price-line-height);
+}
+.pdp__price bdi,
+.pdp__comparison bdi {
+  overflow-wrap: anywhere;
+}
+.pdp__comparison,
+.pdp__purchase-note {
+  color: var(--color-text-muted);
+}
+.pdp__content {
+  display: grid;
+  gap: var(--space-4);
+}
+.pdp__prose {
+  display: grid;
+  max-inline-size: var(--layout-prose);
+  gap: var(--space-4);
+}
+.pdp__prose > * {
+  margin: 0;
+}
+.pdp__prose ul {
+  padding-inline-start: var(--space-6);
+}
+@media (min-width: 64rem) {
+  .pdp__core {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .pdp__media-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pdp__media-list > li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (forced-colors: active) {
+  .pdp__picture,
+  .pdp__media-placeholder,
+  .pdp__offer {
+    border-color: CanvasText;
+  }
+}

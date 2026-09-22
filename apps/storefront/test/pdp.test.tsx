@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { components } from '@daromarket/api-client';
+import { ProductContent } from '../src/CommerceDocument.js';
+import { product as baseProduct } from './shell.fixture.js';
+
+type S = components['schemas'];
+type ProductPage = S['ProductPage'];
+
+function render(data: ProductPage): string {
+  return renderToStaticMarkup(createElement(ProductContent, { data }));
+}
+
+function withOffer(patch: Partial<S['OfferView']>): ProductPage {
+  const sku = baseProduct.skus[0]!;
+  return {
+    ...baseProduct,
+    skus: [{ ...sku, offer: { ...sku.offer, ...patch } }],
+  };
+}
+
+await test('PDP renders exact Toman base price, availability and purchase-disabled state', () => {
+  const html = render(baseProduct);
+  assert.match(html, /قیمت پایه/);
+  assert.match(html, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
+  assert.match(html, /تومان/);
+  assert.doesNotMatch(html, /ریال/);
+  assert.match(html, /ناموجود/);
+  assert.match(html, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
+  assert.match(html, /متن اصلی محصول/);
+  assert.match(html, /تصویر محصول در دسترس نیست/);
+  assert.equal((html.match(/<h1/g) ?? []).length, 1);
+});
+
+await test('PDP keeps availability visible when price is absent or invalid', () => {
+  const absent = render(withOffer({ selling: null, availability: 'available' }));
+  assert.match(absent, /قیمت در دسترس نیست/);
+  assert.match(absent, /موجود/);
+
+  const invalid = render(
+    withOffer({
+      selling: { minor: '0', currency: 'IRR', unit: 'rial', scale: 0 },
+      availability: 'unknown',
+    }),
+  );
+  assert.match(invalid, /قیمت در دسترس نیست/);
+  assert.match(invalid, /موجودی نامشخص/);
+  assert.doesNotMatch(invalid, />۰<.*تومان/s);
+});
+
+await test('PDP shows only a truthful comparison amount greater than selling', () => {
+  const selling = { minor: '12350', currency: 'IRR', unit: 'rial', scale: 0 } as const;
+  const valid = render(
+    withOffer({
+      selling,
+      comparison: { minor: '20000', currency: 'IRR', unit: 'rial', scale: 0 },
+    }),
+  );
+  assert.match(valid, /قیمت مقایسه‌ای/);
+  assert.match(valid, /۲٬۰۰۰/);
+  assert.doesNotMatch(valid, /تخفیف|درصد|صرفه/);
+
+  const equal = render(withOffer({ selling, comparison: selling }));
+  assert.doesNotMatch(equal, /قیمت مقایسه‌ای/);
+});
+
+const media: S['MediaView'] = {
+  assetId: 'asset',
+  manifestVersion: '1',
+  alt: 'نمای محصول آزمایشی',
+  derivatives: [
+    {
+      profile: 'card-webp-320',
+      url: 'https://media.example.test/product-320.webp',
+      width: 320,
+      height: 320,
+      mimeType: 'image/webp',
+    },
+    {
+      profile: 'card-jpeg-640',
+      url: 'https://media.example.test/product-640.jpg',
+      width: 640,
+      height: 640,
+      mimeType: 'image/jpeg',
+    },
+  ],
+};
+
+await test('PDP renders safe ready media and falls back for a malformed manifest', () => {
+  const ready = render({ ...baseProduct, media: [media] });
+  assert.match(ready, /<picture class="pdp__picture">/);
+  assert.match(ready, /نمای محصول آزمایشی/);
+  assert.match(ready, /fetchPriority="high"/);
+  assert.match(ready, /product-320\.webp 320w/);
+
+  const malformed: S['MediaView'] = {
+    ...media,
+    derivatives: [{ ...media.derivatives[0]!, url: '/relative.webp' }],
+  };
+  const fallback = render({ ...baseProduct, media: [malformed] });
+  assert.match(fallback, /تصویر محصول در دسترس نیست/);
+  assert.doesNotMatch(fallback, /relative\.webp/);
+});
+
+await test('PDP preserves optional Brand and governed existing body semantics', () => {
+  const html = render({
+    ...baseProduct,
+    product: {
+      ...baseProduct.product,
+      brand: { id: 'brand', name: 'برند آزمایشی' },
+      body: {
+        schemaVersion: 1,
+        blocks: [
+          { id: 'h3', type: 'heading', level: 3, text: 'جزئیات بیشتر' },
+          { id: 'list', type: 'list', items: ['مورد اول', 'مورد دوم'] },
+        ],
+      },
+    },
+  });
+  assert.match(html, /برند: برند آزمایشی/);
+  assert.match(html, /<h3>جزئیات بیشتر<\/h3>/);
+  assert.match(html, /<li>مورد اول<\/li>/);
+  assert.doesNotMatch(html, /داروساز|تایید پزشکی|گواهی/);
+});
+
+await test('PDP rejects malformed essential identity and unsupported SKU shape', () => {
+  assert.throws(
+    () =>
+      render({
+        ...baseProduct,
+        product: { ...baseProduct.product, title: '   ' },
+      }),
+    /InvalidProductPageIdentity/,
+  );
+  assert.throws(() => render({ ...baseProduct, skus: [] }), /InvalidProductPageSkuShape/);
+  assert.throws(
+    () => render({ ...baseProduct, skus: [baseProduct.skus[0]!, baseProduct.skus[0]!] }),
+    /InvalidProductPageSkuShape/,
+  );
+});

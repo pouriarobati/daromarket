@@ -18,8 +18,10 @@ import { waitReady, closeChildren } from './applications.mjs';
 assertRuntime();
 const output = resolve(root, 'test-results/phase-06c');
 const plpOutput = resolve(root, 'test-results/phase-06e');
+const pdpOutput = resolve(root, 'test-results/phase-06f');
 await mkdir(output, { recursive: true });
 await mkdir(plpOutput, { recursive: true });
+await mkdir(pdpOutput, { recursive: true });
 let navigationFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
@@ -106,6 +108,7 @@ const evidence = {
   playwright: require('@playwright/test/package.json').version,
   viewports: [],
   plpViewports: [],
+  pdpViewports: [],
   checks: [],
 };
 try {
@@ -133,8 +136,15 @@ try {
     assert.ok(hrefs.every((href) => ['/', '/#categories'].includes(href)));
     assert.equal(await page.locator('header [aria-current=page]').count(), path === '/' ? 1 : 0);
     if (path === '/product/') {
-      assert.match(await page.locator('main').innerText(), /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰.*ریال/s);
-      assert.match(await page.locator('main').innerText(), /ناموجود/);
+      const mainText = await page.locator('main').innerText();
+      assert.match(mainText, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳.*تومان/s);
+      assert.doesNotMatch(mainText, /ریال/);
+      assert.match(mainText, /ناموجود/);
+      assert.match(mainText, /متن اصلی محصول/);
+      assert.match(mainText, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
+      assert.equal(await page.locator('.pdp button').count(), 0);
+      assert.doesNotMatch(mainText, /افزودن به سبد|تعداد|خرید اکنون/);
+      assert.equal(await page.locator('.pdp__media-placeholder').count(), 1);
       assert.equal(
         await page.locator('link[rel=canonical]').getAttribute('href'),
         origin + '/product/',
@@ -181,7 +191,7 @@ try {
   emptyCategory = false;
 
   evidence.checks.push(
-    'Built Home/PLP/PDP/technical/404: one main/H1, named landmarks, real anchors, server-known current state, exact IRR/zero stock, canonical and JSON-LD parity, technical noindex',
+    'Built Home/PLP/PDP/technical/404: one main/H1, named landmarks, real anchors, server-known current state, exact Toman/zero stock, canonical and JSON-LD parity, technical noindex',
     'PLP page 1/2 localized count and pagination, per-page canonical, explicit current page, and successful empty state',
   );
   // Exercise native links and focus with JS disabled as well as normal rendering.
@@ -231,6 +241,65 @@ try {
   }
   evidence.checks.push(
     'PLP 320/390/768/1024/1280: no horizontal overflow and visible pagination targets remain at least 44px',
+  );
+
+  for (const [width, height] of [
+    [320, 800],
+    [390, 844],
+    [768, 1024],
+    [1023, 900],
+    [1024, 900],
+    [1280, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/product/');
+    const pdpGeometry = await page.evaluate(() => {
+      const core = document.querySelector('.pdp__core');
+      const media = document.querySelector('.pdp__picture, .pdp__media-placeholder');
+      const price = document.querySelector('.pdp__price strong');
+      const mediaRect = media.getBoundingClientRect();
+      const priceRect = price.getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        columns: getComputedStyle(core).gridTemplateColumns.split(' ').length,
+        mediaDelta: Math.abs(mediaRect.width - mediaRect.height),
+        mediaWidth: mediaRect.width,
+        priceWidth: priceRect.width,
+        priceWrap: getComputedStyle(price).overflowWrap,
+      };
+    });
+    assert.equal(pdpGeometry.overflow, false, `PDP overflow ${width}px`);
+    assert.equal(pdpGeometry.columns, width < 1024 ? 1 : 2, `PDP columns ${width}px`);
+    assert.ok(pdpGeometry.mediaWidth > 0 && pdpGeometry.mediaDelta < 1, `PDP media ${width}px`);
+    assert.ok(pdpGeometry.priceWidth > 0, `PDP price ${width}px`);
+    evidence.pdpViewports.push({ width, height, ...pdpGeometry });
+    if ([390, 1280].includes(width))
+      await page.screenshot({ path: resolve(pdpOutput, `pdp-${width}.png`), fullPage: true });
+  }
+  evidence.checks.push(
+    'PDP 320/390/768/1023/1024/1280: one-to-two-column 64rem boundary, no horizontal overflow, stable square media and visible large exact price',
+  );
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(origin + '/product/');
+  await page.addStyleTag({
+    content:
+      'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:.12em !important; word-spacing:.16em !important; }',
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  assert.equal(
+    await page
+      .locator('.pdp__core')
+      .evaluate((core) => getComputedStyle(core).gridTemplateColumns.split(' ').length),
+    1,
+  );
+  assert.equal(
+    await page.locator('.pdp__price bdi').evaluate((value) => getComputedStyle(value).overflowWrap),
+    'anywhere',
+  );
+  await page.screenshot({ path: resolve(pdpOutput, 'pdp-320-text-200.png'), fullPage: true });
+  evidence.checks.push(
+    'PDP 320px with 200% text/increased spacing keeps one-column reflow, exact price wrapping and no horizontal overflow',
   );
 
   for (const [width, height] of [
@@ -410,8 +479,21 @@ try {
     ),
   };
   await writeFile(resolve(plpOutput, 'evidence.json'), JSON.stringify(plpEvidence, null, 2) + '\n');
+  const pdpEvidence = {
+    browser: evidence.browser,
+    playwright: evidence.playwright,
+    channel: evidence.channel,
+    viewports: evidence.pdpViewports,
+    checks: evidence.checks.filter(
+      (check) =>
+        check.startsWith('PDP') ||
+        check.startsWith('Built Home/PLP/PDP') ||
+        check.startsWith('Pagination/invalid query'),
+    ),
+  };
+  await writeFile(resolve(pdpOutput, 'evidence.json'), JSON.stringify(pdpEvidence, null, 2) + '\n');
   console.log(
-    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c and phase-06e`,
+    `PASS: built Storefront shell, ${evidence.viewports.length} viewports, ${evidence.channel} ${evidence.browser}; evidence in test-results/phase-06c, phase-06e and phase-06f`,
   );
 } catch (error) {
   console.error(logs);

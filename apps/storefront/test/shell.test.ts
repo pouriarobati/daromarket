@@ -46,8 +46,9 @@ await test('shell preserves page-owned headings, scoped ProductCard Toman and PD
   assert.match(plp, /تومان/);
   assert.match(plp, /rel="next" href="\/category\/\?page=2"/);
   const pdp = renderToStaticMarkup(createElement(ProductContent, { data: product }));
-  assert.match(pdp, /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰/);
-  assert.match(pdp, /ریال/);
+  assert.match(pdp, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
+  assert.match(pdp, /تومان/);
+  assert.doesNotMatch(pdp, /ریال/);
   assert.match(pdp, /متن اصلی محصول/);
-  assert.match(pdp, /خرید آنلاین در این مرحله فعال نیست/);
+  assert.match(pdp, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
 });

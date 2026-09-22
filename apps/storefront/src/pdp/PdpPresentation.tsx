@@ -1,0 +1,217 @@
+import type { components } from '@daromarket/api-client';
+import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.ts';
+
+type S = components['schemas'];
+type ProductPage = S['ProductPage'];
+type Offer = S['OfferView'];
+type Media = S['MediaView'];
+
+const imageSizes = '(min-width: 64rem) 38rem, calc(100vw - 2rem)';
+
+function nonblank(value: string | null): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function availabilityLabel(value: Offer['availability']): string {
+  if (value === 'available') return 'موجود';
+  if (value === 'unavailable') return 'ناموجود';
+  return 'موجودی نامشخص';
+}
+
+function validPrice(value: Offer['selling']): string | null {
+  if (value === null) return null;
+  try {
+    return formatSellableToman(value);
+  } catch {
+    return null;
+  }
+}
+function validComparison(offer: Offer): string | null {
+  if (offer.selling === null || offer.comparison === null) return null;
+  try {
+    if (parseIrrMoney(offer.comparison) <= parseIrrMoney(offer.selling)) return null;
+    return formatSellableToman(offer.comparison);
+  } catch {
+    return null;
+  }
+}
+
+function OfferFacts({ offer }: { offer: Offer }) {
+  const selling = validPrice(offer.selling);
+  const comparison = validComparison(offer);
+  return (
+    <section className="pdp__offer" aria-labelledby="pdp-offer-heading">
+      <h2 id="pdp-offer-heading">وضعیت خرید</h2>
+      {selling ? (
+        <p className="pdp__price">
+          قیمت پایه:{' '}
+          <strong>
+            <bdi>{selling}</bdi> تومان
+          </strong>
+        </p>
+      ) : (
+        <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>
+      )}
+      {comparison && (
+        <p className="pdp__comparison">
+          قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
+        </p>
+      )}
+      <p className="pdp__availability">{availabilityLabel(offer.availability)}</p>
+      <p className="pdp__purchase-note">خرید آنلاین برای این محصول در این مرحله فعال نیست.</p>
+    </section>
+  );
+}
+function safeUrl(value: string): boolean {
+  if (!value || /[\s\u0000-\u001f\u007f,]/u.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function safeDerivative(value: unknown): value is Media['derivatives'][number] {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.width === 'number' &&
+    Number.isSafeInteger(value.width) &&
+    value.width > 0 &&
+    value.width <= 10_000 &&
+    typeof value.height === 'number' &&
+    Number.isSafeInteger(value.height) &&
+    value.height > 0 &&
+    value.height <= 10_000 &&
+    typeof value.url === 'string' &&
+    safeUrl(value.url) &&
+    ['image/png', 'image/jpeg', 'image/webp'].includes(String(value.mimeType))
+  );
+}
+
+function imageManifest(media: Media) {
+  const derivatives = (media as unknown as { derivatives?: unknown }).derivatives;
+  if (!Array.isArray(derivatives) || !derivatives.length) return null;
+  if (!derivatives.every(safeDerivative)) return null;
+  const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
+  const fallback = derivatives.filter((item) => item.mimeType !== 'image/webp');
+  const fallbackList = fallback.length ? fallback : webp;
+  if (!fallbackList.length) return null;
+  const source = fallbackList.reduce((best, item) => (item.width < best.width ? item : best));
+  return { webp, fallback: fallbackList, source };
+}
+function ProductPicture({ media, primary }: { media: Media; primary: boolean }) {
+  const manifest = imageManifest(media);
+  if (!manifest) return <MediaPlaceholder />;
+  const webpSrcSet = manifest.webp.map((item) => `${item.url} ${item.width}w`).join(', ');
+  const fallbackSrcSet = manifest.fallback.map((item) => `${item.url} ${item.width}w`).join(', ');
+  return (
+    <picture className="pdp__picture">
+      {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={imageSizes} />}
+      <img
+        src={manifest.source.url}
+        srcSet={fallbackSrcSet || undefined}
+        sizes={imageSizes}
+        width={manifest.source.width}
+        height={manifest.source.height}
+        alt={media.alt}
+        loading={primary ? 'eager' : 'lazy'}
+        fetchPriority={primary ? 'high' : 'auto'}
+      />
+    </picture>
+  );
+}
+
+function MediaPlaceholder() {
+  return (
+    <div className="pdp__media-placeholder" role="img" aria-label="تصویر محصول در دسترس نیست">
+      تصویر محصول در دسترس نیست
+    </div>
+  );
+}
+
+function Gallery({ media }: { media: Media[] }) {
+  if (!media.length) {
+    return (
+      <section className="pdp__gallery" aria-label="تصاویر محصول">
+        <MediaPlaceholder />
+      </section>
+    );
+  }
+  return (
+    <section className="pdp__gallery" aria-label="تصاویر محصول">
+      <ol className="pdp__media-list">
+        {media.map((item, index) => (
+          <li key={item.assetId}>
+            <ProductPicture media={item} primary={index === 0} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+function BodyContent({ body }: { body: ProductPage['product']['body'] }) {
+  if (!body?.blocks.length) return null;
+  return (
+    <section className="pdp__content" aria-labelledby="pdp-content-heading">
+      <h2 id="pdp-content-heading">اطلاعات محصول</h2>
+      <div className="pdp__prose">
+        {body.blocks.map((block) => {
+          if (block.type === 'list') {
+            if (!block.items?.length) return null;
+            return (
+              <ul key={block.id}>
+                {block.items.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            );
+          }
+          if (block.type === 'heading') {
+            if (!nonblank(block.text ?? null)) return null;
+            if (block.level === 3) return <h3 key={block.id}>{block.text}</h3>;
+            if (block.level === 4) return <h4 key={block.id}>{block.text}</h4>;
+            return <h2 key={block.id}>{block.text}</h2>;
+          }
+          return nonblank(block.text ?? null) ? <p key={block.id}>{block.text}</p> : null;
+        })}
+      </div>
+    </section>
+  );
+}
+
+function currentOffer(data: ProductPage): Offer | null {
+  if (data.skus.length !== 1) return null;
+  return data.skus[0]?.offer ?? null;
+}
+export function ProductDetail({ data }: { data: ProductPage }) {
+  if (!nonblank(data.product.title)) throw new Error('InvalidProductPageIdentity');
+  const offer = currentOffer(data);
+  if (!offer) throw new Error('InvalidProductPageSkuShape');
+  return (
+    <article className="pdp">
+      <header className="pdp__identity">
+        {data.product.brand && nonblank(data.product.brand.name) && (
+          <p className="pdp__brand">برند: {data.product.brand.name}</p>
+        )}
+        <h1>{data.product.title}</h1>
+      </header>
+
+      <div className="pdp__core">
+        <Gallery media={data.media} />
+        <div className="pdp__facts">
+          {nonblank(data.product.shortDescription) && (
+            <p className="pdp__summary">{data.product.shortDescription}</p>
+          )}
+          <OfferFacts offer={offer} />
+        </div>
+      </div>
+
+      <BodyContent body={data.product.body} />
+    </article>
+  );
+}

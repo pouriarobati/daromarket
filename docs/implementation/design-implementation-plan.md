@@ -76,14 +76,16 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 
 ## 06F - PDP
 
-- **Scope/components:** [PDP](../design/pdp-spec.md) identity/gallery/primary facts/content sections, ProductMeta, Price/Availability, optional TrustBlock, accessible zoom/disclosure as scoped. No Add-to-Cart.
-- **Likely files:** apps/storefront/src/CommerceDocument.tsx, current Product route/page metadata plumbing and app-local gallery/content/styles/tests; no owner/migration changes for layout.
-- **Backend dependencies:** storefront.product/route current aggregate; simple SKU only. Structured health provenance/specification/related data need separate contracts and approved content; existing body remains preserved without new review claims.
-- **Test tier:** Tier 2 for gallery, commercial/route states, metadata parity and focused page screenshots.
-- **Visual/semantic validation:** wide two-region / compact stacked hierarchy, contained images, optional facts, no fake certification or final-payable claim.
-- **Accessibility acceptance:** full H1, gallery keyboard/zoom close/return, disclosed text in HTML, warning access, unit-labelled composition tables, no sticky CTA overlap.
-- **SEO acceptance:** one current DTO for SSR/body/meta/escaped JSON-LD, actual 404/503/aliases, no Offer while payable unresolved.
-- **Definition of Done:** current informational PDP is coherent and validated in all current states; unsupported modules omitted with tracked data gates, existing useful body preserved and no purchase workflow enabled.
+**06F closure, completed 2026-09-22: PASS for the current informational one-SKU PDP scope.** [Implementation](phase-06f-pdp.md) and [validation](../testing/phase-06f-validation.md) record the delivered runtime scope. Interactive variants/purchase/trust/health/related modules remain separate capability gates.
+
+- **Delivered components:** [PDP](../design/pdp-spec.md) identity, one H1, optional Brand, server-rendered safe gallery/fallback, primary facts, exact Toman base price, truthful comparison, independent availability, purchase-disabled state and preserved existing body content.
+- **Implemented files:** current Product renderer plus app-local PDP presentation/styles/tests and the existing production browser harness. No API/backend/database/Admin/migration/dependency or client-boundary change.
+- **Backend boundary:** `storefront.product`/route and the current one-SKU aggregate remain authoritative. `options` is not promoted into a selector; unsupported SKU shape fails closed. `consumerPayable` remains null and no final payable/Offer/purchase action is invented.
+- **Money/media integrity:** central 06D IRR→Toman helpers are reused; invalid selling is unavailable rather than zero. Media requires safe HTTP(S) URLs, dimensions and supported MIME before rendering; malformed/missing media keeps a stable text fallback.
+- **Content governance:** current allowlisted body remains visible with semantic headings/lists, but is not relabelled as clinically reviewed. Trust/service, dosage, certification and recommendation claims are omitted without owned data.
+- **Test tier:** Tier 2. 29 Node tests pass; production browser evidence covers 320/390/768/1023/1024/1280, 64rem one→two-column transition, 320px/200% text reflow, canonical/JSON-LD parity and route/status behavior. Product Discovery regression remains green.
+- **SEO/accessibility:** critical Product facts/body remain server HTML; one H1; named media region/fallback; no purchase controls; backend canonical and escaped JSON-LD parity preserved; real 404/503/alias behavior unchanged.
+- **Definition of Done:** satisfied for the current informational scope. Interactive gallery/variants, related Products, governed trust/health modules and Cart/Checkout require separately approved contracts.
 
 ## 06G - Homepage
 
