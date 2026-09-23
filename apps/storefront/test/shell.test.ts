@@ -27,10 +27,9 @@ await test('current Home state is server-known and never incorrectly marks Produ
     assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 2 : 0);
   }
 });
-
-await test('shell preserves page-owned headings, exact IRR, zero stock, content and pagination', () => {
+await test('shell preserves page-owned headings, scoped ProductCard Toman and PDP behavior', () => {
   for (const content of [
-    createElement(CategoryContent, { data: category }),
+    createElement(CategoryContent, { requestId: 'req-shell-test', data: category }),
     createElement(ProductContent, { data: product }),
   ]) {
     const html = renderToStaticMarkup(
@@ -38,13 +37,17 @@ await test('shell preserves page-owned headings, exact IRR, zero stock, content 
     );
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
     assert.equal((html.match(/<main\b/g) ?? []).length, 1);
-    assert.match(html, /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰/);
-    assert.match(html, /ریال/);
     assert.match(html, /ناموجود/);
   }
-  const plp = renderToStaticMarkup(createElement(CategoryContent, { data: category }));
+  const plp = renderToStaticMarkup(
+    createElement(CategoryContent, { requestId: 'req-shell-test', data: category }),
+  );
+  assert.match(plp, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
+  assert.match(plp, /تومان/);
   assert.match(plp, /rel="next" href="\/category\/\?page=2"/);
   const pdp = renderToStaticMarkup(createElement(ProductContent, { data: product }));
+  assert.match(pdp, /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰/);
+  assert.match(pdp, /ریال/);
   assert.match(pdp, /متن اصلی محصول/);
   assert.match(pdp, /خرید آنلاین در این مرحله فعال نیست/);
 });

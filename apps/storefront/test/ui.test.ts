@@ -67,7 +67,7 @@ await test('feedback separates persistent context from live updates and reserves
   assert.match(fixture, /<bdi dir="ltr"[^>]*>SKU-00012\/AB\(34\)<\/bdi>/);
 });
 
-await test('existing category SSR retains exact IRR, current zero-stock facts and real links', () => {
+await test('existing category SSR presents exact Toman, current zero-stock facts and real links', () => {
   type CategoryPage = components['schemas']['CategoryPage'];
   // Narrow test DTO; no production fake catalog or API is introduced.
   const data: CategoryPage = {
@@ -107,9 +107,11 @@ await test('existing category SSR retains exact IRR, current zero-stock facts an
       },
     ],
   };
-  const markup = renderToStaticMarkup(createElement(CategoryContent, { data }));
-  assert.match(markup, /۹۰٬۰۷۱٬۹۹۲٬۵۴۷٬۴۰۹٬۹۳۰/);
-  assert.match(markup, /ریال/);
+  const markup = renderToStaticMarkup(
+    createElement(CategoryContent, { requestId: 'req-ui-test', data }),
+  );
+  assert.match(markup, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
+  assert.match(markup, /تومان/);
   assert.match(markup, /ناموجود/);
   assert.match(markup, /href="\/product\/"/);
   assert.match(markup, /rel="next" href="\/category\/\?page=2"/);

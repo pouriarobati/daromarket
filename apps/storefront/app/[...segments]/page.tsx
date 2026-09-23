@@ -18,18 +18,19 @@ const load = cache(async (path: string, page: string, selected: string) => {
     const route = await client.call('storefront.route', { query: { path } });
     if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
     if (!route.resourceId || route.kind === 'brand') notFound();
-    const data =
+    const response =
       route.kind === 'product'
-        ? await client.call('storefront.product', {
+        ? await client.request('storefront.product', {
             params: { id: route.resourceId },
             ...(selected ? { query: { selectedSkuId: selected } } : {}),
           })
-        : await client.call('storefront.category', {
+        : await client.request('storefront.category', {
             params: { id: route.resourceId },
             query: { page: Number(page) },
           });
-    if (data.seo.path !== path) permanentRedirect(data.seo.path);
-    return data;
+    const value = response.body;
+    if (value.seo.path !== path) permanentRedirect(value.seo.path);
+    return { value, requestId: response.headers.get('x-request-id') ?? '' };
   } catch (error) {
     if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
     throw error;
@@ -50,7 +51,7 @@ async function data(props: Props) {
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const value = await data(props);
+  const { value } = await data(props);
   return {
     title: value.seo.title,
     description: value.seo.description,
@@ -59,7 +60,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 export default async function Page(props: Props) {
-  const value = await data(props);
+  const { value, requestId } = await data(props);
   return (
     <StorefrontShell currentPath={value.seo.path}>
       {'product' in value ? (
@@ -79,7 +80,7 @@ export default async function Page(props: Props) {
           ))}
         </>
       ) : (
-        <CategoryContent data={value} />
+        <CategoryContent data={value} requestId={requestId} />
       )}
     </StorefrontShell>
   );

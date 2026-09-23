@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { ProductCard } from './product-discovery/ProductCard.tsx';
 type S = components['schemas'];
 function Media({ media, primary = false }: { media: S['MediaView']; primary?: boolean }) {
   const images = media.derivatives.filter((d) => d.mimeType === 'image/webp');
@@ -84,29 +85,26 @@ export function ProductContent({ data }: { data: S['ProductPage'] }) {
     </>
   );
 }
-export function CategoryContent({ data }: { data: S['CategoryPage'] }) {
+export function CategoryContent({
+  data,
+  requestId,
+}: {
+  data: S['CategoryPage'];
+  requestId: string;
+}) {
   return (
     <>
       <Breadcrumb items={data.breadcrumb} />
       <h1>{data.category.name}</h1>
       <p>{data.pageInfo.total} محصول</p>
       {data.items.length ? (
-        <div className="products">
-          {data.items.map((p, i) => (
-            <article key={p.id}>
-              {p.media && (
-                <a href={p.path}>
-                  <Media media={p.media} primary={i === 0} />
-                </a>
-              )}
-              <h2>
-                <a href={p.path}>{p.title}</a>
-              </h2>
-              {p.brand && <p>{p.brand.name}</p>}
-              <Price offer={p.offer} />
-            </article>
+        <ul className="product-grid">
+          {data.items.map((product, index) => (
+            <li key={productListKey(product, index)}>
+              <ProductCard product={product} requestId={requestId} primary={index === 0} />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <p>هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.</p>
       )}
@@ -129,4 +127,18 @@ export function CategoryContent({ data }: { data: S['CategoryPage'] }) {
       </nav>
     </>
   );
+}
+
+function productListKey(product: S['ProductCard'], index: number): string {
+  const value = product as unknown;
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0
+  ) {
+    return value.id;
+  }
+  return `invalid-product-${index}`;
 }
