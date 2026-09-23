@@ -15,6 +15,7 @@ ALLOWED = {
     'docs/testing/phase-06f-validation.md',
     'scripts/README.md', 'scripts/validate-phase06f.py',
     'scripts/foundation/test-storefront-shell.mjs',
+    'scripts/foundation/e2e.mjs',
     'apps/storefront/app/layout.tsx',
     'apps/storefront/src/CommerceDocument.tsx',
     'apps/storefront/src/pdp/PdpPresentation.tsx',
@@ -88,6 +89,8 @@ def main():
     assert 'افزودن به سبد' not in pdp and 'خرید اکنون' not in pdp
     assert "parsed.protocol === 'https:'" in pdp
     assert "parsed.protocol === 'http:'" in pdp
+    assert "parsed.username === ''" in pdp and "parsed.password === ''" in pdp
+    assert 'formatSellableToman(offer.selling)' in pdp
     assert 'Number.isSafeInteger(value.width)' in pdp
     assert 'value.width > 0' in pdp and 'value.width <= 10_000' in pdp
     assert 'Number.isSafeInteger(value.height)' in pdp
