@@ -42,7 +42,7 @@ The browser transport uses five isolated test-only NavigationView categories to 
 
 Homepage consumes only `storefront.navigation`. It renders `navigation.categories` directly in source order. No client component, sorting, filtering, slicing, ProductCard array, ranking or extra public request is introduced.
 
-A successful zero-category NavigationView renders an empty state and no category navigation. Navigation API outage remains the existing production-gateway 503 and is not converted to a successful empty response.
+A successful zero-category NavigationView renders an empty state and no category links while preserving the `#categories` fragment/focus target used by persistent Shell navigation. Navigation API outage remains the existing production-gateway 503 and is not converted to a successful empty response.
 
 ## SEO / accessibility boundary
 

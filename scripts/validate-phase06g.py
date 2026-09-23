@@ -15,6 +15,7 @@ ALLOWED = {
     'docs/testing/phase-06g-validation.md',
     'scripts/README.md', 'scripts/validate-phase06g.py',
     'scripts/foundation/test-storefront-shell.mjs',
+    'scripts/foundation/e2e.mjs',
     'apps/storefront/app/page.tsx',
     'apps/storefront/app/layout.tsx',
     'apps/storefront/src/home/Homepage.tsx',
@@ -74,7 +75,8 @@ def main():
     for required in [
         'navigation.categories.length', 'navigation.categories.map',
         'className="home__category-link"', 'href={category.path}',
-        'دسته‌بندی برای نمایش نیست',
+        'دسته‌بندی برای نمایش نیست', 'className="home__empty"',
+        'id="categories"', 'tabIndex={-1}',
     ]:
         assert required in home, required
 
