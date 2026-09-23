@@ -622,6 +622,19 @@ export function registerCommerce(
                 return { body: await storefront.resolveRoute(tx, query['path']) };
               }
               if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
+              if (op === 'storefront.seo.sitemap.summary')
+                return { body: await storefront.sitemapSummary(tx) };
+              if (op === 'storefront.seo.sitemap.routes') {
+                const kind = query['kind'];
+                if (kind !== 'product' && kind !== 'category' && kind !== 'brand')
+                  throw new DomainError('ValidationError');
+                const page = typeof query['page'] === 'number' ? query['page'] : undefined;
+                const pageSize =
+                  typeof query['pageSize'] === 'number' ? query['pageSize'] : undefined;
+                return {
+                  body: await storefront.sitemapRoutePage(tx, kind, page, pageSize),
+                };
+              }
               if (op === 'storefront.product')
                 return {
                   body: await storefront.productPage(

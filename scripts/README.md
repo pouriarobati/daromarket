@@ -58,3 +58,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 10 Homepage Brand Discovery
 
 [validate-phase10.py](validate-phase10.py) is the bounded Homepage Brand-discovery preservation gate against the completed Phase 09 baseline. It freezes API/backend/database/dependencies and completed Product/PLP/PDP/Search/Brand PLP surfaces; requires direct API-ordered Brand rendering with supplied paths, no clientification/merchandising fabrication, responsive token reuse and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 10 validation](../docs/testing/phase-10-validation.md).
+
+## Phase 11 Technical SEO
+
+[validate-phase11.py](validate-phase11.py) is the bounded Product/Category/Brand sitemap/robots scope and preservation gate against the completed Phase 10 baseline. It freezes dependencies, migrations, Admin and existing commercial presentation; requires API-owned active/indexable/public route eligibility, deterministic 10,000-URL partitions, dynamic no-store Storefront XML/robots routes, Phase 10 Brand-navigation production closure, integration/browser evidence and `git diff --check`. Runtime evidence is recorded in [Phase 11 validation](../docs/testing/phase-11-validation.md).

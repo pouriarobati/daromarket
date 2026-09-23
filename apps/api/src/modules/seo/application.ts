@@ -94,6 +94,87 @@ export async function ownerRoutes(
     : [];
   return new Map(rows.map((r) => [r.owner_id!, r]));
 }
+export type SitemapKind = OwnerType;
+
+async function sitemapTotal(tx: TransactionContext, kind: SitemapKind): Promise<number> {
+  const row =
+    kind === 'product'
+      ? (
+          await sql<{ total: number }>`select count(*)::int total
+            from route_claim r
+            join seo_metadata m on m.route_id=r.id and m.indexable
+            join product p on p.id=r.product_id and p.status='published'
+            where r.status='active' and r.kind='product'`.execute(tx)
+        ).rows[0]
+      : kind === 'category'
+        ? (
+            await sql<{ total: number }>`select count(*)::int total
+              from route_claim r
+              join seo_metadata m on m.route_id=r.id and m.indexable
+              join category c on c.id=r.category_id and c.status='active'
+              where r.status='active' and r.kind='category'`.execute(tx)
+          ).rows[0]
+        : (
+            await sql<{ total: number }>`select count(*)::int total
+              from route_claim r
+              join seo_metadata m on m.route_id=r.id and m.indexable
+              join brand b on b.id=r.brand_id and b.status='active'
+              where r.status='active' and r.kind='brand'`.execute(tx)
+          ).rows[0];
+  return row?.total ?? 0;
+}
+
+export async function sitemapCounts(tx: TransactionContext): Promise<Record<SitemapKind, number>> {
+  return {
+    product: await sitemapTotal(tx, 'product'),
+    category: await sitemapTotal(tx, 'category'),
+    brand: await sitemapTotal(tx, 'brand'),
+  };
+}
+
+export async function sitemapRoutes(
+  tx: TransactionContext,
+  kind: SitemapKind,
+  page: number,
+  pageSize: number,
+): Promise<{ total: number; paths: string[] }> {
+  const total = await sitemapTotal(tx, kind);
+  const pageCount = Math.ceil(total / pageSize);
+  if (total === 0 || page > pageCount) throw new DomainError('ResourceNotFound');
+  const offset = (page - 1) * pageSize;
+  const rows =
+    kind === 'product'
+      ? (
+          await sql<{ path: string }>`select r.normalized_path path
+            from route_claim r
+            join seo_metadata m on m.route_id=r.id and m.indexable
+            join product p on p.id=r.product_id and p.status='published'
+            where r.status='active' and r.kind='product'
+            order by r.normalized_path,r.id
+            limit ${pageSize} offset ${offset}`.execute(tx)
+        ).rows
+      : kind === 'category'
+        ? (
+            await sql<{ path: string }>`select r.normalized_path path
+              from route_claim r
+              join seo_metadata m on m.route_id=r.id and m.indexable
+              join category c on c.id=r.category_id and c.status='active'
+              where r.status='active' and r.kind='category'
+              order by r.normalized_path,r.id
+              limit ${pageSize} offset ${offset}`.execute(tx)
+          ).rows
+        : (
+            await sql<{ path: string }>`select r.normalized_path path
+              from route_claim r
+              join seo_metadata m on m.route_id=r.id and m.indexable
+              join brand b on b.id=r.brand_id and b.status='active'
+              where r.status='active' and r.kind='brand'
+              order by r.normalized_path,r.id
+              limit ${pageSize} offset ${offset}`.execute(tx)
+          ).rows;
+  return { total, paths: rows.map((row) => row.path) };
+}
+
 export async function lockNamespaces(tx: TransactionContext): Promise<void> {
   await sql`select id from route_namespace order by id for update`.execute(tx);
 }

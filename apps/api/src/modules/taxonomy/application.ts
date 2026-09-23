@@ -262,6 +262,19 @@ export async function descendants(tx: TransactionContext, id: string): Promise<s
     select id from tree order by id`.execute(tx)
   ).rows.map((r) => r.id);
 }
+export async function activeBrands(
+  tx: TransactionContext,
+): Promise<Array<{ id: string; name: string }>> {
+  const rows = (
+    await sql<{
+      id: string;
+      name: string;
+    }>`select id,name from brand where status='active' order by name,id limit 201`.execute(tx)
+  ).rows;
+  if (rows.length > 200) throw new DomainError('ServiceUnavailable');
+  return rows;
+}
+
 export async function activeCategories(
   tx: TransactionContext,
 ): Promise<Array<{ id: string; name: string; parentId: string | null }>> {

@@ -26,6 +26,7 @@ await mkdir(plpOutput, { recursive: true });
 await mkdir(pdpOutput, { recursive: true });
 await mkdir(homeOutput, { recursive: true });
 let navigationFails = false;
+let sitemapFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
 const homepageNavigation = {
@@ -56,6 +57,31 @@ const api = createServer((req, res) => {
     body = emptyNavigation
       ? { ...homepageNavigation, categories: [], brands: [] }
       : homepageNavigation;
+  } else if (url.pathname.endsWith('/seo/sitemap/summary')) {
+    status = sitemapFails ? 503 : 200;
+    body = {
+      counts: { product: 2, category: 1, brand: 1 },
+      evaluatedAt: navigation.evaluatedAt,
+    };
+  } else if (url.pathname.endsWith('/seo/sitemap/routes')) {
+    const kind = url.searchParams.get('kind');
+    const page = Number(url.searchParams.get('page') ?? 1);
+    const paths = {
+      product: ['/product/', '/product-2/'],
+      category: ['/category/'],
+      brand: ['/brand/'],
+    };
+    if (sitemapFails) status = 503;
+    else if (!kind || !(kind in paths) || page !== 1) status = 404;
+    else {
+      const items = paths[kind].map((path) => ({ path }));
+      body = {
+        kind,
+        items,
+        pageInfo: { page: 1, pageSize: 10000, total: items.length, pageCount: 1 },
+        evaluatedAt: navigation.evaluatedAt,
+      };
+    }
   } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
   else if (url.pathname.endsWith('/storefront/route')) {
     const path = url.searchParams.get('path');
@@ -170,6 +196,44 @@ const evidence = {
 };
 try {
   await waitReady(origin, [child]);
+
+  let seoResponse = await fetch(origin + '/robots.txt');
+  assert.equal(seoResponse.status, 200);
+  assert.match(seoResponse.headers.get('content-type') ?? '', /text\/plain/);
+  assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
+  let seoText = await seoResponse.text();
+  assert.ok(seoText.includes('Sitemap: ' + origin + '/sitemap.xml'));
+  assert.doesNotMatch(seoText, /Disallow:/);
+
+  seoResponse = await fetch(origin + '/sitemap.xml');
+  assert.equal(seoResponse.status, 200);
+  assert.match(seoResponse.headers.get('content-type') ?? '', /application\/xml/);
+  assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
+  seoText = await seoResponse.text();
+  for (const sitemapPath of ['/sitemaps/product/1', '/sitemaps/category/1', '/sitemaps/brand/1'])
+    assert.ok(seoText.includes(origin + sitemapPath));
+  assert.doesNotMatch(seoText, /search|lastmod/);
+
+  seoResponse = await fetch(origin + '/sitemaps/product/1');
+  assert.equal(seoResponse.status, 200);
+  assert.match(seoResponse.headers.get('content-type') ?? '', /application\/xml/);
+  seoText = await seoResponse.text();
+  assert.ok(seoText.includes(origin + '/product/'));
+  assert.ok(seoText.includes(origin + '/product-2/'));
+  assert.doesNotMatch(seoText, /lastmod/);
+  assert.equal((await fetch(origin + '/sitemaps/search/1')).status, 404);
+  assert.equal((await fetch(origin + '/sitemaps/product/2')).status, 404);
+
+  sitemapFails = true;
+  seoResponse = await fetch(origin + '/sitemap.xml');
+  assert.equal(seoResponse.status, 503);
+  assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
+  assert.ok(Number(seoResponse.headers.get('retry-after')) > 0);
+  sitemapFails = false;
+  evidence.checks.push(
+    'robots/sitemap routes use canonical host, current API membership, deterministic partitions, no-store and outage-safe 503',
+  );
+
   browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
   evidence.browser = browser.version();
   const context = await browser.newContext();

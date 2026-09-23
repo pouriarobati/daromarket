@@ -151,6 +151,19 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Explicit exclusions:** Brand logo/curation, Home merchandising/SEO composition, filters/facets, Cart/Checkout and analytics effectiveness claims.
 - **Definition of Done:** satisfied for this bounded Home Brand-discovery subset. Continue through post-10 capability prioritization before opening another large domain.
 
+## 11 - Technical SEO Sitemap / Robots Foundation
+
+**Phase 11 closure, completed 2026-09-23: PASS for the current Product / Category / Brand sitemap/robots subset.** [Implementation](phase-11-technical-seo.md) and [validation](../testing/phase-11-validation.md) record the delivered runtime scope.
+
+- **Prioritization:** chosen ahead of Cart, Home composition and facets because current sitemap eligibility is already explicitly defined while those domains still have policy/contract blockers.
+- **Authority:** Backend API derives membership from active owner route + `seo_metadata.indexable` + published/active owner lifecycle; Storefront does not query PostgreSQL directly.
+- **Routes:** dynamic no-store `/robots.txt`, `/sitemap.xml` and `/sitemaps/{product|category|brand}/{page}` with deterministic 10,000-URL partitions.
+- **Exclusions:** Search/facets/sorts/utilities/private pages are not sitemap candidates; Home/Content wait for executable SEO ownership; no `lastmod` is fabricated.
+- **Failure behavior:** empty/out-of-range partitions 404; transient sitemap dependencies 503 rather than false empty membership.
+- **Phase 10 correction:** real `storefront.navigation` now supplies active routed Brands; prior browser evidence had used Brand fixture data while the backend returned an empty Brand list.
+- **Validation:** contract generation, API lint/typecheck + 8 tests, Storefront lint/typecheck + 45 tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
+- **Definition of Done:** satisfied for the current Product/Category/Brand technical SEO subset. Final SEO migration/redirect mapping, Search Console/deployment and additional owner kinds remain later gates.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.

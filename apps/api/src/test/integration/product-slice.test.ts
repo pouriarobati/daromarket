@@ -734,6 +734,105 @@ await test(
         assert.match(brandPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
         const brandPriceDesc = await ok('BrandPage', 'GET', brandUrl + '?sort=priceDesc');
         assert.equal(brandPriceDesc.items[0]!.id, highestPricedProductId);
+
+        const navigation = await ok('NavigationView', 'GET', '/api/v1/storefront/navigation');
+        const navigationBrand = navigation.brands.find((item) => item.id === brand.id);
+        assert.deepEqual(navigationBrand, {
+          id: brand.id,
+          name: brand.name,
+          path: brandRoute.path,
+        });
+
+        const sitemapSummary = await ok(
+          'SitemapSummary',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/summary',
+        );
+        assert.ok(sitemapSummary.counts.product >= 24);
+        assert.ok(sitemapSummary.counts.category >= 1);
+        assert.ok(sitemapSummary.counts.brand >= 1);
+        const productSitemap = await ok(
+          'SitemapRoutePage',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/routes?kind=product&page=1&pageSize=10000',
+        );
+        assert.equal(productSitemap.pageInfo.total, sitemapSummary.counts.product);
+        assert.ok(productSitemap.items.some((item) => item.path === route.path));
+        assert.equal(
+          productSitemap.items.filter(
+            (item) =>
+              item.path === route.path || item.path.startsWith('/product/plp-' + suffix + '-'),
+          ).length,
+          24,
+        );
+        const categorySitemap = await ok(
+          'SitemapRoutePage',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/routes?kind=category&page=1&pageSize=10000',
+        );
+        assert.ok(
+          categorySitemap.items.some(
+            (item) => item.path === '/product-category/test-' + suffix + '/',
+          ),
+        );
+        const brandSitemap = await ok(
+          'SitemapRoutePage',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/routes?kind=brand&page=1&pageSize=10000',
+        );
+        assert.ok(brandSitemap.items.some((item) => item.path === brandRoute.path));
+        assert.equal(
+          (
+            await request(
+              'GET',
+              '/api/v1/storefront/seo/sitemap/routes?kind=search&page=1&pageSize=10000',
+            )
+          ).statusCode,
+          400,
+        );
+        assert.equal(
+          (
+            await request(
+              'GET',
+              '/api/v1/storefront/seo/sitemap/routes?kind=brand&page=2&pageSize=10000',
+            )
+          ).statusCode,
+          404,
+        );
+
+        const brandMeta = await ok(
+          'MetadataAdmin',
+          'GET',
+          '/api/v1/admin/routes/' + brandRoute.id + '/metadata',
+        );
+        await ok(
+          'MetadataAdmin',
+          'PUT',
+          '/api/v1/admin/routes/' + brandRoute.id + '/metadata',
+          {
+            title: brandMeta.title,
+            description: brandMeta.description,
+            indexable: false,
+            canonicalMode: 'self',
+            reason: 'Verify sitemap excludes noindex Brand',
+          },
+          brandMeta.metadataVersion,
+        );
+        const sitemapAfterNoindex = await ok(
+          'SitemapSummary',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/summary',
+        );
+        assert.equal(sitemapAfterNoindex.counts.brand, sitemapSummary.counts.brand - 1);
+        const brandSitemapAfterNoindex = await ok(
+          'SitemapRoutePage',
+          'GET',
+          '/api/v1/storefront/seo/sitemap/routes?kind=brand&page=1&pageSize=10000',
+        );
+        assert.equal(brandSitemapAfterNoindex.pageInfo.total, sitemapSummary.counts.brand - 1);
+        assert.ok(!brandSitemapAfterNoindex.items.some((item) => item.path === brandRoute.path));
+        assert.equal((await ok('BrandPage', 'GET', brandUrl)).seo.indexable, false);
+
         const searchSortUrl = '/api/v1/storefront/search/products?q=' + encodeURIComponent(suffix);
         const searchPriceAsc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceAsc');
         assert.equal(searchPriceAsc.items.length, 24);

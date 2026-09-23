@@ -283,5 +283,13 @@ export const operationRoutes = {
   "storefront.brand": {
     "method": "GET",
     "path": "/api/v1/storefront/brands/{id}/page"
+  },
+  "storefront.seo.sitemap.summary": {
+    "method": "GET",
+    "path": "/api/v1/storefront/seo/sitemap/summary"
+  },
+  "storefront.seo.sitemap.routes": {
+    "method": "GET",
+    "path": "/api/v1/storefront/seo/sitemap/routes"
   }
 } as const;

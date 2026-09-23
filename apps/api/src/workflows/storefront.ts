@@ -11,6 +11,7 @@ import {
   brandSummaries,
   ancestors,
   descendants,
+  activeBrands,
   activeCategories,
 } from '../modules/taxonomy/application.js';
 import { currentPrices } from '../modules/pricing/application.js';
@@ -22,7 +23,10 @@ import {
   ownerRoutes,
   routeRecord,
   seoView,
+  sitemapCounts as readSitemapCounts,
+  sitemapRoutes as readSitemapRoutes,
   type RouteRecord,
+  type SitemapKind,
 } from '../modules/seo/application.js';
 import type { SecurityConfig } from '../config/security.js';
 export async function ownerFacts(
@@ -336,19 +340,59 @@ export async function searchPage(
   };
 }
 
-export async function navigation(tx: TransactionContext): Promise<Schemas['NavigationView']> {
-  const categories = await activeCategories(tx),
-    routes = await ownerRoutes(
-      tx,
-      'category',
-      categories.map((c) => c.id),
-    );
+export async function sitemapSummary(tx: TransactionContext): Promise<Schemas['SitemapSummary']> {
   return {
-    categories: categories.flatMap((c) => {
-      const r = routes.get(c.id);
-      return r ? [{ ...c, path: r.normalized_path }] : [];
-    }),
-    brands: [],
+    counts: await readSitemapCounts(tx),
+    evaluatedAt: await now(tx),
+  };
+}
+
+export async function sitemapRoutePage(
+  tx: TransactionContext,
+  kind: SitemapKind,
+  page = 1,
+  pageSize = 10000,
+): Promise<Schemas['SitemapRoutePage']> {
+  const result = await readSitemapRoutes(tx, kind, page, pageSize);
+  return {
+    kind,
+    items: result.paths.map((path) => ({ path })),
+    pageInfo: {
+      page,
+      pageSize,
+      total: result.total,
+      pageCount: Math.ceil(result.total / pageSize),
+    },
+    evaluatedAt: await now(tx),
+  };
+}
+
+export async function navigation(tx: TransactionContext): Promise<Schemas['NavigationView']> {
+  const categories = await activeCategories(tx);
+  const brands = await activeBrands(tx);
+  const categoryRoutes = await ownerRoutes(
+    tx,
+    'category',
+    categories.map((c) => c.id),
+  );
+  const brandRoutes = await ownerRoutes(
+    tx,
+    'brand',
+    brands.map((b) => b.id),
+  );
+  const visibleCategories = categories.flatMap((c) => {
+    const r = categoryRoutes.get(c.id);
+    return r ? [{ ...c, path: r.normalized_path }] : [];
+  });
+  const visibleBrands = brands.flatMap((b) => {
+    const r = brandRoutes.get(b.id);
+    return r ? [{ ...b, path: r.normalized_path }] : [];
+  });
+  if (visibleCategories.length + visibleBrands.length > 200)
+    throw new DomainError('ServiceUnavailable');
+  return {
+    categories: visibleCategories,
+    brands: visibleBrands,
     links: [],
     evaluatedAt: await now(tx),
   };
