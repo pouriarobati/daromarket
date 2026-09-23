@@ -96,6 +96,14 @@ async function main() {
     await runPnpm(['audit', '--audit-level=low']);
     return;
   }
+  if (task === 'staging:smoke') {
+    await runNode(['scripts/foundation/staging-smoke.mjs'], { env: process.env });
+    return;
+  }
+  if (task === 'recovery:rehearsal') {
+    await runNode(['scripts/foundation/recovery-rehearsal.mjs']);
+    return;
+  }
   if (task === 'launch:preflight') {
     const args = process.argv.slice(3);
     await runNode([

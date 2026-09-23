@@ -74,3 +74,11 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 14 Launch Preflight
 
 [foundation/launch-preflight.mjs](foundation/launch-preflight.mjs) validates static release/container/env-inventory/SEO-cutover invariants and keeps the machine-readable Class-D blocker registry synchronized with the current question disposition. `pnpm launch:preflight -- --environment` additionally validates a supplied production environment through the compiled API config path without dependency connections. `--assert-launchable` is intentionally non-zero while blockers remain open. [validate-phase14.py](validate-phase14.py) freezes commerce/Storefront/Admin/migrations/dependencies, checks package-script-only root changes, blocker synchronization, environment/security hardening and the expected blocked launch assertion. Runtime evidence is recorded in [Phase 14 validation](../docs/testing/phase-14-validation.md).
+
+## Phase 15 Staging / Recovery
+
+`staging:smoke` runs the explicit GET-only staging health/readiness, noindex and SEO continuity checks from [staging-smoke.mjs](foundation/staging-smoke.mjs). It requires `DARO_STAGING_CONFIRM=staging` plus distinct Storefront/API/Admin origins; optional ingress authorization is read from environment and never printed.
+
+`recovery:rehearsal` runs [recovery-rehearsal.mjs](foundation/recovery-rehearsal.mjs) only against the local `postgres-test` service. It dumps `daromarket_test`, restores to a temporary guarded rehearsal DB, compares critical counts/readiness/FK state and cleans up.
+
+[validate-phase15.py](validate-phase15.py) freezes application/data/infrastructure/dependency scope and verifies the safety markers for both tools. Runtime evidence is recorded in [Phase 15 validation](../docs/testing/phase-15-validation.md).

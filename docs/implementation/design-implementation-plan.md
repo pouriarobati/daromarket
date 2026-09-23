@@ -201,6 +201,17 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Preservation:** no commerce/domain/schema/migration/Storefront/Admin feature behavior changes; no production deployment or secret/provider mutation.
 - **Definition of Done:** preflight tooling is complete. Production activation is explicitly blocked until authoritative owners close the Class-D gates and staging/cutover evidence is executed.
 
+## 15 - Staging Smoke / Recovery Rehearsal
+
+**Phase 15 closure, completed 2026-09-24: PASS for staging/recovery tooling; real staging remains environment-gated.** [Implementation](phase-15-staging-recovery.md) and [validation](../testing/phase-15-validation.md) record the delivered scope.
+
+- **Staging gate:** `pnpm staging:smoke` performs GET-only health/readiness, Storefront/Admin noindex and robots/sitemap continuity checks against explicit staging origins.
+- **Safety:** staging requires `DARO_STAGING_CONFIRM=staging`, distinct HTTPS origins and does not log optional ingress authorization credentials.
+- **Recovery gate:** `pnpm recovery:rehearsal` dumps only local `daromarket_test`, restores only into a closed temporary `daromarket_rehearsal_<pid>` database, compares critical row counts/readiness/FKs and always cleans up.
+- **Evidence:** three staging harness tests pass; a real local PostgreSQL dump→restore rehearsal passes. Measured local duration is evidence only, not an RTO/RPO commitment.
+- **Preservation:** no app/domain/schema/infrastructure/dependency/production-environment change.
+- **Definition of Done:** tooling is complete. Real staging smoke, provider PITR, production RPO/RTO and real-data migration remain deployment/owner gates.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.
