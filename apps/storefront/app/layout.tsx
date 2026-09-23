@@ -5,6 +5,7 @@ import '../src/ui/primitives.css';
 import '../public/functional.css';
 import '../src/shell/shell.css';
 import '../src/product-discovery/product-card.css';
+import '../src/plp/plp.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

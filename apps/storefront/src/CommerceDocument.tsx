@@ -92,11 +92,14 @@ export function CategoryContent({
   data: S['CategoryPage'];
   requestId: string;
 }) {
+  const { page, pageCount, total } = data.pageInfo;
   return (
-    <>
+    <div className="plp">
       <Breadcrumb items={data.breadcrumb} />
-      <h1>{data.category.name}</h1>
-      <p>{data.pageInfo.total} محصول</p>
+      <header className="plp__header">
+        <h1>{data.category.name}</h1>
+        <p className="plp__count">{formatFaInteger(total)} محصول</p>
+      </header>
       {data.items.length ? (
         <ul className="product-grid">
           {data.items.map((product, index) => (
@@ -106,27 +109,38 @@ export function CategoryContent({
           ))}
         </ul>
       ) : (
-        <p>هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.</p>
+        <section className="plp__empty" aria-labelledby="plp-empty-heading">
+          <h2 id="plp-empty-heading">محصولی برای نمایش نیست</h2>
+          <p>هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.</p>
+        </section>
       )}
-      <nav aria-label="صفحه‌بندی">
-        {data.pageInfo.page > 1 && (
-          <a
-            rel="prev"
-            href={
-              data.seo.path + (data.pageInfo.page === 2 ? '' : '?page=' + (data.pageInfo.page - 1))
-            }
-          >
-            صفحه قبل
-          </a>
-        )}{' '}
-        {data.pageInfo.page < data.pageInfo.pageCount && (
-          <a rel="next" href={data.seo.path + '?page=' + (data.pageInfo.page + 1)}>
-            صفحه بعد
-          </a>
-        )}
-      </nav>
-    </>
+      {pageCount > 1 && (
+        <nav className="plp__pagination" aria-label="صفحه‌بندی">
+          {page > 1 && (
+            <a rel="prev" href={categoryPageHref(data.seo.path, page - 1)}>
+              صفحه قبل
+            </a>
+          )}
+          <span className="plp__page" aria-current="page">
+            صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
+          </span>
+          {page < pageCount && (
+            <a rel="next" href={categoryPageHref(data.seo.path, page + 1)}>
+              صفحه بعد
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
   );
+}
+
+function categoryPageHref(path: string, page: number): string {
+  return page === 1 ? path : `${path}?page=${page}`;
+}
+
+function formatFaInteger(value: number): string {
+  return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
 }
 
 function productListKey(product: S['ProductCard'], index: number): string {

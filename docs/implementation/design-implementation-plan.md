@@ -63,14 +63,16 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 
 ## 06E - PLP
 
-- **Scope/components:** [PLP](../design/plp-spec.md) hierarchy, grid/count, Breadcrumb, Pagination, EmptyState/ErrorState; SortControl/FilterGroups/FilterChips/FilterDrawer only with working authorized query support.
-- **Likely files:** apps/storefront/src/CommerceDocument.tsx and existing catch-all/page query plumbing and styles; app-local discovery components. Contract/runtime backend edits require a separately approved functional task, not visual scope.
-- **Backend dependencies:** storefront.route/category; authoritative count/order/pageInfo/SEO. Full facets/sort and editorial category copy absent; no local substitute. API/SEO owners must define allowlisted query state before controls activate.
-- **Test tier:** Tier 2 for current PLP route/status/freshness and enabled query behavior; do not run absent feature tests as fake success.
-- **Visual/semantic validation:** wide sidebar if supported, compact full-screen filters, readable grid/chips/count; distinct empty/no-results/error; page-boundary screenshots.
-- **Accessibility acceptance:** keyboard apply/cancel/remove, focus return, count announcement, long labels, drawer scroll/keyboard-safe actions.
-- **SEO acceptance:** server H1/cards/count, real pagination and per-page canonical; full URL Back/Forward/filter state and noindex/self-canonical behavior when enabled; real 404/503.
-- **Definition of Done:** authorized current or full discovery scope explicitly identified and verified; zero-stock Product remains discoverable by default; no silent filter/query/backend expansion.
+**06E closure, completed 2026-09-20: PASS for the supported PLP subset.** [Implementation](phase-06e-plp.md) and [validation](../testing/phase-06e-validation.md) record the delivered runtime scope. Full facets/sort remain a separate functional/API/SEO gate rather than an incomplete hidden control set.
+
+- **Delivered components:** [PLP](../design/plp-spec.md) hierarchy, breadcrumb, one Category H1, localized authoritative result count, canonical ProductCard grid, successful EmptyState and server-rendered Pagination/current-page context.
+- **Implemented files:** existing Category renderer and catch-all query plumbing plus app-local PLP CSS/tests and the existing production shell/browser harness. No backend/API/database/Admin/migration/dependency change.
+- **Backend boundary:** `storefront.route` and `storefront.category` remain authoritative for route identity, count/order/pageInfo/SEO. Facet-shaped response data does not activate predicates. Editorial Category copy remains absent.
+- **Query ownership:** Category accepts only its current `page` state and rejects `selectedSkuId`; Product rejects `page` and retains `selectedSkuId`. Unknown keys/arrays remain 404.
+- **Test tier:** Tier 2 targeted Storefront tests/build/browser. 23 Node tests pass; production shell/PLP browser checks cover page 1/2, canonical, empty state, query/status handling and 320/390/768/1024/1280 geometry; Product Discovery regression remains green.
+- **Accessibility/responsive:** native crawlable pagination, `aria-current`, named pagination landmark, 44px link targets and no horizontal overflow. Manual AT/device/cross-engine/400% zoom remain limits.
+- **SEO acceptance:** server H1/cards/count/pagination, backend-provided per-page canonical, real 404 and no-store 503 preserved. No client-only filtering or indexable facet URLs were invented.
+- **Definition of Done:** satisfied for current supported scope. Zero-stock Product remains discoverable by default and no silent filter/query/backend expansion exists. Full filters/sort require a separately approved request contract.
 
 ## 06F - PDP
 

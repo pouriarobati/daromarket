@@ -1,0 +1,56 @@
+/* Phase 06E supported PLP subset: no inactive filter/sort controls. */
+.plp {
+  display: grid;
+  gap: var(--layout-section-gap);
+}
+.plp__header {
+  display: grid;
+  gap: var(--space-2);
+}
+.plp__header h1,
+.plp__header p,
+.plp__empty h2,
+.plp__empty p {
+  margin: 0;
+}
+.plp__count {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-line-height);
+}
+.plp__empty {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.plp__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.plp__pagination a,
+.plp__page {
+  display: inline-flex;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.plp__pagination a {
+  background: var(--color-surface);
+  text-decoration: none;
+}
+.plp__pagination a:hover {
+  text-decoration: underline;
+}
+.plp__page {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+}

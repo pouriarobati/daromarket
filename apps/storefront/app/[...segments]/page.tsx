@@ -10,32 +10,37 @@ interface Props {
   params: Promise<{ segments: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
-const load = cache(async (path: string, page: string, selected: string) => {
-  const config = loadStorefrontConfig(),
-    client = createCommerceClient(config.apiOrigin);
-  try {
-    if (!/^[1-9][0-9]{0,3}$/.test(page)) notFound();
-    const route = await client.call('storefront.route', { query: { path } });
-    if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
-    if (!route.resourceId || route.kind === 'brand') notFound();
-    const response =
-      route.kind === 'product'
-        ? await client.request('storefront.product', {
-            params: { id: route.resourceId },
-            ...(selected ? { query: { selectedSkuId: selected } } : {}),
-          })
-        : await client.request('storefront.category', {
-            params: { id: route.resourceId },
-            query: { page: Number(page) },
-          });
-    const value = response.body;
-    if (value.seo.path !== path) permanentRedirect(value.seo.path);
-    return { value, requestId: response.headers.get('x-request-id') ?? '' };
-  } catch (error) {
-    if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
-    throw error;
-  }
-});
+const load = cache(
+  async (path: string, page: string, selected: string, hasPage: boolean, hasSelected: boolean) => {
+    const config = loadStorefrontConfig(),
+      client = createCommerceClient(config.apiOrigin);
+    try {
+      const route = await client.call('storefront.route', { query: { path } });
+      if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
+      if (!route.resourceId || route.kind === 'brand') notFound();
+      const response =
+        route.kind === 'product'
+          ? hasPage
+            ? notFound()
+            : await client.request('storefront.product', {
+                params: { id: route.resourceId },
+                ...(hasSelected ? { query: { selectedSkuId: selected } } : {}),
+              })
+          : hasSelected || !/^[1-9][0-9]{0,3}$/.test(page)
+            ? notFound()
+            : await client.request('storefront.category', {
+                params: { id: route.resourceId },
+                query: { page: Number(page) },
+              });
+      const value = response.body;
+      if (value.seo.path !== path) permanentRedirect(value.seo.path);
+      return { value, requestId: response.headers.get('x-request-id') ?? '' };
+    } catch (error) {
+      if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
+      throw error;
+    }
+  },
+);
 async function data(props: Props) {
   const { segments } = await props.params,
     query = await props.searchParams;
@@ -48,6 +53,8 @@ async function data(props: Props) {
     '/' + segments.map(encodeURIComponent).join('/') + '/',
     typeof query['page'] === 'string' ? query['page'] : '1',
     typeof query['selectedSkuId'] === 'string' ? query['selectedSkuId'] : '',
+    query['page'] !== undefined,
+    query['selectedSkuId'] !== undefined,
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
