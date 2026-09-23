@@ -157,6 +157,39 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
   return { products, brands, routes, offers, media };
 }
 
+async function selectedBrand(
+  tx: TransactionContext,
+  brandId?: string,
+): Promise<{ id: string; name: string } | null> {
+  if (!brandId) return null;
+  const brand = await getBrand(tx, brandId);
+  if (brand.status !== 'active') throw new DomainError('ValidationError');
+  return { id: brand.id, name: brand.name };
+}
+
+async function brandFacet(
+  tx: TransactionContext,
+  counts: Array<{ brandId: string; count: number }>,
+  selected: { id: string; name: string } | null,
+): Promise<Schemas['BrandFacet']> {
+  const names = new Map(
+    (await brandSummaries(tx, [...new Set(counts.map((item) => item.brandId))])).map((brand) => [
+      brand.id,
+      brand.name,
+    ]),
+  );
+  if (selected) names.set(selected.id, selected.name);
+  const countById = new Map(counts.map((item) => [item.brandId, item.count]));
+  const values = [...names]
+    .map(([brandId, name]) => ({ brandId, name, count: countById.get(brandId) ?? 0 }))
+    .filter((item) => item.count > 0 || item.brandId === selected?.id)
+    .sort((a, b) =>
+      a.name === b.name ? a.brandId.localeCompare(b.brandId) : a.name < b.name ? -1 : 1,
+    );
+  if (values.length > 100) throw new DomainError('ServiceUnavailable');
+  return { values };
+}
+
 function productCards(
   ids: string[],
   f: Awaited<ReturnType<typeof facts>>,
@@ -245,29 +278,33 @@ export async function categoryPage(
   page = 1,
   pageSize = 24,
   sort?: 'priceAsc' | 'priceDesc',
+  brandId?: string,
 ): Promise<Schemas['CategoryPage']> {
   const category = await getCategory(tx, id);
   if (category.status !== 'active') throw new DomainError('ResourceNotFound');
   const route = await ownerRoute(tx, 'category', id);
   if (!route) throw new DomainError('ResourceNotFound');
-  const { total, ids } = await catalog.categoryProductIds(
+  const selected = await selectedBrand(tx, brandId);
+  const { total, ids, brandCounts } = await catalog.categoryProductIds(
       tx,
       await descendants(tx, id),
       page,
       pageSize,
       sort,
+      selected?.id,
     ),
     f = await facts(tx, ids, config),
     items = productCards(ids, f);
   const seo = await seoView(tx, route, category.name, category.description, true);
-  if (sort) {
-    seo.indexable = false;
-    seo.canonicalPath += '?sort=' + sort;
-  }
+  const queryParts: string[] = [];
+  if (selected) queryParts.push('brandId=' + selected.id);
+  if (sort) queryParts.push('sort=' + sort);
+  if (selected || sort) seo.indexable = false;
   if (page > 1) {
-    seo.canonicalPath += (sort ? '&' : '?') + 'page=' + page;
+    queryParts.push('page=' + page);
     seo.title += ' — ' + page;
   }
+  if (queryParts.length) seo.canonicalPath += '?' + queryParts.join('&');
   return {
     items,
     pageInfo: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) },
@@ -275,6 +312,7 @@ export async function categoryPage(
     category: { id, name: category.name },
     breadcrumb: await breadcrumb(tx, id),
     facets: [],
+    brandFacet: await brandFacet(tx, brandCounts, selected),
     seo,
   };
 }
@@ -319,8 +357,10 @@ export async function searchPage(
   page = 1,
   pageSize = 24,
   sort?: 'priceAsc' | 'priceDesc',
+  brandId?: string,
 ): Promise<Schemas['SearchPage']> {
-  const result = await searchProductIds(tx, query, page, pageSize, sort);
+  const selected = await selectedBrand(tx, brandId);
+  const result = await searchProductIds(tx, query, page, pageSize, sort, selected?.id);
   const items = result.ids.length
     ? productCards(result.ids, await facts(tx, result.ids, config))
     : [];
@@ -337,6 +377,7 @@ export async function searchPage(
     normalizedQuery: result.normalizedQuery,
     queryState: result.queryState,
     facets: [],
+    brandFacet: await brandFacet(tx, result.brandCounts, selected),
   };
 }
 

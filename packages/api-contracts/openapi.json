@@ -9685,6 +9685,15 @@
               "type": "string",
               "enum": ["priceAsc", "priceDesc"]
             }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ]
       }
@@ -9844,6 +9853,15 @@
             "schema": {
               "type": "string",
               "enum": ["priceAsc", "priceDesc"]
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -14815,9 +14833,21 @@
               }
             },
             "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+          },
+          "brandFacet": {
+            "$ref": "#/components/schemas/BrandFacet"
           }
         },
-        "required": ["items", "pageInfo", "evaluatedAt", "category", "breadcrumb", "facets", "seo"]
+        "required": [
+          "items",
+          "pageInfo",
+          "evaluatedAt",
+          "category",
+          "breadcrumb",
+          "facets",
+          "seo",
+          "brandFacet"
+        ]
       },
       "SearchPage": {
         "type": "object",
@@ -14909,6 +14939,9 @@
               "required": ["definitionId", "values"]
             },
             "maxItems": 100
+          },
+          "brandFacet": {
+            "$ref": "#/components/schemas/BrandFacet"
           }
         },
         "required": [
@@ -14918,7 +14951,8 @@
           "query",
           "normalizedQuery",
           "queryState",
-          "facets"
+          "facets",
+          "brandFacet"
         ]
       },
       "RouteView": {
@@ -15907,6 +15941,37 @@
           }
         },
         "required": ["kind", "items", "pageInfo", "evaluatedAt"]
+      },
+      "BrandFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "brandId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["brandId", "name", "count"]
+            }
+          }
+        },
+        "required": ["values"]
       }
     },
     "securitySchemes": {

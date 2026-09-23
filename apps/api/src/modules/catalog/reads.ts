@@ -77,15 +77,28 @@ export async function categoryProductIds(
   page: number,
   pageSize: number,
   sort?: 'priceAsc' | 'priceDesc',
-): Promise<{ total: number; ids: string[] }> {
-  if (!categoryIds.length) return { total: 0, ids: [] };
-  const where = sql`p.status='published' and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
+  brandId?: string,
+): Promise<{
+  total: number;
+  ids: string[];
+  brandCounts: Array<{ brandId: string; count: number }>;
+}> {
+  if (!categoryIds.length) return { total: 0, ids: [], brandCounts: [] };
+  const baseWhere = sql`p.status='published' and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
+  const where = brandId ? sql`${baseWhere} and p.brand_id=${brandId}` : baseWhere;
   const total = (
     await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
       tx,
     )
   ).rows[0]!.total;
   if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
+  const brandRows = (
+    await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
+      from product p join brand b on b.id=p.brand_id and b.status='active'
+      where ${baseWhere} and p.brand_id is not null
+      group by p.brand_id order by p.brand_id limit 101`.execute(tx)
+  ).rows;
+  if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
   const priceJoin = sort
     ? sql`left join lateral (
         select min(pp.selling_minor) sort_price
@@ -109,7 +122,11 @@ export async function categoryProductIds(
       tx,
     )
   ).rows.map((r) => r.id);
-  return { total, ids };
+  return {
+    total,
+    ids,
+    brandCounts: brandRows.map((row) => ({ brandId: row.brand_id, count: row.count })),
+  };
 }
 export async function affectedProducts(
   tx: TransactionContext,

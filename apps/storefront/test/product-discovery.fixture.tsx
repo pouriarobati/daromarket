@@ -45,6 +45,12 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
   category: { id: 'category', name: 'مکمل‌های آزمایشی' },
   breadcrumb: [],
   facets: [],
+  brandFacet: {
+    values: [
+      { brandId: 'brand', name: 'Example Brand', count: 1 },
+      { brandId: 'brand-2', name: 'برند دوم', count: 1 },
+    ],
+  },
   evaluatedAt,
   pageInfo: { page: 1, pageSize: 24, total: 5, pageCount: 2 },
   seo: {

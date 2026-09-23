@@ -29,6 +29,7 @@ let navigationFails = false;
 let sitemapFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
+const facetBrandId = '00000000-0000-4000-8000-000000000099';
 const homepageNavigation = {
   ...navigation,
   categories: [
@@ -100,13 +101,23 @@ const api = createServer((req, res) => {
   else if (url.pathname.endsWith('/categories/category/page')) {
     const page = Number(url.searchParams.get('page') ?? 1);
     const sort = url.searchParams.get('sort') ?? '';
-    if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
+    const brandId = url.searchParams.get('brandId') ?? '';
+    if (
+      page > 2 ||
+      (sort && !['priceAsc', 'priceDesc'].includes(sort)) ||
+      (brandId && brandId !== facetBrandId)
+    )
+      status = 404;
     else {
       const query = new URLSearchParams();
+      if (brandId) query.set('brandId', brandId);
       if (sort) query.set('sort', sort);
       if (page > 1) query.set('page', String(page));
       body = {
         ...category,
+        brandFacet: {
+          values: [{ brandId: facetBrandId, name: 'برند فیلتر', count: 2 }],
+        },
         items: emptyCategory ? [] : category.items,
         pageInfo: emptyCategory
           ? { ...category.pageInfo, page: 1, total: 0, pageCount: 0 }
@@ -114,7 +125,7 @@ const api = createServer((req, res) => {
         seo: {
           ...category.seo,
           canonicalPath: '/category/' + (query.size ? '?' + query.toString() : ''),
-          indexable: sort ? false : category.seo.indexable,
+          indexable: brandId || sort ? false : category.seo.indexable,
         },
       };
     }
@@ -403,6 +414,32 @@ try {
   assert.equal((await page.goto(origin + '/category/?sort=invalid')).status(), 404);
   assert.equal((await page.goto(origin + '/product/?sort=priceAsc')).status(), 404);
 
+  await page.goto(origin + '/category/?brandId=' + facetBrandId + '&sort=priceAsc');
+  assert.equal(await page.getByRole('navigation', { name: 'فیلتر برند' }).count(), 1);
+  assert.match(await page.locator('.brand-facet > summary').innerText(), /برند فیلتر/);
+  assert.match(
+    await page
+      .getByRole('navigation', { name: 'فیلتر برند' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    /برند فیلتر.*۲/,
+  );
+  assert.equal(
+    await page.getByRole('link', { name: 'حذف فیلتر برند' }).getAttribute('href'),
+    '/category/?sort=priceAsc',
+  );
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    '/category/?brandId=' + facetBrandId + '&sort=priceAsc&page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?brandId=' + facetBrandId + '&sort=priceAsc',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+  assert.equal((await page.goto(origin + '/category/?brandId=invalid')).status(), 404);
+  assert.equal((await page.goto(origin + '/product/?brandId=' + facetBrandId)).status(), 404);
+
   await page.goto(origin + '/brand/');
   assert.equal(await page.getByRole('heading', { level: 1, name: 'برند آزمایشی' }).count(), 1);
   assert.match(await page.locator('main').innerText(), /۲ محصول/);
@@ -489,7 +526,7 @@ try {
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [
         ...document.querySelectorAll(
-          '.discovery-sort a, .discovery-sort [aria-current=true], .plp__pagination a',
+          '.brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .plp__pagination a',
         ),
       ].map((link) => {
         const rect = link.getBoundingClientRect();

@@ -208,6 +208,9 @@ await test(
       const brand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
         name: 'Integration brand ' + suffix,
       });
+      const emptyBrand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
+        name: 'Empty integration brand ' + suffix,
+      });
       const categoryList = await request('GET', '/api/v1/admin/categories');
       assert.equal(categoryList.statusCode, 200);
       let category = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
@@ -718,6 +721,33 @@ await test(
         assert.match(categoryPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
         const categoryPriceDesc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceDesc');
         assert.equal(categoryPriceDesc.items[0]!.id, highestPricedProductId);
+        const categoryFacet = categoryPriceDesc.brandFacet.values.find(
+          (value) => value.brandId === brand.id,
+        );
+        assert.deepEqual(categoryFacet, {
+          brandId: brand.id,
+          name: brand.name,
+          count: 24,
+        });
+        const categoryByBrand = await ok('CategoryPage', 'GET', plpUrl + '?brandId=' + brand.id);
+        assert.equal(categoryByBrand.pageInfo.total, 24);
+        assert.equal(categoryByBrand.seo.indexable, false);
+        assert.match(categoryByBrand.seo.canonicalPath, /\?brandId=/);
+        const categoryEmptyBrand = await ok(
+          'CategoryPage',
+          'GET',
+          plpUrl + '?brandId=' + emptyBrand.id,
+        );
+        assert.equal(categoryEmptyBrand.pageInfo.total, 0);
+        assert.equal(categoryEmptyBrand.items.length, 0);
+        assert.deepEqual(
+          categoryEmptyBrand.brandFacet.values.find((value) => value.brandId === emptyBrand.id),
+          { brandId: emptyBrand.id, name: emptyBrand.name, count: 0 },
+        );
+        assert.deepEqual(
+          categoryEmptyBrand.brandFacet.values.find((value) => value.brandId === brand.id),
+          { brandId: brand.id, name: brand.name, count: 24 },
+        );
         const brandUrl = '/api/v1/storefront/brands/' + brand.id + '/page';
         queryCount = 0;
         const brandPage = await ok('BrandPage', 'GET', brandUrl);
@@ -839,6 +869,27 @@ await test(
         assert.equal(searchPriceAsc.items[0]!.id, product.id);
         const searchPriceDesc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceDesc');
         assert.equal(searchPriceDesc.items[0]!.id, highestPricedProductId);
+        assert.deepEqual(
+          searchPriceDesc.brandFacet.values.find((value) => value.brandId === brand.id),
+          { brandId: brand.id, name: brand.name, count: 24 },
+        );
+        const searchByBrand = await ok('SearchPage', 'GET', searchSortUrl + '&brandId=' + brand.id);
+        assert.equal(searchByBrand.pageInfo.total, 24);
+        const searchEmptyBrand = await ok(
+          'SearchPage',
+          'GET',
+          searchSortUrl + '&brandId=' + emptyBrand.id,
+        );
+        assert.equal(searchEmptyBrand.queryState, 'no_results');
+        assert.equal(searchEmptyBrand.pageInfo.total, 0);
+        assert.deepEqual(
+          searchEmptyBrand.brandFacet.values.find((value) => value.brandId === emptyBrand.id),
+          { brandId: emptyBrand.id, name: emptyBrand.name, count: 0 },
+        );
+        assert.deepEqual(
+          searchEmptyBrand.brandFacet.values.find((value) => value.brandId === brand.id),
+          { brandId: brand.id, name: brand.name, count: 24 },
+        );
         assert.equal((await request('GET', plpUrl + '?sort=invalid')).statusCode, 400);
         assert.equal((await request('GET', brandUrl + '?sort=invalid')).statusCode, 400);
         assert.equal((await request('GET', searchSortUrl + '&sort=invalid')).statusCode, 400);

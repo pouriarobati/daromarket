@@ -1883,6 +1883,7 @@ export interface components {
                 description: string;
                 indexable: boolean;
             };
+            brandFacet: components["schemas"]["BrandFacet"];
         };
         SearchPage: {
             items: components["schemas"]["ProductCard"][];
@@ -1908,6 +1909,7 @@ export interface components {
                     count: number;
                 }[];
             }[];
+            brandFacet: components["schemas"]["BrandFacet"];
         };
         RouteView: {
             /** @enum {string} */
@@ -2131,6 +2133,14 @@ export interface components {
             };
             /** Format: date-time */
             evaluatedAt: string;
+        };
+        BrandFacet: {
+            values: {
+                /** Format: uuid */
+                brandId: string;
+                name: string;
+                count: number;
+            }[];
         };
     };
     responses: never;
@@ -9225,6 +9235,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 sort?: "priceAsc" | "priceDesc";
+                brandId?: string;
             };
             header?: never;
             path: {
@@ -9342,6 +9353,7 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 sort?: "priceAsc" | "priceDesc";
+                brandId?: string;
             };
             header?: never;
             path?: never;

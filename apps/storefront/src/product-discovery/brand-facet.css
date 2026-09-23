@@ -1,0 +1,42 @@
+.brand-facet {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.brand-facet > summary {
+  min-block-size: var(--control-min-block-size);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+}
+
+.brand-facet nav {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.brand-facet__values {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brand-facet__option,
+.brand-facet__clear {
+  display: inline-flex;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.brand-facet a:hover {
+  text-decoration: underline;
+}
+
+.brand-facet [aria-current='true'] {
+  font-weight: var(--weight-medium);
+}

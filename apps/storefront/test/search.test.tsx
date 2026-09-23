@@ -16,10 +16,18 @@ const base: SearchPage = {
   normalizedQuery: 'ویتامین',
   queryState: 'results',
   facets: [],
+  brandFacet: {
+    values: [
+      { brandId: 'brand', name: 'Example Brand', count: 20 },
+      { brandId: 'brand-2', name: 'برند دوم', count: 6 },
+    ],
+  },
 };
 
-const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '') =>
-  renderToStaticMarkup(createElement(SearchResults, { data, requestId: 'req-search-test', sort }));
+const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '', brandId = '') =>
+  renderToStaticMarkup(
+    createElement(SearchResults, { data, requestId: 'req-search-test', sort, brandId }),
+  );
 
 await test('Search results reuse canonical ProductCard and preserve query pagination', () => {
   const html = render(base);
@@ -29,7 +37,8 @@ await test('Search results reuse canonical ProductCard and preserve query pagina
   assert.match(html, /تومان/);
   assert.match(html, /rel="next" href="\/search\?q=%D9%88/);
   assert.match(html, /%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86&amp;page=2"/);
-  assert.doesNotMatch(html, /autocomplete|suggest|پرفروش|فیلتر/);
+  assert.doesNotMatch(html, /autocomplete|suggest|پرفروش/);
+  assert.match(html, /aria-label="فیلتر برند"/);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
 });
 
@@ -47,6 +56,23 @@ await test('Search price sort preserves query and pagination state', () => {
   assert.match(html, /sort=priceAsc/);
   assert.match(html, /rel="prev" href="[^"]*sort=priceDesc/);
   assert.match(html, /rel="next" href="[^"]*sort=priceDesc[^"]*page=3/);
+});
+
+await test('Search Brand facet preserves query, sort and pagination state', () => {
+  const html = render(
+    {
+      ...base,
+      pageInfo: { page: 2, pageSize: 24, total: 20, pageCount: 2 },
+    },
+    'priceDesc',
+    'brand',
+  );
+  assert.match(html, /aria-label="فیلتر برند"/);
+  assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
+  assert.match(html, /href="[^"]*q=%D9%88[^"]*sort=priceDesc">حذف فیلتر برند/);
+  assert.match(html, /brandId=brand-2/);
+  assert.match(html, /href="[^"]*brandId=brand[^"]*">پیش‌فرض/);
+  assert.match(html, /rel="prev" href="[^"]*brandId=brand[^"]*sort=priceDesc/);
 });
 
 await test('Search empty query has explicit recovery state without product grid', () => {
@@ -75,4 +101,34 @@ await test('Search no-results preserves the user query and no pagination', () =>
   assert.match(html, /دارومارکتناموجودzzq987/);
   assert.doesNotMatch(html, /صفحه‌بندی نتایج جستجو/);
   assert.doesNotMatch(html, /class="product-grid"/);
+});
+
+await test('Search Brand facet preserves query, sort and pagination state', () => {
+  const html = render(
+    { ...base, pageInfo: { page: 2, pageSize: 24, total: 20, pageCount: 3 } },
+    'priceDesc',
+    'brand',
+  );
+  assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
+  assert.match(html, /حذف فیلتر برند/);
+  assert.match(html, /brandId=brand-2/);
+  assert.match(html, /href="[^"]*brandId=brand[^"]*">پیش‌فرض/);
+  assert.match(html, /rel="prev" href="[^"]*brandId=brand[^"]*sort=priceDesc/);
+  assert.match(html, /rel="next" href="[^"]*brandId=brand[^"]*sort=priceDesc[^"]*page=3/);
+});
+
+await test('Search filtered no-results keeps Brand recovery control', () => {
+  const html = render(
+    {
+      ...base,
+      items: [],
+      pageInfo: { page: 1, pageSize: 24, total: 0, pageCount: 0 },
+      queryState: 'no_results',
+    },
+    '',
+    'brand',
+  );
+  assert.match(html, /با فیلتر برند فعلی/);
+  assert.match(html, /حذف فیلتر برند/);
+  assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
 });

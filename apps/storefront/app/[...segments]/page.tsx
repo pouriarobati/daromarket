@@ -17,9 +17,11 @@ const load = cache(
     page: string,
     selected: string,
     sort: DiscoveryPriceSort,
+    brandId: string,
     hasPage: boolean,
     hasSelected: boolean,
     hasSort: boolean,
+    hasBrand: boolean,
   ) => {
     const config = loadStorefrontConfig(),
       client = createCommerceClient(config.apiOrigin);
@@ -29,13 +31,13 @@ const load = cache(
       if (!route.resourceId) notFound();
       const response =
         route.kind === 'product'
-          ? hasPage || hasSort
+          ? hasPage || hasSort || hasBrand
             ? notFound()
             : await client.request('storefront.product', {
                 params: { id: route.resourceId },
                 ...(hasSelected ? { query: { selectedSkuId: selected } } : {}),
               })
-          : hasSelected || !/^[1-9][0-9]{0,3}$/.test(page)
+          : hasSelected || !/^[1-9][0-9]{0,3}$/.test(page) || (route.kind === 'brand' && hasBrand)
             ? notFound()
             : await client.request(
                 route.kind === 'category' ? 'storefront.category' : 'storefront.brand',
@@ -44,12 +46,13 @@ const load = cache(
                   query: {
                     page: Number(page),
                     ...(sort ? { sort } : {}),
+                    ...(route.kind === 'category' && brandId ? { brandId } : {}),
                   },
                 },
               );
       const value = response.body;
       if (value.seo.path !== path) permanentRedirect(value.seo.path);
-      return { value, requestId: response.headers.get('x-request-id') ?? '', sort };
+      return { value, requestId: response.headers.get('x-request-id') ?? '', sort, brandId };
     } catch (error) {
       if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
       throw error;
@@ -60,21 +63,30 @@ async function data(props: Props) {
   const { segments } = await props.params,
     query = await props.searchParams;
   if (
-    Object.keys(query).some((key) => !['page', 'selectedSkuId', 'sort'].includes(key)) ||
+    Object.keys(query).some((key) => !['page', 'selectedSkuId', 'sort', 'brandId'].includes(key)) ||
     Object.values(query).some(Array.isArray)
   )
     notFound();
   const rawSort = typeof query['sort'] === 'string' ? query['sort'] : '';
   if (rawSort && rawSort !== 'priceAsc' && rawSort !== 'priceDesc') notFound();
+  const rawBrandId = typeof query['brandId'] === 'string' ? query['brandId'] : '';
+  if (
+    rawBrandId &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawBrandId)
+  )
+    notFound();
   const sort = rawSort as DiscoveryPriceSort;
+  const brandId = rawBrandId.toLowerCase();
   return load(
     '/' + segments.map(encodeURIComponent).join('/') + '/',
     typeof query['page'] === 'string' ? query['page'] : '1',
     typeof query['selectedSkuId'] === 'string' ? query['selectedSkuId'] : '',
     sort,
+    brandId,
     query['page'] !== undefined,
     query['selectedSkuId'] !== undefined,
     query['sort'] !== undefined,
+    query['brandId'] !== undefined,
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -87,7 +99,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 export default async function Page(props: Props) {
-  const { value, requestId, sort } = await data(props);
+  const { value, requestId, sort, brandId } = await data(props);
   return (
     <StorefrontShell currentPath={value.seo.path}>
       {'product' in value ? (
@@ -107,7 +119,7 @@ export default async function Page(props: Props) {
           ))}
         </>
       ) : 'category' in value ? (
-        <CategoryContent data={value} requestId={requestId} sort={sort} />
+        <CategoryContent data={value} requestId={requestId} sort={sort} brandId={brandId} />
       ) : (
         <BrandContent data={value} requestId={requestId} sort={sort} />
       )}

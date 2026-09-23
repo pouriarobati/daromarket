@@ -5,12 +5,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CategoryContent } from '../src/CommerceDocument.js';
 import { productDiscoveryCategory } from './product-discovery.fixture.js';
 
-const render = (data: typeof productDiscoveryCategory, sort: '' | 'priceAsc' | 'priceDesc' = '') =>
+const render = (
+  data: typeof productDiscoveryCategory,
+  sort: '' | 'priceAsc' | 'priceDesc' = '',
+  brandId = '',
+) =>
   renderToStaticMarkup(
     createElement(CategoryContent, {
       data,
       requestId: 'req-plp-test',
       sort,
+      brandId,
     }),
   );
 
@@ -62,4 +67,37 @@ await test('PLP empty category is distinct from a product grid', () => {
   assert.match(html, /هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد/);
   assert.doesNotMatch(html, /class="product-grid"/);
   assert.doesNotMatch(html, /aria-label="صفحه‌بندی"/);
+});
+
+await test('PLP Brand facet preserves sort and pagination URL state', () => {
+  const html = render(
+    {
+      ...productDiscoveryCategory,
+      pageInfo: { page: 2, pageSize: 24, total: 25, pageCount: 3 },
+    },
+    'priceAsc',
+    'brand',
+  );
+  assert.match(html, /aria-label="فیلتر برند"/);
+  assert.match(html, /aria-current="true">Example Brand \(۱\)/);
+  assert.match(html, /href="\/category\/\?sort=priceAsc">حذف فیلتر برند/);
+  assert.match(html, /brandId=brand-2&amp;sort=priceAsc/);
+  assert.match(html, /href="\/category\/\?brandId=brand">پیش‌فرض/);
+  assert.match(html, /rel="prev" href="\/category\/\?brandId=brand&amp;sort=priceAsc"/);
+  assert.match(html, /rel="next" href="[^"]*brandId=brand[^"]*sort=priceAsc[^"]*page=3/);
+});
+
+await test('PLP filtered zero state keeps Brand recovery controls', () => {
+  const html = render(
+    {
+      ...productDiscoveryCategory,
+      items: [],
+      pageInfo: { page: 1, pageSize: 24, total: 0, pageCount: 0 },
+    },
+    '',
+    'brand',
+  );
+  assert.match(html, /محصولی با این برند در دسته‌بندی پیدا نشد/);
+  assert.match(html, /حذف فیلتر برند/);
+  assert.match(html, /aria-current="true">Example Brand \(۱\)/);
 });

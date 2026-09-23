@@ -56,6 +56,9 @@ export const category: S['CategoryPage'] = {
   category: { id: 'category', name: navigation.categories[0]!.name },
   breadcrumb: [],
   facets: [],
+  brandFacet: {
+    values: [{ brandId: navigation.brands[0]!.id, name: navigation.brands[0]!.name, count: 2 }],
+  },
   evaluatedAt,
   pageInfo: { page: 1, pageSize: 24, total: 2, pageCount: 2 },
   seo: {

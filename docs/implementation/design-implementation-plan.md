@@ -164,6 +164,19 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Validation:** contract generation, API lint/typecheck + 8 tests, Storefront lint/typecheck + 45 tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
 - **Definition of Done:** satisfied for the current Product/Category/Brand technical SEO subset. Final SEO migration/redirect mapping, Search Console/deployment and additional owner kinds remain later gates.
 
+## 12 - Brand Facet / Filter
+
+**Phase 12 closure, completed 2026-09-23: PASS for the supported single-select Brand facet subset.** [Implementation](phase-12-brand-facet-filter.md) and [validation](../testing/phase-12-validation.md) record the delivered runtime scope.
+
+- **Delivered capability:** optional active `brandId` filter on Category and product Search with bounded `BrandFacet` values.
+- **Count semantics:** disjunctive Brand counts are computed from the unfiltered base result set; the active zero-result Brand remains visible with count `0` for recovery.
+- **Storefront:** SSR/native `<details>` facet; selecting/clearing resets to page 1 while sort and pagination preserve Brand state.
+- **SEO:** filtered Category variants are `noindex,follow` with deterministic self canonicals; Search retains its existing noindex policy; faceted URLs stay out of sitemaps.
+- **Preservation:** no migration/dependency/Admin/ProductCard/PDP/Technical SEO authority change.
+- **Explicit exclusions:** multi-select Brand OR, availability/attribute/discount facets, indexable faceted landings and facet caching/SLO claims.
+- **Validation:** generated contracts, API/Storefront lint+typecheck, Storefront 50/50 tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
+- **Definition of Done:** satisfied for the bounded Brand facet subset. Next gate is SEO migration/redirect-map preparation.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.

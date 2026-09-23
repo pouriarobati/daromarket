@@ -74,6 +74,7 @@ await test('existing category SSR presents exact Toman, current zero-stock facts
     category: { id: 'category', name: 'دسته آزمایشی' },
     breadcrumb: [],
     facets: [],
+    brandFacet: { values: [] },
     pageInfo: { page: 1, pageSize: 24, pageCount: 2, total: 2 },
     evaluatedAt: '2026-09-15T00:00:00Z',
     seo: {

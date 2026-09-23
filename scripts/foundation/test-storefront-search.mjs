@@ -15,6 +15,8 @@ const output = resolve(root, 'test-results/phase-07-search');
 await mkdir(output, { recursive: true });
 const requests = [];
 const noResult = 'دارومارکتناموجودzzq987';
+const facetBrandId = '00000000-0000-4000-8000-000000000099';
+const emptyBrandId = '00000000-0000-4000-8000-000000000098';
 const api = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   requests.push(url.pathname + url.search);
@@ -25,8 +27,14 @@ const api = createServer((req, res) => {
     const q = url.searchParams.get('q') ?? '';
     const page = Number(url.searchParams.get('page') ?? 1);
     const sort = url.searchParams.get('sort') ?? '';
+    const brandId = url.searchParams.get('brandId') ?? '';
     if (q === '__outage__') status = 503;
-    else if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
+    else if (
+      page > 2 ||
+      (sort && !['priceAsc', 'priceDesc'].includes(sort)) ||
+      (brandId && ![facetBrandId, emptyBrandId].includes(brandId))
+    )
+      status = 404;
     else if (!q.trim())
       body = {
         items: [],
@@ -36,8 +44,9 @@ const api = createServer((req, res) => {
         normalizedQuery: '',
         queryState: 'empty',
         facets: [],
+        brandFacet: { values: [] },
       };
-    else if (q === noResult)
+    else if (q === noResult || brandId === emptyBrandId)
       body = {
         items: [],
         pageInfo: { page: 1, pageSize: 24, total: 0, pageCount: 0 },
@@ -46,16 +55,27 @@ const api = createServer((req, res) => {
         normalizedQuery: q,
         queryState: 'no_results',
         facets: [],
+        brandFacet: {
+          values: [
+            { brandId: facetBrandId, name: 'برند فیلتر', count: 26 },
+            ...(brandId === emptyBrandId
+              ? [{ brandId: emptyBrandId, name: 'برند بدون نتیجه', count: 0 }]
+              : []),
+          ],
+        },
       };
     else
       body = {
         items: category.items,
-        pageInfo: { page, pageSize: 24, total: 26, pageCount: 2 },
+        pageInfo: { page, pageSize: 24, total: brandId ? 20 : 26, pageCount: 2 },
         evaluatedAt: category.evaluatedAt,
         query: q,
         normalizedQuery: q.replaceAll('ي', 'ی'),
         queryState: 'results',
         facets: [],
+        brandFacet: {
+          values: [{ brandId: facetBrandId, name: 'برند فیلتر', count: 26 }],
+        },
       };
   } else status = 404;
   res.writeHead(status, {
@@ -155,6 +175,50 @@ try {
     'پیش‌فرض',
   );
   assert.match(await page.getByRole('link', { name: 'صفحه بعد' }).getAttribute('href'), /page=2/);
+  assert.equal(await page.locator('.brand-facet > summary').count(), 1);
+  assert.equal(await page.locator('.brand-facet > summary').innerText(), 'فیلتر برند');
+
+  response = await page.goto(
+    origin +
+      '/search?q=' +
+      encodeURIComponent('ويتامين') +
+      '&brandId=' +
+      facetBrandId +
+      '&sort=priceAsc',
+  );
+  assert.equal(response.status(), 200);
+  assert.match(await page.locator('.brand-facet > summary').innerText(), /برند فیلتر/);
+  assert.match(
+    await page
+      .getByRole('navigation', { name: 'فیلتر برند' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    /برند فیلتر.*۲۶/,
+  );
+  assert.match(
+    await page.getByRole('link', { name: 'حذف فیلتر برند' }).getAttribute('href'),
+    /sort=priceAsc/,
+  );
+  assert.match(
+    await page.getByRole('link', { name: 'صفحه بعد' }).getAttribute('href'),
+    /brandId=.*sort=priceAsc.*page=2/,
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+
+  response = await page.goto(
+    origin + '/search?q=' + encodeURIComponent('ويتامين') + '&brandId=' + emptyBrandId,
+  );
+  assert.equal(response.status(), 200);
+  assert.equal(await page.getByRole('heading', { level: 2, name: 'محصولی پیدا نشد' }).count(), 1);
+  assert.match(await page.locator('main').innerText(), /با فیلتر برند فعلی/);
+  assert.match(
+    await page
+      .getByRole('navigation', { name: 'فیلتر برند' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    /برند بدون نتیجه.*۰/,
+  );
+  assert.equal(await page.locator('.product-card').count(), 0);
 
   response = await page.goto(
     origin + '/search?q=' + encodeURIComponent('ويتامين') + '&sort=priceDesc&page=2',
@@ -183,6 +247,7 @@ try {
     '/search?q=a&q=b',
     '/search?unknown=1',
     '/search?q=vitamin&sort=invalid',
+    '/search?q=vitamin&brandId=invalid',
     '/search?q=' + 'x'.repeat(201),
   ]) {
     response = await page.goto(origin + path);
@@ -205,7 +270,7 @@ try {
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [
         ...document.querySelectorAll(
-          '.shell-search button, .discovery-sort a, .discovery-sort [aria-current=true], .search-page__pagination a',
+          '.shell-search button, .brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .search-page__pagination a',
         ),
       ].map((el) => {
         const rect = el.getBoundingClientRect();

@@ -653,6 +653,7 @@ export function registerCommerce(
                     query['page'] as number | undefined,
                     query['pageSize'] as number | undefined,
                     query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                    query['brandId'] as string | undefined,
                   ),
                 };
               if (op === 'storefront.category')
@@ -664,6 +665,7 @@ export function registerCommerce(
                     query['page'] as number | undefined,
                     query['pageSize'] as number | undefined,
                     query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                    query['brandId'] as string | undefined,
                   ),
                 };
               if (op === 'storefront.brand')

@@ -76,17 +76,19 @@ export async function searchProductIds(
   page: number,
   pageSize: number,
   sort?: 'priceAsc' | 'priceDesc',
+  brandId?: string,
 ): Promise<{
   normalizedQuery: string;
   total: number;
   ids: string[];
+  brandCounts: Array<{ brandId: string; count: number }>;
   queryState: 'results' | 'no_results' | 'empty';
 }> {
   if ([...input].length > 200) throw new DomainError('ValidationError');
   const normalized = normalizePersian(input);
   if (!normalized.primary) {
     if (page !== 1) throw new DomainError('ResourceNotFound');
-    return { normalizedQuery: '', total: 0, ids: [], queryState: 'empty' };
+    return { normalizedQuery: '', total: 0, ids: [], brandCounts: [], queryState: 'empty' };
   }
   const control = (
     await sql<{ active_generation_id: string; normalization_version: string; state: string }>`
@@ -102,7 +104,7 @@ export async function searchProductIds(
     throw new DomainError('ServiceUnavailable');
 
   const titlePrefix = prefixPattern(normalized.primary);
-  const predicate = sql`sd.generation_id=${control.active_generation_id}
+  const basePredicate = sql`sd.generation_id=${control.active_generation_id}
     and sd.resource_kind='product' and sd.visible
     and p.status='published' and r.status='active' and r.kind='product' and r.product_id=p.id
     and (
@@ -110,6 +112,18 @@ export async function searchProductIds(
       or sd.title_normalized like ${titlePrefix} escape '!'
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
     )`;
+  const predicate = brandId ? sql`${basePredicate} and p.brand_id=${brandId}` : basePredicate;
+  const brandRows = (
+    await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      join brand b on b.id=p.brand_id and b.status='active'
+      where ${basePredicate} and p.brand_id is not null
+      group by p.brand_id order by p.brand_id limit 101`.execute(tx)
+  ).rows;
+  if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
+  const brandCounts = brandRows.map((row) => ({ brandId: row.brand_id, count: row.count }));
   const total = (
     await sql<{ total: number }>`select count(*)::int total
       from search_document sd
@@ -120,7 +134,13 @@ export async function searchProductIds(
   const pageCount = Math.ceil(total / pageSize);
   if (page > Math.max(1, pageCount)) throw new DomainError('ResourceNotFound');
   if (!total)
-    return { normalizedQuery: normalized.primary, total: 0, ids: [], queryState: 'no_results' };
+    return {
+      normalizedQuery: normalized.primary,
+      total: 0,
+      ids: [],
+      brandCounts,
+      queryState: 'no_results',
+    };
 
   const priceJoin = sort
     ? sql`left join lateral (
@@ -154,7 +174,7 @@ export async function searchProductIds(
       order by ${order}
       limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)
   ).rows.map((row) => row.id);
-  return { normalizedQuery: normalized.primary, total, ids, queryState: 'results' };
+  return { normalizedQuery: normalized.primary, total, ids, brandCounts, queryState: 'results' };
 }
 
 export async function provisionSearch(tx: TransactionContext): Promise<void> {

@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { DiscoverySort, type DiscoveryPriceSort } from '../product-discovery/DiscoverySort.tsx';
+import { BrandFacet } from '../product-discovery/BrandFacet.tsx';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 
 type SearchPage = components['schemas']['SearchPage'];
@@ -8,9 +9,15 @@ function formatFaInteger(value: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
 }
 
-function searchStateHref(query: string, sort: DiscoveryPriceSort, page: number): string {
+function searchStateHref(
+  query: string,
+  brandId: string,
+  sort: DiscoveryPriceSort,
+  page: number,
+): string {
   const params = new URLSearchParams();
   if (query) params.set('q', query);
+  if (brandId) params.set('brandId', brandId);
   if (sort) params.set('sort', sort);
   if (page > 1) params.set('page', String(page));
   const value = params.toString();
@@ -21,10 +28,12 @@ export function SearchResults({
   data,
   requestId,
   sort = '',
+  brandId = '',
 }: {
   data: SearchPage;
   requestId: string;
   sort?: DiscoveryPriceSort;
+  brandId?: string;
 }) {
   const { page, total, pageCount } = data.pageInfo;
   const displayQuery = data.query.trim() || data.normalizedQuery;
@@ -50,17 +59,28 @@ export function SearchResults({
       {data.queryState === 'no_results' && (
         <section className="search-page__state" aria-labelledby="search-no-results-heading">
           <h2 id="search-no-results-heading">محصولی پیدا نشد</h2>
-          <p>برای «{displayQuery}» نتیجه‌ای در محصولات منتشرشده پیدا نشد.</p>
+          <p>
+            برای «{displayQuery}»{brandId ? ' با فیلتر برند فعلی' : ''} نتیجه‌ای در محصولات منتشرشده
+            پیدا نشد.
+          </p>
           <a href="/#categories">مشاهده دسته‌بندی‌ها</a>
         </section>
+      )}
+      {data.queryState !== 'empty' && (
+        <BrandFacet
+          facet={data.brandFacet}
+          activeBrandId={brandId}
+          allHref={searchStateHref(data.query, '', sort, 1)}
+          brandHref={(nextBrandId) => searchStateHref(data.query, nextBrandId, sort, 1)}
+        />
       )}
       {data.queryState === 'results' && (
         <>
           <DiscoverySort
             active={sort}
-            defaultHref={searchStateHref(data.query, '', 1)}
-            ascendingHref={searchStateHref(data.query, 'priceAsc', 1)}
-            descendingHref={searchStateHref(data.query, 'priceDesc', 1)}
+            defaultHref={searchStateHref(data.query, brandId, '', 1)}
+            ascendingHref={searchStateHref(data.query, brandId, 'priceAsc', 1)}
+            descendingHref={searchStateHref(data.query, brandId, 'priceDesc', 1)}
           />
           <ul className="product-grid" role="list">
             {data.items.map((product, index) => (
@@ -73,7 +93,7 @@ export function SearchResults({
           {pageCount > 1 && (
             <nav className="search-page__pagination" aria-label="صفحه‌بندی نتایج جستجو">
               {page > 1 && (
-                <a rel="prev" href={searchStateHref(data.query, sort, page - 1)}>
+                <a rel="prev" href={searchStateHref(data.query, brandId, sort, page - 1)}>
                   صفحه قبل
                 </a>
               )}
@@ -81,7 +101,7 @@ export function SearchResults({
                 صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
               </span>
               {page < pageCount && (
-                <a rel="next" href={searchStateHref(data.query, sort, page + 1)}>
+                <a rel="next" href={searchStateHref(data.query, brandId, sort, page + 1)}>
                   صفحه بعد
                 </a>
               )}
