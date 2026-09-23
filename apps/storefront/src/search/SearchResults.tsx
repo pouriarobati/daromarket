@@ -1,0 +1,78 @@
+import type { components } from '@daromarket/api-client';
+import { ProductCard } from '../product-discovery/ProductCard.tsx';
+
+type SearchPage = components['schemas']['SearchPage'];
+
+function formatFaInteger(value: number): string {
+  return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
+}
+
+function pageHref(query: string, page: number): string {
+  const params = new URLSearchParams();
+  if (query) params.set('q', query);
+  if (page > 1) params.set('page', String(page));
+  const value = params.toString();
+  return value ? '/search?' + value : '/search';
+}
+
+export function SearchResults({ data, requestId }: { data: SearchPage; requestId: string }) {
+  const { page, total, pageCount } = data.pageInfo;
+  const displayQuery = data.query.trim() || data.normalizedQuery;
+  return (
+    <div className="search-page">
+      <header className="search-page__header">
+        <h1>جستجوی محصولات</h1>
+        {data.queryState === 'results' && (
+          <p>
+            {formatFaInteger(total)} محصول برای «{displayQuery}»
+          </p>
+        )}
+      </header>
+
+      {data.queryState === 'empty' && (
+        <section className="search-page__state" aria-labelledby="search-empty-heading">
+          <h2 id="search-empty-heading">عبارت جستجو را وارد کنید</h2>
+          <p>نام محصول، برند، دسته‌بندی یا کد SKU را در کادر جستجو وارد کنید.</p>
+          <a href="/#categories">مشاهده دسته‌بندی‌ها</a>
+        </section>
+      )}
+
+      {data.queryState === 'no_results' && (
+        <section className="search-page__state" aria-labelledby="search-no-results-heading">
+          <h2 id="search-no-results-heading">محصولی پیدا نشد</h2>
+          <p>برای «{displayQuery}» نتیجه‌ای در محصولات منتشرشده پیدا نشد.</p>
+          <a href="/#categories">مشاهده دسته‌بندی‌ها</a>
+        </section>
+      )}
+      {data.queryState === 'results' && (
+        <>
+          <ul className="product-grid" role="list">
+            {data.items.map((product, index) => (
+              <li key={product.id}>
+                <ProductCard product={product} requestId={requestId} primary={index === 0} />
+              </li>
+            ))}
+          </ul>
+
+          {pageCount > 1 && (
+            <nav className="search-page__pagination" aria-label="صفحه‌بندی نتایج جستجو">
+              {page > 1 && (
+                <a rel="prev" href={pageHref(data.query, page - 1)}>
+                  صفحه قبل
+                </a>
+              )}
+              <span aria-current="page">
+                صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
+              </span>
+              {page < pageCount && (
+                <a rel="next" href={pageHref(data.query, page + 1)}>
+                  صفحه بعد
+                </a>
+              )}
+            </nav>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

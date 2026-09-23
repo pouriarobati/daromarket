@@ -42,3 +42,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 [validate-phase06g.py](validate-phase06g.py) is the current supported-Homepage offline gate. It freezes dependencies/API/backend and completed Product/PLP/PDP surfaces against the 06F baseline, checks direct API-ordered Category rendering, unsupported-module omission, local documentation links/anchors and `git diff --check`. Runtime/browser evidence remains separate in [Phase 06G validation](../docs/testing/phase-06g-validation.md).
 
 [validate-phase06f.py](validate-phase06f.py) retains the informational-PDP scope against the completed 06E baseline; [validate-phase06e.py](validate-phase06e.py) retains the supported-PLP scope against 06D. Historical Phase 06A–06G validators retain their original phase scope and must not be weakened to accept later changes.
+
+## Phase 07 Public Search
+
+[validate-phase07.py](validate-phase07.py) is the current product-only Public Search scope/preservation gate against the completed 06G baseline. It freezes dependencies, Admin and completed Product/PLP/PDP/Home surfaces; restricts the API/database changes to the Search capability and migration 0006; verifies `fa-search-v1`, owner hydration, SSR `noindex` Search UI and the dedicated browser harness; and runs `git diff --check`. Runtime evidence is recorded in [Phase 07 validation](../docs/testing/phase-07-validation.md).

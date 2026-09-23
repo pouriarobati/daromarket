@@ -2,6 +2,9 @@ import { sql } from 'kysely';
 import { randomUUID } from 'node:crypto';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requiredRow } from '../../foundation/domain-error.js';
+
+export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
+
 export function normalizePersian(input: string): { primary: string; alternate: string } {
   if (
     input.length > 50000 ||
@@ -62,11 +65,81 @@ export async function projectProduct(
     values(${control.building_generation_id},'product',${input.id},1) on conflict(generation_id,resource_kind,resource_id)
     do update set change_version=search_dirty_key.change_version+1,changed_at=now()`.execute(tx);
 }
+
+export async function searchProductIds(
+  tx: TransactionContext,
+  input: string,
+  page: number,
+  pageSize: number,
+): Promise<{
+  normalizedQuery: string;
+  total: number;
+  ids: string[];
+  queryState: 'results' | 'no_results' | 'empty';
+}> {
+  if ([...input].length > 200) throw new DomainError('ValidationError');
+  const normalized = normalizePersian(input);
+  if (!normalized.primary) {
+    if (page !== 1) throw new DomainError('ResourceNotFound');
+    return { normalizedQuery: '', total: 0, ids: [], queryState: 'empty' };
+  }
+  const control = (
+    await sql<{ active_generation_id: string; normalization_version: string; state: string }>`
+      select sc.active_generation_id,sg.normalization_version,sg.state
+      from search_control sc join search_generation sg on sg.id=sc.active_generation_id
+      where sc.scope_code='public'`.execute(tx)
+  ).rows[0];
+  if (
+    !control ||
+    control.state !== 'active' ||
+    control.normalization_version !== SEARCH_NORMALIZATION_VERSION
+  )
+    throw new DomainError('ServiceUnavailable');
+
+  const predicate = sql`sd.generation_id=${control.active_generation_id}
+    and sd.resource_kind='product' and sd.visible
+    and p.status='published' and r.status='active' and r.kind='product' and r.product_id=p.id
+    and (
+      sd.title_normalized=${normalized.primary}
+      or left(sd.title_normalized,char_length(${normalized.primary}))=${normalized.primary}
+      or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
+    )`;
+  const total = (
+    await sql<{ total: number }>`select count(*)::int total
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      where ${predicate}`.execute(tx)
+  ).rows[0]!.total;
+  const pageCount = Math.ceil(total / pageSize);
+  if (page > Math.max(1, pageCount)) throw new DomainError('ResourceNotFound');
+  if (!total)
+    return { normalizedQuery: normalized.primary, total: 0, ids: [], queryState: 'no_results' };
+
+  const ids = (
+    await sql<{ id: string }>`select sd.resource_id id
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      where ${predicate}
+      order by
+        case
+          when sd.title_normalized=${normalized.primary} then 0
+          when left(sd.title_normalized,char_length(${normalized.primary}))=${normalized.primary} then 1
+          else 2
+        end,
+        ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,
+        sd.resource_id
+      limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)
+  ).rows.map((row) => row.id);
+  return { normalizedQuery: normalized.primary, total, ids, queryState: 'results' };
+}
+
 export async function provisionSearch(tx: TransactionContext): Promise<void> {
   const id = randomUUID();
   const exists = await sql`select id from search_control where scope_code='public'`.execute(tx);
   if (exists.rows.length) return;
-  await sql`insert into search_generation(id,normalization_version,schema_version,state,activated_at) values(${id},'fa-retrieval-v1',1,'active',now())`.execute(
+  await sql`insert into search_generation(id,normalization_version,schema_version,state,activated_at) values(${id},${SEARCH_NORMALIZATION_VERSION},1,'active',now())`.execute(
     tx,
   );
   await sql`insert into search_control(id,scope_code,active_generation_id) values(${randomUUID()},'public',${id})`.execute(

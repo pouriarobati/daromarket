@@ -8,6 +8,7 @@ import '../src/product-discovery/product-card.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';
+import '../src/search/search.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

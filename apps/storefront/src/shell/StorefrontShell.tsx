@@ -20,9 +20,11 @@ function Navigation({ currentPath, label }: { currentPath?: string | undefined; 
 export function StorefrontShell({
   children,
   currentPath,
+  searchQuery = '',
 }: {
   children: ReactNode;
   currentPath?: string | undefined;
+  searchQuery?: string | undefined;
 }) {
   return (
     <div className="storefront-shell">
@@ -34,6 +36,20 @@ export function StorefrontShell({
           <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
             دارومارکت
           </a>
+          <form className="shell-search" role="search" action="/search" method="get">
+            <label htmlFor="storefront-search">جستجوی محصولات</label>
+            <div className="shell-search__controls">
+              <input
+                id="storefront-search"
+                name="q"
+                type="search"
+                maxLength={200}
+                defaultValue={searchQuery}
+                placeholder="نام محصول، برند یا کد SKU"
+              />
+              <button type="submit">جستجو</button>
+            </div>
+          </form>
         </div>
         <div className="shell-navigation">
           <div className="ui-container">

@@ -252,6 +252,10 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/storefront/categories/{id}/page"
   },
+  "storefront.search.products": {
+    "method": "GET",
+    "path": "/api/v1/storefront/search/products"
+  },
   "admin.seo.namespaces": {
     "method": "GET",
     "path": "/api/v1/admin/route-namespaces"

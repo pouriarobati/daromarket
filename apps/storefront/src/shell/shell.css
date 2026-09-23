@@ -15,7 +15,32 @@
   border-block-end: var(--border-width) solid var(--color-border);
 }
 .shell-identity {
+  display: grid;
+  gap: var(--space-4);
   padding-block: var(--space-4);
+}
+.shell-search {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.shell-search > label {
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--weight-medium);
+}
+.shell-search__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+.shell-search input,
+.shell-search button {
+  min-block-size: var(--control-min-block-size);
+}
+.shell-search input {
+  min-inline-size: 0;
+  inline-size: 100%;
 }
 .shell-brand {
   display: inline-flex;
@@ -104,6 +129,14 @@
 }
 /* Canonical wide boundary; no new breakpoint or token value. */
 @media (min-width: 64rem) {
+  .shell-identity {
+    grid-template-columns: auto minmax(20rem, 1fr);
+    align-items: end;
+  }
+  .shell-search {
+    max-inline-size: var(--layout-prose);
+    justify-self: stretch;
+  }
   .shell-header .shell-links {
     display: flex;
   }

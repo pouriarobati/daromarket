@@ -631,15 +631,27 @@ export function registerCommerce(
                     query['selectedSkuId'] as string | undefined,
                   ),
                 };
-              return {
-                body: await storefront.categoryPage(
-                  tx,
-                  request.params['id']!,
-                  security,
-                  query['page'] as number | undefined,
-                  query['pageSize'] as number | undefined,
-                ),
-              };
+              if (op === 'storefront.search.products')
+                return {
+                  body: await storefront.searchPage(
+                    tx,
+                    typeof query['q'] === 'string' ? query['q'] : '',
+                    security,
+                    query['page'] as number | undefined,
+                    query['pageSize'] as number | undefined,
+                  ),
+                };
+              if (op === 'storefront.category')
+                return {
+                  body: await storefront.categoryPage(
+                    tx,
+                    request.params['id']!,
+                    security,
+                    query['page'] as number | undefined,
+                    query['pageSize'] as number | undefined,
+                  ),
+                };
+              throw new DomainError('ResourceNotFound');
             });
           } else {
             if (unsafe)

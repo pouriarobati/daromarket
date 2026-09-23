@@ -523,6 +523,44 @@ await test(
       assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
       assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
       assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
+      const search = await ok(
+        'SearchPage',
+        'GET',
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent('آزمايشی'),
+      );
+      assert.equal(search.queryState, 'results');
+      assert.equal(search.normalizedQuery, 'آزمایشی');
+      assert.ok(search.items.some((item) => item.id === product.id));
+      assert.equal(
+        search.items.find((item) => item.id === product.id)!.offer?.selling?.minor,
+        '12350',
+      );
+      const emptySearch = await ok('SearchPage', 'GET', '/api/v1/storefront/search/products');
+      assert.deepEqual(
+        {
+          state: emptySearch.queryState,
+          total: emptySearch.pageInfo.total,
+          items: emptySearch.items.length,
+        },
+        { state: 'empty', total: 0, items: 0 },
+      );
+      const missingSearch = await ok(
+        'SearchPage',
+        'GET',
+        '/api/v1/storefront/search/products?q=دارومارکتناموجودzzq987',
+      );
+      assert.equal(missingSearch.queryState, 'no_results');
+      assert.equal(missingSearch.pageInfo.total, 0);
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/search/products?q=دارومارکتناموجودzzq987&page=2'))
+          .statusCode,
+        404,
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/search/products?q=' + 'x'.repeat(201)))
+          .statusCode,
+        400,
+      );
       const timings: number[] = [];
       let maxQueries = 0;
       for (let sample = 0; sample < 20; sample++) {

@@ -15,6 +15,7 @@ import {
 } from '../modules/taxonomy/application.js';
 import { currentPrices } from '../modules/pricing/application.js';
 import { availability } from '../modules/inventory/application.js';
+import { searchProductIds } from '../modules/search/application.js';
 import {
   findRoute,
   ownerRoute,
@@ -151,6 +152,33 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
     );
   return { products, brands, routes, offers, media };
 }
+
+function productCards(
+  ids: string[],
+  f: Awaited<ReturnType<typeof facts>>,
+): Schemas['ProductCard'][] {
+  return ids.map((id) => {
+    const p = requiredRow(f.products.find((product) => product.id === id));
+    const offers = (f.offers.get(id) ?? [])
+      .map((sku) => sku.offer)
+      .sort((a, b) => {
+        if (a.selling === null) return b.selling === null ? a.skuId.localeCompare(b.skuId) : 1;
+        if (b.selling === null) return -1;
+        const x = BigInt(a.selling.minor);
+        const y = BigInt(b.selling.minor);
+        return x === y ? a.skuId.localeCompare(b.skuId) : x < y ? -1 : 1;
+      });
+    return {
+      id,
+      title: p.title,
+      path: requiredRow(f.routes.get(id)).normalized_path,
+      media: f.media.get(id)?.[0] ?? null,
+      brand: p.brandId ? (f.brands.get(p.brandId) ?? null) : null,
+      offer: offers[0] ?? null,
+    };
+  });
+}
+
 export async function productPage(
   tx: TransactionContext,
   id: string,
@@ -223,27 +251,8 @@ export async function categoryPage(
       page,
       pageSize,
     ),
-    f = await facts(tx, ids, config);
-  const items: Schemas['ProductCard'][] = ids.map((id) => {
-    const p = requiredRow(f.products.find((p) => p.id === id));
-    const offers = (f.offers.get(id) ?? [])
-      .map((s) => s.offer)
-      .sort((a, b) => {
-        if (a.selling === null) return b.selling === null ? a.skuId.localeCompare(b.skuId) : 1;
-        if (b.selling === null) return -1;
-        const x = BigInt(a.selling.minor),
-          y = BigInt(b.selling.minor);
-        return x === y ? a.skuId.localeCompare(b.skuId) : x < y ? -1 : 1;
-      });
-    return {
-      id,
-      title: p.title,
-      path: requiredRow(f.routes.get(id)).normalized_path,
-      media: f.media.get(id)?.[0] ?? null,
-      brand: p.brandId ? (f.brands.get(p.brandId) ?? null) : null,
-      offer: offers[0] ?? null,
-    };
-  });
+    f = await facts(tx, ids, config),
+    items = productCards(ids, f);
   const seo = await seoView(tx, route, category.name, category.description, true);
   if (page > 1) {
     seo.canonicalPath += '?page=' + page;
@@ -259,6 +268,34 @@ export async function categoryPage(
     seo,
   };
 }
+
+export async function searchPage(
+  tx: TransactionContext,
+  query: string,
+  config: SecurityConfig,
+  page = 1,
+  pageSize = 24,
+): Promise<Schemas['SearchPage']> {
+  const result = await searchProductIds(tx, query, page, pageSize);
+  const items = result.ids.length
+    ? productCards(result.ids, await facts(tx, result.ids, config))
+    : [];
+  return {
+    items,
+    pageInfo: {
+      page,
+      pageSize,
+      total: result.total,
+      pageCount: Math.ceil(result.total / pageSize),
+    },
+    evaluatedAt: await now(tx),
+    query,
+    normalizedQuery: result.normalizedQuery,
+    queryState: result.queryState,
+    facets: [],
+  };
+}
+
 export async function navigation(tx: TransactionContext): Promise<Schemas['NavigationView']> {
   const categories = await activeCategories(tx),
     routes = await ownerRoutes(

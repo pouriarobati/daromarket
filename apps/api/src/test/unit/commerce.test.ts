@@ -100,7 +100,13 @@ await test('Argon2id password profile, AEAD binding and RFC6238 replay protectio
 });
 await test('Persian normalization, canonical path rejection and MIME spoofing', () => {
   assert.equal(normalizePersian('ي ك ۱۲٣ ABC').primary, 'ی ک 123 abc');
+  assert.equal(normalizePersian('  ويتامين   ١٢۳  ').primary, 'ویتامین 123');
   assert.equal(normalizePersian('می\u200cشود').alternate, 'می شود');
+  assert.equal(normalizePersian('می رود').alternate, 'می رود');
+  assert.equal(normalizePersian('ا\u0653').primary, 'آ');
+  assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
+  assert.throws(() => normalizePersian('bad\u202etest'), /ValidationError/);
+  assert.throws(() => normalizePersian('bad\u0000test'), /ValidationError/);
   assert.equal(normalizeRoute('/product/کالا'), '/product/%DA%A9%D8%A7%D9%84%D8%A7/');
   for (const path of [
     'https://outside.invalid/',

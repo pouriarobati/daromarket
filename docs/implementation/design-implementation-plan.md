@@ -93,11 +93,24 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 
 - **Delivered components:** [Homepage](../design/homepage-spec.md) identity/H1 plus Category shortcuts from `storefront.navigation`, with a successful empty state. Existing Shell/Footer remain unchanged.
 - **Data boundary:** every API-supplied Category is rendered in source order with its supplied path. No `storefront.home`, hard-coded Product array, frontend sort/filter/slice, curation, ranking or generated slug exists.
-- **Explicit omissions:** Search, campaign/value-proposition content, Shop-by-need, Product collections, trust/service facts and governed content cards remain absent because their executable contracts/data ownership are absent.
+- **Explicit omissions at 06G closure:** public Search, campaign/value-proposition content, Shop-by-need, Product collections, trust/service facts and governed content cards were absent because their executable contracts/data ownership were absent. Product-only public Search has since been implemented in Phase 07; the other omissions remain gated.
 - **Test tier:** Tier 2. 32 Node tests pass; production Home/Shell browser checks cover 320/390/768/1024/1280, 1/2/3/4/5 columns, 44px links, no overflow, no-JS and 320px/200% text. Product Discovery regression remains green.
 - **Accessibility/responsive:** one H1, one Category section heading, named native navigation, semantic list/links and successful empty state; no dead controls or client interaction.
 - **SEO acceptance:** H1 and Category anchors are server HTML. Existing Home title/robots are preserved. Root canonical/editorial metadata are not invented because backend SEO owns canonical/index policy and no executable Home SEO/composition DTO exists.
-- **Definition of Done:** satisfied for the supported category-discovery subset. Fuller Home modules require separately approved executable contracts. No approved Phase 07 is defined; proceed through post-06G capability prioritization before further implementation.
+- **Definition of Done:** satisfied for the supported category-discovery subset. Fuller Home modules require separately approved executable contracts. At 06G closure no Phase 07 was defined; post-06G prioritization subsequently selected product-only Public Search.
+
+## 07 - Public Product Search
+
+**Phase 07 closure, completed 2026-09-23: PASS for the supported product-only Search subset.** [Implementation](phase-07-public-search.md) and [validation](../testing/phase-07-validation.md) record the delivered runtime scope.
+
+- **Delivered capability:** `storefront.search.products`, `fa-search-v1` normalization, deterministic exact/prefix/tsvector retrieval and authoritative ProductCard hydration.
+- **Storefront:** dynamic SSR `/search`, one native GET Search entry in the Shell, explicit empty/no-results/results states, query-preserving pagination and canonical ProductCard/Toman reuse.
+- **SEO:** ordinary Search result URLs are `noindex,follow`; no Search canonical, sitemap expansion or indexable query landing policy is invented.
+- **Data ownership:** Search projection remains derived retrieval state; Catalog/Pricing/Inventory/SEO remain authoritative for public Product facts and sale-related data.
+- **Current supported terms:** Product title, active Brand/Category names and enabled SKU codes. Alias vocabularies, attribute-display terms and advanced option labels require later executable data support.
+- **Explicit exclusions:** autocomplete/suggestions, typo/fuzzy relevance guarantees, facets/filter application, sort controls, content Search, analytics/personalization and paid/curated ranking.
+- **Validation:** contract generation, API/Storefront lint+typecheck+tests, real migration/integration suite, production build and dedicated Chrome Search browser evidence pass.
+- **Definition of Done:** satisfied for the authorized product-only Search subset. No Phase 08 is inferred; proceed through post-07 capability prioritization.
 
 ## Admin and later work
 

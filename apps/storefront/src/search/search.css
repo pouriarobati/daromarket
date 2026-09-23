@@ -1,0 +1,62 @@
+/* Phase 07 product-only Search results. */
+.search-page {
+  display: grid;
+  gap: var(--layout-section-gap);
+}
+.search-page__header,
+.search-page__state {
+  display: grid;
+  gap: var(--space-2);
+}
+.search-page__header h1,
+.search-page__header p,
+.search-page__state h2,
+.search-page__state p {
+  margin: 0;
+}
+.search-page__header p {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-line-height);
+}
+.search-page__state {
+  padding: var(--space-8);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.search-page__state a,
+.search-page__pagination a,
+.search-page__pagination span {
+  display: inline-flex;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+}
+.search-page__state a {
+  inline-size: fit-content;
+}
+.search-page__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.search-page__pagination a,
+.search-page__pagination span {
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.search-page__pagination a {
+  background: var(--color-surface);
+  text-decoration: none;
+}
+.search-page__pagination a:hover {
+  text-decoration: underline;
+}
+.search-page__pagination span {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+}

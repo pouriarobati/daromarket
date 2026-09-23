@@ -10,13 +10,18 @@ await test('shell supplies landmarks, early skip target and only verified route 
   const html = renderToStaticMarkup(createElement(StorefrontShell, { children: 'content' }));
   for (const tag of ['header', 'main', 'footer'])
     assert.equal((html.match(new RegExp('<' + tag + '\\b', 'g')) ?? []).length, 1);
-  assert.doesNotMatch(html, /<h1\b|<button\b|<input\b|role="(?:search|dialog|menu)"/);
+  assert.doesNotMatch(html, /<h1\b|role="(?:dialog|menu)"/);
   assert.ok(html.indexOf('href="#main-content"') < html.indexOf('<header'));
   assert.match(html, /<main id="main-content" tabindex="-1"/);
   assert.match(html, /aria-label="دارومارکت، خانه"/);
+  assert.match(html, /<form class="shell-search" role="search" action="\/search" method="get">/);
+  assert.match(html, /<input[^>]+type="search"/);
+  assert.match(html, /<input[^>]+name="q"/);
+  assert.match(html, /<input[^>]+maxLength="200"/);
+  assert.match(html, /<button type="submit">جستجو<\/button>/);
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(new Set(destinations), new Set(['#main-content', '/', '/#categories']));
-  assert.doesNotMatch(html, /search|cart|account|admin|checkout|payment|foundation/);
+  assert.doesNotMatch(html, /cart|account|admin|checkout|payment|foundation/);
 });
 
 await test('current Home state is server-known and never incorrectly marks Product or 404 as Home', () => {
