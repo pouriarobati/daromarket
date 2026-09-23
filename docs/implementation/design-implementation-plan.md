@@ -139,6 +139,18 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Validation:** contract generation, API/Storefront lint+typecheck+tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
 - **Definition of Done:** satisfied for this bounded Brand listing subset. Continue through post-09 capability prioritization before activating another large domain.
 
+## 10 - Homepage Brand Discovery
+
+**Phase 10 closure, completed 2026-09-23: PASS for the supported Homepage Brand-discovery subset.** [Implementation](phase-10-home-brand-discovery.md) and [validation](../testing/phase-10-validation.md) record the delivered runtime scope.
+
+- **Dependency closure:** Phase 09 made Brand archives executable; Home can now safely expose the existing `NavigationView.brands` destinations without dead links.
+- **Delivered capability:** every API-supplied Brand renders in source order using the supplied path; no frontend sort/slice/ranking or slug generation.
+- **Storefront:** one Brand H2 section, named native navigation and semantic list; Category and Brand discovery states remain independent.
+- **Responsive/accessibility:** shared `.ui-grid` and existing control-size tokens; five-width 1/2/3/4/5-column reflow, No-JS navigation and 200% text regression pass.
+- **Preservation:** no API/backend/database/migration/dependency or completed commerce-surface change.
+- **Explicit exclusions:** Brand logo/curation, Home merchandising/SEO composition, filters/facets, Cart/Checkout and analytics effectiveness claims.
+- **Definition of Done:** satisfied for this bounded Home Brand-discovery subset. Continue through post-10 capability prioritization before opening another large domain.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.

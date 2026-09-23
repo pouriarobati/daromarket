@@ -1,30 +1,35 @@
-/* Phase 06G supported Homepage subset: real navigation categories only. */
+/* Supported Homepage discovery subset: real navigation categories and Brands only. */
 .home {
   display: grid;
   gap: var(--layout-section-gap);
 }
 .home__intro,
 .home__categories,
+.home__brands,
 .home__empty {
   display: grid;
   gap: var(--space-4);
 }
 .home__intro h1,
 .home__categories h2,
+.home__brands h2,
 .home__empty h2,
 .home__empty p {
   margin: 0;
 }
-.home__category-grid {
+.home__category-grid,
+.home__brand-grid {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.home__category-grid > li {
+.home__category-grid > li,
+.home__brand-grid > li {
   display: flex;
   min-inline-size: 0;
 }
-.home__category-link {
+.home__category-link,
+.home__brand-link {
   display: flex;
   inline-size: 100%;
   min-block-size: var(--control-min-block-size);
@@ -37,7 +42,8 @@
   font-weight: var(--weight-medium);
   text-decoration: none;
 }
-.home__category-link:hover {
+.home__category-link:hover,
+.home__brand-link:hover {
   text-decoration: underline;
 }
 .home__empty {

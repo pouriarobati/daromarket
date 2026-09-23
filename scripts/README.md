@@ -54,3 +54,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 09 Brand PLP
 
 [validate-phase09.py](validate-phase09.py) is the bounded Brand archive/listing scope/preservation gate against the completed Phase 08 baseline. It freezes dependencies, migrations, Admin, Search retrieval, Phase 08 sort components and existing ProductCard/PDP/Home/Shell commercial presentation; requires the Brand endpoint/schema, published Product owner query, Storefront Brand route dispatch, SSR listing/SEO behavior, integration assertions and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 09 validation](../docs/testing/phase-09-validation.md).
+
+## Phase 10 Homepage Brand Discovery
+
+[validate-phase10.py](validate-phase10.py) is the bounded Homepage Brand-discovery preservation gate against the completed Phase 09 baseline. It freezes API/backend/database/dependencies and completed Product/PLP/PDP/Search/Brand PLP surfaces; requires direct API-ordered Brand rendering with supplied paths, no clientification/merchandising fabrication, responsive token reuse and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 10 validation](../docs/testing/phase-10-validation.md).

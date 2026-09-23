@@ -35,6 +35,23 @@ export function Homepage({ navigation }: { navigation: NavigationView }) {
           <p>دسته‌بندی منتشرشده‌ای وجود ندارد.</p>
         </section>
       )}
+
+      {navigation.brands.length > 0 && (
+        <section className="home__brands" aria-labelledby="home-brands-heading">
+          <h2 id="home-brands-heading">برندها</h2>
+          <nav aria-label="برندها">
+            <ul className="home__brand-grid ui-grid" role="list">
+              {navigation.brands.map((brand) => (
+                <li key={brand.id}>
+                  <a className="home__brand-link" href={brand.path}>
+                    {brand.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </section>
+      )}
     </div>
   );
 }

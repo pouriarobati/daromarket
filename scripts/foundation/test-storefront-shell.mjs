@@ -37,6 +37,13 @@ const homepageNavigation = {
     { id: 'category-4', name: 'بهداشت شخصی', path: '/category-4/', parentId: null },
     { id: 'category-5', name: 'تجهیزات سلامت', path: '/category-5/', parentId: null },
   ],
+  brands: [
+    navigation.brands[0],
+    { id: 'brand-2', name: 'برند دوم', path: '/brand-2/' },
+    { id: 'brand-3', name: 'برند سوم', path: '/brand-3/' },
+    { id: 'brand-4', name: 'برند چهارم', path: '/brand-4/' },
+    { id: 'brand-5', name: 'برند پنجم', path: '/brand-5/' },
+  ],
 };
 const requests = [];
 const api = createServer((req, res) => {
@@ -46,7 +53,9 @@ const api = createServer((req, res) => {
   let body;
   if (url.pathname.endsWith('/navigation')) {
     status = navigationFails ? 503 : 200;
-    body = emptyNavigation ? { ...homepageNavigation, categories: [] } : homepageNavigation;
+    body = emptyNavigation
+      ? { ...homepageNavigation, categories: [], brands: [] }
+      : homepageNavigation;
   } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
   else if (url.pathname.endsWith('/storefront/route')) {
     const path = url.searchParams.get('path');
@@ -217,8 +226,16 @@ try {
       .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     homepageNavigation.categories.map((item) => item.path),
   );
+  assert.equal(await page.locator('.home__brand-link').count(), homepageNavigation.brands.length);
+  assert.deepEqual(
+    await page
+      .locator('.home__brand-link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+    homepageNavigation.brands.map((item) => item.path),
+  );
   assert.equal(await page.getByRole('heading', { level: 1, name: 'دارومارکت' }).count(), 1);
   assert.equal(await page.getByRole('heading', { level: 2, name: 'دسته‌بندی محصولات' }).count(), 1);
+  assert.equal(await page.getByRole('heading', { level: 2, name: 'برندها' }).count(), 1);
   assert.equal(await page.locator('.home button, .home input, .home .product-card').count(), 0);
   assert.doesNotMatch(
     await page.locator('main').innerText(),
@@ -235,11 +252,13 @@ try {
     await page.setViewportSize({ width, height });
     await page.goto(origin + '/');
     const homeGeometry = await page.evaluate(() => {
-      const grid = document.querySelector('.home__category-grid');
-      const links = [...document.querySelectorAll('.home__category-link')];
+      const categoryGrid = document.querySelector('.home__category-grid');
+      const brandGrid = document.querySelector('.home__brand-grid');
+      const links = [...document.querySelectorAll('.home__category-link, .home__brand-link')];
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        categoryColumns: getComputedStyle(categoryGrid).gridTemplateColumns.split(' ').length,
+        brandColumns: getComputedStyle(brandGrid).gridTemplateColumns.split(' ').length,
         targets: links.map((link) => {
           const rect = link.getBoundingClientRect();
           return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
@@ -247,7 +266,8 @@ try {
       };
     });
     assert.equal(homeGeometry.overflow, false, `Home overflow ${width}px`);
-    assert.equal(homeGeometry.columns, columns, `Home columns ${width}px`);
+    assert.equal(homeGeometry.categoryColumns, columns, `Home Category columns ${width}px`);
+    assert.equal(homeGeometry.brandColumns, columns, `Home Brand columns ${width}px`);
     assert.ok(
       homeGeometry.targets.every(
         (target) =>
@@ -260,7 +280,7 @@ try {
       await page.screenshot({ path: resolve(homeOutput, `home-${width}.png`), fullPage: true });
   }
   evidence.checks.push(
-    'Homepage uses five API-ordered Category anchors only; 320/390/768/1024/1280 reflows 1/2/3/4/5 columns with no horizontal overflow and 44px targets',
+    'Homepage uses API-ordered Category and Brand anchors only; 320/390/768/1024/1280 reflows both grids 1/2/3/4/5 columns with no horizontal overflow and 44px targets',
   );
 
   await page.goto(origin + '/category/');
@@ -386,6 +406,10 @@ try {
   assert.equal(await plain.locator('#categories a').first().getAttribute('href'), '/category/');
   await plain.locator('#categories a').first().click();
   assert.equal(new URL(plain.url()).pathname, '/category/');
+  await plain.goto(origin + '/');
+  assert.equal(await plain.locator('.home__brand-link').first().getAttribute('href'), '/brand/');
+  await plain.locator('.home__brand-link').first().click();
+  assert.equal(new URL(plain.url()).pathname, '/brand/');
   await noJs.close();
 
   for (const [width, height] of [
@@ -565,12 +589,15 @@ try {
       'html { font-size:200%; } body { line-height:1.5; } p { margin-block-end:2em; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  assert.equal(
-    await page
-      .locator('.home__category-grid')
-      .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
-    1,
-  );
+  for (const selector of ['.home__category-grid', '.home__brand-grid']) {
+    assert.equal(
+      await page
+        .locator(selector)
+        .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+      1,
+      selector,
+    );
+  }
   await page.screenshot({ path: resolve(output, 'shell-320-text-200.png'), fullPage: true });
   await page.screenshot({ path: resolve(homeOutput, 'home-320-text-200.png'), fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
