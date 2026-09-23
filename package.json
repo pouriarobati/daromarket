@@ -36,6 +36,7 @@
     "start:storefront": "node scripts/foundation/run.mjs start:storefront",
     "start:admin": "node scripts/foundation/run.mjs start:admin",
     "audit": "node scripts/foundation/run.mjs audit",
+    "launch:preflight": "node scripts/foundation/run.mjs launch:preflight",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {

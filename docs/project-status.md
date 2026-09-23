@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 2026-09-23.
+Updated: 2026-09-24.
 
 ## Current Phase
+
+Phase 14: **Complete (PASS) for launch-preflight tooling; target production launch remains BLOCKED.** The repository now exposes `pnpm launch:preflight` for static release checks and `--environment` for fail-closed production configuration validation without dependency connections. A machine-readable blocker registry is synchronized with all eight current Class-D owner questions, and `--assert-launchable` intentionally returns non-zero until they are closed. Identity lookup/encryption keys are now required to be distinct. Backend, Storefront and Admin production Docker targets build successfully as non-root `node` runtimes from the digest-pinned Node 24.21.0 base. API lint/typecheck and 11 tests pass. No production deployment, DNS/ingress change, secret injection, migration execution or owner policy decision is claimed. See [implementation](implementation/phase-14-launch-preflight.md) and [validation](testing/phase-14-validation.md). **Next gate: owner closure of Class-D launch inputs and staging/cutover execution, or another independently safe capability.**
 
 Phase 13: **Complete (PASS) for the evidence-bound SEO migration/redirect-map preparation subset.** The preserved 89-row Phase 01 URL inventory is now covered one-for-one by a generated migration disposition register: preserve, permanent redirect, ingress/path-normalization continuity, source-identity mapping required, functional/content/utility defer, or quarantine. Only the observed-equivalent `/sitemap_index.xml` alias is activated in-app as a one-hop 308 to `/sitemap.xml`; no Product/Category/Brand/content/search redirect is guessed. Q-SEO-01/Q-SEO-02, source identity exports, production ingress cutover and Search Console remain Class-D launch gates. See [implementation](implementation/phase-13-seo-migration.md) and [validation](testing/phase-13-validation.md). **Next gate: resolve migration evidence / production cutover inputs, or prioritize another non-blocked capability.**
 

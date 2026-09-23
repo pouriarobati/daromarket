@@ -5,6 +5,7 @@ import {
   readDatabaseConfig,
   assertTestDatabase,
 } from '../../config/environment.js';
+import { loadSecurityConfig } from '../../config/security.js';
 import { createLogger } from '../../foundation/logging.js';
 import { initializeTelemetry } from '../../foundation/telemetry.js';
 import { isProblem } from '../../foundation/validation.js';
@@ -48,6 +49,26 @@ await test('configuration fails closed, secrets never appear, production require
         'test',
       ),
     /ISOLATED/,
+  );
+});
+await test('security config requires distinct lookup/encryption keys', () => {
+  const base = {
+    DARO_ENV: 'production',
+    DARO_IDENTITY_LOOKUP_KEY: '1'.repeat(64),
+    DARO_IDENTITY_ENCRYPTION_KEY: '2'.repeat(64),
+    DARO_IDENTITY_KEY_VERSION: 'v1',
+    DARO_ADMIN_ORIGIN: 'https://admin.example.test',
+    DARO_PUBLIC_ORIGIN: 'https://www.example.test',
+    DARO_MEDIA_ORIGIN: 'https://media.example.test',
+  };
+  assert.doesNotThrow(() => loadSecurityConfig(base));
+  assert.throws(
+    () =>
+      loadSecurityConfig({
+        ...base,
+        DARO_IDENTITY_ENCRYPTION_KEY: base.DARO_IDENTITY_LOOKUP_KEY,
+      }),
+    /DARO_IDENTITY_LOOKUP_KEY.*DARO_IDENTITY_ENCRYPTION_KEY/,
   );
 });
 await test('JSON logging excludes payloads, query strings and arbitrary error objects', () => {

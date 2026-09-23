@@ -35,9 +35,13 @@ export function loadSecurityConfig(env: NodeJS.ProcessEnv = process.env): Securi
   const keyVersion = env['DARO_IDENTITY_KEY_VERSION'];
   if (!keyVersion || !/^[a-z0-9._-]{1,64}$/.test(keyVersion))
     throw new ConfigurationError(['DARO_IDENTITY_KEY_VERSION']);
+  const lookupKey = key('DARO_IDENTITY_LOOKUP_KEY');
+  const encryptionKey = key('DARO_IDENTITY_ENCRYPTION_KEY');
+  if (lookupKey.equals(encryptionKey))
+    throw new ConfigurationError(['DARO_IDENTITY_LOOKUP_KEY', 'DARO_IDENTITY_ENCRYPTION_KEY']);
   return {
-    key: key('DARO_IDENTITY_LOOKUP_KEY'),
-    encryptionKey: key('DARO_IDENTITY_ENCRYPTION_KEY'),
+    key: lookupKey,
+    encryptionKey,
     keyVersion,
     adminOrigin: origin('DARO_ADMIN_ORIGIN'),
     publicOrigin: origin('DARO_PUBLIC_ORIGIN'),

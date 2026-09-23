@@ -70,3 +70,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 13 SEO Migration / Redirect Map
 
 [generate-phase13-redirect-map.py](generate-phase13-redirect-map.py) deterministically converts the preserved 89-row Phase 01 URL inventory into the evidence-bound redirect disposition register at [phase-13-redirect-map.csv](../docs/seo/phase-13-redirect-map.csv). [validate-phase13.py](validate-phase13.py) verifies one-for-one inventory coverage, freezes API/database/commerce surfaces, permits only the observed-equivalent `/sitemap_index.xml` application redirect, and runs `git diff --check`. Runtime evidence is recorded in [Phase 13 validation](../docs/testing/phase-13-validation.md).
+
+## Phase 14 Launch Preflight
+
+[foundation/launch-preflight.mjs](foundation/launch-preflight.mjs) validates static release/container/env-inventory/SEO-cutover invariants and keeps the machine-readable Class-D blocker registry synchronized with the current question disposition. `pnpm launch:preflight -- --environment` additionally validates a supplied production environment through the compiled API config path without dependency connections. `--assert-launchable` is intentionally non-zero while blockers remain open. [validate-phase14.py](validate-phase14.py) freezes commerce/Storefront/Admin/migrations/dependencies, checks package-script-only root changes, blocker synchronization, environment/security hardening and the expected blocked launch assertion. Runtime evidence is recorded in [Phase 14 validation](../docs/testing/phase-14-validation.md).

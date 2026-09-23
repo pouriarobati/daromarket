@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "scope": "target-production-launch",
+  "source": "docs/requirements/open-questions.md#phase-035-disposition",
+  "blockers": [
+    {
+      "id": "Q-COM-01",
+      "class": "D",
+      "state": "open",
+      "gate": "production sale/legal eligibility policy"
+    },
+    {
+      "id": "Q-INV-01",
+      "class": "D",
+      "state": "open",
+      "gate": "launch inventory controls for lot/expiry/quarantine/recall"
+    },
+    {
+      "id": "Q-FUL-02",
+      "class": "D",
+      "state": "open",
+      "gate": "returns/damage/temperature/delivery-failure policy"
+    },
+    {
+      "id": "Q-SEO-01",
+      "class": "D",
+      "state": "open",
+      "gate": "traffic/backlink/value evidence and approved redirect retirement"
+    },
+    {
+      "id": "Q-SEO-02",
+      "class": "D",
+      "state": "open",
+      "gate": "intentional legacy landing/hierarchy/facet migration policy"
+    },
+    {
+      "id": "Q-CON-01",
+      "class": "D",
+      "state": "open",
+      "gate": "qualified content ownership and approved health/legal/support evidence"
+    },
+    {
+      "id": "Q-INF-01",
+      "class": "D",
+      "state": "open",
+      "gate": "SLO/capacity/geography/RPO/RTO/retention and operating budget"
+    },
+    {
+      "id": "Q-INF-02",
+      "class": "D",
+      "state": "open",
+      "gate": "controlled source exports, data quality and production migration mapping"
+    }
+  ],
+  "preparedEvidence": [
+    "docs/seo/phase-13-redirect-map.csv",
+    "docs/testing/phase-13-validation.md",
+    "docs/architecture/deployment-architecture.md"
+  ]
+}

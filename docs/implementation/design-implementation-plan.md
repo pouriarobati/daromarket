@@ -190,6 +190,17 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Preservation:** no API/database/migration/dependency/commerce change and no mass redirect import.
 - **Definition of Done:** migration preparation is complete; Q-SEO-01/Q-SEO-02, source exports, ingress cutover and Search Console remain production-launch gates.
 
+## 14 - Launch Preflight / Cutover Readiness
+
+**Phase 14 closure, completed 2026-09-24: PASS for launch-preflight tooling; target production launch remains BLOCKED.** [Implementation](phase-14-launch-preflight.md) and [validation](../testing/phase-14-validation.md) record the delivered scope.
+
+- **Executable gate:** `pnpm launch:preflight` validates static release invariants; `--environment` validates a supplied production configuration without dependency connections; `--assert-launchable` fails while Class-D owner gates remain open.
+- **Security hardening:** identity lookup and encryption keys must now be distinct as well as valid.
+- **Artifact evidence:** backend, Storefront and Admin OCI targets build from the exact digest-pinned Node 24.21.0 base and run as non-root `node` users.
+- **Blocker authority:** `docs/deployment/launch-blockers.json` is machine-checked against the Phase 03.5 Class-D disposition; eight blockers are currently open.
+- **Preservation:** no commerce/domain/schema/migration/Storefront/Admin feature behavior changes; no production deployment or secret/provider mutation.
+- **Definition of Done:** preflight tooling is complete. Production activation is explicitly blocked until authoritative owners close the Class-D gates and staging/cutover evidence is executed.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.

@@ -96,6 +96,21 @@ async function main() {
     await runPnpm(['audit', '--audit-level=low']);
     return;
   }
+  if (task === 'launch:preflight') {
+    const args = process.argv.slice(3);
+    await runNode([
+      'scripts/foundation/launch-preflight.mjs',
+      ...args.filter((arg) => arg !== '--environment' && arg !== '--'),
+    ]);
+    if (args.includes('--environment')) {
+      await shared();
+      await runWorkspace('apps/api', 'build');
+      await runNode(['scripts/foundation/launch-environment-preflight.mjs'], {
+        env: process.env,
+      });
+    }
+    return;
+  }
   if (task === 'clean') {
     const targets = workspaces.flatMap((workspace) =>
       ['dist', '.next', '.test-build', 'tsconfig.tsbuildinfo'].map((output) =>
