@@ -125,6 +125,20 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Validation:** contracts, API/Storefront lint+typecheck+tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery browser suites pass.
 - **Definition of Done:** satisfied for this bounded sorting subset. Continue through post-08 capability prioritization before activating another large domain.
 
+## 09 - Brand PLP
+
+**Phase 09 closure, completed 2026-09-23: PASS for the supported Brand archive/listing subset.** [Implementation](phase-09-brand-plp.md) and [validation](../testing/phase-09-validation.md) record the delivered runtime scope.
+
+- **Delivered capability:** executable `storefront.brand` aggregate for active routed Brands and their current published Products.
+- **Storefront:** resolved Brand routes render one H1, authoritative result count, canonical ProductCards, explicit empty state and crawlable pagination.
+- **Sorting:** Brand reuses the Phase 08 `priceAsc` / `priceDesc` contract before pagination; the unsorted fallback is preserved without a “newest” claim.
+- **SEO:** unsorted pages use route-owned metadata/canonical/indexability; sorted variants are `noindex,follow` with deterministic self canonicals.
+- **Data ownership:** Catalog owns Brand/Product association; ProductCard commercial facts remain hydrated from existing Catalog/Pricing/Inventory/SEO owners.
+- **Preservation:** no new migration, dependency, client-side commerce authority, Search behavior, ProductCard money semantics or Admin change.
+- **Explicit exclusions:** Brand facets/filter UI, Brand logo/editorial merchandising, Home Brand modules, wider facets, Cart/Checkout and production-scale Brand SLO claims.
+- **Validation:** contract generation, API/Storefront lint+typecheck+tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
+- **Definition of Done:** satisfied for this bounded Brand listing subset. Continue through post-09 capability prioritization before activating another large domain.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.

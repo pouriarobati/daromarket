@@ -44,9 +44,9 @@ export function CategoryContent({
       {total > 0 && (
         <DiscoverySort
           active={sort}
-          defaultHref={categoryStateHref(data.seo.path, '', 1)}
-          ascendingHref={categoryStateHref(data.seo.path, 'priceAsc', 1)}
-          descendingHref={categoryStateHref(data.seo.path, 'priceDesc', 1)}
+          defaultHref={listingStateHref(data.seo.path, '', 1)}
+          ascendingHref={listingStateHref(data.seo.path, 'priceAsc', 1)}
+          descendingHref={listingStateHref(data.seo.path, 'priceDesc', 1)}
         />
       )}
       {data.items.length ? (
@@ -66,7 +66,7 @@ export function CategoryContent({
       {pageCount > 1 && (
         <nav className="plp__pagination" aria-label="صفحه‌بندی">
           {page > 1 && (
-            <a rel="prev" href={categoryStateHref(data.seo.path, sort, page - 1)}>
+            <a rel="prev" href={listingStateHref(data.seo.path, sort, page - 1)}>
               صفحه قبل
             </a>
           )}
@@ -74,7 +74,7 @@ export function CategoryContent({
             صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
           </span>
           {page < pageCount && (
-            <a rel="next" href={categoryStateHref(data.seo.path, sort, page + 1)}>
+            <a rel="next" href={listingStateHref(data.seo.path, sort, page + 1)}>
               صفحه بعد
             </a>
           )}
@@ -84,7 +84,66 @@ export function CategoryContent({
   );
 }
 
-function categoryStateHref(path: string, sort: DiscoveryPriceSort, page: number): string {
+export function BrandContent({
+  data,
+  requestId,
+  sort = '',
+}: {
+  data: S['BrandPage'];
+  requestId: string;
+  sort?: DiscoveryPriceSort;
+}) {
+  const { page, pageCount, total } = data.pageInfo;
+  return (
+    <div className="plp">
+      <header className="plp__header">
+        <h1>{data.brand.name}</h1>
+        <p className="plp__count">{formatFaInteger(total)} محصول</p>
+      </header>
+      {total > 0 && (
+        <DiscoverySort
+          active={sort}
+          defaultHref={listingStateHref(data.seo.path, '', 1)}
+          ascendingHref={listingStateHref(data.seo.path, 'priceAsc', 1)}
+          descendingHref={listingStateHref(data.seo.path, 'priceDesc', 1)}
+        />
+      )}
+      {data.items.length ? (
+        <ul className="product-grid">
+          {data.items.map((product, index) => (
+            <li key={productListKey(product, index)}>
+              <ProductCard product={product} requestId={requestId} primary={index === 0} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section className="plp__empty" aria-labelledby="brand-empty-heading">
+          <h2 id="brand-empty-heading">محصولی برای نمایش نیست</h2>
+          <p>هنوز محصول منتشرشده‌ای برای این برند وجود ندارد.</p>
+        </section>
+      )}
+      {pageCount > 1 && (
+        <nav className="plp__pagination" aria-label="صفحه‌بندی">
+          {page > 1 && (
+            <a rel="prev" href={listingStateHref(data.seo.path, sort, page - 1)}>
+              صفحه قبل
+            </a>
+          )}
+          <span className="plp__page" aria-current="page">
+            صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
+          </span>
+          {page < pageCount && (
+            <a rel="next" href={listingStateHref(data.seo.path, sort, page + 1)}>
+              صفحه بعد
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+function listingStateHref(path: string, sort: DiscoveryPriceSort, page: number): string {
   const params = new URLSearchParams();
   if (sort) params.set('sort', sort);
   if (page > 1) params.set('page', String(page));

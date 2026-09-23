@@ -279,5 +279,9 @@ export const operationRoutes = {
   "admin.media.source": {
     "method": "PUT",
     "path": "/api/v1/admin/media/{id}/source"
+  },
+  "storefront.brand": {
+    "method": "GET",
+    "path": "/api/v1/storefront/brands/{id}/page"
   }
 } as const;

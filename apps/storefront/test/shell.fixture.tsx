@@ -4,7 +4,7 @@ type S = components['schemas'];
 const evaluatedAt = '2026-09-16T00:00:00Z';
 export const navigation: S['NavigationView'] = {
   categories: [{ id: 'category', name: 'دستهٔ آزمایشی', path: '/category/', parentId: null }],
-  brands: [],
+  brands: [{ id: 'brand', name: 'برند آزمایشی', path: '/brand/' }],
   links: [],
   evaluatedAt,
 };
@@ -76,4 +76,20 @@ export const category: S['CategoryPage'] = {
       offer,
     },
   ],
+};
+
+export const brand: S['BrandPage'] = {
+  brand: { id: 'brand', name: navigation.brands[0]!.name },
+  facets: [],
+  evaluatedAt,
+  pageInfo: { page: 1, pageSize: 24, total: 2, pageCount: 2 },
+  seo: {
+    routeId: 'brand-route',
+    path: '/brand/',
+    canonicalPath: '/brand/',
+    title: 'برند آزمایشی',
+    description: '',
+    indexable: true,
+  },
+  items: category.items,
 };

@@ -233,6 +233,14 @@ await test(
       );
       const namespace = (await ok('RouteNamespaceView', 'GET', '/api/v1/admin/route-namespaces'))
         .items[0]!;
+      const brandRoute = await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'brand',
+        ownerId: brand.id,
+        ownerVersion: brand.version,
+        path: '/brand/test-' + suffix + '/',
+        reason: 'Test brand route',
+      });
       await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
         namespaceId: namespace.id,
         ownerType: 'category',
@@ -710,6 +718,22 @@ await test(
         assert.match(categoryPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
         const categoryPriceDesc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceDesc');
         assert.equal(categoryPriceDesc.items[0]!.id, highestPricedProductId);
+        const brandUrl = '/api/v1/storefront/brands/' + brand.id + '/page';
+        queryCount = 0;
+        const brandPage = await ok('BrandPage', 'GET', brandUrl);
+        const brandQueries = queryCount;
+        assert.ok(brandQueries <= single + 1, 'Brand PLP SQL count must remain bounded');
+        assert.equal(brandPage.brand.id, brand.id);
+        assert.equal(brandPage.brand.name, brand.name);
+        assert.equal(brandPage.items.length, 24);
+        assert.equal(brandPage.pageInfo.total, 24);
+        assert.equal(brandPage.seo.canonicalPath, brandRoute.path);
+        const brandPriceAsc = await ok('BrandPage', 'GET', brandUrl + '?sort=priceAsc');
+        assert.equal(brandPriceAsc.items[0]!.id, product.id);
+        assert.equal(brandPriceAsc.seo.indexable, false);
+        assert.match(brandPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
+        const brandPriceDesc = await ok('BrandPage', 'GET', brandUrl + '?sort=priceDesc');
+        assert.equal(brandPriceDesc.items[0]!.id, highestPricedProductId);
         const searchSortUrl = '/api/v1/storefront/search/products?q=' + encodeURIComponent(suffix);
         const searchPriceAsc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceAsc');
         assert.equal(searchPriceAsc.items.length, 24);
@@ -717,6 +741,7 @@ await test(
         const searchPriceDesc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceDesc');
         assert.equal(searchPriceDesc.items[0]!.id, highestPricedProductId);
         assert.equal((await request('GET', plpUrl + '?sort=invalid')).statusCode, 400);
+        assert.equal((await request('GET', brandUrl + '?sort=invalid')).statusCode, 400);
         assert.equal((await request('GET', searchSortUrl + '&sort=invalid')).statusCode, 400);
         const timings: number[] = [];
         let maximum = 0;

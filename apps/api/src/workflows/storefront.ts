@@ -275,6 +275,39 @@ export async function categoryPage(
   };
 }
 
+export async function brandPage(
+  tx: TransactionContext,
+  id: string,
+  config: SecurityConfig,
+  page = 1,
+  pageSize = 24,
+  sort?: 'priceAsc' | 'priceDesc',
+): Promise<Schemas['BrandPage']> {
+  const brand = await getBrand(tx, id);
+  if (brand.status !== 'active') throw new DomainError('ResourceNotFound');
+  const route = await ownerRoute(tx, 'brand', id);
+  if (!route) throw new DomainError('ResourceNotFound');
+  const { total, ids } = await catalog.brandProductIds(tx, id, page, pageSize, sort);
+  const items = productCards(ids, await facts(tx, ids, config));
+  const seo = await seoView(tx, route, brand.name, brand.description, true);
+  if (sort) {
+    seo.indexable = false;
+    seo.canonicalPath += '?sort=' + sort;
+  }
+  if (page > 1) {
+    seo.canonicalPath += (sort ? '&' : '?') + 'page=' + page;
+    seo.title += ' — ' + page;
+  }
+  return {
+    items,
+    pageInfo: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) },
+    evaluatedAt: await now(tx),
+    brand: { id, name: brand.name },
+    facets: [],
+    seo,
+  };
+}
+
 export async function searchPage(
   tx: TransactionContext,
   query: string,

@@ -653,6 +653,17 @@ export function registerCommerce(
                     query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
                   ),
                 };
+              if (op === 'storefront.brand')
+                return {
+                  body: await storefront.brandPage(
+                    tx,
+                    request.params['id']!,
+                    security,
+                    query['page'] as number | undefined,
+                    query['pageSize'] as number | undefined,
+                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                  ),
+                };
               throw new DomainError('ResourceNotFound');
             });
           } else {

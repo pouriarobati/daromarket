@@ -10,6 +10,7 @@ import { chromium } from '@playwright/test';
 import {
   navigation,
   category,
+  brand,
   product,
 } from '../../apps/storefront/.test-build/test/shell.fixture.js';
 import { root, assertRuntime, spawnCommand } from './process.mjs';
@@ -49,7 +50,14 @@ const api = createServer((req, res) => {
   } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
   else if (url.pathname.endsWith('/storefront/route')) {
     const path = url.searchParams.get('path');
-    const kind = path === '/category/' ? 'category' : path === '/product/' ? 'product' : null;
+    const kind =
+      path === '/category/'
+        ? 'category'
+        : path === '/brand/'
+          ? 'brand'
+          : path === '/product/'
+            ? 'product'
+            : null;
     if (kind) body = { kind, resourceId: kind };
     else if (path === '/old-product/') body = { kind: 'redirect', redirectPath: '/product/' };
     else status = path === '/outage/' ? 503 : 404;
@@ -72,6 +80,24 @@ const api = createServer((req, res) => {
           ...category.seo,
           canonicalPath: '/category/' + (query.size ? '?' + query.toString() : ''),
           indexable: sort ? false : category.seo.indexable,
+        },
+      };
+    }
+  } else if (url.pathname.endsWith('/brands/brand/page')) {
+    const page = Number(url.searchParams.get('page') ?? 1);
+    const sort = url.searchParams.get('sort') ?? '';
+    if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
+    else {
+      const query = new URLSearchParams();
+      if (sort) query.set('sort', sort);
+      if (page > 1) query.set('page', String(page));
+      body = {
+        ...brand,
+        pageInfo: { ...brand.pageInfo, page },
+        seo: {
+          ...brand.seo,
+          canonicalPath: '/brand/' + (query.size ? '?' + query.toString() : ''),
+          indexable: sort ? false : brand.seo.indexable,
         },
       };
     }
@@ -141,7 +167,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const path of ['/', '/category/', '/product/', '/foundation/', '/missing/']) {
+  for (const path of ['/', '/category/', '/brand/', '/product/', '/foundation/', '/missing/']) {
     const response = await page.goto(origin + path);
     assert.equal(response.status(), path === '/missing/' ? 404 : 200, path);
     for (const role of ['banner', 'main', 'contentinfo'])
@@ -292,6 +318,46 @@ try {
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   assert.equal((await page.goto(origin + '/category/?sort=invalid')).status(), 404);
   assert.equal((await page.goto(origin + '/product/?sort=priceAsc')).status(), 404);
+
+  await page.goto(origin + '/brand/');
+  assert.equal(await page.getByRole('heading', { level: 1, name: 'برند آزمایشی' }).count(), 1);
+  assert.match(await page.locator('main').innerText(), /۲ محصول/);
+  assert.equal(await page.locator('.product-card').count(), brand.items.length);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), origin + '/brand/');
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    '/brand/?page=2',
+  );
+
+  await page.goto(origin + '/brand/?sort=priceAsc');
+  assert.equal(
+    await page
+      .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    'قیمت: کم به زیاد',
+  );
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    '/brand/?sort=priceAsc&page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/brand/?sort=priceAsc',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+
+  await page.goto(origin + '/brand/?sort=priceDesc&page=2');
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    '/brand/?sort=priceDesc',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/brand/?sort=priceDesc&page=2',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+  assert.equal((await page.goto(origin + '/brand/?sort=invalid')).status(), 404);
 
   emptyCategory = true;
   await page.goto(origin + '/category/');

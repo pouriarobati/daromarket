@@ -50,3 +50,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 08 Product Discovery Sorting
 
 [validate-phase08.py](validate-phase08.py) is the bounded server-side price-sorting scope/preservation gate against the finalized Phase 08 baseline. It freezes dependencies, migrations, Admin and existing ProductCard/PDP/Home/Shell behavior; requires exact `priceAsc`/`priceDesc` OpenAPI enums, current enabled-SKU owner-price ordering, SSR URL-state/SEO guards, integration assertions and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 08 validation](../docs/testing/phase-08-validation.md).
+
+## Phase 09 Brand PLP
+
+[validate-phase09.py](validate-phase09.py) is the bounded Brand archive/listing scope/preservation gate against the completed Phase 08 baseline. It freezes dependencies, migrations, Admin, Search retrieval, Phase 08 sort components and existing ProductCard/PDP/Home/Shell commercial presentation; requires the Brand endpoint/schema, published Product owner query, Storefront Brand route dispatch, SSR listing/SEO behavior, integration assertions and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 09 validation](../docs/testing/phase-09-validation.md).

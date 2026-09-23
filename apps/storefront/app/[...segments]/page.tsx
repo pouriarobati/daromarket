@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createCommerceClient, CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
-import { ProductContent, CategoryContent } from '../../src/CommerceDocument';
+import { ProductContent, CategoryContent, BrandContent } from '../../src/CommerceDocument';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
 import { StorefrontShell } from '../../src/shell/StorefrontShell';
 export const dynamic = 'force-dynamic';
@@ -26,7 +26,7 @@ const load = cache(
     try {
       const route = await client.call('storefront.route', { query: { path } });
       if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
-      if (!route.resourceId || route.kind === 'brand') notFound();
+      if (!route.resourceId) notFound();
       const response =
         route.kind === 'product'
           ? hasPage || hasSort
@@ -37,13 +37,16 @@ const load = cache(
               })
           : hasSelected || !/^[1-9][0-9]{0,3}$/.test(page)
             ? notFound()
-            : await client.request('storefront.category', {
-                params: { id: route.resourceId },
-                query: {
-                  page: Number(page),
-                  ...(sort ? { sort } : {}),
+            : await client.request(
+                route.kind === 'category' ? 'storefront.category' : 'storefront.brand',
+                {
+                  params: { id: route.resourceId },
+                  query: {
+                    page: Number(page),
+                    ...(sort ? { sort } : {}),
+                  },
                 },
-              });
+              );
       const value = response.body;
       if (value.seo.path !== path) permanentRedirect(value.seo.path);
       return { value, requestId: response.headers.get('x-request-id') ?? '', sort };
@@ -103,8 +106,10 @@ export default async function Page(props: Props) {
             />
           ))}
         </>
-      ) : (
+      ) : 'category' in value ? (
         <CategoryContent data={value} requestId={requestId} sort={sort} />
+      ) : (
+        <BrandContent data={value} requestId={requestId} sort={sort} />
       )}
     </StorefrontShell>
   );
