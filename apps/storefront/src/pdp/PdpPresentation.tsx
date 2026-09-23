@@ -29,6 +29,7 @@ function validPrice(value: Offer['selling']): string | null {
 function validComparison(offer: Offer): string | null {
   if (offer.selling === null || offer.comparison === null) return null;
   try {
+    formatSellableToman(offer.selling);
     if (parseIrrMoney(offer.comparison) <= parseIrrMoney(offer.selling)) return null;
     return formatSellableToman(offer.comparison);
   } catch {
@@ -66,7 +67,11 @@ function safeUrl(value: string): boolean {
   if (!value || /[\s\u0000-\u001f\u007f,]/u.test(value)) return false;
   try {
     const parsed = new URL(value);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      parsed.username === '' &&
+      parsed.password === ''
+    );
   } catch {
     return false;
   }

@@ -64,6 +64,15 @@ await test('PDP shows only a truthful comparison amount greater than selling', (
 
   const equal = render(withOffer({ selling, comparison: selling }));
   assert.doesNotMatch(equal, /قیمت مقایسه‌ای/);
+
+  const invalidBase = render(
+    withOffer({
+      selling: { minor: '0', currency: 'IRR', unit: 'rial', scale: 0 },
+      comparison: { minor: '20000', currency: 'IRR', unit: 'rial', scale: 0 },
+    }),
+  );
+  assert.match(invalidBase, /قیمت در دسترس نیست/);
+  assert.doesNotMatch(invalidBase, /قیمت مقایسه‌ای/);
 });
 
 const media: S['MediaView'] = {
@@ -102,6 +111,16 @@ await test('PDP renders safe ready media and falls back for a malformed manifest
   const fallback = render({ ...baseProduct, media: [malformed] });
   assert.match(fallback, /تصویر محصول در دسترس نیست/);
   assert.doesNotMatch(fallback, /relative\.webp/);
+
+  const credentialed: S['MediaView'] = {
+    ...media,
+    derivatives: [
+      { ...media.derivatives[0]!, url: 'https://user:secret@media.example.test/private.webp' },
+    ],
+  };
+  const credentialFallback = render({ ...baseProduct, media: [credentialed] });
+  assert.match(credentialFallback, /تصویر محصول در دسترس نیست/);
+  assert.doesNotMatch(credentialFallback, /user:secret/);
 });
 
 await test('PDP preserves optional Brand and governed existing body semantics', () => {

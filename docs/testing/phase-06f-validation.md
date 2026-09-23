@@ -39,7 +39,7 @@ The production browser path verifies exact Toman presentation, no public IRR, ze
 
 ## Commercial/data-state checks
 
-Dedicated Node cases verify missing/invalid selling with independent availability, valid comparison only when strictly greater, safe media and malformed-media fallback, optional Brand/body preservation, and rejection of blank essential identity or unsupported SKU shape.
+Dedicated Node cases verify missing/invalid selling with independent availability, valid comparison only when selling itself is sellable and comparison is strictly greater, safe media with credential-bearing/relative malformed-media fallback, optional Brand/body preservation, and rejection of blank essential identity or unsupported SKU shape.
 
 The same central money boundary used by ProductCard is reused. There is no binary floating-point money arithmetic, PDP-specific rounding policy or local payable calculation.
 
