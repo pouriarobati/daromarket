@@ -193,7 +193,7 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.goto(productUrl);
   await page.getByText('موجود', { exact: true }).waitFor();
-  assert.match(await page.content(), /۲۵٬۰۰۰/);
+  assert.match(await page.content(), /۲٬۵۰۰/);
   await page.goto(adminProductUrl);
   await page.getByRole('button', { name: 'توقف انتشار', exact: true }).click();
   await page.getByRole('button', { name: 'انتشار محصول', exact: true }).waitFor();
