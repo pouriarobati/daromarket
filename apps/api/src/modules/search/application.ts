@@ -5,6 +5,10 @@ import { DomainError, requiredRow } from '../../foundation/domain-error.js';
 
 export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
 
+function prefixPattern(value: string): string {
+  return value.replace(/[!%_]/g, (character) => '!' + character) + '%';
+}
+
 export function normalizePersian(input: string): { primary: string; alternate: string } {
   if (
     input.length > 50000 ||
@@ -96,12 +100,13 @@ export async function searchProductIds(
   )
     throw new DomainError('ServiceUnavailable');
 
+  const titlePrefix = prefixPattern(normalized.primary);
   const predicate = sql`sd.generation_id=${control.active_generation_id}
     and sd.resource_kind='product' and sd.visible
     and p.status='published' and r.status='active' and r.kind='product' and r.product_id=p.id
     and (
       sd.title_normalized=${normalized.primary}
-      or left(sd.title_normalized,char_length(${normalized.primary}))=${normalized.primary}
+      or sd.title_normalized like ${titlePrefix} escape '!'
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
     )`;
   const total = (
@@ -125,7 +130,7 @@ export async function searchProductIds(
       order by
         case
           when sd.title_normalized=${normalized.primary} then 0
-          when left(sd.title_normalized,char_length(${normalized.primary}))=${normalized.primary} then 1
+          when sd.title_normalized like ${titlePrefix} escape '!' then 1
           else 2
         end,
         ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,

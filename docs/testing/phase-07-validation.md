@@ -44,7 +44,7 @@ pnpm test:integration
 
 Result: PASS. Development and test PostgreSQL plus S3 were healthy. Migration 0006 applied successfully and both databases reported the expected PostgreSQL/pg_trgm/pg-boss technical state.
 
-Integration result: 7/7 tests pass, including the real staff → catalog → media → publication → public Storefront flow. The Product Search case verifies Arabic/Persian character normalization, published-product retrieval, current hydrated price, empty/no-results states, out-of-range page 404 and oversized query rejection.
+Integration result: 7/7 tests pass, including the real staff → catalog → media → publication → public Storefront flow. The Product Search case verifies Arabic/Persian character normalization, exact/prefix retrieval, current hydrated price, empty/no-results states, out-of-range page 404 and oversized query rejection. Prefix matching uses an escaped `LIKE` predicate compatible with the existing `search_title` GIN trigram index; an `EXPLAIN (FORMAT JSON)` integration assertion with sequential scan disabled verifies that PostgreSQL can select `search_title` for the prefix predicate. The local fixture is intentionally small, so this proves index usability rather than claiming a production cost-plan or SLO.
 
 Observed unchanged owner-flow evidence in this run included upload finalize about 924.4 ms, publish about 88.7 ms / 45 SQL statements, PDP 20-read P95 about 39.9 ms, and PLP 20-read P95 about 84.4 ms. These measurements are local evidence, not production SLOs.
 
@@ -73,7 +73,7 @@ Evidence is written under ignored `test-results/phase-07-search`. Screenshots ar
 
 ## Known limits
 
-- Relevance quality is not claimed beyond deterministic exact-title/prefix/tsvector ordering. A real relevance corpus is still required before typo tolerance or weighted trigram behavior.
+- Relevance quality is not claimed beyond deterministic exact-title/prefix/tsvector ordering. Prefix retrieval is index-compatible, but representative production cardinality/traffic measurements are still required before claiming planner choice, latency SLOs, typo tolerance or weighted trigram behavior.
 - Current supported projection terms are title, active Brand/Category names and enabled SKU codes. Alias dictionaries, attribute display labels and advanced option labels remain a later Search-contract expansion.
 - Facets/filter application, sort controls and content Search are not implemented.
 - Search URLs are intentionally not indexable and are not included in sitemaps.

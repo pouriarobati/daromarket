@@ -535,6 +535,21 @@ await test(
         search.items.find((item) => item.id === product.id)!.offer?.selling?.minor,
         '12350',
       );
+      const prefixSearch = await ok(
+        'SearchPage',
+        'GET',
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent('محصول آز'),
+      );
+      assert.ok(prefixSearch.items.some((item) => item.id === product.id));
+      const prefixPlan = await db.transaction().execute(async (tx) => {
+        await sql`set local enable_seqscan=off`.execute(tx);
+        return (
+          await sql<{ 'QUERY PLAN': unknown }>`explain (format json)
+            select resource_id from search_document
+            where title_normalized like ${'محصول آز%'} escape '!'`.execute(tx)
+        ).rows;
+      });
+      assert.match(JSON.stringify(prefixPlan), /search_title/);
       const emptySearch = await ok('SearchPage', 'GET', '/api/v1/storefront/search/products');
       assert.deepEqual(
         {

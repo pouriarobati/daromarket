@@ -14,6 +14,7 @@ ALLOWED = {
     "scripts/README.md",
     "scripts/validate-phase07.py",
     "scripts/foundation/test-storefront-search.mjs",
+    "scripts/foundation/e2e.mjs",
     "apps/api/migrations/0006_public_search.js",
     "apps/api/src/http/commerce.ts",
     "apps/api/src/modules/search/application.ts",
@@ -89,23 +90,31 @@ def main() -> None:
     shell = read("apps/storefront/src/shell/StorefrontShell.tsx")
     css = read("apps/storefront/src/search/search.css")
     browser = read("scripts/foundation/test-storefront-search.mjs")
+    integration = read("apps/api/src/test/integration/product-slice.test.ts")
 
     for required in [
         "SEARCH_NORMALIZATION_VERSION = 'fa-search-v1'",
         "if ([...input].length > 200)",
         "sd.title_normalized=",
+        "prefixPattern",
+        "sd.title_normalized like",
+        "escape '!'",
         "ts_rank_cd",
         "sd.resource_id",
         "queryState: 'results' | 'no_results' | 'empty'",
     ]:
         assert required in search, required
     assert "similarity(" not in search and "word_similarity(" not in search
+    assert "left(sd.title_normalized" not in search
 
     assert "export async function searchPage" in workflow
     assert "productCards(result.ids" in workflow and "facts(tx, result.ids" in workflow
     assert "storefront.search.products" in http
     assert "/api/v1/storefront/search/products" in openapi
     assert '"SearchPage"' in openapi
+
+    assert "search_title" in integration and "enable_seqscan=off" in integration
+    assert "explain (format json)" in integration.lower()
 
     assert "normalization_version='fa-search-v1'" in migration
     assert "normalization_version='fa-retrieval-v1'" in migration
