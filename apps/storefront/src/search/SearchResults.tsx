@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { DiscoverySort, type DiscoveryPriceSort } from '../product-discovery/DiscoverySort.tsx';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 
 type SearchPage = components['schemas']['SearchPage'];
@@ -7,15 +8,24 @@ function formatFaInteger(value: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
 }
 
-function pageHref(query: string, page: number): string {
+function searchStateHref(query: string, sort: DiscoveryPriceSort, page: number): string {
   const params = new URLSearchParams();
   if (query) params.set('q', query);
+  if (sort) params.set('sort', sort);
   if (page > 1) params.set('page', String(page));
   const value = params.toString();
   return value ? '/search?' + value : '/search';
 }
 
-export function SearchResults({ data, requestId }: { data: SearchPage; requestId: string }) {
+export function SearchResults({
+  data,
+  requestId,
+  sort = '',
+}: {
+  data: SearchPage;
+  requestId: string;
+  sort?: DiscoveryPriceSort;
+}) {
   const { page, total, pageCount } = data.pageInfo;
   const displayQuery = data.query.trim() || data.normalizedQuery;
   return (
@@ -46,6 +56,12 @@ export function SearchResults({ data, requestId }: { data: SearchPage; requestId
       )}
       {data.queryState === 'results' && (
         <>
+          <DiscoverySort
+            active={sort}
+            defaultHref={searchStateHref(data.query, '', 1)}
+            ascendingHref={searchStateHref(data.query, 'priceAsc', 1)}
+            descendingHref={searchStateHref(data.query, 'priceDesc', 1)}
+          />
           <ul className="product-grid" role="list">
             {data.items.map((product, index) => (
               <li key={product.id}>
@@ -57,7 +73,7 @@ export function SearchResults({ data, requestId }: { data: SearchPage; requestId
           {pageCount > 1 && (
             <nav className="search-page__pagination" aria-label="صفحه‌بندی نتایج جستجو">
               {page > 1 && (
-                <a rel="prev" href={pageHref(data.query, page - 1)}>
+                <a rel="prev" href={searchStateHref(data.query, sort, page - 1)}>
                   صفحه قبل
                 </a>
               )}
@@ -65,7 +81,7 @@ export function SearchResults({ data, requestId }: { data: SearchPage; requestId
                 صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
               </span>
               {page < pageCount && (
-                <a rel="next" href={pageHref(data.query, page + 1)}>
+                <a rel="next" href={searchStateHref(data.query, sort, page + 1)}>
                   صفحه بعد
                 </a>
               )}

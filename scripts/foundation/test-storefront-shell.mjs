@@ -56,16 +56,25 @@ const api = createServer((req, res) => {
   } else if (url.pathname.endsWith('/products/product')) body = product;
   else if (url.pathname.endsWith('/categories/category/page')) {
     const page = Number(url.searchParams.get('page') ?? 1);
-    if (page > 2) status = 404;
-    else
+    const sort = url.searchParams.get('sort') ?? '';
+    if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
+    else {
+      const query = new URLSearchParams();
+      if (sort) query.set('sort', sort);
+      if (page > 1) query.set('page', String(page));
       body = {
         ...category,
         items: emptyCategory ? [] : category.items,
         pageInfo: emptyCategory
           ? { ...category.pageInfo, page: 1, total: 0, pageCount: 0 }
           : { ...category.pageInfo, page },
-        seo: { ...category.seo, canonicalPath: '/category/' + (page === 1 ? '' : '?page=2') },
+        seo: {
+          ...category.seo,
+          canonicalPath: '/category/' + (query.size ? '?' + query.toString() : ''),
+          indexable: sort ? false : category.seo.indexable,
+        },
       };
+    }
   } else status = 404;
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
   res.end(
@@ -252,6 +261,38 @@ try {
     origin + '/category/?page=2',
   );
 
+  await page.goto(origin + '/category/?sort=priceAsc');
+  assert.equal(await page.getByRole('navigation', { name: 'مرتب‌سازی محصولات' }).count(), 1);
+  assert.equal(
+    await page
+      .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    'قیمت: کم به زیاد',
+  );
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    '/category/?sort=priceAsc&page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?sort=priceAsc',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+
+  await page.goto(origin + '/category/?sort=priceDesc&page=2');
+  assert.equal(
+    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    '/category/?sort=priceDesc',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?sort=priceDesc&page=2',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+  assert.equal((await page.goto(origin + '/category/?sort=invalid')).status(), 404);
+  assert.equal((await page.goto(origin + '/product/?sort=priceAsc')).status(), 404);
+
   emptyCategory = true;
   await page.goto(origin + '/category/');
   assert.match(await page.locator('main').innerText(), /۰ محصول/);
@@ -292,18 +333,22 @@ try {
     await page.goto(origin + '/category/');
     const plpGeometry = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
-      paginationTargets: [...document.querySelectorAll('.plp__pagination a')].map((link) => {
+      targets: [
+        ...document.querySelectorAll(
+          '.discovery-sort a, .discovery-sort [aria-current=true], .plp__pagination a',
+        ),
+      ].map((link) => {
         const rect = link.getBoundingClientRect();
         return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
       }),
     }));
     assert.equal(plpGeometry.overflow, false, `PLP overflow ${width}px`);
     assert.ok(
-      plpGeometry.paginationTargets.every(
+      plpGeometry.targets.every(
         (target) =>
           target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width,
       ),
-      `PLP pagination target ${width}px`,
+      `PLP sort/pagination target ${width}px`,
     );
     evidence.plpViewports.push({ width, height, ...plpGeometry });
     if ([390, 1280].includes(width))

@@ -75,6 +75,7 @@ export async function searchProductIds(
   input: string,
   page: number,
   pageSize: number,
+  sort?: 'priceAsc' | 'priceDesc',
 ): Promise<{
   normalizedQuery: string;
   total: number;
@@ -121,20 +122,36 @@ export async function searchProductIds(
   if (!total)
     return { normalizedQuery: normalized.primary, total: 0, ids: [], queryState: 'no_results' };
 
-  const ids = (
-    await sql<{ id: string }>`select sd.resource_id id
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      where ${predicate}
-      order by
-        case
+  const priceJoin = sort
+    ? sql`left join lateral (
+        select min(pp.selling_minor) sort_price
+        from sku s
+        join price_timeline pt on pt.sku_id=s.id
+        join price_period pp on pp.revision_id=pt.selected_revision_id
+          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+        where s.product_id=p.id and s.status='enabled'
+      ) current_price on true`
+    : sql``;
+  const order =
+    sort === 'priceAsc'
+      ? sql`current_price.sort_price asc nulls last,sd.resource_id asc`
+      : sort === 'priceDesc'
+        ? sql`current_price.sort_price desc nulls last,sd.resource_id asc`
+        : sql`case
           when sd.title_normalized=${normalized.primary} then 0
           when sd.title_normalized like ${titlePrefix} escape '!' then 1
           else 2
         end,
         ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,
-        sd.resource_id
+        sd.resource_id`;
+  const ids = (
+    await sql<{ id: string }>`select sd.resource_id id
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      ${priceJoin}
+      where ${predicate}
+      order by ${order}
       limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)
   ).rows.map((row) => row.id);
   return { normalizedQuery: normalized.primary, total, ids, queryState: 'results' };

@@ -36,6 +36,7 @@ export async function categoryProductIds(
   categoryIds: string[],
   page: number,
   pageSize: number,
+  sort?: 'priceAsc' | 'priceDesc',
 ): Promise<{ total: number; ids: string[] }> {
   if (!categoryIds.length) return { total: 0, ids: [] };
   const where = sql`p.status='published' and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
@@ -45,10 +46,26 @@ export async function categoryProductIds(
     )
   ).rows[0]!.total;
   if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
+  const priceJoin = sort
+    ? sql`left join lateral (
+        select min(pp.selling_minor) sort_price
+        from sku s
+        join price_timeline pt on pt.sku_id=s.id
+        join price_period pp on pp.revision_id=pt.selected_revision_id
+          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+        where s.product_id=p.id and s.status='enabled'
+      ) current_price on true`
+    : sql``;
+  const order =
+    sort === 'priceAsc'
+      ? sql`current_price.sort_price asc nulls last,p.id asc`
+      : sort === 'priceDesc'
+        ? sql`current_price.sort_price desc nulls last,p.id asc`
+        : sql`p.updated_at desc,p.id desc`;
   const ids = (
     await sql<{
       id: string;
-    }>`select id from product p where ${where} order by updated_at desc,id desc limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
+    }>`select p.id from product p ${priceJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
       tx,
     )
   ).rows.map((r) => r.id);

@@ -5,11 +5,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CategoryContent } from '../src/CommerceDocument.js';
 import { productDiscoveryCategory } from './product-discovery.fixture.js';
 
-const render = (data: typeof productDiscoveryCategory) =>
+const render = (data: typeof productDiscoveryCategory, sort: '' | 'priceAsc' | 'priceDesc' = '') =>
   renderToStaticMarkup(
     createElement(CategoryContent, {
       data,
       requestId: 'req-plp-test',
+      sort,
     }),
   );
 
@@ -23,6 +24,22 @@ await test('PLP renders localized count and explicit current pagination state', 
   assert.match(html, /rel="prev" href="\/category\/"/);
   assert.match(html, /rel="next" href="\/category\/\?page=3"/);
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
+});
+
+await test('PLP price sort is explicit and pagination preserves applied sort', () => {
+  const html = render(
+    {
+      ...productDiscoveryCategory,
+      pageInfo: { page: 2, pageSize: 24, total: 125, pageCount: 4 },
+    },
+    'priceAsc',
+  );
+  assert.match(html, /aria-label="مرتب‌سازی محصولات"/);
+  assert.match(html, /aria-current="true">قیمت: کم به زیاد/);
+  assert.match(html, /href="\/category\/">پیش‌فرض/);
+  assert.match(html, /href="\/category\/\?sort=priceDesc">قیمت: زیاد به کم/);
+  assert.match(html, /rel="prev" href="\/category\/\?sort=priceAsc"/);
+  assert.match(html, /rel="next" href="\/category\/\?sort=priceAsc&amp;page=3"/);
 });
 
 await test('PLP omits pagination for a single page', () => {

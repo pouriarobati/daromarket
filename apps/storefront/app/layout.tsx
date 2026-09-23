@@ -5,6 +5,7 @@ import '../src/ui/primitives.css';
 import '../public/functional.css';
 import '../src/shell/shell.css';
 import '../src/product-discovery/product-card.css';
+import '../src/product-discovery/discovery-sort.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';

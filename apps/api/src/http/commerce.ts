@@ -639,6 +639,7 @@ export function registerCommerce(
                     security,
                     query['page'] as number | undefined,
                     query['pageSize'] as number | undefined,
+                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
                   ),
                 };
               if (op === 'storefront.category')
@@ -649,6 +650,7 @@ export function registerCommerce(
                     security,
                     query['page'] as number | undefined,
                     query['pageSize'] as number | undefined,
+                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
                   ),
                 };
               throw new DomainError('ResourceNotFound');

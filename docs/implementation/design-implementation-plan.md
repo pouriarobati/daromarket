@@ -110,7 +110,20 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Current supported terms:** Product title, active Brand/Category names and enabled SKU codes. Alias vocabularies, attribute-display terms and advanced option labels require later executable data support.
 - **Explicit exclusions:** autocomplete/suggestions, typo/fuzzy relevance guarantees, facets/filter application, sort controls, content Search, analytics/personalization and paid/curated ranking.
 - **Validation:** contract generation, API/Storefront lint+typecheck+tests, real migration/integration suite, production build and dedicated Chrome Search browser evidence pass.
-- **Definition of Done:** satisfied for the authorized product-only Search subset. No Phase 08 is inferred; proceed through post-07 capability prioritization.
+- **Definition of Done:** satisfied for the authorized product-only Search subset. At Phase 07 closure no Phase 08 was inferred; post-07 prioritization subsequently selected bounded server-side price sorting.
+
+## 08 - Product Discovery Sorting
+
+**Phase 08 closure, completed 2026-09-23: PASS for the supported server-side price-sorting subset.** [Implementation](phase-08-discovery-sorting.md) and [validation](../testing/phase-08-validation.md) record the delivered runtime scope.
+
+- **Delivered capability:** `priceAsc` and `priceDesc` for Category and product Search only; ordering occurs in PostgreSQL before pagination using the minimum current enabled-SKU base/sellable IRR amount, unpriced Products last and Product ID tie-break.
+- **Default behavior:** Category preserves its existing backend fallback without calling it New/Newest. Search without explicit price sort preserves Phase 07 relevance retrieval.
+- **Storefront:** one shared server-compatible `DiscoverySort` with native links; applying sort resets to page 1 and pagination preserves sort/query state. Product routes reject sort.
+- **SEO:** sorted Category variants are `noindex,follow` with deterministic self canonicals. Search keeps the existing noindex policy.
+- **Preservation:** no migration, dependency, ProductCard money logic, Admin or client-side commerce authority is introduced.
+- **Explicit exclusions:** facets/filters, availability/Brand/attribute/discount controls, explicit newest semantics, merchandising ranking, Cart/Checkout and production-scale sort SLO claims.
+- **Validation:** contracts, API/Storefront lint+typecheck+tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery browser suites pass.
+- **Definition of Done:** satisfied for this bounded sorting subset. Continue through post-08 capability prioritization before activating another large domain.
 
 ## Admin and later work
 

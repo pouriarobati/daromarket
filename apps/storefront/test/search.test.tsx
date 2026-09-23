@@ -18,8 +18,8 @@ const base: SearchPage = {
   facets: [],
 };
 
-const render = (data: SearchPage) =>
-  renderToStaticMarkup(createElement(SearchResults, { data, requestId: 'req-search-test' }));
+const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '') =>
+  renderToStaticMarkup(createElement(SearchResults, { data, requestId: 'req-search-test', sort }));
 
 await test('Search results reuse canonical ProductCard and preserve query pagination', () => {
   const html = render(base);
@@ -29,8 +29,24 @@ await test('Search results reuse canonical ProductCard and preserve query pagina
   assert.match(html, /تومان/);
   assert.match(html, /rel="next" href="\/search\?q=%D9%88/);
   assert.match(html, /%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86&amp;page=2"/);
-  assert.doesNotMatch(html, /autocomplete|suggest|پرفروش|مرتب‌سازی|فیلتر/);
+  assert.doesNotMatch(html, /autocomplete|suggest|پرفروش|فیلتر/);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+});
+
+await test('Search price sort preserves query and pagination state', () => {
+  const html = render(
+    {
+      ...base,
+      pageInfo: { page: 2, pageSize: 24, total: 50, pageCount: 3 },
+    },
+    'priceDesc',
+  );
+  assert.match(html, /aria-label="مرتب‌سازی محصولات"/);
+  assert.match(html, /aria-current="true">قیمت: زیاد به کم/);
+  assert.match(html, /href="\/search\?q=%D9%88[^"]*">پیش‌فرض/);
+  assert.match(html, /sort=priceAsc/);
+  assert.match(html, /rel="prev" href="[^"]*sort=priceDesc/);
+  assert.match(html, /rel="next" href="[^"]*sort=priceDesc[^"]*page=3/);
 });
 
 await test('Search empty query has explicit recovery state without product grid', () => {

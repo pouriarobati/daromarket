@@ -240,6 +240,7 @@ export async function categoryPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
+  sort?: 'priceAsc' | 'priceDesc',
 ): Promise<Schemas['CategoryPage']> {
   const category = await getCategory(tx, id);
   if (category.status !== 'active') throw new DomainError('ResourceNotFound');
@@ -250,12 +251,17 @@ export async function categoryPage(
       await descendants(tx, id),
       page,
       pageSize,
+      sort,
     ),
     f = await facts(tx, ids, config),
     items = productCards(ids, f);
   const seo = await seoView(tx, route, category.name, category.description, true);
+  if (sort) {
+    seo.indexable = false;
+    seo.canonicalPath += '?sort=' + sort;
+  }
   if (page > 1) {
-    seo.canonicalPath += '?page=' + page;
+    seo.canonicalPath += (sort ? '&' : '?') + 'page=' + page;
     seo.title += ' — ' + page;
   }
   return {
@@ -275,8 +281,9 @@ export async function searchPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
+  sort?: 'priceAsc' | 'priceDesc',
 ): Promise<Schemas['SearchPage']> {
-  const result = await searchProductIds(tx, query, page, pageSize);
+  const result = await searchProductIds(tx, query, page, pageSize, sort);
   const items = result.ids.length
     ? productCards(result.ids, await facts(tx, result.ids, config))
     : [];

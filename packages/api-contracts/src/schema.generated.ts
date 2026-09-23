@@ -9792,6 +9792,18 @@ export const document = {
               "minimum": 1,
               "maximum": 48
             }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "priceAsc",
+                "priceDesc"
+              ]
+            }
           }
         ]
       }
@@ -9942,6 +9954,18 @@ export const document = {
               "type": "integer",
               "minimum": 1,
               "maximum": 48
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "priceAsc",
+                "priceDesc"
+              ]
             }
           }
         ]

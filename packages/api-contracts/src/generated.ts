@@ -9117,6 +9117,7 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
+                sort?: "priceAsc" | "priceDesc";
             };
             header?: never;
             path: {
@@ -9233,6 +9234,7 @@ export interface operations {
                 q?: string;
                 page?: number;
                 pageSize?: number;
+                sort?: "priceAsc" | "priceDesc";
             };
             header?: never;
             path?: never;

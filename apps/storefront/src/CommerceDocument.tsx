@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { DiscoverySort, type DiscoveryPriceSort } from './product-discovery/DiscoverySort.tsx';
 import { ProductCard } from './product-discovery/ProductCard.tsx';
 import { ProductDetail } from './pdp/PdpPresentation.tsx';
 type S = components['schemas'];
@@ -26,9 +27,11 @@ export function ProductContent({ data }: { data: S['ProductPage'] }) {
 export function CategoryContent({
   data,
   requestId,
+  sort = '',
 }: {
   data: S['CategoryPage'];
   requestId: string;
+  sort?: DiscoveryPriceSort;
 }) {
   const { page, pageCount, total } = data.pageInfo;
   return (
@@ -38,6 +41,14 @@ export function CategoryContent({
         <h1>{data.category.name}</h1>
         <p className="plp__count">{formatFaInteger(total)} محصول</p>
       </header>
+      {total > 0 && (
+        <DiscoverySort
+          active={sort}
+          defaultHref={categoryStateHref(data.seo.path, '', 1)}
+          ascendingHref={categoryStateHref(data.seo.path, 'priceAsc', 1)}
+          descendingHref={categoryStateHref(data.seo.path, 'priceDesc', 1)}
+        />
+      )}
       {data.items.length ? (
         <ul className="product-grid">
           {data.items.map((product, index) => (
@@ -55,7 +66,7 @@ export function CategoryContent({
       {pageCount > 1 && (
         <nav className="plp__pagination" aria-label="صفحه‌بندی">
           {page > 1 && (
-            <a rel="prev" href={categoryPageHref(data.seo.path, page - 1)}>
+            <a rel="prev" href={categoryStateHref(data.seo.path, sort, page - 1)}>
               صفحه قبل
             </a>
           )}
@@ -63,7 +74,7 @@ export function CategoryContent({
             صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
           </span>
           {page < pageCount && (
-            <a rel="next" href={categoryPageHref(data.seo.path, page + 1)}>
+            <a rel="next" href={categoryStateHref(data.seo.path, sort, page + 1)}>
               صفحه بعد
             </a>
           )}
@@ -73,8 +84,12 @@ export function CategoryContent({
   );
 }
 
-function categoryPageHref(path: string, page: number): string {
-  return page === 1 ? path : `${path}?page=${page}`;
+function categoryStateHref(path: string, sort: DiscoveryPriceSort, page: number): string {
+  const params = new URLSearchParams();
+  if (sort) params.set('sort', sort);
+  if (page > 1) params.set('page', String(page));
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 function formatFaInteger(value: number): string {

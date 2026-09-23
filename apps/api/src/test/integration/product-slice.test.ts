@@ -636,6 +636,7 @@ await test(
         await ok('CategoryPage', 'GET', plpUrl);
         const single = queryCount;
         // Controlled test-only fixtures use the same validated HTTP commands as the first product.
+        let highestPricedProductId = '';
         for (let n = 0; n < 23; n++) {
           let p = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
             title: 'PLP fixture ' + suffix + ' ' + n,
@@ -658,12 +659,23 @@ await test(
             { reason: 'Test fixture' },
             s.version,
           );
+          const fixturePriceInput = {
+            ...priceInput,
+            periods: [
+              {
+                ...priceInput.periods[0],
+                selling: { amount: String(2000 + n), unit: 'toman' as const },
+              },
+            ],
+            reason: 'Set PLP fixture base price',
+          };
           await ok(
             'PriceCurrent',
             'POST',
             '/api/v1/admin/skus/' + s.id + '/price-timelines',
-            priceInput,
+            fixturePriceInput,
           );
+          if (n === 22) highestPricedProductId = p.id;
           p = await ok('ProductAdmin', 'GET', path);
           await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
             namespaceId: namespace.id,
@@ -691,6 +703,21 @@ await test(
           p = await ok('ProductAdmin', 'GET', path);
           await ok('ProductAdmin', 'POST', path + '/publish', publishBody, p.version);
         }
+        assert.ok(highestPricedProductId);
+        const categoryPriceAsc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceAsc');
+        assert.equal(categoryPriceAsc.items[0]!.id, product.id);
+        assert.equal(categoryPriceAsc.seo.indexable, false);
+        assert.match(categoryPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
+        const categoryPriceDesc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceDesc');
+        assert.equal(categoryPriceDesc.items[0]!.id, highestPricedProductId);
+        const searchSortUrl = '/api/v1/storefront/search/products?q=' + encodeURIComponent(suffix);
+        const searchPriceAsc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceAsc');
+        assert.equal(searchPriceAsc.items.length, 24);
+        assert.equal(searchPriceAsc.items[0]!.id, product.id);
+        const searchPriceDesc = await ok('SearchPage', 'GET', searchSortUrl + '&sort=priceDesc');
+        assert.equal(searchPriceDesc.items[0]!.id, highestPricedProductId);
+        assert.equal((await request('GET', plpUrl + '?sort=invalid')).statusCode, 400);
+        assert.equal((await request('GET', searchSortUrl + '&sort=invalid')).statusCode, 400);
         const timings: number[] = [];
         let maximum = 0;
         for (let n = 0; n < 20; n++) {

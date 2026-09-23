@@ -24,8 +24,9 @@ const api = createServer((req, res) => {
   else if (url.pathname.endsWith('/storefront/search/products')) {
     const q = url.searchParams.get('q') ?? '';
     const page = Number(url.searchParams.get('page') ?? 1);
+    const sort = url.searchParams.get('sort') ?? '';
     if (q === '__outage__') status = 503;
-    else if (page > 2) status = 404;
+    else if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
     else if (!q.trim())
       body = {
         items: [],
@@ -146,7 +147,32 @@ try {
   assert.match(await page.locator('main').innerText(), /تومان/);
   assert.doesNotMatch(await page.locator('main').innerText(), /ریال/);
   assert.equal(await input.inputValue(), 'ويتامين');
+  assert.equal(
+    await page
+      .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    'پیش‌فرض',
+  );
   assert.match(await page.getByRole('link', { name: 'صفحه بعد' }).getAttribute('href'), /page=2/);
+
+  response = await page.goto(
+    origin + '/search?q=' + encodeURIComponent('ويتامين') + '&sort=priceDesc&page=2',
+  );
+  assert.equal(response.status(), 200);
+  assert.equal(
+    await page
+      .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
+      .locator('[aria-current=true]')
+      .innerText(),
+    'قیمت: زیاد به کم',
+  );
+  assert.match(
+    await page.getByRole('link', { name: 'صفحه قبل' }).getAttribute('href'),
+    /sort=priceDesc/,
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+
   response = await page.goto(origin + '/search?q=' + encodeURIComponent(noResult));
   assert.equal(response.status(), 200);
   assert.equal(await page.getByRole('heading', { level: 2, name: 'محصولی پیدا نشد' }).count(), 1);
@@ -156,6 +182,7 @@ try {
     '/search?page=0',
     '/search?q=a&q=b',
     '/search?unknown=1',
+    '/search?q=vitamin&sort=invalid',
     '/search?q=' + 'x'.repeat(201),
   ]) {
     response = await page.goto(origin + path);
@@ -177,7 +204,9 @@ try {
     const geometry = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [
-        ...document.querySelectorAll('.shell-search button, .search-page__pagination a'),
+        ...document.querySelectorAll(
+          '.shell-search button, .discovery-sort a, .discovery-sort [aria-current=true], .search-page__pagination a',
+        ),
       ].map((el) => {
         const rect = el.getBoundingClientRect();
         return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
