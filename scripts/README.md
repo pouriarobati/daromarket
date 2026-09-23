@@ -66,3 +66,7 @@ Current runtime commands are documented in [README](../README.md). [foundation/r
 ## Phase 12 Brand Facet / Filter
 
 [validate-phase12.py](validate-phase12.py) is the bounded single-select Brand facet/filter preservation gate against the completed Phase 11 baseline. It freezes dependencies, migrations, Admin, ProductCard/PDP, Technical SEO sitemap authority and commercial owner modules; requires exact `brandId` OpenAPI state, disjunctive Brand counts, selected-zero recovery, SSR URL/SEO guards, integration assertions and browser evidence; and runs `git diff --check`. Runtime evidence is recorded in [Phase 12 validation](../docs/testing/phase-12-validation.md).
+
+## Phase 13 SEO Migration / Redirect Map
+
+[generate-phase13-redirect-map.py](generate-phase13-redirect-map.py) deterministically converts the preserved 89-row Phase 01 URL inventory into the evidence-bound redirect disposition register at [phase-13-redirect-map.csv](../docs/seo/phase-13-redirect-map.csv). [validate-phase13.py](validate-phase13.py) verifies one-for-one inventory coverage, freezes API/database/commerce surfaces, permits only the observed-equivalent `/sitemap_index.xml` application redirect, and runs `git diff --check`. Runtime evidence is recorded in [Phase 13 validation](../docs/testing/phase-13-validation.md).

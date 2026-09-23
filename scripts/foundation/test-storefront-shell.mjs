@@ -216,6 +216,11 @@ try {
   assert.ok(seoText.includes('Sitemap: ' + origin + '/sitemap.xml'));
   assert.doesNotMatch(seoText, /Disallow:/);
 
+  seoResponse = await fetch(origin + '/sitemap_index.xml', { redirect: 'manual' });
+  assert.equal(seoResponse.status, 308);
+  assert.equal(seoResponse.headers.get('location'), origin + '/sitemap.xml');
+  assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
+
   seoResponse = await fetch(origin + '/sitemap.xml');
   assert.equal(seoResponse.status, 200);
   assert.match(seoResponse.headers.get('content-type') ?? '', /application\/xml/);

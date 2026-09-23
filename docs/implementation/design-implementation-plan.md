@@ -177,6 +177,19 @@ Every phase preserves the [domain mapping](../design/domain-ui-mapping.md), [API
 - **Validation:** generated contracts, API/Storefront lint+typecheck, Storefront 50/50 tests, 7/7 real integration tests, production build and Chrome Shell/Search/Product Discovery suites pass.
 - **Definition of Done:** satisfied for the bounded Brand facet subset. Next gate is SEO migration/redirect-map preparation.
 
+## 13 - SEO Migration / Redirect Map Preparation
+
+**Phase 13 closure, completed 2026-09-23: PASS for the evidence-bound migration-preparation subset.** [Implementation](phase-13-seo-migration.md) and [validation](../testing/phase-13-validation.md) record the delivered scope.
+
+- **Inventory coverage:** all 89 preserved Phase 01 URL samples are represented one-for-one in a generated redirect disposition register.
+- **Executable mapping:** only observed-equivalent `/sitemap_index.xml` → `/sitemap.xml` is activated in-app as a direct 308.
+- **Continuity requirements:** observed HTTPS/non-www host normalization and sampled slash normalization are recorded for ingress/framework cutover verification rather than assumed locally.
+- **Identity paths:** legacy Product/Category/Brand paths are preserve-first and require source identity exports before any owner-specific redirect/import decision.
+- **Deferred mappings:** Search/shop, content/legacy landings and utility/account/checkout URLs remain deferred where target semantics/runtime or Q-SEO evidence is incomplete.
+- **Quarantine:** the sampled test page and sitemap-listed 404 are explicitly quarantined/reviewed rather than silently redirected.
+- **Preservation:** no API/database/migration/dependency/commerce change and no mass redirect import.
+- **Definition of Done:** migration preparation is complete; Q-SEO-01/Q-SEO-02, source exports, ingress cutover and Search Console remain production-launch gates.
+
 ## Admin and later work
 
 Admin retains [operational principles](../design/admin-ux-principles.md) and needs a separately authorized final visual brief. Do not treat Storefront tokens as approved Admin design. Cart/Checkout/Payment/customer accounts, advanced Search/variants, general Admin operations and production legal/content/deployment decisions remain separate tasks. Every phase updates project status, component/state coverage, documented assumptions and intentional baseline changes without altering historical source bytes.
