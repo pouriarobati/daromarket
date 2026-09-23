@@ -35,6 +35,7 @@ await test('Homepage renders a successful empty category state without dead navi
   const html = render({ ...navigation, categories: [] });
   assert.match(html, /دسته‌بندی برای نمایش نیست/);
   assert.match(html, /دسته‌بندی منتشرشده‌ای وجود ندارد/);
-  assert.doesNotMatch(html, /id="categories"/);
+  assert.match(html, /id="categories"/);
+  assert.match(html, /tabindex="-1"/);
   assert.doesNotMatch(html, /home__category-link/);
 });

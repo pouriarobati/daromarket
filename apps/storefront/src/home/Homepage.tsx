@@ -25,7 +25,12 @@ export function Homepage({ navigation }: { navigation: NavigationView }) {
           </nav>
         </section>
       ) : (
-        <section className="home__empty" aria-labelledby="home-empty-heading">
+        <section
+          id="categories"
+          tabIndex={-1}
+          className="home__empty"
+          aria-labelledby="home-empty-heading"
+        >
           <h2 id="home-empty-heading">دسته‌بندی برای نمایش نیست</h2>
           <p>دسته‌بندی منتشرشده‌ای وجود ندارد.</p>
         </section>
