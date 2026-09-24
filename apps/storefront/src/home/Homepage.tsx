@@ -42,12 +42,13 @@ function BannerSection({ section }: { section: HomeSection }) {
               fetchPriority={section.sectionType === 'mega_banner' ? 'high' : 'auto'}
             />
           );
+          const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
           return banner.targetPath ? (
-            <a className="home-banner" href={banner.targetPath} key={banner.id}>
+            <a className={ratioClass} href={banner.targetPath} key={banner.id}>
               {visual}
             </a>
           ) : (
-            <div className="home-banner" key={banner.id}>{visual}</div>
+            <div className={ratioClass} key={banner.id}>{visual}</div>
           );
         })}
       </div>

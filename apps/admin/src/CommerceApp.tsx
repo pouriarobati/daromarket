@@ -7,6 +7,7 @@ import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Das
 import { BrandEditor } from './merchandising/BrandEditor.js';
 import { CollectionsAdmin } from './merchandising/CollectionsAdmin.js';
 import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
+import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { SearchToolbar } from './merchandising/AdminUi.js';
 type S = components['schemas'];
@@ -210,6 +211,12 @@ export function CommerceApp() {
       <BannerAdmin capabilities={session.capabilities} create />
     ) : location.pathname.startsWith('/merchandising/banners/') && id ? (
       <BannerAdmin capabilities={session.capabilities} id={id} />
+    ) : location.pathname === '/merchandising/banner-lists' ? (
+      <BannerListsAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/banner-lists/new' ? (
+      <BannerListsAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/merchandising/banner-lists/') && id ? (
+      <BannerListsAdmin capabilities={session.capabilities} id={id} />
     ) : location.pathname === '/merchandising/landings' ? (
       <LandingAdmin capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/landings/new' ? (
@@ -220,6 +227,8 @@ export function CommerceApp() {
       <ProductCreate capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/categories/new' ? (
       <CategoryCreate capabilities={session.capabilities} />
+    ) : location.pathname === '/catalog/subcategories/new' ? (
+      <SubcategoryCreate capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/brands/new' ? (
       <BrandEditor capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/catalog/brands/') && id ? (
@@ -257,9 +266,11 @@ export function CommerceApp() {
 function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
-  const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
+  const [subcategories, setSubcategories] = useState<S['CategoryAdmin'][]>([]);
   const [error, setError] = useState('');
   const can = (code: string) => caps.includes(code);
+  const canOnboard =
+    can('catalog.product.create') && can('catalog.sku.manage') && can('pricing.change');
 
   useEffect(() => {
     void Promise.all([
@@ -267,12 +278,17 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         ? api.call('admin.brand.list', { query: { limit: 100 } }).then((r) => r.items)
         : Promise.resolve([] as S['BrandAdmin'][]),
       can('catalog.category.read')
-        ? api.call('admin.category.list', { query: { limit: 100 } }).then((r) => r.items)
+        ? api.call('admin.category.list', {
+            query: { limit: 100, kind: 'subcategory' },
+          }).then((r) => r.items)
         : Promise.resolve([] as S['CategoryAdmin'][]),
-    ]).then(([brandItems, categoryItems]) => {
-      setBrands(brandItems);
-      setCategories(categoryItems);
-    }, () => setError('دریافت اطلاعات اولیه انجام نشد.'));
+    ]).then(
+      ([brandItems, categoryItems]) => {
+        setBrands(brandItems);
+        setSubcategories(categoryItems);
+      },
+      () => setError('دریافت اطلاعات اولیه انجام نشد.'),
+    );
   }, []);
 
   return (
@@ -281,49 +297,73 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         <div>
           <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / ایجاد</p>
           <h1>ایجاد محصول</h1>
-          <p>اطلاعات پایه محصول را ثبت کنید؛ SKU، قیمت، موجودی، Media و SEO بعد از ایجاد مدیریت می‌شوند.</p>
+          <p>محصول همراه با SKU اولیه و قیمت اولیه در یک عملیات اتمیک ساخته می‌شود.</p>
         </div>
         <Link className="button" to="/catalog/products">بازگشت به لیست</Link>
       </div>
       {error && <p role="alert">{error}</p>}
-      {can('catalog.product.create') && (
+      {canOnboard ? (
         <ActionForm
           label="ایجاد محصول"
           action={async (d) => {
-            const brand = text(d, 'brand');
-            const category = text(d, 'category');
-            const created = await api.call('admin.product.create', {
+            const brandId = text(d, 'brandId');
+            const subcategoryId = text(d, 'subcategoryId');
+            const created = await api.call('admin.product.onboard', {
               body: {
                 title: text(d, 'title'),
-                ...(brand ? { brandId: brand } : {}),
-                ...(category ? { categoryIds: [category], primaryCategoryId: category } : {}),
+                priceToman: text(d, 'priceToman'),
+                description: text(d, 'description') || null,
+                brandId: brandId || null,
+                subcategoryId: subcategoryId || null,
               },
             });
-            await navigate('/products/' + created.id);
+            await navigate('/products/' + created.product.id);
           }}
         >
-          <div className="form-grid">
-            <Field name="title" label="عنوان محصول" />
+          <section className="editor-section">
+            <h2>اطلاعات محصول</h2>
+            <div className="form-grid">
+              <Field name="title" label="عنوان محصول" />
+              <label>
+                برند (اختیاری)
+                <select name="brandId">
+                  <option value="">بدون برند</option>
+                  {brands.filter((b) => b.status === 'active').map((b) => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="form-grid__full">
+                توضیحات محصول (اختیاری)
+                <textarea name="description" rows={5} maxLength={4000} />
+              </label>
+            </div>
+          </section>
+
+          <section className="editor-section">
+            <h2>قیمت محصول</h2>
+            <p className="muted">مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی همچنان به‌صورت exact IRR انجام می‌شود.</p>
             <label>
-              برند
-              <select name="brand">
-                <option value="">بدون برند</option>
-                {brands.filter((b) => b.status === 'active').map((b) => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
+              قیمت پایه (تومان)
+              <input name="priceToman" type="text" inputMode="numeric" pattern="[1-9][0-9]*" required />
+            </label>
+          </section>
+
+          <section className="editor-section">
+            <h2>طبقه‌بندی</h2>
+            <label>
+              ساب‌کتگوری (اختیاری)
+              <select name="subcategoryId">
+                <option value="">بدون ساب‌کتگوری</option>
+                {subcategories.filter((c) => c.status === 'active' && c.parentId).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </label>
-            <label>
-              دسته‌بندی اصلی
-              <select name="category">
-                <option value="">بعداً انتخاب می‌کنم</option>
-                {categories.filter((c) => c.status === 'active').map((c) => (
-                  <option key={c.id} value={c.id}>{c.parentId ? '↳ ' : ''}{c.name}</option>
-                ))}
-              </select>
-            </label>
-          </div>
+          </section>
         </ActionForm>
+      ) : (
+        <div className="empty-state">برای ایجاد محصول به دسترسی Product Create، SKU Manage و Pricing Change نیاز است.</div>
       )}
     </>
   );
@@ -331,19 +371,15 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
 
 function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
-  const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
   const [structure, setStructure] = useState('');
   const [error, setError] = useState('');
   const can = (code: string) => caps.includes(code);
 
   useEffect(() => {
     if (!can('catalog.category.read')) return;
-    void api.request('admin.category.list', { query: { limit: 100 } }).then(
-      (r) => {
-        setCategories(r.body.items);
-        setStructure(r.headers.get('x-owner-version') ?? '');
-      },
-      () => setError('دریافت ساختار دسته‌بندی انجام نشد.'),
+    void api.request('admin.category.list', { query: { limit: 1, kind: 'root' } }).then(
+      (r) => setStructure(r.headers.get('x-owner-version') ?? ''),
+      () => setError('دریافت ساختار کتگوری انجام نشد.'),
     );
   }, []);
 
@@ -351,63 +387,104 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb"><Link to="/catalog/categories">دسته‌بندی‌ها</Link> / ایجاد</p>
-          <h1>ایجاد دسته‌بندی</h1>
-          <p>نام، والد و slug را در یک جریان مستقل ثبت کنید.</p>
+          <p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ایجاد</p>
+          <h1>ایجاد کتگوری</h1>
+          <p>کتگوری در سطح ریشه ساخته می‌شود و والد ندارد. Slug مستقیماً URL لیست محصولات را می‌سازد.</p>
         </div>
         <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
       </div>
       {error && <p role="alert">{error}</p>}
-      {can('catalog.category.manage') && (
+      {can('catalog.category.manage') && can('seo.manage') && (
         <ActionForm
-          label="ایجاد دسته‌بندی"
+          label="ایجاد کتگوری"
           action={async (d) => {
-            const parent = text(d, 'parent');
-            const created = await api.call('admin.category.create', {
+            await api.call('admin.category.createRoot', {
               body: {
                 name: text(d, 'name'),
+                description: text(d, 'description') || null,
+                slug: text(d, 'slug'),
                 expectedStructureVersion: structure,
-                ...(parent ? { parentId: parent } : {}),
               },
             });
-            if (can('seo.manage') && can('seo.read')) {
-              const slug = text(d, 'slug');
-              if (slug) {
-                const namespace = (await api.call('admin.seo.namespaces')).items[0];
-                if (!namespace) throw new Error('Missing route namespace');
-                await api.call('admin.seo.reserve', {
-                  body: {
-                    ownerType: 'category',
-                    ownerId: created.id,
-                    ownerVersion: created.version,
-                    namespaceId: namespace.id,
-                    path: '/product-category/' + slug + '/',
-                    reason,
-                  },
-                });
-                await api.call('admin.category.activate', {
-                  params: { id: created.id },
-                  version: created.version,
-                  body: { reason },
-                });
-              }
-            }
             await navigate('/catalog/categories');
           }}
         >
           <div className="form-grid">
-            <Field name="name" label="نام دسته‌بندی" />
+            <Field name="name" label="نام کتگوری" />
+            <Field name="slug" label="Slug کتگوری" />
+            <label className="form-grid__full">
+              توضیحات (اختیاری)
+              <textarea name="description" rows={4} maxLength={4000} />
+            </label>
+          </div>
+          <p className="muted">URL عمومی: /product-category/&lt;slug&gt;/</p>
+        </ActionForm>
+      )}
+    </>
+  );
+}
+
+function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
+  const navigate = useNavigate();
+  const [roots, setRoots] = useState<S['CategoryAdmin'][]>([]);
+  const [structure, setStructure] = useState('');
+  const [error, setError] = useState('');
+  const can = (code: string) => caps.includes(code);
+
+  useEffect(() => {
+    if (!can('catalog.category.read')) return;
+    void api.request('admin.category.list', { query: { limit: 100, kind: 'root' } }).then(
+      (r) => {
+        setRoots(r.body.items.filter((item) => item.status === 'active' && item.parentId === null));
+        setStructure(r.headers.get('x-owner-version') ?? '');
+      },
+      () => setError('دریافت کتگوری‌های والد انجام نشد.'),
+    );
+  }, []);
+
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ساب‌کتگوری جدید</p>
+          <h1>ایجاد ساب‌کتگوری</h1>
+          <p>ساب‌کتگوری باید دقیقاً یک کتگوری ریشه‌ی فعال به‌عنوان والد داشته باشد.</p>
+        </div>
+        <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {can('catalog.category.manage') && can('seo.manage') && (
+        <ActionForm
+          label="ایجاد ساب‌کتگوری"
+          action={async (d) => {
+            await api.call('admin.subcategory.create', {
+              body: {
+                name: text(d, 'name'),
+                parentId: text(d, 'parentId'),
+                description: text(d, 'description') || null,
+                slug: text(d, 'slug'),
+                expectedStructureVersion: structure,
+              },
+            });
+            await navigate('/catalog/categories');
+          }}
+        >
+          <div className="form-grid">
+            <Field name="name" label="نام ساب‌کتگوری" />
+            <Field name="slug" label="Slug ساب‌کتگوری" />
             <label>
-              دسته والد
-              <select name="parent">
-                <option value="">ریشه</option>
-                {categories.filter((c) => c.status === 'active').map((c) => (
-                  <option key={c.id} value={c.id}>{c.parentId ? '↳ ' : ''}{c.name}</option>
-                ))}
+              کتگوری والد
+              <select name="parentId" required>
+                <option value="">انتخاب کتگوری</option>
+                {roots.map((root) => <option key={root.id} value={root.id}>{root.name}</option>)}
               </select>
             </label>
-            {can('seo.manage') && <Field name="slug" label="Slug دسته‌بندی" required={false} />}
+            <label className="form-grid__full">
+              توضیحات (اختیاری)
+              <textarea name="description" rows={4} maxLength={4000} />
+            </label>
           </div>
+          <p className="muted">URL عمومی: /product-category/&lt;slug&gt;/</p>
         </ActionForm>
       )}
     </>
@@ -451,7 +528,7 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
     <div className={'catalog catalog--' + section}>
       <div className="page-header">
         <div>
-          <h1>{section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'دسته‌بندی‌ها'}</h1>
+          <h1>{section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'کتگوری‌ها'}</h1>
           <p>مدیریت داده‌های کاتالوگ و آماده‌سازی برای انتشار در فروشگاه.</p>
         </div>
       </div>
@@ -560,9 +637,9 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
       )}
       {can('catalog.category.read') && (
         <details className="catalog-categories" open>
-          <summary>دسته‌بندی‌ها</summary>
+          <summary>کتگوری‌ها و ساب‌کتگوری‌ها</summary>
           <SearchToolbar
-            placeholder="جستجو در نام دسته‌بندی"
+            placeholder="جستجو در نام کتگوری یا ساب‌کتگوری"
             onSearch={async (value) =>
               setCategories(
                 (await api.call('admin.category.list', { query: { q: value, limit: 100 } })).items,
@@ -570,22 +647,28 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
             }
             actions={
               can('catalog.category.manage') ? (
-                <Link className="button button--primary" to="/catalog/categories/new">
-                  + ایجاد دسته‌بندی
-                </Link>
+                <>
+                  <Link className="button button--primary" to="/catalog/categories/new">
+                    + ایجاد کتگوری
+                  </Link>
+                  <Link className="button" to="/catalog/subcategories/new">
+                    + ایجاد ساب‌کتگوری
+                  </Link>
+                </>
               ) : undefined
             }
           />
           <div className="data-table-wrap">
             <table className="data-table">
-              <thead><tr><th>دسته‌بندی</th><th>وضعیت</th><th>جایگاه</th><th>والد</th></tr></thead>
+              <thead><tr><th>نام</th><th>نوع</th><th>وضعیت</th><th>جایگاه</th><th>کتگوری والد</th></tr></thead>
               <tbody>
                 {categories.map((c) => (
                   <tr key={c.id}>
                     <td><b>{c.name}</b></td>
+                    <td>{c.parentId ? 'ساب‌کتگوری' : 'کتگوری'}</td>
                     <td><span className={'status-badge status-badge--' + c.status}>{c.status}</span></td>
                     <td>{c.position}</td>
-                    <td>{c.parentId ? 'زیرمجموعه' : 'ریشه'}</td>
+                    <td>{c.parentId ? categories.find((parent) => parent.id === c.parentId)?.name ?? '—' : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -679,20 +762,20 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
       )}
       {can('catalog.product.update') && can('catalog.category.read') && (
         <details>
-          <summary>تغییر دسته‌بندی</summary>
+          <summary>تغییر ساب‌کتگوری</summary>
           <ActionForm
-            label="یافتن دسته‌بندی"
+            label="یافتن ساب‌کتگوری"
             action={async (d) =>
               setCategories(
-                (await api.call('admin.category.list', { query: { q: text(d, 'q'), limit: 100 } }))
+                (await api.call('admin.category.list', { query: { q: text(d, 'q'), limit: 100, kind: 'subcategory' } }))
                   .items,
               )
             }
           >
-            <Field name="q" label="نام دسته برای جستجو" required={false} />
+            <Field name="q" label="نام ساب‌کتگوری برای جستجو" required={false} />
           </ActionForm>
           <ActionForm
-            label="ذخیره دسته‌بندی اصلی"
+            label="ذخیره ساب‌کتگوری محصول"
             action={async (d) => {
               const category = text(d, 'category');
               await api.call('admin.product.update', {
@@ -707,11 +790,11 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             }}
           >
             <label>
-              دسته‌بندی اصلی
+              ساب‌کتگوری
               <select name="category" defaultValue={product.primaryCategoryId ?? ''}>
-                <option value="">بدون دسته‌بندی</option>
+                <option value="">بدون ساب‌کتگوری</option>
                 {categories
-                  .filter((c) => c.status === 'active')
+                  .filter((c) => c.status === 'active' && c.parentId !== null)
                   .map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}

@@ -77,8 +77,11 @@ export function CollectionsAdmin({
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
   const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
   const [error, setError] = useState('');
+  const [productQuery, setProductQuery] = useState('');
   const [brandQuery, setBrandQuery] = useState('');
   const [categoryQuery, setCategoryQuery] = useState('');
+  const [subcategoryQuery, setSubcategoryQuery] = useState('');
+  const [sourceTab, setSourceTab] = useState<'products' | 'csv' | 'brand' | 'category' | 'subcategory'>('products');
 
   async function refreshCollection() {
     if (!id) return;
@@ -90,14 +93,18 @@ export function CollectionsAdmin({
   }
 
   useEffect(() => {
-    if (id) {
-      void Promise.all([refreshCollection(), allBrands(), allCategories()])
+    if (id || create) {
+      void Promise.all([
+        id ? refreshCollection() : Promise.resolve(),
+        allBrands(),
+        allCategories(),
+      ])
         .then(([, brandValues, categoryValues]) => {
           setBrands(brandValues);
           setCategories(categoryValues);
         })
         .catch((reason) => setError(errorMessage(reason)));
-    } else if (!create) {
+    } else {
       void allCollections().then(setItems, (reason) => setError(errorMessage(reason)));
     }
   }, [id, create]);
@@ -109,7 +116,7 @@ export function CollectionsAdmin({
           <div>
             <p className="breadcrumb"><Link to="/merchandising/collections">پروداکت کالکشن‌ها</Link> / ایجاد</p>
             <h1>ایجاد پروداکت کالکشن</h1>
-            <p>ابتدا نام‌های کالکشن را ثبت کنید؛ انتخاب محصولات و Ruleها در مرحله بعد انجام می‌شود.</p>
+            <p>نام، منابع محصول، Sort و محدوده تخفیف را قبل از ایجاد نهایی مشخص کنید.</p>
           </div>
           <Link className="button" to="/merchandising/collections">بازگشت به لیست</Link>
         </div>
@@ -123,17 +130,166 @@ export function CollectionsAdmin({
                 body: {
                   adminName: fieldText(data, 'adminName'),
                   displayName: fieldText(data, 'displayName') || null,
-                  sortMode: 'newest',
-                  includeDescendantCategories: true,
+                  sortMode: fieldText(data, 'sortMode') as NonNullable<S['ProductCollectionCreate']['sortMode']>,
+                  minDiscountPercent: nullablePercent(fieldText(data, 'minDiscountPercent')),
+                  maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscountPercent')),
+                  includeDescendantCategories: data.get('includeDescendantCategories') === 'on',
+                  productIds,
+                  brandIds,
+                  categoryIds,
                 },
               });
               await navigate('/merchandising/collections/' + created.id);
             }}
           >
-            <div className="form-grid">
-              <AdminInput name="adminName" label="نام کالکشن در پنل ادمین" />
-              <AdminInput name="displayName" label="نام نمایشی کالکشن (اختیاری)" required={false} />
-            </div>
+            <section className="editor-section">
+              <h2>اطلاعات کالکشن</h2>
+              <div className="form-grid">
+                <AdminInput name="adminName" label="نام کالکشن در پنل ادمین" />
+                <AdminInput name="displayName" label="نام نمایشی کالکشن (اختیاری)" required={false} />
+                <label>
+                  ترتیب نمایش محصولات
+                  <select name="sortMode" defaultValue="newest">
+                    <option value="manual">ترتیب دستی</option>
+                    <option value="newest">جدیدترین</option>
+                    <option value="price_asc">قیمت کم به زیاد</option>
+                    <option value="price_desc">قیمت زیاد به کم</option>
+                    <option value="discount_desc">بیشترین درصد تخفیف</option>
+                    <option value="name_asc">نام محصول</option>
+                  </select>
+                </label>
+                <label className="checkbox-row">
+                  <input name="includeDescendantCategories" type="checkbox" defaultChecked />
+                  شامل ساب‌کتگوری‌های کتگوری انتخاب‌شده
+                </label>
+                <AdminInput name="minDiscountPercent" label="حداقل درصد تخفیف (اختیاری)" required={false} type="number" />
+                <AdminInput name="maxDiscountPercent" label="حداکثر درصد تخفیف (اختیاری)" required={false} type="number" />
+              </div>
+            </section>
+
+            <section className="editor-section collection-source-editor">
+              <div className="editor-section__heading">
+                <div>
+                  <h2>انتخاب محصولات کالکشن</h2>
+                  <p>منابع مختلف می‌توانند هم‌زمان انتخاب شوند؛ نتیجه نهایی Union همه انتخاب‌هاست.</p>
+                </div>
+                <div className="source-summary">
+                  <span>{productIds.length} محصول</span>
+                  <span>{brandIds.length} برند</span>
+                  <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId === null).length} کتگوری</span>
+                  <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId !== null).length} ساب‌کتگوری</span>
+                </div>
+              </div>
+
+              <div className="collection-source-tabs" role="tablist" aria-label="روش انتخاب محصولات">
+                {([
+                  ['products','محصولات'],
+                  ['csv','آپلود CSV'],
+                  ['brand','برند'],
+                  ['category','کتگوری'],
+                  ['subcategory','ساب‌کتگوری'],
+                ] as const).map(([value,label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={sourceTab === value}
+                    className={sourceTab === value ? 'collection-source-tab is-active' : 'collection-source-tab'}
+                    onClick={() => setSourceTab(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="collection-source-panel" role="tabpanel">
+                {sourceTab === 'products' && (
+                  <>
+                    <div className="inline-controls">
+                      <input
+                        type="search"
+                        value={productQuery}
+                        onChange={(event)=>setProductQuery(event.target.value)}
+                        placeholder="نام محصول را جستجو کنید"
+                      />
+                      <button type="button" onClick={() => void api.call('admin.product.list',{query:{q:productQuery,limit:25}}).then((result)=>setProductResults(result.items), (reason)=>setError(errorMessage(reason)))}>
+                        جستجو
+                      </button>
+                    </div>
+                    <div className="selection-results">
+                      {productResults.filter((product)=>!productIds.includes(product.id)).map((product)=>(
+                        <button key={product.id} type="button" className="selection-chip" onClick={()=>{
+                          setProductIds((current)=>[...current,product.id]);
+                          setProductLabels((current)=>({...current,[product.id]:product.title}));
+                        }}>+ {product.title}</button>
+                      ))}
+                    </div>
+                    <div className="selection-list">
+                      {productIds.map((productId,index)=>(
+                        <div className="selection-list__item" key={productId}>
+                          <span>{productLabels[productId] ?? productId}</span>
+                          <div>
+                            <button type="button" onClick={()=>setProductIds((v)=>move(v,index,-1))}>↑</button>
+                            <button type="button" onClick={()=>setProductIds((v)=>move(v,index,1))}>↓</button>
+                            <button type="button" onClick={()=>setProductIds((v)=>v.filter((id)=>id!==productId))}>حذف</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {sourceTab === 'csv' && (
+                  <div className="source-picker">
+                    <h3>آپلود لیست محصولات</h3>
+                    <p>در نسخه فعلی ستون اول فایل CSV باید Product ID معتبر باشد.</p>
+                    <CsvImporter onProducts={(ids)=>setProductIds((current)=>[...new Set([...current,...ids])])} />
+                  </div>
+                )}
+
+                {sourceTab === 'brand' && (
+                  <div className="source-picker">
+                    <div className="source-picker__heading"><div><h3>انتخاب برند</h3><p>تمام محصولات Published برندهای انتخاب‌شده.</p></div><span className="source-count">{brandIds.length}</span></div>
+                    <input type="search" value={brandQuery} onChange={(event)=>setBrandQuery(event.target.value)} placeholder="جستجوی برند"/>
+                    <select multiple value={brandIds} onChange={(event)=>setBrandIds(Array.from(event.currentTarget.selectedOptions,(option)=>option.value))}>
+                      {brands.filter((brand)=>brand.status==='active' && brand.name.toLocaleLowerCase('fa').includes(brandQuery.toLocaleLowerCase('fa'))).map((brand)=><option key={brand.id} value={brand.id}>{brand.name}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                {sourceTab === 'category' && (
+                  <div className="source-picker">
+                    <div className="source-picker__heading"><div><h3>انتخاب کتگوری</h3><p>فقط کتگوری‌های ریشه نمایش داده می‌شوند.</p></div><span className="source-count">{categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null).length}</span></div>
+                    <input type="search" value={categoryQuery} onChange={(event)=>setCategoryQuery(event.target.value)} placeholder="جستجوی کتگوری"/>
+                    <select multiple value={categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null)} onChange={(event)=>{
+                      const roots = Array.from(event.currentTarget.selectedOptions,(option)=>option.value);
+                      const children = categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null);
+                      setCategoryIds([...roots,...children]);
+                    }}>
+                      {categories.filter((category)=>category.status==='active' && category.parentId===null && category.name.toLocaleLowerCase('fa').includes(categoryQuery.toLocaleLowerCase('fa'))).map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                {sourceTab === 'subcategory' && (
+                  <div className="source-picker">
+                    <div className="source-picker__heading"><div><h3>انتخاب ساب‌کتگوری</h3><p>ساب‌کتگوری‌ها مستقل از کتگوری والد قابل انتخاب‌اند.</p></div><span className="source-count">{categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null).length}</span></div>
+                    <input type="search" value={subcategoryQuery} onChange={(event)=>setSubcategoryQuery(event.target.value)} placeholder="جستجوی ساب‌کتگوری"/>
+                    <select multiple value={categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null)} onChange={(event)=>{
+                      const children = Array.from(event.currentTarget.selectedOptions,(option)=>option.value);
+                      const roots = categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null);
+                      setCategoryIds([...roots,...children]);
+                    }}>
+                      {categories.filter((category)=>category.status==='active' && category.parentId!==null && category.name.toLocaleLowerCase('fa').includes(subcategoryQuery.toLocaleLowerCase('fa'))).map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="info-banner">
+                اگر هیچ محصول، برند، کتگوری یا ساب‌کتگوری انتخاب نشود، همه محصولات Published داخل کالکشن قرار می‌گیرند.
+              </div>
+            </section>
           </AdminForm>
         )}
       </>
@@ -203,7 +359,7 @@ export function CollectionsAdmin({
                           item.brandIds.length +
                           ' برند / ' +
                           item.categoryIds.length +
-                          ' دسته'}
+                          ' کتگوری/ساب‌کتگوری'}
                     </td>
                     <td>{new Date(item.updatedAt).toLocaleDateString('fa-IR')}</td>
                     <td>
@@ -441,7 +597,7 @@ export function CollectionsAdmin({
               <section className="source-picker">
                 <div className="source-picker__heading">
                   <div>
-                    <h3>انتخاب از دسته‌بندی</h3>
+                    <h3>انتخاب از کتگوری / ساب‌کتگوری</h3>
                     <p>Category و Subcategory مستقل قابل انتخاب هستند.</p>
                   </div>
                   <span className="source-count">{categoryIds.length}</span>
@@ -450,8 +606,8 @@ export function CollectionsAdmin({
                   type="search"
                   value={categoryQuery}
                   onChange={(event) => setCategoryQuery(event.target.value)}
-                  placeholder="جستجوی دسته‌بندی"
-                  aria-label="جستجوی دسته‌بندی"
+                  placeholder="جستجوی کتگوری یا ساب‌کتگوری"
+                  aria-label="جستجوی کتگوری یا ساب‌کتگوری"
                 />
                 <select
                   multiple
@@ -495,7 +651,7 @@ export function CollectionsAdmin({
               }}
             >
               <p>
-                {productIds.length} محصول دستی، {brandIds.length} برند و {categoryIds.length} دسته انتخاب شده.
+                {productIds.length} محصول دستی، {brandIds.length} برند و {categoryIds.length} کتگوری/ساب‌کتگوری انتخاب شده.
               </p>
             </AdminForm>
           </>

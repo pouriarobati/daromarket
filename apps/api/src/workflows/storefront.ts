@@ -251,6 +251,37 @@ async function homeCategoryItems(
   });
 }
 
+async function bannerTargetPath(
+  tx: TransactionContext,
+  banner: Schemas['MerchandisingBannerAdmin'],
+): Promise<string | null> {
+  if (banner.targetMode === 'link') return banner.targetPath;
+  if (!banner.dynamicTargetType || !banner.dynamicTargetId) return null;
+  if (banner.dynamicTargetType === 'product_collection') {
+    const collection = await merchandising.getCollection(tx, banner.dynamicTargetId);
+    return collection.status === 'active' && collection.displayName
+      ? '/collection/' + collection.id + '/'
+      : null;
+  }
+  const ownerType =
+    banner.dynamicTargetType === 'brand'
+      ? 'brand'
+      : banner.dynamicTargetType === 'product'
+        ? 'product'
+        : 'category';
+  if (ownerType === 'brand') {
+    if ((await getBrand(tx, banner.dynamicTargetId)).status !== 'active') return null;
+  } else if (ownerType === 'product') {
+    if ((await getProduct(tx, banner.dynamicTargetId)).status !== 'published') return null;
+  } else {
+    const category = await getCategory(tx, banner.dynamicTargetId);
+    if (category.status !== 'active') return null;
+    if (banner.dynamicTargetType === 'category' && category.parentId !== null) return null;
+    if (banner.dynamicTargetType === 'subcategory' && category.parentId === null) return null;
+  }
+  return (await ownerRoute(tx, ownerType, banner.dynamicTargetId))?.normalized_path ?? null;
+}
+
 async function homeBannerItems(
   tx: TransactionContext,
   ids: string[],
@@ -259,17 +290,21 @@ async function homeBannerItems(
   const banners = await Promise.all(ids.map((id) => merchandising.getBanner(tx, id)));
   const assetIds = banners.flatMap((banner) => (banner.mediaAssetId ? [banner.mediaAssetId] : []));
   const views = await mediaViews(tx, assetIds, config.mediaOrigin);
-  return banners.flatMap((banner) => {
-    if (banner.status !== 'active' || !banner.mediaAssetId) return [];
-    const view = views.get(banner.mediaAssetId);
-    if (!view) return [];
-    return [{
-      id: banner.id,
-      title: banner.title,
-      targetPath: banner.targetPath,
-      media: { ...view, alt: banner.altText },
-    }];
-  });
+  const resolved = await Promise.all(
+    banners.map(async (banner) => {
+      if (banner.status !== 'active' || !banner.mediaAssetId) return null;
+      const view = views.get(banner.mediaAssetId);
+      if (!view) return null;
+      return {
+        id: banner.id,
+        title: banner.title,
+        targetPath: await bannerTargetPath(tx, banner),
+        ratio: banner.ratio,
+        media: { ...view, alt: banner.altText },
+      };
+    }),
+  );
+  return resolved.filter((item): item is Schemas['HomeBannerView'] => item !== null);
 }
 
 async function homeLandingItems(
@@ -317,11 +352,10 @@ export async function homePage(
     if (section.sectionType === 'product_collection' && section.productCollectionId) {
       const ids = await merchandising.resolveCollectionProductIds(tx, section.productCollectionId, maxItems);
       base.products = ids.length ? productCards(ids, await facts(tx, ids, config)) : [];
-    } else if (
-      section.sectionType === 'mega_banner' ||
-      section.sectionType === 'banner' ||
-      section.sectionType === 'banner_list'
-    ) {
+    } else if (section.sectionType === 'banner_list' && section.bannerListId) {
+      const bannerIds = await merchandising.bannerListBannerIds(tx, section.bannerListId);
+      base.banners = await homeBannerItems(tx, bannerIds.slice(0, maxItems), config);
+    } else if (section.sectionType === 'mega_banner' || section.sectionType === 'banner') {
       base.banners = await homeBannerItems(tx, section.bannerIds.slice(0, maxItems), config);
     } else if (section.sectionType === 'landing_row') {
       base.landings = await homeLandingItems(tx, section.landingIds.slice(0, maxItems), config);
@@ -334,6 +368,23 @@ export async function homePage(
   }
 
   return { sections: resolved, evaluatedAt: await now(tx) };
+}
+
+export async function collectionPage(
+  tx: TransactionContext,
+  id: string,
+  config: SecurityConfig,
+): Promise<Schemas['StorefrontCollectionPage']> {
+  const collection = await merchandising.getCollection(tx, id);
+  if (collection.status !== 'active' || !collection.displayName)
+    throw new DomainError('ResourceNotFound');
+  const ids = await merchandising.resolveCollectionProductIds(tx, id, 100);
+  return {
+    id,
+    title: collection.displayName,
+    items: ids.length ? productCards(ids, await facts(tx, ids, config)) : [],
+    evaluatedAt: await now(tx),
+  };
 }
 
 export async function productPage(

@@ -707,3 +707,87 @@ progress { width: 100%; height: 8px; accent-color: var(--admin-primary); }
   .list-toolbar__search button { width: 100%; }
   .capability-grid { grid-template-columns: 1fr; }
 }
+
+.editor-section__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.editor-section__heading h2,
+.editor-section__heading p { margin: 0; }
+.editor-section__heading p { margin-top: 4px; color: #858b97; font-size: .8rem; }
+.source-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.source-summary span {
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: #f0f1ff;
+  color: #5965c7;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.collection-source-tabs {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  margin: 0 -1px;
+  border-bottom: 1px solid #dde0e7;
+  scrollbar-width: thin;
+}
+.collection-source-tab {
+  min-width: max-content;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #6d7381;
+  font-size: .83rem;
+}
+.collection-source-tab:hover {
+  background: #fafbff;
+  color: #535fc6;
+}
+.collection-source-tab.is-active,
+.collection-source-tab[aria-selected='true'] {
+  border-bottom-color: #626dd7;
+  background: #f8f8ff;
+  color: #4d59bd;
+  font-weight: 700;
+}
+.collection-source-panel {
+  min-height: 250px;
+  padding: 20px 0 6px;
+}
+.collection-source-panel > .source-picker {
+  max-width: 720px;
+}
+.dynamic-target-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(14rem, .8fr);
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dfe2e8;
+  background: #fafbfe;
+}
+.dynamic-target-picker label { margin: 0; }
+.dynamic-target-picker .inline-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+}
+.dynamic-target-picker .inline-controls input { margin: 0; }
+.form-grid__full { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .editor-section__heading { flex-direction: column; }
+  .source-summary { justify-content: flex-start; }
+  .dynamic-target-picker { grid-template-columns: 1fr; }
+}

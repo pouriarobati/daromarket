@@ -367,13 +367,17 @@ export async function adminTaxonomyIds(
   search: string,
   limit: number,
   position: CursorPosition | null,
+  categoryKind: 'all' | 'root' | 'subcategory' = 'all',
 ) {
   return (
     await sql<{
       id: string;
       sort: string;
-    }>`select id,name sort from ${sql.table(kind)} where name ilike ${'%' + search + '%'} ${position ? sql`and (name,id)>(${position.sort},${position.id}::uuid)` : sql``} order by name,id limit ${limit + 1}`.execute(
-      tx,
-    )
+    }>`select id,name sort from ${sql.table(kind)}
+      where name ilike ${'%' + search + '%'}
+      ${kind === 'category' && categoryKind === 'root' ? sql`and parent_id is null` : sql``}
+      ${kind === 'category' && categoryKind === 'subcategory' ? sql`and parent_id is not null` : sql``}
+      ${position ? sql`and (name,id)>(${position.sort},${position.id}::uuid)` : sql``}
+      order by name,id limit ${limit + 1}`.execute(tx)
   ).rows;
 }

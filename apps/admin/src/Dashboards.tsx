@@ -276,7 +276,7 @@ export function MarketingDashboard() {
       />
       <div className="metric-grid">
         <Metric label="برند فعال" value={data.activeBrands} />
-        <Metric label="دسته‌بندی فعال" value={data.activeCategories} />
+        <Metric label="کتگوری فعال" value={data.activeCategories} />
         <Metric label="محصول منتشرشده" value={data.publishedProducts} />
         <Metric
           label="Discovery-ready"

@@ -51,7 +51,8 @@ function NavIcon({ name }: { name: IconName }) {
 const catalog: NavItem[] = [
   { to: '/catalog/products', label: 'محصولات', capability: 'catalog.product.read', icon: 'product' },
   { to: '/catalog/brands', label: 'برندها', capability: 'catalog.brand.read', icon: 'brand' },
-  { to: '/catalog/categories', label: 'دسته‌بندی‌ها', capability: 'catalog.category.read', icon: 'category' },
+  { to: '/catalog/categories', label: 'کتگوری‌ها', capability: 'catalog.category.read', icon: 'category' },
+  { to: '/catalog/subcategories/new', label: 'ایجاد ساب‌کتگوری', capability: 'catalog.category.manage', icon: 'category' },
 ];
 
 function MenuLink({ item }: { item: NavItem }) {
@@ -160,6 +161,13 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                   to: '/merchandising/banners',
                   label: 'مدیریت بنرها',
                   icon: 'banner',
+                }}
+              />
+              <MenuLink
+                item={{
+                  to: '/merchandising/banner-lists',
+                  label: 'بنر لیست‌ها',
+                  icon: 'collection',
                 }}
               />
               <MenuLink

@@ -25,6 +25,45 @@ function dateFa(value: string) {
   return new Date(value).toLocaleDateString('fa-IR');
 }
 
+type DynamicTargetType = 'product_collection' | 'brand' | 'category' | 'subcategory' | 'product';
+type BannerRatio = '21:9' | '16:9' | '3:1' | '2:1' | '1:1';
+type DynamicTargetOption = { id: string; label: string; meta?: string };
+
+const dynamicTargetLabels: Record<DynamicTargetType, string> = {
+  product_collection: 'پروداکت کالکشن',
+  brand: 'برند پیج',
+  category: 'کتگوری پیج',
+  subcategory: 'ساب‌کتگوری پیج',
+  product: 'پروداکت',
+};
+
+async function searchDynamicTargets(
+  type: DynamicTargetType,
+  query: string,
+): Promise<DynamicTargetOption[]> {
+  if (type === 'product_collection') {
+    const result = await api.call('admin.collection.list', { query: { q: query, limit: 25 } });
+    return result.items.map((item) => ({
+      id: item.id,
+      label: item.adminName,
+      ...(item.displayName ? { meta: item.displayName } : {}),
+    }));
+  }
+  if (type === 'brand') {
+    const result = await api.call('admin.brand.list', { query: { q: query, limit: 25 } });
+    return result.items.map((item) => ({ id: item.id, label: item.name }));
+  }
+  if (type === 'category' || type === 'subcategory') {
+    const result = await api.call('admin.category.list', {
+      query: { q: query, limit: 25, kind: type === 'category' ? 'root' : 'subcategory' },
+    });
+    return result.items.map((item) => ({ id: item.id, label: item.name }));
+  }
+  const result = await api.call('admin.product.list', { query: { q: query, limit: 25 } });
+  return result.items.map((item) => ({ id: item.id, label: item.title }));
+}
+
+
 export function BannerAdmin({
   capabilities,
   id,
@@ -38,6 +77,12 @@ export function BannerAdmin({
   const [items, setItems] = useState<S['MerchandisingBannerListItem'][]>([]);
   const [item, setItem] = useState<S['MerchandisingBannerAdmin']>();
   const [error, setError] = useState('');
+  const [targetMode, setTargetMode] = useState<'link' | 'dynamic'>('link');
+  const [targetType, setTargetType] = useState<DynamicTargetType>('product_collection');
+  const [targetQuery, setTargetQuery] = useState('');
+  const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
+  const [targetId, setTargetId] = useState('');
+  const [ratio, setRatio] = useState<BannerRatio>('16:9');
   const canEdit = capabilities.includes('content.edit');
   const canPublish = capabilities.includes('content.publish');
   const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
@@ -46,7 +91,24 @@ export function BannerAdmin({
     setItems(await allBanners(search));
   }
   async function refreshItem() {
-    if (id) setItem(await api.call('admin.banner.get', { params: { id } }));
+    if (!id) return;
+    const value = await api.call('admin.banner.get', { params: { id } });
+    setItem(value);
+    setTargetMode(value.targetMode);
+    setTargetType(value.dynamicTargetType ?? 'product_collection');
+    setTargetId(value.dynamicTargetId ?? '');
+    setRatio(value.ratio);
+    if (value.dynamicTargetType && value.dynamicTargetId) {
+      setTargetOptions([
+        {
+          id: value.dynamicTargetId,
+          label: 'آیتم انتخاب‌شده',
+          meta: dynamicTargetLabels[value.dynamicTargetType],
+        },
+      ]);
+    } else {
+      setTargetOptions([]);
+    }
   }
 
   useEffect(() => {
@@ -84,7 +146,8 @@ export function BannerAdmin({
                 <th>نام بنر</th>
                 <th>تصویر</th>
                 <th>وضعیت</th>
-                <th>مسیر مقصد</th>
+                <th>نوع مقصد</th>
+                <th>Ratio</th>
                 <th>آخرین تغییر</th>
                 <th>عملیات</th>
               </tr>
@@ -104,7 +167,12 @@ export function BannerAdmin({
                       )}
                     </td>
                     <td><StatusBadge status={banner.status} /></td>
-                    <td><code dir="ltr">{banner.targetPath || '—'}</code></td>
+                    <td>
+                      {banner.targetMode === 'dynamic'
+                        ? dynamicTargetLabels[banner.dynamicTargetType as DynamicTargetType]
+                        : 'لینک'}
+                    </td>
+                    <td><code dir="ltr">{banner.ratio}</code></td>
                     <td>{dateFa(banner.updatedAt)}</td>
                     <td>
                       <Link className="table-action" to={'/merchandising/banners/' + banner.id}>ویرایش</Link>
@@ -113,7 +181,7 @@ export function BannerAdmin({
                 );
               })}
               {!items.length && (
-                <tr><td colSpan={7}><div className="table-empty">بنری پیدا نشد.</div></td></tr>
+                <tr><td colSpan={8}><div className="table-empty">بنری پیدا نشد.</div></td></tr>
               )}
             </tbody>
           </table>
@@ -151,17 +219,24 @@ export function BannerAdmin({
               if (!canUpload) throw new Error('Media permission required');
               mediaAssetId = await uploadReadyMedia(file);
             }
+            if (!mediaAssetId) throw new Error('Image required');
+            if (targetMode === 'dynamic' && !targetId)
+              throw new Error('Dynamic target required');
+
+            const body = {
+              adminName: fieldText(data, 'adminName'),
+              title: fieldText(data, 'title') || null,
+              altText: fieldText(data, 'altText'),
+              mediaAssetId,
+              targetMode,
+              targetPath: targetMode === 'link' ? fieldText(data, 'targetPath') || null : null,
+              dynamicTargetType: targetMode === 'dynamic' ? targetType : null,
+              dynamicTargetId: targetMode === 'dynamic' ? targetId : null,
+              ratio,
+            };
+
             if (!editing) {
-              if (!mediaAssetId) throw new Error('Image required');
-              const created = await api.call('admin.banner.create', {
-                body: {
-                  adminName: fieldText(data, 'adminName'),
-                  title: fieldText(data, 'title') || null,
-                  altText: fieldText(data, 'altText'),
-                  targetPath: fieldText(data, 'targetPath') || null,
-                  mediaAssetId,
-                },
-              });
+              const created = await api.call('admin.banner.create', { body });
               await navigate('/merchandising/banners/' + created.id);
               return;
             }
@@ -169,29 +244,137 @@ export function BannerAdmin({
               await api.call('admin.banner.update', {
                 params: { id: current!.id },
                 version: current!.version,
-                body: {
-                  adminName: fieldText(data, 'adminName'),
-                  title: fieldText(data, 'title') || null,
-                  altText: fieldText(data, 'altText'),
-                  targetPath: fieldText(data, 'targetPath') || null,
-                  mediaAssetId,
-                },
+                body,
               }),
             );
           }}
         >
-          <div className="form-grid">
-            <AdminInput name="adminName" label="نام داخلی بنر" defaultValue={current?.adminName ?? ''} />
-            <AdminInput name="title" label="عنوان نمایشی (اختیاری)" defaultValue={current?.title ?? ''} required={false} />
-            <AdminInput name="targetPath" label="مسیر مقصد داخلی (اختیاری)" defaultValue={current?.targetPath ?? ''} required={false} />
-            <AdminInput name="altText" label="Alt تصویر" defaultValue={current?.altText ?? ''} />
-          </div>
-          {canUpload && (
-            <label>
-              {current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
-              <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!current?.mediaAssetId} />
-            </label>
-          )}
+          <section className="editor-section">
+            <h2>اطلاعات بنر</h2>
+            <div className="form-grid">
+              <AdminInput name="adminName" label="نام داخلی بنر" defaultValue={current?.adminName ?? ''} />
+              <AdminInput name="title" label="عنوان نمایشی (اختیاری)" defaultValue={current?.title ?? ''} required={false} />
+              <AdminInput name="altText" label="Alt تصویر" defaultValue={current?.altText ?? ''} />
+              <label>
+                Ratio نمایش بنر
+                <select
+                  value={ratio}
+                  onChange={(event) => setRatio(event.target.value as BannerRatio)}
+                >
+                  <option value="21:9">21:9 — فوق عریض</option>
+                  <option value="16:9">16:9 — استاندارد</option>
+                  <option value="3:1">3:1 — عریض</option>
+                  <option value="2:1">2:1</option>
+                  <option value="1:1">1:1 — مربع</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section className="editor-section">
+            <h2>مقصد بنر</h2>
+            <div className="form-grid">
+              <label>
+                نوع مقصد
+                <select
+                  value={targetMode}
+                  onChange={(event) => {
+                    const mode = event.target.value as 'link' | 'dynamic';
+                    setTargetMode(mode);
+                    if (mode === 'link') {
+                      setTargetId('');
+                      setTargetOptions([]);
+                    }
+                  }}
+                >
+                  <option value="link">لینک</option>
+                  <option value="dynamic">داینامیک</option>
+                </select>
+              </label>
+
+              {targetMode === 'link' ? (
+                <label>
+                  لینک / مسیر مقصد
+                  <input
+                    name="targetPath"
+                    defaultValue={current?.targetPath ?? ''}
+                    placeholder="/product/example/"
+                    required
+                  />
+                </label>
+              ) : (
+                <label>
+                  نوع آیتم داینامیک
+                  <select
+                    value={targetType}
+                    onChange={(event) => {
+                      setTargetType(event.target.value as DynamicTargetType);
+                      setTargetQuery('');
+                      setTargetOptions([]);
+                      setTargetId('');
+                    }}
+                  >
+                    {Object.entries(dynamicTargetLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+
+            {targetMode === 'dynamic' && (
+              <div className="dynamic-target-picker">
+                <label>
+                  جستجو در {dynamicTargetLabels[targetType]}
+                  <div className="inline-controls">
+                    <input
+                      type="search"
+                      value={targetQuery}
+                      onChange={(event) => setTargetQuery(event.target.value)}
+                      placeholder={'نام ' + dynamicTargetLabels[targetType] + ' را جستجو کنید'}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError('');
+                        void searchDynamicTargets(targetType, targetQuery).then(
+                          setTargetOptions,
+                          (reason) => setError(errorMessage(reason)),
+                        );
+                      }}
+                    >
+                      جستجو
+                    </button>
+                  </div>
+                </label>
+                <label>
+                  آیتم انتخاب‌شده
+                  <select
+                    value={targetId}
+                    required
+                    onChange={(event) => setTargetId(event.target.value)}
+                  >
+                    <option value="">انتخاب کنید</option>
+                    {targetOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}{option.meta ? ' — ' + option.meta : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </section>
+
+          <section className="editor-section">
+            <h2>تصویر</h2>
+            {canUpload && (
+              <label>
+                {current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
+                <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!current?.mediaAssetId} />
+              </label>
+            )}
+          </section>
         </AdminForm>
       )}
 
