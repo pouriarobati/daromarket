@@ -924,6 +924,8 @@ export function registerCommerce(
         await changed(id, ['media_order']);
         return { body: result };
       }
+      case 'admin.pricing.control':
+        return { body: await pricing.pricingControl(tx) };
       case 'admin.pricing.policy':
         return { body: await pricing.pricingPolicy(tx) };
       case 'admin.price.current':
@@ -940,6 +942,13 @@ export function registerCommerce(
         return {
           body: await pricing.setPrice(tx, actor, '', id, expected, input('PriceTimelineWrite')),
         };
+      case 'admin.price.schedule': {
+        const value = input('PriceScheduleWrite');
+        await catalog.assertSku(tx, value.skuId);
+        return {
+          body: await pricing.schedulePrice(tx, actor, id, expected, value),
+        };
+      }
       case 'admin.inventory.ledger':
         return { body: await inventory.ledger(tx) };
       case 'admin.inventory.locations':

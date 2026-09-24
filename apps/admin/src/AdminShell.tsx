@@ -310,6 +310,15 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 item={{ to: '/inventory/ledger', label: 'Inventory Ledger', icon: 'catalog' }}
               />
             )}
+            {can('pricing.read') && (
+              <MenuLink
+                item={{
+                  to: '/pricing',
+                  label: 'Price History & Scheduled Pricing',
+                  icon: 'analytics',
+                }}
+              />
+            )}
             <FutureItem label="سفارش‌ها" note="Commerce Activation" />
             <FutureItem label="مشتریان" note="Customer Domain" />
             <FutureItem label="پرداخت‌ها" note="Payment Domain" />

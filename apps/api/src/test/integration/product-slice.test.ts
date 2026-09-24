@@ -762,6 +762,52 @@ await test(
             encodeURIComponent(first.pageInfo.nextCursor),
         );
         assert.notEqual(first.items[0]!.id, second.items[0]!.id);
+        const beforeSchedule = await ok(
+          'PriceCurrent',
+          'GET',
+          '/api/v1/admin/skus/' + sku.id + '/price',
+        );
+        const startsAt = new Date(Date.now() + 700).toISOString();
+        const scheduled = await ok(
+          'PriceCurrent',
+          'POST',
+          '/api/v1/admin/price-timelines/' + beforeSchedule.timelineId + '/schedule',
+          {
+            skuId: sku.id,
+            startsAt,
+            sellingToman: '1300',
+            comparisonToman: null,
+            reason: 'Scheduled integration price',
+          },
+          beforeSchedule.version!,
+        );
+        assert.equal(scheduled.selling?.minor, beforeSchedule.selling?.minor);
+        const pricingControl = await ok(
+          'PricingControlPage',
+          'GET',
+          '/api/v1/admin/pricing/control',
+        );
+        assert.ok(
+          pricingControl.items.some(
+            (item) =>
+              item.timelineId === beforeSchedule.timelineId &&
+              item.scheduledAt === startsAt &&
+              item.scheduledSellingRial === '13000',
+          ),
+        );
+        await new Promise((resolve) => setTimeout(resolve, 850));
+        const afterSchedule = await ok(
+          'PriceCurrent',
+          'GET',
+          '/api/v1/admin/skus/' + sku.id + '/price',
+        );
+        assert.equal(afterSchedule.selling?.minor, '13000');
+        const scheduledHistory = await ok(
+          'PriceRevisionPage',
+          'GET',
+          '/api/v1/admin/price-timelines/' + beforeSchedule.timelineId + '/revisions?limit=1',
+        );
+        assert.equal(scheduledHistory.items[0]?.periods.length, 2);
         const plpUrl = '/api/v1/storefront/categories/' + category.id + '/page';
         queryCount = 0;
         await ok('CategoryPage', 'GET', plpUrl);
