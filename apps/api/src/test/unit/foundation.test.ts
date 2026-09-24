@@ -71,6 +71,34 @@ await test('security config requires distinct lookup/encryption keys', () => {
     /DARO_IDENTITY_LOOKUP_KEY.*DARO_IDENTITY_ENCRYPTION_KEY/,
   );
 });
+await test('staff TOTP bypass is development-localhost only', () => {
+  const base = {
+    DARO_IDENTITY_LOOKUP_KEY: '1'.repeat(64),
+    DARO_IDENTITY_ENCRYPTION_KEY: '2'.repeat(64),
+    DARO_IDENTITY_KEY_VERSION: 'v1',
+    DARO_ADMIN_ORIGIN: 'http://localhost:4173',
+    DARO_PUBLIC_ORIGIN: 'http://localhost:3000',
+    DARO_MEDIA_ORIGIN: 'http://localhost:3100',
+  };
+  assert.equal(
+    loadSecurityConfig({ ...base, DARO_ENV: 'development', DARO_DEV_DISABLE_STAFF_TOTP: 'true' })
+      .staffTotpRequired,
+    false,
+  );
+  assert.equal(loadSecurityConfig({ ...base, DARO_ENV: 'development' }).staffTotpRequired, true);
+  assert.throws(
+    () =>
+      loadSecurityConfig({
+        ...base,
+        DARO_ENV: 'production',
+        DARO_ADMIN_ORIGIN: 'https://admin.example.test',
+        DARO_PUBLIC_ORIGIN: 'https://www.example.test',
+        DARO_MEDIA_ORIGIN: 'https://media.example.test',
+        DARO_DEV_DISABLE_STAFF_TOTP: 'true',
+      }),
+    /DARO_DEV_DISABLE_STAFF_TOTP/,
+  );
+});
 await test('JSON logging excludes payloads, query strings and arbitrary error objects', () => {
   const lines: string[] = [];
   const log = createLogger(loadBackendConfig(environment), 'api', (line) => lines.push(line));

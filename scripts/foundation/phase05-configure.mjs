@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root } from './process.mjs';
 // Add new local identity keys exactly once. Existing infrastructure credentials are untouched.
@@ -23,4 +23,11 @@ try {
 } catch (error) {
   if (error.code !== 'EEXIST') throw error;
   console.log('Existing identity configuration preserved.');
+}
+const apiProfile = resolve(root, '.local/api.env');
+const apiContents = await readFile(apiProfile, 'utf8');
+if (!/^DARO_DEV_DISABLE_STAFF_TOTP=/m.test(apiContents)) {
+  const separator = apiContents.endsWith('\n') ? '' : '\n';
+  await appendFile(apiProfile, separator + 'DARO_DEV_DISABLE_STAFF_TOTP="true"\n');
+  console.log('Enabled localhost-only password login for the local API profile.');
 }

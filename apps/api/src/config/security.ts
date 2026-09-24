@@ -6,6 +6,7 @@ export interface SecurityConfig {
   adminOrigin: string;
   publicOrigin: string;
   mediaOrigin: string;
+  staffTotpRequired: boolean;
 }
 export function loadSecurityConfig(env: NodeJS.ProcessEnv = process.env): SecurityConfig {
   const environment = readEnvironment(env);
@@ -39,12 +40,25 @@ export function loadSecurityConfig(env: NodeJS.ProcessEnv = process.env): Securi
   const encryptionKey = key('DARO_IDENTITY_ENCRYPTION_KEY');
   if (lookupKey.equals(encryptionKey))
     throw new ConfigurationError(['DARO_IDENTITY_LOOKUP_KEY', 'DARO_IDENTITY_ENCRYPTION_KEY']);
+  const adminOrigin = origin('DARO_ADMIN_ORIGIN');
+  const publicOrigin = origin('DARO_PUBLIC_ORIGIN');
+  const mediaOrigin = origin('DARO_MEDIA_ORIGIN');
+  const disableStaffTotp = env['DARO_DEV_DISABLE_STAFF_TOTP'] ?? 'false';
+  if (!['true', 'false'].includes(disableStaffTotp))
+    throw new ConfigurationError(['DARO_DEV_DISABLE_STAFF_TOTP']);
+  if (
+    disableStaffTotp === 'true' &&
+    (environment !== 'development' ||
+      !['localhost', '127.0.0.1'].includes(new URL(adminOrigin).hostname))
+  )
+    throw new ConfigurationError(['DARO_DEV_DISABLE_STAFF_TOTP']);
   return {
     key: lookupKey,
     encryptionKey,
     keyVersion,
-    adminOrigin: origin('DARO_ADMIN_ORIGIN'),
-    publicOrigin: origin('DARO_PUBLIC_ORIGIN'),
-    mediaOrigin: origin('DARO_MEDIA_ORIGIN'),
+    adminOrigin,
+    publicOrigin,
+    mediaOrigin,
+    staffTotpRequired: disableStaffTotp !== 'true',
   };
 }

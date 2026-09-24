@@ -13890,7 +13890,7 @@
           },
           "nextAction": {
             "type": "string",
-            "enum": ["verify_totp"]
+            "enum": ["verify_totp", "complete_password_login"]
           }
         },
         "required": ["challengeId", "expiresAt", "nextAction"]
@@ -13908,7 +13908,7 @@
             "pattern": "^[0-9]{6}$"
           }
         },
-        "required": ["challengeId", "totp"]
+        "required": ["challengeId"]
       },
       "SessionView": {
         "type": "object",
@@ -13928,7 +13928,7 @@
           },
           "proofStrength": {
             "type": "string",
-            "enum": ["password_totp"]
+            "enum": ["password", "password_totp"]
           },
           "capabilities": {
             "type": "array",

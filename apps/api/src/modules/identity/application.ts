@@ -35,6 +35,7 @@ export interface StaffContext {
   sessionId: string;
   principalId: string;
   expiresAt: string;
+  proofStrength: 'password' | 'password_totp';
 }
 const staffCookie = '__Host-daromarket_staff';
 const preauthCookie = '__Host-daromarket_staff_preauth';
@@ -97,17 +98,17 @@ export async function authorize(
       principal_id: string;
       absolute_expires_at: Date;
       csrf_secret_hash: Buffer;
+      proof_strength: 'password' | 'password_totp';
     }>`
-    select s.id,s.principal_id,s.absolute_expires_at,s.csrf_secret_hash from identity_session s
+    select s.id,s.principal_id,s.absolute_expires_at,s.csrf_secret_hash,s.proof_strength from identity_session s
     join identity_principal p on p.id=s.principal_id and p.realm=s.realm
     join admin_user u on u.principal_id=p.id and u.principal_realm='staff'
     where s.token_hash=${hash(config.key, 'session', token(proof.cookie, staffCookie))} and s.realm='staff'
     and s.revoked_at is null and s.absolute_expires_at>now() and s.idle_expires_at>now()
-    and p.status='active' and u.status='active' and s.proof_strength='password_totp' for update of s`.execute(
-      tx,
-    )
+    and p.status='active' and u.status='active' for update of s`.execute(tx)
   ).rows[0];
-  if (!session) throw new DomainError('AuthenticationRequired');
+  if (!session || (config.staffTotpRequired && session.proof_strength !== 'password_totp'))
+    throw new DomainError('AuthenticationRequired');
   if (unsafe) {
     requireBrowserOrigin(proof, config);
     if (!same(session.csrf_secret_hash, hash(config.key, 'csrf', proof.csrf)))
@@ -137,6 +138,7 @@ export async function authorize(
     sessionId: session.id,
     principalId: session.principal_id,
     expiresAt: session.absolute_expires_at.toISOString(),
+    proofStrength: session.proof_strength,
   };
 }
 function sessionView(context: StaffContext): Schemas['SessionView'] {
@@ -144,7 +146,7 @@ function sessionView(context: StaffContext): Schemas['SessionView'] {
     principalId: context.principalId,
     realm: 'staff',
     expiresAt: context.expiresAt,
-    proofStrength: 'password_totp',
+    proofStrength: context.proofStrength,
     capabilities: context.capabilities,
   };
 }
@@ -230,12 +232,24 @@ export function identityApplication(db: Database, config: SecurityConfig) {
           preauthId,
           ['proof_checked'],
         );
-        return { challengeId, expiresAt, nextAction: 'verify_totp' as const };
+        return {
+          challengeId,
+          expiresAt,
+          nextAction: config.staffTotpRequired
+            ? ('verify_totp' as const)
+            : ('complete_password_login' as const),
+        };
       });
     },
     verify: async (proof: BrowserProof, input: Schemas['StaffVerifyRequest']) => {
       requireBrowserOrigin(proof, config);
-      await rateLimit(db, config.key, 'totp.network', proof.network, 40);
+      await rateLimit(
+        db,
+        config.key,
+        config.staffTotpRequired ? 'totp.network' : 'login.complete.network',
+        proof.network,
+        40,
+      );
       const result = await writeTransaction(db, async (tx) => {
         await sql`select id from authorization_revision where scope_code='staff' for share`.execute(
           tx,
@@ -260,17 +274,19 @@ export function identityApplication(db: Database, config: SecurityConfig) {
         await sql`update identity_challenge set attempts=attempts+1 where id=${input.challengeId}`.execute(
           tx,
         );
-        if (row.key_version !== config.keyVersion) throw new DomainError('ServiceUnavailable');
-        const counter = verifyTotp(
-          decrypt(config.encryptionKey, 'totp:' + row.principal_id, row.encrypted_seed),
-          input.totp,
-          row.time,
-          row.last_accepted_counter,
-        );
-        if (counter === null) return null;
-        await sql`update identity_mfa_factor set last_accepted_counter=${counter.toString()},updated_at=now(),version=version+1 where id=${row.factor_id}`.execute(
-          tx,
-        );
+        if (config.staffTotpRequired) {
+          if (row.key_version !== config.keyVersion) throw new DomainError('ServiceUnavailable');
+          const counter = verifyTotp(
+            decrypt(config.encryptionKey, 'totp:' + row.principal_id, row.encrypted_seed),
+            input.totp ?? '',
+            row.time,
+            row.last_accepted_counter,
+          );
+          if (counter === null) return null;
+          await sql`update identity_mfa_factor set last_accepted_counter=${counter.toString()},updated_at=now(),version=version+1 where id=${row.factor_id}`.execute(
+            tx,
+          );
+        }
         await sql`update identity_challenge set consumed_at=now() where id=${input.challengeId}`.execute(
           tx,
         );
@@ -278,8 +294,9 @@ export function identityApplication(db: Database, config: SecurityConfig) {
         const secret = opaque();
         const csrf = opaque();
         const sessionId = randomUUID();
+        const proofStrength = config.staffTotpRequired ? 'password_totp' : 'password';
         await sql`insert into identity_session(id,principal_id,realm,token_hash,csrf_secret_hash,issued_at,absolute_expires_at,idle_expires_at,proof_strength,proof_verified_at)
-          values(${sessionId},${row.principal_id},'staff',${hash(config.key, 'session', secret)},${hash(config.key, 'csrf', csrf)},now(),now()+interval '8 hours',now()+interval '20 minutes','password_totp',now())`.execute(
+          values(${sessionId},${row.principal_id},'staff',${hash(config.key, 'session', secret)},${hash(config.key, 'csrf', csrf)},now(),now()+interval '8 hours',now()+interval '20 minutes',${proofStrength},now())`.execute(
           tx,
         );
         const context = await authorize(
@@ -363,9 +380,12 @@ export async function provisionStaff(
         }>`select id from authorization_revision where scope_code='staff' for update`.execute(tx)
       ).rows[0],
     );
-    const time = (await sql<{ time: Date }>`select now() as time`.execute(tx)).rows[0]!.time;
-    const counter = verifyTotp(input.totpSeed, input.enrollmentCode, time, null);
-    if (counter === null) throw new DomainError('AuthenticationRequired');
+    let counter: bigint | null = null;
+    if (config.staffTotpRequired) {
+      const time = (await sql<{ time: Date }>`select now() as time`.execute(tx)).rows[0]!.time;
+      counter = verifyTotp(input.totpSeed, input.enrollmentCode, time, null);
+      if (counter === null) throw new DomainError('AuthenticationRequired');
+    }
     const principalId = randomUUID();
     const adminId = randomUUID();
     const actor = serviceActor('staff-provisioning');
@@ -381,7 +401,7 @@ export async function provisionStaff(
       tx,
     );
     await sql`insert into identity_mfa_factor(id,principal_id,kind,encrypted_seed,key_version,last_accepted_counter,enrolled_at)
-      values(${randomUUID()},${principalId},'totp',${encrypt(config.encryptionKey, 'totp:' + principalId, input.totpSeed)},${config.keyVersion},${counter.toString()},now())`.execute(
+      values(${randomUUID()},${principalId},'totp',${encrypt(config.encryptionKey, 'totp:' + principalId, input.totpSeed)},${config.keyVersion},${counter?.toString() ?? null},now())`.execute(
       tx,
     );
     await sql`insert into admin_user(id,principal_id,principal_realm,display_name,status,created_by_service_code,updated_by_service_code)
@@ -415,7 +435,12 @@ export async function provisionStaff(
       'staff.provision',
       'AdminUser',
       adminId,
-      ['identity', 'roles', 'grant_scope', 'mfa_enrolled'],
+      [
+        'identity',
+        'roles',
+        'grant_scope',
+        config.staffTotpRequired ? 'mfa_enrolled' : 'development_password_only',
+      ],
       input.reason,
     );
     return principalId;

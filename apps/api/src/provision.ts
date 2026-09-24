@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { lstat, readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -59,20 +60,27 @@ async function main(): Promise<void> {
         process.stdout.write('Staff disabled and all sessions revoked.\n');
         return;
       }
-      const seed = text('totpSeedBase64');
-      if (!/^[A-Za-z0-9+/]{27,86}={0,2}$/.test(seed)) throw new Error('Invalid seed');
+      const encodedSeed = security.staffTotpRequired ? text('totpSeedBase64') : '';
+      if (security.staffTotpRequired && !/^[A-Za-z0-9+/]{27,86}={0,2}$/.test(encodedSeed))
+        throw new Error('Invalid seed');
       const id = await provisionStaff(db.db, security, {
         identifier: text('identifier'),
         displayName: text('displayName'),
         password: text('password'),
-        totpSeed: Buffer.from(seed, 'base64'),
-        enrollmentCode: text('enrollmentCode'),
+        totpSeed: security.staffTotpRequired ? Buffer.from(encodedSeed, 'base64') : randomBytes(20),
+        enrollmentCode: security.staffTotpRequired ? text('enrollmentCode') : '',
         roles: strings('roles'),
         additionalCapabilities: strings('additionalCapabilities'),
         grantScope: strings('grantScope'),
         reason: text('reason'),
       });
-      process.stdout.write('Staff provisioned with verified MFA: ' + id + '\n');
+      process.stdout.write(
+        (security.staffTotpRequired
+          ? 'Staff provisioned with verified MFA: '
+          : 'Staff provisioned for local password-only development: ') +
+          id +
+          '\n',
+      );
     } else throw new Error('Invalid provisioning command');
   } finally {
     await db.close();

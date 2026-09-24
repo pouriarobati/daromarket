@@ -1641,12 +1641,12 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             /** @enum {string} */
-            nextAction: "verify_totp";
+            nextAction: "verify_totp" | "complete_password_login";
         };
         StaffVerifyRequest: {
             /** Format: uuid */
             challengeId: string;
-            totp: string;
+            totp?: string;
         };
         SessionView: {
             /** Format: uuid */
@@ -1656,7 +1656,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             /** @enum {string} */
-            proofStrength: "password_totp";
+            proofStrength: "password" | "password_totp";
             capabilities: string[];
         };
         LogoutView: {

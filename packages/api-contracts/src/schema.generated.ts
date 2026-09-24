@@ -14390,7 +14390,8 @@ export const document = {
           "nextAction": {
             "type": "string",
             "enum": [
-              "verify_totp"
+              "verify_totp",
+              "complete_password_login"
             ]
           }
         },
@@ -14414,8 +14415,7 @@ export const document = {
           }
         },
         "required": [
-          "challengeId",
-          "totp"
+          "challengeId"
         ]
       },
       "SessionView": {
@@ -14439,6 +14439,7 @@ export const document = {
           "proofStrength": {
             "type": "string",
             "enum": [
+              "password",
               "password_totp"
             ]
           },

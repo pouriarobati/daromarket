@@ -135,7 +135,14 @@ export function CommerceApp() {
                       : '',
                 },
               });
-              setChallenge(r.challengeId);
+              if (r.nextAction === 'complete_password_login') {
+                const s = await api.call('admin.identity.verify', {
+                  body: { challengeId: r.challengeId },
+                });
+                await api.csrf();
+                setSession(s);
+                setChallenge(null);
+              } else setChallenge(r.challengeId);
             }}
           >
             <Field name="identifier" label="شناسه کاربری" />
