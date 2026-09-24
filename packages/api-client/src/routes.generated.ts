@@ -531,5 +531,13 @@ export const operationRoutes = {
   "admin.order.note": {
     "method": "POST",
     "path": "/api/v1/admin/orders/{id}/notes"
+  },
+  "admin.notification.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/notifications"
+  },
+  "admin.notification.state": {
+    "method": "POST",
+    "path": "/api/v1/admin/notifications/{id}/state"
   }
 } as const;

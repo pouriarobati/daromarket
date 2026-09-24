@@ -11,6 +11,7 @@ import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
 import { OrdersAdmin } from './OrdersAdmin.js';
+import { NotificationCenter } from './NotificationCenter.js';
 import { ImportExportCenter } from './operations/ImportExportCenter.js';
 import { SeoControlCenter } from './seo/SeoControlCenter.js';
 import { InventoryLedger } from './inventory/InventoryLedger.js';
@@ -217,6 +218,8 @@ export function CommerceApp() {
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (
       <MarketingDashboard />
+    ) : location.pathname === '/notifications' ? (
+      <NotificationCenter />
     ) : location.pathname === '/orders' ? (
       <OrdersAdmin capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/orders/') && id ? (
