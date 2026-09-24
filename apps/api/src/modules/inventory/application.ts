@@ -192,3 +192,69 @@ export async function movements(
     },
   };
 }
+
+export async function ledger(tx: TransactionContext): Promise<Schemas['InventoryLedgerPage']> {
+  const items = (
+    await sql<{
+      id: string;
+      recorded_at: string;
+      account_id: string;
+      sku_id: string;
+      sku_code: string;
+      product_id: string;
+      product_title: string;
+      location_code: string;
+      location_label: string;
+      reason_code: string;
+      reason: string;
+      on_hand_delta: string;
+      before_on_hand: string;
+      after_on_hand: string;
+      actor_id: string;
+      source_reference: string | null;
+      operation_id: string;
+    }>`select m.id,m.recorded_at,m.account_id,a.sku_id,s.code sku_code,s.product_id,p.title product_title,
+      l.code location_code,l.label location_label,m.reason_code,m.reason,m.on_hand_delta::text,
+      m.before_on_hand::text,m.after_on_hand::text,m.actor_principal_id actor_id,m.source_reference,m.operation_id
+      from inventory_movement m
+      join inventory_account a on a.id=m.account_id
+      join sku s on s.id=a.sku_id
+      join product p on p.id=s.product_id
+      join stock_location l on l.id=a.stock_location_id
+      order by m.recorded_at desc,m.id desc limit 1000`.execute(tx)
+  ).rows;
+  const totals = (
+    await sql<{ accounts: number; on_hand: string; reserved: string; available: string }>`
+      select count(*)::int accounts,
+      coalesce(sum(on_hand),0)::text on_hand,
+      coalesce(sum(reserved),0)::text reserved,
+      coalesce(sum(on_hand-reserved),0)::text available
+      from inventory_account`.execute(tx)
+  ).rows[0] ?? { accounts: 0, on_hand: '0', reserved: '0', available: '0' };
+  return {
+    items: items.map((row) => ({
+      id: row.id,
+      recordedAt: new Date(row.recorded_at).toISOString(),
+      accountId: row.account_id,
+      skuId: row.sku_id,
+      skuCode: row.sku_code,
+      productId: row.product_id,
+      productTitle: row.product_title,
+      locationCode: row.location_code,
+      locationLabel: row.location_label,
+      reasonCode: row.reason_code as 'opening' | 'manual_count' | 'correction',
+      reason: row.reason,
+      onHandDelta: row.on_hand_delta,
+      beforeOnHand: row.before_on_hand,
+      afterOnHand: row.after_on_hand,
+      actorId: row.actor_id,
+      sourceReference: row.source_reference,
+      operationId: row.operation_id,
+    })),
+    movementCount: items.length,
+    accountCount: totals.accounts,
+    totalOnHand: totals.on_hand,
+    totalReserved: totals.reserved,
+    totalAvailable: totals.available,
+  };
+}

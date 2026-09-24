@@ -1059,6 +1059,9 @@ await test(
           .availability,
         'available',
       );
+      const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
+      assert.ok(ledger.items.some((item) => item.accountId === account.id));
+      assert.ok(BigInt(ledger.totalAvailable) >= 0n);
       assert.equal(
         (
           await request(

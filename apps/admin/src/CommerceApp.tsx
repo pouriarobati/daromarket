@@ -12,6 +12,7 @@ import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
 import { ImportExportCenter } from './operations/ImportExportCenter.js';
 import { SeoControlCenter } from './seo/SeoControlCenter.js';
+import { InventoryLedger } from './inventory/InventoryLedger.js';
 import { AdminFileInput, SearchToolbar, StatusBadge } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
@@ -203,6 +204,8 @@ export function CommerceApp() {
       <ImportExportCenter capabilities={session.capabilities} />
     ) : location.pathname === '/seo' ? (
       <SeoControlCenter capabilities={session.capabilities} />
+    ) : location.pathname === '/inventory/ledger' ? (
+      <InventoryLedger />
     ) : location.pathname === '/analytics' ? (
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (

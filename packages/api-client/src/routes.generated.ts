@@ -503,5 +503,9 @@ export const operationRoutes = {
   "admin.seo.control": {
     "method": "GET",
     "path": "/api/v1/admin/seo/control"
+  },
+  "admin.inventory.ledger": {
+    "method": "GET",
+    "path": "/api/v1/admin/inventory/ledger"
   }
 } as const;
