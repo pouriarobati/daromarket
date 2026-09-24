@@ -4,6 +4,7 @@ import { audit, type Schemas } from '../../foundation/records.js';
 import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import type { CursorPosition } from '../../foundation/cursor.js';
+import { normalizePersian, SEARCH_NORMALIZATION_VERSION } from '../search/application.js';
 
 type CollectionStatus = 'draft' | 'active' | 'archived';
 type ContentStatus = 'draft' | 'active' | 'archived';
@@ -71,7 +72,13 @@ interface LandingRow {
 async function collectionSelectionIds(
   tx: TransactionContext,
   collectionId: string,
-): Promise<{ productIds: string[]; brandIds: string[]; categoryIds: string[] }> {
+): Promise<{
+  productIds: string[];
+  brandIds: string[];
+  categoryIds: string[];
+  collectionIds: string[];
+  searchQueries: string[];
+}> {
   const products = (
     await sql<{ id: string }>`select product_id as id from product_collection_product
       where collection_id=${collectionId} order by position`.execute(tx)
@@ -84,7 +91,21 @@ async function collectionSelectionIds(
     await sql<{ id: string }>`select category_id as id from product_collection_category
       where collection_id=${collectionId} order by category_id`.execute(tx)
   ).rows.map((row) => row.id);
-  return { productIds: products, brandIds: brands, categoryIds: categories };
+  const collections = (
+    await sql<{ id: string }>`select source_collection_id as id from product_collection_collection
+      where collection_id=${collectionId} order by source_collection_id`.execute(tx)
+  ).rows.map((row) => row.id);
+  const searches = (
+    await sql<{ query: string }>`select query_text as query from product_collection_search_query
+      where collection_id=${collectionId} order by normalized_query`.execute(tx)
+  ).rows.map((row) => row.query);
+  return {
+    productIds: products,
+    brandIds: brands,
+    categoryIds: categories,
+    collectionIds: collections,
+    searchQueries: searches,
+  };
 }
 
 async function collectionRow(
@@ -129,6 +150,84 @@ function validateDiscountRange(
 ): void {
   if (min !== null && min !== undefined && max !== null && max !== undefined && min > max)
     throw new DomainError('ValidationError');
+}
+
+function collectionSearchRules(values: readonly string[]) {
+  const rules = values.map((raw) => {
+    if ([...raw].length > 200) throw new DomainError('ValidationError');
+    const queryText = raw.trim();
+    const normalized = normalizePersian(queryText);
+    if (!normalized.primary) throw new DomainError('ValidationError');
+    return {
+      queryText,
+      normalizedQuery: normalized.primary,
+      alternateQuery: normalized.alternate,
+      titlePrefixPattern: normalized.primary.replace(/[!%_]/g, (value) => '!' + value) + '%',
+      normalizationVersion: SEARCH_NORMALIZATION_VERSION,
+    };
+  });
+  if (new Set(rules.map((rule) => rule.normalizedQuery)).size !== rules.length)
+    throw new DomainError('ValidationError', { reasonCode: 'DuplicateSearchQuery' });
+  return rules;
+}
+
+async function requireSourceCollections(
+  tx: TransactionContext,
+  values: readonly string[],
+  activeRequired: boolean,
+): Promise<void> {
+  if (!values.length) return;
+  const rows = (
+    await sql<{ id: string; status: CollectionStatus }>`select id,status from product_collection
+      where id in (${sql.join(values)}) for share`.execute(tx)
+  ).rows;
+  if (new Set(rows.map((row) => row.id)).size !== new Set(values).size)
+    throw new DomainError('ResourceNotFound');
+  if (rows.some((row) => row.status === 'archived'))
+    throw new DomainError('ResourceNotFound');
+  if (activeRequired && rows.some((row) => row.status !== 'active'))
+    throw new DomainError('Conflict', { reasonCode: 'InactiveCollectionSource' });
+}
+
+async function validateCollectionGraph(
+  tx: TransactionContext,
+  id: string,
+  sourceIds: readonly string[],
+): Promise<void> {
+  if (!sourceIds.length) return;
+  await sql`lock table product_collection_collection in share row exclusive mode`.execute(tx);
+  const seeds = sql.join(sourceIds.map((sourceId) => sql`(${sourceId}::uuid)`), sql`,`);
+  const state = requiredRow(
+    (
+      await sql<{ cycle: boolean; graph_cycle: boolean; too_deep: boolean }>`
+        with recursive walk(node,depth,path) as (
+          select seed.id,1,array[seed.id]::uuid[]
+          from (values ${seeds}) seed(id)
+          union all
+          select edge.source_collection_id,walk.depth+1,walk.path||edge.source_collection_id
+          from walk
+          join product_collection_collection edge on edge.collection_id=walk.node
+          where walk.depth<8 and not edge.source_collection_id=any(walk.path)
+        )
+        select
+          exists(select 1 from walk where node=${id}) cycle,
+          exists(
+            select 1 from walk
+            join product_collection_collection edge on edge.collection_id=walk.node
+            where edge.source_collection_id=any(walk.path)
+          ) graph_cycle,
+          exists(
+            select 1 from walk
+            join product_collection_collection edge on edge.collection_id=walk.node
+            where walk.depth>=8 and not edge.source_collection_id=any(walk.path)
+          ) too_deep
+      `.execute(tx)
+    ).rows[0],
+  );
+  if (state.cycle || state.graph_cycle)
+    throw new DomainError('ValidationError', { reasonCode: 'CollectionCycle' });
+  if (state.too_deep)
+    throw new DomainError('ValidationError', { reasonCode: 'CollectionNestingDepthExceeded' });
 }
 
 async function referencedByPublishedHome(
@@ -202,6 +301,8 @@ export async function createCollection(
   await requireProducts(tx, input.productIds);
   await requireBrands(tx, input.brandIds);
   await requireCategories(tx, input.categoryIds);
+  await requireSourceCollections(tx, input.collectionIds, false);
+  const searchRules = collectionSearchRules(input.searchQueries);
   const id = randomUUID();
   await sql`insert into product_collection(
     id,admin_name,display_name,sort_mode,min_discount_percent,max_discount_percent,
@@ -220,6 +321,17 @@ export async function createCollection(
   for (const categoryId of input.categoryIds)
     await sql`insert into product_collection_category(collection_id,category_id)
       values(${id},${categoryId})`.execute(tx);
+  await validateCollectionGraph(tx, id, input.collectionIds);
+  for (const sourceCollectionId of input.collectionIds)
+    await sql`insert into product_collection_collection(collection_id,source_collection_id)
+      values(${id},${sourceCollectionId})`.execute(tx);
+  for (const rule of searchRules)
+    await sql`insert into product_collection_search_query(
+      collection_id,query_text,normalized_query,alternate_query,title_prefix_pattern,normalization_version
+    ) values(
+      ${id},${rule.queryText},${rule.normalizedQuery},${rule.alternateQuery},
+      ${rule.titlePrefixPattern},${rule.normalizationVersion}
+    )`.execute(tx);
   await audit(tx, actor, 'merchandising.collection.create', 'ProductCollection', id, [
     'admin_name',
     'display_name',
@@ -228,6 +340,8 @@ export async function createCollection(
     'products',
     'brands',
     'categories',
+    'collections',
+    'search_queries',
   ]);
   return getCollection(tx, id);
 }
@@ -305,9 +419,14 @@ export async function replaceCollectionSelection(
   await requireProducts(tx, input.productIds);
   await requireBrands(tx, input.brandIds);
   await requireCategories(tx, input.categoryIds);
+  await requireSourceCollections(tx, input.collectionIds, before.status === 'active');
+  const searchRules = collectionSearchRules(input.searchQueries);
+  await validateCollectionGraph(tx, id, input.collectionIds);
   await sql`delete from product_collection_product where collection_id=${id}`.execute(tx);
   await sql`delete from product_collection_brand where collection_id=${id}`.execute(tx);
   await sql`delete from product_collection_category where collection_id=${id}`.execute(tx);
+  await sql`delete from product_collection_collection where collection_id=${id}`.execute(tx);
+  await sql`delete from product_collection_search_query where collection_id=${id}`.execute(tx);
   for (const [position, productId] of input.productIds.entries())
     await sql`insert into product_collection_product(collection_id,product_id,position,added_by)
       values(${id},${productId},${position},${actor.principalId})`.execute(tx);
@@ -317,6 +436,16 @@ export async function replaceCollectionSelection(
   for (const categoryId of input.categoryIds)
     await sql`insert into product_collection_category(collection_id,category_id)
       values(${id},${categoryId})`.execute(tx);
+  for (const sourceCollectionId of input.collectionIds)
+    await sql`insert into product_collection_collection(collection_id,source_collection_id)
+      values(${id},${sourceCollectionId})`.execute(tx);
+  for (const rule of searchRules)
+    await sql`insert into product_collection_search_query(
+      collection_id,query_text,normalized_query,alternate_query,title_prefix_pattern,normalization_version
+    ) values(
+      ${id},${rule.queryText},${rule.normalizedQuery},${rule.alternateQuery},
+      ${rule.titlePrefixPattern},${rule.normalizationVersion}
+    )`.execute(tx);
   await sql`update product_collection set version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
   await audit(
@@ -325,7 +454,7 @@ export async function replaceCollectionSelection(
     'merchandising.collection.selection.replace',
     'ProductCollection',
     id,
-    ['products', 'brands', 'categories'],
+    ['products', 'brands', 'categories', 'collections', 'search_queries'],
   );
   return getCollection(tx, id);
 }
@@ -345,8 +474,30 @@ async function transitionCollection(
     (target === 'archived' && before.status === 'archived')
   )
     throw new DomainError('InvalidStateTransition');
+  if (target === 'active') {
+    const inactiveSource = (
+      await sql<{ value: boolean }>`select exists(
+        select 1 from product_collection_collection edge
+        join product_collection source on source.id=edge.source_collection_id
+        where edge.collection_id=${id} and source.status<>'active'
+      ) value`.execute(tx)
+    ).rows[0]?.value;
+    if (inactiveSource)
+      throw new DomainError('Conflict', { reasonCode: 'InactiveCollectionSource' });
+  }
   if (target === 'archived' && (await referencedByPublishedHome(tx, 'collection', id)))
     throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  if (target === 'archived') {
+    const collectionReference = (
+      await sql<{ value: boolean }>`select exists(
+        select 1 from product_collection_collection edge
+        join product_collection owner on owner.id=edge.collection_id
+        where edge.source_collection_id=${id} and owner.status<>'archived'
+      ) value`.execute(tx)
+    ).rows[0]?.value;
+    if (collectionReference)
+      throw new DomainError('Conflict', { reasonCode: 'CollectionSourceReference' });
+  }
   await sql`update product_collection set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
