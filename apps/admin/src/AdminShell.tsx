@@ -305,6 +305,11 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
           )}
 
           <NavSection label="عملیات فروشگاه" icon="orders">
+            {can('inventory.read') && (
+              <MenuLink
+                item={{ to: '/inventory/ledger', label: 'Inventory Ledger', icon: 'catalog' }}
+              />
+            )}
             <FutureItem label="سفارش‌ها" note="Commerce Activation" />
             <FutureItem label="مشتریان" note="Customer Domain" />
             <FutureItem label="پرداخت‌ها" note="Payment Domain" />

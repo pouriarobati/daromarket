@@ -940,6 +940,8 @@ export function registerCommerce(
         return {
           body: await pricing.setPrice(tx, actor, '', id, expected, input('PriceTimelineWrite')),
         };
+      case 'admin.inventory.ledger':
+        return { body: await inventory.ledger(tx) };
       case 'admin.inventory.locations':
         return { body: await inventory.locations(tx) };
       case 'admin.inventory.read':

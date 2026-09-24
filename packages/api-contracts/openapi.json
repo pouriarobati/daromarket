@@ -19366,6 +19366,152 @@
           }
         ]
       }
+    },
+    "/api/v1/admin/inventory/ledger": {
+      "get": {
+        "operationId": "admin.inventory.ledger",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLedgerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["inventory.read"],
+        "x-if-match": false,
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 2000
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -27054,6 +27200,154 @@
           }
         },
         "required": ["items", "total", "active", "redirects", "indexable", "missingMetadata"]
+      },
+      "InventoryLedgerItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skuCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "locationCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "locationLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": ["opening", "manual_count", "correction"]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "onHandDelta": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$"
+          },
+          "beforeOnHand": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "afterOnHand": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceReference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "recordedAt",
+          "accountId",
+          "skuId",
+          "skuCode",
+          "productId",
+          "productTitle",
+          "locationCode",
+          "locationLabel",
+          "reasonCode",
+          "reason",
+          "onHandDelta",
+          "beforeOnHand",
+          "afterOnHand",
+          "actorId",
+          "sourceReference",
+          "operationId"
+        ]
+      },
+      "InventoryLedgerPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/InventoryLedgerItem"
+            }
+          },
+          "movementCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "accountCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalOnHand": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$"
+          },
+          "totalReserved": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "totalAvailable": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "required": [
+          "items",
+          "movementCount",
+          "accountCount",
+          "totalOnHand",
+          "totalReserved",
+          "totalAvailable"
+        ]
       }
     },
     "securitySchemes": {
