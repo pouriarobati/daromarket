@@ -12,6 +12,7 @@ import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
 import { OrdersAdmin } from './OrdersAdmin.js';
 import { NotificationCenter } from './NotificationCenter.js';
+import { Customer360 } from './Customer360.js';
 import { ImportExportCenter } from './operations/ImportExportCenter.js';
 import { SeoControlCenter } from './seo/SeoControlCenter.js';
 import { InventoryLedger } from './inventory/InventoryLedger.js';
@@ -220,6 +221,10 @@ export function CommerceApp() {
       <MarketingDashboard />
     ) : location.pathname === '/notifications' ? (
       <NotificationCenter />
+    ) : location.pathname === '/customers' ? (
+      <Customer360 capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/customers/') && id ? (
+      <Customer360 id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/orders' ? (
       <OrdersAdmin capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/orders/') && id ? (
