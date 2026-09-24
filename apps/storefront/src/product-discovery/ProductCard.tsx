@@ -121,17 +121,17 @@ function isSaleEligibilityStatus(value: unknown): value is S['OfferView']['saleE
   );
 }
 
-function availabilityText(
+function availabilityMeta(
   offer: S['OfferView'] | null,
   productId: string,
   requestId: string,
-): string {
-  if (offer === null) return 'موجودی نامشخص';
-  if (offer.availability === 'available') return 'موجود';
-  if (offer.availability === 'unavailable') return 'ناموجود';
-  if (offer.availability === 'unknown') return 'موجودی نامشخص';
+): { label: string; state: 'available' | 'unavailable' | 'unknown' } {
+  if (offer === null) return { label: 'موجودی نامشخص', state: 'unknown' };
+  if (offer.availability === 'available') return { label: 'موجود', state: 'available' };
+  if (offer.availability === 'unavailable') return { label: 'ناموجود', state: 'unavailable' };
+  if (offer.availability === 'unknown') return { label: 'موجودی نامشخص', state: 'unknown' };
   reportContractViolation(productId, requestId, 'invalid-availability');
-  return 'موجودی نامشخص';
+  return { label: 'موجودی نامشخص', state: 'unknown' };
 }
 
 function CardImage({
@@ -253,6 +253,8 @@ function CommercialFacts({
     }
   }
 
+  const availability = availabilityMeta(currentOffer, productId, requestId);
+
   return (
     <div className="product-card__commercial">
       {comparison && (
@@ -263,21 +265,23 @@ function CommercialFacts({
       <p className="product-card__price">
         {selling ? (
           <>
-            قیمت پایه:{' '}
+            <span>قیمت پایه</span>
             <strong>
-              <bdi>{selling}</bdi> تومان
+              <bdi>{selling}</bdi> <small>تومان</small>
             </strong>
           </>
         ) : (
-          'قیمت در دسترس نیست'
+          <span className="product-card__price-unavailable">قیمت در دسترس نیست</span>
         )}
       </p>
-      <p className="product-card__availability">
-        {availabilityText(currentOffer, productId, requestId)}
-      </p>
-      {currentOffer && saleEligibilityStatus !== 'approved' && (
-        <p className="product-card__restriction">خرید این محصول فعال نیست</p>
-      )}
+      <div className="product-card__status-row">
+        <span className={'product-card__availability product-card__availability--' + availability.state}>
+          {availability.label}
+        </span>
+        {currentOffer && saleEligibilityStatus !== 'approved' && (
+          <span className="product-card__restriction">خرید این محصول فعال نیست</span>
+        )}
+      </div>
     </div>
   );
 }

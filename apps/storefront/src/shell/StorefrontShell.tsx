@@ -1,16 +1,22 @@
 import type { ReactNode } from 'react';
 
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </svg>
+  );
+}
+
 function Navigation({ currentPath, label }: { currentPath?: string | undefined; label: string }) {
   return (
     <nav aria-label={label}>
-      <ul className="ui-cluster shell-links" role="list">
+      <ul className="shell-links" role="list">
         <li>
           <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
             خانه
           </a>
-        </li>
-        <li>
-          <a href="/#categories">دسته‌بندی‌ها</a>
         </li>
       </ul>
     </nav>
@@ -31,38 +37,52 @@ export function StorefrontShell({
       <a className="shell-skip" href="#main-content">
         رفتن به محتوای اصلی
       </a>
-      <header className="shell-header ui-surface">
-        <div className="ui-container shell-identity">
+
+      <header className="shell-header">
+        <div className="ui-container shell-header__inner">
           <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
-            دارومارکت
+            <span className="shell-brand__mark" aria-hidden="true">د</span>
+            <span className="shell-brand__text">
+              <strong>دارومارکت</strong>
+              <small>DAROMARKET</small>
+            </span>
           </a>
+
           <form className="shell-search" role="search" action="/search" method="get">
-            <label htmlFor="storefront-search">جستجوی محصولات</label>
-            <div className="shell-search__controls">
-              <input
-                id="storefront-search"
-                name="q"
-                type="search"
-                maxLength={200}
-                defaultValue={searchQuery}
-                placeholder="نام محصول، برند یا کد SKU"
-              />
-              <button type="submit">جستجو</button>
-            </div>
+            <label className="ui-visually-hidden" htmlFor="storefront-search">
+              جستجوی محصولات
+            </label>
+            <span className="shell-search__icon" aria-hidden="true"><SearchIcon /></span>
+            <input
+              id="storefront-search"
+              name="q"
+              type="search"
+              maxLength={200}
+              defaultValue={searchQuery}
+              placeholder="جستجوی محصول، برند یا کد SKU"
+            />
+            <button type="submit">جستجو</button>
           </form>
-        </div>
-        <div className="shell-navigation">
-          <div className="ui-container">
+
+          <div className="shell-header__nav">
             <Navigation label="راهبری اصلی" currentPath={currentPath} />
           </div>
         </div>
       </header>
+
       <main id="main-content" tabIndex={-1} className="ui-container shell-main">
         {children}
       </main>
-      <footer className="shell-footer ui-surface">
+
+      <footer className="shell-footer">
         <div className="ui-container shell-footer-content">
-          <p className="ui-type-body-strong">دارومارکت</p>
+          <div className="shell-footer__brand">
+            <span className="shell-brand__mark" aria-hidden="true">د</span>
+            <div>
+              <p>دارومارکت</p>
+              <small>نسل جدید تجربه دارومارکت</small>
+            </div>
+          </div>
           <Navigation label="راهبری پایین صفحه" currentPath={currentPath} />
         </div>
       </footer>

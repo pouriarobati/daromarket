@@ -85,7 +85,7 @@ await test('Search empty query has explicit recovery state without product grid'
     queryState: 'empty',
   });
   assert.match(html, /عبارت جستجو را وارد کنید/);
-  assert.match(html, /href="\/#categories"/);
+  assert.match(html, /href="\/"/);
   assert.doesNotMatch(html, /class="product-grid"/);
 });
 await test('Search no-results preserves the user query and no pagination', () => {

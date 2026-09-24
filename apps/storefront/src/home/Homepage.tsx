@@ -1,5 +1,5 @@
 import type { components } from '@daromarket/api-client';
-import { ProductCard } from '../product-discovery/ProductCard';
+import { ProductCard } from '../product-discovery/ProductCard.tsx';
 
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
@@ -12,14 +12,21 @@ function mediaUrl(media: MediaView): string | null {
 }
 
 function SectionHeading({ section }: { section: HomeSection }) {
-  return section.title ? <h2 className="home-section__title">{section.title}</h2> : null;
+  return section.title ? (
+    <header className="home-section__heading">
+      <h2>{section.title}</h2>
+    </header>
+  ) : null;
 }
 
 function BannerSection({ section }: { section: HomeSection }) {
   if (!section.banners.length) return null;
   const single = section.sectionType === 'mega_banner' || section.sectionType === 'banner';
   return (
-    <section className={'home-section home-banners home-banners--' + section.sectionType}>
+    <section
+      className={'home-section home-banners home-banners--' + section.sectionType}
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
       <div className={single ? 'home-banners__single' : 'home-banners__list'}>
         {section.banners.map((banner) => {
@@ -32,6 +39,7 @@ function BannerSection({ section }: { section: HomeSection }) {
               width={banner.media.derivatives[0]?.width}
               height={banner.media.derivatives[0]?.height}
               loading={section.sectionType === 'mega_banner' ? 'eager' : 'lazy'}
+              fetchPriority={section.sectionType === 'mega_banner' ? 'high' : 'auto'}
             />
           );
           return banner.targetPath ? (
@@ -50,9 +58,12 @@ function BannerSection({ section }: { section: HomeSection }) {
 function ProductCollectionSection({ section }: { section: HomeSection }) {
   if (!section.products.length) return null;
   return (
-    <section className="home-section home-products">
+    <section
+      className="home-section home-products"
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
-      <ul className="product-grid" role="list">
+      <ul className="product-grid home-products__grid" role="list">
         {section.products.map((product, index) => (
           <li key={product.id}>
             <ProductCard product={product} requestId="homepage" primary={index === 0} />
@@ -66,7 +77,10 @@ function ProductCollectionSection({ section }: { section: HomeSection }) {
 function LandingSection({ section }: { section: HomeSection }) {
   if (!section.landings.length) return null;
   return (
-    <section className="home-section home-landings">
+    <section
+      className="home-section home-landings"
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
       <ul className="home-landing-grid" role="list">
         {section.landings.map((landing) => {
@@ -99,13 +113,21 @@ function LandingSection({ section }: { section: HomeSection }) {
 function BrandSection({ section }: { section: HomeSection }) {
   if (!section.brands.length) return null;
   return (
-    <section className="home-section home__brands">
+    <section
+      className="home-section home__brands"
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'برندها'}>
-        <ul className="home__brand-grid ui-grid" role="list">
+        <ul className="home__brand-grid" role="list">
           {section.brands.map((brand) => (
             <li key={brand.id}>
-              <a className="home__brand-link" href={brand.path}>{brand.name}</a>
+              <a className="home__brand-link" href={brand.path}>
+                <span className="home__brand-monogram" aria-hidden="true">
+                  {brand.name.slice(0, 1)}
+                </span>
+                <span>{brand.name}</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -114,16 +136,22 @@ function BrandSection({ section }: { section: HomeSection }) {
   );
 }
 
-function CategorySection({ section, first }: { section: HomeSection; first: boolean }) {
+function CategorySection({ section }: { section: HomeSection }) {
   if (!section.categories.length) return null;
   return (
-    <section className="home-section home__categories">
+    <section
+      className="home-section home__categories"
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
-      <nav id={first ? 'categories' : undefined} tabIndex={first ? -1 : undefined} aria-label={section.title ?? 'دسته‌بندی‌ها'}>
-        <ul className="home__category-grid ui-grid" role="list">
+      <nav aria-label={section.title ?? 'دسته‌بندی‌ها'}>
+        <ul className="home__category-grid" role="list">
           {section.categories.map((category) => (
             <li key={category.id}>
-              <a className="home__category-link" href={category.path}>{category.name}</a>
+              <a className="home__category-link" href={category.path}>
+                <span>{category.name}</span>
+                <span className="home__category-arrow" aria-hidden="true">←</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -133,13 +161,8 @@ function CategorySection({ section, first }: { section: HomeSection; first: bool
 }
 
 export function Homepage({ home }: { home: HomePageView }) {
-  let categoryRendered = false;
   return (
-    <div className="home">
-      <header className="home__intro">
-        <h1>دارومارکت</h1>
-      </header>
-
+    <div className="home" data-home-section-count={home.sections.length}>
       {home.sections.map((section, index) => {
         const key = section.sectionType + '-' + index;
         if (
@@ -153,18 +176,15 @@ export function Homepage({ home }: { home: HomePageView }) {
           return <LandingSection key={key} section={section} />;
         if (section.sectionType === 'brand_row')
           return <BrandSection key={key} section={section} />;
-        if (section.sectionType === 'category_row') {
-          const first = !categoryRendered;
-          categoryRendered = true;
-          return <CategorySection key={key} section={section} first={first} />;
-        }
+        if (section.sectionType === 'category_row')
+          return <CategorySection key={key} section={section} />;
         return null;
       })}
 
       {!home.sections.length && (
-        <section id="categories" className="home__empty">
-          <h2>محتوایی برای نمایش نیست</h2>
-          <p>تمپلیت صفحه اصلی هنوز منتشر نشده است.</p>
+        <section className="home__empty" aria-live="polite">
+          <h2>صفحه اصلی هنوز منتشر نشده است</h2>
+          <p>پس از انتشار قالب صفحه اصلی از پنل مدیریت، محتوای آن در اینجا نمایش داده می‌شود.</p>
         </section>
       )}
     </div>

@@ -2,65 +2,52 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { components } from '@daromarket/api-client';
 import { Homepage } from '../src/home/Homepage.js';
-import { navigation } from './shell.fixture.js';
 
-const render = (value = navigation) =>
-  renderToStaticMarkup(createElement(Homepage, { navigation: value }));
+type HomePageView = components['schemas']['HomePageView'];
+type HomeSection = HomePageView['sections'][number];
 
-const discoveryNavigation = {
-  ...navigation,
-  brands: [
-    navigation.brands[0]!,
-    { id: 'brand-2', name: 'برند دوم', path: '/brand-2/' },
-    { id: 'brand-3', name: 'برند سوم', path: '/brand-3/' },
-  ],
-};
+const emptySection = {
+  products: [],
+  banners: [],
+  landings: [],
+  brands: [],
+  categories: [],
+} satisfies Omit<HomeSection, 'sectionType' | 'title'>;
 
-await test('Homepage renders published Category and Brand navigation in API order', () => {
-  const html = render(discoveryNavigation);
-  assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(html, /<h1>دارومارکت<\/h1>/);
-  assert.match(html, /<h2 id="home-categories-heading">دسته‌بندی محصولات<\/h2>/);
-  assert.match(html, /<h2 id="home-brands-heading">برندها<\/h2>/);
-  assert.match(html, /id="categories"/);
-  assert.equal(
-    (html.match(/class="home__category-link"/g) ?? []).length,
-    discoveryNavigation.categories.length,
-  );
-  assert.equal(
-    (html.match(/class="home__brand-link"/g) ?? []).length,
-    discoveryNavigation.brands.length,
-  );
-  for (const item of [...discoveryNavigation.categories, ...discoveryNavigation.brands]) {
-    assert.match(html, new RegExp(`href="${item.path}"`));
-    assert.match(html, new RegExp(item.name));
-  }
+function render(home: HomePageView) {
+  return renderToStaticMarkup(createElement(Homepage, { home }));
+}
+
+await test('Homepage renders only template sections and preserves API order', () => {
+  const home: HomePageView = {
+    evaluatedAt: '2026-09-24T12:00:00.000Z',
+    sections: [
+      {
+        ...emptySection,
+        sectionType: 'brand_row',
+        title: 'برندهای منتخب',
+        brands: [{ id: 'brand-1', name: 'برند اول', path: '/brand/brand-1/' }],
+      },
+      {
+        ...emptySection,
+        sectionType: 'category_row',
+        title: 'کتگوری‌ها',
+        categories: [{ id: 'category-1', name: 'کتگوری اول', path: '/product-category/category-1/', parentId: null }],
+      },
+    ],
+  };
+  const html = render(home);
+  assert.equal((html.match(/data-section-type=/g) ?? []).length, 2);
+  assert.ok(html.indexOf('برندهای منتخب') < html.indexOf('کتگوری‌ها'));
+  assert.doesNotMatch(html, /<h1>دارومارکت<\/h1>/);
+  assert.match(html, /href="\/brand\/brand-1\/"/);
+  assert.match(html, /href="\/product-category\/category-1\/"/);
 });
 
-await test('Homepage omits unsupported merchandising and interaction', () => {
-  const html = render();
-  assert.doesNotMatch(
-    html,
-    /جستجو|پرفروش|جدیدترین|پیشنهاد|کمپین|تخفیف|داروساز|مجوز|سبد خرید|button|input/,
-  );
-  assert.doesNotMatch(html, /product-card|carousel|slider|banner/);
-});
-
-await test('Homepage keeps Brand discovery when Category navigation is empty', () => {
-  const html = render({ ...discoveryNavigation, categories: [] });
-  assert.match(html, /دسته‌بندی برای نمایش نیست/);
-  assert.match(html, /دسته‌بندی منتشرشده‌ای وجود ندارد/);
-  assert.match(html, /id="categories"/);
-  assert.match(html, /tabindex="-1"/);
-  assert.doesNotMatch(html, /home__category-link/);
-  assert.equal(
-    (html.match(/class="home__brand-link"/g) ?? []).length,
-    discoveryNavigation.brands.length,
-  );
-});
-
-await test('Homepage omits the Brand module when no published Brand navigation exists', () => {
-  const html = render({ ...navigation, brands: [] });
-  assert.doesNotMatch(html, /home-brands-heading|home__brand-link|aria-label="برندها"/);
+await test('Homepage does not inject fallback content when no template is published', () => {
+  const html = render({ evaluatedAt: '2026-09-24T12:00:00.000Z', sections: [] });
+  assert.match(html, /صفحه اصلی هنوز منتشر نشده است/);
+  assert.doesNotMatch(html, /home__category-link|home__brand-link|product-card|home-banner/);
 });

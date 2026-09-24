@@ -1,42 +1,85 @@
 .brand-facet {
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-control);
+  overflow: hidden;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 78%, transparent);
+  border-radius: 0.9rem;
   background: var(--color-surface);
+  box-shadow: 0 6px 18px rgb(15 23 42 / 3%);
 }
 
 .brand-facet > summary {
+  display: flex;
   min-block-size: var(--control-min-block-size);
+  align-items: center;
+  justify-content: space-between;
   padding: var(--space-3) var(--space-4);
+  color: var(--color-text-primary);
   cursor: pointer;
   font-weight: var(--weight-medium);
+  list-style: none;
+}
+
+.brand-facet > summary::-webkit-details-marker {
+  display: none;
+}
+
+.brand-facet > summary::after {
+  content: '+';
+  color: var(--color-brand);
+  font-size: 1.1rem;
+  font-weight: var(--weight-strong);
+}
+
+.brand-facet[open] > summary::after {
+  content: '−';
 }
 
 .brand-facet nav {
   display: grid;
   gap: var(--space-3);
   padding: 0 var(--space-4) var(--space-4);
+  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.brand-facet__clear {
+  inline-size: fit-content;
+  margin-block-start: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--type-caption);
+  text-decoration: none;
 }
 
 .brand-facet__values {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.brand-facet__option,
-.brand-facet__clear {
+
+.brand-facet__option {
   display: inline-flex;
-  min-block-size: var(--control-min-block-size);
+  min-block-size: 2.4rem;
   align-items: center;
-  color: var(--color-text-primary);
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption);
   text-decoration: none;
 }
 
-.brand-facet a:hover {
-  text-decoration: underline;
+.brand-facet a.brand-facet__option:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  text-decoration: none;
 }
 
 .brand-facet [aria-current='true'] {
+  border-color: color-mix(in srgb, var(--color-brand) 52%, var(--color-border));
+  background: var(--color-trust-surface);
+  color: var(--color-brand);
   font-weight: var(--weight-medium);
 }

@@ -6,7 +6,7 @@ import { ProductDetail } from './pdp/PdpPresentation.tsx';
 type S = components['schemas'];
 function Breadcrumb({ items }: { items: S['ProductPage']['breadcrumb'] }) {
   return (
-    <nav aria-label="مسیر صفحه">
+    <nav className="storefront-breadcrumb" aria-label="مسیر صفحه">
       <a href="/">دارومارکت</a>
       {items.map((c) => (
         <span key={c.path}>

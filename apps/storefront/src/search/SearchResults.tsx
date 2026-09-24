@@ -52,7 +52,7 @@ export function SearchResults({
         <section className="search-page__state" aria-labelledby="search-empty-heading">
           <h2 id="search-empty-heading">عبارت جستجو را وارد کنید</h2>
           <p>نام محصول، برند، دسته‌بندی یا کد SKU را در کادر جستجو وارد کنید.</p>
-          <a href="/#categories">مشاهده دسته‌بندی‌ها</a>
+          <a href="/">بازگشت به صفحه اصلی</a>
         </section>
       )}
 
@@ -63,7 +63,7 @@ export function SearchResults({
             برای «{displayQuery}»{brandId ? ' با فیلتر برند فعلی' : ''} نتیجه‌ای در محصولات منتشرشده
             پیدا نشد.
           </p>
-          <a href="/#categories">مشاهده دسته‌بندی‌ها</a>
+          <a href="/">بازگشت به صفحه اصلی</a>
         </section>
       )}
       {data.queryState !== 'empty' && (

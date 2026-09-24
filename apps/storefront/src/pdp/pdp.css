@@ -1,12 +1,15 @@
-/* Phase 06F informational PDP. No purchase action or client interaction. */
 .pdp {
   display: grid;
-  gap: var(--layout-section-gap);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin-block-start: var(--space-3);
 }
+
 .pdp__identity {
   display: grid;
-  gap: var(--space-1);
+  gap: 0.35rem;
+  max-inline-size: 58rem;
 }
+
 .pdp__identity h1,
 .pdp__identity p,
 .pdp__facts p,
@@ -15,26 +18,38 @@
 .pdp__content h2 {
   margin: 0;
 }
-.pdp__brand {
-  color: var(--color-text-muted);
-  font-size: var(--type-small, var(--type-caption));
+
+.pdp__identity h1 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.5;
 }
+
+.pdp__brand {
+  inline-size: fit-content;
+  color: var(--color-brand);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
+}
+
 .pdp__core {
   display: grid;
   min-inline-size: 0;
-  gap: var(--layout-pdp-gap);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
 }
+
 .pdp__gallery,
 .pdp__facts {
   min-inline-size: 0;
 }
+
 .pdp__media-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
 .pdp__picture,
 .pdp__media-placeholder {
   display: grid;
@@ -44,85 +59,146 @@
   margin: 0;
   place-items: center;
   overflow: hidden;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 68%, transparent);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(circle at 50% 42%, #fff 0, #fff 38%, transparent 72%),
+    var(--color-surface-subtle);
 }
+
 .pdp__picture img {
   inline-size: 100%;
   block-size: 100%;
+  padding: clamp(1rem, 3vw, 2rem);
   object-fit: contain;
 }
+
 .pdp__media-placeholder {
   padding: var(--space-4);
   color: var(--color-text-muted);
-  background: var(--color-surface-subtle);
   text-align: center;
 }
+
 .pdp__facts {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
+
 .pdp__summary {
+  color: var(--color-text-secondary);
   font-size: var(--type-subheading);
-  line-height: var(--type-subheading-line-height);
+  line-height: 1.9;
 }
+
 .pdp__offer {
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-card);
+  gap: var(--space-3);
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border-radius: 1rem;
   background: var(--color-surface);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 5%);
 }
+
 .pdp__offer h2 {
   font-size: var(--type-subheading);
-  line-height: var(--type-subheading-line-height);
 }
+
+.pdp__price {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: var(--space-2);
+}
+
 .pdp__price strong {
-  font-size: var(--type-price-pdp);
-  line-height: var(--type-price-line-height);
+  color: var(--color-text-primary);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.45;
 }
+
 .pdp__price bdi,
 .pdp__comparison bdi {
   overflow-wrap: anywhere;
 }
-.pdp__comparison,
+
+.pdp__comparison {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}
+
+.pdp__availability {
+  inline-size: fit-content;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-surface);
+  color: var(--color-success);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
+}
+
 .pdp__purchase-note {
+  padding: var(--space-3);
+  border-radius: 0.75rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}
+
+.pdp__price-unavailable {
   color: var(--color-text-muted);
 }
+
 .pdp__content {
   display: grid;
   gap: var(--space-4);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 74%, transparent);
+  border-radius: 1rem;
+  background: var(--color-surface);
 }
+
 .pdp__prose {
   display: grid;
   max-inline-size: var(--layout-prose);
   gap: var(--space-4);
+  color: var(--color-text-secondary);
+  line-height: 2;
 }
+
 .pdp__prose > * {
   margin: 0;
 }
+
 .pdp__prose ul {
   padding-inline-start: var(--space-6);
 }
+
 @media (min-width: 64rem) {
   .pdp__core {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 0.9fr);
     align-items: start;
   }
+
+  .pdp__facts {
+    position: sticky;
+    inset-block-start: 7.25rem;
+  }
+
   .pdp__media-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .pdp__media-list > li:first-child {
     grid-column: 1 / -1;
   }
 }
+
 @media (forced-colors: active) {
   .pdp__picture,
   .pdp__media-placeholder,
-  .pdp__offer {
+  .pdp__offer,
+  .pdp__content {
     border-color: CanvasText;
   }
 }

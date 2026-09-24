@@ -20,7 +20,7 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.match(html, /<input[^>]+maxLength="200"/);
   assert.match(html, /<button type="submit">جستجو<\/button>/);
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(new Set(destinations), new Set(['#main-content', '/', '/#categories']));
+  assert.deepEqual(new Set(destinations), new Set(['#main-content', '/']));
   assert.doesNotMatch(html, /cart|account|admin|checkout|payment|foundation/);
 });
 

@@ -299,37 +299,7 @@ export async function homePage(
   tx: TransactionContext,
   config: SecurityConfig,
 ): Promise<Schemas['HomePageView']> {
-  const published = await merchandising.publishedHomeSections(tx);
-  const sections = published.length
-    ? published
-    : [
-        {
-          id: 'fallback-category-row',
-          position: 0,
-          sectionType: 'category_row' as const,
-          title: 'دسته‌بندی محصولات',
-          enabled: true,
-          maxItems: 100,
-          productCollectionId: null,
-          bannerIds: [],
-          landingIds: [],
-          brandIds: [],
-          categoryIds: [],
-        },
-        {
-          id: 'fallback-brand-row',
-          position: 1,
-          sectionType: 'brand_row' as const,
-          title: 'برندها',
-          enabled: true,
-          maxItems: 100,
-          productCollectionId: null,
-          bannerIds: [],
-          landingIds: [],
-          brandIds: [],
-          categoryIds: [],
-        },
-      ];
+  const sections = await merchandising.publishedHomeSections(tx);
 
   const resolved: Schemas['HomeSectionView'][] = [];
   for (const section of sections) {

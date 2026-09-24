@@ -1,38 +1,75 @@
-/* Phase 06E supported PLP subset: no inactive filter/sort controls. */
+.storefront-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.storefront-breadcrumb a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.storefront-breadcrumb a:hover {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
 .plp {
   display: grid;
-  gap: var(--layout-section-gap);
+  gap: clamp(1.25rem, 2.5vw, 2rem);
 }
+
 .plp__header {
   display: grid;
-  gap: var(--space-2);
+  gap: 0.35rem;
+  padding-block: var(--space-2);
 }
+
 .plp__header h1,
 .plp__header p,
 .plp__empty h2,
 .plp__empty p {
   margin: 0;
 }
+
+.plp__header h1 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+}
+
 .plp__count {
   color: var(--color-text-muted);
   font-size: var(--type-caption);
-  line-height: var(--type-caption-line-height);
 }
+
+.plp > .brand-facet,
+.plp > .discovery-sort {
+  max-inline-size: 100%;
+}
+
 .plp__empty {
   display: grid;
+  max-inline-size: 46rem;
   gap: var(--space-2);
-  padding: var(--space-8);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-card);
+  justify-self: center;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: 1rem;
   background: var(--color-surface);
+  text-align: center;
 }
+
 .plp__pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  padding-block-start: var(--space-4);
 }
+
 .plp__pagination a,
 .plp__page {
   display: inline-flex;
@@ -41,16 +78,30 @@
   justify-content: center;
   padding: var(--space-2) var(--space-4);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
 }
+
 .plp__pagination a {
   background: var(--color-surface);
+  color: var(--color-text-primary);
   text-decoration: none;
 }
+
 .plp__pagination a:hover {
-  text-decoration: underline;
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  text-decoration: none;
 }
+
 .plp__page {
-  color: var(--color-text-secondary);
-  background: var(--color-surface-subtle);
+  border-color: transparent;
+  background: var(--color-trust-surface);
+  color: var(--color-brand);
+}
+
+@media (min-width: 64rem) {
+  .plp > .brand-facet {
+    inline-size: fit-content;
+    min-inline-size: 18rem;
+  }
 }

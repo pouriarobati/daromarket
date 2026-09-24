@@ -780,13 +780,7 @@ await test(
         });
 
         const home = await ok('HomePageView', 'GET', '/api/v1/storefront/home');
-        assert.ok(home.sections.some((section) => section.sectionType === 'category_row'));
-        assert.ok(home.sections.some((section) => section.sectionType === 'brand_row'));
-        assert.ok(
-          home.sections
-            .find((section) => section.sectionType === 'brand_row')
-            ?.brands.some((item) => item.id === brand.id),
-        );
+        assert.deepEqual(home.sections, []);
 
         const sitemapSummary = await ok(
           'SitemapSummary',
