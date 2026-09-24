@@ -4,6 +4,7 @@ import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { allBanners, allLandings } from './data.js';
 import {
+  AdminFileInput,
   AdminForm,
   AdminInput,
   AsyncActionButton,
@@ -211,6 +212,7 @@ export function BannerAdmin({
       {canEdit && (!current || current.status !== 'archived') && (
         <AdminForm
           key={current?.version ?? 'new-banner'}
+          className="editor-form"
           label={editing ? 'ذخیره تغییرات بنر' : 'ایجاد بنر'}
           action={async (data) => {
             const file = data.get('image');
@@ -254,9 +256,9 @@ export function BannerAdmin({
             <div className="form-grid">
               <AdminInput name="adminName" label="نام داخلی بنر" defaultValue={current?.adminName ?? ''} />
               <AdminInput name="title" label="عنوان نمایشی (اختیاری)" defaultValue={current?.title ?? ''} required={false} />
-              <AdminInput name="altText" label="Alt تصویر" defaultValue={current?.altText ?? ''} />
+              <AdminInput name="altText" label="متن جایگزین تصویر" defaultValue={current?.altText ?? ''} />
               <label>
-                Ratio نمایش بنر
+                نسبت تصویر بنر
                 <select
                   value={ratio}
                   onChange={(event) => setRatio(event.target.value as BannerRatio)}
@@ -287,8 +289,8 @@ export function BannerAdmin({
                     }
                   }}
                 >
-                  <option value="link">لینک</option>
-                  <option value="dynamic">داینامیک</option>
+                  <option value="link">لینک مستقیم</option>
+                  <option value="dynamic">مقصد پویا</option>
                 </select>
               </label>
 
@@ -369,10 +371,12 @@ export function BannerAdmin({
           <section className="editor-section">
             <h2>تصویر</h2>
             {canUpload && (
-              <label>
-                {current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
-                <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!current?.mediaAssetId} />
-              </label>
+              <AdminFileInput
+                name="image"
+                label={current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
+                accept="image/png,image/jpeg,image/webp"
+                required={!current?.mediaAssetId}
+              />
             )}
           </section>
         </AdminForm>
@@ -577,10 +581,11 @@ export function LandingAdmin({
             <AdminInput name="targetPath" label="مسیر لندینگ" defaultValue={current?.targetPath ?? ''} />
           </div>
           {canUpload && (
-            <label>
-              تصویر (اختیاری)
-              <input name="image" type="file" accept="image/png,image/jpeg,image/webp" />
-            </label>
+            <AdminFileInput
+              name="image"
+              label="تصویر (اختیاری)"
+              accept="image/png,image/jpeg,image/webp"
+            />
           )}
         </AdminForm>
       )}

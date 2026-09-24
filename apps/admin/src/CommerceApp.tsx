@@ -10,17 +10,19 @@ import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
 import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
-import { SearchToolbar } from './merchandising/AdminUi.js';
+import { AdminFileInput, SearchToolbar, StatusBadge } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
 export function ActionForm({
   label,
   children,
   action,
+  className,
 }: {
   label: string;
   children: ReactNode;
   action: (data: FormData) => Promise<void>;
+  className?: string;
 }) {
   const statusId = useId();
   const [busy, setBusy] = useState(false),
@@ -43,6 +45,7 @@ export function ActionForm({
   }
   return (
     <form
+      className={className}
       onSubmit={(e) => void submit(e)}
       aria-label={label}
       aria-describedby={statusId}
@@ -311,6 +314,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
       {error && <p role="alert">{error}</p>}
       {canOnboard ? (
         <ActionForm
+          className="editor-form"
           label="ایجاد محصول"
           action={async (d) => {
             const brandId = text(d, 'brandId');
@@ -349,7 +353,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
 
           <section className="editor-section">
             <h2>قیمت محصول</h2>
-            <p className="muted">مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی همچنان به‌صورت exact IRR انجام می‌شود.</p>
+            <p className="muted">مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی به‌صورت دقیق و بر حسب ریال انجام می‌شود.</p>
             <label>
               قیمت پایه (تومان)
               <input name="priceToman" type="text" inputMode="numeric" pattern="[1-9][0-9]*" required />
@@ -396,13 +400,14 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
         <div>
           <p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ایجاد</p>
           <h1>ایجاد کتگوری</h1>
-          <p>کتگوری در سطح ریشه ساخته می‌شود و والد ندارد. Slug مستقیماً URL لیست محصولات را می‌سازد.</p>
+          <p>کتگوری در سطح ریشه ساخته می‌شود و والد ندارد. اسلاگ مستقیماً نشانی عمومی لیست محصولات را می‌سازد.</p>
         </div>
         <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {can('catalog.category.manage') && can('seo.manage') && (
         <ActionForm
+          className="editor-form editor-form--compact"
           label="ایجاد کتگوری"
           action={async (d) => {
             await api.call('admin.category.createRoot', {
@@ -418,13 +423,13 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
         >
           <div className="form-grid">
             <Field name="name" label="نام کتگوری" />
-            <Field name="slug" label="Slug کتگوری" />
+            <Field name="slug" label="اسلاگ کتگوری" />
             <label className="form-grid__full">
               توضیحات (اختیاری)
               <textarea name="description" rows={4} maxLength={4000} />
             </label>
           </div>
-          <p className="muted">URL عمومی: /product-category/&lt;slug&gt;/</p>
+          <p className="muted">نشانی عمومی: /product-category/&lt;slug&gt;/</p>
         </ActionForm>
       )}
     </>
@@ -462,6 +467,7 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
       {error && <p role="alert">{error}</p>}
       {can('catalog.category.manage') && can('seo.manage') && (
         <ActionForm
+          className="editor-form editor-form--compact"
           label="ایجاد ساب‌کتگوری"
           action={async (d) => {
             await api.call('admin.subcategory.create', {
@@ -478,7 +484,7 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
         >
           <div className="form-grid">
             <Field name="name" label="نام ساب‌کتگوری" />
-            <Field name="slug" label="Slug ساب‌کتگوری" />
+            <Field name="slug" label="اسلاگ ساب‌کتگوری" />
             <label>
               کتگوری والد
               <select name="parentId" required>
@@ -491,7 +497,7 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
               <textarea name="description" rows={4} maxLength={4000} />
             </label>
           </div>
-          <p className="muted">URL عمومی: /product-category/&lt;slug&gt;/</p>
+          <p className="muted">نشانی عمومی: /product-category/&lt;slug&gt;/</p>
         </ActionForm>
       )}
     </>
@@ -566,8 +572,8 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
                 {products.map((p) => (
                   <tr key={p.id}>
                     <td><b>{p.title}</b><small>{p.id.slice(0, 8)}</small></td>
-                    <td><span className={'status-badge status-badge--' + p.status}>{p.status}</span></td>
-                    <td>{p.saleEligibilityStatus}</td>
+                    <td><StatusBadge status={p.status} /></td>
+                    <td><StatusBadge status={p.saleEligibilityStatus} /></td>
                     <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
                     <td><Link className="table-action" to={'/products/' + p.id}>مشاهده و ویرایش</Link></td>
                   </tr>
@@ -625,7 +631,7 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
                     <td><code>{b.id.slice(0, 8)}</code></td>
                     <td><b>{b.name}</b></td>
                     <td>{b.mediaAssetId ? 'ثبت شده' : '—'}</td>
-                    <td><span className={'status-badge status-badge--' + b.status}>{b.status}</span></td>
+                    <td><StatusBadge status={b.status} /></td>
                     <td className="table-cell--truncate">{b.description || '—'}</td>
                     <td>
                       <Link className="table-action" to={'/catalog/brands/' + b.id}>
@@ -673,7 +679,7 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
                   <tr key={c.id}>
                     <td><b>{c.name}</b></td>
                     <td>{c.parentId ? 'ساب‌کتگوری' : 'کتگوری'}</td>
-                    <td><span className={'status-badge status-badge--' + c.status}>{c.status}</span></td>
+                    <td><StatusBadge status={c.status} /></td>
                     <td>{c.position}</td>
                     <td>{c.parentId ? categories.find((parent) => parent.id === c.parentId)?.name ?? '—' : '—'}</td>
                   </tr>
@@ -729,8 +735,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / جزئیات محصول</p>
           <h1>{product.title}</h1>
           <div className="status-row">
-            <span className={'status-badge status-badge--' + product.status}>{product.status}</span>
-            <span className="status-badge">{product.saleEligibilityStatus}</span>
+            <StatusBadge status={product.status} />
+            <StatusBadge status={product.saleEligibilityStatus} />
           </div>
         </div>
         <button type="button" onClick={() => void refresh().catch(() => setError('تازه‌سازی انجام نشد.'))}>تازه‌سازی</button>
@@ -956,10 +962,12 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               setPending(null);
             }}
           >
-            <label>
-              فایل تصویر
-              <input type="file" name="image" accept="image/png,image/jpeg,image/webp" required />
-            </label>
+            <AdminFileInput
+              name="image"
+              label="فایل تصویر"
+              accept="image/png,image/jpeg,image/webp"
+              required
+            />
             <Field name="alt" label="متن جایگزین تصویر" />
           </ActionForm>
         )}

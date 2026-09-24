@@ -157,13 +157,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb">مارکتینگ / Merchandising</p>
+          <p className="breadcrumb">مدیریت صفحه اصلی / چیدمان</p>
           <h1>تمپلیت هوم‌پیج</h1>
-          <p>Composition صفحه اصلی ابتدا در Draft ساخته می‌شود و سپس یکجا Publish می‌شود.</p>
+          <p>چیدمان صفحه اصلی ابتدا به‌صورت پیش‌نویس ساخته می‌شود و سپس یک‌جا منتشر می‌شود.</p>
           <div className="status-row">
             <StatusBadge status={'draft-' + template.draftRevisionNumber} />
             <span className="status-badge status-badge--published">
-              Published {template.publishedRevisionNumber ? '#' + template.publishedRevisionNumber : 'ندارد'}
+              {template.publishedRevisionNumber ? 'نسخه منتشرشده ' + template.publishedRevisionNumber : 'هنوز منتشر نشده'}
             </span>
             {dirty && <span className="status-badge status-badge--draft">تغییر ذخیره‌نشده</span>}
           </div>
@@ -177,7 +177,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <div className="panel-card__heading">
             <div>
               <h2>افزودن سکشن</h2>
-              <p>نوع سکشن را انتخاب کنید؛ سپس resourceهای همان سکشن را مشخص کنید.</p>
+              <p>نوع سکشن را انتخاب کنید؛ سپس محتوای مرتبط با همان سکشن را مشخص کنید.</p>
             </div>
           </div>
           <div className="inline-controls">
@@ -387,7 +387,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   options={activeBrands.map((brand) => ({ id: brand.id, label: brand.name }))}
                   onChange={(brandIds) => patch(index, { brandIds })}
                 />
-                <small>انتخاب خالی یعنی همه Brandهای Active.</small>
+                <small>انتخاب خالی یعنی همه برندهای فعال.</small>
               </label>
             )}
 
@@ -403,13 +403,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   }))}
                   onChange={(categoryIds) => patch(index, { categoryIds })}
                 />
-                <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های Active.</small>
+                <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های فعال.</small>
               </label>
             )}
           </section>
         ))}
 
-        {!sections.length && <div className="empty-state">هنوز سکشنی در Draft وجود ندارد.</div>}
+        {!sections.length && <div className="empty-state">هنوز سکشنی در پیش‌نویس وجود ندارد.</div>}
       </div>
 
       <div className="sticky-actions">
@@ -427,7 +427,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 .finally(() => setBusy(false));
             }}
           >
-            بازگرداندن Draft ذخیره‌شده
+            بازگرداندن پیش‌نویس ذخیره‌شده
           </button>
         )}
         {canEdit && (
@@ -450,13 +450,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   setTemplate(updated);
                   setSections(writableSections(updated));
                   setDirty(false);
-                  setMessage('Draft ذخیره شد.');
+                  setMessage('پیش‌نویس ذخیره شد.');
                 })
                 .catch((error) => setMessage(errorMessage(error)))
                 .finally(() => setBusy(false));
             }}
           >
-            ذخیره Draft
+            ذخیره پیش‌نویس
           </button>
         )}
 
@@ -465,7 +465,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             type="button"
             className="button"
             disabled={busy || dirty || sections.length === 0}
-            title={dirty ? 'ابتدا Draft را ذخیره کنید.' : undefined}
+            title={dirty ? 'ابتدا پیش‌نویس را ذخیره کنید.' : undefined}
             onClick={() => {
               setBusy(true);
               setMessage('');
@@ -478,13 +478,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   setTemplate(updated);
                   setSections(writableSections(updated));
                   setDirty(false);
-                  setMessage('نسخه جدید Home منتشر شد و Draft بعدی ساخته شد.');
+                  setMessage('نسخه جدید صفحه اصلی منتشر شد و پیش‌نویس بعدی ساخته شد.');
                 })
                 .catch((error) => setMessage(errorMessage(error)))
                 .finally(() => setBusy(false));
             }}
           >
-            انتشار تمپلیت
+            انتشار چیدمان
           </button>
         )}
       </div>

@@ -188,8 +188,70 @@ export function AsyncActionButton({
   );
 }
 
+const statusLabels: Record<string, string> = {
+  active: 'فعال',
+  draft: 'پیش‌نویس',
+  published: 'منتشرشده',
+  unpublished: 'منتشرنشده',
+  archived: 'آرشیوشده',
+  disabled: 'غیرفعال',
+  enabled: 'فعال',
+  restricted: 'محدود',
+  pending_review: 'در انتظار بررسی',
+  approved: 'تأییدشده',
+  rejected: 'ردشده',
+  eligible: 'مجاز',
+  ineligible: 'غیرمجاز',
+  out_of_stock: 'ناموجود',
+};
+
+export function statusLabel(status: string) {
+  if (status.startsWith('draft-')) {
+    const revision = status.slice('draft-'.length);
+    return 'پیش‌نویس ' + revision;
+  }
+  return statusLabels[status] ?? status.replaceAll('_', ' ');
+}
+
 export function StatusBadge({ status }: { status: string }) {
-  return <span className={'status-badge status-badge--' + status}>{status}</span>;
+  return <span className={'status-badge status-badge--' + status}>{statusLabel(status)}</span>;
+}
+
+export function AdminFileInput({
+  name,
+  label,
+  accept,
+  required = false,
+  onFile,
+}: {
+  name: string;
+  label: string;
+  accept?: string;
+  required?: boolean;
+  onFile?: (file: File | undefined) => void;
+}) {
+  const [filename, setFilename] = useState('');
+  return (
+    <label className="file-picker">
+      <span>{label}</span>
+      <span className="file-picker__control">
+        <input
+          className="file-picker__input"
+          type="file"
+          name={name}
+          accept={accept}
+          required={required}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            setFilename(file?.name ?? '');
+            onFile?.(file);
+          }}
+        />
+        <span className="button file-picker__button" aria-hidden="true">انتخاب فایل</span>
+        <span className="file-picker__name">{filename || 'فایلی انتخاب نشده'}</span>
+      </span>
+    </label>
+  );
 }
 
 export async function uploadReadyMedia(file: File): Promise<string> {

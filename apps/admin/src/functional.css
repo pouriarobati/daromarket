@@ -791,3 +791,84 @@ progress { width: 100%; height: 8px; accent-color: var(--admin-primary); }
   .source-summary { justify-content: flex-start; }
   .dynamic-target-picker { grid-template-columns: 1fr; }
 }
+
+/* Phase 16 authenticated visual-polish pass */
+.editor-form { width: 100%; max-width: 1100px; }
+.editor-form > fieldset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.editor-form > fieldset > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.editor-form > fieldset > .editor-section {
+  margin: 0 0 12px;
+  padding: 16px 18px;
+}
+.editor-form > fieldset > .editor-section > h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.editor-form > fieldset > button[type='submit'] { margin-top: 2px; }
+.editor-form > p[role='status'] { min-height: 1.5rem; margin: 6px 0 0; }
+.editor-form--compact > fieldset {
+  padding: 18px 20px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+}
+.editor-form--compact > fieldset > legend {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+.file-picker { display: grid; gap: 7px; }
+.file-picker__control {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  border: 1px solid #cdd1d9;
+  border-radius: 4px;
+  background: #fff;
+}
+.file-picker__control:focus-within {
+  border-color: #818ae7;
+  box-shadow: 0 0 0 2px rgb(98 109 215 / 10%);
+}
+.file-picker__input {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100%;
+  margin: 0 !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-picker__button { flex: none; min-height: 30px; padding: 3px 10px; pointer-events: none; }
+.file-picker__name {
+  min-width: 0;
+  overflow: hidden;
+  color: #747b89;
+  font-size: .8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .page-header { gap: 10px; margin-bottom: 14px; }
+  .page-header > .button { width: fit-content; margin-top: 8px; }
+  .editor-form > fieldset > .editor-section { padding: 15px; }
+  .file-picker__control { align-items: stretch; flex-direction: column; }
+  .file-picker__button { width: fit-content; }
+}
