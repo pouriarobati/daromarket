@@ -8,5 +8,10 @@
     "jsx": "react-jsx",
     "types": ["node"]
   },
-  "include": ["src/FoundationPage.tsx", "src/config/public.ts", "test/**/*.ts"]
+  "include": [
+    "src/FoundationPage.tsx",
+    "src/config/public.ts",
+    "src/date/persian.ts",
+    "test/**/*.ts"
+  ]
 }

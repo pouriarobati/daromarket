@@ -3,16 +3,13 @@ import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { StatusBadge, errorMessage } from '../merchandising/AdminUi.js';
+import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
+import { formatPersianDateTime } from '../date/persian.js';
 
 type S = components['schemas'];
 type Promotion = S['PromotionAdmin'];
 type Product = S['ProductAdmin'];
 type Sku = S['SkuAdmin'];
-
-function localDateTime(value: string): string {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 
 function percentToBps(value: string): number {
   if (!/^(?:[1-9][0-9]?)(?:\.[0-9]{1,2})?$|^0\.(?:0[1-9]|[1-9][0-9]?)$/.test(value))
@@ -140,8 +137,8 @@ export function PromotionsAdmin({
           <td><b>{item.name}</b><br/><small>DaroTime</small></td>
           <td><StatusBadge status={item.status} /> <small>{phaseLabel(item.phase)}</small></td>
           <td>{effectLabel(item)}</td><td>{item.skuIds.length}</td>
-          <td>{new Date(item.startsAt).toLocaleString('fa-IR')}</td>
-          <td>{new Date(item.endsAt).toLocaleString('fa-IR')}</td>
+          <td>{formatPersianDateTime(item.startsAt)}</td>
+          <td>{formatPersianDateTime(item.endsAt)}</td>
           <td><Link className="table-action" to={'/marketing/promotions/' + item.id}>مدیریت</Link></td>
         </tr>)}</tbody>
       </table></div>
@@ -150,8 +147,8 @@ export function PromotionsAdmin({
 
   if (id && !promotion) return <p>{error || 'در حال بارگذاری…'}</p>;
   const current = promotion;
-  const defaultStart = current ? localDateTime(current.startsAt) : localDateTime(new Date().toISOString());
-  const defaultEnd = current ? localDateTime(current.endsAt) : localDateTime(new Date(Date.now()+86_400_000).toISOString());
+  const defaultStart = current?.startsAt ?? new Date().toISOString();
+  const defaultEnd = current?.endsAt ?? new Date(Date.now() + 86_400_000).toISOString();
   return (
     <>
       <div className="page-header"><div>
@@ -169,8 +166,8 @@ export function PromotionsAdmin({
           <label>مقدار تخفیف<input name="value" required inputMode="decimal"
             defaultValue={current ? (current.effectType === 'percentage' ? String((current.percentageBps ?? 0)/100) : toman(current.fixedAmount)) : ''} />
             <small>برای درصد: 10 یا 12.5؛ برای مبلغ ثابت: تومان</small></label>
-          <label>شروع<input type="datetime-local" name="startsAt" required defaultValue={defaultStart} /></label>
-          <label>پایان<input type="datetime-local" name="endsAt" required defaultValue={defaultEnd} /></label>
+          <JalaliDateTimeField name="startsAt" label="شروع" defaultValue={defaultStart} />
+          <JalaliDateTimeField name="endsAt" label="پایان" defaultValue={defaultEnd} />
         </div>
         <section className="editor-section">
           <h2>انتخاب محصولات و SKUها</h2>
