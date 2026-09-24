@@ -21372,7 +21372,7 @@ export const document = {
               "minLength": 0,
               "maxLength": 64
             },
-            "maxItems": 40
+            "maxItems": 42
           }
         },
         "required": [

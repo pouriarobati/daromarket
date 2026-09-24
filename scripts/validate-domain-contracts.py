@@ -1,5 +1,6 @@
 """Offline Phase 03/03.5 contract checks. Stdlib only; no network or app runtime."""
 import hashlib
+import json
 import pathlib
 import re
 import subprocess
@@ -124,8 +125,15 @@ def main():
 
     permissions = {r[0] for r in table_rows(read("docs/security/admin-permissions.md"))
                    if r and re.fullmatch(r"[a-z]+(?:\.[a-z]+)+", r[0])}
-    require(permissions == APPROVED_PERMISSIONS and len(permissions) == 40,
-            "The approved40 capability codes must remain unchanged")
+    require(permissions == APPROVED_PERMISSIONS and len(permissions) == len(APPROVED_PERMISSIONS),
+            "The documented executable capability catalog must match APPROVED_PERMISSIONS")
+    session_schema = json.loads(read("packages/api-contracts/openapi.json"))["components"]["schemas"][
+        "SessionView"
+    ]
+    require(
+        session_schema["properties"]["capabilities"]["maxItems"] == len(APPROVED_PERMISSIONS),
+        "SessionView capability bound must match the executable capability catalog",
+    )
     schema_names = {"ID", "SetQuantity"}
     for row in table_rows(read("docs/api/schemas.md")):
         for name in row[0].split(" / "):

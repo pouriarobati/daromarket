@@ -1,6 +1,6 @@
 # Admin authorization domain and capability catalog
 
-Trace ADMIN-SEC-001, ADMIN-AUDIT-001, NFR-SEC-001/002/003/004. **Confirmed DC35-09/10:** the existing40 executable backend capability codes remain authoritative; the seven operational role templates below are configurable initial templates. No role is seeded/assigned here. A staff principal needs active AdminUser membership, current role grants, required proof strength and resource/field policy. Customer principals cannot satisfy a staff capability even if a string matches.
+Trace ADMIN-SEC-001, ADMIN-AUDIT-001, NFR-SEC-001/002/003/004. **Confirmed DC35-09/10 plus the approved DaroTime extension:** the 42 executable backend capability codes remain authoritative; the seven operational role templates below are configurable initial templates. No role is seeded/assigned here. A staff principal needs active AdminUser membership, current role grants, required proof strength and resource/field policy. Customer principals cannot satisfy a staff capability even if a string matches.
 
 AdminRole is an aggregate root with name/code/state/version and RolePermission members. AdminUser owns UserRole assignments, status and version, while Identity owns credentials. Permission catalog is maintained with backend code, read-only through API; arbitrary role strings or new permission rows do not create executable powers. Commands CreateRole, UpdateRoleGrants, AssignUserRoles, ProvisionStaff and DisableStaff are audited; queries ListPermissions/ListRoles/GetStaffAccess/GetAccessImpact are privileged. Role/user changes lock an authorization revision guard and relevant roots; protected commands check current grants under the guard so revocation cannot race a later privileged commit. Missing grant denies by default. No role imports commerce repositories.
 
@@ -26,6 +26,8 @@ AdminRole is an aggregate root with name/code/state/version and RolePermission m
 | media.manage | contextual usage and guarded retirement; owning resource capability also required |
 | pricing.read | current prices and immutable history |
 | pricing.change | reasoned versioned price revision under Finance policy |
+| promotion.read | read DaroTime promotion campaigns, lifecycle and resolved targeting facts; no price mutation authority |
+| promotion.manage | create/update/activate/archive DaroTime promotions under the Promotion domain rules; no base-price mutation authority |
 | inventory.read | account balances and movement history |
 | inventory.adjust | approved exact adjustment/reconciliation cause |
 | order.read | operational order view excluding unrelated customer/auth secrets |
@@ -49,7 +51,7 @@ AdminRole is an aggregate root with name/code/state/version and RolePermission m
 | operations.jobs.read | redacted outbox/media/reconciliation job health |
 | operations.jobs.manage | attributed replay/resolve; no payload edits or receipt deletion |
 
-No `*`, implicit superadmin bypass, arbitrary customer impersonation, audit deletion, refund, real capture, unrestricted export or bulk privilege is granted. Refund/promotions/import/export/reviews/merchandising permissions are added only with approved feature scope and contracts. Break-glass access, if required later, uses separately approved short-lived access, strong proof, dual attribution and audit; it is not an ordinary role bundle or environment-variable bypass.
+No `*`, implicit superadmin bypass, arbitrary customer impersonation, audit deletion, refund, real capture, unrestricted export or bulk privilege is granted. Refund/import/export/reviews/merchandising permissions are added only with approved feature scope and contracts. Break-glass access, if required later, uses separately approved short-lived access, strong proof, dual attribution and audit; it is not an ordinary role bundle or environment-variable bypass.
 
 ## Initial configurable operational templates
 
@@ -58,7 +60,7 @@ DC35-09/10 approves providing these templates, not assigning permissions to any 
 | Bundle | Initial capability codes / explicit optional extension |
 | --- | --- |
 | Catalog Manager | catalog.product.read, catalog.product.create, catalog.product.update, catalog.sku.manage, catalog.category.read, catalog.category.manage, catalog.brand.read, catalog.brand.manage, catalog.attribute.read, catalog.attribute.manage, media.read, media.upload, media.manage; optional publisher extension catalog.product.publish, unpublish/archive separately assigned |
-| Pricing Manager | catalog.product.read, pricing.read, pricing.change |
+| Pricing Manager | catalog.product.read, pricing.read, pricing.change, promotion.read, promotion.manage |
 | Inventory Manager | catalog.product.read, inventory.read, inventory.adjust |
 | Order Operator | order.read, order.transition, inventory.read, payment.read; only enabled approved Order transitions |
 | Content / SEO Manager | content.read, content.edit, seo.read, seo.manage, catalog.product.read, catalog.category.read, catalog.brand.read, media.read, media.upload, media.manage; content.publish/content.review optional; no automatic product.publish/price/stock permissions |
