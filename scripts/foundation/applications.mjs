@@ -40,10 +40,12 @@ export async function closeChildren(children) {
   );
 }
 async function launch(name, options = {}) {
-  const env = {
-    ...(await localEnvironment(name)),
-    ...(options.test && ['api', 'worker'].includes(name) ? await localEnvironment('test') : {}),
-  };
+  const testRuntime = options.test && ['api', 'worker'].includes(name);
+  const env = await localEnvironment(testRuntime ? 'test' : name);
+  if (testRuntime) {
+    delete env.DARO_MIGRATION_DB_URL;
+    delete env.DARO_TEST_MIGRATION_DB_URL;
+  }
   let args,
     cwd = root;
   if (name === 'api' || name === 'worker') args = ['apps/api/dist/main.js', name];

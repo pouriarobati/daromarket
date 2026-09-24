@@ -283,8 +283,11 @@ export async function listPromotions(
 ): Promise<Schemas['PromotionAdminPage']> {
   const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
   const search = typeof query['q'] === 'string' ? query['q'].trim() : '';
-  const status = query['status'];
-  if (status !== undefined && !['draft','active','retired'].includes(String(status)))
+  const rawStatus = query['status'];
+  const status = typeof rawStatus === 'string' ? rawStatus : undefined;
+  if (rawStatus !== undefined && status === undefined)
+    throw new DomainError('ValidationError');
+  if (status !== undefined && !['draft', 'active', 'retired'].includes(status))
     throw new DomainError('ValidationError');
   const position = cursor.decode(query['cursor']);
   const rows = (

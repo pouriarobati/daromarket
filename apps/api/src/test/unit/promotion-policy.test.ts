@@ -9,13 +9,13 @@ import {
   validatePromotionWindow,
 } from '../../modules/promotion/policy.js';
 
-test('promotion text normalization rejects blank and oversized values', () => {
+await test('promotion text normalization rejects blank and oversized values', () => {
   assert.equal(normalizeRequiredText('  DaroTime  ', 20), 'DaroTime');
   assert.throws(() => normalizeRequiredText('   ', 20), DomainError);
   assert.throws(() => normalizeRequiredText('x'.repeat(21), 20), DomainError);
 });
 
-test('promotion window validation is strict and rejects invalid instants', () => {
+await test('promotion window validation is strict and rejects invalid instants', () => {
   assert.doesNotThrow(() =>
     validatePromotionWindow('2026-09-24T12:00:00.000Z', '2026-09-24T13:00:00.000Z'),
   );
@@ -25,7 +25,7 @@ test('promotion window validation is strict and rejects invalid instants', () =>
   assert.throws(() => parseInstant('not-a-date'), DomainError);
 });
 
-test('promotion phase is deterministic at interval boundaries', () => {
+await test('promotion phase is deterministic at interval boundaries', () => {
   const starts = new Date('2026-09-24T12:00:00.000Z');
   const ends = new Date('2026-09-24T13:00:00.000Z');
   assert.equal(promotionPhase('draft', starts, ends, starts), 'draft');
@@ -38,7 +38,7 @@ test('promotion phase is deterministic at interval boundaries', () => {
   assert.equal(promotionPhase('active', starts, ends, ends), 'expired');
 });
 
-test('overlap policy chooses lowest payable price then earliest expiry then stable id', () => {
+await test('overlap policy chooses lowest payable price then earliest expiry then stable id', () => {
   const current = {
     promotionId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     effectiveSellingMinor: '9000',

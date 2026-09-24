@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { StatusBadge, errorMessage } from '../merchandising/AdminUi.js';
+import { StatusBadge, errorMessage, fieldText } from '../merchandising/AdminUi.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 
@@ -103,17 +103,17 @@ export function PromotionsAdmin({
     event.preventDefault();
     setError('');
     const data = new FormData(event.currentTarget);
-    const effectType = String(data.get('effectType')) as 'percentage' | 'fixed_amount';
-    const value = String(data.get('value') ?? '').trim();
+    const effectType = fieldText(data, 'effectType') as 'percentage' | 'fixed_amount';
+    const value = fieldText(data, 'value');
     const body: S['PromotionWrite'] = {
-      name: String(data.get('name') ?? '').trim(),
+      name: fieldText(data, 'name'),
       effectType,
       percentageBps: effectType === 'percentage' ? percentToBps(value) : null,
       fixedAmount: effectType === 'fixed_amount' ? { amount: value, unit: 'toman' } : null,
-      startsAt: new Date(String(data.get('startsAt'))).toISOString(),
-      endsAt: new Date(String(data.get('endsAt'))).toISOString(),
-      skuIds: skuIds(String(data.get('skuIds') ?? '')),
-      reason: String(data.get('reason') ?? '').trim(),
+      startsAt: new Date(fieldText(data, 'startsAt')).toISOString(),
+      endsAt: new Date(fieldText(data, 'endsAt')).toISOString(),
+      skuIds: skuIds(fieldText(data, 'skuIds')),
+      reason: fieldText(data, 'reason'),
     };
     if (!body.name || !body.reason) throw new Error('نام کمپین و دلیل تغییر اجباری است.');
     if (promotion && id) {
