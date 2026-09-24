@@ -288,9 +288,11 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         ? api.call('admin.brand.list', { query: { limit: 100 } }).then((r) => r.items)
         : Promise.resolve([] as S['BrandAdmin'][]),
       can('catalog.category.read')
-        ? api.call('admin.category.list', {
-            query: { limit: 100, kind: 'subcategory' },
-          }).then((r) => r.items)
+        ? api
+            .call('admin.category.list', {
+              query: { limit: 100, kind: 'subcategory' },
+            })
+            .then((r) => r.items)
         : Promise.resolve([] as S['CategoryAdmin'][]),
     ]).then(
       ([brandItems, categoryItems]) => {
@@ -305,11 +307,15 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / ایجاد</p>
+          <p className="breadcrumb">
+            <Link to="/catalog/products">محصولات</Link> / ایجاد
+          </p>
           <h1>ایجاد محصول</h1>
           <p>محصول همراه با SKU اولیه و قیمت اولیه در یک عملیات اتمیک ساخته می‌شود.</p>
         </div>
-        <Link className="button" to="/catalog/products">بازگشت به لیست</Link>
+        <Link className="button" to="/catalog/products">
+          بازگشت به لیست
+        </Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {canOnboard ? (
@@ -339,9 +345,13 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                 برند (اختیاری)
                 <select name="brandId">
                   <option value="">بدون برند</option>
-                  {brands.filter((b) => b.status === 'active').map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
+                  {brands
+                    .filter((b) => b.status === 'active')
+                    .map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="form-grid__full">
@@ -353,10 +363,18 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
 
           <section className="editor-section">
             <h2>قیمت محصول</h2>
-            <p className="muted">مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی به‌صورت دقیق و بر حسب ریال انجام می‌شود.</p>
+            <p className="muted">
+              مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی به‌صورت دقیق و بر حسب ریال انجام می‌شود.
+            </p>
             <label>
               قیمت پایه (تومان)
-              <input name="priceToman" type="text" inputMode="numeric" pattern="[1-9][0-9]*" required />
+              <input
+                name="priceToman"
+                type="text"
+                inputMode="numeric"
+                pattern="[1-9][0-9]*"
+                required
+              />
             </label>
           </section>
 
@@ -366,15 +384,21 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               ساب‌کتگوری (اختیاری)
               <select name="subcategoryId">
                 <option value="">بدون ساب‌کتگوری</option>
-                {subcategories.filter((c) => c.status === 'active' && c.parentId).map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
+                {subcategories
+                  .filter((c) => c.status === 'active' && c.parentId)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </select>
             </label>
           </section>
         </ActionForm>
       ) : (
-        <div className="empty-state">برای ایجاد محصول به دسترسی Product Create، SKU Manage و Pricing Change نیاز است.</div>
+        <div className="empty-state">
+          برای ایجاد محصول به دسترسی Product Create، SKU Manage و Pricing Change نیاز است.
+        </div>
       )}
     </>
   );
@@ -398,11 +422,18 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ایجاد</p>
+          <p className="breadcrumb">
+            <Link to="/catalog/categories">کتگوری‌ها</Link> / ایجاد
+          </p>
           <h1>ایجاد کتگوری</h1>
-          <p>کتگوری در سطح ریشه ساخته می‌شود و والد ندارد. اسلاگ مستقیماً نشانی عمومی لیست محصولات را می‌سازد.</p>
+          <p>
+            کتگوری در سطح ریشه ساخته می‌شود و والد ندارد. اسلاگ مستقیماً نشانی عمومی لیست محصولات را
+            می‌سازد.
+          </p>
         </div>
-        <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
+        <Link className="button" to="/catalog/categories">
+          بازگشت به لیست
+        </Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {can('catalog.category.manage') && can('seo.manage') && (
@@ -458,11 +489,15 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ساب‌کتگوری جدید</p>
+          <p className="breadcrumb">
+            <Link to="/catalog/categories">کتگوری‌ها</Link> / ساب‌کتگوری جدید
+          </p>
           <h1>ایجاد ساب‌کتگوری</h1>
           <p>ساب‌کتگوری باید دقیقاً یک کتگوری ریشه‌ی فعال به‌عنوان والد داشته باشد.</p>
         </div>
-        <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
+        <Link className="button" to="/catalog/categories">
+          بازگشت به لیست
+        </Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {can('catalog.category.manage') && can('seo.manage') && (
@@ -489,7 +524,11 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
               کتگوری والد
               <select name="parentId" required>
                 <option value="">انتخاب کتگوری</option>
-                {roots.map((root) => <option key={root.id} value={root.id}>{root.name}</option>)}
+                {roots.map((root) => (
+                  <option key={root.id} value={root.id}>
+                    {root.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="form-grid__full">
@@ -504,7 +543,13 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
   );
 }
 
-function Catalog({ capabilities: caps, section }: { capabilities: string[]; section: 'products' | 'brands' | 'categories' }) {
+function Catalog({
+  capabilities: caps,
+  section,
+}: {
+  capabilities: string[];
+  section: 'products' | 'brands' | 'categories';
+}) {
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]),
     [categories, setCategories] = useState<S['CategoryAdmin'][]>([]),
     [products, setProducts] = useState<S['ProductAdmin'][]>([]),
@@ -541,7 +586,9 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
     <div className={'catalog catalog--' + section}>
       <div className="page-header">
         <div>
-          <h1>{section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'کتگوری‌ها'}</h1>
+          <h1>
+            {section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'کتگوری‌ها'}
+          </h1>
           <p>مدیریت داده‌های کاتالوگ و آماده‌سازی برای انتشار در فروشگاه.</p>
         </div>
       </div>
@@ -566,23 +613,43 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
-                <tr><th>محصول</th><th>وضعیت</th><th>مجوز فروش</th><th>آخرین تغییر</th><th>عملیات</th></tr>
+                <tr>
+                  <th>محصول</th>
+                  <th>وضعیت</th>
+                  <th>مجوز فروش</th>
+                  <th>آخرین تغییر</th>
+                  <th>عملیات</th>
+                </tr>
               </thead>
               <tbody>
                 {products.map((p) => (
                   <tr key={p.id}>
-                    <td><b>{p.title}</b><small>{p.id.slice(0, 8)}</small></td>
-                    <td><StatusBadge status={p.status} /></td>
-                    <td><StatusBadge status={p.saleEligibilityStatus} /></td>
+                    <td>
+                      <b>{p.title}</b>
+                      <small>{p.id.slice(0, 8)}</small>
+                    </td>
+                    <td>
+                      <StatusBadge status={p.status} />
+                    </td>
+                    <td>
+                      <StatusBadge status={p.saleEligibilityStatus} />
+                    </td>
                     <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
-                    <td><Link className="table-action" to={'/products/' + p.id}>مشاهده و ویرایش</Link></td>
+                    <td>
+                      <Link className="table-action" to={'/products/' + p.id}>
+                        مشاهده و ویرایش
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="empty-state"><b>محصولی برای نمایش نیست</b><span>جستجو را تغییر دهید یا یک محصول جدید بسازید.</span></div>
+          <div className="empty-state">
+            <b>محصولی برای نمایش نیست</b>
+            <span>جستجو را تغییر دهید یا یک محصول جدید بسازید.</span>
+          </div>
         )}
         {next && (
           <button
@@ -593,7 +660,6 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
             صفحه بعد
           </button>
         )}
-
       </section>
       {can('catalog.brand.read') && (
         <details className="catalog-brands" open>
@@ -628,10 +694,16 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
               <tbody>
                 {brands.map((b) => (
                   <tr key={b.id}>
-                    <td><code>{b.id.slice(0, 8)}</code></td>
-                    <td><b>{b.name}</b></td>
+                    <td>
+                      <code>{b.id.slice(0, 8)}</code>
+                    </td>
+                    <td>
+                      <b>{b.name}</b>
+                    </td>
                     <td>{b.mediaAssetId ? 'ثبت شده' : '—'}</td>
-                    <td><StatusBadge status={b.status} /></td>
+                    <td>
+                      <StatusBadge status={b.status} />
+                    </td>
                     <td className="table-cell--truncate">{b.description || '—'}</td>
                     <td>
                       <Link className="table-action" to={'/catalog/brands/' + b.id}>
@@ -641,7 +713,11 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
                   </tr>
                 ))}
                 {!brands.length && (
-                  <tr><td colSpan={6}><div className="table-empty">برندی پیدا نشد.</div></td></tr>
+                  <tr>
+                    <td colSpan={6}>
+                      <div className="table-empty">برندی پیدا نشد.</div>
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
@@ -673,21 +749,36 @@ function Catalog({ capabilities: caps, section }: { capabilities: string[]; sect
           />
           <div className="data-table-wrap">
             <table className="data-table">
-              <thead><tr><th>نام</th><th>نوع</th><th>وضعیت</th><th>جایگاه</th><th>کتگوری والد</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>نام</th>
+                  <th>نوع</th>
+                  <th>وضعیت</th>
+                  <th>جایگاه</th>
+                  <th>کتگوری والد</th>
+                </tr>
+              </thead>
               <tbody>
                 {categories.map((c) => (
                   <tr key={c.id}>
-                    <td><b>{c.name}</b></td>
+                    <td>
+                      <b>{c.name}</b>
+                    </td>
                     <td>{c.parentId ? 'ساب‌کتگوری' : 'کتگوری'}</td>
-                    <td><StatusBadge status={c.status} /></td>
+                    <td>
+                      <StatusBadge status={c.status} />
+                    </td>
                     <td>{c.position}</td>
-                    <td>{c.parentId ? categories.find((parent) => parent.id === c.parentId)?.name ?? '—' : '—'}</td>
+                    <td>
+                      {c.parentId
+                        ? (categories.find((parent) => parent.id === c.parentId)?.name ?? '—')
+                        : '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-
         </details>
       )}
     </div>
@@ -732,14 +823,21 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     <>
       <div className="page-header product-page-header">
         <div>
-          <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / جزئیات محصول</p>
+          <p className="breadcrumb">
+            <Link to="/catalog/products">محصولات</Link> / جزئیات محصول
+          </p>
           <h1>{product.title}</h1>
           <div className="status-row">
             <StatusBadge status={product.status} />
             <StatusBadge status={product.saleEligibilityStatus} />
           </div>
         </div>
-        <button type="button" onClick={() => void refresh().catch(() => setError('تازه‌سازی انجام نشد.'))}>تازه‌سازی</button>
+        <button
+          type="button"
+          onClick={() => void refresh().catch(() => setError('تازه‌سازی انجام نشد.'))}
+        >
+          تازه‌سازی
+        </button>
       </div>
       <nav className="section-nav" aria-label="بخش‌های محصول">
         <a href="#overview">اطلاعات اصلی</a>
@@ -780,8 +878,11 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             label="یافتن ساب‌کتگوری"
             action={async (d) =>
               setCategories(
-                (await api.call('admin.category.list', { query: { q: text(d, 'q'), limit: 100, kind: 'subcategory' } }))
-                  .items,
+                (
+                  await api.call('admin.category.list', {
+                    query: { q: text(d, 'q'), limit: 100, kind: 'subcategory' },
+                  })
+                ).items,
               )
             }
           >

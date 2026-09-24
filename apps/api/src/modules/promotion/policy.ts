@@ -38,7 +38,10 @@ export interface RankedPromotion {
   endsAt: string;
 }
 
-export function preferPromotion(current: RankedPromotion | undefined, candidate: RankedPromotion): boolean {
+export function preferPromotion(
+  current: RankedPromotion | undefined,
+  candidate: RankedPromotion,
+): boolean {
   if (!current) return true;
   const candidatePrice = BigInt(candidate.effectiveSellingMinor);
   const currentPrice = BigInt(current.effectiveSellingMinor);

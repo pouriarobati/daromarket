@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE product_collection (
   id uuid PRIMARY KEY,
   version bigint NOT NULL DEFAULT 1 CHECK(version>0),
@@ -193,11 +195,15 @@ UPDATE home_template t
 SET draft_revision_id=r.id
 FROM revision r
 WHERE t.id=r.template_id;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS home_section_category;
 DROP TABLE IF EXISTS home_section_brand;
 DROP TABLE IF EXISTS home_section_landing;
@@ -213,5 +219,7 @@ DROP TABLE IF EXISTS product_collection_category;
 DROP TABLE IF EXISTS product_collection_brand;
 DROP TABLE IF EXISTS product_collection_product;
 DROP TABLE IF EXISTS product_collection;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

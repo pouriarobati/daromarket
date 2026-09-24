@@ -100,9 +100,8 @@ export function OverviewDashboard() {
       <section className="panel-card panel-card--notice">
         <h2>Commerce metrics هنوز فعال نیست</h2>
         <p className="muted">
-          Revenue، Conversion، AOV، Orders و ROAS فقط پس از فعال شدن Order / Payment /
-          Promotion و event tracking معتبر نمایش داده می‌شوند. هیچ عدد تخمینی یا ساختگی نشان داده
-          نمی‌شود.
+          Revenue، Conversion، AOV، Orders و ROAS فقط پس از فعال شدن Order / Payment / Promotion و
+          event tracking معتبر نمایش داده می‌شوند. هیچ عدد تخمینی یا ساختگی نشان داده نمی‌شود.
         </p>
       </section>
     </>
@@ -242,8 +241,8 @@ export function AnalyticsDashboard() {
       <section className="panel-card panel-card--notice">
         <h2>آنالیتیکس فروش</h2>
         <p>
-          Revenue، Orders، Conversion Rate، AOV و Retention بعد از فعال شدن
-          Order/Checkout/Payment به این داشبورد اضافه می‌شوند.
+          Revenue، Orders، Conversion Rate، AOV و Retention بعد از فعال شدن Order/Checkout/Payment
+          به این داشبورد اضافه می‌شوند.
         </p>
       </section>
     </>
@@ -359,7 +358,10 @@ export function MarketingDashboard() {
           </div>
         </div>
         <div className="capability-grid">
-          <Link className="capability-card capability-card--ready" to="/merchandising/home-template">
+          <Link
+            className="capability-card capability-card--ready"
+            to="/merchandising/home-template"
+          >
             <span>Homepage</span>
             <b>مدیریت صفحه اصلی</b>
             <small>ترتیب و نوع سکشن‌ها، Draft و Publish</small>
@@ -395,8 +397,8 @@ export function MarketingDashboard() {
       <section className="panel-card panel-card--notice">
         <h2>Campaign Analytics</h2>
         <p>
-          Impression، CTR، Conversion و ROAS بعد از تعریف Promotion/Campaign domain و event
-          tracking معتبر فعال می‌شوند؛ فعلاً هیچ metric ساختگی نمایش داده نمی‌شود.
+          Impression، CTR، Conversion و ROAS بعد از تعریف Promotion/Campaign domain و event tracking
+          معتبر فعال می‌شوند؛ فعلاً هیچ metric ساختگی نمایش داده نمی‌شود.
         </p>
       </section>
     </>

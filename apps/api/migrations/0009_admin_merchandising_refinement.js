@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE merchandising_banner
   ADD COLUMN target_mode text NOT NULL DEFAULT 'link' CHECK(target_mode IN ('link','dynamic')),
   ADD COLUMN dynamic_target_type text CHECK(dynamic_target_type IS NULL OR dynamic_target_type IN ('product_collection','brand','category','subcategory','product')),
@@ -58,9 +60,13 @@ ALTER TABLE home_section
     OR
     (section_type<>'banner_list' AND banner_list_id IS NULL)
   ) NOT VALID;
-`).execute(db);
+`,
+    )
+    .execute(db);
 
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 INSERT INTO merchandising_banner_list(
   id,admin_name,display_name,status,created_by_service_code,updated_by_service_code
 )
@@ -87,11 +93,15 @@ WHERE l.admin_name='Migrated Banner List ' || s.id::text
   AND s.section_type='banner_list';
 
 ALTER TABLE home_section VALIDATE CONSTRAINT home_section_banner_list_shape;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE home_section DROP CONSTRAINT IF EXISTS home_section_banner_list_shape;
 ALTER TABLE home_section DROP COLUMN IF EXISTS banner_list_id;
 DROP TABLE IF EXISTS merchandising_banner_list_banner;
@@ -103,5 +113,7 @@ ALTER TABLE merchandising_banner
   DROP COLUMN IF EXISTS dynamic_target_id,
   DROP COLUMN IF EXISTS dynamic_target_type,
   DROP COLUMN IF EXISTS target_mode;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

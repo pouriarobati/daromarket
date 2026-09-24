@@ -41,7 +41,9 @@ export function StorefrontShell({
       <header className="shell-header">
         <div className="ui-container shell-header__inner">
           <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
-            <span className="shell-brand__mark" aria-hidden="true">د</span>
+            <span className="shell-brand__mark" aria-hidden="true">
+              د
+            </span>
             <span className="shell-brand__text">
               <strong>دارومارکت</strong>
               <small>DAROMARKET</small>
@@ -52,7 +54,9 @@ export function StorefrontShell({
             <label className="ui-visually-hidden" htmlFor="storefront-search">
               جستجوی محصولات
             </label>
-            <span className="shell-search__icon" aria-hidden="true"><SearchIcon /></span>
+            <span className="shell-search__icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
             <input
               id="storefront-search"
               name="q"
@@ -77,7 +81,9 @@ export function StorefrontShell({
       <footer className="shell-footer">
         <div className="ui-container shell-footer-content">
           <div className="shell-footer__brand">
-            <span className="shell-brand__mark" aria-hidden="true">د</span>
+            <span className="shell-brand__mark" aria-hidden="true">
+              د
+            </span>
             <div>
               <p>دارومارکت</p>
               <small>نسل جدید تجربه دارومارکت</small>

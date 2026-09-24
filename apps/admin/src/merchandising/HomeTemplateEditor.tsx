@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { allBannerLists, allBanners, allBrands, allCategories, allCollections, allLandings } from './data.js';
+import {
+  allBannerLists,
+  allBanners,
+  allBrands,
+  allCategories,
+  allCollections,
+  allLandings,
+} from './data.js';
 import { errorMessage, StatusBadge } from './AdminUi.js';
 
 type S = components['schemas'];
@@ -39,7 +46,8 @@ function move<T>(values: T[], index: number, direction: -1 | 1) {
 }
 
 function moveTo<T>(values: T[], from: number, to: number) {
-  if (from === to || from < 0 || to < 0 || from >= values.length || to >= values.length) return values;
+  if (from === to || from < 0 || to < 0 || from >= values.length || to >= values.length)
+    return values;
   const next = [...values];
   const [item] = next.splice(from, 1);
   if (item === undefined) return values;
@@ -68,7 +76,9 @@ function MultiSelect({
       }
     >
       {options.map((option) => (
-        <option key={option.id} value={option.id}>{option.label}</option>
+        <option key={option.id} value={option.id}>
+          {option.label}
+        </option>
       ))}
     </select>
   );
@@ -111,15 +121,16 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const canPublish = capabilities.includes('content.publish');
 
   async function refresh() {
-    const [value, collections, banners, bannerLists, landings, brands, categories] = await Promise.all([
-      api.call('admin.homeTemplate.get'),
-      allCollections(),
-      allBanners(),
-      allBannerLists(),
-      allLandings(),
-      allBrands(),
-      allCategories(),
-    ]);
+    const [value, collections, banners, bannerLists, landings, brands, categories] =
+      await Promise.all([
+        api.call('admin.homeTemplate.get'),
+        allCollections(),
+        allBanners(),
+        allBannerLists(),
+        allLandings(),
+        allBrands(),
+        allCategories(),
+      ]);
     setTemplate(value);
     setSections(writableSections(value));
     setResources({ collections, banners, bannerLists, landings, brands, categories });
@@ -163,7 +174,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <div className="status-row">
             <StatusBadge status={'draft-' + template.draftRevisionNumber} />
             <span className="status-badge status-badge--published">
-              {template.publishedRevisionNumber ? 'نسخه منتشرشده ' + template.publishedRevisionNumber : 'هنوز منتشر نشده'}
+              {template.publishedRevisionNumber
+                ? 'نسخه منتشرشده ' + template.publishedRevisionNumber
+                : 'هنوز منتشر نشده'}
             </span>
             {dirty && <span className="status-badge status-badge--draft">تغییر ذخیره‌نشده</span>}
           </div>
@@ -186,7 +199,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               onChange={(event) => setNewType(event.target.value as SectionType)}
             >
               {Object.entries(sectionLabels).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
             <button
@@ -203,7 +218,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
       <div className="template-sections">
         {sections.map((section, index) => (
           <section
-            className={dragIndex === index ? 'template-section-card is-dragging' : 'template-section-card'}
+            className={
+              dragIndex === index ? 'template-section-card is-dragging' : 'template-section-card'
+            }
             key={index}
             draggable={canEdit}
             onDragStart={() => setDragIndex(index)}
@@ -316,7 +333,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 >
                   <option value="">انتخاب کنید</option>
                   {activeBanners.map((banner) => (
-                    <option key={banner.id} value={banner.id}>{banner.adminName}</option>
+                    <option key={banner.id} value={banner.id}>
+                      {banner.adminName}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -328,14 +347,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 <select
                   disabled={!canEdit}
                   value={section.bannerListId ?? ''}
-                  onChange={(event) =>
-                    patch(index, { bannerListId: event.target.value || null })
-                  }
+                  onChange={(event) => patch(index, { bannerListId: event.target.value || null })}
                 >
                   <option value="">انتخاب کنید</option>
                   {activeBannerLists.map((list) => (
                     <option key={list.id} value={list.id}>
-                      {list.adminName}{list.displayName ? ' — ' + list.displayName : ''}
+                      {list.adminName}
+                      {list.displayName ? ' — ' + list.displayName : ''}
                     </option>
                   ))}
                 </select>

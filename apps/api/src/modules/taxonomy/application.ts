@@ -43,7 +43,9 @@ export async function createBrand(
   );
   if (input.mediaAssetId)
     await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
-      values(${randomUUID()},${input.mediaAssetId},'brand_logo',${id},'brand.logo.active')`.execute(tx);
+      values(${randomUUID()},${input.mediaAssetId},'brand_logo',${id},'brand.logo.active')`.execute(
+      tx,
+    );
   await audit(tx, actor, 'catalog.brand.create', 'Brand', id, [
     'name',
     'description',
@@ -78,7 +80,9 @@ export async function updateBrand(
   if (before.mediaAssetId !== nextMedia) {
     if (before.mediaAssetId)
       await sql`delete from media_retention_hold
-        where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(tx);
+        where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(
+        tx,
+      );
     if (nextMedia)
       await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
         values(${randomUUID()},${nextMedia},'brand_logo',${id},'brand.logo.active')
@@ -140,7 +144,9 @@ export async function deleteBrand(
   if (referenced) throw new DomainError('Conflict', { reasonCode: 'BrandReferenced' });
   if (before.mediaAssetId)
     await sql`delete from media_retention_hold
-      where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(tx);
+      where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(
+      tx,
+    );
   await sql`delete from brand where id=${id} and status='archived'`.execute(tx);
   await audit(tx, actor, 'catalog.brand.delete', 'Brand', id, ['deleted'], reason);
   return { deleted: true };

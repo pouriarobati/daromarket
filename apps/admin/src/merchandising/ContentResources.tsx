@@ -64,7 +64,6 @@ async function searchDynamicTargets(
   return result.items.map((item) => ({ id: item.id, label: item.title }));
 }
 
-
 export function BannerAdmin({
   capabilities,
   id,
@@ -158,31 +157,51 @@ export function BannerAdmin({
                 const src = previewUrl(banner.media);
                 return (
                   <tr key={banner.id}>
-                    <td><code>{banner.id.slice(0, 8)}</code></td>
-                    <td><b>{banner.adminName}</b><small>{banner.title || 'بدون عنوان نمایشی'}</small></td>
+                    <td>
+                      <code>{banner.id.slice(0, 8)}</code>
+                    </td>
+                    <td>
+                      <b>{banner.adminName}</b>
+                      <small>{banner.title || 'بدون عنوان نمایشی'}</small>
+                    </td>
                     <td>
                       {src ? (
-                        <img className="table-thumbnail" src={src} alt={banner.altText} loading="lazy" />
+                        <img
+                          className="table-thumbnail"
+                          src={src}
+                          alt={banner.altText}
+                          loading="lazy"
+                        />
                       ) : (
                         <span className="table-thumbnail table-thumbnail--empty">—</span>
                       )}
                     </td>
-                    <td><StatusBadge status={banner.status} /></td>
+                    <td>
+                      <StatusBadge status={banner.status} />
+                    </td>
                     <td>
                       {banner.targetMode === 'dynamic'
                         ? dynamicTargetLabels[banner.dynamicTargetType as DynamicTargetType]
                         : 'لینک'}
                     </td>
-                    <td><code dir="ltr">{banner.ratio}</code></td>
+                    <td>
+                      <code dir="ltr">{banner.ratio}</code>
+                    </td>
                     <td>{dateFa(banner.updatedAt)}</td>
                     <td>
-                      <Link className="table-action" to={'/merchandising/banners/' + banner.id}>ویرایش</Link>
+                      <Link className="table-action" to={'/merchandising/banners/' + banner.id}>
+                        ویرایش
+                      </Link>
                     </td>
                   </tr>
                 );
               })}
               {!items.length && (
-                <tr><td colSpan={8}><div className="table-empty">بنری پیدا نشد.</div></td></tr>
+                <tr>
+                  <td colSpan={8}>
+                    <div className="table-empty">بنری پیدا نشد.</div>
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -190,8 +209,7 @@ export function BannerAdmin({
       </>
     );
 
-  if (id && !item)
-    return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت بنر…'}</p>;
+  if (id && !item) return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت بنر…'}</p>;
 
   const editing = Boolean(id);
   const current = item;
@@ -202,9 +220,15 @@ export function BannerAdmin({
         <div>
           <p className="breadcrumb">بنرها / {editing ? 'ویرایش' : 'ایجاد'}</p>
           <h1>{editing ? current!.adminName : 'ایجاد بنر'}</h1>
-          {current && <div className="status-row"><StatusBadge status={current.status} /></div>}
+          {current && (
+            <div className="status-row">
+              <StatusBadge status={current.status} />
+            </div>
+          )}
         </div>
-        <Link className="button" to="/merchandising/banners">بازگشت به لیست</Link>
+        <Link className="button" to="/merchandising/banners">
+          بازگشت به لیست
+        </Link>
       </div>
 
       {error && <p role="alert">{error}</p>}
@@ -222,8 +246,7 @@ export function BannerAdmin({
               mediaAssetId = await uploadReadyMedia(file);
             }
             if (!mediaAssetId) throw new Error('Image required');
-            if (targetMode === 'dynamic' && !targetId)
-              throw new Error('Dynamic target required');
+            if (targetMode === 'dynamic' && !targetId) throw new Error('Dynamic target required');
 
             const body = {
               adminName: fieldText(data, 'adminName'),
@@ -254,9 +277,22 @@ export function BannerAdmin({
           <section className="editor-section">
             <h2>اطلاعات بنر</h2>
             <div className="form-grid">
-              <AdminInput name="adminName" label="نام داخلی بنر" defaultValue={current?.adminName ?? ''} />
-              <AdminInput name="title" label="عنوان نمایشی (اختیاری)" defaultValue={current?.title ?? ''} required={false} />
-              <AdminInput name="altText" label="متن جایگزین تصویر" defaultValue={current?.altText ?? ''} />
+              <AdminInput
+                name="adminName"
+                label="نام داخلی بنر"
+                defaultValue={current?.adminName ?? ''}
+              />
+              <AdminInput
+                name="title"
+                label="عنوان نمایشی (اختیاری)"
+                defaultValue={current?.title ?? ''}
+                required={false}
+              />
+              <AdminInput
+                name="altText"
+                label="متن جایگزین تصویر"
+                defaultValue={current?.altText ?? ''}
+              />
               <label>
                 نسبت تصویر بنر
                 <select
@@ -317,7 +353,9 @@ export function BannerAdmin({
                     }}
                   >
                     {Object.entries(dynamicTargetLabels).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -359,7 +397,8 @@ export function BannerAdmin({
                     <option value="">انتخاب کنید</option>
                     {targetOptions.map((option) => (
                       <option key={option.id} value={option.id}>
-                        {option.label}{option.meta ? ' — ' + option.meta : ''}
+                        {option.label}
+                        {option.meta ? ' — ' + option.meta : ''}
                       </option>
                     ))}
                   </select>
@@ -391,11 +430,13 @@ export function BannerAdmin({
                 label="فعال کردن"
                 className="button button--primary"
                 action={async () => {
-                  setItem(await api.call('admin.banner.activate', {
-                    params: { id: current.id },
-                    version: current.version,
-                    body: { reason: 'Banner approved for merchandising' },
-                  }));
+                  setItem(
+                    await api.call('admin.banner.activate', {
+                      params: { id: current.id },
+                      version: current.version,
+                      body: { reason: 'Banner approved for merchandising' },
+                    }),
+                  );
                 }}
               />
             )}
@@ -405,11 +446,13 @@ export function BannerAdmin({
                 className="button button--danger"
                 confirmText="بنر آرشیو شود؟ اگر در Home منتشرشده استفاده شده باشد عملیات رد می‌شود."
                 action={async () => {
-                  setItem(await api.call('admin.banner.archive', {
-                    params: { id: current.id },
-                    version: current.version,
-                    body: { reason: 'Banner retired' },
-                  }));
+                  setItem(
+                    await api.call('admin.banner.archive', {
+                      params: { id: current.id },
+                      version: current.version,
+                      body: { reason: 'Banner retired' },
+                    }),
+                  );
                 }}
               />
             )}
@@ -489,26 +532,46 @@ export function LandingAdmin({
                 const src = previewUrl(landing.media);
                 return (
                   <tr key={landing.id}>
-                    <td><code>{landing.id.slice(0, 8)}</code></td>
-                    <td><b>{landing.adminName}</b><small>{landing.title}</small></td>
+                    <td>
+                      <code>{landing.id.slice(0, 8)}</code>
+                    </td>
+                    <td>
+                      <b>{landing.adminName}</b>
+                      <small>{landing.title}</small>
+                    </td>
                     <td>
                       {src ? (
-                        <img className="table-thumbnail" src={src} alt={landing.title} loading="lazy" />
+                        <img
+                          className="table-thumbnail"
+                          src={src}
+                          alt={landing.title}
+                          loading="lazy"
+                        />
                       ) : (
                         <span className="table-thumbnail table-thumbnail--empty">—</span>
                       )}
                     </td>
-                    <td><StatusBadge status={landing.status} /></td>
-                    <td><code dir="ltr">{landing.targetPath}</code></td>
+                    <td>
+                      <StatusBadge status={landing.status} />
+                    </td>
+                    <td>
+                      <code dir="ltr">{landing.targetPath}</code>
+                    </td>
                     <td>{dateFa(landing.updatedAt)}</td>
                     <td>
-                      <Link className="table-action" to={'/merchandising/landings/' + landing.id}>ویرایش</Link>
+                      <Link className="table-action" to={'/merchandising/landings/' + landing.id}>
+                        ویرایش
+                      </Link>
                     </td>
                   </tr>
                 );
               })}
               {!items.length && (
-                <tr><td colSpan={7}><div className="table-empty">لندینگی پیدا نشد.</div></td></tr>
+                <tr>
+                  <td colSpan={7}>
+                    <div className="table-empty">لندینگی پیدا نشد.</div>
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -528,9 +591,15 @@ export function LandingAdmin({
         <div>
           <p className="breadcrumb">لندینگ‌ها / {editing ? 'ویرایش' : 'ایجاد'}</p>
           <h1>{editing ? current!.adminName : 'ایجاد لندینگ'}</h1>
-          {current && <div className="status-row"><StatusBadge status={current.status} /></div>}
+          {current && (
+            <div className="status-row">
+              <StatusBadge status={current.status} />
+            </div>
+          )}
         </div>
-        <Link className="button" to="/merchandising/landings">بازگشت به لیست</Link>
+        <Link className="button" to="/merchandising/landings">
+          بازگشت به لیست
+        </Link>
       </div>
 
       {error && <p role="alert">{error}</p>}
@@ -575,10 +644,23 @@ export function LandingAdmin({
           }}
         >
           <div className="form-grid">
-            <AdminInput name="adminName" label="نام داخلی" defaultValue={current?.adminName ?? ''} />
+            <AdminInput
+              name="adminName"
+              label="نام داخلی"
+              defaultValue={current?.adminName ?? ''}
+            />
             <AdminInput name="title" label="عنوان نمایشی" defaultValue={current?.title ?? ''} />
-            <AdminInput name="subtitle" label="زیرعنوان (اختیاری)" defaultValue={current?.subtitle ?? ''} required={false} />
-            <AdminInput name="targetPath" label="مسیر لندینگ" defaultValue={current?.targetPath ?? ''} />
+            <AdminInput
+              name="subtitle"
+              label="زیرعنوان (اختیاری)"
+              defaultValue={current?.subtitle ?? ''}
+              required={false}
+            />
+            <AdminInput
+              name="targetPath"
+              label="مسیر لندینگ"
+              defaultValue={current?.targetPath ?? ''}
+            />
           </div>
           {canUpload && (
             <AdminFileInput
@@ -599,11 +681,13 @@ export function LandingAdmin({
                 label="فعال کردن"
                 className="button button--primary"
                 action={async () => {
-                  setItem(await api.call('admin.landing.activate', {
-                    params: { id: current.id },
-                    version: current.version,
-                    body: { reason: 'Landing approved for merchandising' },
-                  }));
+                  setItem(
+                    await api.call('admin.landing.activate', {
+                      params: { id: current.id },
+                      version: current.version,
+                      body: { reason: 'Landing approved for merchandising' },
+                    }),
+                  );
                 }}
               />
             )}
@@ -613,11 +697,13 @@ export function LandingAdmin({
                 className="button button--danger"
                 confirmText="لندینگ آرشیو شود؟ اگر در Home منتشرشده استفاده شده باشد عملیات رد می‌شود."
                 action={async () => {
-                  setItem(await api.call('admin.landing.archive', {
-                    params: { id: current.id },
-                    version: current.version,
-                    body: { reason: 'Landing retired' },
-                  }));
+                  setItem(
+                    await api.call('admin.landing.archive', {
+                      params: { id: current.id },
+                      version: current.version,
+                      body: { reason: 'Landing retired' },
+                    }),
+                  );
                 }}
               />
             )}

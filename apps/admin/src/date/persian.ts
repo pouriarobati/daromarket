@@ -108,8 +108,7 @@ export function gregorianDateForPersian(year: number, month: number, day: number
   if (year < 1200 || year > 1600 || month < 1 || month > 12 || day < 1 || day > 31)
     throw new Error('Invalid Persian date');
 
-  const approximate =
-    Date.UTC(year + 621, 2, 20) + dayOfPersianYear(month, day) * DAY_MS;
+  const approximate = Date.UTC(year + 621, 2, 20) + dayOfPersianYear(month, day) * DAY_MS;
 
   for (let offset = -4; offset <= 4; offset += 1) {
     const candidate = new Date(approximate + offset * DAY_MS);
@@ -172,7 +171,7 @@ export function shiftPersianMonth(year: number, month: number, delta: number) {
 
   return {
     year: Math.floor(zeroBased / 12),
-    month: ((zeroBased % 12) + 12) % 12 + 1,
+    month: (((zeroBased % 12) + 12) % 12) + 1,
   };
 }
 

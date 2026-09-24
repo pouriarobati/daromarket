@@ -4,7 +4,11 @@
   min-block-size: 100svh;
   flex-direction: column;
   background:
-    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--color-trust-surface) 78%, transparent), transparent 32rem),
+    radial-gradient(
+      circle at 100% 0,
+      color-mix(in srgb, var(--color-trust-surface) 78%, transparent),
+      transparent 32rem
+    ),
     var(--color-canvas);
 }
 
@@ -18,7 +22,8 @@
   z-index: var(--layer-sticky-header);
   inset-block-start: 0;
   padding-block-start: env(safe-area-inset-top, 0px);
-  border-block-end: var(--border-width) solid color-mix(in srgb, var(--color-border) 74%, transparent);
+  border-block-end: var(--border-width) solid
+    color-mix(in srgb, var(--color-border) 74%, transparent);
   background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
   backdrop-filter: blur(16px);
@@ -160,7 +165,8 @@
 
 .shell-header__nav {
   grid-column: 1 / -1;
-  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-border) 56%, transparent);
+  border-block-start: var(--border-width) solid
+    color-mix(in srgb, var(--color-border) 56%, transparent);
   padding-block-start: var(--space-2);
 }
 

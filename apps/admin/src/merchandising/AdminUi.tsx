@@ -7,17 +7,19 @@ export const operationReason = 'Admin merchandising maintenance';
 export function errorMessage(error: unknown) {
   if (!(error instanceof CommerceError)) return 'انجام درخواست ممکن نشد؛ دوباره تلاش کنید.';
   return (
-    {
-      AuthenticationRequired: 'نشست معتبر نیست. دوباره وارد شوید.',
-      PermissionDenied: 'اجازه انجام این کار را ندارید.',
-      PreconditionFailed: 'اطلاعات هم‌زمان تغییر کرده است. صفحه را تازه کنید.',
-      Conflict: 'این تغییر با وضعیت فعلی سازگار نیست.',
-      InvalidStateTransition: 'این تغییر وضعیت در حال حاضر مجاز نیست.',
-      MediaNotReady: 'فایل هنوز برای استفاده آماده نیست.',
-      ResourceNotFound: 'رکورد موردنظر پیدا نشد.',
-      ValidationError: 'اطلاعات وارد شده معتبر نیست.',
-    } as Record<string, string>
-  )[error.code] ?? 'انجام درخواست ممکن نشد. شناسه پیگیری: ' + error.requestId;
+    (
+      {
+        AuthenticationRequired: 'نشست معتبر نیست. دوباره وارد شوید.',
+        PermissionDenied: 'اجازه انجام این کار را ندارید.',
+        PreconditionFailed: 'اطلاعات هم‌زمان تغییر کرده است. صفحه را تازه کنید.',
+        Conflict: 'این تغییر با وضعیت فعلی سازگار نیست.',
+        InvalidStateTransition: 'این تغییر وضعیت در حال حاضر مجاز نیست.',
+        MediaNotReady: 'فایل هنوز برای استفاده آماده نیست.',
+        ResourceNotFound: 'رکورد موردنظر پیدا نشد.',
+        ValidationError: 'اطلاعات وارد شده معتبر نیست.',
+      } as Record<string, string>
+    )[error.code] ?? 'انجام درخواست ممکن نشد. شناسه پیگیری: ' + error.requestId
+  );
 }
 
 export function fieldText(data: FormData, key: string) {
@@ -133,7 +135,9 @@ export function SearchToolbar({
   return (
     <div className="list-toolbar">
       <form className="list-toolbar__search" role="search" onSubmit={(event) => void submit(event)}>
-        <span className="list-toolbar__search-icon" aria-hidden="true">⌕</span>
+        <span className="list-toolbar__search-icon" aria-hidden="true">
+          ⌕
+        </span>
         <input
           type="search"
           value={value}
@@ -146,7 +150,11 @@ export function SearchToolbar({
         </button>
       </form>
       {actions && <div className="list-toolbar__actions">{actions}</div>}
-      {message && <p className="list-toolbar__message" role="alert">{message}</p>}
+      {message && (
+        <p className="list-toolbar__message" role="alert">
+          {message}
+        </p>
+      )}
     </div>
   );
 }
@@ -183,7 +191,11 @@ export function AsyncActionButton({
       <button type="button" className={className} disabled={busy} onClick={() => void run()}>
         {busy ? busyLabel : label}
       </button>
-      {message && <small className="async-action__error" role="alert">{message}</small>}
+      {message && (
+        <small className="async-action__error" role="alert">
+          {message}
+        </small>
+      )}
     </span>
   );
 }
@@ -247,7 +259,9 @@ export function AdminFileInput({
             onFile?.(file);
           }}
         />
-        <span className="button file-picker__button" aria-hidden="true">انتخاب فایل</span>
+        <span className="button file-picker__button" aria-hidden="true">
+          انتخاب فایل
+        </span>
         <span className="file-picker__name">{filename || 'فایلی انتخاب نشده'}</span>
       </span>
     </label>

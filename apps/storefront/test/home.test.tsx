@@ -34,7 +34,14 @@ await test('Homepage renders only template sections and preserves API order', ()
         ...emptySection,
         sectionType: 'category_row',
         title: 'کتگوری‌ها',
-        categories: [{ id: 'category-1', name: 'کتگوری اول', path: '/product-category/category-1/', parentId: null }],
+        categories: [
+          {
+            id: 'category-1',
+            name: 'کتگوری اول',
+            path: '/product-category/category-1/',
+            parentId: null,
+          },
+        ],
       },
     ],
   };

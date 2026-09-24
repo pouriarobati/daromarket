@@ -294,7 +294,8 @@ function CommercialFacts({
       )}
       {promotion && (
         <p className="product-card__promotion-badge">
-          {promotion.label}{promotion.percent ? ' · ' + promotion.percent : ''}
+          {promotion.label}
+          {promotion.percent ? ' · ' + promotion.percent : ''}
         </p>
       )}
       <p className="product-card__price">
@@ -304,7 +305,11 @@ function CommercialFacts({
             <strong>
               <bdi>{promotion.effective}</bdi> <small>تومان</small>
             </strong>
-            {selling && <del className="product-card__base-price"><bdi>{selling}</bdi> تومان</del>}
+            {selling && (
+              <del className="product-card__base-price">
+                <bdi>{selling}</bdi> تومان
+              </del>
+            )}
           </>
         ) : selling ? (
           <>
@@ -318,7 +323,9 @@ function CommercialFacts({
         )}
       </p>
       <div className="product-card__status-row">
-        <span className={'product-card__availability product-card__availability--' + availability.state}>
+        <span
+          className={'product-card__availability product-card__availability--' + availability.state}
+        >
           {availability.label}
         </span>
         {currentOffer && saleEligibilityStatus !== 'approved' && (

@@ -33,12 +33,7 @@ interface BannerRow {
   target_mode: 'link' | 'dynamic';
   target_path: string | null;
   dynamic_target_type:
-    | 'product_collection'
-    | 'brand'
-    | 'category'
-    | 'subcategory'
-    | 'product'
-    | null;
+    'product_collection' | 'brand' | 'category' | 'subcategory' | 'product' | null;
   dynamic_target_id: string | null;
   ratio: Schemas['MerchandisingBannerAdmin']['ratio'];
   status: ContentStatus;
@@ -183,8 +178,7 @@ async function requireSourceCollections(
   ).rows;
   if (new Set(rows.map((row) => row.id)).size !== new Set(values).size)
     throw new DomainError('ResourceNotFound');
-  if (rows.some((row) => row.status === 'archived'))
-    throw new DomainError('ResourceNotFound');
+  if (rows.some((row) => row.status === 'archived')) throw new DomainError('ResourceNotFound');
   if (activeRequired && rows.some((row) => row.status !== 'active'))
     throw new DomainError('Conflict', { reasonCode: 'InactiveCollectionSource' });
 }
@@ -196,7 +190,10 @@ async function validateCollectionGraph(
 ): Promise<void> {
   if (!sourceIds.length) return;
   await sql`lock table product_collection_collection in share row exclusive mode`.execute(tx);
-  const seeds = sql.join(sourceIds.map((sourceId) => sql`(${sourceId}::uuid)`), sql`,`);
+  const seeds = sql.join(
+    sourceIds.map((sourceId) => sql`(${sourceId}::uuid)`),
+    sql`,`,
+  );
   const state = requiredRow(
     (
       await sql<{ cycle: boolean; graph_cycle: boolean; too_deep: boolean }>`
@@ -448,14 +445,13 @@ export async function replaceCollectionSelection(
     )`.execute(tx);
   await sql`update product_collection set version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
-  await audit(
-    tx,
-    actor,
-    'merchandising.collection.selection.replace',
-    'ProductCollection',
-    id,
-    ['products', 'brands', 'categories', 'collections', 'search_queries'],
-  );
+  await audit(tx, actor, 'merchandising.collection.selection.replace', 'ProductCollection', id, [
+    'products',
+    'brands',
+    'categories',
+    'collections',
+    'search_queries',
+  ]);
   return getCollection(tx, id);
 }
 
@@ -582,7 +578,10 @@ async function resolveCollectionProductIdsInternal(
   const inherited = [...new Set(inheritedProductIds)];
   const inheritedSource = inherited.length
     ? sql`union select inherited.id
-        from (values ${sql.join(inherited.map((productId) => sql`(${productId}::uuid)`), sql`,`)})
+        from (values ${sql.join(
+          inherited.map((productId) => sql`(${productId}::uuid)`),
+          sql`,`,
+        )})
           inherited(id)`
     : sql``;
 
@@ -599,7 +598,9 @@ async function resolveCollectionProductIdsInternal(
         (select count(*)::text from product_collection_brand where collection_id=${id}) brands,
         (select count(*)::text from product_collection_category where collection_id=${id}) categories,
         (select count(*)::text from product_collection_collection where collection_id=${id}) collections,
-        (select count(*)::text from product_collection_search_query where collection_id=${id}) searches`.execute(tx)
+        (select count(*)::text from product_collection_search_query where collection_id=${id}) searches`.execute(
+        tx,
+      )
     ).rows[0],
   );
   const hasSources =
@@ -712,11 +713,7 @@ export function resolveCollectionProductIds(
   return resolveCollectionProductIdsInternal(tx, id, limit, new Set());
 }
 
-async function bannerRow(
-  tx: TransactionContext,
-  id: string,
-  lock = false,
-): Promise<BannerRow> {
+async function bannerRow(tx: TransactionContext, id: string, lock = false): Promise<BannerRow> {
   return requiredRow(
     (
       await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
@@ -808,13 +805,7 @@ export async function createBanner(
   const dynamicTargetType =
     input.targetMode === 'dynamic' ? (input.dynamicTargetType ?? null) : null;
   const dynamicTargetId = input.targetMode === 'dynamic' ? (input.dynamicTargetId ?? null) : null;
-  await validateBannerTarget(
-    tx,
-    input.targetMode,
-    targetPath,
-    dynamicTargetType,
-    dynamicTargetId,
-  );
+  await validateBannerTarget(tx, input.targetMode, targetPath, dynamicTargetType, dynamicTargetId);
   const id = randomUUID();
   await sql`insert into merchandising_banner(
     id,admin_name,title,media_asset_id,alt_text,target_mode,target_path,
@@ -894,7 +885,6 @@ export async function updateBanner(
   return getBanner(tx, id);
 }
 
-
 async function bannerListRow(
   tx: TransactionContext,
   id: string,
@@ -908,10 +898,7 @@ async function bannerListRow(
   );
 }
 
-export async function bannerListBannerIds(
-  tx: TransactionContext,
-  id: string,
-): Promise<string[]> {
+export async function bannerListBannerIds(tx: TransactionContext, id: string): Promise<string[]> {
   return (
     await sql<{ id: string }>`select banner_id id from merchandising_banner_list_banner
       where banner_list_id=${id} order by position`.execute(tx)
@@ -997,11 +984,21 @@ export async function updateBannerList(
     display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
-  await audit(tx, actor, 'merchandising.banner_list.update', 'MerchandisingBannerList', id, Object.keys(input));
+  await audit(
+    tx,
+    actor,
+    'merchandising.banner_list.update',
+    'MerchandisingBannerList',
+    id,
+    Object.keys(input),
+  );
   return getBannerList(tx, id);
 }
 
-async function validateActiveBannerList(tx: TransactionContext, ids: readonly string[]): Promise<void> {
+async function validateActiveBannerList(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<void> {
   if (!ids.length) throw new DomainError('Conflict', { reasonCode: 'BannerListRequiresBanner' });
   for (const id of ids) {
     const banner = await bannerRow(tx, id);
@@ -1079,11 +1076,7 @@ export async function bannerListIds(
   return rows.map((row) => ({ id: row.id, sort: row.updated_at.toISOString() }));
 }
 
-async function landingRow(
-  tx: TransactionContext,
-  id: string,
-  lock = false,
-): Promise<LandingRow> {
+async function landingRow(tx: TransactionContext, id: string, lock = false): Promise<LandingRow> {
   return requiredRow(
     (
       await sql<LandingRow>`select id,version::text,admin_name,title,subtitle,media_asset_id,target_path,status,created_at,updated_at
@@ -1224,7 +1217,11 @@ async function transitionLanding(
     throw new DomainError('InvalidStateTransition');
   if (target === 'archived' && (await referencedByPublishedHome(tx, 'landing', id)))
     throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
-  if (target === 'active' && before.media_asset_id && !(await mediaReady(tx, before.media_asset_id)))
+  if (
+    target === 'active' &&
+    before.media_asset_id &&
+    !(await mediaReady(tx, before.media_asset_id))
+  )
     throw new DomainError('MediaNotReady');
   await sql`update merchandising_landing set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
@@ -1422,7 +1419,9 @@ export async function publishedHomeSections(
 ): Promise<Schemas['HomeSectionAdmin'][]> {
   const template = await templateRow(tx);
   if (!template.published_revision_id) return [];
-  return (await homeSections(tx, template.published_revision_id)).filter((section) => section.enabled);
+  return (await homeSections(tx, template.published_revision_id)).filter(
+    (section) => section.enabled,
+  );
 }
 
 function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
@@ -1432,8 +1431,7 @@ function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
     brands: section.brandIds.length,
     categories: section.categoryIds.length,
   };
-  const noRefs =
-    counts.banners + counts.landings + counts.brands + counts.categories === 0;
+  const noRefs = counts.banners + counts.landings + counts.brands + counts.categories === 0;
   const only = (...allowed: Array<keyof typeof counts>) =>
     Object.entries(counts).every(
       ([key, value]) => allowed.includes(key as keyof typeof counts) || value === 0,
@@ -1483,10 +1481,8 @@ async function validateSectionReferences(
   section: Schemas['HomeSectionWrite'],
 ): Promise<void> {
   assertSectionShape(section);
-  if (section.productCollectionId)
-    await collectionRow(tx, section.productCollectionId);
-  if (section.bannerListId)
-    await bannerListRow(tx, section.bannerListId);
+  if (section.productCollectionId) await collectionRow(tx, section.productCollectionId);
+  if (section.bannerListId) await bannerListRow(tx, section.bannerListId);
   if (section.bannerIds.length) {
     const rows = (
       await sql<{ id: string }>`select id from merchandising_banner

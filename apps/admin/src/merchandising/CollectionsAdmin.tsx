@@ -58,7 +58,9 @@ function CsvImporter({ onProducts }: { onProducts: (ids: string[]) => void }) {
           });
         }}
       />
-      <small>{message || 'ستون اول باید شناسه محصول (Product ID) باشد؛ ردیف عنوان اختیاری است.'}</small>
+      <small>
+        {message || 'ستون اول باید شناسه محصول (Product ID) باشد؛ ردیف عنوان اختیاری است.'}
+      </small>
     </div>
   );
 }
@@ -86,7 +88,9 @@ export function CollectionsAdmin({
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
   const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
-  const [availableCollections, setAvailableCollections] = useState<S['ProductCollectionAdmin'][]>([]);
+  const [availableCollections, setAvailableCollections] = useState<S['ProductCollectionAdmin'][]>(
+    [],
+  );
   const [error, setError] = useState('');
   const [productQuery, setProductQuery] = useState('');
   const [brandQuery, setBrandQuery] = useState('');
@@ -135,11 +139,15 @@ export function CollectionsAdmin({
       <>
         <div className="page-header">
           <div>
-            <p className="breadcrumb"><Link to="/merchandising/collections">پروداکت کالکشن‌ها</Link> / ایجاد</p>
+            <p className="breadcrumb">
+              <Link to="/merchandising/collections">پروداکت کالکشن‌ها</Link> / ایجاد
+            </p>
             <h1>ایجاد پروداکت کالکشن</h1>
             <p>نام، منابع محصول، شیوه مرتب‌سازی و محدوده تخفیف را قبل از ایجاد نهایی مشخص کنید.</p>
           </div>
-          <Link className="button" to="/merchandising/collections">بازگشت به لیست</Link>
+          <Link className="button" to="/merchandising/collections">
+            بازگشت به لیست
+          </Link>
         </div>
         {error && <p role="alert">{error}</p>}
         {canEdit && (
@@ -151,7 +159,9 @@ export function CollectionsAdmin({
                 body: {
                   adminName: fieldText(data, 'adminName'),
                   displayName: fieldText(data, 'displayName') || null,
-                  sortMode: fieldText(data, 'sortMode') as NonNullable<S['ProductCollectionCreate']['sortMode']>,
+                  sortMode: fieldText(data, 'sortMode') as NonNullable<
+                    S['ProductCollectionCreate']['sortMode']
+                  >,
                   minDiscountPercent: nullablePercent(fieldText(data, 'minDiscountPercent')),
                   maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscountPercent')),
                   includeDescendantCategories: data.get('includeDescendantCategories') === 'on',
@@ -169,7 +179,11 @@ export function CollectionsAdmin({
               <h2>اطلاعات کالکشن</h2>
               <div className="form-grid">
                 <AdminInput name="adminName" label="نام کالکشن در پنل ادمین" />
-                <AdminInput name="displayName" label="نام نمایشی کالکشن (اختیاری)" required={false} />
+                <AdminInput
+                  name="displayName"
+                  label="نام نمایشی کالکشن (اختیاری)"
+                  required={false}
+                />
                 <label>
                   ترتیب نمایش محصولات
                   <select name="sortMode" defaultValue="newest">
@@ -185,8 +199,18 @@ export function CollectionsAdmin({
                   <input name="includeDescendantCategories" type="checkbox" defaultChecked />
                   شامل ساب‌کتگوری‌های کتگوری انتخاب‌شده
                 </label>
-                <AdminInput name="minDiscountPercent" label="حداقل درصد تخفیف (اختیاری)" required={false} type="number" />
-                <AdminInput name="maxDiscountPercent" label="حداکثر درصد تخفیف (اختیاری)" required={false} type="number" />
+                <AdminInput
+                  name="minDiscountPercent"
+                  label="حداقل درصد تخفیف (اختیاری)"
+                  required={false}
+                  type="number"
+                />
+                <AdminInput
+                  name="maxDiscountPercent"
+                  label="حداکثر درصد تخفیف (اختیاری)"
+                  required={false}
+                  type="number"
+                />
               </div>
             </section>
 
@@ -194,34 +218,60 @@ export function CollectionsAdmin({
               <div className="editor-section__heading">
                 <div>
                   <h2>انتخاب محصولات کالکشن</h2>
-                  <p>منابع مختلف می‌توانند هم‌زمان انتخاب شوند؛ نتیجه نهایی ترکیب همه انتخاب‌هاست.</p>
+                  <p>
+                    منابع مختلف می‌توانند هم‌زمان انتخاب شوند؛ نتیجه نهایی ترکیب همه انتخاب‌هاست.
+                  </p>
                 </div>
                 <div className="source-summary">
                   <span>{productIds.length} محصول</span>
                   <span>{brandIds.length} برند</span>
-                  <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId === null).length} کتگوری</span>
-                  <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId !== null).length} ساب‌کتگوری</span>
+                  <span>
+                    {
+                      categoryIds.filter(
+                        (id) => categories.find((c) => c.id === id)?.parentId === null,
+                      ).length
+                    }{' '}
+                    کتگوری
+                  </span>
+                  <span>
+                    {
+                      categoryIds.filter(
+                        (id) => categories.find((c) => c.id === id)?.parentId !== null,
+                      ).length
+                    }{' '}
+                    ساب‌کتگوری
+                  </span>
                   <span>{collectionIds.length} کالکشن</span>
                   <span>{searchQueries.length} عبارت جستجو</span>
                 </div>
               </div>
 
-              <div className="collection-source-tabs" role="tablist" aria-label="روش انتخاب محصولات">
-                {([
-                  ['products','محصولات'],
-                  ['csv','آپلود CSV'],
-                  ['brand','برند'],
-                  ['category','کتگوری'],
-                  ['subcategory','ساب‌کتگوری'],
-                  ['collection','کالکشن موجود'],
-                  ['search','عبارت جستجو'],
-                ] as const).map(([value,label]) => (
+              <div
+                className="collection-source-tabs"
+                role="tablist"
+                aria-label="روش انتخاب محصولات"
+              >
+                {(
+                  [
+                    ['products', 'محصولات'],
+                    ['csv', 'آپلود CSV'],
+                    ['brand', 'برند'],
+                    ['category', 'کتگوری'],
+                    ['subcategory', 'ساب‌کتگوری'],
+                    ['collection', 'کالکشن موجود'],
+                    ['search', 'عبارت جستجو'],
+                  ] as const
+                ).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
                     role="tab"
                     aria-selected={sourceTab === value}
-                    className={sourceTab === value ? 'collection-source-tab is-active' : 'collection-source-tab'}
+                    className={
+                      sourceTab === value
+                        ? 'collection-source-tab is-active'
+                        : 'collection-source-tab'
+                    }
                     onClick={() => setSourceTab(value)}
                   >
                     {label}
@@ -236,29 +286,68 @@ export function CollectionsAdmin({
                       <input
                         type="search"
                         value={productQuery}
-                        onChange={(event)=>setProductQuery(event.target.value)}
+                        onChange={(event) => setProductQuery(event.target.value)}
                         placeholder="نام محصول را جستجو کنید"
                       />
-                      <button type="button" onClick={() => void api.call('admin.product.list',{query:{q:productQuery,limit:25}}).then((result)=>setProductResults(result.items), (reason)=>setError(errorMessage(reason)))}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void api
+                            .call('admin.product.list', { query: { q: productQuery, limit: 25 } })
+                            .then(
+                              (result) => setProductResults(result.items),
+                              (reason) => setError(errorMessage(reason)),
+                            )
+                        }
+                      >
                         جستجو
                       </button>
                     </div>
                     <div className="selection-results">
-                      {productResults.filter((product)=>!productIds.includes(product.id)).map((product)=>(
-                        <button key={product.id} type="button" className="selection-chip" onClick={()=>{
-                          setProductIds((current)=>[...current,product.id]);
-                          setProductLabels((current)=>({...current,[product.id]:product.title}));
-                        }}>+ {product.title}</button>
-                      ))}
+                      {productResults
+                        .filter((product) => !productIds.includes(product.id))
+                        .map((product) => (
+                          <button
+                            key={product.id}
+                            type="button"
+                            className="selection-chip"
+                            onClick={() => {
+                              setProductIds((current) => [...current, product.id]);
+                              setProductLabels((current) => ({
+                                ...current,
+                                [product.id]: product.title,
+                              }));
+                            }}
+                          >
+                            + {product.title}
+                          </button>
+                        ))}
                     </div>
                     <div className="selection-list">
-                      {productIds.map((productId,index)=>(
+                      {productIds.map((productId, index) => (
                         <div className="selection-list__item" key={productId}>
                           <span>{productLabels[productId] ?? productId}</span>
                           <div>
-                            <button type="button" onClick={()=>setProductIds((v)=>move(v,index,-1))}>↑</button>
-                            <button type="button" onClick={()=>setProductIds((v)=>move(v,index,1))}>↓</button>
-                            <button type="button" onClick={()=>setProductIds((v)=>v.filter((id)=>id!==productId))}>حذف</button>
+                            <button
+                              type="button"
+                              onClick={() => setProductIds((v) => move(v, index, -1))}
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setProductIds((v) => move(v, index, 1))}
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setProductIds((v) => v.filter((id) => id !== productId))
+                              }
+                            >
+                              حذف
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -270,44 +359,161 @@ export function CollectionsAdmin({
                   <div className="source-picker">
                     <h3>آپلود لیست محصولات</h3>
                     <p>در نسخه فعلی ستون اول فایل CSV باید شناسه معتبر محصول (Product ID) باشد.</p>
-                    <CsvImporter onProducts={(ids)=>setProductIds((current)=>[...new Set([...current,...ids])])} />
+                    <CsvImporter
+                      onProducts={(ids) =>
+                        setProductIds((current) => [...new Set([...current, ...ids])])
+                      }
+                    />
                   </div>
                 )}
 
                 {sourceTab === 'brand' && (
                   <div className="source-picker">
-                    <div className="source-picker__heading"><div><h3>انتخاب برند</h3><p>تمام محصولات منتشرشده برندهای انتخاب‌شده.</p></div><span className="source-count">{brandIds.length}</span></div>
-                    <input type="search" value={brandQuery} onChange={(event)=>setBrandQuery(event.target.value)} placeholder="جستجوی برند"/>
-                    <select multiple value={brandIds} onChange={(event)=>setBrandIds(Array.from(event.currentTarget.selectedOptions,(option)=>option.value))}>
-                      {brands.filter((brand)=>brand.status==='active' && brand.name.toLocaleLowerCase('fa').includes(brandQuery.toLocaleLowerCase('fa'))).map((brand)=><option key={brand.id} value={brand.id}>{brand.name}</option>)}
+                    <div className="source-picker__heading">
+                      <div>
+                        <h3>انتخاب برند</h3>
+                        <p>تمام محصولات منتشرشده برندهای انتخاب‌شده.</p>
+                      </div>
+                      <span className="source-count">{brandIds.length}</span>
+                    </div>
+                    <input
+                      type="search"
+                      value={brandQuery}
+                      onChange={(event) => setBrandQuery(event.target.value)}
+                      placeholder="جستجوی برند"
+                    />
+                    <select
+                      multiple
+                      value={brandIds}
+                      onChange={(event) =>
+                        setBrandIds(
+                          Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                        )
+                      }
+                    >
+                      {brands
+                        .filter(
+                          (brand) =>
+                            brand.status === 'active' &&
+                            brand.name
+                              .toLocaleLowerCase('fa')
+                              .includes(brandQuery.toLocaleLowerCase('fa')),
+                        )
+                        .map((brand) => (
+                          <option key={brand.id} value={brand.id}>
+                            {brand.name}
+                          </option>
+                        ))}
                     </select>
                   </div>
                 )}
 
                 {sourceTab === 'category' && (
                   <div className="source-picker">
-                    <div className="source-picker__heading"><div><h3>انتخاب کتگوری</h3><p>فقط کتگوری‌های ریشه نمایش داده می‌شوند.</p></div><span className="source-count">{categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null).length}</span></div>
-                    <input type="search" value={categoryQuery} onChange={(event)=>setCategoryQuery(event.target.value)} placeholder="جستجوی کتگوری"/>
-                    <select multiple value={categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null)} onChange={(event)=>{
-                      const roots = Array.from(event.currentTarget.selectedOptions,(option)=>option.value);
-                      const children = categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null);
-                      setCategoryIds([...roots,...children]);
-                    }}>
-                      {categories.filter((category)=>category.status==='active' && category.parentId===null && category.name.toLocaleLowerCase('fa').includes(categoryQuery.toLocaleLowerCase('fa'))).map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
+                    <div className="source-picker__heading">
+                      <div>
+                        <h3>انتخاب کتگوری</h3>
+                        <p>فقط کتگوری‌های ریشه نمایش داده می‌شوند.</p>
+                      </div>
+                      <span className="source-count">
+                        {
+                          categoryIds.filter(
+                            (id) => categories.find((c) => c.id === id)?.parentId === null,
+                          ).length
+                        }
+                      </span>
+                    </div>
+                    <input
+                      type="search"
+                      value={categoryQuery}
+                      onChange={(event) => setCategoryQuery(event.target.value)}
+                      placeholder="جستجوی کتگوری"
+                    />
+                    <select
+                      multiple
+                      value={categoryIds.filter(
+                        (id) => categories.find((c) => c.id === id)?.parentId === null,
+                      )}
+                      onChange={(event) => {
+                        const roots = Array.from(
+                          event.currentTarget.selectedOptions,
+                          (option) => option.value,
+                        );
+                        const children = categoryIds.filter(
+                          (id) => categories.find((c) => c.id === id)?.parentId !== null,
+                        );
+                        setCategoryIds([...roots, ...children]);
+                      }}
+                    >
+                      {categories
+                        .filter(
+                          (category) =>
+                            category.status === 'active' &&
+                            category.parentId === null &&
+                            category.name
+                              .toLocaleLowerCase('fa')
+                              .includes(categoryQuery.toLocaleLowerCase('fa')),
+                        )
+                        .map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
                     </select>
                   </div>
                 )}
 
                 {sourceTab === 'subcategory' && (
                   <div className="source-picker">
-                    <div className="source-picker__heading"><div><h3>انتخاب ساب‌کتگوری</h3><p>ساب‌کتگوری‌ها مستقل از کتگوری والد قابل انتخاب‌اند.</p></div><span className="source-count">{categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null).length}</span></div>
-                    <input type="search" value={subcategoryQuery} onChange={(event)=>setSubcategoryQuery(event.target.value)} placeholder="جستجوی ساب‌کتگوری"/>
-                    <select multiple value={categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId!==null)} onChange={(event)=>{
-                      const children = Array.from(event.currentTarget.selectedOptions,(option)=>option.value);
-                      const roots = categoryIds.filter((id)=>categories.find((c)=>c.id===id)?.parentId===null);
-                      setCategoryIds([...roots,...children]);
-                    }}>
-                      {categories.filter((category)=>category.status==='active' && category.parentId!==null && category.name.toLocaleLowerCase('fa').includes(subcategoryQuery.toLocaleLowerCase('fa'))).map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
+                    <div className="source-picker__heading">
+                      <div>
+                        <h3>انتخاب ساب‌کتگوری</h3>
+                        <p>ساب‌کتگوری‌ها مستقل از کتگوری والد قابل انتخاب‌اند.</p>
+                      </div>
+                      <span className="source-count">
+                        {
+                          categoryIds.filter(
+                            (id) => categories.find((c) => c.id === id)?.parentId !== null,
+                          ).length
+                        }
+                      </span>
+                    </div>
+                    <input
+                      type="search"
+                      value={subcategoryQuery}
+                      onChange={(event) => setSubcategoryQuery(event.target.value)}
+                      placeholder="جستجوی ساب‌کتگوری"
+                    />
+                    <select
+                      multiple
+                      value={categoryIds.filter(
+                        (id) => categories.find((c) => c.id === id)?.parentId !== null,
+                      )}
+                      onChange={(event) => {
+                        const children = Array.from(
+                          event.currentTarget.selectedOptions,
+                          (option) => option.value,
+                        );
+                        const roots = categoryIds.filter(
+                          (id) => categories.find((c) => c.id === id)?.parentId === null,
+                        );
+                        setCategoryIds([...roots, ...children]);
+                      }}
+                    >
+                      {categories
+                        .filter(
+                          (category) =>
+                            category.status === 'active' &&
+                            category.parentId !== null &&
+                            category.name
+                              .toLocaleLowerCase('fa')
+                              .includes(subcategoryQuery.toLocaleLowerCase('fa')),
+                        )
+                        .map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
                     </select>
                   </div>
                 )}
@@ -315,14 +521,42 @@ export function CollectionsAdmin({
                 {sourceTab === 'collection' && (
                   <div className="source-picker">
                     <div className="source-picker__heading">
-                      <div><h3>انتخاب از کالکشن موجود</h3><p>محصولات resolve‌شده کالکشن‌های انتخاب‌شده به منبع این کالکشن اضافه می‌شوند.</p></div>
+                      <div>
+                        <h3>انتخاب از کالکشن موجود</h3>
+                        <p>
+                          محصولات resolve‌شده کالکشن‌های انتخاب‌شده به منبع این کالکشن اضافه
+                          می‌شوند.
+                        </p>
+                      </div>
                       <span className="source-count">{collectionIds.length}</span>
                     </div>
-                    <input type="search" value={collectionQuery} onChange={(event)=>setCollectionQuery(event.target.value)} placeholder="جستجوی کالکشن"/>
-                    <select multiple value={collectionIds} onChange={(event)=>setCollectionIds(Array.from(event.currentTarget.selectedOptions,(option)=>option.value))}>
+                    <input
+                      type="search"
+                      value={collectionQuery}
+                      onChange={(event) => setCollectionQuery(event.target.value)}
+                      placeholder="جستجوی کالکشن"
+                    />
+                    <select
+                      multiple
+                      value={collectionIds}
+                      onChange={(event) =>
+                        setCollectionIds(
+                          Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                        )
+                      }
+                    >
                       {availableCollections
-                        .filter((item)=>(item.adminName + ' ' + (item.displayName ?? '')).toLocaleLowerCase('fa').includes(collectionQuery.toLocaleLowerCase('fa')))
-                        .map((item)=><option key={item.id} value={item.id}>{item.adminName}{item.displayName ? ' — ' + item.displayName : ''}</option>)}
+                        .filter((item) =>
+                          (item.adminName + ' ' + (item.displayName ?? ''))
+                            .toLocaleLowerCase('fa')
+                            .includes(collectionQuery.toLocaleLowerCase('fa')),
+                        )
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.adminName}
+                            {item.displayName ? ' — ' + item.displayName : ''}
+                          </option>
+                        ))}
                     </select>
                   </div>
                 )}
@@ -330,23 +564,50 @@ export function CollectionsAdmin({
                 {sourceTab === 'search' && (
                   <div className="source-picker">
                     <div className="source-picker__heading">
-                      <div><h3>انتخاب با عبارت جستجو</h3><p>نتیجه همان projection جستجوی عمومی و فقط محصولات منتشرشده را استفاده می‌کند.</p></div>
+                      <div>
+                        <h3>انتخاب با عبارت جستجو</h3>
+                        <p>
+                          نتیجه همان projection جستجوی عمومی و فقط محصولات منتشرشده را استفاده
+                          می‌کند.
+                        </p>
+                      </div>
                       <span className="source-count">{searchQueries.length}</span>
                     </div>
                     <div className="inline-controls">
-                      <input type="search" value={searchQueryDraft} maxLength={200} onChange={(event)=>setSearchQueryDraft(event.target.value)} placeholder="مثلاً ویتامین C"/>
-                      <button type="button" onClick={()=>{
-                        const query = searchQueryDraft.trim();
-                        if (!query || searchQueries.includes(query) || searchQueries.length >= 50) return;
-                        setSearchQueries((current)=>[...current,query]);
-                        setSearchQueryDraft('');
-                      }}>افزودن عبارت</button>
+                      <input
+                        type="search"
+                        value={searchQueryDraft}
+                        maxLength={200}
+                        onChange={(event) => setSearchQueryDraft(event.target.value)}
+                        placeholder="مثلاً ویتامین C"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const query = searchQueryDraft.trim();
+                          if (!query || searchQueries.includes(query) || searchQueries.length >= 50)
+                            return;
+                          setSearchQueries((current) => [...current, query]);
+                          setSearchQueryDraft('');
+                        }}
+                      >
+                        افزودن عبارت
+                      </button>
                     </div>
                     <div className="selection-list">
-                      {searchQueries.map((query)=>(
+                      {searchQueries.map((query) => (
                         <div className="selection-list__item" key={query}>
                           <span>{query}</span>
-                          <button type="button" onClick={()=>setSearchQueries((current)=>current.filter((value)=>value!==query))}>حذف</button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSearchQueries((current) =>
+                                current.filter((value) => value !== query),
+                              )
+                            }
+                          >
+                            حذف
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -355,7 +616,8 @@ export function CollectionsAdmin({
               </div>
 
               <div className="info-banner">
-                اگر هیچ محصول، برند، کتگوری، ساب‌کتگوری، کالکشن یا عبارت جستجویی انتخاب نشود، همه محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
+                اگر هیچ محصول، برند، کتگوری، ساب‌کتگوری، کالکشن یا عبارت جستجویی انتخاب نشود، همه
+                محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
               </div>
             </section>
           </AdminForm>
@@ -413,15 +675,24 @@ export function CollectionsAdmin({
                   item.searchQueries.length;
                 return (
                   <tr key={item.id}>
-                    <td><code>{item.id.slice(0, 8)}</code></td>
-                    <td><b>{item.adminName}</b></td>
+                    <td>
+                      <code>{item.id.slice(0, 8)}</code>
+                    </td>
+                    <td>
+                      <b>{item.adminName}</b>
+                    </td>
                     <td>{item.displayName || '—'}</td>
-                    <td><StatusBadge status={item.status} /></td>
+                    <td>
+                      <StatusBadge status={item.status} />
+                    </td>
                     <td>{sortModeLabels[item.sortMode] ?? item.sortMode}</td>
                     <td>
                       {item.minDiscountPercent === null && item.maxDiscountPercent === null
                         ? '—'
-                        : (item.minDiscountPercent ?? 0) + '٪ تا ' + (item.maxDiscountPercent ?? 100) + '٪'}
+                        : (item.minDiscountPercent ?? 0) +
+                          '٪ تا ' +
+                          (item.maxDiscountPercent ?? 100) +
+                          '٪'}
                     </td>
                     <td>
                       {sourceCount === 0
@@ -469,9 +740,13 @@ export function CollectionsAdmin({
         <div>
           <p className="breadcrumb">مارکتینگ / پروداکت کالکشن‌ها</p>
           <h1>{collection.adminName}</h1>
-          <div className="status-row"><StatusBadge status={collection.status} /></div>
+          <div className="status-row">
+            <StatusBadge status={collection.status} />
+          </div>
         </div>
-        <Link className="button" to="/merchandising/collections">بازگشت به لیست</Link>
+        <Link className="button" to="/merchandising/collections">
+          بازگشت به لیست
+        </Link>
       </div>
 
       {error && <p role="alert">{error}</p>}
@@ -494,7 +769,9 @@ export function CollectionsAdmin({
               body: {
                 adminName: fieldText(data, 'adminName'),
                 displayName: fieldText(data, 'displayName') || null,
-                sortMode: fieldText(data, 'sortMode') as NonNullable<S['ProductCollectionPatch']['sortMode']>,
+                sortMode: fieldText(data, 'sortMode') as NonNullable<
+                  S['ProductCollectionPatch']['sortMode']
+                >,
                 minDiscountPercent: nullablePercent(fieldText(data, 'minDiscount')),
                 maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscount')),
                 includeDescendantCategories: data.get('descendants') === 'on',
@@ -504,7 +781,11 @@ export function CollectionsAdmin({
           }}
         >
           <div className="form-grid">
-            <AdminInput name="adminName" label="نام در پنل ادمین" defaultValue={collection.adminName} />
+            <AdminInput
+              name="adminName"
+              label="نام در پنل ادمین"
+              defaultValue={collection.adminName}
+            />
             <AdminInput
               name="displayName"
               label="نام نمایشی (اختیاری)"
@@ -557,15 +838,14 @@ export function CollectionsAdmin({
           <div>
             <h2>انتخاب محصولات</h2>
             <p>
-              Product، Brand و Category با هم Union می‌شوند؛ سپس Discount Filter و Sort اعمال می‌شود.
+              Product، Brand و Category با هم Union می‌شوند؛ سپس Discount Filter و Sort اعمال
+              می‌شود.
             </p>
           </div>
         </div>
 
         {allProductsMode && (
-          <div className="info-banner">
-            حالت فعلی: همه محصولات Published کاندید هستند.
-          </div>
+          <div className="info-banner">حالت فعلی: همه محصولات Published کاندید هستند.</div>
         )}
 
         {canEdit && collection.status !== 'archived' && (
@@ -667,10 +947,14 @@ export function CollectionsAdmin({
                     .filter(
                       (brand) =>
                         brand.status === 'active' &&
-                        brand.name.toLocaleLowerCase('fa').includes(brandQuery.toLocaleLowerCase('fa')),
+                        brand.name
+                          .toLocaleLowerCase('fa')
+                          .includes(brandQuery.toLocaleLowerCase('fa')),
                     )
                     .map((brand) => (
-                      <option key={brand.id} value={brand.id}>{brand.name}</option>
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
                     ))}
                 </select>
                 <small>برای انتخاب چند مورد از Ctrl/Cmd استفاده کنید.</small>
@@ -710,7 +994,8 @@ export function CollectionsAdmin({
                     )
                     .map((category) => (
                       <option key={category.id} value={category.id}>
-                        {category.parentId ? '↳ ' : ''}{category.name}
+                        {category.parentId ? '↳ ' : ''}
+                        {category.name}
                       </option>
                     ))}
                 </select>
@@ -750,7 +1035,8 @@ export function CollectionsAdmin({
                     )
                     .map((item) => (
                       <option key={item.id} value={item.id}>
-                        {item.adminName}{item.displayName ? ' — ' + item.displayName : ''}
+                        {item.adminName}
+                        {item.displayName ? ' — ' + item.displayName : ''}
                       </option>
                     ))}
                 </select>
@@ -776,7 +1062,8 @@ export function CollectionsAdmin({
                     type="button"
                     onClick={() => {
                       const query = searchQueryDraft.trim();
-                      if (!query || searchQueries.includes(query) || searchQueries.length >= 50) return;
+                      if (!query || searchQueries.includes(query) || searchQueries.length >= 50)
+                        return;
                       setSearchQueries((current) => [...current, query]);
                       setSearchQueryDraft('');
                     }}
@@ -791,9 +1078,7 @@ export function CollectionsAdmin({
                       <button
                         type="button"
                         onClick={() =>
-                          setSearchQueries((current) =>
-                            current.filter((value) => value !== query),
-                          )
+                          setSearchQueries((current) => current.filter((value) => value !== query))
                         }
                       >
                         حذف
@@ -821,7 +1106,9 @@ export function CollectionsAdmin({
               }}
             >
               <p>
-                {productIds.length} محصول دستی، {brandIds.length} برند، {categoryIds.length} کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت جستجو انتخاب شده.
+                {productIds.length} محصول دستی، {brandIds.length} برند، {categoryIds.length}{' '}
+                کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت
+                جستجو انتخاب شده.
               </p>
             </AdminForm>
           </>
@@ -841,11 +1128,7 @@ export function CollectionsAdmin({
             );
           }}
         >
-          <AdminInput
-            name="reason"
-            label="دلیل فعال‌سازی"
-            defaultValue="Ready for merchandising"
-          />
+          <AdminInput name="reason" label="دلیل فعال‌سازی" defaultValue="Ready for merchandising" />
         </AdminForm>
       )}
 

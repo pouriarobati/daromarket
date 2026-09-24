@@ -30,13 +30,7 @@ function slugFromPath(path: string) {
   }
 }
 
-export function BrandEditor({
-  id,
-  capabilities,
-}: {
-  id?: string;
-  capabilities: string[];
-}) {
+export function BrandEditor({ id, capabilities }: { id?: string; capabilities: string[] }) {
   const navigate = useNavigate();
   const editing = Boolean(id);
   const [brand, setBrand] = useState<S['BrandAdmin']>();
@@ -84,7 +78,9 @@ export function BrandEditor({
             </div>
           )}
         </div>
-        <Link className="button" to="/catalog/brands">بازگشت به لیست</Link>
+        <Link className="button" to="/catalog/brands">
+          بازگشت به لیست
+        </Link>
       </div>
 
       {error && <p role="alert">{error}</p>}
@@ -200,7 +196,11 @@ export function BrandEditor({
               </small>
             </div>
           )}
-          {route && <p className="muted" dir="ltr">{route.path}</p>}
+          {route && (
+            <p className="muted" dir="ltr">
+              {route.path}
+            </p>
+          )}
         </AdminForm>
       )}
 
@@ -235,7 +235,9 @@ export function BrandEditor({
           }}
         >
           <AdminInput name="reason" label="دلیل غیرفعال‌سازی" />
-          <p className="muted">Archive برند را از سطوح عمومی فعال خارج می‌کند اما روابط و تاریخچه را حفظ می‌کند.</p>
+          <p className="muted">
+            Archive برند را از سطوح عمومی فعال خارج می‌کند اما روابط و تاریخچه را حفظ می‌کند.
+          </p>
         </AdminForm>
       )}
 
@@ -253,7 +255,8 @@ export function BrandEditor({
         >
           <AdminInput name="reason" label="دلیل حذف دائمی" />
           <p className="muted">
-            فقط برند بدون Product، SEO Route، Product Collection یا Home reference قابل حذف دائمی است.
+            فقط برند بدون Product، SEO Route، Product Collection یا Home reference قابل حذف دائمی
+            است.
           </p>
         </AdminForm>
       )}

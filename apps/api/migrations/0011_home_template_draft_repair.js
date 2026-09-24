@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DO $$
 BEGIN
   IF EXISTS (
@@ -29,12 +31,18 @@ SET CONSTRAINTS home_template_draft_revision_fk, home_template_published_revisio
 CREATE UNIQUE INDEX home_template_revision_one_draft
   ON home_template_revision(template_id)
   WHERE state='draft';
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP INDEX IF EXISTS home_template_revision_one_draft;
 ALTER TABLE home_template ALTER COLUMN draft_revision_id DROP NOT NULL;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

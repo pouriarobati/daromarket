@@ -48,7 +48,9 @@ function BannerSection({ section }: { section: HomeSection }) {
               {visual}
             </a>
           ) : (
-            <div className={ratioClass} key={banner.id}>{visual}</div>
+            <div className={ratioClass} key={banner.id}>
+              {visual}
+            </div>
           );
         })}
       </div>
@@ -59,10 +61,7 @@ function BannerSection({ section }: { section: HomeSection }) {
 function ProductCollectionSection({ section }: { section: HomeSection }) {
   if (!section.products.length) return null;
   return (
-    <section
-      className="home-section home-products"
-      data-section-type={section.sectionType}
-    >
+    <section className="home-section home-products" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <ul className="product-grid home-products__grid" role="list">
         {section.products.map((product, index) => (
@@ -78,10 +77,7 @@ function ProductCollectionSection({ section }: { section: HomeSection }) {
 function LandingSection({ section }: { section: HomeSection }) {
   if (!section.landings.length) return null;
   return (
-    <section
-      className="home-section home-landings"
-      data-section-type={section.sectionType}
-    >
+    <section className="home-section home-landings" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <ul className="home-landing-grid" role="list">
         {section.landings.map((landing) => {
@@ -114,10 +110,7 @@ function LandingSection({ section }: { section: HomeSection }) {
 function BrandSection({ section }: { section: HomeSection }) {
   if (!section.brands.length) return null;
   return (
-    <section
-      className="home-section home__brands"
-      data-section-type={section.sectionType}
-    >
+    <section className="home-section home__brands" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'برندها'}>
         <ul className="home__brand-grid" role="list">
@@ -140,10 +133,7 @@ function BrandSection({ section }: { section: HomeSection }) {
 function CategorySection({ section }: { section: HomeSection }) {
   if (!section.categories.length) return null;
   return (
-    <section
-      className="home-section home__categories"
-      data-section-type={section.sectionType}
-    >
+    <section className="home-section home__categories" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'دسته‌بندی‌ها'}>
         <ul className="home__category-grid" role="list">
@@ -151,7 +141,9 @@ function CategorySection({ section }: { section: HomeSection }) {
             <li key={category.id}>
               <a className="home__category-link" href={category.path}>
                 <span>{category.name}</span>
-                <span className="home__category-arrow" aria-hidden="true">←</span>
+                <span className="home__category-arrow" aria-hidden="true">
+                  ←
+                </span>
               </a>
             </li>
           ))}
@@ -170,7 +162,8 @@ export function Homepage({ home }: { home: HomePageView }) {
           section.sectionType === 'mega_banner' ||
           section.sectionType === 'banner' ||
           section.sectionType === 'banner_list'
-        ) return <BannerSection key={key} section={section} />;
+        )
+          return <BannerSection key={key} section={section} />;
         if (section.sectionType === 'product_collection')
           return <ProductCollectionSection key={key} section={section} />;
         if (section.sectionType === 'landing_row')

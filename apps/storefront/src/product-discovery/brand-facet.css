@@ -37,7 +37,8 @@
   display: grid;
   gap: var(--space-3);
   padding: 0 var(--space-4) var(--space-4);
-  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  border-block-start: var(--border-width) solid
+    color-mix(in srgb, var(--color-border) 60%, transparent);
 }
 
 .brand-facet__clear {

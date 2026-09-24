@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE promotion_campaign (
   id uuid PRIMARY KEY,
   version bigint NOT NULL DEFAULT 1 CHECK(version>0),
@@ -57,20 +59,28 @@ CREATE TABLE promotion_revision (
 CREATE INDEX promotion_revision_history
   ON promotion_revision(promotion_id,revision_number DESC);
 
-`).execute(db);
+`,
+    )
+    .execute(db);
   const result = await sql`select current_user as name`.execute(db);
   const owner = result.rows[0]?.name;
   if (owner !== 'daromarket_migrator' && owner !== 'daromarket_test_migrator')
     throw new Error('Approved migration role required');
   const runtime =
     owner === 'daromarket_migrator' ? 'daromarket_runtime' : 'daromarket_test_runtime';
-  await sql.raw(`REVOKE UPDATE, DELETE, TRUNCATE ON promotion_revision FROM ${runtime}`).execute(db);
+  await sql
+    .raw(`REVOKE UPDATE, DELETE, TRUNCATE ON promotion_revision FROM ${runtime}`)
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS promotion_revision;
 DROP TABLE IF EXISTS promotion_campaign_sku;
 DROP TABLE IF EXISTS promotion_campaign;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

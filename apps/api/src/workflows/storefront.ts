@@ -232,9 +232,14 @@ async function homeBrandItems(
 ): Promise<Schemas['HomeBrandView'][]> {
   const all = await activeBrands(tx);
   const byId = new Map(all.map((item) => [item.id, item]));
-  const selected = (ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all)
-    .slice(0, limit);
-  const routes = await ownerRoutes(tx, 'brand', selected.map((item) => item.id));
+  const selected = (
+    ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all
+  ).slice(0, limit);
+  const routes = await ownerRoutes(
+    tx,
+    'brand',
+    selected.map((item) => item.id),
+  );
   return selected.flatMap((item) => {
     const route = routes.get(item.id);
     return route ? [{ id: item.id, name: item.name, path: route.normalized_path }] : [];
@@ -248,9 +253,14 @@ async function homeCategoryItems(
 ): Promise<Schemas['HomeCategoryView'][]> {
   const all = await activeCategories(tx);
   const byId = new Map(all.map((item) => [item.id, item]));
-  const selected = (ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all)
-    .slice(0, limit);
-  const routes = await ownerRoutes(tx, 'category', selected.map((item) => item.id));
+  const selected = (
+    ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all
+  ).slice(0, limit);
+  const routes = await ownerRoutes(
+    tx,
+    'category',
+    selected.map((item) => item.id),
+  );
   return selected.flatMap((item) => {
     const route = routes.get(item.id);
     return route
@@ -321,20 +331,26 @@ async function homeLandingItems(
   config: SecurityConfig,
 ): Promise<Schemas['HomeLandingView'][]> {
   const landings = await Promise.all(ids.map((id) => merchandising.getLanding(tx, id)));
-  const assetIds = landings.flatMap((landing) => (landing.mediaAssetId ? [landing.mediaAssetId] : []));
+  const assetIds = landings.flatMap((landing) =>
+    landing.mediaAssetId ? [landing.mediaAssetId] : [],
+  );
   const views = await mediaViews(tx, assetIds, config.mediaOrigin);
   return landings.flatMap((landing) => {
     if (landing.status !== 'active') return [];
     const media = landing.mediaAssetId
-      ? (views.get(landing.mediaAssetId) ? { ...requiredRow(views.get(landing.mediaAssetId)), alt: landing.title } : null)
+      ? views.get(landing.mediaAssetId)
+        ? { ...requiredRow(views.get(landing.mediaAssetId)), alt: landing.title }
+        : null
       : null;
-    return [{
-      id: landing.id,
-      title: landing.title,
-      subtitle: landing.subtitle,
-      targetPath: landing.targetPath,
-      media,
-    }];
+    return [
+      {
+        id: landing.id,
+        title: landing.title,
+        subtitle: landing.subtitle,
+        targetPath: landing.targetPath,
+        media,
+      },
+    ];
   });
 }
 
@@ -358,7 +374,11 @@ export async function homePage(
     };
 
     if (section.sectionType === 'product_collection' && section.productCollectionId) {
-      const ids = await merchandising.resolveCollectionProductIds(tx, section.productCollectionId, maxItems);
+      const ids = await merchandising.resolveCollectionProductIds(
+        tx,
+        section.productCollectionId,
+        maxItems,
+      );
       base.products = ids.length ? productCards(ids, await facts(tx, ids, config)) : [];
     } else if (section.sectionType === 'banner_list' && section.bannerListId) {
       const bannerIds = await merchandising.bannerListBannerIds(tx, section.bannerListId);

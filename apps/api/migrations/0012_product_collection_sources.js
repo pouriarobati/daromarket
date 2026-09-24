@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE product_collection_collection (
   collection_id uuid NOT NULL REFERENCES product_collection ON DELETE CASCADE,
   source_collection_id uuid NOT NULL REFERENCES product_collection ON DELETE RESTRICT,
@@ -24,12 +26,18 @@ CREATE TABLE product_collection_search_query (
 );
 CREATE INDEX product_collection_search_query_collection
   ON product_collection_search_query(collection_id);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS product_collection_search_query;
 DROP TABLE IF EXISTS product_collection_collection;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

@@ -74,11 +74,21 @@
   transition: transform 240ms ease;
 }
 
-.home-banner--ratio-21-9 { aspect-ratio: 21 / 9; }
-.home-banner--ratio-16-9 { aspect-ratio: 16 / 9; }
-.home-banner--ratio-3-1 { aspect-ratio: 3 / 1; }
-.home-banner--ratio-2-1 { aspect-ratio: 2 / 1; }
-.home-banner--ratio-1-1 { aspect-ratio: 1 / 1; }
+.home-banner--ratio-21-9 {
+  aspect-ratio: 21 / 9;
+}
+.home-banner--ratio-16-9 {
+  aspect-ratio: 16 / 9;
+}
+.home-banner--ratio-3-1 {
+  aspect-ratio: 3 / 1;
+}
+.home-banner--ratio-2-1 {
+  aspect-ratio: 2 / 1;
+}
+.home-banner--ratio-1-1 {
+  aspect-ratio: 1 / 1;
+}
 
 .home-banner:hover img {
   transform: scale(1.008);

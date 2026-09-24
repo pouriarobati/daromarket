@@ -37,11 +37,7 @@ interface EffectiveRow extends CampaignRow {
   sku_id: string;
 }
 
-async function campaignRow(
-  tx: TransactionContext,
-  id: string,
-  lock = false,
-): Promise<CampaignRow> {
+async function campaignRow(tx: TransactionContext, id: string, lock = false): Promise<CampaignRow> {
   return requiredRow(
     (
       await sql<CampaignRow>`select id,version::text,campaign_type,name,status,effect_type,
@@ -108,7 +104,8 @@ function normalizedEffect(input: Schemas['PromotionWrite']): {
       input.percentageBps < 1 ||
       input.percentageBps > 9900 ||
       input.fixedAmount !== null
-    ) throw new DomainError('ValidationError');
+    )
+      throw new DomainError('ValidationError');
     return { percentageBps: input.percentageBps, fixedMinor: null };
   }
   if (input.percentageBps !== null || input.fixedAmount === null)
@@ -196,9 +193,15 @@ export async function createPromotion(
   )`.execute(tx);
   await replaceTargets(tx, actor, id, skuIds);
   await recordRevision(tx, actor, id, '1', reason);
-  await audit(tx, actor, 'promotion.campaign.create', 'PromotionCampaign', id, [
-    'identity','effect','window','targets',
-  ], reason);
+  await audit(
+    tx,
+    actor,
+    'promotion.campaign.create',
+    'PromotionCampaign',
+    id,
+    ['identity', 'effect', 'window', 'targets'],
+    reason,
+  );
   await changed(tx, actor, id, '1', 'created');
   return getPromotion(tx, id);
 }
@@ -228,9 +231,15 @@ export async function updatePromotion(
     where id=${id}`.execute(tx);
   await replaceTargets(tx, actor, id, skuIds);
   await recordRevision(tx, actor, id, version, reason);
-  await audit(tx, actor, 'promotion.campaign.update', 'PromotionCampaign', id, [
-    'identity','effect','window','targets',
-  ], reason);
+  await audit(
+    tx,
+    actor,
+    'promotion.campaign.update',
+    'PromotionCampaign',
+    id,
+    ['identity', 'effect', 'window', 'targets'],
+    reason,
+  );
   await changed(tx, actor, id, version, 'updated');
   return getPromotion(tx, id);
 }
@@ -251,7 +260,15 @@ export async function activatePromotion(
   await sql`update promotion_campaign set status='active',version=${version},
     updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
   await recordRevision(tx, actor, id, version, normalizedReason);
-  await audit(tx, actor, 'promotion.campaign.activate', 'PromotionCampaign', id, ['status'], normalizedReason);
+  await audit(
+    tx,
+    actor,
+    'promotion.campaign.activate',
+    'PromotionCampaign',
+    id,
+    ['status'],
+    normalizedReason,
+  );
   await changed(tx, actor, id, version, 'activated');
   return getPromotion(tx, id);
 }
@@ -271,7 +288,15 @@ export async function retirePromotion(
   await sql`update promotion_campaign set status='retired',retired_at=now(),version=${version},
     updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
   await recordRevision(tx, actor, id, version, normalizedReason);
-  await audit(tx, actor, 'promotion.campaign.retire', 'PromotionCampaign', id, ['status'], normalizedReason);
+  await audit(
+    tx,
+    actor,
+    'promotion.campaign.retire',
+    'PromotionCampaign',
+    id,
+    ['status'],
+    normalizedReason,
+  );
   await changed(tx, actor, id, version, 'retired');
   return getPromotion(tx, id);
 }
@@ -285,8 +310,7 @@ export async function listPromotions(
   const search = typeof query['q'] === 'string' ? query['q'].trim() : '';
   const rawStatus = query['status'];
   const status = typeof rawStatus === 'string' ? rawStatus : undefined;
-  if (rawStatus !== undefined && status === undefined)
-    throw new DomainError('ValidationError');
+  if (rawStatus !== undefined && status === undefined) throw new DomainError('ValidationError');
   if (status !== undefined && !['draft', 'active', 'retired'].includes(status))
     throw new DomainError('ValidationError');
   const position = cursor.decode(query['cursor']);

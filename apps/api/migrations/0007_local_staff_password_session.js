@@ -11,9 +11,12 @@ export async function up(db) {
 
 export async function down(db) {
   const row = (
-    await sql`select exists(select 1 from identity_session where proof_strength='password') as present`.execute(db)
+    await sql`select exists(select 1 from identity_session where proof_strength='password') as present`.execute(
+      db,
+    )
   ).rows[0];
-  if (row?.present) throw new Error('Password-only development sessions must expire before downgrade');
+  if (row?.present)
+    throw new Error('Password-only development sessions must expire before downgrade');
   await sql`
     alter table identity_session
       drop constraint identity_session_proof_strength_check,

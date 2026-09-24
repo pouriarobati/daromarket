@@ -222,23 +222,75 @@ export function registerCommerce(
       case 'admin.promotion.get':
         return { body: await promotion.getPromotion(tx, id) };
       case 'admin.promotion.update':
-        return { body: await promotion.updatePromotion(tx, actor, id, expected, input('PromotionWrite')) };
+        return {
+          body: await promotion.updatePromotion(tx, actor, id, expected, input('PromotionWrite')),
+        };
       case 'admin.promotion.activate':
-        return { body: await promotion.activatePromotion(tx, actor, id, expected, input('PromotionCommand').reason) };
+        return {
+          body: await promotion.activatePromotion(
+            tx,
+            actor,
+            id,
+            expected,
+            input('PromotionCommand').reason,
+          ),
+        };
       case 'admin.promotion.retire':
-        return { body: await promotion.retirePromotion(tx, actor, id, expected, input('PromotionCommand').reason) };
+        return {
+          body: await promotion.retirePromotion(
+            tx,
+            actor,
+            id,
+            expected,
+            input('PromotionCommand').reason,
+          ),
+        };
       case 'admin.collection.create':
-        return { body: await merchandising.createCollection(tx, actor, input('ProductCollectionCreate')) };
+        return {
+          body: await merchandising.createCollection(tx, actor, input('ProductCollectionCreate')),
+        };
       case 'admin.collection.get':
         return { body: await merchandising.getCollection(tx, id) };
       case 'admin.collection.update':
-        return { body: await merchandising.updateCollection(tx, actor, id, expected, input('ProductCollectionPatch')) };
+        return {
+          body: await merchandising.updateCollection(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ProductCollectionPatch'),
+          ),
+        };
       case 'admin.collection.selection':
-        return { body: await merchandising.replaceCollectionSelection(tx, actor, id, expected, input('ProductCollectionSelection')) };
+        return {
+          body: await merchandising.replaceCollectionSelection(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ProductCollectionSelection'),
+          ),
+        };
       case 'admin.collection.activate':
-        return { body: await merchandising.activateCollection(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.activateCollection(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.collection.archive':
-        return { body: await merchandising.archiveCollection(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.archiveCollection(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.banner.create': {
         const value = input('MerchandisingBannerCreate');
         if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
@@ -297,17 +349,55 @@ export function registerCommerce(
         };
       }
       case 'admin.banner.archive':
-        return { body: await merchandising.archiveBanner(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.archiveBanner(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.bannerList.create':
-        return { body: await merchandising.createBannerList(tx, actor, input('MerchandisingBannerListCreate')) };
+        return {
+          body: await merchandising.createBannerList(
+            tx,
+            actor,
+            input('MerchandisingBannerListCreate'),
+          ),
+        };
       case 'admin.bannerList.get':
         return { body: await merchandising.getBannerList(tx, id) };
       case 'admin.bannerList.update':
-        return { body: await merchandising.updateBannerList(tx, actor, id, expected, input('MerchandisingBannerListPatch')) };
+        return {
+          body: await merchandising.updateBannerList(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingBannerListPatch'),
+          ),
+        };
       case 'admin.bannerList.activate':
-        return { body: await merchandising.activateBannerList(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.activateBannerList(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.bannerList.archive':
-        return { body: await merchandising.archiveBannerList(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.archiveBannerList(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.landing.create': {
         const value = input('MerchandisingLandingCreate');
         if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
@@ -321,13 +411,36 @@ export function registerCommerce(
         return { body: await merchandising.updateLanding(tx, actor, id, expected, value) };
       }
       case 'admin.landing.activate':
-        return { body: await merchandising.activateLanding(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.activateLanding(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.landing.archive':
-        return { body: await merchandising.archiveLanding(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await merchandising.archiveLanding(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.homeTemplate.get':
         return { body: await merchandising.getHomeTemplate(tx) };
       case 'admin.homeTemplate.updateDraft':
-        return { body: await merchandising.updateHomeTemplateDraft(tx, actor, expected, input('HomeTemplateDraftWrite')) };
+        return {
+          body: await merchandising.updateHomeTemplateDraft(
+            tx,
+            actor,
+            expected,
+            input('HomeTemplateDraftWrite'),
+          ),
+        };
       case 'admin.homeTemplate.publish':
         return {
           body: await merchandising.publishHomeTemplate(
@@ -775,8 +888,7 @@ export function registerCommerce(
                 search,
                 limit,
                 position,
-                kind === 'category' &&
-                  (query['kind'] === 'root' || query['kind'] === 'subcategory')
+                kind === 'category' && (query['kind'] === 'root' || query['kind'] === 'subcategory')
                   ? query['kind']
                   : 'all',
               );
@@ -934,14 +1046,11 @@ export function registerCommerce(
                 return { body: await storefront.resolveRoute(tx, query['path']) };
               }
               if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
-              if (op === 'storefront.home') return { body: await storefront.homePage(tx, security) };
+              if (op === 'storefront.home')
+                return { body: await storefront.homePage(tx, security) };
               if (op === 'storefront.collection')
                 return {
-                  body: await storefront.collectionPage(
-                    tx,
-                    request.params['id']!,
-                    security,
-                  ),
+                  body: await storefront.collectionPage(tx, request.params['id']!, security),
                 };
               if (op === 'storefront.seo.sitemap.summary')
                 return { body: await storefront.sitemapSummary(tx) };

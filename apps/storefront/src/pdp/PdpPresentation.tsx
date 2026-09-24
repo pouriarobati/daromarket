@@ -48,18 +48,31 @@ function OfferFacts({ offer }: { offer: Offer }) {
         <>
           <p className="pdp__promotion-badge">
             {offer.promotion?.label}
-            {offer.promotion?.percentageBps ? ' · ' + offer.promotion.percentageBps / 100 + '٪' : ''}
+            {offer.promotion?.percentageBps
+              ? ' · ' + offer.promotion.percentageBps / 100 + '٪'
+              : ''}
           </p>
           <p className="pdp__price">
             قیمت داروتایم:{' '}
-            <strong><bdi>{promotion}</bdi> تومان</strong>
+            <strong>
+              <bdi>{promotion}</bdi> تومان
+            </strong>
           </p>
-          {selling && <p className="pdp__base-price">قیمت پایه: <del><bdi>{selling}</bdi> تومان</del></p>}
+          {selling && (
+            <p className="pdp__base-price">
+              قیمت پایه:{' '}
+              <del>
+                <bdi>{selling}</bdi> تومان
+              </del>
+            </p>
+          )}
         </>
       ) : selling ? (
         <p className="pdp__price">
           قیمت پایه:{' '}
-          <strong><bdi>{selling}</bdi> تومان</strong>
+          <strong>
+            <bdi>{selling}</bdi> تومان
+          </strong>
         </p>
       ) : (
         <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>

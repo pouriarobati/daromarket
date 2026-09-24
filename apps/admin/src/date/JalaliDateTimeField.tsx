@@ -100,8 +100,7 @@ export function JalaliDateTimeField({
     }));
   }
 
-  const selectedInView =
-    selected.year === view.year && selected.month === view.month;
+  const selectedInView = selected.year === view.year && selected.month === view.month;
 
   return (
     <div className="jalali-field">
@@ -123,15 +122,21 @@ export function JalaliDateTimeField({
       {open && (
         <div id={id + '-picker'} className="jalali-picker" role="dialog" aria-modal="false">
           <div className="jalali-picker__header">
-            <button type="button" onClick={() => moveMonth(-1)} aria-label="ماه قبل">‹</button>
+            <button type="button" onClick={() => moveMonth(-1)} aria-label="ماه قبل">
+              ‹
+            </button>
 
             <strong>
               {persianMonthName(view.year, view.month)} {toPersianNumber(view.year)}
             </strong>
-            <button type="button" onClick={() => moveMonth(1)} aria-label="ماه بعد">›</button>
+            <button type="button" onClick={() => moveMonth(1)} aria-label="ماه بعد">
+              ›
+            </button>
           </div>
           <div className="jalali-picker__weekdays" aria-hidden="true">
-            {weekDays.map((day) => <span key={day}>{day}</span>)}
+            {weekDays.map((day) => (
+              <span key={day}>{day}</span>
+            ))}
           </div>
           <div className="jalali-picker__days">
             {calendarDays.map((day, index) =>
@@ -158,7 +163,6 @@ export function JalaliDateTimeField({
             <label>
               ساعت
               <input
-
                 type="time"
                 value={two(selected.hour) + ':' + two(selected.minute)}
                 onChange={(event) => updateTime(event.currentTarget.value)}
@@ -179,11 +183,7 @@ export function JalaliDateTimeField({
             >
               اکنون
             </button>
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => setOpen(false)}
-            >
+            <button type="button" className="button button--primary" onClick={() => setOpen(false)}>
               تأیید
             </button>
           </div>
