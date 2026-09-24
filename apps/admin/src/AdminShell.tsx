@@ -338,7 +338,12 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
               <MenuLink item={{ to: '/seo', label: 'SEO Control Center', icon: 'analytics' }} />
             )}
             <FutureItem label="کاربران و نقش‌ها" note="Admin UX V2" />
-            <FutureItem label="Audit و Jobها" note="Operations UX" />
+            {can('audit.read') && (
+              <MenuLink
+                item={{ to: '/operations/audit', label: 'Admin Audit Log', icon: 'analytics' }}
+              />
+            )}
+            <FutureItem label="Jobها" note="Operations UX" />
           </NavSection>
         </nav>
       </aside>
