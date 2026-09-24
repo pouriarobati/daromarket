@@ -432,6 +432,15 @@ export function registerCommerce(
         };
       case 'admin.homeTemplate.get':
         return { body: await merchandising.getHomeTemplate(tx) };
+      case 'admin.homeTemplate.preview':
+        return {
+          body: await merchandising.previewHomeTemplate(
+            tx,
+            typeof query['revisionNumber'] === 'string' ? query['revisionNumber'] : undefined,
+          ),
+        };
+      case 'admin.homeTemplate.history':
+        return { body: await merchandising.homeTemplateHistory(tx) };
       case 'admin.homeTemplate.updateDraft':
         return {
           body: await merchandising.updateHomeTemplateDraft(
@@ -439,6 +448,33 @@ export function registerCommerce(
             actor,
             expected,
             input('HomeTemplateDraftWrite'),
+          ),
+        };
+      case 'admin.homeTemplate.rollback':
+        return {
+          body: await merchandising.rollbackHomeTemplateDraft(
+            tx,
+            actor,
+            expected,
+            input('HomeTemplateRollback'),
+          ),
+        };
+      case 'admin.homeTemplate.schedule':
+        return {
+          body: await merchandising.scheduleHomeTemplatePublication(
+            tx,
+            actor,
+            expected,
+            input('HomeTemplateScheduleWrite'),
+          ),
+        };
+      case 'admin.homeTemplate.schedule.cancel':
+        return {
+          body: await merchandising.cancelHomeTemplatePublication(
+            tx,
+            actor,
+            expected,
+            input('HomeTemplateScheduleCancel'),
           ),
         };
       case 'admin.homeTemplate.publish':
