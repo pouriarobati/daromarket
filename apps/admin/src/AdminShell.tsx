@@ -323,7 +323,9 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             {can('order.read') && (
               <MenuLink item={{ to: '/orders', label: 'سفارش‌ها', icon: 'orders' }} />
             )}
-            <FutureItem label="مشتریان" note="Customer Domain" />
+            {can('customer.read') && (
+              <MenuLink item={{ to: '/customers', label: 'مشتریان', icon: 'orders' }} />
+            )}
             <FutureItem label="پرداخت‌ها" note="Payment Domain" />
           </NavSection>
 

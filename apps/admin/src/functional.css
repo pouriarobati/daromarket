@@ -1851,3 +1851,45 @@ progress {
   font-size: 0.65rem;
   text-align: center;
 }
+
+.definition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.definition-grid > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+}
+.definition-grid dt {
+  color: #858b97;
+  font-size: 0.78rem;
+}
+.definition-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.timeline-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.timeline-list li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+.timeline-list small {
+  color: #858b97;
+}
+.customer-360 .data-table td small {
+  display: block;
+  margin-top: 3px;
+  color: #858b97;
+}

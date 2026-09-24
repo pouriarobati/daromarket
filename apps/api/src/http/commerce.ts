@@ -52,6 +52,7 @@ import * as merchandising from '../modules/merchandising/application.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
+import * as customer from '../modules/customer/application.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -172,6 +173,25 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.customer.list':
+        return {
+          body: await customer.listCustomers(
+            tx,
+            query,
+            context.capabilities.includes('customer.pii.read'),
+          ),
+        };
+      case 'admin.customer.get':
+        return {
+          body: await customer.getCustomer360(
+            tx,
+            actor,
+            id,
+            context.capabilities.includes('customer.pii.read'),
+          ),
+        };
+      case 'admin.customer.note':
+        return { body: await customer.addCustomerNote(tx, actor, id, input('CustomerNoteWrite')) };
       case 'admin.notification.list':
         return {
           body: await notification.listNotifications(
