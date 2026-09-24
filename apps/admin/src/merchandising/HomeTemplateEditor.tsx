@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { allBanners, allBrands, allCategories, allCollections, allLandings } from './data.js';
+import { allBannerLists, allBanners, allBrands, allCategories, allCollections, allLandings } from './data.js';
 import { errorMessage, StatusBadge } from './AdminUi.js';
 
 type S = components['schemas'];
@@ -13,7 +13,7 @@ const sectionLabels: Record<SectionType, string> = {
   banner_list: 'بنر لیست',
   product_collection: 'پروداکت کالکشن',
   landing_row: 'لندینگ رو',
-  category_row: 'ردیف دسته‌بندی',
+  category_row: 'ردیف کتگوری',
   brand_row: 'ردیف برند',
 };
 
@@ -24,6 +24,7 @@ function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
     enabled: true,
     maxItems: null,
     productCollectionId: null,
+    bannerListId: null,
     bannerIds: [],
     landingIds: [],
     brandIds: [],
@@ -76,6 +77,7 @@ function MultiSelect({
 type Resources = {
   collections: S['ProductCollectionAdmin'][];
   banners: S['MerchandisingBannerAdmin'][];
+  bannerLists: S['MerchandisingBannerListAdmin'][];
   landings: S['MerchandisingLandingAdmin'][];
   brands: S['BrandAdmin'][];
   categories: S['CategoryAdmin'][];
@@ -88,6 +90,7 @@ function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][
     enabled: section.enabled,
     maxItems: section.maxItems,
     productCollectionId: section.productCollectionId,
+    bannerListId: section.bannerListId,
     bannerIds: section.bannerIds,
     landingIds: section.landingIds,
     brandIds: section.brandIds,
@@ -108,17 +111,18 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const canPublish = capabilities.includes('content.publish');
 
   async function refresh() {
-    const [value, collections, banners, landings, brands, categories] = await Promise.all([
+    const [value, collections, banners, bannerLists, landings, brands, categories] = await Promise.all([
       api.call('admin.homeTemplate.get'),
       allCollections(),
       allBanners(),
+      allBannerLists(),
       allLandings(),
       allBrands(),
       allCategories(),
     ]);
     setTemplate(value);
     setSections(writableSections(value));
-    setResources({ collections, banners, landings, brands, categories });
+    setResources({ collections, banners, bannerLists, landings, brands, categories });
     setDirty(false);
   }
 
@@ -144,6 +148,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
   const activeCollections = resources.collections.filter((item) => item.status === 'active');
   const activeBanners = resources.banners.filter((item) => item.status === 'active');
+  const activeBannerLists = resources.bannerLists.filter((item) => item.status === 'active');
   const activeLandings = resources.landings.filter((item) => item.status === 'active');
   const activeBrands = resources.brands.filter((item) => item.status === 'active');
   const activeCategories = resources.categories.filter((item) => item.status === 'active');
@@ -240,6 +245,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                         {
                           ...section,
                           bannerIds: [...section.bannerIds],
+                          bannerListId: section.bannerListId,
                           landingIds: [...section.landingIds],
                           brandIds: [...section.brandIds],
                           categoryIds: [...section.categoryIds],
@@ -318,17 +324,22 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
             {section.sectionType === 'banner_list' && (
               <label>
-                بنرهای لیست
-                <MultiSelect
+                بنر لیست
+                <select
                   disabled={!canEdit}
-                  value={section.bannerIds}
-                  options={activeBanners.map((banner) => ({
-                    id: banner.id,
-                    label: banner.adminName,
-                  }))}
-                  onChange={(bannerIds) => patch(index, { bannerIds })}
-                />
-                <small>ترتیب فعلاً مطابق ترتیب انتخاب ذخیره می‌شود.</small>
+                  value={section.bannerListId ?? ''}
+                  onChange={(event) =>
+                    patch(index, { bannerListId: event.target.value || null })
+                  }
+                >
+                  <option value="">انتخاب کنید</option>
+                  {activeBannerLists.map((list) => (
+                    <option key={list.id} value={list.id}>
+                      {list.adminName}{list.displayName ? ' — ' + list.displayName : ''}
+                    </option>
+                  ))}
+                </select>
+                <small>ترتیب بنرها داخل بخش مستقل «بنر لیست‌ها» مدیریت می‌شود.</small>
               </label>
             )}
 
@@ -382,7 +393,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
             {section.sectionType === 'category_row' && (
               <label>
-                دسته‌بندی‌ها
+                کتگوری / ساب‌کتگوری‌ها
                 <MultiSelect
                   disabled={!canEdit}
                   value={section.categoryIds}
@@ -392,7 +403,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   }))}
                   onChange={(categoryIds) => patch(index, { categoryIds })}
                 />
-                <small>انتخاب خالی یعنی همه Categoryهای Active.</small>
+                <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های Active.</small>
               </label>
             )}
           </section>

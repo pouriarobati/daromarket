@@ -1,42 +1,58 @@
 # Phase 16 Validation — Admin Productization & Merchandising
 
 Date: 2026-09-24
-Status: PASS for the implemented owner-independent slice
+Status: PASS for the implemented owner-independent refinement slice
 
 ## Validated scope
 
-- RTL Admin shell with physically right-fixed desktop Sidebar.
-- Independent top-level destinations for Homepage Management, Product Collections, Banner Management and Landing Management.
-- Snapp Market/Express-inspired operational UI patterns without copying its branding/assets.
-- Brand List/Create/Edit flow with optional slug, logo, description, archive and guarded permanent delete.
-- Banner List/Create/Edit with media preview, lifecycle and Home resource compatibility.
-- Landing List/Create/Edit with media, target path and lifecycle.
-- Product Collection List/Create/Edit with dedicated create route.
-- Collection sources: manual Product search, CSV Product IDs, Brand, Category/Subcategory.
-- Empty Collection source set resolves to all published Products.
-- Discount range and supported sort modes.
-- Homepage Template Builder with section composition, ordering, drag/drop, keyboard-friendly up/down controls, duplicate, enable/disable, discard unsaved Draft, save Draft and publish.
-- Storefront Home resolves the published template through HomePageView and renders Banner, Product Collection, Landing, Brand and Category sections.
-- Product and Category create flows moved out of list pages into dedicated routes.
-- Analytics/Marketing dashboards only show authoritative metrics; Marketing operations now link to implemented merchandising capabilities.
-- Public Home fallback integration assertion added.
+- Physically right-fixed RTL Admin Sidebar.
+- Homepage Management, Product Collections, Banner Management, Banner Lists and Landing Management are independent Admin destinations where requested.
+- Product onboarding has optional description/Subcategory and required initial Toman price.
+- Product onboarding creates Product + SKU + Price Timeline through application boundaries.
+- Category and Subcategory have separate creation routes and mandatory slugs.
+- Category creation is root-only; Subcategory requires an active root Category.
+- Category/Subcategory slugs reserve real public /product-category/<slug>/ routes.
+- Brand slug continues to create/use the public Brand route.
+- Product Collection Create includes Product Search, CSV, Brand, Category, Subcategory, Sort and Discount Range.
+- Empty Product Collection sources resolve to all published Products.
+- Banner Create/Edit supports Link/Dynamic targeting.
+- Dynamic Banner entity types: Product Collection, Brand, Category, Subcategory and Product.
+- Dynamic Banner activation verifies public lifecycle/route readiness.
+- Banner ratio is persisted and rendered as actual Storefront aspect ratio.
+- Banner List has independent CRUD/lifecycle and ordered Banner membership.
+- Homepage banner_list references Banner List.
+- Published Homepage Template is the only source of Homepage content and order; no automatic Category/Brand fallback remains.
+- Dynamic Product Collection target has a real /collection/[id] Storefront route.
+- Home Template API route is registered: unauthenticated GET returns 401 instead of 404.
+- Admin routes for Product Create, Category Create, Subcategory Create, Home Template, Collection Create, Banner Create and Banner Lists return 200 through the Admin shell.
 
 ## Gates
 
-- Workspace lint: PASS.
+- Contract regeneration: PASS.
+- Migration 0009_admin_merchandising_refinement applied successfully to development and test databases.
+- Development/test DB status: ready.
+- Workspace lint/boundary checks: PASS.
 - Workspace typecheck: PASS.
 - API unit tests: 12/12 PASS.
-- Real integration tests: 7/7 PASS on isolated rerun.
-- Storefront production build: PASS.
+- Real integration tests: 7/7 PASS.
+- Storefront tests: 48/48 PASS.
+- Storefront production build: PASS and includes /collection/[id].
 - Admin production build: PASS.
 - git diff --check: PASS.
 
-## Integration rerun note
+## Runtime probes
 
-The first full validation run encountered one pre-existing Search assertion failure before the new Home assertion was reached. An immediate isolated integration rerun passed 7/7. No deterministic Phase 16 regression was reproduced.
+- GET /api/v1/admin/merchandising/home-template without Admin session => 401, confirming route exists.
+- Admin /merchandising/home-template => 200.
+- Admin /merchandising/collections/new => 200.
+- Admin /merchandising/banners/new => 200.
+- Admin /merchandising/banner-lists => 200.
+- Admin /catalog/categories/new => 200.
+- Admin /catalog/subcategories/new => 200.
+- Admin /catalog/products/new => 200.
 
-## Remaining environment/manual validation
+## Remaining manual/visual validation
 
-- Browser visual regression comparison against the supplied Admin screenshots requires an authenticated Admin browser session.
-- Real merchandising content should be entered through Admin to visually validate published Home composition end-to-end.
-- Revenue/Orders/AOV/Conversion/ROAS remain gated on authoritative Commerce/Promotion/event domains and are intentionally not fabricated.
+- Authenticated browser visual comparison against the supplied Snapp Market/Express reference screenshots.
+- Populate real merchandising resources through Admin and review the resulting Homepage composition visually.
+- External Banner URLs remain intentionally unsupported until an explicit external-link security/UX policy exists.

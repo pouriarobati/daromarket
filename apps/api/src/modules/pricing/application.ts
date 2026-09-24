@@ -123,6 +123,10 @@ export async function timelineSku(tx: TransactionContext, id: string): Promise<s
       .rows[0],
   ).sku_id;
 }
+export async function pricingNow(tx: TransactionContext): Promise<string> {
+  return (await sql<{ t: Date }>`select now() as t`.execute(tx)).rows[0]!.t.toISOString();
+}
+
 export async function setPrice(
   tx: TransactionContext,
   actor: Actor,

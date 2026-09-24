@@ -400,6 +400,46 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/storefront/home"
   },
+  "admin.product.onboard": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/onboarding"
+  },
+  "admin.category.createRoot": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/root"
+  },
+  "admin.subcategory.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/subcategories"
+  },
+  "admin.bannerList.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/banner-lists"
+  },
+  "admin.bannerList.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banner-lists"
+  },
+  "admin.bannerList.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/banner-lists/{id}"
+  },
+  "admin.bannerList.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/merchandising/banner-lists/{id}"
+  },
+  "admin.bannerList.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banner-lists/{id}/activate"
+  },
+  "admin.bannerList.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banner-lists/{id}/archive"
+  },
+  "storefront.collection": {
+    "method": "GET",
+    "path": "/api/v1/storefront/product-collections/{id}/page"
+  },
   "admin.promotion.list": {
     "method": "GET",
     "path": "/api/v1/admin/promotions"

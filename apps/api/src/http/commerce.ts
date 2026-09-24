@@ -251,10 +251,63 @@ export function registerCommerce(
         if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
         return { body: await merchandising.updateBanner(tx, actor, id, expected, value) };
       }
-      case 'admin.banner.activate':
-        return { body: await merchandising.activateBanner(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.banner.activate': {
+        const banner = await merchandising.getBanner(tx, id);
+        if (banner.targetMode === 'dynamic') {
+          if (!banner.dynamicTargetType || !banner.dynamicTargetId)
+            throw new DomainError('ValidationError');
+          if (banner.dynamicTargetType === 'product_collection') {
+            const collection = await merchandising.getCollection(tx, banner.dynamicTargetId);
+            if (collection.status !== 'active' || !collection.displayName)
+              throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
+          } else {
+            const ownerType =
+              banner.dynamicTargetType === 'brand'
+                ? 'brand'
+                : banner.dynamicTargetType === 'product'
+                  ? 'product'
+                  : 'category';
+            if (ownerType === 'brand') {
+              if ((await taxonomy.getBrand(tx, banner.dynamicTargetId)).status !== 'active')
+                throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
+            } else if (ownerType === 'product') {
+              if ((await catalog.getProduct(tx, banner.dynamicTargetId)).status !== 'published')
+                throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
+            } else {
+              const category = await taxonomy.getCategory(tx, banner.dynamicTargetId);
+              if (
+                category.status !== 'active' ||
+                (banner.dynamicTargetType === 'category' && category.parentId !== null) ||
+                (banner.dynamicTargetType === 'subcategory' && category.parentId === null)
+              )
+                throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
+            }
+            if (!(await seo.ownerRoute(tx, ownerType, banner.dynamicTargetId)))
+              throw new DomainError('Conflict', { reasonCode: 'DynamicTargetRouteRequired' });
+          }
+        }
+        return {
+          body: await merchandising.activateBanner(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
+      }
       case 'admin.banner.archive':
         return { body: await merchandising.archiveBanner(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.bannerList.create':
+        return { body: await merchandising.createBannerList(tx, actor, input('MerchandisingBannerListCreate')) };
+      case 'admin.bannerList.get':
+        return { body: await merchandising.getBannerList(tx, id) };
+      case 'admin.bannerList.update':
+        return { body: await merchandising.updateBannerList(tx, actor, id, expected, input('MerchandisingBannerListPatch')) };
+      case 'admin.bannerList.activate':
+        return { body: await merchandising.activateBannerList(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.bannerList.archive':
+        return { body: await merchandising.archiveBannerList(tx, actor, id, expected, input('MerchandisingCommand').reason) };
       case 'admin.landing.create': {
         const value = input('MerchandisingLandingCreate');
         if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
@@ -286,6 +339,7 @@ export function registerCommerce(
         };
       case 'admin.collection.list':
       case 'admin.banner.list':
+      case 'admin.bannerList.list':
       case 'admin.landing.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const search = typeof query['q'] === 'string' ? query['q'] : '';
@@ -299,7 +353,9 @@ export function registerCommerce(
             ? await merchandising.collectionIds(tx, search, limit, position)
             : op === 'admin.banner.list'
               ? await merchandising.bannerIds(tx, search, limit, position)
-              : await merchandising.landingIds(tx, search, limit, position);
+              : op === 'admin.bannerList.list'
+                ? await merchandising.bannerListIds(tx, search, limit, position)
+                : await merchandising.landingIds(tx, search, limit, position);
         const hasNextPage = rows.length > limit;
         const ids = rows.slice(0, limit);
         const last = ids.at(-1);
@@ -311,6 +367,14 @@ export function registerCommerce(
           return {
             body: {
               items: await Promise.all(ids.map((row) => merchandising.getCollection(tx, row.id))),
+              pageInfo,
+            },
+          };
+        }
+        if (op === 'admin.bannerList.list') {
+          return {
+            body: {
+              items: await Promise.all(ids.map((row) => merchandising.getBannerList(tx, row.id))),
               pageInfo,
             },
           };
@@ -339,6 +403,88 @@ export function registerCommerce(
               media: item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
             })),
             pageInfo,
+          },
+        };
+      }
+      case 'admin.category.createRoot':
+      case 'admin.subcategory.create': {
+        const isSubcategory = op === 'admin.subcategory.create';
+        const value = isSubcategory ? input('SubcategoryCreate') : input('RootCategoryCreate');
+        const slug = value.slug.trim();
+        if (!/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(slug))
+          throw new DomainError('ValidationError', { reasonCode: 'InvalidSlug' });
+        let parentId: string | undefined;
+        if (isSubcategory) {
+          const child = input('SubcategoryCreate');
+          const parent = await taxonomy.getCategory(tx, child.parentId);
+          if (parent.parentId !== null || parent.status !== 'active')
+            throw new DomainError('ValidationError', { reasonCode: 'RootCategoryRequired' });
+          parentId = child.parentId;
+        }
+        const created = await taxonomy.createCategory(tx, actor, {
+          name: value.name,
+          ...(value.description ? { description: value.description } : {}),
+          expectedStructureVersion: value.expectedStructureVersion,
+          ...(parentId ? { parentId } : {}),
+        });
+        const namespace = (await seo.namespaces(tx)).items[0];
+        if (!namespace) throw new DomainError('ServiceUnavailable');
+        await seo.reserveRoute(tx, actor, {
+          ownerType: 'category',
+          ownerId: created.id,
+          ownerVersion: created.version,
+          namespaceId: namespace.id,
+          path: '/product-category/' + slug + '/',
+          reason: isSubcategory ? 'Create subcategory route' : 'Create category route',
+        });
+        return {
+          body: await taxonomy.activateCategory(
+            tx,
+            actor,
+            created.id,
+            created.version,
+            isSubcategory ? 'Subcategory created with route' : 'Category created with route',
+          ),
+        };
+      }
+      case 'admin.product.onboard': {
+        const i = input('ProductOnboardingCreate');
+        if (i.subcategoryId) {
+          const subcategory = await taxonomy.getCategory(tx, i.subcategoryId);
+          if (subcategory.parentId === null || subcategory.status !== 'active')
+            throw new DomainError('ValidationError', { reasonCode: 'ActiveSubcategoryRequired' });
+        }
+        const product = await catalog.createProduct(tx, actor, {
+          title: i.title,
+          ...(i.description ? { shortDescription: i.description } : {}),
+          ...(i.brandId ? { brandId: i.brandId } : {}),
+          ...(i.subcategoryId
+            ? { categoryIds: [i.subcategoryId], primaryCategoryId: i.subcategoryId }
+            : {}),
+        });
+        const sku = await catalog.createSku(tx, actor, product.id, product.version, {
+          code: 'DM-' + product.id.replaceAll('-', '').slice(0, 16).toUpperCase(),
+          options: [],
+        });
+        const policy = await pricing.pricingPolicy(tx);
+        const effectiveAt = await pricing.pricingNow(tx);
+        const price = await pricing.setPrice(tx, actor, sku.id, null, undefined, {
+          moneyUnitId: policy.moneyUnitId,
+          financePolicyVersion: policy.financePolicyVersion,
+          periods: [
+            {
+              validFrom: effectiveAt,
+              selling: { amount: i.priceToman, unit: 'toman' },
+            },
+          ],
+          reason: 'Initial product price',
+        });
+        await changed(product.id, ['product', 'sku', 'price']);
+        return {
+          body: {
+            product: await catalog.getProduct(tx, product.id),
+            sku,
+            price,
           },
         };
       }
@@ -629,6 +775,10 @@ export function registerCommerce(
                 search,
                 limit,
                 position,
+                kind === 'category' &&
+                  (query['kind'] === 'root' || query['kind'] === 'subcategory')
+                  ? query['kind']
+                  : 'all',
               );
         const hasNextPage = rows.length > limit,
           ids = rows.slice(0, limit),
@@ -785,6 +935,14 @@ export function registerCommerce(
               }
               if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
               if (op === 'storefront.home') return { body: await storefront.homePage(tx, security) };
+              if (op === 'storefront.collection')
+                return {
+                  body: await storefront.collectionPage(
+                    tx,
+                    request.params['id']!,
+                    security,
+                  ),
+                };
               if (op === 'storefront.seo.sitemap.summary')
                 return { body: await storefront.sitemapSummary(tx) };
               if (op === 'storefront.seo.sitemap.routes') {
