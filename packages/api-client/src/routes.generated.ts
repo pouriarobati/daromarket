@@ -499,5 +499,9 @@ export const operationRoutes = {
   "admin.dataExchange.productImport": {
     "method": "POST",
     "path": "/api/v1/admin/data-exchange/products/import"
+  },
+  "admin.seo.control": {
+    "method": "GET",
+    "path": "/api/v1/admin/seo/control"
   }
 } as const;

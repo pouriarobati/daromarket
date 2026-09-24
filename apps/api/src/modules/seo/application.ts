@@ -370,3 +370,52 @@ export async function provisionNamespace(tx: TransactionContext, origin: string)
     tx,
   );
 }
+
+export async function controlCenter(tx: TransactionContext): Promise<Schemas['SeoControlPage']> {
+  const rows = (
+    await sql<{
+      route_id: string;
+      route_version: string;
+      path: string;
+      kind: string;
+      owner_id: string | null;
+      target_route_id: string | null;
+      status: string;
+      metadata_version: string | null;
+      title: string | null;
+      description: string | null;
+      indexable: boolean | null;
+    }>`select r.id route_id,r.version::text route_version,r.normalized_path path,r.kind,
+      coalesce(r.product_id,r.category_id,r.brand_id) owner_id,r.target_route_id,r.status,
+      m.version::text metadata_version,m.title,m.description,m.indexable
+      from route_claim r left join seo_metadata m on m.route_id=r.id
+      order by r.updated_at desc,r.id desc limit 1000`.execute(tx)
+  ).rows;
+  return {
+    items: rows.map((row) => ({
+      routeId: row.route_id,
+      routeVersion: row.route_version,
+      path: row.path,
+      kind: row.kind as 'product' | 'category' | 'brand' | 'redirect',
+      ownerId: row.owner_id,
+      targetRouteId: row.target_route_id,
+      status: row.status as 'active' | 'retired',
+      metadataVersion: row.metadata_version,
+      title: row.title,
+      description: row.description,
+      indexable: row.indexable,
+      metadataComplete:
+        row.kind === 'redirect' || (Boolean(row.title?.trim()) && Boolean(row.description?.trim())),
+    })),
+    total: rows.length,
+    active: rows.filter((row) => row.status === 'active').length,
+    redirects: rows.filter((row) => row.kind === 'redirect').length,
+    indexable: rows.filter((row) => row.indexable === true && row.status === 'active').length,
+    missingMetadata: rows.filter(
+      (row) =>
+        row.kind !== 'redirect' &&
+        row.status === 'active' &&
+        (!row.title?.trim() || !row.description?.trim()),
+    ).length,
+  };
+}
