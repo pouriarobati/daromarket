@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
+import { formatPersianDateTime } from '../date/persian.js';
 import {
   allBannerLists,
   allBanners,
@@ -117,7 +119,10 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const canEdit = capabilities.includes('content.edit');
+  const [preview, setPreview] = useState<S['HomeTemplatePreview']>();
+  const [history, setHistory] = useState<S['HomeTemplateRevisionSummary'][]>();
+  const [showSchedule, setShowSchedule] = useState(false);
+  const canEditCapability = capabilities.includes('content.edit');
   const canPublish = capabilities.includes('content.publish');
 
   async function refresh() {
@@ -157,6 +162,8 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   if (!template || !resources)
     return <p role={message ? 'alert' : 'status'}>{message || 'در حال دریافت تمپلیت هوم…'}</p>;
 
+  const publicationLocked = Boolean(template.scheduledPublication);
+  const canEdit = canEditCapability && !publicationLocked;
   const activeCollections = resources.collections.filter((item) => item.status === 'active');
   const activeBanners = resources.banners.filter((item) => item.status === 'active');
   const activeBannerLists = resources.bannerLists.filter((item) => item.status === 'active');
@@ -179,11 +186,264 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 : 'هنوز منتشر نشده'}
             </span>
             {dirty && <span className="status-badge status-badge--draft">تغییر ذخیره‌نشده</span>}
+            {template.scheduledPublication && (
+              <span className="status-badge status-badge--published">
+                انتشار زمان‌بندی‌شده:{' '}
+                {formatPersianDateTime(template.scheduledPublication.publishAt)}
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {message && <p role="status">{message}</p>}
+
+      <section className="panel-card">
+        <div className="panel-card__heading">
+          <div>
+            <h2>پیش‌نمایش و انتشار</h2>
+            <p>
+              پیش‌نویس را قبل از انتشار بررسی کنید، نسخه‌های قبلی را برگردانید یا انتشار را
+              زمان‌بندی کنید.
+            </p>
+          </div>
+          <div className="inline-controls">
+            <button
+              type="button"
+              className="button"
+              disabled={busy || dirty}
+              onClick={() => {
+                if (preview) {
+                  setPreview(undefined);
+                  return;
+                }
+                setBusy(true);
+                setMessage('');
+                void api
+                  .call('admin.homeTemplate.preview')
+                  .then(setPreview)
+                  .catch((error) => setMessage(errorMessage(error)))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {preview ? 'بستن پیش‌نمایش' : 'پیش‌نمایش پیش‌نویس'}
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                if (history) {
+                  setHistory(undefined);
+                  return;
+                }
+                setBusy(true);
+                setMessage('');
+                void api
+                  .call('admin.homeTemplate.history')
+                  .then((value) => setHistory(value.items))
+                  .catch((error) => setMessage(errorMessage(error)))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {history ? 'بستن تاریخچه' : 'تاریخچه نسخه‌ها'}
+            </button>
+            {canPublish && !template.scheduledPublication && (
+              <button
+                type="button"
+                className="button"
+                disabled={busy || dirty || sections.length === 0}
+                onClick={() => setShowSchedule((value) => !value)}
+              >
+                زمان‌بندی انتشار
+              </button>
+            )}
+          </div>
+        </div>
+
+        {publicationLocked && template.scheduledPublication && (
+          <div className="empty-state">
+            <b>پیش‌نویس برای انتشار زمان‌بندی‌شده قفل است.</b>
+            <span>
+              نسخه {template.scheduledPublication.revisionNumber} در{' '}
+              {formatPersianDateTime(template.scheduledPublication.publishAt)} منتشر می‌شود.
+            </span>
+            {canPublish && (
+              <button
+                type="button"
+                className="button button--danger-outline"
+                disabled={busy}
+                onClick={() => {
+                  setBusy(true);
+                  setMessage('');
+                  void api
+                    .call('admin.homeTemplate.schedule.cancel', {
+                      version: template.version,
+                      body: {
+                        scheduleId: template.scheduledPublication!.id,
+                        reason: 'لغو انتشار زمان‌بندی‌شده از پنل ادمین',
+                      },
+                    })
+                    .then((updated) => {
+                      setTemplate(updated);
+                      setSections(writableSections(updated));
+                      setMessage('انتشار زمان‌بندی‌شده لغو شد.');
+                    })
+                    .catch((error) => setMessage(errorMessage(error)))
+                    .finally(() => setBusy(false));
+                }}
+              >
+                لغو زمان‌بندی
+              </button>
+            )}
+          </div>
+        )}
+
+        {showSchedule && canPublish && !template.scheduledPublication && (
+          <form
+            className="form-grid"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              const publishAt = String(form.get('publishAt') ?? '');
+              const reason = String(form.get('reason') ?? '').trim();
+              setBusy(true);
+              setMessage('');
+              void api
+                .call('admin.homeTemplate.schedule', {
+                  version: template.version,
+                  body: { publishAt, reason },
+                })
+                .then((updated) => {
+                  setTemplate(updated);
+                  setSections(writableSections(updated));
+                  setShowSchedule(false);
+                  setMessage('انتشار صفحه اصلی زمان‌بندی شد.');
+                })
+                .catch((error) => setMessage(errorMessage(error)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            <JalaliDateTimeField name="publishAt" label="زمان انتشار" />
+            <label>
+              دلیل انتشار
+              <input
+                name="reason"
+                required
+                maxLength={1000}
+                defaultValue="انتشار زمان‌بندی‌شده صفحه اصلی"
+              />
+            </label>
+            <button className="button button--primary" type="submit" disabled={busy}>
+              ثبت زمان‌بندی
+            </button>
+          </form>
+        )}
+
+        {preview && (
+          <div className="template-sections">
+            <div className="status-row">
+              <StatusBadge status={'revision-' + preview.revisionNumber} />
+              <span className="status-badge status-badge--draft">{preview.state}</span>
+            </div>
+            {preview.sections.map((section) => (
+              <article className="template-section-card" key={section.id}>
+                <header>
+                  <span className="template-section-card__index">{section.position + 1}</span>
+                  <div>
+                    <b>{sectionLabels[section.sectionType]}</b>
+                    <small>{section.title ?? 'بدون عنوان'}</small>
+                  </div>
+                </header>
+                <p>
+                  {section.enabled ? 'فعال' : 'غیرفعال'} ·{' '}
+                  {section.productCollectionId
+                    ? 'پروداکت کالکشن'
+                    : section.bannerListId
+                      ? 'بنر لیست'
+                      : section.bannerIds.length
+                        ? section.bannerIds.length + ' بنر'
+                        : section.landingIds.length
+                          ? section.landingIds.length + ' لندینگ'
+                          : section.brandIds.length
+                            ? section.brandIds.length + ' برند'
+                            : section.categoryIds.length
+                              ? section.categoryIds.length + ' کتگوری'
+                              : 'بدون مرجع صریح'}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {history && (
+          <div className="template-sections">
+            {history.map((revision) => (
+              <article className="template-section-card" key={revision.revisionNumber}>
+                <header>
+                  <div>
+                    <b>نسخه {revision.revisionNumber}</b>
+                    <small>
+                      {revision.state} · {formatPersianDateTime(revision.createdAt)}
+                    </small>
+                  </div>
+                  <div className="template-section-card__actions">
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setBusy(true);
+                        setMessage('');
+                        void api
+                          .call('admin.homeTemplate.preview', {
+                            query: { revisionNumber: revision.revisionNumber },
+                          })
+                          .then(setPreview)
+                          .catch((error) => setMessage(errorMessage(error)))
+                          .finally(() => setBusy(false));
+                      }}
+                    >
+                      پیش‌نمایش
+                    </button>
+                    {canEdit && !revision.isCurrentDraft && (
+                      <button
+                        type="button"
+                        className="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setBusy(true);
+                          setMessage('');
+                          void api
+                            .call('admin.homeTemplate.rollback', {
+                              version: template.version,
+                              body: {
+                                revisionNumber: revision.revisionNumber,
+                                reason: 'بازگردانی نسخه از تاریخچه صفحه اصلی',
+                              },
+                            })
+                            .then((updated) => {
+                              setTemplate(updated);
+                              setSections(writableSections(updated));
+                              setDirty(false);
+                              setPreview(undefined);
+                              setHistory(undefined);
+                              setMessage('نسخه انتخاب‌شده به پیش‌نویس بازگردانده شد.');
+                            })
+                            .catch((error) => setMessage(errorMessage(error)))
+                            .finally(() => setBusy(false));
+                        }}
+                      >
+                        بازگردانی به پیش‌نویس
+                      </button>
+                    )}
+                  </div>
+                </header>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       {canEdit && (
         <section className="panel-card template-add">
@@ -482,8 +742,14 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <button
             type="button"
             className="button"
-            disabled={busy || dirty || sections.length === 0}
-            title={dirty ? 'ابتدا پیش‌نویس را ذخیره کنید.' : undefined}
+            disabled={busy || dirty || sections.length === 0 || publicationLocked}
+            title={
+              dirty
+                ? 'ابتدا پیش‌نویس را ذخیره کنید.'
+                : publicationLocked
+                  ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
+                  : undefined
+            }
             onClick={() => {
               setBusy(true);
               setMessage('');

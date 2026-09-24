@@ -24,6 +24,7 @@ import { createProduct } from '../../modules/catalog/application.js';
 import { publish as publishProduct, lockDiscovery } from '../../workflows/publication.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
+import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
 
 await test(
   'real staff → catalog → S3/Sharp worker → publish → current public facts',
@@ -36,6 +37,28 @@ await test(
     const database = createDatabase(config.database, logger);
     const db = database.db;
     await provisionReferences(db, security.publicOrigin);
+    async function resetHomepageFixture() {
+      const template = (
+        await sql<{ id: string; draft_revision_id: string }>`select id,draft_revision_id
+          from home_template where code='homepage' for update`.execute(db)
+      ).rows[0]!;
+      await sql`delete from home_template_publication_schedule
+        where template_id=${template.id}`.execute(db);
+      await sql`update home_template
+        set published_revision_id=null,version=version+1,updated_at=now(),
+          updated_by=null,updated_by_service_code='integration-reset'
+        where id=${template.id}`.execute(db);
+      await sql`update home_template_revision
+        set state='superseded'
+        where template_id=${template.id} and state='published' and id<>${template.draft_revision_id}`.execute(
+        db,
+      );
+      await sql`update home_template_revision
+        set state='draft',published_at=null,published_by=null
+        where id=${template.draft_revision_id}`.execute(db);
+      await sql`delete from home_section where revision_id=${template.draft_revision_id}`.execute(db);
+    }
+    await resetHomepageFixture();
     const telemetry = initializeTelemetry(config, 'api');
     const { createHttpApp } = await import('../../http/app.js');
     let queryCount = 0;
@@ -1209,6 +1232,164 @@ await test(
         ),
         (e: unknown) => !!e && typeof e === 'object' && 'code' in e && e.code === '42501',
       );
+
+      await t.test('homepage preview, schedule, history and rollback', async (homeTest) => {
+        homeTest.after(resetHomepageFixture);
+        const homePath = '/api/v1/admin/merchandising/home-template';
+        const firstTitle = 'Scheduled homepage ' + suffix;
+        const secondTitle = 'Changed homepage ' + suffix;
+        const section = {
+          sectionType: 'category_row' as const,
+          title: firstTitle,
+          enabled: true,
+          maxItems: 12,
+          productCollectionId: null,
+          bannerListId: null,
+          bannerIds: [],
+          landingIds: [],
+          brandIds: [],
+          categoryIds: [],
+        };
+
+        let home = await ok('HomeTemplateAdmin', 'GET', homePath);
+        if (home.scheduledPublication) {
+          home = await ok(
+            'HomeTemplateAdmin',
+            'POST',
+            homePath + '/schedule/cancel',
+            {
+              scheduleId: home.scheduledPublication.id,
+              reason: 'Integration fixture cleanup',
+            },
+            home.version,
+          );
+        }
+        const homepageState = (
+          await sql<{
+            template_version: string;
+            draft_state: string;
+            scheduled_count: string;
+          }>`select t.version::text template_version,r.state draft_state,
+            (select count(*)::text from home_template_publication_schedule s
+             where s.template_id=t.id and s.status='scheduled') scheduled_count
+            from home_template t
+            join home_template_revision r on r.id=t.draft_revision_id
+            where t.code='homepage'`.execute(db)
+        ).rows[0]!;
+        assert.equal(homepageState.draft_state, 'draft');
+        assert.equal(homepageState.scheduled_count, '0');
+        assert.equal(homepageState.template_version, home.version);
+
+        const initialDraftWrite = await request(
+          'PUT',
+          homePath,
+          { sections: [section], reason: 'Integration homepage draft' },
+          home.version,
+        );
+        assert.equal(
+          initialDraftWrite.statusCode,
+          200,
+          'Initial homepage draft write: ' + initialDraftWrite.body,
+        );
+        home = initialDraftWrite.json<Schemas['HomeTemplateAdmin']>();
+
+        let preview = await ok('HomeTemplatePreview', 'GET', homePath + '/preview');
+        assert.equal(preview.sections[0]?.title, firstTitle);
+
+        const scheduledAt = new Date(Date.now() + 60_000).toISOString();
+        home = await ok(
+          'HomeTemplateAdmin',
+          'POST',
+          homePath + '/schedule',
+          { publishAt: scheduledAt, reason: 'Integration scheduled publication' },
+          home.version,
+        );
+        assert.ok(home.scheduledPublication);
+        assert.equal(
+          (
+            await request(
+              'PUT',
+              homePath,
+              { sections: [{ ...section, title: secondTitle }], reason: 'Must be locked' },
+              home.version,
+            )
+          ).statusCode,
+          409,
+        );
+
+        home = await ok(
+          'HomeTemplateAdmin',
+          'POST',
+          homePath + '/schedule/cancel',
+          {
+            scheduleId: home.scheduledPublication!.id,
+            reason: 'Integration cancellation',
+          },
+          home.version,
+        );
+        assert.equal(home.scheduledPublication, null);
+
+        home = await ok(
+          'HomeTemplateAdmin',
+          'POST',
+          homePath + '/publish',
+          { reason: 'Integration immediate publication' },
+          home.version,
+        );
+        const publishedRevisionNumber = home.publishedRevisionNumber;
+        assert.ok(publishedRevisionNumber);
+
+        const history = await ok('HomeTemplateRevisionPage', 'GET', homePath + '/history');
+        assert.ok(
+          history.items.some(
+            (revision) =>
+              revision.revisionNumber === publishedRevisionNumber && revision.isCurrentPublished,
+          ),
+        );
+
+        home = await ok(
+          'HomeTemplateAdmin',
+          'PUT',
+          homePath,
+          {
+            sections: [{ ...section, title: secondTitle }],
+            reason: 'Integration changed draft',
+          },
+          home.version,
+        );
+        home = await ok(
+          'HomeTemplateAdmin',
+          'POST',
+          homePath + '/rollback',
+          {
+            revisionNumber: publishedRevisionNumber!,
+            reason: 'Integration rollback to published revision',
+          },
+          home.version,
+        );
+        preview = await ok('HomeTemplatePreview', 'GET', homePath + '/preview');
+        assert.equal(preview.sections[0]?.title, firstTitle);
+
+        home = await ok(
+          'HomeTemplateAdmin',
+          'POST',
+          homePath + '/schedule',
+          {
+            publishAt: new Date(Date.now() + 60_000).toISOString(),
+            reason: 'Integration due publication',
+          },
+          home.version,
+        );
+        const scheduled = home.scheduledPublication!;
+        await sql`update home_template_publication_schedule
+          set publish_at=now()-interval '1 second' where id=${scheduled.id}`.execute(db);
+        assert.equal(await processDueHomeTemplatePublications(db), 1);
+
+        home = await ok('HomeTemplateAdmin', 'GET', homePath);
+        assert.equal(home.scheduledPublication, null);
+        assert.equal(home.publishedRevisionNumber, scheduled.revisionNumber);
+      });
+
       await disableStaff(db, principal, 'Test operational revocation');
       assert.equal(
         (

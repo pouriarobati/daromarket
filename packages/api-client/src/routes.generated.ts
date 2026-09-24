@@ -463,5 +463,25 @@ export const operationRoutes = {
   "admin.promotion.retire": {
     "method": "POST",
     "path": "/api/v1/admin/promotions/{id}/retire"
+  },
+  "admin.homeTemplate.preview": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/home-template/preview"
+  },
+  "admin.homeTemplate.history": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/home-template/history"
+  },
+  "admin.homeTemplate.rollback": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/home-template/rollback"
+  },
+  "admin.homeTemplate.schedule": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/home-template/schedule"
+  },
+  "admin.homeTemplate.schedule.cancel": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/home-template/schedule/cancel"
   }
 } as const;

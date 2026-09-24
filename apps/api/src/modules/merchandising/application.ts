@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { audit, type Schemas } from '../../foundation/records.js';
 import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
-import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+import {
+  writeTransaction,
+  type Actor,
+  type Database,
+  type TransactionContext,
+} from '../../foundation/transaction.js';
 import type { CursorPosition } from '../../foundation/cursor.js';
 import { normalizePersian, SEARCH_NORMALIZATION_VERSION } from '../search/application.js';
 
@@ -1316,6 +1321,24 @@ interface RevisionRow {
   id: string;
   revision_number: string;
   state: 'draft' | 'published' | 'superseded';
+  created_at: Date;
+  published_at: Date | null;
+}
+interface PublicationScheduleRow {
+  id: string;
+  version: string;
+  template_id: string;
+  revision_id: string;
+  template_version: string;
+  publish_at: Date;
+  reason: string;
+  status: 'scheduled' | 'completed' | 'cancelled' | 'failed';
+  requested_by: string;
+  created_at: Date;
+  updated_at: Date;
+  completed_at: Date | null;
+  cancelled_at: Date | null;
+  failure_code: string | null;
 }
 
 async function templateRow(tx: TransactionContext, lock = false): Promise<TemplateRow> {
@@ -1330,10 +1353,66 @@ async function templateRow(tx: TransactionContext, lock = false): Promise<Templa
 async function revisionRow(tx: TransactionContext, id: string): Promise<RevisionRow> {
   return requiredRow(
     (
-      await sql<RevisionRow>`select id,revision_number::text,state
+      await sql<RevisionRow>`select id,revision_number::text,state,created_at,published_at
         from home_template_revision where id=${id}`.execute(tx)
     ).rows[0],
   );
+}
+
+async function scheduledPublicationRow(
+  tx: TransactionContext,
+  templateId: string,
+  lock = false,
+): Promise<PublicationScheduleRow | null> {
+  return (
+    (
+      await sql<PublicationScheduleRow>`select id,version::text,template_id,revision_id,
+      template_version::text,publish_at,reason,status,requested_by,created_at,updated_at,
+      completed_at,cancelled_at,failure_code
+      from home_template_publication_schedule
+      where template_id=${templateId} and status='scheduled'
+      ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0] ?? null
+  );
+}
+
+function publicationScheduleAdmin(
+  row: PublicationScheduleRow | null,
+): Schemas['HomeTemplatePublicationSchedule'] | null {
+  if (!row) return null;
+  return {
+    id: row.id,
+    version: row.version,
+    revisionId: row.revision_id,
+    revisionNumber: '',
+    publishAt: row.publish_at.toISOString(),
+    reason: row.reason,
+    status: row.status,
+    requestedBy: row.requested_by,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+    completedAt: row.completed_at?.toISOString() ?? null,
+    cancelledAt: row.cancelled_at?.toISOString() ?? null,
+    failureCode: row.failure_code,
+  };
+}
+
+async function scheduledPublicationAdmin(
+  tx: TransactionContext,
+  templateId: string,
+): Promise<Schemas['HomeTemplatePublicationSchedule'] | null> {
+  const row = await scheduledPublicationRow(tx, templateId);
+  if (!row) return null;
+  const revision = await revisionRow(tx, row.revision_id);
+  return { ...publicationScheduleAdmin(row)!, revisionNumber: revision.revision_number };
+}
+
+async function assertNoScheduledPublication(
+  tx: TransactionContext,
+  templateId: string,
+): Promise<void> {
+  if (await scheduledPublicationRow(tx, templateId))
+    throw new DomainError('Conflict', { reasonCode: 'HomepagePublicationScheduled' });
 }
 
 async function sectionReferenceIds(
@@ -1410,6 +1489,7 @@ export async function getHomeTemplate(
     code: template.code,
     draftRevisionNumber: draft.revision_number,
     publishedRevisionNumber: published?.revision_number ?? null,
+    scheduledPublication: await scheduledPublicationAdmin(tx, template.id),
     sections: await homeSections(tx, draft.id),
   };
 }
@@ -1422,6 +1502,156 @@ export async function publishedHomeSections(
   return (await homeSections(tx, template.published_revision_id)).filter(
     (section) => section.enabled,
   );
+}
+
+async function revisionByNumber(
+  tx: TransactionContext,
+  templateId: string,
+  revisionNumber: string,
+): Promise<RevisionRow> {
+  if (!/^[1-9][0-9]*$/.test(revisionNumber)) throw new DomainError('ValidationError');
+  return requiredRow(
+    (
+      await sql<RevisionRow>`select id,revision_number::text,state,created_at,published_at
+        from home_template_revision
+        where template_id=${templateId} and revision_number=${revisionNumber}::bigint`.execute(tx)
+    ).rows[0],
+  );
+}
+
+export async function homeTemplateHistory(
+  tx: TransactionContext,
+): Promise<Schemas['HomeTemplateRevisionPage']> {
+  const template = await templateRow(tx);
+  const rows = (
+    await sql<RevisionRow>`select id,revision_number::text,state,created_at,published_at
+      from home_template_revision where template_id=${template.id}
+      order by revision_number desc limit 100`.execute(tx)
+  ).rows;
+  return {
+    items: rows.map((row) => ({
+      revisionNumber: row.revision_number,
+      state: row.state,
+      createdAt: row.created_at.toISOString(),
+      publishedAt: row.published_at?.toISOString() ?? null,
+      isCurrentDraft: row.id === template.draft_revision_id,
+      isCurrentPublished: row.id === template.published_revision_id,
+    })),
+  };
+}
+
+export async function previewHomeTemplate(
+  tx: TransactionContext,
+  revisionNumber?: string,
+): Promise<Schemas['HomeTemplatePreview']> {
+  const template = await templateRow(tx);
+  const revision = revisionNumber
+    ? await revisionByNumber(tx, template.id, revisionNumber)
+    : await revisionRow(tx, template.draft_revision_id);
+  return {
+    revisionNumber: revision.revision_number,
+    state: revision.state,
+    isCurrentDraft: revision.id === template.draft_revision_id,
+    isCurrentPublished: revision.id === template.published_revision_id,
+    sections: await homeSections(tx, revision.id),
+  };
+}
+
+export async function rollbackHomeTemplateDraft(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  input: Schemas['HomeTemplateRollback'],
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  await assertNoScheduledPublication(tx, template.id);
+  const source = await revisionByNumber(tx, template.id, input.revisionNumber);
+  if (source.id === template.draft_revision_id)
+    throw new DomainError('Conflict', { reasonCode: 'RevisionAlreadyDraft' });
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  if (draft.state !== 'draft') throw new DomainError('Conflict');
+  await sql`delete from home_section where revision_id=${draft.id}`.execute(tx);
+  await cloneRevisionSections(tx, source.id, draft.id);
+  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
+    where id=${template.id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.home_template.rollback',
+    'HomeTemplate',
+    template.id,
+    ['draft_revision'],
+    input.reason,
+  );
+  return getHomeTemplate(tx);
+}
+
+export async function scheduleHomeTemplatePublication(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  input: Schemas['HomeTemplateScheduleWrite'],
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  await assertNoScheduledPublication(tx, template.id);
+  if (!actor.principalId) throw new DomainError('PermissionDenied');
+  const publishAt = new Date(input.publishAt);
+  const now = new Date();
+  if (!Number.isFinite(publishAt.getTime()) || publishAt <= now)
+    throw new DomainError('ValidationError');
+  if (publishAt.getTime() - now.getTime() > 366 * 24 * 60 * 60 * 1000)
+    throw new DomainError('ValidationError');
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  if (draft.state !== 'draft') throw new DomainError('Conflict');
+  await validateHomePublish(tx, draft.id);
+  const nextVersion = (BigInt(template.version) + 1n).toString();
+  await sql`insert into home_template_publication_schedule(
+    id,template_id,revision_id,template_version,publish_at,reason,requested_by
+  ) values(
+    ${randomUUID()},${template.id},${draft.id},${nextVersion},${publishAt.toISOString()},
+    ${input.reason.trim()},${actor.principalId}
+  )`.execute(tx);
+  await sql`update home_template set version=${nextVersion},updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
+    where id=${template.id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.home_template.schedule',
+    'HomeTemplate',
+    template.id,
+    ['scheduled_publication'],
+    input.reason,
+  );
+  return getHomeTemplate(tx);
+}
+
+export async function cancelHomeTemplatePublication(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  input: Schemas['HomeTemplateScheduleCancel'],
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  const schedule = await scheduledPublicationRow(tx, template.id, true);
+  if (!schedule || schedule.id !== input.scheduleId) throw new DomainError('ResourceNotFound');
+  await sql`update home_template_publication_schedule
+    set status='cancelled',cancelled_at=now(),version=version+1,updated_at=now()
+    where id=${schedule.id}`.execute(tx);
+  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
+    where id=${template.id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.home_template.schedule.cancel',
+    'HomeTemplate',
+    template.id,
+    ['scheduled_publication'],
+    input.reason,
+  );
+  return getHomeTemplate(tx);
 }
 
 function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
@@ -1528,6 +1758,7 @@ export async function updateHomeTemplateDraft(
 ): Promise<Schemas['HomeTemplateAdmin']> {
   const template = await templateRow(tx, true);
   requireVersion(template.version, expected);
+  await assertNoScheduledPublication(tx, template.id);
   const draft = await revisionRow(tx, template.draft_revision_id);
   if (draft.state !== 'draft') throw new DomainError('Conflict');
   for (const section of input.sections) await validateSectionReferences(tx, section);
@@ -1544,7 +1775,7 @@ export async function updateHomeTemplateDraft(
     )`.execute(tx);
     await insertSectionRefs(tx, sectionId, section);
   }
-  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId}
+  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
     where id=${template.id}`.execute(tx);
   await audit(
     tx,
@@ -1636,17 +1867,16 @@ async function cloneRevisionSections(
   }
 }
 
-export async function publishHomeTemplate(
+async function applyHomeTemplatePublication(
   tx: TransactionContext,
   actor: Actor,
-  expected: string | undefined,
+  template: TemplateRow,
+  draft: RevisionRow,
   reason: string,
-): Promise<Schemas['HomeTemplateAdmin']> {
-  const template = await templateRow(tx, true);
-  requireVersion(template.version, expected);
-  const draft = await revisionRow(tx, template.draft_revision_id);
+  validate = true,
+): Promise<void> {
   if (draft.state !== 'draft') throw new DomainError('Conflict');
-  await validateHomePublish(tx, draft.id);
+  if (validate) await validateHomePublish(tx, draft.id);
 
   if (template.published_revision_id)
     await sql`update home_template_revision set state='superseded'
@@ -1663,7 +1893,7 @@ export async function publishHomeTemplate(
   await cloneRevisionSections(tx, draft.id, nextId);
 
   await sql`update home_template set published_revision_id=${draft.id},draft_revision_id=${nextId},
-    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
     where id=${template.id}`.execute(tx);
   await audit(
     tx,
@@ -1674,5 +1904,112 @@ export async function publishHomeTemplate(
     ['published_revision'],
     reason,
   );
+}
+
+export async function publishHomeTemplate(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  await assertNoScheduledPublication(tx, template.id);
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  await applyHomeTemplatePublication(tx, actor, template, draft, reason);
   return getHomeTemplate(tx);
+}
+
+async function scheduledPublisherCanPublish(
+  tx: TransactionContext,
+  principalId: string,
+): Promise<boolean> {
+  return requiredRow(
+    (
+      await sql<{ value: boolean }>`select exists(
+        select 1 from identity_principal p
+        join admin_user u on u.principal_id=p.id and u.status='active'
+        join admin_user_role ur on ur.admin_user_id=u.id
+        join admin_role r on r.id=ur.role_id and r.status='active'
+        join role_permission rp on rp.role_id=r.id
+        join permission permission on permission.id=rp.permission_id
+        where p.id=${principalId} and p.status='active' and permission.code='content.publish'
+      ) value`.execute(tx)
+    ).rows[0],
+  ).value;
+}
+
+async function executeScheduledHomeTemplatePublication(
+  db: Database,
+  scheduleId: string,
+): Promise<boolean> {
+  return writeTransaction(db, async (tx) => {
+    const scheduleHint = (
+      await sql<{ template_id: string }>`select template_id
+        from home_template_publication_schedule
+        where id=${scheduleId} and status='scheduled'`.execute(tx)
+    ).rows[0];
+    if (!scheduleHint) return false;
+
+    const template = await templateRow(tx, true);
+    if (template.id !== scheduleHint.template_id) return false;
+    const schedule = await scheduledPublicationRow(tx, template.id, true);
+    if (!schedule || schedule.id !== scheduleId || schedule.publish_at > new Date()) return false;
+    const draft = await revisionRow(tx, template.draft_revision_id);
+
+    if (
+      schedule.template_version !== template.version ||
+      schedule.revision_id !== draft.id ||
+      draft.state !== 'draft'
+    ) {
+      await sql`update home_template_publication_schedule
+        set status='failed',failure_code='stale_schedule',completed_at=now(),
+          version=version+1,updated_at=now()
+        where id=${schedule.id}`.execute(tx);
+      return false;
+    }
+
+    if (!(await scheduledPublisherCanPublish(tx, schedule.requested_by))) {
+      await sql`update home_template_publication_schedule
+        set status='failed',failure_code='permission_revoked',completed_at=now(),
+          version=version+1,updated_at=now()
+        where id=${schedule.id}`.execute(tx);
+      return false;
+    }
+
+    try {
+      await validateHomePublish(tx, draft.id);
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      await sql`update home_template_publication_schedule
+        set status='failed',failure_code='publication_not_ready',completed_at=now(),
+          version=version+1,updated_at=now()
+        where id=${schedule.id}`.execute(tx);
+      return false;
+    }
+
+    const actor: Actor = {
+      principalId: schedule.requested_by,
+      serviceCode: null,
+      operationId: randomUUID(),
+      requestId: randomUUID(),
+    };
+    await applyHomeTemplatePublication(tx, actor, template, draft, schedule.reason, false);
+    await sql`update home_template_publication_schedule
+      set status='completed',completed_at=now(),version=version+1,updated_at=now()
+      where id=${schedule.id}`.execute(tx);
+    return true;
+  });
+}
+
+export async function processDueHomeTemplatePublications(db: Database): Promise<number> {
+  const due = (
+    await sql<{ id: string }>`select id from home_template_publication_schedule
+      where status='scheduled' and publish_at<=now()
+      order by publish_at,id limit 20`.execute(db)
+  ).rows;
+  let completed = 0;
+  for (const row of due)
+    if (await executeScheduledHomeTemplatePublication(db, row.id)) completed += 1;
+  return completed;
 }

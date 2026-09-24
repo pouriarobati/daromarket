@@ -10,6 +10,7 @@ import type { Telemetry } from './foundation/telemetry.js';
 import type { SecurityConfig } from './config/security.js';
 import { startOutbox } from './foundation/outbox.js';
 import { mediaApplication } from './modules/media/application.js';
+import { processDueHomeTemplatePublications } from './modules/merchandising/application.js';
 export async function startWorker(
   config: BackendConfig,
   telemetry: Telemetry,
@@ -29,6 +30,33 @@ export async function startWorker(
   let closing = false;
   const media = mediaApplication(database.db, config.storage, security);
   const outbox = await startOutbox(database.db, boss, media, logger, telemetry);
+
+  let publicationRun: Promise<void> | null = null;
+  const triggerScheduledPublications = () => {
+    if (publicationRun) return;
+    publicationRun = processDueHomeTemplatePublications(database.db)
+      .then((completed) => {
+        if (completed)
+          logger('info', 'RequestCompleted', {
+            route: 'scheduled-homepage-publications',
+            status: 200,
+            code: 'completed-' + completed,
+          });
+      })
+      .catch(() => {
+        logger('error', 'RequestFailed', {
+          route: 'scheduled-homepage-publications',
+          code: 'WorkerSweepFailed',
+        });
+      })
+      .finally(() => {
+        publicationRun = null;
+      });
+  };
+  triggerScheduledPublications();
+  const publicationTimer = setInterval(triggerScheduledPublications, 15000);
+  publicationTimer.unref();
+
   const server = createServer((request, response) => {
     const requestId = randomUUID();
     response.setHeader('X-Request-Id', requestId);
@@ -100,9 +128,11 @@ export async function startWorker(
   return {
     close: async () => {
       closing = true;
+      clearInterval(publicationTimer);
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
+      if (publicationRun) await publicationRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
       media.close();
