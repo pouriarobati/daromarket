@@ -555,13 +555,28 @@ function Catalog({
     [products, setProducts] = useState<S['ProductAdmin'][]>([]),
     [error, setError] = useState(''),
     [search, setSearch] = useState(''),
-    [next, setNext] = useState<string | null>(null);
+    [next, setNext] = useState<string | null>(null),
+    [selectedProducts, setSelectedProducts] = useState<Record<string, string>>({}),
+    [bulkAction, setBulkAction] = useState<
+      'publish' | 'unpublish' | 'set_brand' | 'set_categories'
+    >(
+      caps.includes('catalog.product.publish')
+        ? 'publish'
+        : caps.includes('catalog.product.unpublish')
+          ? 'unpublish'
+          : 'set_brand',
+    ),
+    [bulkBrandId, setBulkBrandId] = useState(''),
+    [bulkCategoryIds, setBulkCategoryIds] = useState<string[]>([]),
+    [bulkBusy, setBulkBusy] = useState(false),
+    [bulkMessage, setBulkMessage] = useState('');
   const can = (c: string) => caps.includes(c);
   async function browse(q = search, cursor?: string) {
     const result = await api.call('admin.product.list', {
-      query: { q, limit: 25, ...(cursor ? { cursor } : {}) },
+      query: { q, limit: 100, ...(cursor ? { cursor } : {}) },
     });
     setProducts(result.items);
+    setSelectedProducts({});
     setNext(result.pageInfo.nextCursor);
     setSearch(q);
   }
@@ -609,11 +624,145 @@ function Catalog({
             }
           />
         )}
+        {section === 'products' &&
+          products.length > 0 &&
+          (can('catalog.product.publish') ||
+            can('catalog.product.unpublish') ||
+            can('catalog.product.update')) && (
+            <div className="bulk-toolbar">
+              <div>
+                <b>عملیات گروهی</b>
+                <small>{Object.keys(selectedProducts).length} محصول انتخاب شده</small>
+              </div>
+              <select
+                value={bulkAction}
+                disabled={bulkBusy}
+                onChange={(event) =>
+                  setBulkAction(
+                    event.target.value as 'publish' | 'unpublish' | 'set_brand' | 'set_categories',
+                  )
+                }
+              >
+                {can('catalog.product.publish') && <option value="publish">انتشار</option>}
+                {can('catalog.product.unpublish') && <option value="unpublish">لغو انتشار</option>}
+                {can('catalog.product.update') && <option value="set_brand">تغییر برند</option>}
+                {can('catalog.product.update') && (
+                  <option value="set_categories">تغییر کتگوری‌ها</option>
+                )}
+              </select>
+              {bulkAction === 'set_brand' && (
+                <select
+                  value={bulkBrandId}
+                  disabled={bulkBusy}
+                  onChange={(event) => setBulkBrandId(event.target.value)}
+                >
+                  <option value="">بدون برند</option>
+                  {brands
+                    .filter((brand) => brand.status === 'active')
+                    .map((brand) => (
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+              {bulkAction === 'set_categories' && (
+                <select
+                  multiple
+                  value={bulkCategoryIds}
+                  disabled={bulkBusy}
+                  onChange={(event) =>
+                    setBulkCategoryIds(
+                      Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                    )
+                  }
+                >
+                  {categories
+                    .filter((category) => category.status === 'active')
+                    .map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+              <button
+                type="button"
+                className="button button--primary"
+                disabled={
+                  bulkBusy ||
+                  Object.keys(selectedProducts).length === 0 ||
+                  (bulkAction === 'publish' && !can('catalog.product.publish')) ||
+                  (bulkAction === 'unpublish' && !can('catalog.product.unpublish')) ||
+                  ((bulkAction === 'set_brand' || bulkAction === 'set_categories') &&
+                    !can('catalog.product.update'))
+                }
+                onClick={() => {
+                  const items = Object.entries(selectedProducts).map(([id, version]) => ({
+                    id,
+                    version,
+                  }));
+                  setBulkBusy(true);
+                  setBulkMessage('');
+                  void api
+                    .call('admin.product.bulk', {
+                      body: {
+                        items,
+                        action: bulkAction,
+                        reason: 'Bulk catalog operation from Admin',
+                        ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
+                        ...(bulkAction === 'set_categories'
+                          ? { categoryIds: bulkCategoryIds }
+                          : {}),
+                      },
+                    })
+                    .then((result) => {
+                      const updated = new Map(result.items.map((item) => [item.id, item]));
+                      setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
+                      setSelectedProducts({});
+                      setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
+                    })
+                    .catch((failure) =>
+                      setBulkMessage(
+                        failure instanceof CommerceError
+                          ? errorText(failure)
+                          : 'عملیات گروهی انجام نشد.',
+                      ),
+                    )
+                    .finally(() => setBulkBusy(false));
+                }}
+              >
+                {bulkBusy ? 'در حال اعمال…' : 'اعمال به انتخاب‌شده‌ها'}
+              </button>
+              {bulkMessage && <span role="status">{bulkMessage}</span>}
+            </div>
+          )}
         {products.length ? (
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      aria-label="انتخاب همه محصولات صفحه"
+                      checked={
+                        products.length > 0 &&
+                        products.every(
+                          (product) => selectedProducts[product.id] === product.version,
+                        )
+                      }
+                      onChange={(event) =>
+                        setSelectedProducts(
+                          event.target.checked
+                            ? Object.fromEntries(
+                                products.map((product) => [product.id, product.version]),
+                              )
+                            : {},
+                        )
+                      }
+                    />
+                  </th>
                   <th>محصول</th>
                   <th>وضعیت</th>
                   <th>مجوز فروش</th>
@@ -624,6 +773,21 @@ function Catalog({
               <tbody>
                 {products.map((p) => (
                   <tr key={p.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={'انتخاب ' + p.title}
+                        checked={selectedProducts[p.id] === p.version}
+                        onChange={(event) =>
+                          setSelectedProducts((current) => {
+                            const next = { ...current };
+                            if (event.target.checked) next[p.id] = p.version;
+                            else delete next[p.id];
+                            return next;
+                          })
+                        }
+                      />
+                    </td>
                     <td>
                       <b>{p.title}</b>
                       <small>{p.id.slice(0, 8)}</small>

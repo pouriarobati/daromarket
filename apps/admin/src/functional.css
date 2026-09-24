@@ -1767,3 +1767,27 @@ progress {
     overflow-y: auto;
   }
 }
+
+.bulk-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+}
+.bulk-toolbar > div {
+  display: grid;
+  gap: 3px;
+  margin-inline-end: auto;
+}
+.bulk-toolbar small {
+  color: #858b97;
+}
+.bulk-toolbar select[multiple] {
+  min-width: 220px;
+  min-height: 96px;
+}

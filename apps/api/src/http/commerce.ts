@@ -664,6 +664,87 @@ export function registerCommerce(
           body: await taxonomy.activateCategory(tx, actor, id, expected, input('Reason').reason),
         };
       }
+      case 'admin.product.bulk': {
+        const value = input('ProductBulkRequest');
+        const requiredCapability =
+          value.action === 'publish'
+            ? 'catalog.product.publish'
+            : value.action === 'unpublish'
+              ? 'catalog.product.unpublish'
+              : 'catalog.product.update';
+        if (!context.capabilities.includes(requiredCapability))
+          throw new DomainError('PermissionDenied');
+        if (new Set(value.items.map((item) => item.id)).size !== value.items.length)
+          throw new DomainError('ValidationError', { reasonCode: 'DuplicateProduct' });
+        if (value.action === 'set_brand' && !Object.prototype.hasOwnProperty.call(value, 'brandId'))
+          throw new DomainError('ValidationError', { reasonCode: 'BrandRequired' });
+        if (value.action === 'set_categories' && value.categoryIds === undefined)
+          throw new DomainError('ValidationError', { reasonCode: 'CategoriesRequired' });
+        if (
+          (value.action === 'publish' || value.action === 'unpublish') &&
+          (value.brandId !== undefined || value.categoryIds !== undefined)
+        )
+          throw new DomainError('ValidationError');
+        if (value.action === 'set_brand' && value.categoryIds !== undefined)
+          throw new DomainError('ValidationError');
+        if (value.action === 'set_categories' && value.brandId !== undefined)
+          throw new DomainError('ValidationError');
+
+        const items: Schemas['ProductAdmin'][] = [];
+        for (const item of value.items) {
+          if (value.action === 'publish') {
+            items.push(
+              await publish(
+                tx,
+                actor,
+                item.id,
+                item.version,
+                { policyVersion: 'product-publish-v1', reason: value.reason },
+                security.mediaOrigin,
+              ),
+            );
+            continue;
+          }
+          if (value.action === 'unpublish') {
+            const result = await catalog.transitionProduct(
+              tx,
+              actor,
+              item.id,
+              item.version,
+              'unpublished',
+              value.reason,
+            );
+            await refreshProduct(tx, item.id);
+            await appendEvent(
+              tx,
+              actor,
+              'catalog.product.unpublished.v1',
+              'Product',
+              item.id,
+              result.version,
+              { productId: item.id, productVersion: result.version, reasonCode: 'staff_request' },
+            );
+            items.push(result);
+            continue;
+          }
+          if (value.action === 'set_brand') {
+            const result = await catalog.updateProduct(tx, actor, item.id, item.version, {
+              brandId: value.brandId ?? null,
+            });
+            await changed(item.id, ['brandId']);
+            items.push(result);
+            continue;
+          }
+          const categoryIds = value.categoryIds ?? [];
+          const result = await catalog.updateProduct(tx, actor, item.id, item.version, {
+            categoryIds,
+            primaryCategoryId: categoryIds[0] ?? null,
+          });
+          await changed(item.id, ['categoryIds', 'primaryCategoryId']);
+          items.push(result);
+        }
+        return { body: { action: value.action, count: items.length, items } };
+      }
       case 'admin.product.create':
         return { body: await catalog.createProduct(tx, actor, input('ProductCreate')) };
       case 'admin.product.get':
