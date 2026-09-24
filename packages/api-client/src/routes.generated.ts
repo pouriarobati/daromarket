@@ -487,5 +487,17 @@ export const operationRoutes = {
   "admin.product.bulk": {
     "method": "POST",
     "path": "/api/v1/admin/products/bulk"
+  },
+  "admin.dataExchange.productExport": {
+    "method": "GET",
+    "path": "/api/v1/admin/data-exchange/products/export"
+  },
+  "admin.dataExchange.productImportPreview": {
+    "method": "POST",
+    "path": "/api/v1/admin/data-exchange/products/import/preview"
+  },
+  "admin.dataExchange.productImport": {
+    "method": "POST",
+    "path": "/api/v1/admin/data-exchange/products/import"
   }
 } as const;

@@ -311,6 +311,15 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
           </NavSection>
 
           <NavSection label="سیستم و دسترسی" icon="settings">
+            {can('catalog.product.read') && (
+              <MenuLink
+                item={{
+                  to: '/operations/import-export',
+                  label: 'Import / Export Center',
+                  icon: 'catalog',
+                }}
+              />
+            )}
             <FutureItem label="کاربران و نقش‌ها" note="Admin UX V2" />
             <FutureItem label="Audit و Jobها" note="Operations UX" />
           </NavSection>
