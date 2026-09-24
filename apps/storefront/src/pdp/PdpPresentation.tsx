@@ -40,15 +40,26 @@ function validComparison(offer: Offer): string | null {
 function OfferFacts({ offer }: { offer: Offer }) {
   const selling = validPrice(offer.selling);
   const comparison = validComparison(offer);
+  const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
   return (
     <section className="pdp__offer" aria-labelledby="pdp-offer-heading">
       <h2 id="pdp-offer-heading">وضعیت خرید</h2>
-      {selling ? (
+      {promotion ? (
+        <>
+          <p className="pdp__promotion-badge">
+            {offer.promotion?.label}
+            {offer.promotion?.percentageBps ? ' · ' + offer.promotion.percentageBps / 100 + '٪' : ''}
+          </p>
+          <p className="pdp__price">
+            قیمت داروتایم:{' '}
+            <strong><bdi>{promotion}</bdi> تومان</strong>
+          </p>
+          {selling && <p className="pdp__base-price">قیمت پایه: <del><bdi>{selling}</bdi> تومان</del></p>}
+        </>
+      ) : selling ? (
         <p className="pdp__price">
           قیمت پایه:{' '}
-          <strong>
-            <bdi>{selling}</bdi> تومان
-          </strong>
+          <strong><bdi>{selling}</bdi> تومان</strong>
         </p>
       ) : (
         <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>

@@ -1,0 +1,162 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import type { components } from '@daromarket/api-client';
+import { api } from '../api.js';
+import { StatusBadge, errorMessage } from '../merchandising/AdminUi.js';
+
+type S = components['schemas'];
+type Promotion = S['PromotionAdmin'];
+
+function localDateTime(value: string): string {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function percentToBps(value: string): number {
+  if (!/^(?:[1-9][0-9]?)(?:\.[0-9]{1,2})?$|^0\.(?:0[1-9]|[1-9][0-9]?)$/.test(value))
+    throw new Error('درصد باید بین ۰٫۰۱ تا ۹۹ با حداکثر دو رقم اعشار باشد.');
+  const [whole, fraction = ''] = value.split('.');
+  return Number(whole) * 100 + Number((fraction + '00').slice(0, 2));
+}
+
+function skuIds(value: string): string[] {
+  const ids = [...new Set(value.split(/[\s,]+/).map((item) => item.trim()).filter(Boolean))];
+  if (!ids.length) throw new Error('حداقل یک SKU ID وارد کنید.');
+  return ids;
+}
+function toman(value: S['Money'] | null): string {
+  if (!value) return '';
+  return (BigInt(value.minor) / 10n).toString();
+}
+
+function effectLabel(item: Promotion): string {
+  return item.effectType === 'percentage'
+    ? String((item.percentageBps ?? 0) / 100) + '٪'
+    : toman(item.fixedAmount) + ' تومان';
+}
+
+function phaseLabel(value: Promotion['phase']): string {
+  return ({ draft:'پیش‌نویس', scheduled:'زمان‌بندی‌شده', running:'در حال اجرا', expired:'پایان‌یافته', retired:'متوقف‌شده' })[value];
+}
+
+async function listPromotions(): Promise<Promotion[]> {
+  const page = await api.call('admin.promotion.list', { query: { limit: 100 } });
+  return page.items;
+}
+
+export function PromotionsAdmin({
+  id,
+  create = false,
+  capabilities,
+}: {
+  id?: string;
+  create?: boolean;
+  capabilities: string[];
+}) {
+  const navigate = useNavigate();
+  const canManage = capabilities.includes('promotion.manage');
+  const [items, setItems] = useState<Promotion[]>([]);
+  const [promotion, setPromotion] = useState<Promotion>();
+  const [error, setError] = useState('');
+  const [actionReason, setActionReason] = useState('');
+  async function refresh() {
+    if (id) setPromotion(await api.call('admin.promotion.get', { params: { id } }));
+    else if (!create) setItems(await listPromotions());
+  }
+
+  useEffect(() => {
+    void refresh().catch((reason) => setError(errorMessage(reason)));
+  }, [id, create]);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    const data = new FormData(event.currentTarget);
+    const effectType = String(data.get('effectType')) as 'percentage' | 'fixed_amount';
+    const value = String(data.get('value') ?? '').trim();
+    const body: S['PromotionWrite'] = {
+      name: String(data.get('name') ?? '').trim(),
+      effectType,
+      percentageBps: effectType === 'percentage' ? percentToBps(value) : null,
+      fixedAmount: effectType === 'fixed_amount' ? { amount: value, unit: 'toman' } : null,
+      startsAt: new Date(String(data.get('startsAt'))).toISOString(),
+      endsAt: new Date(String(data.get('endsAt'))).toISOString(),
+      skuIds: skuIds(String(data.get('skuIds') ?? '')),
+      reason: String(data.get('reason') ?? '').trim(),
+    };
+    if (!body.name || !body.reason) throw new Error('نام کمپین و دلیل تغییر اجباری است.');
+    if (promotion && id) {
+      setPromotion(await api.call('admin.promotion.update', { params: { id }, version: promotion.version, body }));
+    } else {
+      const created = await api.call('admin.promotion.create', { body });
+      await navigate('/marketing/promotions/' + created.id);
+    }
+  }
+  if (!id && !create) return (
+    <>
+      <div className="page-header">
+        <div><p className="breadcrumb">مارکتینگ / Promotion</p><h1>داروتایم</h1>
+          <p>کمپین‌های زمان‌دار SKU-level؛ قیمت پایه توسط Pricing دست‌نخورده می‌ماند.</p></div>
+        {canManage && <Link className="button button--primary" to="/marketing/promotions/new">+ ایجاد داروتایم</Link>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="data-table-wrap"><table className="data-table">
+        <thead><tr><th>نام</th><th>وضعیت</th><th>تخفیف</th><th>SKU</th><th>شروع</th><th>پایان</th><th></th></tr></thead>
+        <tbody>{items.map((item) => <tr key={item.id}>
+          <td><b>{item.name}</b><br/><small>DaroTime</small></td>
+          <td><StatusBadge status={item.status} /> <small>{phaseLabel(item.phase)}</small></td>
+          <td>{effectLabel(item)}</td><td>{item.skuIds.length}</td>
+          <td>{new Date(item.startsAt).toLocaleString('fa-IR')}</td>
+          <td>{new Date(item.endsAt).toLocaleString('fa-IR')}</td>
+          <td><Link className="table-action" to={'/marketing/promotions/' + item.id}>مدیریت</Link></td>
+        </tr>)}</tbody>
+      </table></div>
+    </>
+  );
+
+  if (id && !promotion) return <p>{error || 'در حال بارگذاری…'}</p>;
+  const current = promotion;
+  const defaultStart = current ? localDateTime(current.startsAt) : localDateTime(new Date().toISOString());
+  const defaultEnd = current ? localDateTime(current.endsAt) : localDateTime(new Date(Date.now()+86_400_000).toISOString());
+  return (
+    <>
+      <div className="page-header"><div>
+        <p className="breadcrumb"><Link to="/marketing/promotions">داروتایم</Link> / {create ? 'ایجاد' : current?.name}</p>
+        <h1>{create ? 'ایجاد کمپین داروتایم' : current?.name}</h1>
+        {current && <p>وضعیت: {phaseLabel(current.phase)} · Version {current.version}</p>}
+      </div></div>
+      {error && <p role="alert">{error}</p>}
+      {canManage && <form className="editor-form" onSubmit={(event) => void save(event).catch((reason) => setError(errorMessage(reason)))}>
+        <div className="form-grid">
+          <label>نام کمپین<input name="name" required defaultValue={current?.name ?? ''} /></label>
+          <label>نوع تخفیف<select name="effectType" defaultValue={current?.effectType ?? 'percentage'}>
+            <option value="percentage">درصدی</option><option value="fixed_amount">مبلغ ثابت</option>
+          </select></label>
+          <label>مقدار تخفیف<input name="value" required inputMode="decimal"
+            defaultValue={current ? (current.effectType === 'percentage' ? String((current.percentageBps ?? 0)/100) : toman(current.fixedAmount)) : ''} />
+            <small>برای درصد: 10 یا 12.5؛ برای مبلغ ثابت: تومان</small></label>
+          <label>شروع<input type="datetime-local" name="startsAt" required defaultValue={defaultStart} /></label>
+          <label>پایان<input type="datetime-local" name="endsAt" required defaultValue={defaultEnd} /></label>
+        </div>
+        <label>SKU IDها<textarea name="skuIds" required rows={8} defaultValue={current?.skuIds.join('\n') ?? ''} />
+          <small>هر SKU در یک خط یا جداشده با کاما؛ حداکثر ۵۰۰ SKU.</small></label>
+        <label>دلیل ایجاد/تغییر<input name="reason" required maxLength={500} /></label>
+        <button className="button button--primary" type="submit">{current ? 'ذخیره تغییرات' : 'ایجاد Draft'}</button>
+      </form>}
+      {current && canManage && current.status !== 'retired' && <section className="editor-form">
+        <h2>Lifecycle</h2>
+        <label>دلیل عملیات<input value={actionReason} onChange={(e) => setActionReason(e.currentTarget.value)} maxLength={500} /></label>
+        {current.status === 'draft' && <button className="button button--primary" type="button" disabled={!actionReason.trim()}
+          onClick={() => void api.call('admin.promotion.activate', { params:{id:current.id}, version:current.version, body:{reason:actionReason.trim()} })
+            .then((value) => { setPromotion(value); setActionReason(''); }, (reason) => setError(errorMessage(reason)))}>
+          فعال‌سازی / زمان‌بندی
+        </button>}
+        <button className="button" type="button" disabled={!actionReason.trim()}
+          onClick={() => void api.call('admin.promotion.retire', { params:{id:current.id}, version:current.version, body:{reason:actionReason.trim()} })
+            .then((value) => { setPromotion(value); setActionReason(''); }, (reason) => setError(errorMessage(reason)))}>
+          توقف کمپین
+        </button>
+      </section>}
+    </>
+  );
+}

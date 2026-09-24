@@ -29,7 +29,7 @@ catalog.product.read catalog.product.create catalog.product.update catalog.produ
 catalog.product.unpublish catalog.product.archive catalog.sku.manage
 catalog.category.read catalog.category.manage catalog.brand.read catalog.brand.manage
 catalog.attribute.read catalog.attribute.manage media.read media.upload media.manage
-pricing.read pricing.change inventory.read inventory.adjust order.read order.transition
+pricing.read pricing.change promotion.read promotion.manage inventory.read inventory.adjust order.read order.transition
 payment.read payment.reconcile customer.read customer.pii.read content.read content.edit
 content.review content.publish seo.read seo.manage staff.read staff.manage role.read
 role.manage staff.roles.assign audit.read operations.jobs.read operations.jobs.manage

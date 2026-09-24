@@ -37,6 +37,7 @@ const allowed = new Set([
   'taxonomy.category.changed.v1',
   'taxonomy.brand.changed.v1',
   'pricing.sku.changed.v1',
+  'promotion.campaign.changed.v1',
   'inventory.account.adjusted.v1',
   'media.processing.requested.v1',
   'media.cleanup.requested.v1',
@@ -57,6 +58,7 @@ const eventFields: Record<string, string[]> = {
     'changedFieldCodes',
   ],
   'pricing.sku.changed.v1': ['timelineId', 'skuId', 'timelineVersion', 'selectedRevisionId'],
+  'promotion.campaign.changed.v1': ['promotionId', 'promotionVersion', 'changeCode'],
   'inventory.account.adjusted.v1': ['accountId', 'accountVersion', 'operationId', 'movementIds'],
   'media.processing.requested.v1': [
     'assetId',

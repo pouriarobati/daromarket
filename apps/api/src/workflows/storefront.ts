@@ -15,6 +15,7 @@ import {
   activeCategories,
 } from '../modules/taxonomy/application.js';
 import { currentPrices } from '../modules/pricing/application.js';
+import { effectivePromotions } from '../modules/promotion/application.js';
 import { availability } from '../modules/inventory/application.js';
 import { searchProductIds } from '../modules/search/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
@@ -105,7 +106,13 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
   if (products.some((p) => p.status !== 'published')) throw new DomainError('ResourceNotFound');
   const skus = (await catalog.skus(tx, ids)).filter((s) => s.status === 'enabled'),
     skuIds = skus.map((s) => s.id);
-  const prices = new Map((await currentPrices(tx, skuIds)).map((p) => [p.skuId, p])),
+  const priceList = await currentPrices(tx, skuIds),
+    prices = new Map(priceList.map((p) => [p.skuId, p])),
+    promotions = await effectivePromotions(
+      tx,
+      priceList,
+      priceList[0]?.evaluatedAt ?? '1970-01-01T00:00:00.000Z',
+    ),
     stock = await availability(tx, skuIds);
   const brands = new Map(
     (
@@ -141,6 +148,7 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
               ],
               selling: price.selling,
               comparison: price.comparison,
+              promotion: promotions.get(s.id) ?? null,
               availability: stock.get(s.id) ?? 'unknown',
               evaluatedAt: price.evaluatedAt,
             },

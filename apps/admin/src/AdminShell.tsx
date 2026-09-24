@@ -115,7 +115,8 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
   const canContent = capabilities.includes('content.read');
   const catalogOpen =
     location.pathname.startsWith('/catalog/') || location.pathname.startsWith('/products/');
-  const reportsOpen = location.pathname === '/analytics' || location.pathname === '/marketing';
+  const reportsOpen =
+    location.pathname === '/analytics' || location.pathname.startsWith('/marketing');
 
   async function toggleFullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -172,11 +173,13 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             </>
           )}
 
-          {(canAnalytics || canMarketing) && (
+          {(canAnalytics || canMarketing || can('promotion.read')) && (
             <NavSection label="گزارش‌ها و مارکتینگ" icon="analytics" open={reportsOpen}>
               {canAnalytics && <MenuLink item={{ to: '/analytics', label: 'داشبورد آنالیتیکس', icon: 'analytics' }} />}
               {canMarketing && <MenuLink item={{ to: '/marketing', label: 'داشبورد مارکتینگ', icon: 'dashboard' }} />}
-              <FutureItem label="کمپین و تخفیف" note="Promotion Domain" />
+              {can('promotion.read') && (
+                <MenuLink item={{ to: '/marketing/promotions', label: 'داروتایم', icon: 'dashboard' }} />
+              )}
             </NavSection>
           )}
 

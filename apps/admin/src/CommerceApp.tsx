@@ -8,6 +8,7 @@ import { BrandEditor } from './merchandising/BrandEditor.js';
 import { CollectionsAdmin } from './merchandising/CollectionsAdmin.js';
 import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
+import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
 import { SearchToolbar } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
@@ -196,6 +197,12 @@ export function CommerceApp() {
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (
       <MarketingDashboard />
+    ) : location.pathname === '/marketing/promotions' ? (
+      <PromotionsAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/marketing/promotions/new' ? (
+      <PromotionsAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/marketing/promotions/') && id ? (
+      <PromotionsAdmin id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/home-template' ? (
       <HomeTemplateEditor capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/collections' ? (

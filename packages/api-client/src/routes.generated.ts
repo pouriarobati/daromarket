@@ -399,5 +399,29 @@ export const operationRoutes = {
   "storefront.home": {
     "method": "GET",
     "path": "/api/v1/storefront/home"
+  },
+  "admin.promotion.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/promotions"
+  },
+  "admin.promotion.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/promotions"
+  },
+  "admin.promotion.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/promotions/{id}"
+  },
+  "admin.promotion.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/promotions/{id}"
+  },
+  "admin.promotion.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/promotions/{id}/activate"
+  },
+  "admin.promotion.retire": {
+    "method": "POST",
+    "path": "/api/v1/admin/promotions/{id}/retire"
   }
 } as const;

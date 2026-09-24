@@ -202,3 +202,19 @@
     border-color: CanvasText;
   }
 }
+
+.pdp__promotion-badge {
+  inline-size: fit-content;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface));
+  color: var(--color-brand);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-medium);
+}
+
+.pdp__base-price {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}

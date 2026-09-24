@@ -25,6 +25,7 @@ import * as catalog from '../modules/catalog/application.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
 import * as taxonomy from '../modules/taxonomy/application.js';
 import * as pricing from '../modules/pricing/application.js';
+import * as promotion from '../modules/promotion/application.js';
 import * as inventory from '../modules/inventory/application.js';
 import * as seo from '../modules/seo/application.js';
 import * as productMedia from '../modules/catalog/media.js';
@@ -214,6 +215,18 @@ export function registerCommerce(
             input('MerchandisingCommand').reason,
           ),
         };
+      case 'admin.promotion.list':
+        return { body: await promotion.listPromotions(tx, query, cursor()) };
+      case 'admin.promotion.create':
+        return { body: await promotion.createPromotion(tx, actor, input('PromotionWrite')) };
+      case 'admin.promotion.get':
+        return { body: await promotion.getPromotion(tx, id) };
+      case 'admin.promotion.update':
+        return { body: await promotion.updatePromotion(tx, actor, id, expected, input('PromotionWrite')) };
+      case 'admin.promotion.activate':
+        return { body: await promotion.activatePromotion(tx, actor, id, expected, input('PromotionCommand').reason) };
+      case 'admin.promotion.retire':
+        return { body: await promotion.retirePromotion(tx, actor, id, expected, input('PromotionCommand').reason) };
       case 'admin.collection.create':
         return { body: await merchandising.createCollection(tx, actor, input('ProductCollectionCreate')) };
       case 'admin.collection.get':

@@ -14,7 +14,8 @@ type ViolationCode =
   | 'invalid-selling-money'
   | 'comparison-without-selling'
   | 'invalid-comparison-money'
-  | 'comparison-below-selling';
+  | 'comparison-below-selling'
+  | 'invalid-promotion';
 
 // Min-width ordering matches the grid transitions; the wide cap reflects the 80rem container.
 const PRODUCT_CARD_IMAGE_SIZES =
@@ -119,6 +120,34 @@ function isSaleEligibilityStatus(value: unknown): value is S['OfferView']['saleE
     value === 'restricted' ||
     value === 'rejected'
   );
+}
+
+function promotionMeta(
+  value: unknown,
+  sellingMinor: bigint | null,
+  productId: string,
+  requestId: string,
+): { label: string; effective: string; percent: string | null } | null {
+  if (value === null || value === undefined) return null;
+  if (!isRecord(value) || value.campaignType !== 'darotime' || value.label !== 'داروتایم') {
+    reportContractViolation(productId, requestId, 'invalid-promotion');
+    return null;
+  }
+  try {
+    const effectiveMoney = value.effectiveSelling as S['Money'];
+    const effectiveMinor = parseIrrMoney(effectiveMoney);
+    if (sellingMinor === null || effectiveMinor <= 0n || effectiveMinor >= sellingMinor)
+      throw new Error('invalid promotion price');
+    const bps = typeof value.percentageBps === 'number' ? value.percentageBps : null;
+    return {
+      label: 'داروتایم',
+      effective: formatSellableToman(effectiveMoney),
+      percent: bps === null ? null : String(bps / 100) + '٪',
+    };
+  } catch {
+    reportContractViolation(productId, requestId, 'invalid-promotion');
+    return null;
+  }
 }
 
 function availabilityMeta(
@@ -253,6 +282,7 @@ function CommercialFacts({
     }
   }
 
+  const promotion = promotionMeta(currentOffer?.promotion, sellingMinor, productId, requestId);
   const availability = availabilityMeta(currentOffer, productId, requestId);
 
   return (
@@ -262,8 +292,21 @@ function CommercialFacts({
           قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
         </p>
       )}
+      {promotion && (
+        <p className="product-card__promotion-badge">
+          {promotion.label}{promotion.percent ? ' · ' + promotion.percent : ''}
+        </p>
+      )}
       <p className="product-card__price">
-        {selling ? (
+        {promotion ? (
+          <>
+            <span>قیمت داروتایم</span>
+            <strong>
+              <bdi>{promotion.effective}</bdi> <small>تومان</small>
+            </strong>
+            {selling && <del className="product-card__base-price"><bdi>{selling}</bdi> تومان</del>}
+          </>
+        ) : selling ? (
           <>
             <span>قیمت پایه</span>
             <strong>

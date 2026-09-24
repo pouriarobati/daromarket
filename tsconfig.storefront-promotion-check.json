@@ -1,0 +1,15 @@
+{
+  "extends": "./apps/storefront/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": ".",
+    "ignoreDeprecations": "6.0",
+    "types": ["node"],
+    "typeRoots": ["./apps/storefront/node_modules/@types", "./apps/api/node_modules/@types"],
+    "paths": {
+      "@daromarket/api-client": ["packages/api-client/src/index.ts"],
+      "@daromarket/api-contracts": ["packages/api-contracts/src/index.ts"]
+    }
+  },
+  "include": ["apps/storefront/src/**/*.ts", "apps/storefront/src/**/*.tsx", "packages/api-client/src/**/*.ts", "packages/api-contracts/src/**/*.ts"]
+}

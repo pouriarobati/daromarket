@@ -17,6 +17,8 @@ export const permissions = [
   'media.manage',
   'pricing.read',
   'pricing.change',
+  'promotion.read',
+  'promotion.manage',
   'inventory.read',
   'inventory.adjust',
   'order.read',
@@ -59,7 +61,13 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
       'media.manage',
     ].includes(p),
   ),
-  pricing_manager: ['catalog.product.read', 'pricing.read', 'pricing.change'],
+  pricing_manager: [
+    'catalog.product.read',
+    'pricing.read',
+    'pricing.change',
+    'promotion.read',
+    'promotion.manage',
+  ],
   inventory_manager: ['catalog.product.read', 'inventory.read', 'inventory.adjust'],
   order_operator: ['order.read', 'order.transition', 'inventory.read', 'payment.read'],
   content_seo_manager: [

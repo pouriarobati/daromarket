@@ -1,0 +1,16 @@
+{
+  "extends": "./apps/api/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "rootDir": ".",
+    "ignoreDeprecations": "6.0",
+    "typeRoots": ["./apps/api/node_modules/@types"],
+    "paths": {
+      "@daromarket/api-contracts": ["packages/api-contracts/src/index.ts"]
+    }
+  },
+  "include": [
+    "apps/api/src/**/*.ts",
+    "packages/api-contracts/src/generated.ts"
+  ]
+}
