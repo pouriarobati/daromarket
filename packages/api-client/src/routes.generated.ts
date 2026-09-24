@@ -507,5 +507,13 @@ export const operationRoutes = {
   "admin.inventory.ledger": {
     "method": "GET",
     "path": "/api/v1/admin/inventory/ledger"
+  },
+  "admin.pricing.control": {
+    "method": "GET",
+    "path": "/api/v1/admin/pricing/control"
+  },
+  "admin.price.schedule": {
+    "method": "POST",
+    "path": "/api/v1/admin/price-timelines/{id}/schedule"
   }
 } as const;
