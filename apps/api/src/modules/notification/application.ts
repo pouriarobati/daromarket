@@ -1,0 +1,122 @@
+import { sql } from 'kysely';
+import type { TransactionContext } from '../../foundation/transaction.js';
+import { DomainError } from '../../foundation/domain-error.js';
+import type { Schemas } from '../../foundation/records.js';
+
+type Row = {
+  id: string;
+  severity: Schemas['AdminNotification']['severity'];
+  title: string;
+  body: string;
+  resource_type: string | null;
+  resource_id: string | null;
+  created_at: Date;
+  expires_at: Date | null;
+  read_at: Date | null;
+  dismissed_at: Date | null;
+};
+
+function view(row: Row): Schemas['AdminNotification'] {
+  return {
+    id: row.id,
+    severity: row.severity,
+    title: row.title,
+    body: row.body,
+    resourceType: row.resource_type,
+    resourceId: row.resource_id,
+    createdAt: row.created_at.toISOString(),
+    expiresAt: row.expires_at?.toISOString() ?? null,
+    readAt: row.read_at?.toISOString() ?? null,
+    dismissedAt: row.dismissed_at?.toISOString() ?? null,
+  };
+}
+
+export async function listNotifications(
+  tx: TransactionContext,
+  principalId: string,
+  capabilities: readonly string[],
+  query: Record<string, unknown>,
+): Promise<Schemas['AdminNotificationPage']> {
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 50;
+  const includeRead = query['includeRead'] === 'true';
+  const capabilityList = capabilities.length ? capabilities : ['__none__'];
+  const rows = (
+    await sql<Row>`
+      select n.id,n.severity,n.title,n.body,n.resource_type,n.resource_id,n.created_at,n.expires_at,
+        r.read_at,r.dismissed_at
+      from admin_notification n
+      left join admin_notification_receipt r
+        on r.notification_id=n.id and r.principal_id=${principalId}
+      where (n.recipient_principal_id is null or n.recipient_principal_id=${principalId})
+        and (n.audience_capability is null or n.audience_capability = any(${sql.val(capabilityList)}::text[]))
+        and (n.expires_at is null or n.expires_at>now())
+        and r.dismissed_at is null
+        and (${includeRead} or r.read_at is null)
+      order by n.created_at desc,n.id desc
+      limit ${limit}
+    `.execute(tx)
+  ).rows;
+  const unreadCount = (
+    await sql<{ count: string }>`
+      select count(*)::text as count
+      from admin_notification n
+      left join admin_notification_receipt r
+        on r.notification_id=n.id and r.principal_id=${principalId}
+      where (n.recipient_principal_id is null or n.recipient_principal_id=${principalId})
+        and (n.audience_capability is null or n.audience_capability = any(${sql.val(capabilityList)}::text[]))
+        and (n.expires_at is null or n.expires_at>now())
+        and r.dismissed_at is null and r.read_at is null
+    `.execute(tx)
+  ).rows[0]!.count;
+  return { items: rows.map(view), unreadCount: Number(unreadCount) };
+}
+
+export async function updateNotificationState(
+  tx: TransactionContext,
+  principalId: string,
+  capabilities: readonly string[],
+  id: string,
+  input: Schemas['AdminNotificationStateWrite'],
+): Promise<Schemas['AdminNotification']> {
+  const visible = await listNotifications(tx, principalId, capabilities, {
+    includeRead: true,
+    limit: 100,
+  });
+  if (!visible.items.some((item) => item.id === id)) throw new DomainError('ResourceNotFound');
+  await sql`
+    insert into admin_notification_receipt(notification_id,principal_id,read_at,dismissed_at)
+    values(
+      ${id},${principalId},
+      case when ${input.state} in ('read','dismissed') then now() else null end,
+      case when ${input.state}='dismissed' then now() else null end
+    )
+    on conflict(notification_id,principal_id) do update
+      set read_at=case
+        when ${input.state} in ('read','dismissed')
+        then coalesce(admin_notification_receipt.read_at,now())
+        else admin_notification_receipt.read_at end,
+      dismissed_at=case
+        when ${input.state}='dismissed' then now()
+        else admin_notification_receipt.dismissed_at end
+  `.execute(tx);
+  const result = await listNotifications(tx, principalId, capabilities, {
+    includeRead: true,
+    limit: 100,
+  });
+  const item = result.items.find((entry) => entry.id === id);
+  if (!item) {
+    const row = (
+      await sql<Row>`
+        select n.id,n.severity,n.title,n.body,n.resource_type,n.resource_id,n.created_at,n.expires_at,
+          r.read_at,r.dismissed_at
+        from admin_notification n
+        join admin_notification_receipt r
+          on r.notification_id=n.id and r.principal_id=${principalId}
+        where n.id=${id}
+      `.execute(tx)
+    ).rows[0];
+    if (!row) throw new DomainError('ResourceNotFound');
+    return view(row);
+  }
+  return item;
+}

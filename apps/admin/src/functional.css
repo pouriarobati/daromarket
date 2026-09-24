@@ -1791,3 +1791,63 @@ progress {
   min-width: 220px;
   min-height: 96px;
 }
+
+.notification-center__counter {
+  display: grid;
+  gap: 2px;
+  min-width: 110px;
+  text-align: center;
+}
+.notification-center__counter b {
+  font-size: 1.4rem;
+}
+.notification-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.notification-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+}
+.notification-card--unread {
+  box-shadow: inset -3px 0 0 #626dd7;
+}
+.notification-card h2 {
+  margin: 6px 0;
+  font-size: 1rem;
+}
+.notification-card p {
+  margin: 0 0 8px;
+}
+.notification-card small {
+  color: #858b97;
+}
+.notification-severity {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+.notification-bell {
+  position: relative;
+  text-decoration: none;
+}
+.notification-bell small {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: #2f3a8f;
+  color: white;
+  font-size: 0.65rem;
+  text-align: center;
+}

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
+import { NotificationBell } from './NotificationCenter.js';
 
 type ShellProps = {
   children: ReactNode;
@@ -345,6 +346,9 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 item={{ to: '/operations/audit', label: 'Admin Audit Log', icon: 'analytics' }}
               />
             )}
+            <MenuLink
+              item={{ to: '/notifications', label: 'Admin Notification Center', icon: 'settings' }}
+            />
             <FutureItem label="Jobها" note="Operations UX" />
           </NavSection>
         </nav>
@@ -362,6 +366,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
           </button>
 
           <div className="admin-topbar__actions">
+            <NotificationBell />
             <button
               type="button"
               className="admin-topbar__icon-button"
