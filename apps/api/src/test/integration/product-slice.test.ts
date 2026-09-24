@@ -52,6 +52,7 @@ await test(
     const media = mediaApplication(db, config.storage, security);
     const worker = await startOutbox(db, boss, media, logger);
     const suffix = randomUUID().slice(0, 8);
+    const networkAddress = '2001:db8:' + suffix.slice(0, 4) + ':' + suffix.slice(4, 8) + '::1';
     const password = randomBytes(24).toString('base64url');
     const cookies = new Map<string, string>();
     let csrf = '';
@@ -65,6 +66,7 @@ await test(
       const r = await api.inject({
         method,
         url,
+        remoteAddress: networkAddress,
         headers: {
           ...(url.startsWith('/api/v1/admin/') ? { origin: security.adminOrigin } : {}),
           cookie: [...cookies].map(([k, v]) => k + '=' + v).join('; '),
@@ -144,8 +146,16 @@ await test(
     try {
       assert.equal((await request('GET', '/api/v1/admin/products')).statusCode, 401);
       const principal = await login([...permissions]);
-      const initialAnalytics = await ok('AnalyticsDashboard', 'GET', '/api/v1/admin/reporting/analytics');
-      const initialMarketing = await ok('MarketingDashboard', 'GET', '/api/v1/admin/reporting/marketing');
+      const initialAnalytics = await ok(
+        'AnalyticsDashboard',
+        'GET',
+        '/api/v1/admin/reporting/analytics',
+      );
+      const initialMarketing = await ok(
+        'MarketingDashboard',
+        'GET',
+        '/api/v1/admin/reporting/marketing',
+      );
       assert.ok(Number.isInteger(initialAnalytics.productsTotal));
       assert.ok(Number.isInteger(initialAnalytics.availableUnits));
       assert.ok(Number.isInteger(initialMarketing.activeBrands));
@@ -540,13 +550,14 @@ await test(
       assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
       assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
       assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
+      const normalizedSearchQuery = 'آزمايشی ' + suffix;
       const search = await ok(
         'SearchPage',
         'GET',
-        '/api/v1/storefront/search/products?q=' + encodeURIComponent('آزمايشی'),
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent(normalizedSearchQuery),
       );
       assert.equal(search.queryState, 'results');
-      assert.equal(search.normalizedQuery, 'آزمایشی');
+      assert.equal(search.normalizedQuery, 'آزمایشی ' + suffix);
       assert.ok(search.items.some((item) => item.id === product.id));
       assert.equal(
         search.items.find((item) => item.id === product.id)!.offer?.selling?.minor,
@@ -555,7 +566,8 @@ await test(
       const prefixSearch = await ok(
         'SearchPage',
         'GET',
-        '/api/v1/storefront/search/products?q=' + encodeURIComponent('محصول آز'),
+        '/api/v1/storefront/search/products?q=' +
+          encodeURIComponent('محصول آزمایشی ' + suffix.slice(0, 6)),
       );
       assert.ok(prefixSearch.items.some((item) => item.id === product.id));
       const prefixPlan = await db.transaction().execute(async (tx) => {
