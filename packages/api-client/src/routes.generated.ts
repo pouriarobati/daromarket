@@ -483,5 +483,9 @@ export const operationRoutes = {
   "admin.homeTemplate.schedule.cancel": {
     "method": "POST",
     "path": "/api/v1/admin/merchandising/home-template/schedule/cancel"
+  },
+  "admin.product.bulk": {
+    "method": "POST",
+    "path": "/api/v1/admin/products/bulk"
   }
 } as const;

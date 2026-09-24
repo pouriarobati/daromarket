@@ -56,7 +56,9 @@ await test(
       await sql`update home_template_revision
         set state='draft',published_at=null,published_by=null
         where id=${template.draft_revision_id}`.execute(db);
-      await sql`delete from home_section where revision_id=${template.draft_revision_id}`.execute(db);
+      await sql`delete from home_section where revision_id=${template.draft_revision_id}`.execute(
+        db,
+      );
     }
     await resetHomepageFixture();
     const telemetry = initializeTelemetry(config, 'api');
@@ -321,6 +323,49 @@ await test(
       const noCategory = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Missing category ' + suffix,
       });
+      const bulkFirst = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'Bulk first ' + suffix,
+      });
+      let bulkSecond = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'Bulk second ' + suffix,
+      });
+      const bulkBrand = await ok('ProductBulkResult', 'POST', '/api/v1/admin/products/bulk', {
+        items: [{ id: bulkFirst.id, version: bulkFirst.version }],
+        action: 'set_brand',
+        brandId: brand.id,
+        reason: 'Bulk integration brand',
+      });
+      assert.equal(bulkBrand.count, 1);
+      assert.equal(bulkBrand.items[0]?.brandId, brand.id);
+      bulkSecond = await ok(
+        'ProductAdmin',
+        'PATCH',
+        '/api/v1/admin/products/' + bulkSecond.id,
+        { shortDescription: 'Advance version before stale bulk request' },
+        bulkSecond.version,
+      );
+      const beforeAtomic = await ok(
+        'ProductAdmin',
+        'GET',
+        '/api/v1/admin/products/' + bulkFirst.id,
+      );
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/products/bulk', {
+            items: [
+              { id: bulkFirst.id, version: beforeAtomic.version },
+              { id: bulkSecond.id, version: '1' },
+            ],
+            action: 'set_categories',
+            categoryIds: [category.id],
+            reason: 'Atomic stale version check',
+          })
+        ).statusCode,
+        412,
+      );
+      const afterAtomic = await ok('ProductAdmin', 'GET', '/api/v1/admin/products/' + bulkFirst.id);
+      assert.deepEqual(afterAtomic.categoryIds, beforeAtomic.categoryIds);
+      assert.equal(afterAtomic.version, beforeAtomic.version);
       assert.equal(
         (
           await request('POST', '/api/v1/admin/routes', {
