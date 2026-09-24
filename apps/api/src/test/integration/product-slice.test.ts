@@ -346,6 +346,10 @@ await test(
         path: '/product/test-' + suffix + '/',
         reason: 'Test product route',
       });
+      const seoControl = await ok('SeoControlPage', 'GET', '/api/v1/admin/seo/control');
+      assert.ok(
+        seoControl.items.some((item) => item.routeId === route.id && item.path === route.path),
+      );
       let ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
       assert.equal(ready.ready, false);
       assert.ok(ready.blockingIssues.some((r) => r.code === 'sku.active_required'));

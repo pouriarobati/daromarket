@@ -953,6 +953,8 @@ export function registerCommerce(
         };
       case 'admin.inventory.movements':
         return { body: await inventory.movements(tx, id, query, cursor()) };
+      case 'admin.seo.control':
+        return { body: await seo.controlCenter(tx) };
       case 'admin.seo.namespaces':
         return { body: await seo.namespaces(tx) };
       case 'admin.seo.owner': {
