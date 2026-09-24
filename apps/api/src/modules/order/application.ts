@@ -1,0 +1,217 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+import { DomainError, requireVersion } from '../../foundation/domain-error.js';
+import { audit, type Schemas } from '../../foundation/records.js';
+
+type Status = Schemas['OrderAdmin']['status'];
+
+const transitions: Record<Status, readonly Status[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+type OrderRow = {
+  id: string;
+  version: string;
+  order_number: string;
+  customer_id: string | null;
+  customer_name: string | null;
+  customer_phone: string | null;
+  customer_email: string | null;
+  status: Status;
+  payment_status: Schemas['OrderAdmin']['paymentStatus'];
+  fulfillment_status: Schemas['OrderAdmin']['fulfillmentStatus'];
+  subtotal_irr: string;
+  discount_irr: string;
+  shipping_irr: string;
+  total_irr: string;
+  created_at: Date;
+  updated_at: Date;
+};
+
+function view(row: OrderRow): Schemas['OrderAdmin'] {
+  return {
+    id: row.id,
+    version: String(row.version),
+    orderNumber: row.order_number,
+    customerId: row.customer_id,
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    customerEmail: row.customer_email,
+    status: row.status,
+    paymentStatus: row.payment_status,
+    fulfillmentStatus: row.fulfillment_status,
+    subtotalIrr: String(row.subtotal_irr),
+    discountIrr: String(row.discount_irr),
+    shippingIrr: String(row.shipping_irr),
+    totalIrr: String(row.total_irr),
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export async function listOrders(
+  tx: TransactionContext,
+  query: Record<string, unknown>,
+): Promise<Schemas['OrderAdminPage']> {
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
+  const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+  const status = typeof query['status'] === 'string' ? query['status'] : '';
+  const rows = (
+    await sql<OrderRow>`
+      select id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
+        status,payment_status,fulfillment_status,subtotal_irr::text,discount_irr::text,
+        shipping_irr::text,total_irr::text,created_at,updated_at
+      from commerce_order
+      where (${q}='' or order_number ilike '%' || ${q} || '%'
+        or coalesce(customer_name,'') ilike '%' || ${q} || '%'
+        or coalesce(customer_phone,'') ilike '%' || ${q} || '%'
+        or coalesce(customer_email,'') ilike '%' || ${q} || '%')
+        and (${status}='' or status=${status})
+      order by created_at desc,id desc
+      limit ${limit}
+    `.execute(tx)
+  ).rows;
+  return { items: rows.map(view) };
+}
+
+export async function getOrder(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['OrderDetailAdmin']> {
+  const row = (
+    await sql<OrderRow>`
+      select id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
+        status,payment_status,fulfillment_status,subtotal_irr::text,discount_irr::text,
+        shipping_irr::text,total_irr::text,created_at,updated_at
+      from commerce_order where id=${id}
+    `.execute(tx)
+  ).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  const lines = (
+    await sql<{
+      id: string;
+      product_id: string | null;
+      sku_id: string | null;
+      title: string;
+      sku_code: string | null;
+      quantity: number;
+      unit_price_irr: string;
+      line_total_irr: string;
+      position: number;
+    }>`
+      select id,product_id,sku_id,title,sku_code,quantity,unit_price_irr::text,line_total_irr::text,position
+      from commerce_order_line where order_id=${id} order by position asc
+    `.execute(tx)
+  ).rows.map((line) => ({
+    id: line.id,
+    productId: line.product_id,
+    skuId: line.sku_id,
+    title: line.title,
+    skuCode: line.sku_code,
+    quantity: line.quantity,
+    unitPriceIrr: String(line.unit_price_irr),
+    lineTotalIrr: String(line.line_total_irr),
+    position: line.position,
+  }));
+  const history = (
+    await sql<{
+      id: string;
+      from_status: Status | null;
+      to_status: Status;
+      reason: string;
+      occurred_at: Date;
+    }>`
+      select id,from_status,to_status,reason,occurred_at
+      from order_status_history where order_id=${id} order by occurred_at desc,id desc
+    `.execute(tx)
+  ).rows.map((entry) => ({
+    id: entry.id,
+    fromStatus: entry.from_status,
+    toStatus: entry.to_status,
+    reason: entry.reason,
+    occurredAt: entry.occurred_at.toISOString(),
+  }));
+  const notes = (
+    await sql<{ id: string; body: string; created_at: Date }>`
+      select id,body,created_at from order_note
+      where order_id=${id} order by created_at desc,id desc
+    `.execute(tx)
+  ).rows.map((note) => ({
+    id: note.id,
+    body: note.body,
+    createdAt: note.created_at.toISOString(),
+  }));
+  return { ...view(row), lines, history, notes };
+}
+
+export async function transitionOrder(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['OrderTransition'],
+): Promise<Schemas['OrderDetailAdmin']> {
+  const current = await getOrder(tx, id);
+  requireVersion(current.version, expected);
+  if (!transitions[current.status].includes(input.status))
+    throw new DomainError('InvalidStateTransition');
+  const fulfillment =
+    input.status === 'processing'
+      ? 'processing'
+      : input.status === 'shipped'
+        ? 'shipped'
+        : input.status === 'delivered'
+          ? 'delivered'
+          : input.status === 'cancelled'
+            ? 'cancelled'
+            : current.fulfillmentStatus;
+  await sql`
+    update commerce_order
+    set status=${input.status},fulfillment_status=${fulfillment},
+      version=version+1,updated_at=now()
+    where id=${id}
+  `.execute(tx);
+  await sql`
+    insert into order_status_history(
+      id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code
+    ) values(
+      ${randomUUID()},${id},${current.status},${input.status},${input.reason},
+      ${actor.principalId},${actor.serviceCode}
+    )
+  `.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'order.transition',
+    'Order',
+    id,
+    ['status', 'fulfillment_status'],
+    input.reason,
+  );
+  return getOrder(tx, id);
+}
+
+export async function addOrderNote(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  input: Schemas['OrderNoteWrite'],
+): Promise<Schemas['OrderNoteAdmin']> {
+  await getOrder(tx, id);
+  const noteId = randomUUID();
+  const row = (
+    await sql<{ id: string; body: string; created_at: Date }>`
+      insert into order_note(id,order_id,body,actor_principal_id,actor_service_code)
+      values(${noteId},${id},${input.body},${actor.principalId},${actor.serviceCode})
+      returning id,body,created_at
+    `.execute(tx)
+  ).rows[0]!;
+  await audit(tx, actor, 'order.note.add', 'Order', id, ['note'], null);
+  return { id: row.id, body: row.body, createdAt: row.created_at.toISOString() };
+}

@@ -515,5 +515,21 @@ export const operationRoutes = {
   "admin.price.schedule": {
     "method": "POST",
     "path": "/api/v1/admin/price-timelines/{id}/schedule"
+  },
+  "admin.order.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/orders"
+  },
+  "admin.order.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/orders/{id}"
+  },
+  "admin.order.transition": {
+    "method": "POST",
+    "path": "/api/v1/admin/orders/{id}/transition"
+  },
+  "admin.order.note": {
+    "method": "POST",
+    "path": "/api/v1/admin/orders/{id}/notes"
   }
 } as const;
