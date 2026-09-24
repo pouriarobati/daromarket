@@ -300,6 +300,36 @@ await test(
         { reason: 'Test activation' },
         category.version,
       );
+      const importCsv =
+        'title,shortDescription,brandId,categoryIds,primaryCategoryId\r\n' +
+        ['Imported ' + suffix, 'Imported by integration', brand.id, category.id, category.id]
+          .map((value) => '"' + value.replaceAll('"', '""') + '"')
+          .join(',') +
+        '\r\n';
+      const importPreview = await ok(
+        'ProductImportPreview',
+        'POST',
+        '/api/v1/admin/data-exchange/products/import/preview',
+        { csv: importCsv },
+      );
+      assert.equal(importPreview.valid, true);
+      assert.equal(importPreview.validCount, 1);
+      const imported = await ok(
+        'ProductImportResult',
+        'POST',
+        '/api/v1/admin/data-exchange/products/import',
+        { csv: importCsv, reason: 'Integration import' },
+      );
+      assert.equal(imported.count, 1);
+      assert.equal(imported.items[0]?.brandId, brand.id);
+      const exported = await ok(
+        'ProductExportView',
+        'GET',
+        '/api/v1/admin/data-exchange/products/export',
+      );
+      assert.ok(exported.content.includes('Imported ' + suffix));
+      assert.ok(exported.count >= 1);
+
       let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'محصول آزمایشی ' + suffix,
         brandId: brand.id,

@@ -10,6 +10,7 @@ import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
 import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
+import { ImportExportCenter } from './operations/ImportExportCenter.js';
 import { AdminFileInput, SearchToolbar, StatusBadge } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
@@ -197,7 +198,9 @@ export function CommerceApp() {
       </main>
     );
   const page =
-    location.pathname === '/analytics' ? (
+    location.pathname === '/operations/import-export' ? (
+      <ImportExportCenter capabilities={session.capabilities} />
+    ) : location.pathname === '/analytics' ? (
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (
       <MarketingDashboard />

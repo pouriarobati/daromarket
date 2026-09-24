@@ -49,6 +49,7 @@ import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
 import * as reporting from '../modules/reporting/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
+import * as dataExchange from '../modules/data-exchange/application.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -162,12 +163,25 @@ export function registerCommerce(
       op.startsWith('admin.sku') ||
       op.startsWith('admin.brand') ||
       op.startsWith('admin.category') ||
-      op.startsWith('admin.seo')
+      op.startsWith('admin.seo') ||
+      op.startsWith('admin.dataExchange')
     )
       await lockDiscovery(tx);
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.dataExchange.productExport':
+        return { body: await dataExchange.exportProducts(tx) };
+      case 'admin.dataExchange.productImportPreview':
+        return {
+          body: await dataExchange.previewProductImport(tx, input('ProductImportRequest').csv),
+        };
+      case 'admin.dataExchange.productImport': {
+        const value = input('ProductImportExecute');
+        return {
+          body: await dataExchange.importProducts(tx, actor, value.csv, value.reason),
+        };
+      }
       case 'admin.reporting.analytics':
         return { body: await reporting.analytics(tx) };
       case 'admin.reporting.marketing':
