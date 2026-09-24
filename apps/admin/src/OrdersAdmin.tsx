@@ -1,0 +1,303 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { CommerceError, type components } from '@daromarket/api-client';
+import { api } from './api.js';
+import { StatusBadge } from './merchandising/AdminUi.js';
+
+type S = components['schemas'];
+
+const transitions: Record<S['OrderAdmin']['status'], S['OrderAdmin']['status'][]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+function toman(irr: string) {
+  const value = BigInt(irr);
+  return new Intl.NumberFormat('fa-IR').format(value / 10n) + ' تومان';
+}
+
+function errorText(error: unknown) {
+  if (error instanceof CommerceError) {
+    if (error.code === 'PreconditionFailed') return 'سفارش تغییر کرده است؛ اطلاعات را تازه کنید.';
+    if (error.code === 'InvalidStateTransition') return 'این تغییر وضعیت مجاز نیست.';
+    if (error.code === 'PermissionDenied') return 'اجازه انجام این عملیات را ندارید.';
+  }
+  return 'انجام درخواست ممکن نشد.';
+}
+
+export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: string[] }) {
+  const [orders, setOrders] = useState<S['OrderAdmin'][]>([]);
+  const [detail, setDetail] = useState<S['OrderDetailAdmin']>();
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const canTransition = capabilities.includes('order.transition');
+
+  async function loadList() {
+    const result = await api.call('admin.order.list', {
+      query: {
+        limit: 100,
+        ...(query ? { q: query } : {}),
+        ...(status ? { status: status as S['OrderAdmin']['status'] } : {}),
+      },
+    });
+    setOrders(result.items);
+  }
+
+  async function loadDetail() {
+    if (!id) return;
+    setDetail(await api.call('admin.order.get', { params: { id } }));
+  }
+
+  useEffect(() => {
+    void (id ? loadDetail() : loadList()).catch((failure) => setError(errorText(failure)));
+  }, [id]);
+
+  if (id) {
+    if (!detail) return <p role="status">{error || 'در حال دریافت سفارش…'}</p>;
+    return (
+      <div className="order-workspace">
+        <div className="page-header">
+          <div>
+            <p className="breadcrumb">
+              <Link to="/orders">سفارش‌ها</Link> / {detail.orderNumber}
+            </p>
+            <h1>سفارش {detail.orderNumber}</h1>
+            <p>
+              {detail.customerName || 'مشتری ناشناس'} ·{' '}
+              {detail.customerPhone || detail.customerEmail || '-'}
+            </p>
+          </div>
+          <div className="status-row">
+            <StatusBadge status={detail.status} />
+            <StatusBadge status={detail.paymentStatus} />
+            <StatusBadge status={detail.fulfillmentStatus} />
+          </div>
+        </div>
+
+        {error && <p role="alert">{error}</p>}
+        {message && <p role="status">{message}</p>}
+
+        <section className="admin-card">
+          <h2>خلاصه مالی</h2>
+          <div className="metric-grid">
+            <div>
+              <span>جمع کالا</span>
+              <b>{toman(detail.subtotalIrr)}</b>
+            </div>
+            <div>
+              <span>تخفیف</span>
+              <b>{toman(detail.discountIrr)}</b>
+            </div>
+            <div>
+              <span>ارسال</span>
+              <b>{toman(detail.shippingIrr)}</b>
+            </div>
+            <div>
+              <span>مبلغ نهایی</span>
+              <b>{toman(detail.totalIrr)}</b>
+            </div>
+          </div>
+        </section>
+
+        <section className="admin-card">
+          <h2>اقلام سفارش</h2>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>محصول</th>
+                  <th>SKU</th>
+                  <th>تعداد</th>
+                  <th>قیمت واحد</th>
+                  <th>جمع</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.lines.map((line) => (
+                  <tr key={line.id}>
+                    <td>{line.title}</td>
+                    <td>{line.skuCode || '-'}</td>
+                    <td>{line.quantity}</td>
+                    <td>{toman(line.unitPriceIrr)}</td>
+                    <td>{toman(line.lineTotalIrr)}</td>
+                  </tr>
+                ))}
+                {!detail.lines.length && (
+                  <tr>
+                    <td colSpan={5}>آیتمی ثبت نشده است.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {canTransition && transitions[detail.status].length > 0 && (
+          <section className="admin-card">
+            <h2>تغییر وضعیت</h2>
+            <div className="inline-controls">
+              {transitions[detail.status].map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  onClick={() => {
+                    const reason = window.prompt('دلیل تغییر وضعیت را وارد کنید:');
+                    if (!reason?.trim()) return;
+                    setError('');
+                    void api
+                      .call('admin.order.transition', {
+                        params: { id: detail.id },
+                        version: detail.version,
+                        body: { status: target, reason: reason.trim() },
+                      })
+                      .then((next) => {
+                        setDetail(next);
+                        setMessage('وضعیت سفارش به‌روزرسانی شد.');
+                      })
+                      .catch((failure) => setError(errorText(failure)));
+                  }}
+                >
+                  {target}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="admin-card">
+          <h2>یادداشت‌های داخلی</h2>
+          {canTransition && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const body = String(form.get('body') || '').trim();
+                if (!body) return;
+                setError('');
+                void api
+                  .call('admin.order.note', { params: { id: detail.id }, body: { body } })
+                  .then(async () => {
+                    event.currentTarget.reset();
+                    await loadDetail();
+                    setMessage('یادداشت ثبت شد.');
+                  })
+                  .catch((failure) => setError(errorText(failure)));
+              }}
+            >
+              <textarea name="body" rows={3} maxLength={4000} required />
+              <button type="submit">ثبت یادداشت</button>
+            </form>
+          )}
+          <ul className="timeline-list">
+            {detail.notes.map((note) => (
+              <li key={note.id}>
+                <b>{new Date(note.createdAt).toLocaleString('fa-IR')}</b>
+                <span>{note.body}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="admin-card">
+          <h2>تاریخچه وضعیت</h2>
+          <ul className="timeline-list">
+            {detail.history.map((entry) => (
+              <li key={entry.id}>
+                <b>
+                  {entry.fromStatus || 'شروع'} → {entry.toStatus}
+                </b>
+                <span>{entry.reason}</span>
+                <small>{new Date(entry.occurredAt).toLocaleString('fa-IR')}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="order-workspace">
+      <div className="page-header">
+        <div>
+          <h1>Order Operations Workspace</h1>
+          <p>مدیریت سفارش‌ها، وضعیت اجرا و رسیدگی اپراتوری.</p>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <form
+        className="search-toolbar"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void loadList().catch((failure) => setError(errorText(failure)));
+        }}
+      >
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="شماره سفارش، نام، موبایل یا ایمیل"
+        />
+        <select value={status} onChange={(event) => setStatus(event.target.value)}>
+          <option value="">همه وضعیت‌ها</option>
+          {Object.keys(transitions).map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+        <button type="submit">جستجو</button>
+      </form>
+      <div className="data-table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>شماره</th>
+              <th>مشتری</th>
+              <th>وضعیت</th>
+              <th>پرداخت</th>
+              <th>مبلغ</th>
+              <th>زمان</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => (
+              <tr key={order.id}>
+                <td>
+                  <b>{order.orderNumber}</b>
+                </td>
+                <td>{order.customerName || order.customerPhone || order.customerEmail || '-'}</td>
+                <td>
+                  <StatusBadge status={order.status} />
+                </td>
+                <td>
+                  <StatusBadge status={order.paymentStatus} />
+                </td>
+                <td>{toman(order.totalIrr)}</td>
+                <td>{new Date(order.createdAt).toLocaleString('fa-IR')}</td>
+                <td>
+                  <Link className="table-action" to={'/orders/' + order.id}>
+                    باز کردن
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {!orders.length && (
+              <tr>
+                <td colSpan={7}>
+                  <div className="table-empty">سفارشی پیدا نشد.</div>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

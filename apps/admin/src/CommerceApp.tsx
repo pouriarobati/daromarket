@@ -10,6 +10,7 @@ import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
 import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
 import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
 import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
+import { OrdersAdmin } from './OrdersAdmin.js';
 import { ImportExportCenter } from './operations/ImportExportCenter.js';
 import { SeoControlCenter } from './seo/SeoControlCenter.js';
 import { InventoryLedger } from './inventory/InventoryLedger.js';
@@ -216,6 +217,10 @@ export function CommerceApp() {
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (
       <MarketingDashboard />
+    ) : location.pathname === '/orders' ? (
+      <OrdersAdmin capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/orders/') && id ? (
+      <OrdersAdmin id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/marketing/promotions' ? (
       <PromotionsAdmin capabilities={session.capabilities} />
     ) : location.pathname === '/marketing/promotions/new' ? (

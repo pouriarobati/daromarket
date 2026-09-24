@@ -50,6 +50,7 @@ import * as operations from '../modules/operations/application.js';
 import * as reporting from '../modules/reporting/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
+import * as order from '../modules/order/application.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -170,6 +171,16 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.order.list':
+        return { body: await order.listOrders(tx, query) };
+      case 'admin.order.get':
+        return { body: await order.getOrder(tx, id) };
+      case 'admin.order.transition':
+        return {
+          body: await order.transitionOrder(tx, actor, id, expected, input('OrderTransition')),
+        };
+      case 'admin.order.note':
+        return { body: await order.addOrderNote(tx, actor, id, input('OrderNoteWrite')) };
       case 'admin.dataExchange.productExport':
         return { body: await dataExchange.exportProducts(tx) };
       case 'admin.dataExchange.productImportPreview':

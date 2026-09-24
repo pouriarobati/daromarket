@@ -319,7 +319,9 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 }}
               />
             )}
-            <FutureItem label="سفارش‌ها" note="Commerce Activation" />
+            {can('order.read') && (
+              <MenuLink item={{ to: '/orders', label: 'سفارش‌ها', icon: 'orders' }} />
+            )}
             <FutureItem label="مشتریان" note="Customer Domain" />
             <FutureItem label="پرداخت‌ها" note="Payment Domain" />
           </NavSection>
