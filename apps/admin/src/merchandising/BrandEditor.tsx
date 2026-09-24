@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import {
+  AdminFileInput,
   AdminForm,
   AdminInput,
   StatusBadge,
@@ -76,7 +77,7 @@ export function BrandEditor({
         <div>
           <p className="breadcrumb">کاتالوگ / برندها</p>
           <h1>{editing ? 'ویرایش برند' : 'ایجاد برند'}</h1>
-          <p>اطلاعات برند، لوگو و URL برند پیج از همین صفحه مدیریت می‌شود.</p>
+          <p>اطلاعات برند، لوگو و نشانی عمومی صفحه برند از همین صفحه مدیریت می‌شود.</p>
           {brand && (
             <div className="status-row">
               <StatusBadge status={brand.status} />
@@ -175,26 +176,29 @@ export function BrandEditor({
             {canSeo && (
               <AdminInput
                 name="slug"
-                label="Slug برند"
+                label="اسلاگ برند"
                 defaultValue={currentSlug}
                 required={false}
               />
             )}
           </div>
           <label>
-            توضیحات برند برای Brand Page
+            توضیحات صفحه برند
             <textarea name="description" defaultValue={brand?.description ?? ''} maxLength={4000} />
           </label>
           {canUpload && (
-            <label>
-              لوگوی برند
-              <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" />
+            <div>
+              <AdminFileInput
+                name="logo"
+                label="لوگوی برند"
+                accept="image/png,image/jpeg,image/webp"
+              />
               <small>
                 {brand?.mediaAssetId
                   ? 'لوگوی فعلی ثبت شده است؛ انتخاب فایل جدید آن را جایگزین می‌کند.'
                   : 'PNG، JPEG یا WebP تا ۱۰ مگابایت.'}
               </small>
-            </label>
+            </div>
           )}
           {route && <p className="muted" dir="ltr">{route.path}</p>}
         </AdminForm>

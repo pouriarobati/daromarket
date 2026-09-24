@@ -4,6 +4,7 @@ import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { allBrands, allCategories, allCollections } from './data.js';
 import {
+  AdminFileInput,
   AdminForm,
   AdminInput,
   StatusBadge,
@@ -15,6 +16,14 @@ import {
 
 type S = components['schemas'];
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const sortModeLabels: Record<string, string> = {
+  manual: 'ترتیب دستی',
+  newest: 'جدیدترین',
+  price_asc: 'قیمت کم به زیاد',
+  price_desc: 'قیمت زیاد به کم',
+  discount_desc: 'بیشترین درصد تخفیف',
+  name_asc: 'نام محصول',
+};
 
 function move<T>(values: T[], index: number, direction: -1 | 1) {
   const next = [...values];
@@ -31,13 +40,12 @@ function move<T>(values: T[], index: number, direction: -1 | 1) {
 function CsvImporter({ onProducts }: { onProducts: (ids: string[]) => void }) {
   const [message, setMessage] = useState('');
   return (
-    <label>
-      آپلود لیست محصولات (CSV)
-      <input
-        type="file"
+    <div>
+      <AdminFileInput
+        name="collectionCsv"
+        label="فایل فهرست محصولات (CSV)"
         accept=".csv,text/csv,text/plain"
-        onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
+        onFile={(file) => {
           if (!file) return;
           void file.text().then((raw) => {
             const values = raw
@@ -50,8 +58,8 @@ function CsvImporter({ onProducts }: { onProducts: (ids: string[]) => void }) {
           });
         }}
       />
-      <small>{message || 'ستون اول باید Product ID باشد؛ header اختیاری است.'}</small>
-    </label>
+      <small>{message || 'ستون اول باید شناسه محصول (Product ID) باشد؛ ردیف عنوان اختیاری است.'}</small>
+    </div>
   );
 }
 
@@ -116,7 +124,7 @@ export function CollectionsAdmin({
           <div>
             <p className="breadcrumb"><Link to="/merchandising/collections">پروداکت کالکشن‌ها</Link> / ایجاد</p>
             <h1>ایجاد پروداکت کالکشن</h1>
-            <p>نام، منابع محصول، Sort و محدوده تخفیف را قبل از ایجاد نهایی مشخص کنید.</p>
+            <p>نام، منابع محصول، شیوه مرتب‌سازی و محدوده تخفیف را قبل از ایجاد نهایی مشخص کنید.</p>
           </div>
           <Link className="button" to="/merchandising/collections">بازگشت به لیست</Link>
         </div>
@@ -171,7 +179,7 @@ export function CollectionsAdmin({
               <div className="editor-section__heading">
                 <div>
                   <h2>انتخاب محصولات کالکشن</h2>
-                  <p>منابع مختلف می‌توانند هم‌زمان انتخاب شوند؛ نتیجه نهایی Union همه انتخاب‌هاست.</p>
+                  <p>منابع مختلف می‌توانند هم‌زمان انتخاب شوند؛ نتیجه نهایی ترکیب همه انتخاب‌هاست.</p>
                 </div>
                 <div className="source-summary">
                   <span>{productIds.length} محصول</span>
@@ -242,14 +250,14 @@ export function CollectionsAdmin({
                 {sourceTab === 'csv' && (
                   <div className="source-picker">
                     <h3>آپلود لیست محصولات</h3>
-                    <p>در نسخه فعلی ستون اول فایل CSV باید Product ID معتبر باشد.</p>
+                    <p>در نسخه فعلی ستون اول فایل CSV باید شناسه معتبر محصول (Product ID) باشد.</p>
                     <CsvImporter onProducts={(ids)=>setProductIds((current)=>[...new Set([...current,...ids])])} />
                   </div>
                 )}
 
                 {sourceTab === 'brand' && (
                   <div className="source-picker">
-                    <div className="source-picker__heading"><div><h3>انتخاب برند</h3><p>تمام محصولات Published برندهای انتخاب‌شده.</p></div><span className="source-count">{brandIds.length}</span></div>
+                    <div className="source-picker__heading"><div><h3>انتخاب برند</h3><p>تمام محصولات منتشرشده برندهای انتخاب‌شده.</p></div><span className="source-count">{brandIds.length}</span></div>
                     <input type="search" value={brandQuery} onChange={(event)=>setBrandQuery(event.target.value)} placeholder="جستجوی برند"/>
                     <select multiple value={brandIds} onChange={(event)=>setBrandIds(Array.from(event.currentTarget.selectedOptions,(option)=>option.value))}>
                       {brands.filter((brand)=>brand.status==='active' && brand.name.toLocaleLowerCase('fa').includes(brandQuery.toLocaleLowerCase('fa'))).map((brand)=><option key={brand.id} value={brand.id}>{brand.name}</option>)}
@@ -287,7 +295,7 @@ export function CollectionsAdmin({
               </div>
 
               <div className="info-banner">
-                اگر هیچ محصول، برند، کتگوری یا ساب‌کتگوری انتخاب نشود، همه محصولات Published داخل کالکشن قرار می‌گیرند.
+                اگر هیچ محصول، برند، کتگوری یا ساب‌کتگوری انتخاب نشود، همه محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
               </div>
             </section>
           </AdminForm>
@@ -300,9 +308,9 @@ export function CollectionsAdmin({
       <>
         <div className="page-header">
           <div>
-            <p className="breadcrumb">مارکتینگ / Merchandising</p>
+            <p className="breadcrumb">چیدمان فروشگاه / پروداکت کالکشن‌ها</p>
             <h1>پروداکت کالکشن‌ها</h1>
-            <p>مجموعه‌های دستی یا Rule-based برای Home و placementهای فروشگاهی.</p>
+            <p>مجموعه‌های دستی یا قانون‌محور برای صفحه اصلی و جایگاه‌های فروشگاهی.</p>
           </div>
         </div>
 
@@ -328,7 +336,7 @@ export function CollectionsAdmin({
                 <th>نام داخلی</th>
                 <th>نام نمایشی</th>
                 <th>وضعیت</th>
-                <th>Sort</th>
+                <th>مرتب‌سازی</th>
                 <th>محدوده تخفیف</th>
                 <th>منابع</th>
                 <th>آخرین تغییر</th>
@@ -345,7 +353,7 @@ export function CollectionsAdmin({
                     <td><b>{item.adminName}</b></td>
                     <td>{item.displayName || '—'}</td>
                     <td><StatusBadge status={item.status} /></td>
-                    <td>{item.sortMode}</td>
+                    <td>{sortModeLabels[item.sortMode] ?? item.sortMode}</td>
                     <td>
                       {item.minDiscountPercent === null && item.maxDiscountPercent === null
                         ? '—'
