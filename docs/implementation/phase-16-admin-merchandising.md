@@ -89,6 +89,8 @@ A Product Collection has:
 - Brand selection;
 - root Category selection;
 - Subcategory selection;
+- existing Product Collection selection;
+- normalized public Search Query selection;
 - optional inclusion of descendants for selected root Categories;
 - sort modes: manual, newest, price ascending, price descending, discount descending and name ascending;
 - optional minimum/maximum discount percentage.
@@ -97,12 +99,15 @@ The full source/rule configuration is available directly in Create Product Colle
 
 Selection semantics:
 
-1. Manual Products, selected Brands and selected Categories/Subcategories are UNIONed.
-2. If no source is selected, base set is all published Products.
-3. Discount range is applied after source resolution.
-4. Sort is applied after filtering.
-5. Manual order is authoritative for explicitly selected Products when manual sorting is used.
-6. No best-selling/recommended/personalized ranking is fabricated before authoritative behavioral/order data exists.
+1. Manual Products, selected Brands, Categories/Subcategories, existing Collections and Search Queries are UNIONed.
+2. Existing Collection sources resolve their current governed membership; cycles are rejected and active Collections require active source Collections.
+3. Search Query sources reuse the normalized public search projection and only public/published Product matches.
+4. If no source is selected, base set is all published Products.
+5. Discount range is applied after source resolution.
+6. Sort is applied after filtering; the destination Collection owns final ordering.
+7. Manual order is authoritative for explicitly selected Products when manual sorting is used.
+8. Nested Collection membership is bounded and fails closed instead of silently truncating an oversized source.
+9. No best-selling/recommended/personalized ranking is fabricated before authoritative behavioral/order data exists.
 
 ## Banner
 

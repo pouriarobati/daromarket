@@ -23695,13 +23695,34 @@ export const document = {
             },
             "maxItems": 100,
             "uniqueItems": true
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "searchQueries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 50,
+            "uniqueItems": true
           }
         },
         "required": [
           "adminName",
           "productIds",
           "brandIds",
-          "categoryIds"
+          "categoryIds",
+          "collectionIds",
+          "searchQueries"
         ]
       },
       "ProductCollectionPatch": {
@@ -23824,12 +23845,33 @@ export const document = {
             },
             "maxItems": 100,
             "uniqueItems": true
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "searchQueries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 50,
+            "uniqueItems": true
           }
         },
         "required": [
           "productIds",
           "brandIds",
-          "categoryIds"
+          "categoryIds",
+          "collectionIds",
+          "searchQueries"
         ]
       },
       "ProductCollectionAdmin": {
@@ -23941,6 +23983,25 @@ export const document = {
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "collectionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "searchQueries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 50,
+            "uniqueItems": true
           }
         },
         "required": [
@@ -23957,7 +24018,9 @@ export const document = {
           "brandIds",
           "categoryIds",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "collectionIds",
+          "searchQueries"
         ]
       },
       "ProductCollectionAdminPage": {

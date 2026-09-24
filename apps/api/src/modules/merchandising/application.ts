@@ -546,23 +546,70 @@ export async function collectionIds(
   return rows.map((row) => ({ id: row.id, sort: row.updated_at.toISOString() }));
 }
 
-export async function resolveCollectionProductIds(
+const MAX_NESTED_COLLECTION_PRODUCTS = 5000;
+
+async function resolveCollectionProductIdsInternal(
   tx: TransactionContext,
   id: string,
-  limit = 100,
+  limit: number,
+  path: ReadonlySet<string>,
 ): Promise<string[]> {
+  if (path.has(id)) throw new DomainError('Conflict', { reasonCode: 'CollectionCycle' });
+  const nextPath = new Set(path);
+  nextPath.add(id);
+
   const collection = await collectionRow(tx, id);
   if (collection.status === 'archived') return [];
+
+  const sourceCollectionIds = (
+    await sql<{ id: string }>`select source_collection_id id
+      from product_collection_collection where collection_id=${id}
+      order by source_collection_id`.execute(tx)
+  ).rows.map((row) => row.id);
+
+  const inheritedProductIds: string[] = [];
+  for (const sourceId of sourceCollectionIds) {
+    const resolved = await resolveCollectionProductIdsInternal(
+      tx,
+      sourceId,
+      MAX_NESTED_COLLECTION_PRODUCTS + 1,
+      nextPath,
+    );
+    if (resolved.length > MAX_NESTED_COLLECTION_PRODUCTS)
+      throw new DomainError('Conflict', { reasonCode: 'CollectionSourceTooLarge' });
+    inheritedProductIds.push(...resolved);
+  }
+  const inherited = [...new Set(inheritedProductIds)];
+  const inheritedSource = inherited.length
+    ? sql`union select inherited.id
+        from (values ${sql.join(inherited.map((productId) => sql`(${productId}::uuid)`), sql`,`)})
+          inherited(id)`
+    : sql``;
+
   const sourceCounts = requiredRow(
     (
-      await sql<{ products: string; brands: string; categories: string }>`select
+      await sql<{
+        products: string;
+        brands: string;
+        categories: string;
+        collections: string;
+        searches: string;
+      }>`select
         (select count(*)::text from product_collection_product where collection_id=${id}) products,
         (select count(*)::text from product_collection_brand where collection_id=${id}) brands,
-        (select count(*)::text from product_collection_category where collection_id=${id}) categories`.execute(tx)
+        (select count(*)::text from product_collection_category where collection_id=${id}) categories,
+        (select count(*)::text from product_collection_collection where collection_id=${id}) collections,
+        (select count(*)::text from product_collection_search_query where collection_id=${id}) searches`.execute(tx)
     ).rows[0],
   );
   const hasSources =
-    BigInt(sourceCounts.products) + BigInt(sourceCounts.brands) + BigInt(sourceCounts.categories) > 0n;
+    BigInt(sourceCounts.products) +
+      BigInt(sourceCounts.brands) +
+      BigInt(sourceCounts.categories) +
+      BigInt(sourceCounts.collections) +
+      BigInt(sourceCounts.searches) >
+    0n;
+
   const min = collection.min_discount_percent;
   const max = collection.max_discount_percent;
   const order =
@@ -577,6 +624,7 @@ export async function resolveCollectionProductIds(
             : collection.sort_mode === 'name_asc'
               ? sql`lower(p.title) asc,p.id asc`
               : sql`p.updated_at desc,p.id desc`;
+
   const rows = (
     await sql<{ id: string }>`
       with recursive selected_categories(id) as (
@@ -592,6 +640,26 @@ export async function resolveCollectionProductIds(
           on b.collection_id=${id} and b.brand_id=p.brand_id
         union
         select pc.product_id from product_category pc join selected_categories c on c.id=pc.category_id
+        ${inheritedSource}
+        union
+        select sd.resource_id
+        from product_collection_search_query q
+        join search_control sc on sc.scope_code='public'
+        join search_document sd
+          on sd.generation_id=sc.active_generation_id
+          and sd.resource_kind='product'
+          and sd.visible
+        join route_claim r
+          on r.id=sd.route_id
+          and r.status='active'
+          and r.kind='product'
+          and r.product_id=sd.resource_id
+        where q.collection_id=${id}
+          and (
+            sd.title_normalized=q.normalized_query
+            or sd.title_normalized like q.title_prefix_pattern escape '!'
+            or sd.document_vector @@ plainto_tsquery('simple',q.alternate_query)
+          )
       ),
       candidates as (
         select p.id,
@@ -634,6 +702,14 @@ export async function resolveCollectionProductIds(
     `.execute(tx)
   ).rows;
   return rows.map((row) => row.id);
+}
+
+export function resolveCollectionProductIds(
+  tx: TransactionContext,
+  id: string,
+  limit = 100,
+): Promise<string[]> {
+  return resolveCollectionProductIdsInternal(tx, id, limit, new Set());
 }
 
 async function bannerRow(

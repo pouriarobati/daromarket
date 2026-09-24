@@ -80,16 +80,23 @@ export function CollectionsAdmin({
   const [productIds, setProductIds] = useState<string[]>([]);
   const [brandIds, setBrandIds] = useState<string[]>([]);
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
+  const [collectionIds, setCollectionIds] = useState<string[]>([]);
+  const [searchQueries, setSearchQueries] = useState<string[]>([]);
   const [productResults, setProductResults] = useState<S['ProductAdmin'][]>([]);
   const [productLabels, setProductLabels] = useState<Record<string, string>>({});
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
   const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
+  const [availableCollections, setAvailableCollections] = useState<S['ProductCollectionAdmin'][]>([]);
   const [error, setError] = useState('');
   const [productQuery, setProductQuery] = useState('');
   const [brandQuery, setBrandQuery] = useState('');
   const [categoryQuery, setCategoryQuery] = useState('');
   const [subcategoryQuery, setSubcategoryQuery] = useState('');
-  const [sourceTab, setSourceTab] = useState<'products' | 'csv' | 'brand' | 'category' | 'subcategory'>('products');
+  const [collectionQuery, setCollectionQuery] = useState('');
+  const [searchQueryDraft, setSearchQueryDraft] = useState('');
+  const [sourceTab, setSourceTab] = useState<
+    'products' | 'csv' | 'brand' | 'category' | 'subcategory' | 'collection' | 'search'
+  >('products');
 
   async function refreshCollection() {
     if (!id) return;
@@ -98,6 +105,8 @@ export function CollectionsAdmin({
     setProductIds(value.productIds);
     setBrandIds(value.brandIds);
     setCategoryIds(value.categoryIds);
+    setCollectionIds(value.collectionIds);
+    setSearchQueries(value.searchQueries);
   }
 
   useEffect(() => {
@@ -106,10 +115,14 @@ export function CollectionsAdmin({
         id ? refreshCollection() : Promise.resolve(),
         allBrands(),
         allCategories(),
+        allCollections(),
       ])
-        .then(([, brandValues, categoryValues]) => {
+        .then(([, brandValues, categoryValues, collectionValues]) => {
           setBrands(brandValues);
           setCategories(categoryValues);
+          setAvailableCollections(
+            collectionValues.filter((value) => value.status !== 'archived' && value.id !== id),
+          );
         })
         .catch((reason) => setError(errorMessage(reason)));
     } else {
@@ -145,6 +158,8 @@ export function CollectionsAdmin({
                   productIds,
                   brandIds,
                   categoryIds,
+                  collectionIds,
+                  searchQueries,
                 },
               });
               await navigate('/merchandising/collections/' + created.id);
@@ -186,6 +201,8 @@ export function CollectionsAdmin({
                   <span>{brandIds.length} برند</span>
                   <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId === null).length} کتگوری</span>
                   <span>{categoryIds.filter((id) => categories.find((c) => c.id === id)?.parentId !== null).length} ساب‌کتگوری</span>
+                  <span>{collectionIds.length} کالکشن</span>
+                  <span>{searchQueries.length} عبارت جستجو</span>
                 </div>
               </div>
 
@@ -196,6 +213,8 @@ export function CollectionsAdmin({
                   ['brand','برند'],
                   ['category','کتگوری'],
                   ['subcategory','ساب‌کتگوری'],
+                  ['collection','کالکشن موجود'],
+                  ['search','عبارت جستجو'],
                 ] as const).map(([value,label]) => (
                   <button
                     key={value}
@@ -292,10 +311,51 @@ export function CollectionsAdmin({
                     </select>
                   </div>
                 )}
+
+                {sourceTab === 'collection' && (
+                  <div className="source-picker">
+                    <div className="source-picker__heading">
+                      <div><h3>انتخاب از کالکشن موجود</h3><p>محصولات resolve‌شده کالکشن‌های انتخاب‌شده به منبع این کالکشن اضافه می‌شوند.</p></div>
+                      <span className="source-count">{collectionIds.length}</span>
+                    </div>
+                    <input type="search" value={collectionQuery} onChange={(event)=>setCollectionQuery(event.target.value)} placeholder="جستجوی کالکشن"/>
+                    <select multiple value={collectionIds} onChange={(event)=>setCollectionIds(Array.from(event.currentTarget.selectedOptions,(option)=>option.value))}>
+                      {availableCollections
+                        .filter((item)=>(item.adminName + ' ' + (item.displayName ?? '')).toLocaleLowerCase('fa').includes(collectionQuery.toLocaleLowerCase('fa')))
+                        .map((item)=><option key={item.id} value={item.id}>{item.adminName}{item.displayName ? ' — ' + item.displayName : ''}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                {sourceTab === 'search' && (
+                  <div className="source-picker">
+                    <div className="source-picker__heading">
+                      <div><h3>انتخاب با عبارت جستجو</h3><p>نتیجه همان projection جستجوی عمومی و فقط محصولات منتشرشده را استفاده می‌کند.</p></div>
+                      <span className="source-count">{searchQueries.length}</span>
+                    </div>
+                    <div className="inline-controls">
+                      <input type="search" value={searchQueryDraft} maxLength={200} onChange={(event)=>setSearchQueryDraft(event.target.value)} placeholder="مثلاً ویتامین C"/>
+                      <button type="button" onClick={()=>{
+                        const query = searchQueryDraft.trim();
+                        if (!query || searchQueries.includes(query) || searchQueries.length >= 50) return;
+                        setSearchQueries((current)=>[...current,query]);
+                        setSearchQueryDraft('');
+                      }}>افزودن عبارت</button>
+                    </div>
+                    <div className="selection-list">
+                      {searchQueries.map((query)=>(
+                        <div className="selection-list__item" key={query}>
+                          <span>{query}</span>
+                          <button type="button" onClick={()=>setSearchQueries((current)=>current.filter((value)=>value!==query))}>حذف</button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="info-banner">
-                اگر هیچ محصول، برند، کتگوری یا ساب‌کتگوری انتخاب نشود، همه محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
+                اگر هیچ محصول، برند، کتگوری، ساب‌کتگوری، کالکشن یا عبارت جستجویی انتخاب نشود، همه محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
               </div>
             </section>
           </AdminForm>
@@ -346,7 +406,11 @@ export function CollectionsAdmin({
             <tbody>
               {items.map((item) => {
                 const sourceCount =
-                  item.productIds.length + item.brandIds.length + item.categoryIds.length;
+                  item.productIds.length +
+                  item.brandIds.length +
+                  item.categoryIds.length +
+                  item.collectionIds.length +
+                  item.searchQueries.length;
                 return (
                   <tr key={item.id}>
                     <td><code>{item.id.slice(0, 8)}</code></td>
@@ -367,7 +431,11 @@ export function CollectionsAdmin({
                           item.brandIds.length +
                           ' برند / ' +
                           item.categoryIds.length +
-                          ' کتگوری/ساب‌کتگوری'}
+                          ' کتگوری/ساب‌کتگوری / ' +
+                          item.collectionIds.length +
+                          ' کالکشن / ' +
+                          item.searchQueries.length +
+                          ' عبارت جستجو'}
                     </td>
                     <td>{new Date(item.updatedAt).toLocaleDateString('fa-IR')}</td>
                     <td>
@@ -387,7 +455,13 @@ export function CollectionsAdmin({
   if (!collection)
     return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت کالکشن…'}</p>;
 
-  const allProductsMode = productIds.length + brandIds.length + categoryIds.length === 0;
+  const allProductsMode =
+    productIds.length +
+      brandIds.length +
+      categoryIds.length +
+      collectionIds.length +
+      searchQueries.length ===
+    0;
 
   return (
     <>
@@ -644,22 +718,110 @@ export function CollectionsAdmin({
               </section>
             </div>
 
+            <div className="collection-source-grid">
+              <section className="source-picker">
+                <div className="source-picker__heading">
+                  <div>
+                    <h3>انتخاب از کالکشن موجود</h3>
+                    <p>محصولات resolve‌شده کالکشن‌های انتخاب‌شده به این کالکشن اضافه می‌شوند.</p>
+                  </div>
+                  <span className="source-count">{collectionIds.length}</span>
+                </div>
+                <input
+                  type="search"
+                  value={collectionQuery}
+                  onChange={(event) => setCollectionQuery(event.target.value)}
+                  placeholder="جستجوی کالکشن"
+                />
+                <select
+                  multiple
+                  value={collectionIds}
+                  onChange={(event) =>
+                    setCollectionIds(
+                      Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                    )
+                  }
+                >
+                  {availableCollections
+                    .filter((item) =>
+                      (item.adminName + ' ' + (item.displayName ?? ''))
+                        .toLocaleLowerCase('fa')
+                        .includes(collectionQuery.toLocaleLowerCase('fa')),
+                    )
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.adminName}{item.displayName ? ' — ' + item.displayName : ''}
+                      </option>
+                    ))}
+                </select>
+              </section>
+
+              <section className="source-picker">
+                <div className="source-picker__heading">
+                  <div>
+                    <h3>انتخاب با عبارت جستجو</h3>
+                    <p>هر عبارت از projection جستجوی عمومی resolve می‌شود.</p>
+                  </div>
+                  <span className="source-count">{searchQueries.length}</span>
+                </div>
+                <div className="inline-controls">
+                  <input
+                    type="search"
+                    value={searchQueryDraft}
+                    maxLength={200}
+                    onChange={(event) => setSearchQueryDraft(event.target.value)}
+                    placeholder="مثلاً ویتامین C"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const query = searchQueryDraft.trim();
+                      if (!query || searchQueries.includes(query) || searchQueries.length >= 50) return;
+                      setSearchQueries((current) => [...current, query]);
+                      setSearchQueryDraft('');
+                    }}
+                  >
+                    افزودن عبارت
+                  </button>
+                </div>
+                <div className="selection-list">
+                  {searchQueries.map((query) => (
+                    <div className="selection-list__item" key={query}>
+                      <span>{query}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSearchQueries((current) =>
+                            current.filter((value) => value !== query),
+                          )
+                        }
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+
             <AdminForm
               label="ذخیره انتخاب محصولات"
               action={async () => {
                 const updated = await api.call('admin.collection.selection', {
                   params: { id: collection.id },
                   version: collection.version,
-                  body: { productIds, brandIds, categoryIds },
+                  body: { productIds, brandIds, categoryIds, collectionIds, searchQueries },
                 });
                 setCollection(updated);
                 setProductIds(updated.productIds);
                 setBrandIds(updated.brandIds);
                 setCategoryIds(updated.categoryIds);
+                setCollectionIds(updated.collectionIds);
+                setSearchQueries(updated.searchQueries);
               }}
             >
               <p>
-                {productIds.length} محصول دستی، {brandIds.length} برند و {categoryIds.length} کتگوری/ساب‌کتگوری انتخاب شده.
+                {productIds.length} محصول دستی، {brandIds.length} برند، {categoryIds.length} کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت جستجو انتخاب شده.
               </p>
             </AdminForm>
           </>

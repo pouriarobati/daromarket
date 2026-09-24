@@ -13,7 +13,8 @@ Status: PASS for the implemented owner-independent refinement slice
 - Category creation is root-only; Subcategory requires an active root Category.
 - Category/Subcategory slugs reserve real public /product-category/<slug>/ routes.
 - Brand slug continues to create/use the public Brand route.
-- Product Collection Create includes Product Search, CSV, Brand, Category, Subcategory, Sort and Discount Range.
+- Product Collection Create/Edit includes Product Search, CSV, Brand, Category, Subcategory, existing Collection, Search Query, Sort and Discount Range.
+- Existing Collection sources are cycle-guarded; Search Query sources use the public search projection.
 - Empty Product Collection sources resolve to all published Products.
 - Banner Create/Edit supports Link/Dynamic targeting.
 - Dynamic Banner entity types: Product Collection, Brand, Category, Subcategory and Product.

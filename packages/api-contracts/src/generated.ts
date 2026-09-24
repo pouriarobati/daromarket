@@ -2652,6 +2652,8 @@ export interface components {
             productIds: string[];
             brandIds: string[];
             categoryIds: string[];
+            collectionIds: string[];
+            searchQueries: string[];
         };
         ProductCollectionPatch: {
             adminName?: string;
@@ -2669,6 +2671,8 @@ export interface components {
             productIds: string[];
             brandIds: string[];
             categoryIds: string[];
+            collectionIds: string[];
+            searchQueries: string[];
         };
         ProductCollectionAdmin: {
             /** Format: uuid */
@@ -2690,6 +2694,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            collectionIds: string[];
+            searchQueries: string[];
         };
         ProductCollectionAdminPage: {
             items: components["schemas"]["ProductCollectionAdmin"][];
