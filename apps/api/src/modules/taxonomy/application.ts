@@ -37,12 +37,18 @@ export async function createBrand(
   input: Schemas['BrandCreate'],
 ): Promise<Schemas['BrandAdmin']> {
   const id = randomUUID();
-  if (input.mediaAssetId)
-    throw new DomainError('PolicyUnresolved', { reasonCode: 'BrandLogoNotInSlice' });
-  await sql`insert into brand(id,name,description,status,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},'active',${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into brand(id,name,description,status,media_asset_id,created_by,updated_by)
+    values(${id},${input.name.trim()},${input.description ?? null},'active',${input.mediaAssetId ?? null},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
-  await audit(tx, actor, 'catalog.brand.create', 'Brand', id, ['name', 'description']);
+  if (input.mediaAssetId)
+    await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+      values(${randomUUID()},${input.mediaAssetId},'brand_logo',${id},'brand.logo.active')`.execute(tx);
+  await audit(tx, actor, 'catalog.brand.create', 'Brand', id, [
+    'name',
+    'description',
+    ...(input.mediaAssetId ? ['mediaAssetId'] : []),
+  ]);
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, '1', {
     brandId: id,
     brandVersion: '1',
@@ -63,10 +69,21 @@ export async function updateBrand(
   const before = await getBrand(tx, id);
   requireVersion(before.version, expected);
   if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
-  if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
-  await sql`update brand set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
-    tx,
-  );
+  const nextMedia = input.mediaAssetId === undefined ? before.mediaAssetId : input.mediaAssetId;
+  await sql`update brand set
+    name=${input.name?.trim() ?? before.name},
+    description=${input.description === undefined ? before.description : input.description},
+    media_asset_id=${nextMedia},version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  if (before.mediaAssetId !== nextMedia) {
+    if (before.mediaAssetId)
+      await sql`delete from media_retention_hold
+        where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(tx);
+    if (nextMedia)
+      await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+        values(${randomUUID()},${nextMedia},'brand_logo',${id},'brand.logo.active')
+        on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
+  }
   const after = await getBrand(tx, id);
   await audit(tx, actor, 'catalog.brand.update', 'Brand', id, Object.keys(input));
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
@@ -76,6 +93,59 @@ export async function updateBrand(
   });
   return after;
 }
+export async function archiveBrand(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['BrandAdmin']> {
+  requiredRow(
+    (await sql<{ id: string }>`select id from brand where id=${id} for update`.execute(tx)).rows[0],
+  );
+  const before = await getBrand(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
+  await sql`update brand set status='archived',archived_at=now(),version=version+1,
+    updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+  const after = await getBrand(tx, id);
+  await audit(tx, actor, 'catalog.brand.archive', 'Brand', id, ['status'], reason);
+  await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
+    brandId: id,
+    brandVersion: after.version,
+    changedFieldCodes: ['status'],
+  });
+  return after;
+}
+export async function deleteBrand(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ deleted: true }> {
+  const before = await getBrand(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
+  const referenced = requiredRow(
+    (
+      await sql<{ value: boolean }>`select (
+        exists(select 1 from product where brand_id=${id}) or
+        exists(select 1 from route_claim where brand_id=${id}) or
+        exists(select 1 from product_collection_brand where brand_id=${id}) or
+        exists(select 1 from home_section_brand where brand_id=${id})
+      ) value`.execute(tx)
+    ).rows[0],
+  ).value;
+  if (referenced) throw new DomainError('Conflict', { reasonCode: 'BrandReferenced' });
+  if (before.mediaAssetId)
+    await sql`delete from media_retention_hold
+      where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(tx);
+  await sql`delete from brand where id=${id} and status='archived'`.execute(tx);
+  await audit(tx, actor, 'catalog.brand.delete', 'Brand', id, ['deleted'], reason);
+  return { deleted: true };
+}
+
 export async function createCategory(
   tx: TransactionContext,
   actor: Actor,

@@ -8,6 +8,14 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/health/ready"
   },
+  "admin.reporting.analytics": {
+    "method": "GET",
+    "path": "/api/v1/admin/reporting/analytics"
+  },
+  "admin.reporting.marketing": {
+    "method": "GET",
+    "path": "/api/v1/admin/reporting/marketing"
+  },
   "admin.identity.csrf": {
     "method": "GET",
     "path": "/api/v1/admin/identity/csrf"
@@ -291,5 +299,105 @@ export const operationRoutes = {
   "storefront.seo.sitemap.routes": {
     "method": "GET",
     "path": "/api/v1/storefront/seo/sitemap/routes"
+  },
+  "admin.collection.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/product-collections"
+  },
+  "admin.collection.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-collections"
+  },
+  "admin.collection.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/product-collections/{id}"
+  },
+  "admin.collection.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/product-collections/{id}"
+  },
+  "admin.collection.selection": {
+    "method": "PUT",
+    "path": "/api/v1/admin/product-collections/{id}/selection"
+  },
+  "admin.collection.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-collections/{id}/activate"
+  },
+  "admin.collection.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-collections/{id}/archive"
+  },
+  "admin.banner.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/banners"
+  },
+  "admin.banner.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banners"
+  },
+  "admin.banner.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/banners/{id}"
+  },
+  "admin.banner.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/merchandising/banners/{id}"
+  },
+  "admin.banner.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banners/{id}/activate"
+  },
+  "admin.banner.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banners/{id}/archive"
+  },
+  "admin.landing.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/landings"
+  },
+  "admin.landing.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/landings"
+  },
+  "admin.landing.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/landings/{id}"
+  },
+  "admin.landing.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/merchandising/landings/{id}"
+  },
+  "admin.landing.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/landings/{id}/activate"
+  },
+  "admin.landing.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/landings/{id}/archive"
+  },
+  "admin.homeTemplate.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising/home-template"
+  },
+  "admin.homeTemplate.updateDraft": {
+    "method": "PUT",
+    "path": "/api/v1/admin/merchandising/home-template"
+  },
+  "admin.homeTemplate.publish": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/home-template/publish"
+  },
+  "admin.brand.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/brands/{id}/archive"
+  },
+  "admin.brand.delete": {
+    "method": "POST",
+    "path": "/api/v1/admin/brands/{id}/delete"
+  },
+  "storefront.home": {
+    "method": "GET",
+    "path": "/api/v1/storefront/home"
   }
 } as const;

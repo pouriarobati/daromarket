@@ -1,0 +1,1105 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import { audit, type Schemas } from '../../foundation/records.js';
+import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
+import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+import type { CursorPosition } from '../../foundation/cursor.js';
+
+type CollectionStatus = 'draft' | 'active' | 'archived';
+type ContentStatus = 'draft' | 'active' | 'archived';
+
+interface CollectionRow {
+  id: string;
+  version: string;
+  admin_name: string;
+  display_name: string | null;
+  status: CollectionStatus;
+  sort_mode: Schemas['ProductCollectionAdmin']['sortMode'];
+  min_discount_percent: number | null;
+  max_discount_percent: number | null;
+  include_descendant_categories: boolean;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface BannerRow {
+  id: string;
+  version: string;
+  admin_name: string;
+  title: string | null;
+  media_asset_id: string | null;
+  alt_text: string;
+  target_path: string | null;
+  status: ContentStatus;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface LandingRow {
+  id: string;
+  version: string;
+  admin_name: string;
+  title: string;
+  subtitle: string | null;
+  media_asset_id: string | null;
+  target_path: string;
+  status: ContentStatus;
+  created_at: Date;
+  updated_at: Date;
+}
+
+async function collectionSelectionIds(
+  tx: TransactionContext,
+  collectionId: string,
+): Promise<{ productIds: string[]; brandIds: string[]; categoryIds: string[] }> {
+  const products = (
+    await sql<{ id: string }>`select product_id as id from product_collection_product
+      where collection_id=${collectionId} order by position`.execute(tx)
+  ).rows.map((row) => row.id);
+  const brands = (
+    await sql<{ id: string }>`select brand_id as id from product_collection_brand
+      where collection_id=${collectionId} order by brand_id`.execute(tx)
+  ).rows.map((row) => row.id);
+  const categories = (
+    await sql<{ id: string }>`select category_id as id from product_collection_category
+      where collection_id=${collectionId} order by category_id`.execute(tx)
+  ).rows.map((row) => row.id);
+  return { productIds: products, brandIds: brands, categoryIds: categories };
+}
+
+async function collectionRow(
+  tx: TransactionContext,
+  id: string,
+  lock = false,
+): Promise<CollectionRow> {
+  return requiredRow(
+    (
+      await sql<CollectionRow>`select id,version::text,admin_name,display_name,status,sort_mode,
+        min_discount_percent,max_discount_percent,include_descendant_categories,created_at,updated_at
+        from product_collection where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0],
+  );
+}
+
+export async function getCollection(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['ProductCollectionAdmin']> {
+  const row = await collectionRow(tx, id);
+  const selected = await collectionSelectionIds(tx, id);
+  return {
+    id: row.id,
+    version: row.version,
+    adminName: row.admin_name,
+    displayName: row.display_name,
+    status: row.status,
+    sortMode: row.sort_mode,
+    minDiscountPercent: row.min_discount_percent,
+    maxDiscountPercent: row.max_discount_percent,
+    includeDescendantCategories: row.include_descendant_categories,
+    ...selected,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+function validateDiscountRange(
+  min: number | null | undefined,
+  max: number | null | undefined,
+): void {
+  if (min !== null && min !== undefined && max !== null && max !== undefined && min > max)
+    throw new DomainError('ValidationError');
+}
+
+async function referencedByPublishedHome(
+  tx: TransactionContext,
+  kind: 'collection' | 'banner' | 'landing',
+  id: string,
+): Promise<boolean> {
+  const row =
+    kind === 'collection'
+      ? (
+          await sql<{ value: boolean }>`select exists(
+            select 1 from home_template t
+            join home_section s on s.revision_id=t.published_revision_id
+            where t.code='homepage' and s.product_collection_id=${id}
+          ) value`.execute(tx)
+        ).rows[0]
+      : kind === 'banner'
+        ? (
+            await sql<{ value: boolean }>`select exists(
+              select 1 from home_template t
+              join home_section s on s.revision_id=t.published_revision_id
+              join home_section_banner r on r.section_id=s.id
+              where t.code='homepage' and r.banner_id=${id}
+            ) value`.execute(tx)
+          ).rows[0]
+        : (
+            await sql<{ value: boolean }>`select exists(
+              select 1 from home_template t
+              join home_section s on s.revision_id=t.published_revision_id
+              join home_section_landing r on r.section_id=s.id
+              where t.code='homepage' and r.landing_id=${id}
+            ) value`.execute(tx)
+          ).rows[0];
+  return row?.value ?? false;
+}
+
+async function replaceMediaHold(
+  tx: TransactionContext,
+  ownerType: 'merchandising_banner' | 'merchandising_landing',
+  ownerId: string,
+  before: string | null,
+  after: string | null,
+): Promise<void> {
+  if (before === after) return;
+  if (before)
+    await sql`delete from media_retention_hold
+      where asset_id=${before} and owner_type=${ownerType} and owner_id=${ownerId}`.execute(tx);
+  if (after)
+    await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+      values(${randomUUID()},${after},${ownerType},${ownerId},'merchandising.active_reference')
+      on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
+}
+
+export async function createCollection(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['ProductCollectionCreate'],
+): Promise<Schemas['ProductCollectionAdmin']> {
+  validateDiscountRange(input.minDiscountPercent, input.maxDiscountPercent);
+  const id = randomUUID();
+  await sql`insert into product_collection(
+    id,admin_name,display_name,sort_mode,min_discount_percent,max_discount_percent,
+    include_descendant_categories,created_by,updated_by
+  ) values(
+    ${id},${input.adminName.trim()},${input.displayName?.trim() || null},${input.sortMode ?? 'newest'},
+    ${input.minDiscountPercent ?? null},${input.maxDiscountPercent ?? null},
+    ${input.includeDescendantCategories ?? true},${actor.principalId},${actor.principalId}
+  )`.execute(tx);
+  await audit(tx, actor, 'merchandising.collection.create', 'ProductCollection', id, [
+    'admin_name',
+    'display_name',
+    'sort_mode',
+    'discount_range',
+  ]);
+  return getCollection(tx, id);
+}
+
+export async function updateCollection(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['ProductCollectionPatch'],
+): Promise<Schemas['ProductCollectionAdmin']> {
+  const before = await collectionRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  const min =
+    input.minDiscountPercent === undefined ? before.min_discount_percent : input.minDiscountPercent;
+  const max =
+    input.maxDiscountPercent === undefined ? before.max_discount_percent : input.maxDiscountPercent;
+  validateDiscountRange(min, max);
+  await sql`update product_collection set
+    admin_name=${input.adminName?.trim() ?? before.admin_name},
+    display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
+    sort_mode=${input.sortMode ?? before.sort_mode},
+    min_discount_percent=${min ?? null},
+    max_discount_percent=${max ?? null},
+    include_descendant_categories=${input.includeDescendantCategories ?? before.include_descendant_categories},
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.collection.update',
+    'ProductCollection',
+    id,
+    Object.keys(input),
+  );
+  return getCollection(tx, id);
+}
+
+async function requireProducts(tx: TransactionContext, values: readonly string[]): Promise<void> {
+  if (!values.length) return;
+  const rows = (
+    await sql<{ id: string }>`select id from product where id in (${sql.join(values)})`.execute(tx)
+  ).rows;
+  if (new Set(rows.map((row) => row.id)).size !== new Set(values).size)
+    throw new DomainError('ResourceNotFound');
+}
+async function requireBrands(tx: TransactionContext, values: readonly string[]): Promise<void> {
+  if (!values.length) return;
+  const rows = (
+    await sql<{ id: string }>`select id from brand where id in (${sql.join(values)})`.execute(tx)
+  ).rows;
+  if (new Set(rows.map((row) => row.id)).size !== new Set(values).size)
+    throw new DomainError('ResourceNotFound');
+}
+async function requireCategories(tx: TransactionContext, values: readonly string[]): Promise<void> {
+  if (!values.length) return;
+  const rows = (
+    await sql<{ id: string }>`select id from category where id in (${sql.join(values)})`.execute(tx)
+  ).rows;
+  if (new Set(rows.map((row) => row.id)).size !== new Set(values).size)
+    throw new DomainError('ResourceNotFound');
+}
+
+export async function replaceCollectionSelection(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['ProductCollectionSelection'],
+): Promise<Schemas['ProductCollectionAdmin']> {
+  const before = await collectionRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  await requireProducts(tx, input.productIds);
+  await requireBrands(tx, input.brandIds);
+  await requireCategories(tx, input.categoryIds);
+  await sql`delete from product_collection_product where collection_id=${id}`.execute(tx);
+  await sql`delete from product_collection_brand where collection_id=${id}`.execute(tx);
+  await sql`delete from product_collection_category where collection_id=${id}`.execute(tx);
+  for (const [position, productId] of input.productIds.entries())
+    await sql`insert into product_collection_product(collection_id,product_id,position,added_by)
+      values(${id},${productId},${position},${actor.principalId})`.execute(tx);
+  for (const brandId of input.brandIds)
+    await sql`insert into product_collection_brand(collection_id,brand_id)
+      values(${id},${brandId})`.execute(tx);
+  for (const categoryId of input.categoryIds)
+    await sql`insert into product_collection_category(collection_id,category_id)
+      values(${id},${categoryId})`.execute(tx);
+  await sql`update product_collection set version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.collection.selection.replace',
+    'ProductCollection',
+    id,
+    ['products', 'brands', 'categories'],
+  );
+  return getCollection(tx, id);
+}
+
+async function transitionCollection(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  target: 'active' | 'archived',
+  reason: string,
+): Promise<Schemas['ProductCollectionAdmin']> {
+  const before = await collectionRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (
+    (target === 'active' && before.status !== 'draft') ||
+    (target === 'archived' && before.status === 'archived')
+  )
+    throw new DomainError('InvalidStateTransition');
+  if (target === 'archived' && (await referencedByPublishedHome(tx, 'collection', id)))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  await sql`update product_collection set status=${target},
+    archived_at=case when ${target}='archived' then now() else null end,
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.collection.' + target,
+    'ProductCollection',
+    id,
+    ['status'],
+    reason,
+  );
+  return getCollection(tx, id);
+}
+
+export const activateCollection = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionCollection(tx, actor, id, expected, 'active', reason);
+
+export const archiveCollection = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionCollection(tx, actor, id, expected, 'archived', reason);
+
+export async function collectionIds(
+  tx: TransactionContext,
+  search: string,
+  limit: number,
+  position: CursorPosition | null,
+): Promise<Array<{ id: string; sort: string }>> {
+  const query = '%' + search.trim().toLowerCase() + '%';
+  const rows = (
+    await sql<{ id: string; updated_at: Date }>`select id,updated_at from product_collection
+      where (${search.trim()}='' or lower(admin_name) like ${query} or lower(coalesce(display_name,'')) like ${query})
+      ${position ? sql`and (updated_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``}
+      order by updated_at desc,id desc limit ${limit + 1}`.execute(tx)
+  ).rows;
+  return rows.map((row) => ({ id: row.id, sort: row.updated_at.toISOString() }));
+}
+
+export async function resolveCollectionProductIds(
+  tx: TransactionContext,
+  id: string,
+  limit = 100,
+): Promise<string[]> {
+  const collection = await collectionRow(tx, id);
+  if (collection.status === 'archived') return [];
+  const sourceCounts = requiredRow(
+    (
+      await sql<{ products: string; brands: string; categories: string }>`select
+        (select count(*)::text from product_collection_product where collection_id=${id}) products,
+        (select count(*)::text from product_collection_brand where collection_id=${id}) brands,
+        (select count(*)::text from product_collection_category where collection_id=${id}) categories`.execute(tx)
+    ).rows[0],
+  );
+  const hasSources =
+    BigInt(sourceCounts.products) + BigInt(sourceCounts.brands) + BigInt(sourceCounts.categories) > 0n;
+  const min = collection.min_discount_percent;
+  const max = collection.max_discount_percent;
+  const order =
+    collection.sort_mode === 'manual'
+      ? sql`explicit_position asc nulls last,p.updated_at desc,p.id desc`
+      : collection.sort_mode === 'price_asc'
+        ? sql`selling_minor asc nulls last,p.id asc`
+        : collection.sort_mode === 'price_desc'
+          ? sql`selling_minor desc nulls last,p.id asc`
+          : collection.sort_mode === 'discount_desc'
+            ? sql`discount_ratio desc nulls last,p.id asc`
+            : collection.sort_mode === 'name_asc'
+              ? sql`lower(p.title) asc,p.id asc`
+              : sql`p.updated_at desc,p.id desc`;
+  const rows = (
+    await sql<{ id: string }>`
+      with recursive selected_categories(id) as (
+        select category_id from product_collection_category where collection_id=${id}
+        union
+        select c.id from category c join selected_categories s on c.parent_id=s.id
+        where ${collection.include_descendant_categories}
+      ),
+      sourced(product_id) as (
+        select product_id from product_collection_product where collection_id=${id}
+        union
+        select p.id from product p join product_collection_brand b
+          on b.collection_id=${id} and b.brand_id=p.brand_id
+        union
+        select pc.product_id from product_category pc join selected_categories c on c.id=pc.category_id
+      ),
+      candidates as (
+        select p.id,
+          (select position from product_collection_product e where e.collection_id=${id} and e.product_id=p.id) explicit_position
+        from product p
+        where p.status='published'
+          and (${!hasSources} or p.id in (select product_id from sourced))
+      )
+      select p.id
+      from candidates c
+      join product p on p.id=c.id
+      left join lateral (
+        select pp.selling_minor,
+          pp.comparison_minor,
+          case when pp.comparison_minor is not null and pp.comparison_minor>pp.selling_minor
+            then ((pp.comparison_minor-pp.selling_minor)*1000000)/pp.comparison_minor
+            else null end as discount_ratio
+        from sku s
+        join price_timeline t on t.sku_id=s.id
+        join price_period pp on pp.revision_id=t.selected_revision_id
+          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+        where s.product_id=p.id and s.status='enabled'
+        order by pp.selling_minor asc,s.id asc
+        limit 1
+      ) commercial on true
+      where (
+        ${min === null} or (
+          commercial.comparison_minor is not null and commercial.comparison_minor>commercial.selling_minor
+          and (commercial.comparison_minor-commercial.selling_minor)*100 >= ${min ?? 0}*commercial.comparison_minor
+        )
+      )
+      and (
+        ${max === null} or (
+          commercial.comparison_minor is not null and commercial.comparison_minor>commercial.selling_minor
+          and (commercial.comparison_minor-commercial.selling_minor)*100 <= ${max ?? 100}*commercial.comparison_minor
+        )
+      )
+      order by ${order}
+      limit ${limit}
+    `.execute(tx)
+  ).rows;
+  return rows.map((row) => row.id);
+}
+
+async function bannerRow(
+  tx: TransactionContext,
+  id: string,
+  lock = false,
+): Promise<BannerRow> {
+  return requiredRow(
+    (
+      await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,target_path,status,created_at,updated_at
+        from merchandising_banner where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0],
+  );
+}
+
+export async function getBanner(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['MerchandisingBannerAdmin']> {
+  const row = await bannerRow(tx, id);
+  return {
+    id: row.id,
+    version: row.version,
+    adminName: row.admin_name,
+    title: row.title,
+    mediaAssetId: row.media_asset_id,
+    altText: row.alt_text,
+    targetPath: row.target_path,
+    status: row.status,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export async function createBanner(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['MerchandisingBannerCreate'],
+): Promise<Schemas['MerchandisingBannerAdmin']> {
+  const id = randomUUID();
+  await sql`insert into merchandising_banner(
+    id,admin_name,title,media_asset_id,alt_text,target_path,created_by,updated_by
+  ) values(
+    ${id},${input.adminName.trim()},${input.title?.trim() || null},${input.mediaAssetId ?? null},
+    ${input.altText ?? ''},${input.targetPath ?? null},${actor.principalId},${actor.principalId}
+  )`.execute(tx);
+  await replaceMediaHold(tx, 'merchandising_banner', id, null, input.mediaAssetId ?? null);
+  await audit(tx, actor, 'merchandising.banner.create', 'MerchandisingBanner', id, ['content']);
+  return getBanner(tx, id);
+}
+
+export async function updateBanner(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['MerchandisingBannerPatch'],
+): Promise<Schemas['MerchandisingBannerAdmin']> {
+  const before = await bannerRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  const nextMedia = input.mediaAssetId === undefined ? before.media_asset_id : input.mediaAssetId;
+  if (before.status === 'active') {
+    if (!nextMedia) throw new DomainError('Conflict', { reasonCode: 'BannerMediaRequired' });
+    if (!(await mediaReady(tx, nextMedia))) throw new DomainError('MediaNotReady');
+  }
+  await sql`update merchandising_banner set
+    admin_name=${input.adminName?.trim() ?? before.admin_name},
+    title=${input.title === undefined ? before.title : input.title?.trim() || null},
+    media_asset_id=${nextMedia},
+    alt_text=${input.altText ?? before.alt_text},
+    target_path=${input.targetPath === undefined ? before.target_path : input.targetPath},
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, nextMedia);
+  await audit(
+    tx,
+    actor,
+    'merchandising.banner.update',
+    'MerchandisingBanner',
+    id,
+    Object.keys(input),
+  );
+  return getBanner(tx, id);
+}
+
+async function landingRow(
+  tx: TransactionContext,
+  id: string,
+  lock = false,
+): Promise<LandingRow> {
+  return requiredRow(
+    (
+      await sql<LandingRow>`select id,version::text,admin_name,title,subtitle,media_asset_id,target_path,status,created_at,updated_at
+        from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0],
+  );
+}
+
+export async function getLanding(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const row = await landingRow(tx, id);
+  return {
+    id: row.id,
+    version: row.version,
+    adminName: row.admin_name,
+    title: row.title,
+    subtitle: row.subtitle,
+    mediaAssetId: row.media_asset_id,
+    targetPath: row.target_path,
+    status: row.status,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export async function createLanding(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['MerchandisingLandingCreate'],
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const id = randomUUID();
+  await sql`insert into merchandising_landing(
+    id,admin_name,title,subtitle,media_asset_id,target_path,created_by,updated_by
+  ) values(
+    ${id},${input.adminName.trim()},${input.title.trim()},${input.subtitle?.trim() || null},
+    ${input.mediaAssetId ?? null},${input.targetPath},${actor.principalId},${actor.principalId}
+  )`.execute(tx);
+  await replaceMediaHold(tx, 'merchandising_landing', id, null, input.mediaAssetId ?? null);
+  await audit(tx, actor, 'merchandising.landing.create', 'MerchandisingLanding', id, ['content']);
+  return getLanding(tx, id);
+}
+
+export async function updateLanding(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['MerchandisingLandingPatch'],
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const before = await landingRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  const nextMedia = input.mediaAssetId === undefined ? before.media_asset_id : input.mediaAssetId;
+  await sql`update merchandising_landing set
+    admin_name=${input.adminName?.trim() ?? before.admin_name},
+    title=${input.title?.trim() ?? before.title},
+    subtitle=${input.subtitle === undefined ? before.subtitle : input.subtitle?.trim() || null},
+    media_asset_id=${nextMedia},
+    target_path=${input.targetPath ?? before.target_path},
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  await replaceMediaHold(tx, 'merchandising_landing', id, before.media_asset_id, nextMedia);
+  await audit(
+    tx,
+    actor,
+    'merchandising.landing.update',
+    'MerchandisingLanding',
+    id,
+    Object.keys(input),
+  );
+  return getLanding(tx, id);
+}
+
+async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> {
+  return (
+    await sql<{ ready: boolean }>`select exists(
+      select 1 from media_asset where id=${id} and state='ready'
+    ) ready`.execute(tx)
+  ).rows[0]!.ready;
+}
+
+async function transitionBanner(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  target: 'active' | 'archived',
+  reason: string,
+): Promise<Schemas['MerchandisingBannerAdmin']> {
+  const before = await bannerRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (
+    (target === 'active' && before.status !== 'draft') ||
+    (target === 'archived' && before.status === 'archived')
+  )
+    throw new DomainError('InvalidStateTransition');
+  if (target === 'archived' && (await referencedByPublishedHome(tx, 'banner', id)))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  if (target === 'active') {
+    if (!before.media_asset_id)
+      throw new DomainError('Conflict', { reasonCode: 'BannerMediaRequired' });
+    if (!(await mediaReady(tx, before.media_asset_id))) throw new DomainError('MediaNotReady');
+  }
+  await sql`update merchandising_banner set status=${target},
+    archived_at=case when ${target}='archived' then now() else null end,
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  if (target === 'archived')
+    await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, null);
+  await audit(
+    tx,
+    actor,
+    'merchandising.banner.' + target,
+    'MerchandisingBanner',
+    id,
+    ['status'],
+    reason,
+  );
+  return getBanner(tx, id);
+}
+
+async function transitionLanding(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  target: 'active' | 'archived',
+  reason: string,
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const before = await landingRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (
+    (target === 'active' && before.status !== 'draft') ||
+    (target === 'archived' && before.status === 'archived')
+  )
+    throw new DomainError('InvalidStateTransition');
+  if (target === 'archived' && (await referencedByPublishedHome(tx, 'landing', id)))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  if (target === 'active' && before.media_asset_id && !(await mediaReady(tx, before.media_asset_id)))
+    throw new DomainError('MediaNotReady');
+  await sql`update merchandising_landing set status=${target},
+    archived_at=case when ${target}='archived' then now() else null end,
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${id}`.execute(tx);
+  if (target === 'archived')
+    await replaceMediaHold(tx, 'merchandising_landing', id, before.media_asset_id, null);
+  await audit(
+    tx,
+    actor,
+    'merchandising.landing.' + target,
+    'MerchandisingLanding',
+    id,
+    ['status'],
+    reason,
+  );
+  return getLanding(tx, id);
+}
+
+export const activateBanner = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionBanner(tx, actor, id, expected, 'active', reason);
+
+export const archiveBanner = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionBanner(tx, actor, id, expected, 'archived', reason);
+
+export const activateLanding = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionLanding(tx, actor, id, expected, 'active', reason);
+
+export const archiveLanding = (
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+) => transitionLanding(tx, actor, id, expected, 'archived', reason);
+
+export async function bannerIds(
+  tx: TransactionContext,
+  search: string,
+  limit: number,
+  position: CursorPosition | null,
+): Promise<Array<{ id: string; sort: string }>> {
+  const query = '%' + search.trim().toLowerCase() + '%';
+  const rows = (
+    await sql<{ id: string; updated_at: Date }>`select id,updated_at from merchandising_banner
+      where (${search.trim()}='' or lower(admin_name) like ${query})
+      ${position ? sql`and (updated_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``}
+      order by updated_at desc,id desc limit ${limit + 1}`.execute(tx)
+  ).rows;
+  return rows.map((row) => ({ id: row.id, sort: row.updated_at.toISOString() }));
+}
+
+export async function landingIds(
+  tx: TransactionContext,
+  search: string,
+  limit: number,
+  position: CursorPosition | null,
+): Promise<Array<{ id: string; sort: string }>> {
+  const query = '%' + search.trim().toLowerCase() + '%';
+  const rows = (
+    await sql<{ id: string; updated_at: Date }>`select id,updated_at from merchandising_landing
+      where (${search.trim()}='' or lower(admin_name) like ${query})
+      ${position ? sql`and (updated_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``}
+      order by updated_at desc,id desc limit ${limit + 1}`.execute(tx)
+  ).rows;
+  return rows.map((row) => ({ id: row.id, sort: row.updated_at.toISOString() }));
+}
+
+interface TemplateRow {
+  id: string;
+  version: string;
+  code: string;
+  draft_revision_id: string;
+  published_revision_id: string | null;
+}
+interface RevisionRow {
+  id: string;
+  revision_number: string;
+  state: 'draft' | 'published' | 'superseded';
+}
+
+async function templateRow(tx: TransactionContext, lock = false): Promise<TemplateRow> {
+  return requiredRow(
+    (
+      await sql<TemplateRow>`select id,version::text,code,draft_revision_id,published_revision_id
+        from home_template where code='homepage' ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0],
+  );
+}
+
+async function revisionRow(tx: TransactionContext, id: string): Promise<RevisionRow> {
+  return requiredRow(
+    (
+      await sql<RevisionRow>`select id,revision_number::text,state
+        from home_template_revision where id=${id}`.execute(tx)
+    ).rows[0],
+  );
+}
+
+async function sectionReferenceIds(
+  tx: TransactionContext,
+  sectionId: string,
+): Promise<{
+  bannerIds: string[];
+  landingIds: string[];
+  brandIds: string[];
+  categoryIds: string[];
+}> {
+  const bannerIds = (
+    await sql<{ id: string }>`select banner_id as id from home_section_banner
+      where section_id=${sectionId} order by position`.execute(tx)
+  ).rows.map((row) => row.id);
+  const landingIds = (
+    await sql<{ id: string }>`select landing_id as id from home_section_landing
+      where section_id=${sectionId} order by position`.execute(tx)
+  ).rows.map((row) => row.id);
+  const brandIds = (
+    await sql<{ id: string }>`select brand_id as id from home_section_brand
+      where section_id=${sectionId} order by position`.execute(tx)
+  ).rows.map((row) => row.id);
+  const categoryIds = (
+    await sql<{ id: string }>`select category_id as id from home_section_category
+      where section_id=${sectionId} order by position`.execute(tx)
+  ).rows.map((row) => row.id);
+  return { bannerIds, landingIds, brandIds, categoryIds };
+}
+
+async function homeSections(
+  tx: TransactionContext,
+  revisionId: string,
+): Promise<Schemas['HomeSectionAdmin'][]> {
+  const rows = (
+    await sql<{
+      id: string;
+      section_type: Schemas['HomeSectionAdmin']['sectionType'];
+      title: string | null;
+      position: number;
+      enabled: boolean;
+      max_items: number | null;
+      product_collection_id: string | null;
+    }>`select id,section_type,title,position,enabled,max_items,product_collection_id
+      from home_section where revision_id=${revisionId} order by position`.execute(tx)
+  ).rows;
+  return Promise.all(
+    rows.map(async (row) => ({
+      id: row.id,
+      position: row.position,
+      sectionType: row.section_type,
+      title: row.title,
+      enabled: row.enabled,
+      maxItems: row.max_items,
+      productCollectionId: row.product_collection_id,
+      ...(await sectionReferenceIds(tx, row.id)),
+    })),
+  );
+}
+
+export async function getHomeTemplate(
+  tx: TransactionContext,
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx);
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  const published = template.published_revision_id
+    ? await revisionRow(tx, template.published_revision_id)
+    : null;
+  return {
+    id: template.id,
+    version: template.version,
+    code: template.code,
+    draftRevisionNumber: draft.revision_number,
+    publishedRevisionNumber: published?.revision_number ?? null,
+    sections: await homeSections(tx, draft.id),
+  };
+}
+
+export async function publishedHomeSections(
+  tx: TransactionContext,
+): Promise<Schemas['HomeSectionAdmin'][]> {
+  const template = await templateRow(tx);
+  if (!template.published_revision_id) return [];
+  return (await homeSections(tx, template.published_revision_id)).filter((section) => section.enabled);
+}
+
+function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
+  const counts = {
+    banners: section.bannerIds.length,
+    landings: section.landingIds.length,
+    brands: section.brandIds.length,
+    categories: section.categoryIds.length,
+  };
+  const only = (...allowed: Array<keyof typeof counts>) =>
+    Object.entries(counts).every(
+      ([key, value]) => allowed.includes(key as keyof typeof counts) || value === 0,
+    );
+
+  switch (section.sectionType) {
+    case 'mega_banner':
+    case 'banner':
+      if (counts.banners !== 1 || !only('banners') || section.productCollectionId)
+        throw new DomainError('ValidationError');
+      break;
+    case 'banner_list':
+      if (counts.banners < 1 || !only('banners') || section.productCollectionId)
+        throw new DomainError('ValidationError');
+      break;
+    case 'product_collection':
+      if (
+        !section.productCollectionId ||
+        counts.banners + counts.landings + counts.brands + counts.categories !== 0
+      )
+        throw new DomainError('ValidationError');
+      break;
+    case 'landing_row':
+      if (counts.landings < 1 || !only('landings') || section.productCollectionId)
+        throw new DomainError('ValidationError');
+      break;
+    case 'brand_row':
+      if (!only('brands') || section.productCollectionId) throw new DomainError('ValidationError');
+      break;
+    case 'category_row':
+      if (!only('categories') || section.productCollectionId)
+        throw new DomainError('ValidationError');
+      break;
+  }
+}
+
+async function validateSectionReferences(
+  tx: TransactionContext,
+  section: Schemas['HomeSectionWrite'],
+): Promise<void> {
+  assertSectionShape(section);
+  if (section.productCollectionId)
+    await collectionRow(tx, section.productCollectionId);
+  if (section.bannerIds.length) {
+    const rows = (
+      await sql<{ id: string }>`select id from merchandising_banner
+        where id in (${sql.join(section.bannerIds)})`.execute(tx)
+    ).rows;
+    if (rows.length !== section.bannerIds.length) throw new DomainError('ResourceNotFound');
+  }
+  if (section.landingIds.length) {
+    const rows = (
+      await sql<{ id: string }>`select id from merchandising_landing
+        where id in (${sql.join(section.landingIds)})`.execute(tx)
+    ).rows;
+    if (rows.length !== section.landingIds.length) throw new DomainError('ResourceNotFound');
+  }
+  await requireBrands(tx, section.brandIds);
+  await requireCategories(tx, section.categoryIds);
+}
+
+async function insertSectionRefs(
+  tx: TransactionContext,
+  sectionId: string,
+  section: Schemas['HomeSectionWrite'],
+): Promise<void> {
+  for (const [position, bannerId] of section.bannerIds.entries())
+    await sql`insert into home_section_banner(section_id,banner_id,position)
+      values(${sectionId},${bannerId},${position})`.execute(tx);
+  for (const [position, landingId] of section.landingIds.entries())
+    await sql`insert into home_section_landing(section_id,landing_id,position)
+      values(${sectionId},${landingId},${position})`.execute(tx);
+  for (const [position, brandId] of section.brandIds.entries())
+    await sql`insert into home_section_brand(section_id,brand_id,position)
+      values(${sectionId},${brandId},${position})`.execute(tx);
+  for (const [position, categoryId] of section.categoryIds.entries())
+    await sql`insert into home_section_category(section_id,category_id,position)
+      values(${sectionId},${categoryId},${position})`.execute(tx);
+}
+
+export async function updateHomeTemplateDraft(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  input: Schemas['HomeTemplateDraftWrite'],
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  if (draft.state !== 'draft') throw new DomainError('Conflict');
+  for (const section of input.sections) await validateSectionReferences(tx, section);
+
+  await sql`delete from home_section where revision_id=${draft.id}`.execute(tx);
+  for (const [position, section] of input.sections.entries()) {
+    const sectionId = randomUUID();
+    await sql`insert into home_section(
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id
+    ) values(
+      ${sectionId},${draft.id},${section.sectionType},${section.title?.trim() || null},
+      ${position},${section.enabled},${section.maxItems ?? null},${section.productCollectionId ?? null}
+    )`.execute(tx);
+    await insertSectionRefs(tx, sectionId, section);
+  }
+  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${template.id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.home_template.draft.update',
+    'HomeTemplate',
+    template.id,
+    ['sections'],
+    input.reason,
+  );
+  return getHomeTemplate(tx);
+}
+
+async function validateHomePublish(tx: TransactionContext, revisionId: string): Promise<void> {
+  const draftSections = await homeSections(tx, revisionId);
+  if (!draftSections.length)
+    throw new DomainError('Conflict', { reasonCode: 'HomepageRequiresSection' });
+
+  for (const section of draftSections.filter((item) => item.enabled)) {
+    if (section.sectionType === 'product_collection') {
+      const row = await collectionRow(tx, section.productCollectionId!);
+      if (row.status !== 'active')
+        throw new DomainError('Conflict', { reasonCode: 'InactiveProductCollection' });
+    }
+    if (section.bannerIds.length) {
+      for (const id of section.bannerIds) {
+        const banner = await bannerRow(tx, id);
+        if (banner.status !== 'active')
+          throw new DomainError('Conflict', { reasonCode: 'InactiveBanner' });
+        if (!banner.media_asset_id)
+          throw new DomainError('Conflict', { reasonCode: 'BannerMediaRequired' });
+        if (!(await mediaReady(tx, banner.media_asset_id))) throw new DomainError('MediaNotReady');
+      }
+    }
+    if (section.landingIds.length) {
+      const count = requiredRow(
+        (
+          await sql<{ value: number }>`select count(*)::int value from merchandising_landing
+            where id in (${sql.join(section.landingIds)}) and status='active'`.execute(tx)
+        ).rows[0],
+      ).value;
+      if (count !== section.landingIds.length)
+        throw new DomainError('Conflict', { reasonCode: 'InactiveLanding' });
+    }
+    if (section.brandIds.length) {
+      const count = requiredRow(
+        (
+          await sql<{ value: number }>`select count(*)::int value from brand
+            where id in (${sql.join(section.brandIds)}) and status='active'`.execute(tx)
+        ).rows[0],
+      ).value;
+      if (count !== section.brandIds.length)
+        throw new DomainError('Conflict', { reasonCode: 'InactiveBrand' });
+    }
+    if (section.categoryIds.length) {
+      const count = requiredRow(
+        (
+          await sql<{ value: number }>`select count(*)::int value from category
+            where id in (${sql.join(section.categoryIds)}) and status='active'`.execute(tx)
+        ).rows[0],
+      ).value;
+      if (count !== section.categoryIds.length)
+        throw new DomainError('Conflict', { reasonCode: 'InactiveCategory' });
+    }
+  }
+}
+
+async function cloneRevisionSections(
+  tx: TransactionContext,
+  fromRevision: string,
+  toRevision: string,
+): Promise<void> {
+  const source = await homeSections(tx, fromRevision);
+  for (const section of source) {
+    const id = randomUUID();
+    await sql`insert into home_section(
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id
+    ) values(
+      ${id},${toRevision},${section.sectionType},${section.title},${section.position},
+      ${section.enabled},${section.maxItems},${section.productCollectionId}
+    )`.execute(tx);
+    await insertSectionRefs(tx, id, section);
+  }
+}
+
+export async function publishHomeTemplate(
+  tx: TransactionContext,
+  actor: Actor,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['HomeTemplateAdmin']> {
+  const template = await templateRow(tx, true);
+  requireVersion(template.version, expected);
+  const draft = await revisionRow(tx, template.draft_revision_id);
+  if (draft.state !== 'draft') throw new DomainError('Conflict');
+  await validateHomePublish(tx, draft.id);
+
+  if (template.published_revision_id)
+    await sql`update home_template_revision set state='superseded'
+      where id=${template.published_revision_id} and state='published'`.execute(tx);
+
+  await sql`update home_template_revision set state='published',published_at=now(),
+    published_by=${actor.principalId} where id=${draft.id}`.execute(tx);
+
+  const nextId = randomUUID();
+  const nextNumber = (BigInt(draft.revision_number) + 1n).toString();
+  await sql`insert into home_template_revision(
+    id,template_id,revision_number,state,created_by
+  ) values(${nextId},${template.id},${nextNumber},'draft',${actor.principalId})`.execute(tx);
+  await cloneRevisionSections(tx, draft.id, nextId);
+
+  await sql`update home_template set published_revision_id=${draft.id},draft_revision_id=${nextId},
+    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    where id=${template.id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.home_template.publish',
+    'HomeTemplate',
+    template.id,
+    ['published_revision'],
+    reason,
+  );
+  return getHomeTemplate(tx);
+}

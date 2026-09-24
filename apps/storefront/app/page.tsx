@@ -5,10 +5,10 @@ import { StorefrontShell } from '../src/shell/StorefrontShell';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
   const config = loadStorefrontConfig();
-  const navigation = await createCommerceClient(config.apiOrigin).call('storefront.navigation');
+  const home = await createCommerceClient(config.apiOrigin).call('storefront.home');
   return (
     <StorefrontShell currentPath="/">
-      <Homepage navigation={navigation} />
+      <Homepage home={home} />
     </StorefrontShell>
   );
 }

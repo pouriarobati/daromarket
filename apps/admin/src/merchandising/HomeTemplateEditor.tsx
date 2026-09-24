@@ -1,0 +1,482 @@
+import { useEffect, useState } from 'react';
+import type { components } from '@daromarket/api-client';
+import { api } from '../api.js';
+import { allBanners, allBrands, allCategories, allCollections, allLandings } from './data.js';
+import { errorMessage, StatusBadge } from './AdminUi.js';
+
+type S = components['schemas'];
+type SectionType = S['HomeSectionWrite']['sectionType'];
+
+const sectionLabels: Record<SectionType, string> = {
+  mega_banner: 'مگابنر',
+  banner: 'بنر',
+  banner_list: 'بنر لیست',
+  product_collection: 'پروداکت کالکشن',
+  landing_row: 'لندینگ رو',
+  category_row: 'ردیف دسته‌بندی',
+  brand_row: 'ردیف برند',
+};
+
+function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
+  return {
+    sectionType,
+    title: null,
+    enabled: true,
+    maxItems: null,
+    productCollectionId: null,
+    bannerIds: [],
+    landingIds: [],
+    brandIds: [],
+    categoryIds: [],
+  };
+}
+
+function move<T>(values: T[], index: number, direction: -1 | 1) {
+  const target = index + direction;
+  if (target < 0 || target >= values.length) return values;
+  return moveTo(values, index, target);
+}
+
+function moveTo<T>(values: T[], from: number, to: number) {
+  if (from === to || from < 0 || to < 0 || from >= values.length || to >= values.length) return values;
+  const next = [...values];
+  const [item] = next.splice(from, 1);
+  if (item === undefined) return values;
+  next.splice(to, 0, item);
+  return next;
+}
+
+function MultiSelect({
+  value,
+  options,
+  onChange,
+  disabled,
+}: {
+  value: string[];
+  options: Array<{ id: string; label: string }>;
+  onChange: (value: string[]) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <select
+      multiple
+      value={value}
+      disabled={disabled}
+      onChange={(event) =>
+        onChange(Array.from(event.currentTarget.selectedOptions, (option) => option.value))
+      }
+    >
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>{option.label}</option>
+      ))}
+    </select>
+  );
+}
+
+type Resources = {
+  collections: S['ProductCollectionAdmin'][];
+  banners: S['MerchandisingBannerAdmin'][];
+  landings: S['MerchandisingLandingAdmin'][];
+  brands: S['BrandAdmin'][];
+  categories: S['CategoryAdmin'][];
+};
+
+function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][] {
+  return value.sections.map((section) => ({
+    sectionType: section.sectionType,
+    title: section.title,
+    enabled: section.enabled,
+    maxItems: section.maxItems,
+    productCollectionId: section.productCollectionId,
+    bannerIds: section.bannerIds,
+    landingIds: section.landingIds,
+    brandIds: section.brandIds,
+    categoryIds: section.categoryIds,
+  }));
+}
+
+export function HomeTemplateEditor({ capabilities }: { capabilities: string[] }) {
+  const [template, setTemplate] = useState<S['HomeTemplateAdmin']>();
+  const [sections, setSections] = useState<S['HomeSectionWrite'][]>([]);
+  const [resources, setResources] = useState<Resources>();
+  const [newType, setNewType] = useState<SectionType>('product_collection');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const canEdit = capabilities.includes('content.edit');
+  const canPublish = capabilities.includes('content.publish');
+
+  async function refresh() {
+    const [value, collections, banners, landings, brands, categories] = await Promise.all([
+      api.call('admin.homeTemplate.get'),
+      allCollections(),
+      allBanners(),
+      allLandings(),
+      allBrands(),
+      allCategories(),
+    ]);
+    setTemplate(value);
+    setSections(writableSections(value));
+    setResources({ collections, banners, landings, brands, categories });
+    setDirty(false);
+  }
+
+  useEffect(() => {
+    void refresh().catch((error) => setMessage(errorMessage(error)));
+  }, []);
+
+  function replaceSections(next: S['HomeSectionWrite'][]) {
+    setSections(next);
+    setDirty(true);
+  }
+
+  function patch(index: number, value: Partial<S['HomeSectionWrite']>) {
+    replaceSections(
+      sections.map((section, position) =>
+        position === index ? { ...section, ...value } : section,
+      ),
+    );
+  }
+
+  if (!template || !resources)
+    return <p role={message ? 'alert' : 'status'}>{message || 'در حال دریافت تمپلیت هوم…'}</p>;
+
+  const activeCollections = resources.collections.filter((item) => item.status === 'active');
+  const activeBanners = resources.banners.filter((item) => item.status === 'active');
+  const activeLandings = resources.landings.filter((item) => item.status === 'active');
+  const activeBrands = resources.brands.filter((item) => item.status === 'active');
+  const activeCategories = resources.categories.filter((item) => item.status === 'active');
+
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <p className="breadcrumb">مارکتینگ / Merchandising</p>
+          <h1>تمپلیت هوم‌پیج</h1>
+          <p>Composition صفحه اصلی ابتدا در Draft ساخته می‌شود و سپس یکجا Publish می‌شود.</p>
+          <div className="status-row">
+            <StatusBadge status={'draft-' + template.draftRevisionNumber} />
+            <span className="status-badge status-badge--published">
+              Published {template.publishedRevisionNumber ? '#' + template.publishedRevisionNumber : 'ندارد'}
+            </span>
+            {dirty && <span className="status-badge status-badge--draft">تغییر ذخیره‌نشده</span>}
+          </div>
+        </div>
+      </div>
+
+      {message && <p role="status">{message}</p>}
+
+      {canEdit && (
+        <section className="panel-card template-add">
+          <div className="panel-card__heading">
+            <div>
+              <h2>افزودن سکشن</h2>
+              <p>نوع سکشن را انتخاب کنید؛ سپس resourceهای همان سکشن را مشخص کنید.</p>
+            </div>
+          </div>
+          <div className="inline-controls">
+            <select
+              value={newType}
+              onChange={(event) => setNewType(event.target.value as SectionType)}
+            >
+              {Object.entries(sectionLabels).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => replaceSections([...sections, emptySection(newType)])}
+            >
+              + افزودن سکشن
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="template-sections">
+        {sections.map((section, index) => (
+          <section
+            className={dragIndex === index ? 'template-section-card is-dragging' : 'template-section-card'}
+            key={index}
+            draggable={canEdit}
+            onDragStart={() => setDragIndex(index)}
+            onDragEnd={() => setDragIndex(null)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => {
+              if (dragIndex !== null) replaceSections(moveTo(sections, dragIndex, index));
+              setDragIndex(null);
+            }}
+          >
+            <header>
+              <span className="template-section-card__index">{index + 1}</span>
+              <div>
+                <b>{sectionLabels[section.sectionType]}</b>
+                <span className="section-type-token">{section.sectionType}</span>
+                <small>{section.enabled ? 'فعال در انتشار بعدی' : 'غیرفعال'}</small>
+              </div>
+              {canEdit && (
+                <div className="template-section-card__actions">
+                  <button
+                    type="button"
+                    aria-label="انتقال به بالا"
+                    onClick={() => replaceSections(move(sections, index, -1))}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="انتقال به پایین"
+                    onClick={() => replaceSections(move(sections, index, 1))}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      replaceSections([
+                        ...sections.slice(0, index + 1),
+                        {
+                          ...section,
+                          bannerIds: [...section.bannerIds],
+                          landingIds: [...section.landingIds],
+                          brandIds: [...section.brandIds],
+                          categoryIds: [...section.categoryIds],
+                        },
+                        ...sections.slice(index + 1),
+                      ])
+                    }
+                  >
+                    تکثیر
+                  </button>
+                  <button
+                    type="button"
+                    className="button--danger-outline"
+                    onClick={() =>
+                      replaceSections(sections.filter((_, position) => position !== index))
+                    }
+                  >
+                    حذف
+                  </button>
+                </div>
+              )}
+            </header>
+
+            <div className="form-grid">
+              <label>
+                عنوان سکشن (اختیاری)
+                <input
+                  value={section.title ?? ''}
+                  disabled={!canEdit}
+                  onChange={(event) => patch(index, { title: event.target.value || null })}
+                />
+              </label>
+              <label>
+                حداکثر آیتم
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={section.maxItems ?? ''}
+                  disabled={!canEdit}
+                  onChange={(event) =>
+                    patch(index, {
+                      maxItems: event.target.value ? Number(event.target.value) : null,
+                    })
+                  }
+                />
+              </label>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={section.enabled}
+                  disabled={!canEdit}
+                  onChange={(event) => patch(index, { enabled: event.target.checked })}
+                />
+                فعال
+              </label>
+            </div>
+
+            {(section.sectionType === 'mega_banner' || section.sectionType === 'banner') && (
+              <label>
+                بنر
+                <select
+                  disabled={!canEdit}
+                  value={section.bannerIds[0] ?? ''}
+                  onChange={(event) =>
+                    patch(index, { bannerIds: event.target.value ? [event.target.value] : [] })
+                  }
+                >
+                  <option value="">انتخاب کنید</option>
+                  {activeBanners.map((banner) => (
+                    <option key={banner.id} value={banner.id}>{banner.adminName}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {section.sectionType === 'banner_list' && (
+              <label>
+                بنرهای لیست
+                <MultiSelect
+                  disabled={!canEdit}
+                  value={section.bannerIds}
+                  options={activeBanners.map((banner) => ({
+                    id: banner.id,
+                    label: banner.adminName,
+                  }))}
+                  onChange={(bannerIds) => patch(index, { bannerIds })}
+                />
+                <small>ترتیب فعلاً مطابق ترتیب انتخاب ذخیره می‌شود.</small>
+              </label>
+            )}
+
+            {section.sectionType === 'product_collection' && (
+              <label>
+                پروداکت کالکشن
+                <select
+                  disabled={!canEdit}
+                  value={section.productCollectionId ?? ''}
+                  onChange={(event) =>
+                    patch(index, { productCollectionId: event.target.value || null })
+                  }
+                >
+                  <option value="">انتخاب کنید</option>
+                  {activeCollections.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.adminName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {section.sectionType === 'landing_row' && (
+              <label>
+                لندینگ‌ها
+                <MultiSelect
+                  disabled={!canEdit}
+                  value={section.landingIds}
+                  options={activeLandings.map((landing) => ({
+                    id: landing.id,
+                    label: landing.adminName,
+                  }))}
+                  onChange={(landingIds) => patch(index, { landingIds })}
+                />
+              </label>
+            )}
+
+            {section.sectionType === 'brand_row' && (
+              <label>
+                برندها
+                <MultiSelect
+                  disabled={!canEdit}
+                  value={section.brandIds}
+                  options={activeBrands.map((brand) => ({ id: brand.id, label: brand.name }))}
+                  onChange={(brandIds) => patch(index, { brandIds })}
+                />
+                <small>انتخاب خالی یعنی همه Brandهای Active.</small>
+              </label>
+            )}
+
+            {section.sectionType === 'category_row' && (
+              <label>
+                دسته‌بندی‌ها
+                <MultiSelect
+                  disabled={!canEdit}
+                  value={section.categoryIds}
+                  options={activeCategories.map((category) => ({
+                    id: category.id,
+                    label: category.name,
+                  }))}
+                  onChange={(categoryIds) => patch(index, { categoryIds })}
+                />
+                <small>انتخاب خالی یعنی همه Categoryهای Active.</small>
+              </label>
+            )}
+          </section>
+        ))}
+
+        {!sections.length && <div className="empty-state">هنوز سکشنی در Draft وجود ندارد.</div>}
+      </div>
+
+      <div className="sticky-actions">
+        {canEdit && (
+          <button
+            type="button"
+            className="button"
+            disabled={busy || !dirty}
+            onClick={() => {
+              setBusy(true);
+              setMessage('');
+              void refresh()
+                .then(() => setMessage('تغییرات ذخیره‌نشده کنار گذاشته شد.'))
+                .catch((error) => setMessage(errorMessage(error)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            بازگرداندن Draft ذخیره‌شده
+          </button>
+        )}
+        {canEdit && (
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={busy || !dirty}
+            onClick={() => {
+              setBusy(true);
+              setMessage('');
+              void api
+                .call('admin.homeTemplate.updateDraft', {
+                  version: template.version,
+                  body: {
+                    sections,
+                    reason: 'Homepage draft composition changed',
+                  },
+                })
+                .then((updated) => {
+                  setTemplate(updated);
+                  setSections(writableSections(updated));
+                  setDirty(false);
+                  setMessage('Draft ذخیره شد.');
+                })
+                .catch((error) => setMessage(errorMessage(error)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            ذخیره Draft
+          </button>
+        )}
+
+        {canPublish && (
+          <button
+            type="button"
+            className="button"
+            disabled={busy || dirty || sections.length === 0}
+            title={dirty ? 'ابتدا Draft را ذخیره کنید.' : undefined}
+            onClick={() => {
+              setBusy(true);
+              setMessage('');
+              void api
+                .call('admin.homeTemplate.publish', {
+                  version: template.version,
+                  body: { reason: 'Homepage template approved for publication' },
+                })
+                .then((updated) => {
+                  setTemplate(updated);
+                  setSections(writableSections(updated));
+                  setDirty(false);
+                  setMessage('نسخه جدید Home منتشر شد و Draft بعدی ساخته شد.');
+                })
+                .catch((error) => setMessage(errorMessage(error)))
+                .finally(() => setBusy(false));
+            }}
+          >
+            انتشار تمپلیت
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

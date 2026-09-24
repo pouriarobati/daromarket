@@ -144,6 +144,12 @@ await test(
     try {
       assert.equal((await request('GET', '/api/v1/admin/products')).statusCode, 401);
       const principal = await login([...permissions]);
+      const initialAnalytics = await ok('AnalyticsDashboard', 'GET', '/api/v1/admin/reporting/analytics');
+      const initialMarketing = await ok('MarketingDashboard', 'GET', '/api/v1/admin/reporting/marketing');
+      assert.ok(Number.isInteger(initialAnalytics.productsTotal));
+      assert.ok(Number.isInteger(initialAnalytics.availableUnits));
+      assert.ok(Number.isInteger(initialMarketing.activeBrands));
+      assert.ok(Number.isInteger(initialMarketing.discoverableProducts));
       assert.throws(() => parseStrictJson('{"title":"one","ti\\u0074le":"two"}'));
       assert.equal(
         (await request('POST', '/api/v1/admin/products', '{"title":"one","title":"two"}'))
@@ -772,6 +778,15 @@ await test(
           name: brand.name,
           path: brandRoute.path,
         });
+
+        const home = await ok('HomePageView', 'GET', '/api/v1/storefront/home');
+        assert.ok(home.sections.some((section) => section.sectionType === 'category_row'));
+        assert.ok(home.sections.some((section) => section.sectionType === 'brand_row'));
+        assert.ok(
+          home.sections
+            .find((section) => section.sectionType === 'brand_row')
+            ?.brands.some((item) => item.id === brand.id),
+        );
 
         const sitemapSummary = await ok(
           'SitemapSummary',

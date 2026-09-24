@@ -17,6 +17,7 @@ import {
 import { currentPrices } from '../modules/pricing/application.js';
 import { availability } from '../modules/inventory/application.js';
 import { searchProductIds } from '../modules/search/application.js';
+import * as merchandising from '../modules/merchandising/application.js';
 import {
   findRoute,
   ownerRoute,
@@ -214,6 +215,155 @@ function productCards(
       offer: offers[0] ?? null,
     };
   });
+}
+
+async function homeBrandItems(
+  tx: TransactionContext,
+  ids: string[],
+  limit: number,
+): Promise<Schemas['HomeBrandView'][]> {
+  const all = await activeBrands(tx);
+  const byId = new Map(all.map((item) => [item.id, item]));
+  const selected = (ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all)
+    .slice(0, limit);
+  const routes = await ownerRoutes(tx, 'brand', selected.map((item) => item.id));
+  return selected.flatMap((item) => {
+    const route = routes.get(item.id);
+    return route ? [{ id: item.id, name: item.name, path: route.normalized_path }] : [];
+  });
+}
+
+async function homeCategoryItems(
+  tx: TransactionContext,
+  ids: string[],
+  limit: number,
+): Promise<Schemas['HomeCategoryView'][]> {
+  const all = await activeCategories(tx);
+  const byId = new Map(all.map((item) => [item.id, item]));
+  const selected = (ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all)
+    .slice(0, limit);
+  const routes = await ownerRoutes(tx, 'category', selected.map((item) => item.id));
+  return selected.flatMap((item) => {
+    const route = routes.get(item.id);
+    return route
+      ? [{ id: item.id, name: item.name, path: route.normalized_path, parentId: item.parentId }]
+      : [];
+  });
+}
+
+async function homeBannerItems(
+  tx: TransactionContext,
+  ids: string[],
+  config: SecurityConfig,
+): Promise<Schemas['HomeBannerView'][]> {
+  const banners = await Promise.all(ids.map((id) => merchandising.getBanner(tx, id)));
+  const assetIds = banners.flatMap((banner) => (banner.mediaAssetId ? [banner.mediaAssetId] : []));
+  const views = await mediaViews(tx, assetIds, config.mediaOrigin);
+  return banners.flatMap((banner) => {
+    if (banner.status !== 'active' || !banner.mediaAssetId) return [];
+    const view = views.get(banner.mediaAssetId);
+    if (!view) return [];
+    return [{
+      id: banner.id,
+      title: banner.title,
+      targetPath: banner.targetPath,
+      media: { ...view, alt: banner.altText },
+    }];
+  });
+}
+
+async function homeLandingItems(
+  tx: TransactionContext,
+  ids: string[],
+  config: SecurityConfig,
+): Promise<Schemas['HomeLandingView'][]> {
+  const landings = await Promise.all(ids.map((id) => merchandising.getLanding(tx, id)));
+  const assetIds = landings.flatMap((landing) => (landing.mediaAssetId ? [landing.mediaAssetId] : []));
+  const views = await mediaViews(tx, assetIds, config.mediaOrigin);
+  return landings.flatMap((landing) => {
+    if (landing.status !== 'active') return [];
+    const media = landing.mediaAssetId
+      ? (views.get(landing.mediaAssetId) ? { ...requiredRow(views.get(landing.mediaAssetId)), alt: landing.title } : null)
+      : null;
+    return [{
+      id: landing.id,
+      title: landing.title,
+      subtitle: landing.subtitle,
+      targetPath: landing.targetPath,
+      media,
+    }];
+  });
+}
+
+export async function homePage(
+  tx: TransactionContext,
+  config: SecurityConfig,
+): Promise<Schemas['HomePageView']> {
+  const published = await merchandising.publishedHomeSections(tx);
+  const sections = published.length
+    ? published
+    : [
+        {
+          id: 'fallback-category-row',
+          position: 0,
+          sectionType: 'category_row' as const,
+          title: 'دسته‌بندی محصولات',
+          enabled: true,
+          maxItems: 100,
+          productCollectionId: null,
+          bannerIds: [],
+          landingIds: [],
+          brandIds: [],
+          categoryIds: [],
+        },
+        {
+          id: 'fallback-brand-row',
+          position: 1,
+          sectionType: 'brand_row' as const,
+          title: 'برندها',
+          enabled: true,
+          maxItems: 100,
+          productCollectionId: null,
+          bannerIds: [],
+          landingIds: [],
+          brandIds: [],
+          categoryIds: [],
+        },
+      ];
+
+  const resolved: Schemas['HomeSectionView'][] = [];
+  for (const section of sections) {
+    const maxItems = Math.min(section.maxItems ?? 20, 100);
+    const base: Schemas['HomeSectionView'] = {
+      sectionType: section.sectionType,
+      title: section.title,
+      products: [],
+      banners: [],
+      landings: [],
+      brands: [],
+      categories: [],
+    };
+
+    if (section.sectionType === 'product_collection' && section.productCollectionId) {
+      const ids = await merchandising.resolveCollectionProductIds(tx, section.productCollectionId, maxItems);
+      base.products = ids.length ? productCards(ids, await facts(tx, ids, config)) : [];
+    } else if (
+      section.sectionType === 'mega_banner' ||
+      section.sectionType === 'banner' ||
+      section.sectionType === 'banner_list'
+    ) {
+      base.banners = await homeBannerItems(tx, section.bannerIds.slice(0, maxItems), config);
+    } else if (section.sectionType === 'landing_row') {
+      base.landings = await homeLandingItems(tx, section.landingIds.slice(0, maxItems), config);
+    } else if (section.sectionType === 'brand_row') {
+      base.brands = await homeBrandItems(tx, section.brandIds, maxItems);
+    } else if (section.sectionType === 'category_row') {
+      base.categories = await homeCategoryItems(tx, section.categoryIds, maxItems);
+    }
+    resolved.push(base);
+  }
+
+  return { sections: resolved, evaluatedAt: await now(tx) };
 }
 
 export async function productPage(

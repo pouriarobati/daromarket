@@ -1,7 +1,14 @@
 import { useEffect, useState, useId, type FormEvent, type ReactNode } from 'react';
-import { Link, useParams, useNavigate } from 'react-router';
+import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { AdminShell } from './AdminShell.js';
+import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
+import { BrandEditor } from './merchandising/BrandEditor.js';
+import { CollectionsAdmin } from './merchandising/CollectionsAdmin.js';
+import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
+import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
+import { SearchToolbar } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
 export function ActionForm({
@@ -100,6 +107,7 @@ export function CommerceApp() {
     [challenge, setChallenge] = useState<string | null>(null),
     [failure, setFailure] = useState('');
   const { id } = useParams();
+  const location = useLocation();
   useEffect(() => {
     void api.call('admin.identity.session').then(
       async (s) => {
@@ -183,44 +191,233 @@ export function CommerceApp() {
         )}
       </main>
     );
+  const page =
+    location.pathname === '/analytics' ? (
+      <AnalyticsDashboard />
+    ) : location.pathname === '/marketing' ? (
+      <MarketingDashboard />
+    ) : location.pathname === '/merchandising/home-template' ? (
+      <HomeTemplateEditor capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/collections' ? (
+      <CollectionsAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/collections/new' ? (
+      <CollectionsAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/merchandising/collections/') && id ? (
+      <CollectionsAdmin id={id} capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/banners' ? (
+      <BannerAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/banners/new' ? (
+      <BannerAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/merchandising/banners/') && id ? (
+      <BannerAdmin capabilities={session.capabilities} id={id} />
+    ) : location.pathname === '/merchandising/landings' ? (
+      <LandingAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/landings/new' ? (
+      <LandingAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/merchandising/landings/') && id ? (
+      <LandingAdmin capabilities={session.capabilities} id={id} />
+    ) : location.pathname === '/catalog/products/new' ? (
+      <ProductCreate capabilities={session.capabilities} />
+    ) : location.pathname === '/catalog/categories/new' ? (
+      <CategoryCreate capabilities={session.capabilities} />
+    ) : location.pathname === '/catalog/brands/new' ? (
+      <BrandEditor capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/catalog/brands/') && id ? (
+      <BrandEditor id={id} capabilities={session.capabilities} />
+    ) : location.pathname === '/catalog/brands' ? (
+      <Catalog capabilities={session.capabilities} section="brands" />
+    ) : location.pathname === '/catalog/categories' ? (
+      <Catalog capabilities={session.capabilities} section="categories" />
+    ) : location.pathname === '/catalog/products' ? (
+      <Catalog capabilities={session.capabilities} section="products" />
+    ) : location.pathname.startsWith('/products/') && id ? (
+      <ProductEditor key={id} id={id} capabilities={session.capabilities} />
+    ) : (
+      <OverviewDashboard />
+    );
+  return (
+    <AdminShell
+      capabilities={session.capabilities}
+      failure={failure}
+      onLogout={() =>
+        void api.call('admin.identity.logout', { body: {} }).then(
+          () => {
+            setSession(null);
+            setChallenge(null);
+          },
+          () => setFailure('خروج انجام نشد؛ دوباره تلاش کنید.'),
+        )
+      }
+    >
+      {page}
+    </AdminShell>
+  );
+}
+
+function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
+  const navigate = useNavigate();
+  const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
+  const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
+  const [error, setError] = useState('');
+  const can = (code: string) => caps.includes(code);
+
+  useEffect(() => {
+    void Promise.all([
+      can('catalog.brand.read')
+        ? api.call('admin.brand.list', { query: { limit: 100 } }).then((r) => r.items)
+        : Promise.resolve([] as S['BrandAdmin'][]),
+      can('catalog.category.read')
+        ? api.call('admin.category.list', { query: { limit: 100 } }).then((r) => r.items)
+        : Promise.resolve([] as S['CategoryAdmin'][]),
+    ]).then(([brandItems, categoryItems]) => {
+      setBrands(brandItems);
+      setCategories(categoryItems);
+    }, () => setError('دریافت اطلاعات اولیه انجام نشد.'));
+  }, []);
+
   return (
     <>
-      <header>
-        <h1>Daromarket Admin</h1>
-        <nav aria-label="مدیریت">
-          <Link to="/">کاتالوگ</Link>
-          <button
-            onClick={() =>
-              void api.call('admin.identity.logout', { body: {} }).then(
-                () => {
-                  setSession(null);
-                  setChallenge(null);
-                },
-                () => setFailure('خروج انجام نشد؛ دوباره تلاش کنید.'),
-              )
-            }
-          >
-            خروج
-          </button>
-        </nav>
-        {failure && <p role="alert">{failure}</p>}
-      </header>
-      <main>
-        {id ? (
-          <ProductEditor key={id} id={id} capabilities={session.capabilities} />
-        ) : (
-          <Catalog capabilities={session.capabilities} />
-        )}
-      </main>
+      <div className="page-header">
+        <div>
+          <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / ایجاد</p>
+          <h1>ایجاد محصول</h1>
+          <p>اطلاعات پایه محصول را ثبت کنید؛ SKU، قیمت، موجودی، Media و SEO بعد از ایجاد مدیریت می‌شوند.</p>
+        </div>
+        <Link className="button" to="/catalog/products">بازگشت به لیست</Link>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {can('catalog.product.create') && (
+        <ActionForm
+          label="ایجاد محصول"
+          action={async (d) => {
+            const brand = text(d, 'brand');
+            const category = text(d, 'category');
+            const created = await api.call('admin.product.create', {
+              body: {
+                title: text(d, 'title'),
+                ...(brand ? { brandId: brand } : {}),
+                ...(category ? { categoryIds: [category], primaryCategoryId: category } : {}),
+              },
+            });
+            await navigate('/products/' + created.id);
+          }}
+        >
+          <div className="form-grid">
+            <Field name="title" label="عنوان محصول" />
+            <label>
+              برند
+              <select name="brand">
+                <option value="">بدون برند</option>
+                {brands.filter((b) => b.status === 'active').map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              دسته‌بندی اصلی
+              <select name="category">
+                <option value="">بعداً انتخاب می‌کنم</option>
+                {categories.filter((c) => c.status === 'active').map((c) => (
+                  <option key={c.id} value={c.id}>{c.parentId ? '↳ ' : ''}{c.name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </ActionForm>
+      )}
     </>
   );
 }
-function Catalog({ capabilities: caps }: { capabilities: string[] }) {
+
+function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
+  const [categories, setCategories] = useState<S['CategoryAdmin'][]>([]);
+  const [structure, setStructure] = useState('');
+  const [error, setError] = useState('');
+  const can = (code: string) => caps.includes(code);
+
+  useEffect(() => {
+    if (!can('catalog.category.read')) return;
+    void api.request('admin.category.list', { query: { limit: 100 } }).then(
+      (r) => {
+        setCategories(r.body.items);
+        setStructure(r.headers.get('x-owner-version') ?? '');
+      },
+      () => setError('دریافت ساختار دسته‌بندی انجام نشد.'),
+    );
+  }, []);
+
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <p className="breadcrumb"><Link to="/catalog/categories">دسته‌بندی‌ها</Link> / ایجاد</p>
+          <h1>ایجاد دسته‌بندی</h1>
+          <p>نام، والد و slug را در یک جریان مستقل ثبت کنید.</p>
+        </div>
+        <Link className="button" to="/catalog/categories">بازگشت به لیست</Link>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {can('catalog.category.manage') && (
+        <ActionForm
+          label="ایجاد دسته‌بندی"
+          action={async (d) => {
+            const parent = text(d, 'parent');
+            const created = await api.call('admin.category.create', {
+              body: {
+                name: text(d, 'name'),
+                expectedStructureVersion: structure,
+                ...(parent ? { parentId: parent } : {}),
+              },
+            });
+            if (can('seo.manage') && can('seo.read')) {
+              const slug = text(d, 'slug');
+              if (slug) {
+                const namespace = (await api.call('admin.seo.namespaces')).items[0];
+                if (!namespace) throw new Error('Missing route namespace');
+                await api.call('admin.seo.reserve', {
+                  body: {
+                    ownerType: 'category',
+                    ownerId: created.id,
+                    ownerVersion: created.version,
+                    namespaceId: namespace.id,
+                    path: '/product-category/' + slug + '/',
+                    reason,
+                  },
+                });
+                await api.call('admin.category.activate', {
+                  params: { id: created.id },
+                  version: created.version,
+                  body: { reason },
+                });
+              }
+            }
+            await navigate('/catalog/categories');
+          }}
+        >
+          <div className="form-grid">
+            <Field name="name" label="نام دسته‌بندی" />
+            <label>
+              دسته والد
+              <select name="parent">
+                <option value="">ریشه</option>
+                {categories.filter((c) => c.status === 'active').map((c) => (
+                  <option key={c.id} value={c.id}>{c.parentId ? '↳ ' : ''}{c.name}</option>
+                ))}
+              </select>
+            </label>
+            {can('seo.manage') && <Field name="slug" label="Slug دسته‌بندی" required={false} />}
+          </div>
+        </ActionForm>
+      )}
+    </>
+  );
+}
+
+function Catalog({ capabilities: caps, section }: { capabilities: string[]; section: 'products' | 'brands' | 'categories' }) {
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]),
     [categories, setCategories] = useState<S['CategoryAdmin'][]>([]),
     [products, setProducts] = useState<S['ProductAdmin'][]>([]),
-    [structure, setStructure] = useState(''),
     [error, setError] = useState(''),
     [search, setSearch] = useState(''),
     [next, setNext] = useState<string | null>(null);
@@ -234,49 +431,68 @@ function Catalog({ capabilities: caps }: { capabilities: string[] }) {
     setSearch(q);
   }
   async function refresh() {
-    if (can('catalog.brand.read')) {
+    if ((section === 'products' || section === 'brands') && can('catalog.brand.read')) {
       const items = (await api.call('admin.brand.list', { query: { limit: 100 } })).items;
       setBrands((previous) => [
         ...items,
         ...previous.filter((b) => !items.some((i) => i.id === b.id)),
       ]);
     }
-    if (can('catalog.category.read')) {
+    if ((section === 'products' || section === 'categories') && can('catalog.category.read')) {
       const r = await api.request('admin.category.list', { query: { limit: 100 } });
       setCategories(r.body.items);
-      setStructure(r.headers.get('x-owner-version') ?? '');
     }
-    if (can('catalog.product.read')) await browse();
+    if (section === 'products' && can('catalog.product.read')) await browse();
   }
   useEffect(() => {
     void refresh().catch(() => setError('دریافت کاتالوگ انجام نشد.'));
   }, []);
   return (
-    <>
-      <h2>کاتالوگ</h2>
+    <div className={'catalog catalog--' + section}>
+      <div className="page-header">
+        <div>
+          <h1>{section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'دسته‌بندی‌ها'}</h1>
+          <p>مدیریت داده‌های کاتالوگ و آماده‌سازی برای انتشار در فروشگاه.</p>
+        </div>
+      </div>
       {error && <p role="alert">{error}</p>}
-      <section>
+      <section className="catalog-products">
         <h3>محصولات</h3>
         {can('catalog.product.read') && (
-          <ActionForm
-            label="جستجوی محصولات"
-            action={async (d) => {
-              await browse(text(d, 'q'));
-            }}
-          >
-            <Field name="q" label="عنوان برای جستجو" required={false} />
-          </ActionForm>
+          <SearchToolbar
+            placeholder="جستجو در عنوان محصول"
+            initialValue={search}
+            onSearch={async (value) => browse(value)}
+            actions={
+              can('catalog.product.create') ? (
+                <Link className="button button--primary" to="/catalog/products/new">
+                  + ایجاد محصول
+                </Link>
+              ) : undefined
+            }
+          />
         )}
         {products.length ? (
-          <ul>
-            {products.map((p) => (
-              <li key={p.id}>
-                <Link to={'/products/' + p.id}>{p.title}</Link> <span>{p.status}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr><th>محصول</th><th>وضعیت</th><th>مجوز فروش</th><th>آخرین تغییر</th><th>عملیات</th></tr>
+              </thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr key={p.id}>
+                    <td><b>{p.title}</b><small>{p.id.slice(0, 8)}</small></td>
+                    <td><span className={'status-badge status-badge--' + p.status}>{p.status}</span></td>
+                    <td>{p.saleEligibilityStatus}</td>
+                    <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
+                    <td><Link className="table-action" to={'/products/' + p.id}>مشاهده و ویرایش</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <p>محصولی برای نمایش وجود ندارد.</p>
+          <div className="empty-state"><b>محصولی برای نمایش نیست</b><span>جستجو را تغییر دهید یا یک محصول جدید بسازید.</span></div>
         )}
         {next && (
           <button
@@ -287,161 +503,98 @@ function Catalog({ capabilities: caps }: { capabilities: string[] }) {
             صفحه بعد
           </button>
         )}
-        {can('catalog.product.create') && (
-          <ActionForm
-            label="ایجاد محصول"
-            action={async (d) => {
-              const brand = text(d, 'brand'),
-                category = text(d, 'category');
-              const created = await api.call('admin.product.create', {
-                body: {
-                  title: text(d, 'title'),
-                  ...(brand ? { brandId: brand } : {}),
-                  ...(category ? { categoryIds: [category], primaryCategoryId: category } : {}),
-                },
-              });
-              await navigate('/products/' + created.id);
-            }}
-          >
-            <Field name="title" label="عنوان محصول" />
-            <label>
-              برند
-              <select name="brand">
-                <option value="">بدون برند</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              دسته‌بندی
-              <select name="category">
-                <option value="">بعداً انتخاب می‌کنم</option>
-                {categories
-                  .filter((c) => c.status === 'active')
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </ActionForm>
-        )}
+
       </section>
-      {can('catalog.brand.manage') && (
-        <details>
+      {can('catalog.brand.read') && (
+        <details className="catalog-brands" open>
           <summary>برندها</summary>
-          <ActionForm
-            label="جستجوی برندها"
-            action={async (d) =>
+          <SearchToolbar
+            placeholder="جستجو در نام برند"
+            onSearch={async (value) =>
               setBrands(
-                (await api.call('admin.brand.list', { query: { q: text(d, 'q'), limit: 100 } }))
-                  .items,
+                (await api.call('admin.brand.list', { query: { q: value, limit: 100 } })).items,
               )
             }
-          >
-            <Field name="q" label="نام برند برای جستجو" required={false} />
-          </ActionForm>
-          <ul>
-            {brands.map((b) => (
-              <li key={b.id}>{b.name}</li>
-            ))}
-          </ul>
-          <ActionForm
-            label="ایجاد برند"
-            action={async (d) => {
-              const created = await api.call('admin.brand.create', {
-                body: { name: text(d, 'name') },
-              });
-              await refresh();
-              setBrands((previous) => [...previous.filter((b) => b.id !== created.id), created]);
-            }}
-          >
-            <Field name="name" label="نام برند" />
-          </ActionForm>
+            actions={
+              can('catalog.brand.manage') ? (
+                <Link className="button button--primary" to="/catalog/brands/new">
+                  + ایجاد برند
+                </Link>
+              ) : undefined
+            }
+          />
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>شناسه</th>
+                  <th>نام برند</th>
+                  <th>لوگو</th>
+                  <th>وضعیت</th>
+                  <th>توضیح</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {brands.map((b) => (
+                  <tr key={b.id}>
+                    <td><code>{b.id.slice(0, 8)}</code></td>
+                    <td><b>{b.name}</b></td>
+                    <td>{b.mediaAssetId ? 'ثبت شده' : '—'}</td>
+                    <td><span className={'status-badge status-badge--' + b.status}>{b.status}</span></td>
+                    <td className="table-cell--truncate">{b.description || '—'}</td>
+                    <td>
+                      <Link className="table-action" to={'/catalog/brands/' + b.id}>
+                        ویرایش
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+                {!brands.length && (
+                  <tr><td colSpan={6}><div className="table-empty">برندی پیدا نشد.</div></td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </details>
       )}
-      {can('catalog.category.manage') && (
-        <details>
+      {can('catalog.category.read') && (
+        <details className="catalog-categories" open>
           <summary>دسته‌بندی‌ها</summary>
-          <ActionForm
-            label="جستجوی دسته‌بندی‌ها"
-            action={async (d) =>
+          <SearchToolbar
+            placeholder="جستجو در نام دسته‌بندی"
+            onSearch={async (value) =>
               setCategories(
-                (await api.call('admin.category.list', { query: { q: text(d, 'q'), limit: 100 } }))
-                  .items,
+                (await api.call('admin.category.list', { query: { q: value, limit: 100 } })).items,
               )
             }
-          >
-            <Field name="q" label="نام دسته‌بندی برای جستجو" required={false} />
-          </ActionForm>
-          <ul>
-            {categories.map((c) => (
-              <li key={c.id}>
-                {c.name} — {c.status}
-              </li>
-            ))}
-          </ul>
-          <ActionForm
-            label="ایجاد دسته‌بندی"
-            action={async (d) => {
-              const parent = text(d, 'parent');
-              const c = await api.call('admin.category.create', {
-                body: {
-                  name: text(d, 'name'),
-                  expectedStructureVersion: structure,
-                  ...(parent ? { parentId: parent } : {}),
-                },
-              });
-              await refresh();
-              if (can('seo.manage') && can('seo.read')) {
-                const ns = (await api.call('admin.seo.namespaces')).items[0]!;
-                await api.call('admin.seo.reserve', {
-                  body: {
-                    ownerType: 'category',
-                    ownerId: c.id,
-                    ownerVersion: c.version,
-                    namespaceId: ns.id,
-                    path: '/product-category/' + text(d, 'slug') + '/',
-                    reason,
-                  },
-                });
-                await api.call('admin.category.activate', {
-                  params: { id: c.id },
-                  version: c.version,
-                  body: { reason },
-                });
-                await refresh();
-              }
-              const current = await api.call('admin.category.get', { params: { id: c.id } });
-              setCategories((previous) => [
-                ...previous.filter((item) => item.id !== current.id),
-                current,
-              ]);
-            }}
-          >
-            <Field name="name" label="نام دسته‌بندی" />
-            <label>
-              دسته والد
-              <select name="parent">
-                <option value="">ریشه</option>
-                {categories
-                  .filter((c) => c.status === 'active')
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {can('seo.manage') && <Field name="slug" label="نامک دسته‌بندی" />}
-          </ActionForm>
+            actions={
+              can('catalog.category.manage') ? (
+                <Link className="button button--primary" to="/catalog/categories/new">
+                  + ایجاد دسته‌بندی
+                </Link>
+              ) : undefined
+            }
+          />
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead><tr><th>دسته‌بندی</th><th>وضعیت</th><th>جایگاه</th><th>والد</th></tr></thead>
+              <tbody>
+                {categories.map((c) => (
+                  <tr key={c.id}>
+                    <td><b>{c.name}</b></td>
+                    <td><span className={'status-badge status-badge--' + c.status}>{c.status}</span></td>
+                    <td>{c.position}</td>
+                    <td>{c.parentId ? 'زیرمجموعه' : 'ریشه'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
         </details>
       )}
-    </>
+    </div>
   );
 }
 function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: string[] }) {
@@ -481,11 +634,25 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
   if (!product) return <p role="status">{error || 'دریافت محصول…'}</p>;
   return (
     <>
-      <h2>{product.title}</h2>
-      <p>وضعیت: {product.status}</p>
-      <button onClick={() => void refresh().catch(() => setError('تازه‌سازی انجام نشد.'))}>
-        تازه‌سازی
-      </button>
+      <div className="page-header product-page-header">
+        <div>
+          <p className="breadcrumb"><Link to="/catalog/products">محصولات</Link> / جزئیات محصول</p>
+          <h1>{product.title}</h1>
+          <div className="status-row">
+            <span className={'status-badge status-badge--' + product.status}>{product.status}</span>
+            <span className="status-badge">{product.saleEligibilityStatus}</span>
+          </div>
+        </div>
+        <button type="button" onClick={() => void refresh().catch(() => setError('تازه‌سازی انجام نشد.'))}>تازه‌سازی</button>
+      </div>
+      <nav className="section-nav" aria-label="بخش‌های محصول">
+        <a href="#overview">اطلاعات اصلی</a>
+        <a href="#skus">SKUها</a>
+        <a href="#media">تصاویر</a>
+        {can('seo.read') && <a href="#seo">SEO</a>}
+        <a href="#publishing">انتشار</a>
+      </nav>
+      <span id="overview" className="section-anchor" />
       {error && <p role="alert">{error}</p>}
       {can('catalog.product.update') && (
         <ActionForm
@@ -555,7 +722,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           </ActionForm>
         </details>
       )}
-      <section>
+      <section id="skus" className="editor-section">
         <h3>واحدهای کالا</h3>
         {skus.map((sku) => (
           <SkuEditor key={sku.id} sku={sku} caps={caps} refresh={refresh} />
@@ -576,7 +743,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           </ActionForm>
         )}
       </section>
-      <details open>
+      <details id="media" className="editor-section" open>
         <summary>تصاویر محصول</summary>
         <ul>
           {media.map((m) => (
@@ -742,7 +909,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
         )}
       </details>
       {can('seo.manage') && (
-        <details open>
+        <details id="seo" className="editor-section" open>
           <summary>نشانی و سئو</summary>
           {!route ? (
             <ActionForm
@@ -807,7 +974,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           )}
         </details>
       )}
-      <section>
+      <section id="publishing" className="editor-section">
         <h3>آمادگی انتشار</h3>
         {readiness && (
           <>

@@ -32,8 +32,10 @@ import {
   mediaApplication,
   authorizeUpload,
   getMedia,
+  mediaViews,
   retireMedia,
   lockAsset,
+  requireReady,
 } from '../modules/media/application.js';
 import {
   lockDiscovery,
@@ -44,6 +46,8 @@ import {
 } from '../workflows/publication.js';
 import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
+import * as reporting from '../modules/reporting/application.js';
+import * as merchandising from '../modules/merchandising/application.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -163,6 +167,10 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.reporting.analytics':
+        return { body: await reporting.analytics(tx) };
+      case 'admin.reporting.marketing':
+        return { body: await reporting.marketing(tx) };
       case 'admin.job.list':
         return { body: await operations.jobList(tx, query, cursor()) };
       case 'admin.job.action':
@@ -171,14 +179,155 @@ export function registerCommerce(
         return { body: await operations.auditSearch(tx, actor, query, cursor()) };
       case 'admin.audit.get':
         return { body: await operations.auditRead(tx, actor, id, query['purpose']) };
-      case 'admin.brand.create':
-        return { body: await taxonomy.createBrand(tx, actor, input('BrandCreate')) };
+      case 'admin.brand.create': {
+        const value = input('BrandCreate');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        return { body: await taxonomy.createBrand(tx, actor, value) };
+      }
       case 'admin.brand.get':
         return { body: await taxonomy.getBrand(tx, id) };
       case 'admin.brand.update': {
-        const result = await taxonomy.updateBrand(tx, actor, id, expected, input('BrandPatch'));
+        const value = input('BrandPatch');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        const result = await taxonomy.updateBrand(tx, actor, id, expected, value);
         await refreshAffected(tx, 'brand', id);
         return { body: result };
+      }
+      case 'admin.brand.archive': {
+        const result = await taxonomy.archiveBrand(
+          tx,
+          actor,
+          id,
+          expected,
+          input('MerchandisingCommand').reason,
+        );
+        await refreshAffected(tx, 'brand', id);
+        return { body: result };
+      }
+      case 'admin.brand.delete':
+        return {
+          body: await taxonomy.deleteBrand(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
+      case 'admin.collection.create':
+        return { body: await merchandising.createCollection(tx, actor, input('ProductCollectionCreate')) };
+      case 'admin.collection.get':
+        return { body: await merchandising.getCollection(tx, id) };
+      case 'admin.collection.update':
+        return { body: await merchandising.updateCollection(tx, actor, id, expected, input('ProductCollectionPatch')) };
+      case 'admin.collection.selection':
+        return { body: await merchandising.replaceCollectionSelection(tx, actor, id, expected, input('ProductCollectionSelection')) };
+      case 'admin.collection.activate':
+        return { body: await merchandising.activateCollection(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.collection.archive':
+        return { body: await merchandising.archiveCollection(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.banner.create': {
+        const value = input('MerchandisingBannerCreate');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        return { body: await merchandising.createBanner(tx, actor, value) };
+      }
+      case 'admin.banner.get':
+        return { body: await merchandising.getBanner(tx, id) };
+      case 'admin.banner.update': {
+        const value = input('MerchandisingBannerPatch');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        return { body: await merchandising.updateBanner(tx, actor, id, expected, value) };
+      }
+      case 'admin.banner.activate':
+        return { body: await merchandising.activateBanner(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.banner.archive':
+        return { body: await merchandising.archiveBanner(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.landing.create': {
+        const value = input('MerchandisingLandingCreate');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        return { body: await merchandising.createLanding(tx, actor, value) };
+      }
+      case 'admin.landing.get':
+        return { body: await merchandising.getLanding(tx, id) };
+      case 'admin.landing.update': {
+        const value = input('MerchandisingLandingPatch');
+        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        return { body: await merchandising.updateLanding(tx, actor, id, expected, value) };
+      }
+      case 'admin.landing.activate':
+        return { body: await merchandising.activateLanding(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.landing.archive':
+        return { body: await merchandising.archiveLanding(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+      case 'admin.homeTemplate.get':
+        return { body: await merchandising.getHomeTemplate(tx) };
+      case 'admin.homeTemplate.updateDraft':
+        return { body: await merchandising.updateHomeTemplateDraft(tx, actor, expected, input('HomeTemplateDraftWrite')) };
+      case 'admin.homeTemplate.publish':
+        return {
+          body: await merchandising.publishHomeTemplate(
+            tx,
+            actor,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
+      case 'admin.collection.list':
+      case 'admin.banner.list':
+      case 'admin.landing.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const search = typeof query['q'] === 'string' ? query['q'] : '';
+        const codec = cursorCodec(
+          security.key,
+          context.principalId + ':' + op + ':' + search + ':' + limit,
+        );
+        const position = codec.decode(query['cursor']);
+        const rows =
+          op === 'admin.collection.list'
+            ? await merchandising.collectionIds(tx, search, limit, position)
+            : op === 'admin.banner.list'
+              ? await merchandising.bannerIds(tx, search, limit, position)
+              : await merchandising.landingIds(tx, search, limit, position);
+        const hasNextPage = rows.length > limit;
+        const ids = rows.slice(0, limit);
+        const last = ids.at(-1);
+        const pageInfo = {
+          nextCursor: hasNextPage && last ? codec.encode(last) : null,
+          hasNextPage,
+        };
+        if (op === 'admin.collection.list') {
+          return {
+            body: {
+              items: await Promise.all(ids.map((row) => merchandising.getCollection(tx, row.id))),
+              pageInfo,
+            },
+          };
+        }
+        if (op === 'admin.banner.list') {
+          const items = await Promise.all(ids.map((row) => merchandising.getBanner(tx, row.id)));
+          const assetIds = items.flatMap((item) => (item.mediaAssetId ? [item.mediaAssetId] : []));
+          const media = await mediaViews(tx, assetIds, security.mediaOrigin);
+          return {
+            body: {
+              items: items.map((item) => ({
+                ...item,
+                media: item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
+              })),
+              pageInfo,
+            },
+          };
+        }
+        const items = await Promise.all(ids.map((row) => merchandising.getLanding(tx, row.id)));
+        const assetIds = items.flatMap((item) => (item.mediaAssetId ? [item.mediaAssetId] : []));
+        const media = await mediaViews(tx, assetIds, security.mediaOrigin);
+        return {
+          body: {
+            items: items.map((item) => ({
+              ...item,
+              media: item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
+            })),
+            pageInfo,
+          },
+        };
       }
       case 'admin.category.create':
         return { body: await taxonomy.createCategory(tx, actor, input('CategoryCreate')) };
@@ -622,6 +771,7 @@ export function registerCommerce(
                 return { body: await storefront.resolveRoute(tx, query['path']) };
               }
               if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
+              if (op === 'storefront.home') return { body: await storefront.homePage(tx, security) };
               if (op === 'storefront.seo.sitemap.summary')
                 return { body: await storefront.sitemapSummary(tx) };
               if (op === 'storefront.seo.sitemap.routes') {

@@ -1,0 +1,218 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { CommerceError } from '@daromarket/api-client';
+import { api } from '../api.js';
+
+export const operationReason = 'Admin merchandising maintenance';
+
+export function errorMessage(error: unknown) {
+  if (!(error instanceof CommerceError)) return 'انجام درخواست ممکن نشد؛ دوباره تلاش کنید.';
+  return (
+    {
+      AuthenticationRequired: 'نشست معتبر نیست. دوباره وارد شوید.',
+      PermissionDenied: 'اجازه انجام این کار را ندارید.',
+      PreconditionFailed: 'اطلاعات هم‌زمان تغییر کرده است. صفحه را تازه کنید.',
+      Conflict: 'این تغییر با وضعیت فعلی سازگار نیست.',
+      InvalidStateTransition: 'این تغییر وضعیت در حال حاضر مجاز نیست.',
+      MediaNotReady: 'فایل هنوز برای استفاده آماده نیست.',
+      ResourceNotFound: 'رکورد موردنظر پیدا نشد.',
+      ValidationError: 'اطلاعات وارد شده معتبر نیست.',
+    } as Record<string, string>
+  )[error.code] ?? 'انجام درخواست ممکن نشد. شناسه پیگیری: ' + error.requestId;
+}
+
+export function fieldText(data: FormData, key: string) {
+  const value = data.get(key);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export function nullablePercent(value: string): number | null {
+  if (!value) return null;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 0 || number > 100) throw new Error('Invalid percent');
+  return number;
+}
+
+export function AdminForm({
+  label,
+  children,
+  action,
+  className,
+}: {
+  label: string;
+  children: ReactNode;
+  action: (data: FormData) => Promise<void>;
+  className?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      await action(new FormData(event.currentTarget));
+      setMessage('ذخیره شد');
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className={className} onSubmit={(event) => void submit(event)} aria-busy={busy}>
+      <fieldset disabled={busy}>
+        <legend>{label}</legend>
+        {children}
+        <button type="submit" className="button button--primary">
+          {busy ? 'در حال انجام…' : label}
+        </button>
+      </fieldset>
+      <p role="status">{message}</p>
+    </form>
+  );
+}
+
+export function AdminInput({
+  name,
+  label,
+  defaultValue,
+  required = true,
+  type = 'text',
+  min,
+  max,
+}: {
+  name: string;
+  label: string;
+  defaultValue?: string | number;
+  required?: boolean;
+  type?: string;
+  min?: number;
+  max?: number;
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        name={name}
+        type={type}
+        defaultValue={defaultValue}
+        required={required}
+        min={min}
+        max={max}
+      />
+    </label>
+  );
+}
+
+export function SearchToolbar({
+  placeholder,
+  initialValue = '',
+  onSearch,
+  actions,
+}: {
+  placeholder: string;
+  initialValue?: string;
+  onSearch: (value: string) => Promise<void>;
+  actions?: ReactNode;
+}) {
+  const [value, setValue] = useState(initialValue);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      await onSearch(value.trim());
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="list-toolbar">
+      <form className="list-toolbar__search" role="search" onSubmit={(event) => void submit(event)}>
+        <span className="list-toolbar__search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+        />
+        <button type="submit" className="button" disabled={busy}>
+          {busy ? 'در حال جستجو…' : 'جستجو'}
+        </button>
+      </form>
+      {actions && <div className="list-toolbar__actions">{actions}</div>}
+      {message && <p className="list-toolbar__message" role="alert">{message}</p>}
+    </div>
+  );
+}
+
+export function AsyncActionButton({
+  label,
+  busyLabel = 'در حال انجام…',
+  action,
+  className = 'button',
+  confirmText,
+}: {
+  label: string;
+  busyLabel?: string;
+  action: () => Promise<void>;
+  className?: string;
+  confirmText?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function run() {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await action();
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span className="async-action">
+      <button type="button" className={className} disabled={busy} onClick={() => void run()}>
+        {busy ? busyLabel : label}
+      </button>
+      {message && <small className="async-action__error" role="alert">{message}</small>}
+    </span>
+  );
+}
+
+export function StatusBadge({ status }: { status: string }) {
+  return <span className={'status-badge status-badge--' + status}>{status}</span>;
+}
+
+export async function uploadReadyMedia(file: File): Promise<string> {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10485760)
+    throw new Error('Invalid image');
+  const upload = await api.call('admin.media.authorize', {
+    body: {
+      filename: file.name,
+      contentType: file.type as 'image/png' | 'image/jpeg' | 'image/webp',
+      sizeBytes: file.size,
+    },
+  });
+  const receipt = await api.upload(upload.uploadUrl, file);
+  await api.call('admin.media.finalize', {
+    params: { id: upload.assetId },
+    body: { uploadIntentId: upload.uploadIntentId, ...receipt },
+  });
+  const deadline = Date.now() + 60000;
+  do {
+    const asset = await api.call('admin.media.get', { params: { id: upload.assetId } });
+    if (asset.state === 'ready') return asset.id;
+    if (asset.state === 'failed') throw new Error('Media processing failed');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  } while (Date.now() < deadline);
+  throw new Error('Media processing pending');
+}
