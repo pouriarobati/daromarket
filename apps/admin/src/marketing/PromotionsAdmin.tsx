@@ -6,6 +6,8 @@ import { StatusBadge, errorMessage } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 type Promotion = S['PromotionAdmin'];
+type Product = S['ProductAdmin'];
+type Sku = S['SkuAdmin'];
 
 function localDateTime(value: string): string {
   const date = new Date(value);
@@ -59,6 +61,10 @@ export function PromotionsAdmin({
   const [promotion, setPromotion] = useState<Promotion>();
   const [error, setError] = useState('');
   const [actionReason, setActionReason] = useState('');
+  const [skuText, setSkuText] = useState('');
+  const [productQuery, setProductQuery] = useState('');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [productSkus, setProductSkus] = useState<Record<string, Sku[]>>({});
   async function refresh() {
     if (id) setPromotion(await api.call('admin.promotion.get', { params: { id } }));
     else if (!create) setItems(await listPromotions());
@@ -67,6 +73,34 @@ export function PromotionsAdmin({
   useEffect(() => {
     void refresh().catch((reason) => setError(errorMessage(reason)));
   }, [id, create]);
+
+  useEffect(() => {
+    setSkuText(promotion?.skuIds.join('\n') ?? '');
+  }, [promotion?.id, promotion?.version]);
+
+  async function searchProducts() {
+    const result = await api.call('admin.product.list', {
+      query: { q: productQuery.trim(), limit: 20 },
+    });
+    setProducts(result.items);
+  }
+
+  async function loadProductSkus(productId: string) {
+    const result = await api.call('admin.sku.list', { params: { id: productId } });
+    setProductSkus((current) => ({ ...current, [productId]: result.items }));
+  }
+
+  function addSku(skuId: string) {
+    const selected = [
+      ...new Set(skuText.split(/[\s,]+/).map((item) => item.trim()).filter(Boolean)),
+    ];
+    if (selected.includes(skuId)) return;
+    if (selected.length >= 500) {
+      setError('هر کمپین حداکثر می‌تواند ۵۰۰ SKU داشته باشد.');
+      return;
+    }
+    setSkuText([...selected, skuId].join('\n'));
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -128,7 +162,7 @@ export function PromotionsAdmin({
       {error && <p role="alert">{error}</p>}
       {canManage && <form className="editor-form" onSubmit={(event) => void save(event).catch((reason) => setError(errorMessage(reason)))}>
         <div className="form-grid">
-          <label>نام کمپین<input name="name" required defaultValue={current?.name ?? ''} /></label>
+          <label>نام کمپین<input name="name" required maxLength={200} defaultValue={current?.name ?? ''} /></label>
           <label>نوع تخفیف<select name="effectType" defaultValue={current?.effectType ?? 'percentage'}>
             <option value="percentage">درصدی</option><option value="fixed_amount">مبلغ ثابت</option>
           </select></label>
@@ -138,8 +172,73 @@ export function PromotionsAdmin({
           <label>شروع<input type="datetime-local" name="startsAt" required defaultValue={defaultStart} /></label>
           <label>پایان<input type="datetime-local" name="endsAt" required defaultValue={defaultEnd} /></label>
         </div>
-        <label>SKU IDها<textarea name="skuIds" required rows={8} defaultValue={current?.skuIds.join('\n') ?? ''} />
-          <small>هر SKU در یک خط یا جداشده با کاما؛ حداکثر ۵۰۰ SKU.</small></label>
+        <section className="editor-section">
+          <h2>انتخاب محصولات و SKUها</h2>
+          <div className="list-toolbar">
+            <div className="list-toolbar__search">
+              <input
+                type="search"
+                value={productQuery}
+                onChange={(event) => setProductQuery(event.currentTarget.value)}
+                placeholder="جستجوی محصول برای افزودن SKU"
+                aria-label="جستجوی محصول برای افزودن SKU"
+              />
+              <button
+                type="button"
+                className="button"
+                onClick={() => void searchProducts().catch((reason) => setError(errorMessage(reason)))}
+              >
+                جستجو
+              </button>
+            </div>
+          </div>
+          {products.length > 0 && (
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead><tr><th>محصول</th><th>وضعیت</th><th>SKUها</th></tr></thead>
+                <tbody>
+                  {products.map((product) => (
+                    <tr key={product.id}>
+                      <td><b>{product.title}</b><br/><small>{product.id}</small></td>
+                      <td><StatusBadge status={product.status} /></td>
+                      <td>
+                        {!productSkus[product.id] ? (
+                          <button type="button" className="button" onClick={() =>
+                            void loadProductSkus(product.id).catch((reason) => setError(errorMessage(reason)))
+                          }>نمایش SKUها</button>
+                        ) : (
+                          <div>
+                            {productSkus[product.id]!.map((sku) => (
+                              <button
+                                key={sku.id}
+                                type="button"
+                                className="button"
+                                disabled={sku.status !== 'enabled'}
+                                onClick={() => addSku(sku.id)}
+                              >
+                                + {sku.code} · {sku.status}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <label>SKU IDها
+            <textarea
+              name="skuIds"
+              required
+              rows={8}
+              value={skuText}
+              onChange={(event) => setSkuText(event.currentTarget.value)}
+            />
+            <small>از جستجوی بالا انتخاب کنید یا هر SKU را در یک خط/با کاما وارد کنید؛ حداکثر ۵۰۰ SKU.</small>
+          </label>
+        </section>
         <label>دلیل ایجاد/تغییر<input name="reason" required maxLength={500} /></label>
         <button className="button button--primary" type="submit">{current ? 'ذخیره تغییرات' : 'ایجاد Draft'}</button>
       </form>}

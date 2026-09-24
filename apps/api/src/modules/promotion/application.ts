@@ -5,8 +5,16 @@ import { DomainError, requiredRow, requireVersion } from '../../foundation/domai
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import type { cursorCodec } from '../../foundation/cursor.js';
 import { money, normalizePaidPrice, roundConsumerPrice, type Money } from '../pricing/money.js';
+import {
+  normalizeRequiredText,
+  parseInstant,
+  preferPromotion,
+  promotionPhase,
+  validatePromotionWindow,
+  type PromotionStatus,
+} from './policy.js';
 
-type Status = 'draft' | 'active' | 'retired';
+type Status = PromotionStatus;
 type EffectType = 'percentage' | 'fixed_amount';
 
 interface CampaignRow {
@@ -50,11 +58,7 @@ async function targetSkuIds(tx: TransactionContext, id: string): Promise<string[
 }
 
 function phase(row: CampaignRow, at = new Date()): Schemas['PromotionAdmin']['phase'] {
-  if (row.status === 'retired') return 'retired';
-  if (row.status === 'draft') return 'draft';
-  if (at < row.starts_at) return 'scheduled';
-  if (at >= row.ends_at) return 'expired';
-  return 'running';
+  return promotionPhase(row.status, row.starts_at, row.ends_at, at);
 }
 
 function asMoney(value: string | null): Money | null {
@@ -82,16 +86,6 @@ async function toAdmin(
     updatedAt: row.updated_at.toISOString(),
   };
 }
-function validInstant(value: string): Date {
-  const result = new Date(value);
-  if (!Number.isFinite(result.getTime())) throw new DomainError('ValidationError');
-  return result;
-}
-
-function validateWindow(startsAt: string, endsAt: string): void {
-  if (validInstant(endsAt) <= validInstant(startsAt)) throw new DomainError('ValidationError');
-}
-
 function uniqueSkuIds(values: readonly string[]): string[] {
   if (!values.length || values.length > 500 || new Set(values).size !== values.length)
     throw new DomainError('ValidationError');
@@ -187,22 +181,24 @@ export async function createPromotion(
   actor: Actor,
   input: Schemas['PromotionWrite'],
 ): Promise<Schemas['PromotionAdmin']> {
-  validateWindow(input.startsAt, input.endsAt);
+  validatePromotionWindow(input.startsAt, input.endsAt);
   const skuIds = uniqueSkuIds(input.skuIds);
   const effect = normalizedEffect(input);
+  const name = normalizeRequiredText(input.name, 200);
+  const reason = normalizeRequiredText(input.reason, 500);
   const id = randomUUID();
   await assertSkus(tx, skuIds);
   await sql`insert into promotion_campaign(
     id,campaign_type,name,effect_type,percentage_bps,fixed_minor,starts_at,ends_at,created_by,updated_by
   ) values(
-    ${id},'darotime',${input.name.trim()},${input.effectType},${effect.percentageBps},
+    ${id},'darotime',${name},${input.effectType},${effect.percentageBps},
     ${effect.fixedMinor},${input.startsAt},${input.endsAt},${actor.principalId},${actor.principalId}
   )`.execute(tx);
   await replaceTargets(tx, actor, id, skuIds);
-  await recordRevision(tx, actor, id, '1', input.reason);
+  await recordRevision(tx, actor, id, '1', reason);
   await audit(tx, actor, 'promotion.campaign.create', 'PromotionCampaign', id, [
     'identity','effect','window','targets',
-  ], input.reason);
+  ], reason);
   await changed(tx, actor, id, '1', 'created');
   return getPromotion(tx, id);
 }
@@ -217,22 +213,24 @@ export async function updatePromotion(
   const before = await campaignRow(tx, id, true);
   requireVersion(before.version, expected);
   if (before.status === 'retired') throw new DomainError('InvalidStateTransition');
-  validateWindow(input.startsAt, input.endsAt);
+  validatePromotionWindow(input.startsAt, input.endsAt);
   const skuIds = uniqueSkuIds(input.skuIds);
   const effect = normalizedEffect(input);
+  const name = normalizeRequiredText(input.name, 200);
+  const reason = normalizeRequiredText(input.reason, 500);
   await assertSkus(tx, skuIds);
   const version = (BigInt(before.version) + 1n).toString();
   await sql`update promotion_campaign set
-    name=${input.name.trim()},effect_type=${input.effectType},
+    name=${name},effect_type=${input.effectType},
     percentage_bps=${effect.percentageBps},fixed_minor=${effect.fixedMinor},
     starts_at=${input.startsAt},ends_at=${input.endsAt},
     version=${version},updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
   await replaceTargets(tx, actor, id, skuIds);
-  await recordRevision(tx, actor, id, version, input.reason);
+  await recordRevision(tx, actor, id, version, reason);
   await audit(tx, actor, 'promotion.campaign.update', 'PromotionCampaign', id, [
     'identity','effect','window','targets',
-  ], input.reason);
+  ], reason);
   await changed(tx, actor, id, version, 'updated');
   return getPromotion(tx, id);
 }
@@ -246,11 +244,14 @@ export async function activatePromotion(
   const before = await campaignRow(tx, id, true);
   requireVersion(before.version, expected);
   if (before.status !== 'draft') throw new DomainError('InvalidStateTransition');
+  const now = (await sql<{ now: Date }>`select now() as now`.execute(tx)).rows[0]!.now;
+  if (before.ends_at <= now) throw new DomainError('InvalidStateTransition');
+  const normalizedReason = normalizeRequiredText(reason, 500);
   const version = (BigInt(before.version) + 1n).toString();
   await sql`update promotion_campaign set status='active',version=${version},
     updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
-  await recordRevision(tx, actor, id, version, reason);
-  await audit(tx, actor, 'promotion.campaign.activate', 'PromotionCampaign', id, ['status'], reason);
+  await recordRevision(tx, actor, id, version, normalizedReason);
+  await audit(tx, actor, 'promotion.campaign.activate', 'PromotionCampaign', id, ['status'], normalizedReason);
   await changed(tx, actor, id, version, 'activated');
   return getPromotion(tx, id);
 }
@@ -265,11 +266,12 @@ export async function retirePromotion(
   const before = await campaignRow(tx, id, true);
   requireVersion(before.version, expected);
   if (before.status === 'retired') throw new DomainError('InvalidStateTransition');
+  const normalizedReason = normalizeRequiredText(reason, 500);
   const version = (BigInt(before.version) + 1n).toString();
   await sql`update promotion_campaign set status='retired',retired_at=now(),version=${version},
     updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
-  await recordRevision(tx, actor, id, version, reason);
-  await audit(tx, actor, 'promotion.campaign.retire', 'PromotionCampaign', id, ['status'], reason);
+  await recordRevision(tx, actor, id, version, normalizedReason);
+  await audit(tx, actor, 'promotion.campaign.retire', 'PromotionCampaign', id, ['status'], normalizedReason);
   await changed(tx, actor, id, version, 'retired');
   return getPromotion(tx, id);
 }
@@ -338,7 +340,7 @@ export async function effectivePromotions(
 ): Promise<Map<string, Schemas['PromotionEffect']>> {
   const skuIds = prices.flatMap((item) => (item.selling ? [item.skuId] : []));
   if (!skuIds.length) return new Map();
-  const at = validInstant(evaluatedAt);
+  const at = parseInstant(evaluatedAt);
   const rows = (
     await sql<EffectiveRow>`select c.id,c.version::text,c.campaign_type,c.name,c.status,c.effect_type,
       c.percentage_bps,c.fixed_minor::text,c.starts_at,c.ends_at,c.retired_at,c.created_at,c.updated_at,t.sku_id
@@ -359,12 +361,22 @@ export async function effectivePromotions(
     if (!effect) continue;
     const current = best.get(row.sku_id);
     if (
-      !current ||
-      BigInt(effect.effectiveSelling.minor) < BigInt(current.effectiveSelling.minor) ||
-      (effect.effectiveSelling.minor === current.effectiveSelling.minor &&
-        (effect.endsAt < current.endsAt ||
-          (effect.endsAt === current.endsAt && effect.promotionId < current.promotionId)))
-    ) best.set(row.sku_id, effect);
+      preferPromotion(
+        current
+          ? {
+              promotionId: current.promotionId,
+              effectiveSellingMinor: current.effectiveSelling.minor,
+              endsAt: current.endsAt,
+            }
+          : undefined,
+        {
+          promotionId: effect.promotionId,
+          effectiveSellingMinor: effect.effectiveSelling.minor,
+          endsAt: effect.endsAt,
+        },
+      )
+    )
+      best.set(row.sku_id, effect);
   }
   return best;
 }
