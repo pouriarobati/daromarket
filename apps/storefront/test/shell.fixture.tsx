@@ -18,6 +18,7 @@ const offer: S['OfferView'] = {
   issues: [],
   selling: { minor: '90071992547409930', currency: 'IRR', unit: 'rial', scale: 0 },
   comparison: null,
+  promotion: null,
   availability: 'unavailable',
   evaluatedAt,
 };

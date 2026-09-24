@@ -65,6 +65,7 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   issues: [],
   selling: money('12350'),
   comparison: null,
+  promotion: null,
   availability: 'available',
   evaluatedAt: '2026-09-17T00:00:00Z',
   ...overrides,

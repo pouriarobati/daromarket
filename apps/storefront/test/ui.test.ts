@@ -101,6 +101,7 @@ await test('existing category SSR presents exact Toman, current zero-stock facts
           purchasable: false,
           issues: [],
           comparison: null,
+          promotion: null,
           evaluatedAt: '2026-09-15T00:00:00Z',
           selling: { minor: '90071992547409930', currency: 'IRR', unit: 'rial', scale: 0 },
           availability: 'unavailable',
