@@ -19559,6 +19559,53 @@ export const document = {
     "/api/v1/admin/seo/control": {
       "get": {
         "operationId": "admin.seo.control",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "product",
+                "category",
+                "brand",
+                "redirect"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -34801,35 +34848,55 @@ export const document = {
         "properties": {
           "items": {
             "type": "array",
-            "maxItems": 1000,
+            "maxItems": 100,
             "items": {
               "$ref": "#/components/schemas/SeoControlItem"
             }
           },
           "total": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
+            "minimum": 0
           },
           "active": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
+            "minimum": 0
           },
           "redirects": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
+            "minimum": 0
           },
           "indexable": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
+            "minimum": 0
           },
           "missingMetadata": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
+            "minimum": 0
+          },
+          "pageInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
         "required": [
@@ -34838,7 +34905,8 @@ export const document = {
           "active",
           "redirects",
           "indexable",
-          "missingMetadata"
+          "missingMetadata",
+          "pageInfo"
         ]
       },
       "InventoryLedgerItem": {

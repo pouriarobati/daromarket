@@ -3946,6 +3946,10 @@ export interface components {
             redirects: number;
             indexable: number;
             missingMetadata: number;
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         InventoryLedgerItem: {
             /** Format: uuid */
@@ -18860,7 +18864,12 @@ export interface operations {
     };
     "admin.seo.control": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string;
+                kind?: "all" | "product" | "category" | "brand" | "redirect";
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

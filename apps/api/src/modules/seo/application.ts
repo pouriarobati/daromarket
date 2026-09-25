@@ -416,7 +416,15 @@ export async function provisionNamespace(tx: TransactionContext, origin: string)
   );
 }
 
-export async function controlCenter(tx: TransactionContext): Promise<Schemas['SeoControlPage']> {
+export async function controlCenter(
+  tx: TransactionContext,
+  query: Record<string, unknown>,
+  cursor: ReturnType<typeof import('../../foundation/cursor.js').cursorCodec>,
+): Promise<Schemas['SeoControlPage']> {
+  const position = cursor.decode(query['cursor']);
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
+  const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+  const kind = typeof query['kind'] === 'string' ? query['kind'] : 'all';
   const rows = (
     await sql<{
       route_id: string;
@@ -430,14 +438,32 @@ export async function controlCenter(tx: TransactionContext): Promise<Schemas['Se
       title: string | null;
       description: string | null;
       indexable: boolean | null;
+      updated_at: Date;
     }>`select r.id route_id,r.version::text route_version,r.normalized_path path,r.kind,
       coalesce(r.product_id,r.category_id,r.brand_id) owner_id,r.target_route_id,r.status,
-      m.version::text metadata_version,m.title,m.description,m.indexable
+      m.version::text metadata_version,m.title,m.description,m.indexable,r.updated_at
       from route_claim r left join seo_metadata m on m.route_id=r.id
-      order by r.updated_at desc,r.id desc limit 1000`.execute(tx)
+      where (${q}='' or r.normalized_path ilike '%' || ${q} || '%')
+        and (${kind}='all' or r.kind=${kind})
+        ${position ? sql`and (r.updated_at,r.id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``}
+      order by r.updated_at desc,r.id desc limit ${limit + 1}`.execute(tx)
   ).rows;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  const hasNextPage = rows.length > limit;
+  const totals = (
+    await sql<{ total:number; active:number; redirects:number; indexable:number; missing_metadata:number }>`
+      select count(*)::int total,
+        count(*) filter (where r.status='active')::int active,
+        count(*) filter (where r.kind='redirect')::int redirects,
+        count(*) filter (where m.indexable=true and r.status='active')::int indexable,
+        count(*) filter (where r.kind<>'redirect' and r.status='active'
+          and (nullif(trim(m.title),'') is null or nullif(trim(m.description),'') is null))::int missing_metadata
+      from route_claim r left join seo_metadata m on m.route_id=r.id
+    `.execute(tx)
+  ).rows[0] ?? { total:0, active:0, redirects:0, indexable:0, missing_metadata:0 };
   return {
-    items: rows.map((row) => ({
+    items: visible.map((row) => ({
       routeId: row.route_id,
       routeVersion: row.route_version,
       path: row.path,
@@ -452,15 +478,17 @@ export async function controlCenter(tx: TransactionContext): Promise<Schemas['Se
       metadataComplete:
         row.kind === 'redirect' || (Boolean(row.title?.trim()) && Boolean(row.description?.trim())),
     })),
-    total: rows.length,
-    active: rows.filter((row) => row.status === 'active').length,
-    redirects: rows.filter((row) => row.kind === 'redirect').length,
-    indexable: rows.filter((row) => row.indexable === true && row.status === 'active').length,
-    missingMetadata: rows.filter(
-      (row) =>
-        row.kind !== 'redirect' &&
-        row.status === 'active' &&
-        (!row.title?.trim() || !row.description?.trim()),
-    ).length,
+    total: totals.total,
+    active: totals.active,
+    redirects: totals.redirects,
+    indexable: totals.indexable,
+    missingMetadata: totals.missing_metadata,
+    pageInfo: {
+      nextCursor:
+        hasNextPage && last
+          ? cursor.encode({ id: last.route_id, sort: last.updated_at.toISOString() })
+          : null,
+      hasNextPage,
+    },
   };
 }

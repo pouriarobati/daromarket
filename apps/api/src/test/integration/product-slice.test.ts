@@ -409,6 +409,29 @@ await test(
       assert.ok(
         seoControl.items.some((item) => item.routeId === route.id && item.path === route.path),
       );
+      assert.equal(typeof seoControl.pageInfo.hasNextPage, 'boolean');
+      const searchedSeo = await ok(
+        'SeoControlPage',
+        'GET',
+        '/api/v1/admin/seo/control?q=' + encodeURIComponent('test-' + suffix) + '&kind=product&limit=25',
+      );
+      assert.ok(searchedSeo.items.some((item) => item.routeId === route.id));
+      assert.ok(searchedSeo.items.every((item) => item.kind === 'product'));
+      const seoFirstPage = await ok('SeoControlPage', 'GET', '/api/v1/admin/seo/control?limit=1');
+      assert.equal(seoFirstPage.items.length, 1);
+      if (seoFirstPage.pageInfo.nextCursor) {
+        const seoSecondPage = await ok(
+          'SeoControlPage',
+          'GET',
+          '/api/v1/admin/seo/control?limit=1&cursor=' +
+            encodeURIComponent(seoFirstPage.pageInfo.nextCursor),
+        );
+        assert.notEqual(seoSecondPage.items[0]?.routeId, seoFirstPage.items[0]?.routeId);
+      }
+      assert.equal(
+        (await request('GET', '/api/v1/admin/seo/control?cursor=invalid')).statusCode,
+        400,
+      );
       let ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
       assert.equal(ready.ready, false);
       assert.ok(ready.blockingIssues.some((r) => r.code === 'sku.active_required'));
