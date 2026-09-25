@@ -4020,6 +4020,10 @@ export interface components {
             count: number;
             scheduledCount: number;
             unpricedCount: number;
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         OrderAdmin: {
             /** Format: uuid */
@@ -19081,7 +19085,12 @@ export interface operations {
     };
     "admin.pricing.control": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string;
+                scheduledOnly?: "true" | "false";
+                limit?: number;
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

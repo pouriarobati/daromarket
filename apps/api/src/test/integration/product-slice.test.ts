@@ -854,6 +854,37 @@ await test(
               item.scheduledSellingRial === '13000',
           ),
         );
+        const pricingFirstPage = await ok(
+          'PricingControlPage',
+          'GET',
+          '/api/v1/admin/pricing/control?limit=1',
+        );
+        assert.equal(pricingFirstPage.items.length, 1);
+        assert.ok(pricingFirstPage.pageInfo.nextCursor);
+        const pricingSecondPage = await ok(
+          'PricingControlPage',
+          'GET',
+          '/api/v1/admin/pricing/control?limit=1&cursor=' +
+            encodeURIComponent(pricingFirstPage.pageInfo.nextCursor!),
+        );
+        assert.notEqual(pricingSecondPage.items[0]?.timelineId, pricingFirstPage.items[0]?.timelineId);
+        const scheduledOnlyControl = await ok(
+          'PricingControlPage',
+          'GET',
+          '/api/v1/admin/pricing/control?scheduledOnly=true&limit=25',
+        );
+        assert.ok(scheduledOnlyControl.items.length >= 1);
+        assert.ok(scheduledOnlyControl.items.every((item) => item.scheduledAt !== null));
+        const searchedPricing = await ok(
+          'PricingControlPage',
+          'GET',
+          '/api/v1/admin/pricing/control?q=' + encodeURIComponent(sku.code) + '&limit=25',
+        );
+        assert.ok(searchedPricing.items.some((item) => item.skuId === sku.id));
+        assert.equal(
+          (await request('GET', '/api/v1/admin/pricing/control?cursor=invalid')).statusCode,
+          400,
+        );
         await new Promise((resolve) => setTimeout(resolve, 850));
         const afterSchedule = await ok(
           'PriceCurrent',

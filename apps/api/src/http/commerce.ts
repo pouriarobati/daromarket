@@ -1126,7 +1126,7 @@ export function registerCommerce(
         return { body: result };
       }
       case 'admin.pricing.control':
-        return { body: await pricing.pricingControl(tx) };
+        return { body: await pricing.pricingControl(tx, query, cursor()) };
       case 'admin.pricing.policy':
         return { body: await pricing.pricingPolicy(tx) };
       case 'admin.price.current':

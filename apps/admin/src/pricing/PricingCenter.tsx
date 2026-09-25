@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
+import { PaginationControls } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -24,43 +25,116 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
   const [history, setHistory] = useState<S['PriceRevision'][]>([]);
   const [query, setQuery] = useState('');
   const [scheduledOnly, setScheduledOnly] = useState(false);
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [appliedScheduledOnly, setAppliedScheduledOnly] = useState(false);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [historyCursor, setHistoryCursor] = useState<string | undefined>(undefined);
+  const [historyCursorHistory, setHistoryCursorHistory] = useState<(string | undefined)[]>([]);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyNextCursor, setHistoryNextCursor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function refresh() {
-    const next = await api.call('admin.pricing.control');
-    setData(next);
-    if (selected) {
-      const current = next.items.find((item) => item.timelineId === selected.timelineId);
-      setSelected(current);
-      if (current) await loadHistory(current);
-    }
+  async function loadControl(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    historyStack: (string | undefined)[] = [],
+    filterQuery = appliedQuery,
+    filterScheduledOnly = appliedScheduledOnly,
+  ) {
+    const result = await api.call('admin.pricing.control', {
+      query: {
+        limit: 25,
+        ...(filterQuery ? { q: filterQuery } : {}),
+        scheduledOnly: filterScheduledOnly ? 'true' : 'false',
+        ...(nextStart ? { cursor: nextStart } : {}),
+      },
+    });
+    setData(result);
+    setCursor(nextStart);
+    setCursorHistory(historyStack);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+    setAppliedQuery(filterQuery);
+    setAppliedScheduledOnly(filterScheduledOnly);
+    return result;
   }
 
-  async function loadHistory(item: S['PricingControlItem']) {
-    const page = await api.call('admin.price.history', {
+  async function loadHistory(
+    item: S['PricingControlItem'],
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    historyStack: (string | undefined)[] = [],
+  ) {
+    const result = await api.call('admin.price.history', {
       params: { id: item.timelineId },
-      query: { limit: 25 },
+      query: { limit: 25, ...(nextStart ? { cursor: nextStart } : {}) },
     });
-    setHistory(page.items);
+    setHistory(result.items);
+    setHistoryCursor(nextStart);
+    setHistoryCursorHistory(historyStack);
+    setHistoryPage(nextPage);
+    setHistoryNextCursor(result.pageInfo.nextCursor);
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    setSelected(undefined);
+    setHistory([]);
+    await loadControl(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const stack = [...cursorHistory];
+    const previousCursor = stack.pop();
+    setSelected(undefined);
+    setHistory([]);
+    await loadControl(previousCursor, page - 1, stack);
+  }
+
+  async function nextHistoryPage() {
+    if (!selected || !historyNextCursor) return;
+    await loadHistory(selected, historyNextCursor, historyPage + 1, [
+      ...historyCursorHistory,
+      historyCursor,
+    ]);
+  }
+
+  async function previousHistoryPage() {
+    if (!selected || !historyCursorHistory.length) return;
+    const stack = [...historyCursorHistory];
+    const previousCursor = stack.pop();
+    await loadHistory(selected, previousCursor, historyPage - 1, stack);
+  }
+
+  async function refreshSelected() {
+    const next = await loadControl(undefined, 1, [], appliedQuery, appliedScheduledOnly);
+    if (!selected) return;
+    const current = next.items.find((item) => item.timelineId === selected.timelineId);
+    setSelected(current);
+    if (current) await loadHistory(current);
+    else setHistory([]);
   }
 
   useEffect(() => {
-    void api.call('admin.pricing.control').then(setData, (error) => setMessage(errorText(error)));
+    void loadControl(undefined, 1, [], '', false).catch((error) => setMessage(errorText(error)));
   }, []);
 
-  const items = useMemo(
-    () =>
-      (data?.items ?? []).filter(
-        (item) =>
-          (!scheduledOnly || item.scheduledAt) &&
-          (!query ||
-            (item.productTitle + ' ' + item.skuCode)
-              .toLocaleLowerCase('fa')
-              .includes(query.toLocaleLowerCase('fa'))),
-      ),
-    [data, query, scheduledOnly],
-  );
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSelected(undefined);
+    setHistory([]);
+    setMessage('');
+    void loadControl(undefined, 1, [], query.trim(), scheduledOnly).catch((error) =>
+      setMessage(errorText(error)),
+    );
+  }
+
+  const items = data?.items ?? [];
 
   return (
     <div className="admin-center">
@@ -89,7 +163,7 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
       )}
 
       <section className="editor-section">
-        <div className="inline-actions">
+        <form className="inline-actions" onSubmit={applyFilters}>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -103,7 +177,8 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
             />
             فقط زمان‌بندی‌شده‌ها
           </label>
-        </div>
+          <button type="submit" className="button">اعمال فیلتر</button>
+        </form>
 
         <div className="data-table-wrap">
           <table className="data-table">
@@ -123,7 +198,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                   onClick={() => {
                     setSelected(item);
                     setMessage('');
-                    void loadHistory(item).catch((error) => setMessage(errorText(error)));
+                    void loadHistory(item, undefined, 1, []).catch((error) =>
+                      setMessage(errorText(error)),
+                    );
                   }}
                 >
                   <td>
@@ -141,6 +218,13 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          page={page}
+          canPrevious={cursorHistory.length > 0}
+          canNext={Boolean(nextCursor)}
+          onPrevious={() => void previousPage().catch((error) => setMessage(errorText(error)))}
+          onNext={() => void nextPage().catch((error) => setMessage(errorText(error)))}
+        />
       </section>
 
       {selected && (
@@ -171,7 +255,7 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                     })
                     .then(
                       async () => {
-                        await refresh();
+                        await refreshSelected();
                         setMessage('تغییر قیمت زمان‌بندی شد.');
                       },
                       (error) => setMessage(errorText(error)),
@@ -261,6 +345,17 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                 </tbody>
               </table>
             </div>
+            <PaginationControls
+              page={historyPage}
+              canPrevious={historyCursorHistory.length > 0}
+              canNext={Boolean(historyNextCursor)}
+              onPrevious={() =>
+                void previousHistoryPage().catch((error) => setMessage(errorText(error)))
+              }
+              onNext={() =>
+                void nextHistoryPage().catch((error) => setMessage(errorText(error)))
+              }
+            />
           </section>
         </>
       )}
