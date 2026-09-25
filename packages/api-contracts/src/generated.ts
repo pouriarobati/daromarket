@@ -3981,6 +3981,10 @@ export interface components {
             totalOnHand: string;
             totalReserved: string;
             totalAvailable: string;
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         PriceScheduleWrite: {
             /** Format: uuid */
@@ -18963,8 +18967,10 @@ export interface operations {
     "admin.inventory.ledger": {
         parameters: {
             query?: {
-                cursor?: string;
+                q?: string;
+                reason?: "opening" | "manual_count" | "correction" | "reservation_hold" | "reservation_release" | "reservation_commit" | "refund_restore";
                 limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
