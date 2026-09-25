@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { formText } from '../form.js';
-import { StatusBadge } from '../merchandising/AdminUi.js';
+import { PaginationControls, StatusBadge } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -17,27 +17,70 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
   const [data, setData] = useState<S['SeoControlPage']>();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [appliedKind, setAppliedKind] = useState('all');
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [selected, setSelected] = useState<S['SeoControlItem']>();
   const [metadata, setMetadata] = useState<S['MetadataAdmin']>();
   const [message, setMessage] = useState('');
 
-  async function refresh() {
-    setData(await api.call('admin.seo.control'));
+  async function load(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+    filterQuery = appliedQuery,
+    filterKind = appliedKind,
+  ) {
+    const result = await api.call('admin.seo.control', {
+      query: {
+        limit: 25,
+        ...(filterQuery ? { q: filterQuery } : {}),
+        kind: filterKind as 'all' | 'product' | 'category' | 'brand' | 'redirect',
+        ...(nextStart ? { cursor: nextStart } : {}),
+      },
+    });
+    setData(result);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+    setAppliedQuery(filterQuery);
+    setAppliedKind(filterKind);
+    return result;
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    setSelected(undefined);
+    setMetadata(undefined);
+    await load(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    setSelected(undefined);
+    setMetadata(undefined);
+    await load(previousCursor, page - 1, history);
   }
 
   useEffect(() => {
-    void refresh().catch((error) => setMessage(errorText(error)));
+    void load(undefined, 1, [], '', 'all').catch((error) => setMessage(errorText(error)));
   }, []);
 
-  const items = useMemo(
-    () =>
-      (data?.items ?? []).filter(
-        (item) =>
-          (kind === 'all' || item.kind === kind) &&
-          (!query || item.path.toLocaleLowerCase('fa').includes(query.toLocaleLowerCase('fa'))),
-      ),
-    [data, query, kind],
-  );
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSelected(undefined);
+    setMetadata(undefined);
+    setMessage('');
+    void load(undefined, 1, [], query.trim(), kind).catch((error) => setMessage(errorText(error)));
+  }
+
+  const items = data?.items ?? [];
 
   async function open(item: S['SeoControlItem']) {
     setSelected(item);
@@ -83,7 +126,7 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
         </div>
       )}
       <section className="editor-section">
-        <div className="inline-actions">
+        <form className="inline-actions" onSubmit={applyFilters}>
           <input
             aria-label="جستجوی URL"
             placeholder="جستجو در URL"
@@ -97,7 +140,8 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
             <option value="brand">Brand</option>
             <option value="redirect">Redirect</option>
           </select>
-        </div>
+          <button type="submit" className="button">اعمال فیلتر</button>
+        </form>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
@@ -126,6 +170,13 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          page={page}
+          canPrevious={cursorHistory.length > 0}
+          canNext={Boolean(nextCursor)}
+          onPrevious={() => void previousPage().catch((error) => setMessage(errorText(error)))}
+          onNext={() => void nextPage().catch((error) => setMessage(errorText(error)))}
+        />
       </section>
       {selected && (
         <section className="editor-section">
@@ -157,7 +208,7 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
                         params: { id: selected.routeId },
                       });
                       setMetadata(next);
-                      await refresh();
+                      await load(undefined, 1, [], appliedQuery, appliedKind);
                       setMessage('Metadata ذخیره شد.');
                     },
                     (error) => setMessage(errorText(error)),
