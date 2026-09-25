@@ -50,7 +50,20 @@ function requireNoindex(response, label) {
 
 function requireType(response, prefix, label) {
   const value = response.headers.get('content-type') ?? '';
-  if (!value.toLowerCase().startsWith(prefix)) throw new Error(`${label} content-type mismatch`);
+  if (!value.toLowerCase().startsWith(prefix)) throw new Error(label + ' content-type mismatch');
+}
+function requireSecurityHeaders(response, label) {
+  const expected = [
+    ['x-content-type-options', 'nosniff'],
+    ['x-frame-options', 'DENY'],
+    ['referrer-policy', 'no-referrer'],
+  ];
+  for (const [name, value] of expected)
+    if (response.headers.get(name) !== value) throw new Error(label + ' missing ' + name);
+  if (!(response.headers.get('permissions-policy') ?? '').includes('camera=()'))
+    throw new Error(label + ' missing permissions-policy');
+  if (!(response.headers.get('strict-transport-security') ?? '').includes('max-age='))
+    throw new Error(label + ' missing strict-transport-security');
 }
 export async function runStagingSmoke(env = process.env, fetchImpl = fetch) {
   const { publicOrigin, apiOrigin, adminOrigin } = stagingTargets(env);
@@ -58,12 +71,14 @@ export async function runStagingSmoke(env = process.env, fetchImpl = fetch) {
   for (const path of ['/api/v1/health/live', '/api/v1/health/ready']) {
     const response = await get(apiOrigin + path, env, 'follow', fetchImpl);
     requireStatus(response, 200, path);
+    requireSecurityHeaders(response, path);
     const body = await response.json();
     if (body?.status !== 'ok') throw new Error(`${path} body mismatch`);
   }
 
   const home = await get(publicOrigin + '/', env, 'follow', fetchImpl);
   requireStatus(home, 200, 'Storefront');
+  requireSecurityHeaders(home, 'Storefront');
   requireNoindex(home, 'Storefront');
 
   const robots = await get(publicOrigin + '/robots.txt', env, 'follow', fetchImpl);
@@ -80,6 +95,7 @@ export async function runStagingSmoke(env = process.env, fetchImpl = fetch) {
     throw new Error('sitemap_index.xml redirect mismatch');
   const admin = await get(adminOrigin + '/', env, 'follow', fetchImpl);
   requireStatus(admin, 200, 'Admin');
+  requireSecurityHeaders(admin, 'Admin');
   requireNoindex(admin, 'Admin');
 
   console.log(

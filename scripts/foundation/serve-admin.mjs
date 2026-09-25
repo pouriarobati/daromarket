@@ -26,6 +26,9 @@ const server = createServer((request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('X-Frame-Options', 'DENY');
   response.setHeader('Referrer-Policy', 'no-referrer');
+  response.setHeader('X-DNS-Prefetch-Control', 'off');
+  response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=()');
+  response.setHeader('Strict-Transport-Security', 'max-age=31536000');
   response.setHeader('X-Robots-Tag', 'noindex, nofollow');
   response.setHeader(
     'Content-Security-Policy',

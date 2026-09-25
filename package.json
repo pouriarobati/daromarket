@@ -36,6 +36,7 @@
     "start:storefront": "node scripts/foundation/run.mjs start:storefront",
     "start:admin": "node scripts/foundation/run.mjs start:admin",
     "audit": "node scripts/foundation/run.mjs audit",
+    "security:preflight": "node scripts/foundation/security-preflight.mjs",
     "launch:preflight": "node scripts/foundation/run.mjs launch:preflight",
     "staging:smoke": "node scripts/foundation/run.mjs staging:smoke",
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
