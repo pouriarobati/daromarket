@@ -22,6 +22,12 @@ const base: SearchPage = {
       { brandId: 'brand-2', name: 'برند دوم', count: 6 },
     ],
   },
+  categoryFacet: {
+    values: [
+      { categoryId: 'category', name: 'مکمل', count: 18 },
+      { categoryId: 'category-2', name: 'مراقبت پوست', count: 8 },
+    ],
+  },
 };
 
 const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '', brandId = '') =>
@@ -128,7 +134,7 @@ await test('Search filtered no-results keeps Brand recovery control', () => {
     '',
     'brand',
   );
-  assert.match(html, /با فیلتر برند فعلی/);
-  assert.match(html, /حذف فیلتر برند/);
+  assert.match(html, /با فیلترهای فعلی/);
+  assert.match(html, /حذف همه فیلترها/);
   assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
 });

@@ -2191,6 +2191,22 @@ export interface paths {
         patch: operations["admin.shipment.update"];
         trace?: never;
     };
+    "/api/v1/storefront/search/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["storefront.search.event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3097,6 +3113,7 @@ export interface components {
                 }[];
             }[];
             brandFacet: components["schemas"]["BrandFacet"];
+            categoryFacet: components["schemas"]["CategoryFacet"];
         };
         RouteView: {
             /** @enum {string} */
@@ -4491,6 +4508,29 @@ export interface components {
             trackingCode: string | null;
             carrierReference: string | null;
             reason: string;
+        };
+        CategoryFacet: {
+            values: {
+                /** Format: uuid */
+                categoryId: string;
+                name: string;
+                count: number;
+            }[];
+        };
+        SearchEventWrite: {
+            /** Format: uuid */
+            eventId: string;
+            normalizedQuery: string;
+            /** @enum {string} */
+            queryState: "results" | "no_results";
+            resultCount: number;
+            filters: {
+                [key: string]: string | boolean;
+            };
+        };
+        SearchEventAccepted: {
+            /** @constant */
+            accepted: true;
         };
     };
     responses: never;
@@ -11815,8 +11855,12 @@ export interface operations {
                 q?: string;
                 page?: number;
                 pageSize?: number;
-                sort?: "priceAsc" | "priceDesc";
+                sort?: "priceAsc" | "priceDesc" | "newest";
                 brandId?: string;
+                categoryId?: string;
+                minPriceIrr?: string;
+                maxPriceIrr?: string;
+                availability?: "inStock";
             };
             header?: never;
             path?: never;
@@ -23203,6 +23247,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShipmentView"];
+                };
+            };
+            /** @description Safe Problem Details */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "storefront.search.event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchEventWrite"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchEventAccepted"];
                 };
             };
             /** @description Safe Problem Details */

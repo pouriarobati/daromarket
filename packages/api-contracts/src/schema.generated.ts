@@ -10167,7 +10167,8 @@ export const document = {
               "type": "string",
               "enum": [
                 "priceAsc",
-                "priceDesc"
+                "priceDesc",
+                "newest"
               ]
             }
           },
@@ -10178,6 +10179,44 @@ export const document = {
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "availability",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inStock"
+              ]
             }
           }
         ]
@@ -25357,6 +25396,136 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/storefront/search/events": {
+      "post": {
+        "operationId": "storefront.search.event",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchEventAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchEventWrite"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -29602,6 +29771,9 @@ export const document = {
           },
           "brandFacet": {
             "$ref": "#/components/schemas/BrandFacet"
+          },
+          "categoryFacet": {
+            "$ref": "#/components/schemas/CategoryFacet"
           }
         },
         "required": [
@@ -29612,7 +29784,8 @@ export const document = {
           "normalizedQuery",
           "queryState",
           "facets",
-          "brandFacet"
+          "brandFacet",
+          "categoryFacet"
         ]
       },
       "RouteView": {
@@ -37222,6 +37395,104 @@ export const document = {
           "trackingCode",
           "carrierReference",
           "reason"
+        ]
+      },
+      "CategoryFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "categoryId",
+                "name",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "values"
+        ]
+      },
+      "SearchEventWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "normalizedQuery": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "queryState": {
+            "type": "string",
+            "enum": [
+              "results",
+              "no_results"
+            ]
+          },
+          "resultCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "maxProperties": 10
+          }
+        },
+        "required": [
+          "eventId",
+          "normalizedQuery",
+          "queryState",
+          "resultCount",
+          "filters"
+        ]
+      },
+      "SearchEventAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "accepted"
         ]
       }
     },

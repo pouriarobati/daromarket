@@ -75,21 +75,44 @@ export async function searchProductIds(
   input: string,
   page: number,
   pageSize: number,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest',
   brandId?: string,
+  categoryId?: string,
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
 ): Promise<{
   normalizedQuery: string;
   total: number;
   ids: string[];
   brandCounts: Array<{ brandId: string; count: number }>;
+  categoryCounts: Array<{ categoryId: string; count: number }>;
   queryState: 'results' | 'no_results' | 'empty';
 }> {
   if ([...input].length > 200) throw new DomainError('ValidationError');
+  for (const value of [minPriceIrr, maxPriceIrr])
+    if (value !== undefined && !/^[0-9]{1,38}$/.test(value))
+      throw new DomainError('ValidationError');
+  if (
+    minPriceIrr !== undefined &&
+    maxPriceIrr !== undefined &&
+    BigInt(minPriceIrr) > BigInt(maxPriceIrr)
+  )
+    throw new DomainError('ValidationError');
+
   const normalized = normalizePersian(input);
   if (!normalized.primary) {
     if (page !== 1) throw new DomainError('ResourceNotFound');
-    return { normalizedQuery: '', total: 0, ids: [], brandCounts: [], queryState: 'empty' };
+    return {
+      normalizedQuery: '',
+      total: 0,
+      ids: [],
+      brandCounts: [],
+      categoryCounts: [],
+      queryState: 'empty',
+    };
   }
+
   const control = (
     await sql<{ active_generation_id: string; normalization_version: string; state: string }>`
       select sc.active_generation_id,sg.normalization_version,sg.state
@@ -112,18 +135,78 @@ export async function searchProductIds(
       or sd.title_normalized like ${titlePrefix} escape '!'
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
     )`;
-  const predicate = brandId ? sql`${basePredicate} and p.brand_id=${brandId}` : basePredicate;
+  const priceExpr = sql`(
+    select min(pp.selling_minor)
+    from sku s
+    join price_timeline pt on pt.sku_id=s.id
+    join price_period pp on pp.revision_id=pt.selected_revision_id
+      and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+    where s.product_id=p.id and s.status='enabled'
+  )`;
+  const pricePredicate =
+    minPriceIrr !== undefined && maxPriceIrr !== undefined
+      ? sql`${priceExpr} between ${minPriceIrr} and ${maxPriceIrr}`
+      : minPriceIrr !== undefined
+        ? sql`${priceExpr}>=${minPriceIrr}`
+        : maxPriceIrr !== undefined
+          ? sql`${priceExpr}<=${maxPriceIrr}`
+          : sql`true`;
+  const stockPredicate = inStockOnly
+    ? sql`exists(
+        select 1 from sku s
+        join inventory_account ia on ia.sku_id=s.id
+        join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
+        where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
+      )`
+    : sql`true`;
+  const categoryPredicate = categoryId
+    ? sql`exists(
+        select 1 from product_category pc
+        join category c on c.id=pc.category_id and c.status='active'
+        where pc.product_id=p.id and (c.id=${categoryId} or c.parent_id=${categoryId})
+      )`
+    : sql`true`;
+  const brandPredicate = brandId ? sql`p.brand_id=${brandId}` : sql`true`;
+  const common = sql`${basePredicate} and ${pricePredicate} and ${stockPredicate}`;
+  const predicate = sql`${common} and ${brandPredicate} and ${categoryPredicate}`;
+
   const brandRows = (
     await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
       from search_document sd
       join product p on p.id=sd.resource_id
       join route_claim r on r.id=sd.route_id
       join brand b on b.id=p.brand_id and b.status='active'
-      where ${basePredicate} and p.brand_id is not null
+      where ${common} and ${categoryPredicate} and p.brand_id is not null
       group by p.brand_id order by p.brand_id limit 101`.execute(tx)
   ).rows;
   if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
-  const brandCounts = brandRows.map((row) => ({ brandId: row.brand_id, count: row.count }));
+
+  const categoryRows = (
+    await sql<{ category_id: string; count: number }>`
+      with matched as (
+        select distinct p.id product_id
+        from search_document sd
+        join product p on p.id=sd.resource_id
+        join route_claim r on r.id=sd.route_id
+        where ${common} and ${brandPredicate}
+      ), category_membership as (
+        select m.product_id,pc.category_id
+        from matched m join product_category pc on pc.product_id=m.product_id
+        union
+        select m.product_id,c.parent_id
+        from matched m
+        join product_category pc on pc.product_id=m.product_id
+        join category c on c.id=pc.category_id
+        where c.parent_id is not null
+      )
+      select cm.category_id,count(distinct cm.product_id)::int count
+      from category_membership cm
+      join category c on c.id=cm.category_id and c.status='active'
+      group by cm.category_id order by cm.category_id limit 101
+    `.execute(tx)
+  ).rows;
+  if (categoryRows.length > 100) throw new DomainError('ServiceUnavailable');
+
   const total = (
     await sql<{ total: number }>`select count(*)::int total
       from search_document sd
@@ -133,37 +216,39 @@ export async function searchProductIds(
   ).rows[0]!.total;
   const pageCount = Math.ceil(total / pageSize);
   if (page > Math.max(1, pageCount)) throw new DomainError('ResourceNotFound');
+  const brandCounts = brandRows.map((row) => ({ brandId: row.brand_id, count: row.count }));
+  const categoryCounts = categoryRows.map((row) => ({
+    categoryId: row.category_id,
+    count: row.count,
+  }));
   if (!total)
     return {
       normalizedQuery: normalized.primary,
       total: 0,
       ids: [],
       brandCounts,
+      categoryCounts,
       queryState: 'no_results',
     };
 
-  const priceJoin = sort
-    ? sql`left join lateral (
-        select min(pp.selling_minor) sort_price
-        from sku s
-        join price_timeline pt on pt.sku_id=s.id
-        join price_period pp on pp.revision_id=pt.selected_revision_id
-          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-        where s.product_id=p.id and s.status='enabled'
-      ) current_price on true`
-    : sql``;
+  const priceJoin =
+    sort === 'priceAsc' || sort === 'priceDesc'
+      ? sql`left join lateral (select ${priceExpr} sort_price) current_price on true`
+      : sql``;
   const order =
     sort === 'priceAsc'
       ? sql`current_price.sort_price asc nulls last,sd.resource_id asc`
       : sort === 'priceDesc'
         ? sql`current_price.sort_price desc nulls last,sd.resource_id asc`
-        : sql`case
-          when sd.title_normalized=${normalized.primary} then 0
-          when sd.title_normalized like ${titlePrefix} escape '!' then 1
-          else 2
-        end,
-        ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,
-        sd.resource_id`;
+        : sort === 'newest'
+          ? sql`p.updated_at desc,p.id desc`
+          : sql`case
+            when sd.title_normalized=${normalized.primary} then 0
+            when sd.title_normalized like ${titlePrefix} escape '!' then 1
+            else 2
+          end,
+          ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,
+          sd.resource_id`;
   const ids = (
     await sql<{ id: string }>`select sd.resource_id id
       from search_document sd
@@ -174,7 +259,35 @@ export async function searchProductIds(
       order by ${order}
       limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)
   ).rows.map((row) => row.id);
-  return { normalizedQuery: normalized.primary, total, ids, brandCounts, queryState: 'results' };
+  return {
+    normalizedQuery: normalized.primary,
+    total,
+    ids,
+    brandCounts,
+    categoryCounts,
+    queryState: 'results',
+  };
+}
+
+export async function recordSearchEvent(
+  tx: TransactionContext,
+  input: {
+    eventId: string;
+    normalizedQuery: string;
+    queryState: 'results' | 'no_results';
+    resultCount: number;
+    filters: Record<string, string | boolean>;
+  },
+): Promise<void> {
+  const normalized = normalizePersian(input.normalizedQuery).primary;
+  if (!normalized || normalized.length > 200 || input.resultCount < 0)
+    throw new DomainError('ValidationError');
+  await sql`insert into search_query_event(
+    id,normalized_query,query_state,result_count,filters
+  ) values(
+    ${input.eventId},${normalized},${input.queryState},${input.resultCount},
+    ${JSON.stringify(input.filters)}::jsonb
+  ) on conflict(id) do nothing`.execute(tx);
 }
 
 export async function provisionSearch(tx: TransactionContext): Promise<void> {

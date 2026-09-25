@@ -199,6 +199,43 @@ async function brandFacet(
   return { values };
 }
 
+async function selectedCategory(
+  tx: TransactionContext,
+  categoryId?: string,
+): Promise<{ id: string; name: string } | null> {
+  if (!categoryId) return null;
+  const category = (await activeCategories(tx)).find((item) => item.id === categoryId);
+  if (!category) throw new DomainError('ValidationError');
+  return { id: category.id, name: category.name };
+}
+
+async function categoryFacet(
+  tx: TransactionContext,
+  counts: Array<{ categoryId: string; count: number }>,
+  selected: { id: string; name: string } | null,
+): Promise<Schemas['CategoryFacet']> {
+  const ids = [...new Set(counts.map((item) => item.categoryId))];
+  const names = new Map(
+    (await activeCategories(tx))
+      .filter((item) => ids.includes(item.id))
+      .map((item) => [item.id, item.name]),
+  );
+  if (selected) names.set(selected.id, selected.name);
+  const countById = new Map(counts.map((item) => [item.categoryId, item.count]));
+  const values = [...names]
+    .map(([categoryId, name]) => ({
+      categoryId,
+      name,
+      count: countById.get(categoryId) ?? 0,
+    }))
+    .filter((item) => item.count > 0 || item.categoryId === selected?.id)
+    .sort((a, b) =>
+      a.name === b.name ? a.categoryId.localeCompare(b.categoryId) : a.name < b.name ? -1 : 1,
+    );
+  if (values.length > 100) throw new DomainError('ServiceUnavailable');
+  return { values };
+}
+
 function productCards(
   ids: string[],
   f: Awaited<ReturnType<typeof facts>>,
@@ -555,11 +592,27 @@ export async function searchPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest',
   brandId?: string,
+  categoryId?: string,
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
 ): Promise<Schemas['SearchPage']> {
-  const selected = await selectedBrand(tx, brandId);
-  const result = await searchProductIds(tx, query, page, pageSize, sort, selected?.id);
+  const selectedBrandValue = await selectedBrand(tx, brandId);
+  const selectedCategoryValue = await selectedCategory(tx, categoryId);
+  const result = await searchProductIds(
+    tx,
+    query,
+    page,
+    pageSize,
+    sort,
+    selectedBrandValue?.id,
+    selectedCategoryValue?.id,
+    minPriceIrr,
+    maxPriceIrr,
+    inStockOnly,
+  );
   const items = result.ids.length
     ? productCards(result.ids, await facts(tx, result.ids, config))
     : [];
@@ -576,7 +629,8 @@ export async function searchPage(
     normalizedQuery: result.normalizedQuery,
     queryState: result.queryState,
     facets: [],
-    brandFacet: await brandFacet(tx, result.brandCounts, selected),
+    brandFacet: await brandFacet(tx, result.brandCounts, selectedBrandValue),
+    categoryFacet: await categoryFacet(tx, result.categoryCounts, selectedCategoryValue),
   };
 }
 

@@ -57,6 +57,7 @@ import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
+import * as search from '../modules/search/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
@@ -1515,6 +1516,12 @@ export function registerCommerce(
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
                 return { body: idempotentResult.value };
               });
+            } else if (op === 'storefront.search.event') {
+              const event = request.body as Schemas['SearchEventWrite'];
+              result = await writeTransaction(db, async (tx) => {
+                await search.recordSearchEvent(tx, event);
+                return { body: { accepted: true } };
+              });
             } else
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {
@@ -1585,8 +1592,12 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | undefined,
                       query['brandId'] as string | undefined,
+                      query['categoryId'] as string | undefined,
+                      query['minPriceIrr'] as string | undefined,
+                      query['maxPriceIrr'] as string | undefined,
+                      query['availability'] === 'inStock',
                     ),
                   };
                 if (op === 'storefront.category')
