@@ -11,6 +11,7 @@ import type { SecurityConfig } from './config/security.js';
 import { startOutbox } from './foundation/outbox.js';
 import { mediaApplication } from './modules/media/application.js';
 import { processDueHomeTemplatePublications } from './modules/merchandising/application.js';
+import { processExpiredReservations } from './modules/inventory/reservations.js';
 export async function startWorker(
   config: BackendConfig,
   telemetry: Telemetry,
@@ -56,6 +57,32 @@ export async function startWorker(
   triggerScheduledPublications();
   const publicationTimer = setInterval(triggerScheduledPublications, 15000);
   publicationTimer.unref();
+
+  let reservationRun: Promise<void> | null = null;
+  const triggerReservationExpiry = () => {
+    if (reservationRun) return;
+    reservationRun = processExpiredReservations(database.db)
+      .then((completed) => {
+        if (completed)
+          logger('info', 'RequestCompleted', {
+            route: 'inventory-reservation-expiry',
+            status: 200,
+            code: 'completed-' + completed,
+          });
+      })
+      .catch(() => {
+        logger('error', 'RequestFailed', {
+          route: 'inventory-reservation-expiry',
+          code: 'WorkerSweepFailed',
+        });
+      })
+      .finally(() => {
+        reservationRun = null;
+      });
+  };
+  triggerReservationExpiry();
+  const reservationTimer = setInterval(triggerReservationExpiry, 15000);
+  reservationTimer.unref();
 
   const server = createServer((request, response) => {
     const requestId = randomUUID();
@@ -129,10 +156,12 @@ export async function startWorker(
     close: async () => {
       closing = true;
       clearInterval(publicationTimer);
+      clearInterval(reservationTimer);
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
       if (publicationRun) await publicationRun;
+      if (reservationRun) await reservationRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
       media.close();

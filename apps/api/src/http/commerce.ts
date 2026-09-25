@@ -55,6 +55,7 @@ import * as notification from '../modules/notification/application.js';
 import * as customer from '../modules/customer/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
+import { createOrderFromCheckout } from '../workflows/checkout-order.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -1264,7 +1265,8 @@ export function registerCommerce(
               op === 'storefront.cart.add' ||
               op === 'storefront.cart.quantity' ||
               op === 'storefront.cart.remove' ||
-              op === 'storefront.checkout.start'
+              op === 'storefront.checkout.start' ||
+              op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
               result = await writeTransaction(db, async (tx) => {
@@ -1295,12 +1297,21 @@ export function registerCommerce(
                       request.params['id']!,
                       expectedVersion,
                     );
-                  return checkout.startCheckout(
+                  if (op === 'storefront.checkout.start')
+                    return checkout.startCheckout(
+                      tx,
+                      security.key,
+                      cartToken,
+                      expectedVersion,
+                      request.body as Schemas['CheckoutStartWrite'],
+                    );
+                  return createOrderFromCheckout(
                     tx,
                     security.key,
                     cartToken,
+                    request.params['id']!,
                     expectedVersion,
-                    request.body as Schemas['CheckoutStartWrite'],
+                    request.body as Schemas['CheckoutOrderCreateWrite'],
                   );
                 };
                 const idempotentResult = await idempotent(

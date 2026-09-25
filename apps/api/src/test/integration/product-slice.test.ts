@@ -25,6 +25,7 @@ import { publish as publishProduct, lockDiscovery } from '../../workflows/public
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
+import { resolveCheckoutDelivery } from '../../modules/checkout/application.js';
 
 await test(
   'real staff → catalog → S3/Sharp worker → publish → current public facts',
@@ -1170,6 +1171,36 @@ await test(
       );
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
+
+      // Shipping remains unresolved until Phase 36. Use the internal immutable quote
+      // resolution boundary so Phase 32 exercises the real Order/Reservation path.
+      const resolvedQuote = await writeTransaction(db, (tx) =>
+        resolveCheckoutDelivery(tx, checkoutAttempt.id, '0', '0'),
+      );
+      const orderResponse = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/order',
+        { quoteFingerprint: resolvedQuote.quoteFingerprint },
+        resolvedQuote.attemptVersion,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(orderResponse.statusCode, 201, orderResponse.body);
+      const orderCreated = orderResponse.json<Schemas['CheckoutOrderResult']>();
+      assert.equal(orderCreated.orderStatus, 'pending');
+      assert.equal(orderCreated.paymentStatus, 'unpaid');
+      assert.equal(orderCreated.totalIrr, checkoutAttempt.quote.subtotalIrr);
+      const held = (
+        await sql<{ state: string; reserved: string }>`
+          select r.state,a.reserved::text reserved
+          from inventory_reservation r
+          join inventory_reservation_line rl on rl.reservation_id=r.id
+          join inventory_account a on a.id=rl.account_id
+          where r.id=${orderCreated.reservationId}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(held.state, 'held');
+      assert.ok(BigInt(held.reserved) >= 1n);
+
       const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
       assert.ok(ledger.items.some((item) => item.accountId === account.id));
       assert.ok(BigInt(ledger.totalAvailable) >= 0n);

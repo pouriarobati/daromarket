@@ -195,7 +195,7 @@ export async function movements(
     (select recorded_at t,id i,jsonb_build_object('id',id,'accountId',account_id,'recordedAt',recorded_at,'occurredAt',occurred_at,
     'operationId',operation_id,'reasonCode',reason_code,'reason',reason,'onHandDelta',on_hand_delta::text,'reservedDelta',reserved_delta::text,
     'beforeOnHand',before_on_hand::text,'beforeReserved',before_reserved::text,'afterOnHand',after_on_hand::text,'afterReserved',after_reserved::text,
-    'actorId',actor_principal_id,'sourceReference',source_reference) v from inventory_movement where account_id=${id} ${position ? sql`and (recorded_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``} order by recorded_at desc,id desc limit ${limit + 1}) m`,
+    'actorId',actor_principal_id,'actorServiceCode',actor_service_code,'sourceReference',source_reference) v from inventory_movement where account_id=${id} ${position ? sql`and (recorded_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``} order by recorded_at desc,id desc limit ${limit + 1}) m`,
   );
   const selected = items.slice(0, limit),
     last = selected.at(-1),
@@ -227,12 +227,13 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
       on_hand_delta: string;
       before_on_hand: string;
       after_on_hand: string;
-      actor_id: string;
+      actor_id: string | null;
+      actor_service_code: string | null;
       source_reference: string | null;
       operation_id: string;
     }>`select m.id,m.recorded_at,m.account_id,a.sku_id,s.code sku_code,s.product_id,p.title product_title,
       l.code location_code,l.label location_label,m.reason_code,m.reason,m.on_hand_delta::text,
-      m.before_on_hand::text,m.after_on_hand::text,m.actor_principal_id actor_id,m.source_reference,m.operation_id
+      m.before_on_hand::text,m.after_on_hand::text,m.actor_principal_id actor_id,m.actor_service_code,m.source_reference,m.operation_id
       from inventory_movement m
       join inventory_account a on a.id=m.account_id
       join sku s on s.id=a.sku_id
@@ -259,12 +260,19 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
       productTitle: row.product_title,
       locationCode: row.location_code,
       locationLabel: row.location_label,
-      reasonCode: row.reason_code as 'opening' | 'manual_count' | 'correction',
+      reasonCode: row.reason_code as
+        | 'opening'
+        | 'manual_count'
+        | 'correction'
+        | 'reservation_hold'
+        | 'reservation_release'
+        | 'reservation_commit',
       reason: row.reason,
       onHandDelta: row.on_hand_delta,
       beforeOnHand: row.before_on_hand,
       afterOnHand: row.after_on_hand,
       actorId: row.actor_id,
+      actorServiceCode: row.actor_service_code,
       sourceReference: row.source_reference,
       operationId: row.operation_id,
     })),

@@ -22519,6 +22519,165 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/storefront/checkout/{id}/order": {
+      "post": {
+        "operationId": "storefront.checkout.order",
+        "responses": {
+          "201": {
+            "description": "Order created and inventory reserved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOrderResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutOrderCreateWrite"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -31289,7 +31448,10 @@ export const document = {
             "enum": [
               "opening",
               "manual_count",
-              "correction"
+              "correction",
+              "reservation_hold",
+              "reservation_release",
+              "reservation_commit"
             ]
           },
           "reason": {
@@ -31310,8 +31472,15 @@ export const document = {
             "pattern": "^[0-9]+$"
           },
           "actorId": {
-            "type": "string",
-            "format": "uuid"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sourceReference": {
             "anyOf": [
@@ -31328,6 +31497,17 @@ export const document = {
           "operationId": {
             "type": "string",
             "format": "uuid"
+          },
+          "actorServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -31347,7 +31527,8 @@ export const document = {
           "afterOnHand",
           "actorId",
           "sourceReference",
-          "operationId"
+          "operationId",
+          "actorServiceCode"
         ]
       },
       "InventoryLedgerPage": {
@@ -31700,6 +31881,10 @@ export const document = {
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "taxIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
           }
         },
         "required": [
@@ -31716,6 +31901,7 @@ export const document = {
           "subtotalIrr",
           "discountIrr",
           "shippingIrr",
+          "taxIrr",
           "totalIrr",
           "createdAt",
           "updatedAt"
@@ -33039,6 +33225,66 @@ export const document = {
           "email",
           "address",
           "quote"
+        ]
+      },
+      "CheckoutOrderCreateWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteFingerprint": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          }
+        },
+        "required": [
+          "quoteFingerprint"
+        ]
+      },
+      "CheckoutOrderResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "reservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reservationExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "orderStatus": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "paymentStatus": {
+            "type": "string",
+            "enum": [
+              "unpaid"
+            ]
+          },
+          "totalIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber",
+          "reservationId",
+          "reservationExpiresAt",
+          "orderStatus",
+          "paymentStatus",
+          "totalIrr"
         ]
       }
     },
