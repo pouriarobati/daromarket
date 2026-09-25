@@ -713,7 +713,7 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
       <Field name="name" label="نام" defaultValue={value.name} />
       <label>توضیحات<textarea name="description" defaultValue={value.description ?? ''} /></label>
     </ActionForm>}
-    {canManage && value.status === 'active' && <ActionForm label="غیرفعال کردن" action={async () => setValue(await api.call('admin.category.archive', { params: { id }, version: value.version, body: { reason: 'Disabled from Admin' } }))}><p>در صورت داشتن ساب‌کتگوری فعال، ابتدا باید آن‌ها غیرفعال شوند.</p></ActionForm>}
+    {canManage && value.status === 'active' && <ActionForm label="غیرفعال کردن" action={async () => setValue(await api.call('admin.category.archive', { params: { id }, version: value.version, body: { reason: 'Disabled from Admin' } }))}><p>این کتگوری و تمام ساب‌کتگوری‌های فعال زیرمجموعه آن غیرفعال می‌شوند.</p></ActionForm>}
     {canManage && value.status === 'archived' && <ActionForm label="حذف کتگوری" action={async () => { await api.call('admin.category.delete', { params: { id }, version: value.version, body: { reason: 'Deleted from Admin' } }); await navigate('/catalog/categories'); }}><p>حذف فقط زمانی انجام می‌شود که هیچ وابستگی کاتالوگ، SEO یا Merchandising باقی نمانده باشد.</p></ActionForm>}
   </>;
 }

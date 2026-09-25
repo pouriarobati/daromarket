@@ -305,6 +305,81 @@ await test(
         { reason: 'Test activation' },
         category.version,
       );
+      let cascadeParent = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Cascade parent ' + suffix,
+        expectedStructureVersion: category.structureVersion,
+      });
+      await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'category',
+        ownerId: cascadeParent.id,
+        ownerVersion: cascadeParent.version,
+        path: '/product-category/cascade-parent-' + suffix + '/',
+        reason: 'Cascade parent route',
+      });
+      cascadeParent = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + cascadeParent.id + '/activate',
+        { reason: 'Cascade parent activation' },
+        cascadeParent.version,
+      );
+      let cascadeChild = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Cascade child ' + suffix,
+        parentId: cascadeParent.id,
+        expectedStructureVersion: cascadeParent.structureVersion,
+      });
+      await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'category',
+        ownerId: cascadeChild.id,
+        ownerVersion: cascadeChild.version,
+        path: '/product-category/cascade-child-' + suffix + '/',
+        reason: 'Cascade child route',
+      });
+      cascadeChild = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + cascadeChild.id + '/activate',
+        { reason: 'Cascade child activation' },
+        cascadeChild.version,
+      );
+      let cascadeGrandchild = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Cascade grandchild ' + suffix,
+        parentId: cascadeChild.id,
+        expectedStructureVersion: cascadeChild.structureVersion,
+      });
+      await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'category',
+        ownerId: cascadeGrandchild.id,
+        ownerVersion: cascadeGrandchild.version,
+        path: '/product-category/cascade-grandchild-' + suffix + '/',
+        reason: 'Cascade grandchild route',
+      });
+      cascadeGrandchild = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + cascadeGrandchild.id + '/activate',
+        { reason: 'Cascade grandchild activation' },
+        cascadeGrandchild.version,
+      );
+      const archivedCascadeParent = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + cascadeParent.id + '/archive',
+        { reason: 'Cascade archive integration' },
+        cascadeParent.version,
+      );
+      assert.equal(archivedCascadeParent.status, 'archived');
+      assert.equal(
+        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeChild.id)).status,
+        'archived',
+      );
+      assert.equal(
+        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeGrandchild.id)).status,
+        'archived',
+      );
       const importCsv =
         'title,shortDescription,brandId,categoryIds,primaryCategoryId\r\n' +
         ['Imported ' + suffix, 'Imported by integration', brand.id, category.id, category.id]
