@@ -257,6 +257,74 @@ export async function startCheckout(
   return getCheckout(tx, key, token, attemptId);
 }
 
+export type OrderCheckoutAttempt = {
+  id: string;
+  version: string;
+  state: 'open' | 'order_created' | 'abandoned';
+  cartId: string;
+  customerId: string | null;
+  guestName: string | null;
+  guestPhone: string | null;
+  guestEmail: string | null;
+  province: string;
+  city: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  postalCode: string | null;
+  quoteId: string;
+};
+
+export type OrderCheckoutQuote = {
+  id: string;
+  status: 'delivery_unresolved' | 'ready' | 'expired';
+  subtotalIrr: string;
+  discountIrr: string;
+  shippingIrr: string | null;
+  taxIrr: string | null;
+  totalIrr: string | null;
+  quoteFingerprint: string;
+  expiresAt: Date;
+  shippingMethodCode: string | null;
+  shippingMethodName: string | null;
+  shippingEtaMinDays: number | null;
+  shippingEtaMaxDays: number | null;
+};
+
+export type OrderCheckoutLine = {
+  skuId: string;
+  productId: string;
+  title: string;
+  skuCode: string;
+  quantity: number;
+  unitSellingIrr: string;
+  lineSubtotalIrr: string;
+  position: number;
+};
+
+export async function lockOrderCheckoutAttempt(tx: TransactionContext, attemptId: string, cartId: string): Promise<OrderCheckoutAttempt> {
+  const row = (await sql<{
+    id:string;version:string;state:OrderCheckoutAttempt['state'];cart_id:string;customer_id:string|null;guest_name:string|null;guest_phone:string|null;guest_email:string|null;province:string;city:string;address_line1:string;address_line2:string|null;postal_code:string|null;quote_id:string;
+  }>`select id,version::text,state,cart_id,customer_id,guest_name,guest_phone,guest_email,province,city,address_line1,address_line2,postal_code,quote_id from checkout_attempt where id=${attemptId} and cart_id=${cartId} for update`.execute(tx)).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  return { id:row.id,version:row.version,state:row.state,cartId:row.cart_id,customerId:row.customer_id,guestName:row.guest_name,guestPhone:row.guest_phone,guestEmail:row.guest_email,province:row.province,city:row.city,addressLine1:row.address_line1,addressLine2:row.address_line2,postalCode:row.postal_code,quoteId:row.quote_id };
+}
+
+export async function getOrderCheckoutQuote(tx: TransactionContext, quoteId: string): Promise<OrderCheckoutQuote> {
+  const row=(await sql<{id:string;status:OrderCheckoutQuote['status'];subtotal_irr:string;discount_irr:string;shipping_irr:string|null;tax_irr:string|null;total_irr:string|null;quote_fingerprint:string;expires_at:Date;shipping_method_code:string|null;shipping_method_name:string|null;shipping_eta_min_days:number|null;shipping_eta_max_days:number|null}>`select id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days from checkout_quote where id=${quoteId}`.execute(tx)).rows[0];
+  if(!row) throw new DomainError('ResourceNotFound');
+  return {id:row.id,status:row.status,subtotalIrr:row.subtotal_irr,discountIrr:row.discount_irr,shippingIrr:row.shipping_irr,taxIrr:row.tax_irr,totalIrr:row.total_irr,quoteFingerprint:row.quote_fingerprint,expiresAt:row.expires_at,shippingMethodCode:row.shipping_method_code,shippingMethodName:row.shipping_method_name,shippingEtaMinDays:row.shipping_eta_min_days,shippingEtaMaxDays:row.shipping_eta_max_days};
+}
+
+export async function listOrderCheckoutLines(tx: TransactionContext, quoteId: string): Promise<OrderCheckoutLine[]> {
+  const rows=(await sql<{sku_id:string;product_id:string;title:string;sku_code:string;quantity:number;unit_selling_irr:string;line_subtotal_irr:string;position:number}>`select sku_id,product_id,title,sku_code,quantity,unit_selling_irr::text,line_subtotal_irr::text,position from checkout_quote_line where quote_id=${quoteId} order by position,id`.execute(tx)).rows;
+  return rows.map((row)=>({skuId:row.sku_id,productId:row.product_id,title:row.title,skuCode:row.sku_code,quantity:row.quantity,unitSellingIrr:row.unit_selling_irr,lineSubtotalIrr:row.line_subtotal_irr,position:row.position}));
+}
+
+export async function completeOrderCheckout(tx: TransactionContext, attemptId: string, cartId: string, orderId: string): Promise<void> {
+  await sql`update checkout_attempt set state='order_created',order_id=${orderId},version=version+1,updated_at=now() where id=${attemptId}`.execute(tx);
+  await sql`update cart set state='converted',converted_order_id=${orderId},version=version+1,updated_at=now() where id=${cartId}`.execute(tx);
+}
+
 type AttemptRow = {
   id: string;
   version: string;
