@@ -19,14 +19,21 @@ function Navigation({ currentPath, label }: { currentPath?: string | undefined; 
           </a>
         </li>
         <li>
-          <a href="/cart" aria-current={currentPath === '/cart' ? 'page' : undefined}>
+          <a
+            href="/cart"
+            aria-current={
+              currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined
+            }
+          >
             سبد خرید
           </a>
         </li>
         <li>
           <a
             href="/account"
-            aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
+            aria-current={
+              currentPath === '/account' || currentPath === '/login' ? 'page' : undefined
+            }
           >
             حساب کاربری
           </a>

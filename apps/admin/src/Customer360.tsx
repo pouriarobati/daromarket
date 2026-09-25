@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { StatusBadge } from './merchandising/AdminUi.js';
+import { StatusBadge, statusLabel } from './merchandising/AdminUi.js';
 import { formText } from './form.js';
 
 type S = components['schemas'];
@@ -233,8 +233,8 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
           }
         >
           <option value="">همه وضعیت‌ها</option>
-          <option value="active">active</option>
-          <option value="blocked">blocked</option>
+          <option value="active">{statusLabel('active')}</option>
+          <option value="blocked">{statusLabel('blocked')}</option>
         </select>
         <button type="submit">جستجو</button>
       </form>

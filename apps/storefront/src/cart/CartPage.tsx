@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client';
+import { PurchaseProgress } from './PurchaseProgress';
 
 type Cart = components['schemas']['CartView'];
 
@@ -66,6 +67,7 @@ export function CartPage() {
 
   return (
     <section className="cart-page" aria-labelledby="cart-heading">
+      <PurchaseProgress active="cart" />
       <header className="cart-page__header">
         <div>
           <h1 id="cart-heading">سبد خرید</h1>

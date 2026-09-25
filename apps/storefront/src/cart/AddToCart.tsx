@@ -29,7 +29,11 @@ export function AddToCart({ skuId, disabled }: { skuId: string; disabled: boolea
         {busy ? 'در حال افزودن…' : 'افزودن به سبد خرید'}
       </button>
       <a href="/cart">مشاهده سبد خرید</a>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
     </div>
   );
 }

@@ -85,37 +85,92 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           }}
         >
           <div className="form-grid">
-            <label>نام زون<input name="zoneName" required maxLength={200} /></label>
-            <label>استان<input name="province" required maxLength={120} /></label>
-            <label>شهر (اختیاری)<input name="city" maxLength={120} /></label>
-            <label>کد روش<input name="methodCode" required pattern="[a-z0-9][a-z0-9_-]{1,63}" /></label>
-            <label>نام روش<input name="methodName" required maxLength={200} /></label>
-            <label>هزینه (تومان)<input name="amountToman" required inputMode="numeric" pattern="[0-9]+" /></label>
-            <label>ارسال رایگان از (تومان)<input name="freeOverToman" inputMode="numeric" pattern="[0-9]*" /></label>
-            <label>حداقل روز<input name="etaMinDays" type="number" min={0} max={60} defaultValue={1} required /></label>
-            <label>حداکثر روز<input name="etaMaxDays" type="number" min={0} max={90} defaultValue={3} required /></label>
-            <label><input name="trackingEnabled" type="checkbox" defaultChecked /> رهگیری فعال</label>
+            <label>
+              نام زون
+              <input name="zoneName" required maxLength={200} />
+            </label>
+            <label>
+              استان
+              <input name="province" required maxLength={120} />
+            </label>
+            <label>
+              شهر (اختیاری)
+              <input name="city" maxLength={120} />
+            </label>
+            <label>
+              کد روش
+              <input name="methodCode" required pattern="[a-z0-9][a-z0-9_-]{1,63}" />
+            </label>
+            <label>
+              نام روش
+              <input name="methodName" required maxLength={200} />
+            </label>
+            <label>
+              هزینه (تومان)
+              <input name="amountToman" required inputMode="numeric" pattern="[0-9]+" />
+            </label>
+            <label>
+              ارسال رایگان از (تومان)
+              <input name="freeOverToman" inputMode="numeric" pattern="[0-9]*" />
+            </label>
+            <label>
+              حداقل روز
+              <input name="etaMinDays" type="number" min={0} max={60} defaultValue={1} required />
+            </label>
+            <label>
+              حداکثر روز
+              <input name="etaMaxDays" type="number" min={0} max={90} defaultValue={3} required />
+            </label>
+            <label>
+              <input name="trackingEnabled" type="checkbox" defaultChecked /> رهگیری فعال
+            </label>
           </div>
-          <button type="submit" className="button button--primary">ذخیره قانون ارسال</button>
+          <button type="submit" className="button button--primary">
+            ذخیره قانون ارسال
+          </button>
         </form>
       )}
       <div className="data-table-wrap">
         <table className="data-table">
-          <thead><tr><th>زون</th><th>محدوده</th><th>روش</th><th>هزینه</th><th>رایگان از</th><th>ETA</th><th>وضعیت</th></tr></thead>
+          <thead>
+            <tr>
+              <th>زون</th>
+              <th>محدوده</th>
+              <th>روش</th>
+              <th>هزینه</th>
+              <th>رایگان از</th>
+              <th>ETA</th>
+              <th>وضعیت</th>
+            </tr>
+          </thead>
           <tbody>
             {rules.map((rule) => (
               <tr key={rule.rateId + ':' + rule.province + ':' + (rule.city ?? '')}>
                 <td>{rule.zoneName}</td>
-                <td>{rule.province}{rule.city ? ' / ' + rule.city : ' / همه شهرها'}</td>
-                <td>{rule.methodName}<small>{rule.methodCode}</small></td>
+                <td>
+                  {rule.province}
+                  {rule.city ? ' / ' + rule.city : ' / همه شهرها'}
+                </td>
+                <td>
+                  {rule.methodName}
+                  <small>{rule.methodCode}</small>
+                </td>
                 <td>{toman(rule.amountIrr)}</td>
                 <td>{toman(rule.freeOverIrr)}</td>
-                <td>{rule.etaMinDays} تا {rule.etaMaxDays} روز</td>
-                <td><StatusBadge status={rule.status} /></td>
+                <td>
+                  {rule.etaMinDays} تا {rule.etaMaxDays} روز
+                </td>
+                <td>
+                  <StatusBadge status={rule.status} />
+                </td>
               </tr>
             ))}
             {!rules.length && (
-              <tr><td colSpan={7}><div className="table-empty">قانون ارسالی ثبت نشده است.</div></td></tr>
+              <tr>
+                <td colSpan={7}>
+                  <div className="table-empty">قانون ارسالی ثبت نشده است.</div>
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
