@@ -583,5 +583,13 @@ export const operationRoutes = {
   "storefront.checkout.order": {
     "method": "POST",
     "path": "/api/v1/storefront/checkout/{id}/order"
+  },
+  "admin.payment.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/payments"
+  },
+  "admin.payment.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/payments/{id}"
   }
 } as const;

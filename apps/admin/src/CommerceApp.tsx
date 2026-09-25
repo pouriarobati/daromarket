@@ -40,6 +40,9 @@ const PromotionsAdmin = lazy(() =>
 const OrdersAdmin = lazy(() =>
   import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
 );
+const PaymentsAdmin = lazy(() =>
+  import('./PaymentsAdmin.js').then((module) => ({ default: module.PaymentsAdmin })),
+);
 const NotificationCenter = lazy(() =>
   import('./NotificationCenter.js').then((module) => ({
     default: module.NotificationCenter,
@@ -280,6 +283,10 @@ export function CommerceApp() {
       <Customer360 capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/customers/') && id ? (
       <Customer360 id={id} capabilities={session.capabilities} />
+    ) : location.pathname === '/payments' ? (
+      <PaymentsAdmin />
+    ) : location.pathname.startsWith('/payments/') && id ? (
+      <PaymentsAdmin id={id} />
     ) : location.pathname === '/orders' ? (
       <OrdersAdmin capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/orders/') && id ? (

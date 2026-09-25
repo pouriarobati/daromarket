@@ -1,0 +1,176 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { CommerceError, type components } from '@daromarket/api-client';
+import { api } from './api.js';
+import { StatusBadge } from './merchandising/AdminUi.js';
+
+type S = components['schemas'];
+
+function toman(irr: string) {
+  return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
+}
+
+function errorText(error: unknown) {
+  if (error instanceof CommerceError) {
+    if (error.code === 'PermissionDenied') return 'اجازه مشاهده پرداخت‌ها را ندارید.';
+    if (error.code === 'ResourceNotFound') return 'پرداخت پیدا نشد.';
+  }
+  return 'دریافت اطلاعات پرداخت انجام نشد.';
+}
+
+export function PaymentsAdmin({ id }: { id?: string }) {
+  const [items, setItems] = useState<S['PaymentAdmin'][]>([]);
+  const [detail, setDetail] = useState<S['PaymentDetailAdmin']>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    void (
+      id
+        ? api.call('admin.payment.get', { params: { id } }).then(setDetail)
+        : api
+            .call('admin.payment.list', { query: { limit: 100 } })
+            .then((result) => setItems(result.items))
+    ).catch((failure) => setError(errorText(failure)));
+  }, [id]);
+
+  if (id) {
+    if (!detail) return <p role="status">{error || 'در حال دریافت پرداخت…'}</p>;
+    return (
+      <div className="payment-workspace">
+        <div className="page-header">
+          <div>
+            <p className="breadcrumb">
+              <Link to="/payments">پرداخت‌ها</Link> / {detail.orderNumber}
+            </p>
+            <h1>پرداخت سفارش {detail.orderNumber}</h1>
+            <p>
+              {toman(detail.amountIrr)} · {detail.currency}
+            </p>
+          </div>
+          <StatusBadge status={detail.state} />
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <section className="admin-card">
+          <h2>خلاصه پرداخت</h2>
+          <div className="definition-grid">
+            <div>
+              <dt>Payment ID</dt>
+              <dd>
+                <code>{detail.id}</code>
+              </dd>
+            </div>
+            <div>
+              <dt>سفارش</dt>
+              <dd>
+                <Link to={'/orders/' + detail.orderId}>{detail.orderNumber}</Link>
+              </dd>
+            </div>
+            <div>
+              <dt>مبلغ</dt>
+              <dd>{toman(detail.amountIrr)}</dd>
+            </div>
+            <div>
+              <dt>وضعیت</dt>
+              <dd>
+                <StatusBadge status={detail.state} />
+              </dd>
+            </div>
+          </div>
+        </section>
+        <section className="admin-card">
+          <h2>تلاش‌های پرداخت</h2>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Provider</th>
+                  <th>وضعیت</th>
+                  <th>Reference</th>
+                  <th>Failure</th>
+                  <th>زمان</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.attempts.map((attempt) => (
+                  <tr key={attempt.id}>
+                    <td>{attempt.attemptNo}</td>
+                    <td>{attempt.providerCode}</td>
+                    <td>
+                      <StatusBadge status={attempt.state} />
+                    </td>
+                    <td>{attempt.providerReference || '-'}</td>
+                    <td>{attempt.failureCode || '-'}</td>
+                    <td>{new Date(attempt.createdAt).toLocaleString('fa-IR')}</td>
+                  </tr>
+                ))}
+                {!detail.attempts.length && (
+                  <tr>
+                    <td colSpan={6}>Attempt ثبت نشده است.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div className="admin-card">
+          <b>PSP Adapter</b>
+          <p>
+            هسته پرداخت مستقل از PSP است. اتصال درگاه واقعی بعد از انتخاب PSP و اضافه‌شدن
+            verification adapter فعال می‌شود.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="payment-workspace">
+      <div className="page-header">
+        <div>
+          <h1>پرداخت‌ها</h1>
+          <p>وضعیت پرداخت سفارش‌ها و تلاش‌های درگاه.</p>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="data-table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>سفارش</th>
+              <th>وضعیت</th>
+              <th>مبلغ</th>
+              <th>ایجاد</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((payment) => (
+              <tr key={payment.id}>
+                <td>
+                  <b>{payment.orderNumber}</b>
+                </td>
+                <td>
+                  <StatusBadge status={payment.state} />
+                </td>
+                <td>{toman(payment.amountIrr)}</td>
+                <td>{new Date(payment.createdAt).toLocaleString('fa-IR')}</td>
+                <td>
+                  <Link className="table-action" to={'/payments/' + payment.id}>
+                    جزئیات
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {!items.length && (
+              <tr>
+                <td colSpan={5}>
+                  <div className="table-empty">پرداختی ثبت نشده است.</div>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
