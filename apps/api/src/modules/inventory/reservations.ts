@@ -7,6 +7,7 @@ import {
   type Database,
   type TransactionContext,
 } from '../../foundation/transaction.js';
+import { createNotification } from '../notification/application.js';
 
 const reservationTtlMinutes = 15;
 
@@ -159,6 +160,15 @@ async function releaseReservation(
   `.execute(tx);
 
   if (state === 'expired') {
+    await createNotification(tx, {
+      dedupeKey: 'reservation-expired:' + reservationId,
+      severity: 'warning',
+      title: 'رزرو موجودی منقضی شد',
+      body: 'رزرو موجودی سفارش قبل از تکمیل پرداخت منقضی شد.',
+      audienceCapability: 'order.read',
+      resourceType: 'Order',
+      resourceId: reservation.order_id,
+    });
     const order = (
       await sql<{ status: string }>`
         select status from commerce_order where id=${reservation.order_id} for update

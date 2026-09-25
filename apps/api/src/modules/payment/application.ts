@@ -4,6 +4,7 @@ import { DomainError } from '../../foundation/domain-error.js';
 import { appendEvent, audit, type Schemas } from '../../foundation/records.js';
 import { serviceActor, type Actor, type TransactionContext } from '../../foundation/transaction.js';
 import { commitHeldReservation, restoreCommittedReservation } from '../inventory/reservations.js';
+import { createNotification } from '../notification/application.js';
 
 type PaymentRow = {
   id: string;
@@ -202,6 +203,18 @@ export async function applyProviderEvent(
       orderId: payment.order_id,
       attemptId: input.attemptId,
       providerCode: input.providerCode,
+    });
+    await createNotification(tx, {
+      dedupeKey: 'payment-failed:' + input.providerCode + ':' + input.externalEventId,
+      severity: 'error',
+      title: 'پرداخت ناموفق',
+      body:
+        'پرداخت سفارش با خطای ' +
+        (input.failureCode ?? 'provider_failed') +
+        ' ناموفق شد و نیاز به بررسی دارد.',
+      audienceCapability: 'order.read',
+      resourceType: 'Order',
+      resourceId: payment.order_id,
     });
     return getPayment(tx, payment.id);
   }
@@ -484,6 +497,18 @@ export async function applyRefundProviderEvent(
       ['state'],
       input.failureCode ?? null,
     );
+    await createNotification(tx, {
+      dedupeKey: 'refund-failed:' + input.providerCode + ':' + input.externalEventId,
+      severity: 'error',
+      title: 'بازپرداخت ناموفق',
+      body:
+        'بازپرداخت سفارش با خطای ' +
+        (input.failureCode ?? 'provider_failed') +
+        ' ناموفق شد و نیاز به اقدام اپراتور دارد.',
+      audienceCapability: 'order.transition',
+      resourceType: 'Order',
+      resourceId: payment.order_id,
+    });
     return (
       await sql<{
         id: string;

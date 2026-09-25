@@ -10,6 +10,7 @@ import {
 } from '../../foundation/transaction.js';
 import type { CursorPosition } from '../../foundation/cursor.js';
 import { normalizePersian, SEARCH_NORMALIZATION_VERSION } from '../search/application.js';
+import { createNotification } from '../notification/application.js';
 
 type CollectionStatus = 'draft' | 'active' | 'archived';
 type ContentStatus = 'draft' | 'active' | 'archived';
@@ -1939,6 +1940,27 @@ async function scheduledPublisherCanPublish(
   ).value;
 }
 
+async function failScheduledHomeTemplatePublication(
+  tx: TransactionContext,
+  scheduleId: string,
+  templateId: string,
+  failureCode: string,
+): Promise<void> {
+  await sql`update home_template_publication_schedule
+    set status='failed',failure_code=${failureCode},completed_at=now(),
+      version=version+1,updated_at=now()
+    where id=${scheduleId}`.execute(tx);
+  await createNotification(tx, {
+    dedupeKey: 'home-publish-failed:' + scheduleId + ':' + failureCode,
+    severity: 'error',
+    title: 'انتشار زمان‌بندی‌شده ناموفق بود',
+    body: 'انتشار صفحه اصلی با خطای ' + failureCode + ' متوقف شد.',
+    audienceCapability: 'content.publish',
+    resourceType: 'HomeTemplate',
+    resourceId: templateId,
+  });
+}
+
 async function executeScheduledHomeTemplatePublication(
   db: Database,
   scheduleId: string,
@@ -1962,18 +1984,22 @@ async function executeScheduledHomeTemplatePublication(
       schedule.revision_id !== draft.id ||
       draft.state !== 'draft'
     ) {
-      await sql`update home_template_publication_schedule
-        set status='failed',failure_code='stale_schedule',completed_at=now(),
-          version=version+1,updated_at=now()
-        where id=${schedule.id}`.execute(tx);
+      await failScheduledHomeTemplatePublication(
+        tx,
+        schedule.id,
+        template.id,
+        'stale_schedule',
+      );
       return false;
     }
 
     if (!(await scheduledPublisherCanPublish(tx, schedule.requested_by))) {
-      await sql`update home_template_publication_schedule
-        set status='failed',failure_code='permission_revoked',completed_at=now(),
-          version=version+1,updated_at=now()
-        where id=${schedule.id}`.execute(tx);
+      await failScheduledHomeTemplatePublication(
+        tx,
+        schedule.id,
+        template.id,
+        'permission_revoked',
+      );
       return false;
     }
 
@@ -1981,10 +2007,12 @@ async function executeScheduledHomeTemplatePublication(
       await validateHomePublish(tx, draft.id);
     } catch (error) {
       if (!(error instanceof DomainError)) throw error;
-      await sql`update home_template_publication_schedule
-        set status='failed',failure_code='publication_not_ready',completed_at=now(),
-          version=version+1,updated_at=now()
-        where id=${schedule.id}`.execute(tx);
+      await failScheduledHomeTemplatePublication(
+        tx,
+        schedule.id,
+        template.id,
+        'publication_not_ready',
+      );
       return false;
     }
 
