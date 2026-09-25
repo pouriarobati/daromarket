@@ -25,7 +25,7 @@ export async function idempotent<T>(
   request: unknown,
   work: () => Promise<T>,
   status = 200,
-  realm: 'staff' | 'cart' = 'staff',
+  realm: 'staff' | 'cart' | 'customer' = 'staff',
 ): Promise<{ value: T; replayed: boolean }> {
   if (!/^[\x21-\x7e]{16,128}$/.test(token)) throw new DomainError('ValidationError');
   const owner = hash(key, 'owner', principal),

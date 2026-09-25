@@ -56,6 +56,8 @@ import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
+import * as customerAuth from '../modules/customer-auth/application.js';
+import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
 
 type JsonSchema = Record<string, unknown>;
@@ -1262,7 +1264,145 @@ export function registerCommerce(
             if (op.startsWith('storefront.cart.') || op.startsWith('storefront.checkout.'))
               reply.header('Cache-Control', 'no-store');
 
-            if (op === 'storefront.cart.ensure') {
+            if (op.startsWith('storefront.customer.') || op === 'storefront.customer.session')
+              reply.header('Cache-Control', 'no-store');
+
+            if (op === 'storefront.customer.otp.request') {
+              const created = await writeTransaction(db, (tx) =>
+                customerAuth.createOtpChallenge(
+                  tx,
+                  security.key,
+                  (request.body as Schemas['CustomerOtpRequest']).mobile,
+                ),
+              );
+              try {
+                await deliverCustomerOtp(config.customerOtp, created.mobile, created.code);
+              } catch (error) {
+                await writeTransaction(db, (tx) =>
+                  customerAuth.invalidateOtpChallenge(tx, created.view.challengeId),
+                );
+                throw error;
+              }
+              result = {
+                body: {
+                  ...created.view,
+                  developmentCode: config.customerOtp.mode === 'development' ? created.code : null,
+                },
+              };
+            } else if (op === 'storefront.customer.otp.verify') {
+              const verified = await writeTransaction(db, (tx) =>
+                customerAuth.verifyOtpChallenge(
+                  tx,
+                  security.key,
+                  (request.body as Schemas['CustomerOtpVerify']).challengeId,
+                  (request.body as Schemas['CustomerOtpVerify']).code,
+                ),
+              );
+              if (!verified.ok) throw new DomainError('AuthenticationRequired');
+              reply.header(
+                'set-cookie',
+                customerAuth.sessionCookie(verified.token, security.publicOrigin),
+              );
+              result = { body: verified.account };
+            } else if (op === 'storefront.customer.session') {
+              result = await writeTransaction(db, async (tx) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                );
+                if (!account) throw new DomainError('AuthenticationRequired');
+                return { body: account };
+              });
+            } else if (op === 'storefront.customer.logout') {
+              await writeTransaction(db, (tx) =>
+                customerAuth.logoutSession(tx, security.key, browserProof.cookie),
+              );
+              reply.header('set-cookie', customerAuth.clearedSessionCookie(security.publicOrigin));
+              reply.status(204);
+              result = { body: null };
+            } else if (
+              op === 'storefront.customer.profile' ||
+              op === 'storefront.customer.address.list' ||
+              op === 'storefront.customer.address.create' ||
+              op === 'storefront.customer.address.update' ||
+              op === 'storefront.customer.address.delete' ||
+              op === 'storefront.customer.order.list'
+            ) {
+              const execute = async (tx: TransactionContext) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                );
+                if (!account) throw new DomainError('AuthenticationRequired');
+                if (op === 'storefront.customer.profile')
+                  return {
+                    body: await customerAuth.updateAccount(
+                      tx,
+                      account.customerId,
+                      request.body as Schemas['CustomerAccountPatch'],
+                    ),
+                  };
+                if (op === 'storefront.customer.address.list')
+                  return {
+                    body: await customerAuth.listAddresses(tx, account.customerId),
+                  };
+                if (op === 'storefront.customer.address.create')
+                  return {
+                    body: await customerAuth.createAddress(
+                      tx,
+                      account.customerId,
+                      request.body as Schemas['CustomerAddressWrite'],
+                    ),
+                  };
+                if (op === 'storefront.customer.address.update')
+                  return {
+                    body: await customerAuth.updateAddress(
+                      tx,
+                      account.customerId,
+                      request.params['id']!,
+                      expectedVersion,
+                      request.body as Schemas['CustomerAddressWrite'],
+                    ),
+                  };
+                if (op === 'storefront.customer.address.delete')
+                  return {
+                    body: await customerAuth.archiveAddress(
+                      tx,
+                      account.customerId,
+                      request.params['id']!,
+                      expectedVersion,
+                    ),
+                  };
+                return {
+                  body: await customerAuth.accountOrders(tx, account.customerId),
+                };
+              };
+              result = unsafe
+                ? await writeTransaction(db, async (tx) => {
+                    const account = await customerAuth.authenticateSession(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                    );
+                    if (!account) throw new DomainError('AuthenticationRequired');
+                    const r = await idempotent(
+                      tx,
+                      security.key,
+                      account.customerId,
+                      op,
+                      idempotencyKey,
+                      { params: request.params, body: request.body, match },
+                      () => execute(tx),
+                      status,
+                      'customer',
+                    );
+                    if (r.replayed) reply.header('Idempotency-Replayed', 'true');
+                    return r.value;
+                  })
+                : await writeTransaction(db, execute);
+            } else if (op === 'storefront.cart.ensure') {
               const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
               const ensured = await writeTransaction(db, (tx) =>
                 cart.ensureAnonymousCart(tx, security.key, requestedToken),
@@ -1287,6 +1427,10 @@ export function registerCommerce(
               if (!cartToken) throw new DomainError('ResourceNotFound');
               result = await writeTransaction(db, async (tx) => {
                 const owner = await cart.ownedCart(tx, security.key, cartToken);
+                const signedIn =
+                  op === 'storefront.checkout.start'
+                    ? await customerAuth.authenticateSession(tx, security.key, browserProof.cookie)
+                    : null;
                 const run = async () => {
                   if (op === 'storefront.cart.add')
                     return cart.addItem(
@@ -1320,6 +1464,7 @@ export function registerCommerce(
                       cartToken,
                       expectedVersion,
                       request.body as Schemas['CheckoutStartWrite'],
+                      signedIn?.customerId ?? null,
                     );
                   return createOrderFromCheckout(
                     tx,

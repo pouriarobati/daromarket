@@ -23,6 +23,14 @@ function Navigation({ currentPath, label }: { currentPath?: string | undefined; 
             سبد خرید
           </a>
         </li>
+        <li>
+          <a
+            href="/account"
+            aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
+          >
+            حساب کاربری
+          </a>
+        </li>
       </ul>
     </nav>
   );

@@ -23,6 +23,11 @@ export interface BackendConfig {
     secretKey: string;
   };
   telemetry: { enabled: boolean; endpoint?: string };
+  customerOtp: {
+    mode: 'development' | 'webhook';
+    endpoint?: string;
+    token?: string;
+  };
   corsOrigins: readonly string[];
   trustedProxies: readonly string[];
 }
@@ -167,6 +172,25 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   const validatedEndpoint = telemetryEndpoint
     ? origin(telemetryEndpoint, 'DARO_OTLP_ENDPOINT', errors)
     : undefined;
+  const otpEndpointRaw = env['DARO_CUSTOMER_OTP_WEBHOOK_URL'];
+  const otpToken = env['DARO_CUSTOMER_OTP_WEBHOOK_TOKEN'];
+  let otpEndpoint: string | undefined;
+  if (otpEndpointRaw) {
+    try {
+      const url = new URL(otpEndpointRaw);
+      if (url.protocol !== 'https:' || url.username || url.password || url.hash || !url.hostname)
+        throw new Error();
+      otpEndpoint = url.toString();
+    } catch {
+      errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL');
+    }
+  }
+  if ((otpEndpointRaw && !otpToken) || (!otpEndpointRaw && otpToken))
+    errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  if (environment === 'production' && (!otpEndpoint || !otpToken))
+    errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  if (otpToken && (otpToken.length < 16 || otpToken.length > 512))
+    errors.push('DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
   const corsOrigins = (env['DARO_CORS_ORIGINS'] ?? '')
     .split(',')
     .filter(Boolean)
@@ -200,6 +224,11 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       enabled: enabled === 'true',
       ...(validatedEndpoint ? { endpoint: validatedEndpoint } : {}),
     }),
+    customerOtp: Object.freeze(
+      otpEndpoint && otpToken
+        ? { mode: 'webhook' as const, endpoint: otpEndpoint, token: otpToken }
+        : { mode: 'development' as const },
+    ),
     corsOrigins: Object.freeze(corsOrigins),
     trustedProxies: Object.freeze(trustedProxies),
   });

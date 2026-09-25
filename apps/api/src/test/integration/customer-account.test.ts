@@ -1,0 +1,123 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomInt } from 'node:crypto';
+import { sql } from 'kysely';
+import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
+import { loadSecurityConfig } from '../../config/security.js';
+import { createDatabase } from '../../foundation/database.js';
+import { createLogger } from '../../foundation/logging.js';
+import { writeTransaction } from '../../foundation/transaction.js';
+import {
+  createOtpChallenge,
+  verifyOtpChallenge,
+  authenticateSession,
+  sessionCookie,
+  updateAccount,
+  createAddress,
+  updateAddress,
+  listAddresses,
+  archiveAddress,
+  accountOrders,
+} from '../../modules/customer-auth/application.js';
+
+await test('customer OTP session, profile and addresses', { timeout: 20000 }, async () => {
+  const config = loadBackendConfig();
+  assertTestDatabase(config.database, config.environment);
+  const security = loadSecurityConfig();
+  const db = createDatabase(
+    config.database,
+    createLogger(config, 'tooling', () => {}),
+  );
+  const mobile = '0912' + String(randomInt(1_000_000, 9_999_999));
+  try {
+    const issued = await writeTransaction(db.db, (tx) =>
+      createOtpChallenge(tx, security.key, mobile),
+    );
+    assert.equal(issued.view.developmentCode, null);
+    assert.match(issued.code, /^[0-9]{6}$/);
+
+    const stored = (
+      await sql<{ code_hash: Buffer }>`
+        select code_hash from customer_otp_challenge where id=${issued.view.challengeId}
+      `.execute(db.db)
+    ).rows[0]!;
+    assert.notEqual(stored.code_hash.toString('utf8'), issued.code);
+
+    const bad = await writeTransaction(db.db, (tx) =>
+      verifyOtpChallenge(tx, security.key, issued.view.challengeId, '000000'),
+    );
+    assert.equal(bad.ok, false);
+    const attempts = (
+      await sql<{ attempts: number }>`
+        select attempts from customer_otp_challenge where id=${issued.view.challengeId}
+      `.execute(db.db)
+    ).rows[0]!.attempts;
+    assert.equal(attempts, 1);
+
+    const verified = await writeTransaction(db.db, (tx) =>
+      verifyOtpChallenge(tx, security.key, issued.view.challengeId, issued.code),
+    );
+    assert.equal(verified.ok, true);
+    if (!verified.ok) throw new Error('OTP verification did not succeed');
+
+    const cookie = sessionCookie(verified.token, security.publicOrigin);
+    const authenticated = await writeTransaction(db.db, (tx) =>
+      authenticateSession(tx, security.key, cookie),
+    );
+    assert.equal(authenticated?.phone, mobile);
+
+    const profile = await writeTransaction(db.db, (tx) =>
+      updateAccount(tx, verified.account.customerId, {
+        displayName: 'Customer Integration',
+        email: 'customer-' + mobile + '@example.test',
+        marketingConsent: true,
+      }),
+    );
+    assert.equal(profile.displayName, 'Customer Integration');
+    assert.equal(profile.marketingConsent, true);
+
+    const created = await writeTransaction(db.db, (tx) =>
+      createAddress(tx, verified.account.customerId, {
+        label: 'خانه',
+        recipientName: 'مشتری تست',
+        recipientPhone: mobile,
+        province: 'تهران',
+        city: 'تهران',
+        addressLine1: 'خیابان تست',
+        addressLine2: null,
+        postalCode: '1234567890',
+        isDefault: true,
+      }),
+    );
+    assert.equal(created.isDefault, true);
+
+    const updated = await writeTransaction(db.db, (tx) =>
+      updateAddress(tx, verified.account.customerId, created.id, created.version, {
+        ...created,
+        label: 'آدرس اصلی',
+      }),
+    );
+    assert.equal(updated.label, 'آدرس اصلی');
+    assert.equal(
+      (await writeTransaction(db.db, (tx) => listAddresses(tx, verified.account.customerId))).items
+        .length,
+      1,
+    );
+
+    assert.deepEqual(
+      await writeTransaction(db.db, (tx) => accountOrders(tx, verified.account.customerId)),
+      { items: [] },
+    );
+
+    await writeTransaction(db.db, (tx) =>
+      archiveAddress(tx, verified.account.customerId, updated.id, updated.version),
+    );
+    assert.equal(
+      (await writeTransaction(db.db, (tx) => listAddresses(tx, verified.account.customerId))).items
+        .length,
+      0,
+    );
+  } finally {
+    await db.close();
+  }
+});

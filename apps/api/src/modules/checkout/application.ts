@@ -171,6 +171,7 @@ export async function startCheckout(
   token: string,
   expectedCartVersion: string | undefined,
   input: Schemas['CheckoutStartWrite'],
+  customerId: string | null = null,
 ): Promise<Schemas['CheckoutAttemptView']> {
   const locked = await cart.lockOwnedCart(tx, key, token, expectedCartVersion);
   const view = await cart.readCart(tx, key, token);
@@ -204,10 +205,10 @@ export async function startCheckout(
     Date.parse(view.evaluatedAt) + quoteTtlMinutes * 60 * 1000,
   ).toISOString();
   await sql`insert into checkout_attempt(
-    id,cart_id,cart_version,guest_name,guest_phone,guest_email,
+    id,cart_id,cart_version,customer_id,guest_name,guest_phone,guest_email,
     province,city,address_line1,address_line2,postal_code,quote_id
   ) values(
-    ${attemptId},${locked.id},${locked.version},${guestName},${guestPhone},${guestEmail},
+    ${attemptId},${locked.id},${locked.version},${customerId},${guestName},${guestPhone},${guestEmail},
     ${address.province},${address.city},${address.addressLine1},${address.addressLine2},
     ${address.postalCode},${quoteId}
   )`.execute(tx);

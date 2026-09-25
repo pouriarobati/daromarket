@@ -595,5 +595,45 @@ export const operationRoutes = {
   "admin.order.cancel": {
     "method": "POST",
     "path": "/api/v1/admin/orders/{id}/cancel"
+  },
+  "storefront.customer.otp.request": {
+    "method": "POST",
+    "path": "/api/v1/storefront/auth/otp/request"
+  },
+  "storefront.customer.otp.verify": {
+    "method": "POST",
+    "path": "/api/v1/storefront/auth/otp/verify"
+  },
+  "storefront.customer.session": {
+    "method": "GET",
+    "path": "/api/v1/storefront/account/session"
+  },
+  "storefront.customer.logout": {
+    "method": "POST",
+    "path": "/api/v1/storefront/account/logout"
+  },
+  "storefront.customer.profile": {
+    "method": "PATCH",
+    "path": "/api/v1/storefront/account/profile"
+  },
+  "storefront.customer.address.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/account/addresses"
+  },
+  "storefront.customer.address.create": {
+    "method": "POST",
+    "path": "/api/v1/storefront/account/addresses"
+  },
+  "storefront.customer.address.update": {
+    "method": "PUT",
+    "path": "/api/v1/storefront/account/addresses/{id}"
+  },
+  "storefront.customer.address.delete": {
+    "method": "DELETE",
+    "path": "/api/v1/storefront/account/addresses/{id}"
+  },
+  "storefront.customer.order.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/account/orders"
   }
 } as const;
