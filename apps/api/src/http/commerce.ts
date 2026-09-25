@@ -233,8 +233,25 @@ export function registerCommerce(
         return {
           body: await shipping.updateShipment(tx, actor, id, expected, input('ShipmentPatch')),
         };
-      case 'admin.order.list':
-        return { body: await order.listOrders(tx, query) };
+      case 'admin.order.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+        const status = typeof query['status'] === 'string' ? query['status'] : '';
+        const codec = cursorCodec(
+          security.key,
+          context.principalId + ':admin.order.list:' + q + ':' + status + ':' + limit,
+        );
+        const listed = await order.listOrders(tx, query, codec.decode(query['cursor']));
+        return {
+          body: {
+            items: listed.items,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
+        };
+      }
       case 'admin.order.get':
         return { body: await order.getOrder(tx, id) };
       case 'admin.order.transition':

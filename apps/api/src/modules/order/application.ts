@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
+import type { CursorPosition } from '../../foundation/cursor.js';
 import { releaseHeldReservation } from '../inventory/reservations.js';
 import * as payment from '../payment/application.js';
 import * as shipping from '../shipping/application.js';
@@ -99,10 +100,17 @@ function view(row: OrderRow): Schemas['OrderAdmin'] {
   };
 }
 
+export type OrderListResult = {
+  items: Schemas['OrderAdmin'][];
+  hasNextPage: boolean;
+  nextPosition: CursorPosition | null;
+};
+
 export async function listOrders(
   tx: TransactionContext,
   query: Record<string, unknown>,
-): Promise<Schemas['OrderAdminPage']> {
+  position: CursorPosition | null,
+): Promise<OrderListResult> {
   const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
   const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
   const status = typeof query['status'] === 'string' ? query['status'] : '';
@@ -117,11 +125,24 @@ export async function listOrders(
         or coalesce(customer_phone,'') ilike '%' || ${q} || '%'
         or coalesce(customer_email,'') ilike '%' || ${q} || '%')
         and (${status}='' or status=${status})
+        ${
+          position
+            ? sql`and (created_at,id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
+            : sql``
+        }
       order by created_at desc,id desc
-      limit ${limit}
+      limit ${limit + 1}
     `.execute(tx)
   ).rows;
-  return { items: rows.map(view) };
+  const hasNextPage = rows.length > limit;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  return {
+    items: visible.map(view),
+    hasNextPage,
+    nextPosition:
+      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+  };
 }
 
 export async function getOrder(

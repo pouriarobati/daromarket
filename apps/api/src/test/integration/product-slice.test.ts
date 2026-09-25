@@ -1428,6 +1428,20 @@ await test(
       assert.equal(committed.state, 'committed');
       const paymentPage = await ok('PaymentAdminPage', 'GET', '/api/v1/admin/payments');
       assert.ok(paymentPage.items.some((item) => item.id === capturedPayment.id));
+      const orderPage = await ok(
+        'OrderAdminPage',
+        'GET',
+        '/api/v1/admin/orders?limit=1',
+      );
+      assert.ok(orderPage.items.length <= 1);
+      assert.equal(typeof orderPage.pageInfo.hasNextPage, 'boolean');
+      assert.ok(
+        orderPage.pageInfo.nextCursor === null || typeof orderPage.pageInfo.nextCursor === 'string',
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/admin/orders?limit=1&cursor=invalid')).statusCode,
+        400,
+      );
 
       const orderBeforeRefund = await ok(
         'OrderDetailAdmin',
