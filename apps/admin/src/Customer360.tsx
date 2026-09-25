@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { StatusBadge, statusLabel } from './merchandising/AdminUi.js';
+import { PaginationControls, StatusBadge, statusLabel } from './merchandising/AdminUi.js';
 import { formText } from './form.js';
 
 type S = components['schemas'];
@@ -24,19 +24,50 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
   const [detail, setDetail] = useState<S['Customer360Admin']>();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<S['CustomerSummaryAdmin']['status'] | ''>('');
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [appliedStatus, setAppliedStatus] = useState<S['CustomerSummaryAdmin']['status'] | ''>('');
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canPii = capabilities.includes('customer.pii.read');
 
-  async function loadList() {
+  async function loadList(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+    filterQuery = appliedQuery,
+    filterStatus: S['CustomerSummaryAdmin']['status'] | '' = appliedStatus,
+  ) {
     const result = await api.call('admin.customer.list', {
       query: {
-        limit: 100,
-        ...(query ? { q: query } : {}),
-        ...(status ? { status } : {}),
+        limit: 25,
+        ...(filterQuery ? { q: filterQuery } : {}),
+        ...(filterStatus ? { status: filterStatus } : {}),
+        ...(nextStart ? { cursor: nextStart } : {}),
       },
     });
     setItems(result.items);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+    setAppliedQuery(filterQuery);
+    setAppliedStatus(filterStatus);
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    await loadList(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await loadList(previousCursor, page - 1, history);
   }
 
   async function loadDetail() {
@@ -45,7 +76,9 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
   }
 
   useEffect(() => {
-    void (id ? loadDetail() : loadList()).catch((failure) => setError(errorText(failure)));
+    void (id ? loadDetail() : loadList(undefined, 1, [], '', '')).catch((failure) =>
+      setError(errorText(failure)),
+    );
   }, [id]);
 
   if (id) {
@@ -214,7 +247,9 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
         className="search-toolbar"
         onSubmit={(event) => {
           event.preventDefault();
-          void loadList().catch((failure) => setError(errorText(failure)));
+          void loadList(undefined, 1, [], query.trim(), status).catch((failure) =>
+            setError(errorText(failure)),
+          );
         }}
       >
         <input
@@ -281,6 +316,15 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
           </tbody>
         </table>
       </div>
+      <PaginationControls
+        page={page}
+        canPrevious={cursorHistory.length > 0}
+        canNext={Boolean(nextCursor)}
+        onPrevious={() =>
+          void previousPage().catch((failure) => setError(errorText(failure)))
+        }
+        onNext={() => void nextPage().catch((failure) => setError(errorText(failure)))}
+      />
     </div>
   );
 }
