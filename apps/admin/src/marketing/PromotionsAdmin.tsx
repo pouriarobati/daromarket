@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { StatusBadge, errorMessage, fieldText } from '../merchandising/AdminUi.js';
+import { PaginationControls, StatusBadge, errorMessage, fieldText } from '../merchandising/AdminUi.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 
@@ -51,11 +51,6 @@ function phaseLabel(value: Promotion['phase']): string {
   }[value];
 }
 
-async function listPromotions(): Promise<Promotion[]> {
-  const page = await api.call('admin.promotion.list', { query: { limit: 100 } });
-  return page.items;
-}
-
 export function PromotionsAdmin({
   id,
   create = false,
@@ -75,9 +70,54 @@ export function PromotionsAdmin({
   const [productQuery, setProductQuery] = useState('');
   const [products, setProducts] = useState<Product[]>([]);
   const [productSkus, setProductSkus] = useState<Record<string, Sku[]>>({});
+  const [listQuery, setListQuery] = useState('');
+  const [listStatus, setListStatus] = useState<'all' | 'draft' | 'active' | 'retired'>('all');
+  const [appliedListQuery, setAppliedListQuery] = useState('');
+  const [appliedListStatus, setAppliedListStatus] = useState<'all' | 'draft' | 'active' | 'retired'>('all');
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+
+  async function loadPromotions(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+    query = appliedListQuery,
+    status = appliedListStatus,
+  ) {
+    const result = await api.call('admin.promotion.list', {
+      query: {
+        limit: 25,
+        ...(query ? { q: query } : {}),
+        ...(status !== 'all' ? { status } : {}),
+        ...(nextStart ? { cursor: nextStart } : {}),
+      },
+    });
+    setItems(result.items);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+    setAppliedListQuery(query);
+    setAppliedListStatus(status);
+  }
+
+  async function nextPromotionPage() {
+    if (!nextCursor) return;
+    await loadPromotions(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPromotionPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await loadPromotions(previousCursor, page - 1, history);
+  }
+
   async function refresh() {
     if (id) setPromotion(await api.call('admin.promotion.get', { params: { id } }));
-    else if (!create) setItems(await listPromotions());
+    else if (!create) await loadPromotions(undefined, 1, [], appliedListQuery, appliedListStatus);
   }
 
   useEffect(() => {
@@ -163,6 +203,36 @@ export function PromotionsAdmin({
           )}
         </div>
         {error && <p role="alert">{error}</p>}
+        <form
+          className="inline-actions"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setError('');
+            void loadPromotions(undefined, 1, [], listQuery.trim(), listStatus).catch((reason) =>
+              setError(errorMessage(reason)),
+            );
+          }}
+        >
+          <input
+            type="search"
+            value={listQuery}
+            onChange={(event) => setListQuery(event.currentTarget.value)}
+            placeholder="جستجو در نام کمپین"
+            aria-label="جستجو در نام کمپین"
+          />
+          <select
+            value={listStatus}
+            onChange={(event) =>
+              setListStatus(event.currentTarget.value as 'all' | 'draft' | 'active' | 'retired')
+            }
+          >
+            <option value="all">همه وضعیت‌ها</option>
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="retired">Retired</option>
+          </select>
+          <button type="submit" className="button">اعمال فیلتر</button>
+        </form>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
@@ -201,6 +271,15 @@ export function PromotionsAdmin({
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          page={page}
+          canPrevious={cursorHistory.length > 0}
+          canNext={Boolean(nextCursor)}
+          onPrevious={() =>
+            void previousPromotionPage().catch((reason) => setError(errorMessage(reason)))
+          }
+          onNext={() => void nextPromotionPage().catch((reason) => setError(errorMessage(reason)))}
+        />
       </>
     );
 
