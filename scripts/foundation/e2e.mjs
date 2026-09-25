@@ -151,15 +151,13 @@ try {
   await page.getByLabel('عنوان محصول', { exact: true }).fill('محصول مرورگر ' + suffix);
   await page.locator('select[name="brandId"]').selectOption({ label: 'Brand ' + suffix });
   await page.locator('input[name="priceToman"]').fill('1235');
+  await page.getByLabel('موجودی اولیه (عدد)', { exact: true }).fill('0');
   await page.locator('select[name="subcategoryId"]').selectOption({ label: 'Subcategory ' + suffix });
   await page.getByRole('button', { name: 'ایجاد محصول', exact: true }).click();
   await page.waitForURL(/\/products\/[0-9a-f-]+$/i);
   await page.getByRole('button', { name: 'فعال کردن SKU', exact: true }).click();
   await page.getByRole('button', { name: 'غیرفعال کردن SKU', exact: true }).waitFor();
-  const inventory = page.getByRole('form', { name: 'ایجاد حساب موجودی', exact: true });
-  await inventory.getByLabel('تعداد اولیه (صفر مجاز است)').fill('0');
-  await inventory.getByLabel('دلیل اصلاح موجودی').fill('Zero stock browser test');
-  await inventory.getByRole('button').click();
+  await page.getByText(/موجود:\s*0\s*—\s*رزرو:\s*0\s*—\s*قابل ارائه:\s*0/).waitFor();
   await page.getByRole('form', { name: 'ثبت اصلاح موجودی', exact: true }).waitFor();
   const sharp = (
     await import(

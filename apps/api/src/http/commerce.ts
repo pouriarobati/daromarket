@@ -728,12 +728,24 @@ export function registerCommerce(
           ],
           reason: 'Initial product price',
         });
-        await changed(product.id, ['product', 'sku', 'price']);
+        const primaryLocation = (await inventory.locations(tx)).items.find(
+          (location) => location.code === 'primary',
+        );
+        if (!primaryLocation)
+          throw new DomainError('Conflict', { reasonCode: 'PrimaryStockLocationMissing' });
+        const initialInventory = await inventory.createAccount(tx, actor, {
+          skuId: sku.id,
+          stockLocationId: primaryLocation.id,
+          initialOnHand: i.initialStock,
+          reason: 'Initial product stock',
+        });
+        await changed(product.id, ['product', 'sku', 'price', 'inventory']);
         return {
           body: {
             product: await catalog.getProduct(tx, product.id),
             sku,
             price,
+            inventory: initialInventory,
           },
         };
       }

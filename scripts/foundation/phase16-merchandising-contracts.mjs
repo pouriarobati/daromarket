@@ -43,8 +43,9 @@ schemas.ProductOnboardingCreate = {
     brandId: nullable(uuid),
     subcategoryId: nullable(uuid),
     priceToman: { type: 'string', pattern: '^[1-9][0-9]{0,36}$', maxLength: 37 },
+    initialStock: { type: 'string', pattern: '^(0|[1-9][0-9]{0,18})$', maxLength: 19 },
   },
-  required: ['title', 'priceToman'],
+  required: ['title', 'priceToman', 'initialStock'],
 };
 schemas.ProductOnboardingView = {
   type: 'object',
@@ -53,8 +54,9 @@ schemas.ProductOnboardingView = {
     product: ref('ProductAdmin'),
     sku: ref('SkuAdmin'),
     price: ref('PriceCurrent'),
+    inventory: ref('InventoryBalance'),
   },
-  required: ['product', 'sku', 'price'],
+  required: ['product', 'sku', 'price', 'inventory'],
 };
 
 schemas.RootCategoryCreate = {
@@ -595,7 +597,12 @@ function commandOp(operationId, viewSchema, capability = 'content.publish') {
     'ProductOnboardingView',
   );
   post.operationId = 'admin.product.onboard';
-  post['x-capabilities'] = ['catalog.product.create', 'catalog.sku.manage', 'pricing.change'];
+  post['x-capabilities'] = [
+    'catalog.product.create',
+    'catalog.sku.manage',
+    'pricing.change',
+    'inventory.adjust',
+  ];
   post['x-if-match'] = false;
   doc.paths['/api/v1/admin/products/onboarding'] = { post };
 }

@@ -15732,7 +15732,8 @@ export const document = {
         "x-capabilities": [
           "catalog.product.create",
           "catalog.sku.manage",
-          "pricing.change"
+          "pricing.change",
+          "inventory.adjust"
         ],
         "x-if-match": false,
         "parameters": [
@@ -33429,11 +33430,17 @@ export const document = {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,36}$",
             "maxLength": 37
+          },
+          "initialStock": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "maxLength": 19
           }
         },
         "required": [
           "title",
-          "priceToman"
+          "priceToman",
+          "initialStock"
         ]
       },
       "ProductOnboardingView": {
@@ -33448,12 +33455,16 @@ export const document = {
           },
           "price": {
             "$ref": "#/components/schemas/PriceCurrent"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryBalance"
           }
         },
         "required": [
           "product",
           "sku",
-          "price"
+          "price",
+          "inventory"
         ]
       },
       "RootCategoryCreate": {
