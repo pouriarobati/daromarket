@@ -29924,7 +29924,7 @@
                 "parentId"
               ]
             },
-            "maxItems": 200
+            "maxItems": 500
           },
           "brands": {
             "type": "array",
@@ -29953,7 +29953,7 @@
                 "path"
               ]
             },
-            "maxItems": 200
+            "maxItems": 500
           },
           "links": {
             "type": "array",

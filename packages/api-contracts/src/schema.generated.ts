@@ -29925,7 +29925,7 @@ export const document = {
                 "parentId"
               ]
             },
-            "maxItems": 200
+            "maxItems": 500
           },
           "brands": {
             "type": "array",
@@ -29954,7 +29954,7 @@ export const document = {
                 "path"
               ]
             },
-            "maxItems": 200
+            "maxItems": 500
           },
           "links": {
             "type": "array",

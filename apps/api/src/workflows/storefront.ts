@@ -682,7 +682,7 @@ export async function navigation(tx: TransactionContext): Promise<Schemas['Navig
     const r = brandRoutes.get(b.id);
     return r ? [{ ...b, path: r.normalized_path }] : [];
   });
-  if (visibleCategories.length + visibleBrands.length > 200)
+  if (visibleCategories.length + visibleBrands.length > 500)
     throw new DomainError('ServiceUnavailable');
   return {
     categories: visibleCategories,

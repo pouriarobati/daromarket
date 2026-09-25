@@ -345,9 +345,9 @@ export async function activeBrands(
     await sql<{
       id: string;
       name: string;
-    }>`select id,name from brand where status='active' order by name,id limit 201`.execute(tx)
+    }>`select id,name from brand where status='active' order by name,id limit 501`.execute(tx)
   ).rows;
-  if (rows.length > 200) throw new DomainError('ServiceUnavailable');
+  if (rows.length > 500) throw new DomainError('ServiceUnavailable');
   return rows;
 }
 
@@ -359,11 +359,11 @@ export async function activeCategories(
       id: string;
       name: string;
       parentId: string | null;
-    }>`select id,name,parent_id as "parentId" from category where status='active' order by position,id limit 201`.execute(
+    }>`select id,name,parent_id as "parentId" from category where status='active' order by position,id limit 501`.execute(
       tx,
     )
   ).rows;
-  if (rows.length > 200) throw new DomainError('ServiceUnavailable');
+  if (rows.length > 500) throw new DomainError('ServiceUnavailable');
   return rows;
 }
 import type { CursorPosition } from '../../foundation/cursor.js';
