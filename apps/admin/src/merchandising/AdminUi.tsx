@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { CommerceError } from '@daromarket/api-client';
 import { api } from '../api.js';
 
@@ -119,6 +119,7 @@ export function SearchToolbar({
 }) {
   const [value, setValue] = useState(initialValue);
   const [busy, setBusy] = useState(false);
+  useEffect(() => setValue(initialValue), [initialValue]);
   const [message, setMessage] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

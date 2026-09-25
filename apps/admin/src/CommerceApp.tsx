@@ -188,6 +188,32 @@ export function Field({
     </label>
   );
 }
+function PaginationControls({
+  page,
+  canPrevious,
+  canNext,
+  onPrevious,
+  onNext,
+}: {
+  page: number;
+  canPrevious: boolean;
+  canNext: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <nav className="pagination" aria-label="صفحه‌بندی لیست">
+      <button type="button" disabled={!canPrevious} onClick={onPrevious}>
+        صفحه قبل
+      </button>
+      <span aria-current="page">صفحه {page.toLocaleString('fa-IR')}</span>
+      <button type="button" disabled={!canNext} onClick={onNext}>
+        صفحه بعد
+      </button>
+    </nav>
+  );
+}
+
 export function CommerceApp() {
   const [session, setSession] = useState<S['SessionView'] | null | undefined>(undefined),
     [challenge, setChallenge] = useState<string | null>(null),
@@ -720,12 +746,27 @@ function Catalog({
   capabilities: string[];
   section: 'products' | 'brands' | 'categories';
 }) {
+  const pageSize = 25;
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]),
     [categories, setCategories] = useState<S['CategoryAdmin'][]>([]),
     [products, setProducts] = useState<S['ProductAdmin'][]>([]),
     [error, setError] = useState(''),
     [search, setSearch] = useState(''),
-    [next, setNext] = useState<string | null>(null),
+    [productCursor, setProductCursor] = useState<string | undefined>(undefined),
+    [productHistory, setProductHistory] = useState<(string | undefined)[]>([]),
+    [productPage, setProductPage] = useState(1),
+    [productNext, setProductNext] = useState<string | null>(null),
+    [brandSearch, setBrandSearch] = useState(''),
+    [brandCursor, setBrandCursor] = useState<string | undefined>(undefined),
+    [brandHistory, setBrandHistory] = useState<(string | undefined)[]>([]),
+    [brandPage, setBrandPage] = useState(1),
+    [brandNext, setBrandNext] = useState<string | null>(null),
+    [categorySearch, setCategorySearch] = useState(''),
+    [categoryParentNames, setCategoryParentNames] = useState<Record<string, string>>({}),
+    [categoryCursor, setCategoryCursor] = useState<string | undefined>(undefined),
+    [categoryHistory, setCategoryHistory] = useState<(string | undefined)[]>([]),
+    [categoryPage, setCategoryPage] = useState(1),
+    [categoryNext, setCategoryNext] = useState<string | null>(null),
     [selectedProducts, setSelectedProducts] = useState<Record<string, string>>({}),
     [bulkAction, setBulkAction] = useState<
       'publish' | 'unpublish' | 'set_brand' | 'set_categories'
@@ -743,31 +784,152 @@ function Catalog({
     [categoryStructure, setCategoryStructure] = useState(''),
     [draggedCategoryId, setDraggedCategoryId] = useState<string | null>(null);
   const can = (c: string) => caps.includes(c);
-  async function browse(q = search, cursor?: string) {
+
+  async function loadProducts(
+    q: string,
+    cursor: string | undefined,
+    page: number,
+    history: (string | undefined)[],
+  ) {
     const result = await api.call('admin.product.list', {
-      query: { q, limit: 100, ...(cursor ? { cursor } : {}) },
+      query: { q, limit: pageSize, ...(cursor ? { cursor } : {}) },
     });
     setProducts(result.items);
     setSelectedProducts({});
-    setNext(result.pageInfo.nextCursor);
+    setProductCursor(cursor);
+    setProductHistory(history);
+    setProductPage(page);
+    setProductNext(result.pageInfo.nextCursor);
     setSearch(q);
   }
-  async function refresh(productQuery = search) {
-    if ((section === 'products' || section === 'brands') && can('catalog.brand.read')) {
-      const items = (await api.call('admin.brand.list', { query: { limit: 100 } })).items;
-      setBrands(items);
-    }
-    if ((section === 'products' || section === 'categories') && can('catalog.category.read')) {
-      const r = await api.request('admin.category.list', { query: { limit: 100 } });
-      setCategories(r.body.items);
-      setCategoryStructure(r.headers.get('x-owner-version') ?? '');
-    }
-    if (section === 'products' && can('catalog.product.read')) await browse(productQuery);
+  async function resetProducts(q = '') {
+    await loadProducts(q, undefined, 1, []);
   }
+  async function nextProducts() {
+    if (!productNext) return;
+    await loadProducts(search, productNext, productPage + 1, [...productHistory, productCursor]);
+  }
+  async function previousProducts() {
+    if (!productHistory.length) return;
+    const history = [...productHistory];
+    const cursor = history.pop();
+    await loadProducts(search, cursor, productPage - 1, history);
+  }
+
+  async function loadBrands(
+    q: string,
+    cursor: string | undefined,
+    page: number,
+    history: (string | undefined)[],
+  ) {
+    const result = await api.call('admin.brand.list', {
+      query: { q, limit: pageSize, ...(cursor ? { cursor } : {}) },
+    });
+    setBrands(result.items);
+    setBrandCursor(cursor);
+    setBrandHistory(history);
+    setBrandPage(page);
+    setBrandNext(result.pageInfo.nextCursor);
+    setBrandSearch(q);
+  }
+  async function resetBrands(q = '') {
+    await loadBrands(q, undefined, 1, []);
+  }
+  async function nextBrands() {
+    if (!brandNext) return;
+    await loadBrands(brandSearch, brandNext, brandPage + 1, [...brandHistory, brandCursor]);
+  }
+  async function previousBrands() {
+    if (!brandHistory.length) return;
+    const history = [...brandHistory];
+    const cursor = history.pop();
+    await loadBrands(brandSearch, cursor, brandPage - 1, history);
+  }
+
+  async function loadCategories(
+    q: string,
+    cursor: string | undefined,
+    page: number,
+    history: (string | undefined)[],
+  ) {
+    const result = await api.request('admin.category.list', {
+      query: { q, limit: pageSize, ...(cursor ? { cursor } : {}) },
+    });
+    const pageItems = result.body.items;
+    const visibleNames = new Map(pageItems.map((item) => [item.id, item.name]));
+    const parentIds = [
+      ...new Set(
+        pageItems
+          .map((item) => item.parentId)
+          .filter((parentId): parentId is string => Boolean(parentId) && !visibleNames.has(parentId!)),
+      ),
+    ];
+    const parents = await Promise.all(
+      parentIds.map((parentId) => api.call('admin.category.get', { params: { id: parentId } })),
+    );
+    setCategoryParentNames(
+      Object.fromEntries([
+        ...pageItems.map((item) => [item.id, item.name] as const),
+        ...parents.map((item) => [item.id, item.name] as const),
+      ]),
+    );
+    setCategories(pageItems);
+    setCategoryStructure(result.headers.get('x-owner-version') ?? '');
+    setCategoryCursor(cursor);
+    setCategoryHistory(history);
+    setCategoryPage(page);
+    setCategoryNext(result.body.pageInfo.nextCursor);
+    setCategorySearch(q);
+  }
+  async function resetCategories(q = '') {
+    await loadCategories(q, undefined, 1, []);
+  }
+  async function nextCategories() {
+    if (!categoryNext) return;
+    await loadCategories(categorySearch, categoryNext, categoryPage + 1, [
+      ...categoryHistory,
+      categoryCursor,
+    ]);
+  }
+  async function previousCategories() {
+    if (!categoryHistory.length) return;
+    const history = [...categoryHistory];
+    const cursor = history.pop();
+    await loadCategories(categorySearch, cursor, categoryPage - 1, history);
+  }
+
+  async function refresh(productQuery = search) {
+    if (section === 'products') {
+      const tasks: Promise<unknown>[] = [];
+      if (can('catalog.brand.read'))
+        tasks.push(
+          api
+            .call('admin.brand.list', { query: { limit: 100 } })
+            .then((result) => setBrands(result.items)),
+        );
+      if (can('catalog.category.read'))
+        tasks.push(
+          api.request('admin.category.list', { query: { limit: 100 } }).then((result) => {
+            setCategories(result.body.items);
+            setCategoryStructure(result.headers.get('x-owner-version') ?? '');
+          }),
+        );
+      if (can('catalog.product.read')) tasks.push(resetProducts(productQuery));
+      await Promise.all(tasks);
+    } else if (section === 'brands' && can('catalog.brand.read')) {
+      await resetBrands('');
+    } else if (section === 'categories' && can('catalog.category.read')) {
+      await resetCategories('');
+    }
+  }
+  const canReorderCurrentCategorySet =
+    categoryHistory.length === 0 && !categoryNext && categorySearch === '';
+
   useEffect(() => {
     setError('');
     setSearch('');
-    setNext(null);
+    setBrandSearch('');
+    setCategorySearch('');
     setSelectedProducts({});
     setBulkMessage('');
     if (section === 'products') setProducts([]);
@@ -792,7 +954,7 @@ function Catalog({
           <SearchToolbar
             placeholder="جستجو در عنوان محصول"
             initialValue={search}
-            onSearch={async (value) => browse(value)}
+            onSearch={async (value) => resetProducts(value)}
             actions={
               can('catalog.product.create') ? (
                 <Link className="button button--primary" to="/catalog/products/new">
@@ -993,26 +1155,23 @@ function Catalog({
             <span>جستجو را تغییر دهید یا یک محصول جدید بسازید.</span>
           </div>
         )}
-        {next && (
-          <button
-            onClick={() =>
-              void browse(search, next).catch(() => setError('دریافت صفحه بعد انجام نشد.'))
-            }
-          >
-            صفحه بعد
-          </button>
-        )}
+        <PaginationControls
+          page={productPage}
+          canPrevious={productHistory.length > 0}
+          canNext={Boolean(productNext)}
+          onPrevious={() =>
+            void previousProducts().catch(() => setError('دریافت صفحه قبل انجام نشد.'))
+          }
+          onNext={() => void nextProducts().catch(() => setError('دریافت صفحه بعد انجام نشد.'))}
+        />
       </section>
       {can('catalog.brand.read') && (
         <details className="catalog-brands" open>
           <summary>برندها</summary>
           <SearchToolbar
             placeholder="جستجو در نام برند"
-            onSearch={async (value) =>
-              setBrands(
-                (await api.call('admin.brand.list', { query: { q: value, limit: 100 } })).items,
-              )
-            }
+            initialValue={brandSearch}
+            onSearch={async (value) => resetBrands(value)}
             actions={
               can('catalog.brand.manage') ? (
                 <Link className="button button--primary" to="/catalog/brands/new">
@@ -1064,6 +1223,17 @@ function Catalog({
               </tbody>
             </table>
           </div>
+          <PaginationControls
+            page={brandPage}
+            canPrevious={brandHistory.length > 0}
+            canNext={Boolean(brandNext)}
+            onPrevious={() =>
+              void previousBrands().catch(() => setError('دریافت صفحه قبل برندها انجام نشد.'))
+            }
+            onNext={() =>
+              void nextBrands().catch(() => setError('دریافت صفحه بعد برندها انجام نشد.'))
+            }
+          />
         </details>
       )}
       {can('catalog.category.read') && (
@@ -1071,11 +1241,8 @@ function Catalog({
           <summary>کتگوری‌ها و ساب‌کتگوری‌ها</summary>
           <SearchToolbar
             placeholder="جستجو در نام کتگوری یا ساب‌کتگوری"
-            onSearch={async (value) =>
-              setCategories(
-                (await api.call('admin.category.list', { query: { q: value, limit: 100 } })).items,
-              )
-            }
+            initialValue={categorySearch}
+            onSearch={async (value) => resetCategories(value)}
             actions={
               can('catalog.category.manage') ? (
                 <>
@@ -1105,10 +1272,17 @@ function Catalog({
                 {categories.map((c) => (
                   <tr
                     key={c.id}
-                    draggable={can('catalog.category.manage') && c.status !== 'archived'}
+                    draggable={
+                      can('catalog.category.manage') &&
+                      c.status !== 'archived' &&
+                      canReorderCurrentCategorySet
+                    }
                     onDragStart={() => setDraggedCategoryId(c.id)}
-                    onDragOver={(event) => event.preventDefault()}
+                    onDragOver={(event) => {
+                      if (canReorderCurrentCategorySet) event.preventDefault();
+                    }}
                     onDrop={() => {
+                      if (!canReorderCurrentCategorySet) return;
                       const dragged = categories.find((item) => item.id === draggedCategoryId);
                       if (!dragged || dragged.id === c.id || dragged.parentId !== c.parentId) return;
                       const siblings = categories.filter((item) => item.parentId === c.parentId && item.status !== 'archived').sort((a, b) => a.position - b.position);
@@ -1127,9 +1301,7 @@ function Catalog({
                     </td>
                     <td>{c.position}</td>
                     <td>
-                      {c.parentId
-                        ? (categories.find((parent) => parent.id === c.parentId)?.name ?? '—')
-                        : '—'}
+                      {c.parentId ? (categoryParentNames[c.parentId] ?? '—') : '—'}
                     </td>
                     <td><Link className="table-action" to={'/catalog/categories/' + c.id}>ویرایش / وضعیت</Link></td>
                   </tr>
@@ -1137,6 +1309,24 @@ function Catalog({
               </tbody>
             </table>
           </div>
+          {!canReorderCurrentCategorySet && can('catalog.category.manage') && (
+            <p className="muted">
+              مرتب‌سازی Drag & Drop فقط وقتی فعال است که همه کتگوری‌ها در یک صفحه و بدون فیلتر نمایش داده شوند.
+            </p>
+          )}
+          <PaginationControls
+            page={categoryPage}
+            canPrevious={categoryHistory.length > 0}
+            canNext={Boolean(categoryNext)}
+            onPrevious={() =>
+              void previousCategories().catch(() =>
+                setError('دریافت صفحه قبل کتگوری‌ها انجام نشد.'),
+              )
+            }
+            onNext={() =>
+              void nextCategories().catch(() => setError('دریافت صفحه بعد کتگوری‌ها انجام نشد.'))
+            }
+          />
         </details>
       )}
     </div>
