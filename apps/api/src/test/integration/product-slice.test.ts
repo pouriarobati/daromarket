@@ -25,7 +25,6 @@ import { publish as publishProduct, lockDiscovery } from '../../workflows/public
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
-import { resolveCheckoutDelivery } from '../../modules/checkout/application.js';
 import {
   createAttempt as createPaymentAttempt,
   applyProviderEvent,
@@ -1165,7 +1164,7 @@ await test(
         addedCart.version,
         { origin: security.publicOrigin },
       );
-      assert.equal(checkoutResponse.statusCode, 201);
+      assert.equal(checkoutResponse.statusCode, 201, checkoutResponse.body);
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
       assert.equal(checkoutAttempt.quote.lines[0]?.skuId, sku.id);
@@ -1177,16 +1176,52 @@ await test(
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
 
-      // Shipping remains unresolved until Phase 36. Use the internal immutable quote
-      // resolution boundary so Phase 32 exercises the real Order/Reservation path.
-      const resolvedQuote = await writeTransaction(db, (tx) =>
-        resolveCheckoutDelivery(tx, checkoutAttempt.id, '0', '0'),
+      const shippingZoneId = randomUUID();
+      const shippingMethodId = randomUUID();
+      const shippingRateId = randomUUID();
+      await sql`
+        insert into shipping_zone(id,name)
+        values(${shippingZoneId},${'Integration Tehran ' + suffix})
+      `.execute(db);
+      await sql`
+        insert into shipping_zone_location(id,zone_id,province,city)
+        values(${randomUUID()},${shippingZoneId},'تهران','تهران')
+      `.execute(db);
+      await sql`
+        insert into shipping_method(id,code,name,tracking_enabled,eta_min_days,eta_max_days)
+        values(${shippingMethodId},${'integration-' + suffix},'ارسال تست',true,1,2)
+      `.execute(db);
+      await sql`
+        insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
+        values(${shippingRateId},${shippingZoneId},${shippingMethodId},0,'active')
+      `.execute(db);
+      const shippingOptions = await ok(
+        'ShippingOptionPage',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
       );
+      assert.equal(shippingOptions.items[0]?.rateId, shippingRateId);
+      const selectionResponse = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
+        { rateId: shippingRateId },
+        checkoutAttempt.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(selectionResponse.statusCode, 200, selectionResponse.body);
+      const shippingSelection = selectionResponse.json<Schemas['ShippingSelectionResult']>();
+      const readyCheckout = await ok(
+        'CheckoutAttemptView',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id,
+      );
+      assert.equal(readyCheckout.quote.status, 'ready');
+      assert.equal(readyCheckout.quote.shippingMethodCode, 'integration-' + suffix);
       const orderResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/order',
-        { quoteFingerprint: resolvedQuote.quoteFingerprint },
-        resolvedQuote.attemptVersion,
+        { quoteFingerprint: readyCheckout.quote.quoteFingerprint },
+        shippingSelection.attemptVersion,
         { origin: security.publicOrigin },
       );
       assert.equal(orderResponse.statusCode, 201, orderResponse.body);

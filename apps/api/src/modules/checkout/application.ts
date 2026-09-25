@@ -46,11 +46,21 @@ function fingerprint(value: unknown): string {
   return createHash('sha256').update(canonicalJson(value)).digest('base64url');
 }
 
+export interface ShippingSelectionSnapshot {
+  rateId: string;
+  methodId: string;
+  methodCode: string;
+  methodName: string;
+  etaMinDays: number;
+  etaMaxDays: number;
+}
+
 export async function resolveCheckoutDelivery(
   tx: TransactionContext,
   attemptId: string,
   shippingIrr: string,
   taxIrr: string,
+  selection?: ShippingSelectionSnapshot,
 ): Promise<{
   quoteId: string;
   attemptVersion: string;
@@ -100,11 +110,15 @@ export async function resolveCheckoutDelivery(
     insert into checkout_quote(
       id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
       shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,
+      shipping_rate_id,shipping_method_code,shipping_method_name,
+      shipping_eta_min_days,shipping_eta_max_days,
       policy_version,evaluated_at,expires_at
     ) values(
       ${quoteId},${attempt.id},${current.cart_id},${current.cart_version},'ready',
       ${subtotal.toString()},${discount.toString()},${shipping.toString()},${tax.toString()},
       ${total.toString()},${current.quote_fingerprint},${current.address_fingerprint},
+      ${selection?.rateId ?? null},${selection?.methodCode ?? null},${selection?.methodName ?? null},
+      ${selection?.etaMinDays ?? null},${selection?.etaMaxDays ?? null},
       'checkout-quote-v1',${now},${expiresAt}
     )
   `.execute(tx);
@@ -148,7 +162,8 @@ export async function resolveCheckoutDelivery(
 
   await sql`
     update checkout_attempt
-    set quote_id=${quoteId},version=version+1,updated_at=now()
+    set quote_id=${quoteId},shipping_method_id=${selection?.methodId ?? null},
+      version=version+1,updated_at=now()
     where id=${attempt.id}
   `.execute(tx);
 
@@ -270,6 +285,10 @@ type QuoteRow = {
   quote_fingerprint: string;
   evaluated_at: Date;
   expires_at: Date;
+  shipping_method_code: string | null;
+  shipping_method_name: string | null;
+  shipping_eta_min_days: number | null;
+  shipping_eta_max_days: number | null;
 };
 
 export async function getCheckout(
@@ -289,7 +308,9 @@ export async function getCheckout(
   const quote = (
     await sql<QuoteRow>`select id,status,subtotal_irr::text,discount_irr::text,
       shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,
-      evaluated_at,expires_at from checkout_quote where id=${attempt.quote_id}`.execute(tx)
+      evaluated_at,expires_at,shipping_method_code,shipping_method_name,
+      shipping_eta_min_days,shipping_eta_max_days
+      from checkout_quote where id=${attempt.quote_id}`.execute(tx)
   ).rows[0];
   if (!quote) throw new DomainError('ResourceNotFound');
 
@@ -346,6 +367,10 @@ export async function getCheckout(
       quoteFingerprint: quote.quote_fingerprint,
       evaluatedAt: quote.evaluated_at.toISOString(),
       expiresAt: quote.expires_at.toISOString(),
+      shippingMethodCode: quote.shipping_method_code,
+      shippingMethodName: quote.shipping_method_name,
+      shippingEtaMinDays: quote.shipping_eta_min_days,
+      shippingEtaMaxDays: quote.shipping_eta_max_days,
       issues: quote.status === 'delivery_unresolved' ? ['delivery_unresolved'] : [],
       lines,
     },

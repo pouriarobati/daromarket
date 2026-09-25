@@ -5,6 +5,7 @@ import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import { releaseHeldReservation } from '../inventory/reservations.js';
 import * as payment from '../payment/application.js';
+import * as shipping from '../shipping/application.js';
 
 type Status = Schemas['OrderAdmin']['status'];
 
@@ -181,6 +182,23 @@ export async function transitionOrder(
       version=version+1,updated_at=now()
     where id=${id}
   `.execute(tx);
+  if (['processing', 'shipped', 'delivered'].includes(input.status)) {
+    const shipment = await shipping.findShipment(tx, id);
+    if (shipment) {
+      const shipmentStatus =
+        input.status === 'processing'
+          ? 'ready'
+          : input.status === 'shipped'
+            ? 'shipped'
+            : 'delivered';
+      await shipping.updateShipment(tx, actor, id, shipment.version, {
+        status: shipmentStatus,
+        trackingCode: shipment.trackingCode,
+        carrierReference: shipment.carrierReference,
+        reason: input.reason,
+      });
+    }
+  }
   await sql`
     insert into order_status_history(
       id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code
@@ -228,6 +246,14 @@ export async function cancelOrder(
     throw new DomainError('InvalidStateTransition');
 
   if (row.reservation_id) await releaseHeldReservation(tx, row.reservation_id);
+  const shipment = await shipping.findShipment(tx, id);
+  if (shipment && !['cancelled', 'delivered'].includes(shipment.status))
+    await shipping.updateShipment(tx, actor, id, shipment.version, {
+      status: 'cancelled',
+      trackingCode: shipment.trackingCode,
+      carrierReference: shipment.carrierReference,
+      reason: input.reason,
+    });
   await sql`
     update commerce_order
     set status='cancelled',fulfillment_status='cancelled',version=version+1,updated_at=now()
