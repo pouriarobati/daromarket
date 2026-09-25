@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { statusLabel } from './merchandising/AdminUi.js';
+import { PaginationControls, statusLabel } from './merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -15,25 +15,53 @@ export function NotificationCenter() {
   const [items, setItems] = useState<S['AdminNotification'][]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [includeRead, setIncludeRead] = useState(true);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  async function load() {
+  async function load(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+  ) {
     const result = await api.call('admin.notification.list', {
-      query: { includeRead: includeRead ? 'true' : 'false', limit: 100 },
+      query: {
+        includeRead: includeRead ? 'true' : 'false',
+        limit: 25,
+        ...(nextStart ? { cursor: nextStart } : {}),
+      },
     });
     setItems(result.items);
     setUnreadCount(result.unreadCount);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    await load(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await load(previousCursor, page - 1, history);
   }
 
   useEffect(() => {
-    void load().catch((failure) => setError(errorText(failure)));
+    void load(undefined, 1, []).catch((failure) => setError(errorText(failure)));
   }, [includeRead]);
 
   async function update(id: string, state: 'read' | 'dismissed') {
     setError('');
     try {
       await api.call('admin.notification.state', { params: { id }, body: { state } });
-      await load();
+      await load(cursor, page, cursorHistory);
     } catch (failure) {
       setError(errorText(failure));
     }
@@ -100,6 +128,15 @@ export function NotificationCenter() {
           </div>
         )}
       </div>
+      <PaginationControls
+        page={page}
+        canPrevious={cursorHistory.length > 0}
+        canNext={Boolean(nextCursor)}
+        onPrevious={() =>
+          void previousPage().catch((failure) => setError(errorText(failure)))
+        }
+        onNext={() => void nextPage().catch((failure) => setError(errorText(failure)))}
+      />
     </div>
   );
 }

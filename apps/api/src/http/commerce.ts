@@ -244,15 +244,38 @@ export function registerCommerce(
         };
       case 'admin.customer.note':
         return { body: await customer.addCustomerNote(tx, actor, id, input('CustomerNoteWrite')) };
-      case 'admin.notification.list':
+      case 'admin.notification.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const includeRead = query['includeRead'] === 'true';
+        const capabilityScope = [...context.capabilities].sort().join(',');
+        const codec = cursorCodec(
+          security.key,
+          context.principalId +
+            ':admin.notification.list:' +
+            String(includeRead) +
+            ':' +
+            limit +
+            ':' +
+            capabilityScope,
+        );
+        const listed = await notification.listNotifications(
+          tx,
+          context.principalId,
+          context.capabilities,
+          query,
+          codec.decode(query['cursor']),
+        );
         return {
-          body: await notification.listNotifications(
-            tx,
-            context.principalId,
-            context.capabilities,
-            query,
-          ),
+          body: {
+            items: listed.items,
+            unreadCount: listed.unreadCount,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
         };
+      }
       case 'admin.notification.state':
         return {
           body: await notification.updateNotificationState(
