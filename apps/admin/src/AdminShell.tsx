@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { NotificationBell } from './NotificationCenter.js';
+import { NotificationBell } from './NotificationBell.js';
 
 type ShellProps = {
   children: ReactNode;
