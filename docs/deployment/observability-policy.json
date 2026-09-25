@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "scope": "production-operations",
+  "serviceObjectives": {
+    "apiAvailabilityPercent": 99.9,
+    "apiP95LatencyMs": 500,
+    "maxFiveXxRatePercent": 1,
+    "maxOutboxAgeSeconds": 300
+  },
+  "alerts": [
+    {"id":"api-readiness-down","severity":"critical","signal":"health.ready","condition":"2 consecutive failures"},
+    {"id":"api-5xx-high","severity":"critical","signal":"http.server.requests 5xx ratio","condition":">2% for 5m"},
+    {"id":"api-p95-slow","severity":"warning","signal":"http.server.duration p95","condition":">750ms for 10m"},
+    {"id":"outbox-age-high","severity":"critical","signal":"outbox.delivery.age p95","condition":">300s for 5m"},
+    {"id":"worker-errors","severity":"warning","signal":"QueueError logs","condition":">0 for 5m"},
+    {"id":"telemetry-missing","severity":"critical","signal":"OTLP service telemetry","condition":"no data for 10m"}
+  ]
+}

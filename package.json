@@ -37,8 +37,10 @@
     "start:admin": "node scripts/foundation/run.mjs start:admin",
     "audit": "node scripts/foundation/run.mjs audit",
     "security:preflight": "node scripts/foundation/security-preflight.mjs",
+    "observability:preflight": "node scripts/foundation/observability-preflight.mjs",
     "launch:preflight": "node scripts/foundation/run.mjs launch:preflight",
     "staging:smoke": "node scripts/foundation/run.mjs staging:smoke",
+    "production:smoke": "node scripts/foundation/production-smoke.mjs",
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
     "check": "node scripts/foundation/run.mjs check"
   },
