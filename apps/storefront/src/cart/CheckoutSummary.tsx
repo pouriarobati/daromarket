@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
+import { PurchaseProgress } from './PurchaseProgress';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -10,6 +11,13 @@ type ShippingPage = components['schemas']['ShippingOptionPage'];
 function toman(irr: string | null): string {
   if (irr === null) return 'هنوز محاسبه نشده';
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
+}
+
+function quoteStatus(status: Attempt['quote']['status']): string {
+  if (status === 'delivery_unresolved') return 'در انتظار انتخاب روش ارسال';
+  if (status === 'ready') return 'آماده ثبت سفارش';
+  if (status === 'expired') return 'منقضی‌شده';
+  return status;
 }
 
 export function CheckoutSummary({ id }: { id: string }) {
@@ -41,13 +49,16 @@ export function CheckoutSummary({ id }: { id: string }) {
 
   if (!attempt) return <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>;
   return (
-    <section className="checkout-summary" aria-labelledby="checkout-summary-title">
+    <section className="checkout-summary" aria-labelledby="checkout-summary-title" aria-busy={busy}>
+      <PurchaseProgress active="delivery" />
       <header>
         <div>
           <h1 id="checkout-summary-title">خلاصه فرایند خرید</h1>
-          <p>اطلاعات تماس و آدرس ثبت شده و quote خرید به‌صورت immutable ذخیره شده است.</p>
+          <p>
+            اطلاعات تماس و آدرس ثبت شده است؛ قیمت و موجودی پیش از ثبت سفارش دوباره کنترل می‌شود.
+          </p>
         </div>
-        <span className="ui-badge">{attempt.quote.status}</span>
+        <span className="ui-badge">{quoteStatus(attempt.quote.status)}</span>
       </header>
 
       <div className="checkout-summary__grid">
