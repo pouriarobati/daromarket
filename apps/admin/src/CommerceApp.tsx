@@ -150,6 +150,16 @@ function text(data: FormData, key: string) {
   const value = data.get(key);
   return typeof value === 'string' ? value.trim() : '';
 }
+function productSlugFromPath(path: string) {
+  try {
+    const segments = decodeURIComponent(path)
+      .split('/')
+      .filter(Boolean);
+    return segments[0] === 'product' ? (segments[1] ?? '') : '';
+  } catch {
+    return '';
+  }
+}
 export function Field({
   name,
   label,
@@ -421,7 +431,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
             <Link to="/catalog/products">محصولات</Link> / ایجاد
           </p>
           <h1>ایجاد محصول</h1>
-          <p>محصول همراه با SKU، قیمت و موجودی اولیه در یک عملیات اتمیک ساخته می‌شود.</p>
+          <p>محصول همراه با SKU، قیمت، موجودی اولیه و نشانی SEO از عنوان محصول در یک عملیات اتمیک ساخته می‌شود.</p>
         </div>
         <Link className="button" to="/catalog/products">
           بازگشت به لیست
@@ -1477,6 +1487,31 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           ) : (
             <>
               <p dir="ltr">{route.path}</p>
+              <ActionForm
+                label="تغییر نامک محصول"
+                action={async (d) => {
+                  const currentProduct = await api.call('admin.product.get', { params });
+                  await api.call('admin.seo.slug', {
+                    params: { id: route.id },
+                    version: route.version,
+                    body: {
+                      ownerVersion: currentProduct.version,
+                      newPath: '/product/' + text(d, 'slug') + '/',
+                      reason: 'Product slug changed from Admin',
+                    },
+                  });
+                  await refresh();
+                }}
+              >
+                <Field
+                  name="slug"
+                  label="نامک محصول"
+                  defaultValue={productSlugFromPath(route.path)}
+                />
+                <p className="muted">
+                  با تغییر نامک، نشانی قبلی به‌صورت خودکار به نشانی جدید redirect می‌شود.
+                </p>
+              </ActionForm>
               {metadata && (
                 <ActionForm
                   label="ذخیره سئو"

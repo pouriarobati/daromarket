@@ -18,7 +18,7 @@ import {
   decrypt,
 } from '../../modules/identity/crypto.js';
 import { normalizePersian } from '../../modules/search/application.js';
-import { normalizeRoute } from '../../modules/seo/application.js';
+import { normalizeRoute, productSlugFromTitle } from '../../modules/seo/application.js';
 import { detectImage } from '../../modules/media/application.js';
 await test('M35-01–19 exact Money vectors and strict input boundary', () => {
   const parsed = parsePriceInput({ amount: '1', unit: 'toman' });
@@ -107,6 +107,9 @@ await test('Persian normalization, canonical path rejection and MIME spoofing', 
   assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
   assert.throws(() => normalizePersian('bad\u202etest'), /ValidationError/);
   assert.throws(() => normalizePersian('bad\u0000test'), /ValidationError/);
+  assert.equal(productSlugFromTitle('  کرم ضد آفتاب بی‌رنگ SPF ۵۰  '), 'کرم-ضد-آفتاب-بی-رنگ-spf-50');
+  assert.equal(productSlugFromTitle('ويتامين C + Zinc'), 'ویتامین-c-zinc');
+  assert.equal(productSlugFromTitle('🎯'), 'product');
   assert.equal(normalizeRoute('/product/کالا'), '/product/%DA%A9%D8%A7%D9%84%D8%A7/');
   for (const path of [
     'https://outside.invalid/',

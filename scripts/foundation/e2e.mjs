@@ -177,9 +177,10 @@ try {
   await upload.getByRole('button', { name: 'بارگذاری تصویر', exact: true }).click();
   await upload.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor({ timeout: 60000 });
   await page.getByRole('button', { name: 'انتخاب تصویر اصلی', exact: true }).click();
-  const route = page.getByRole('form', { name: 'ثبت نشانی محصول', exact: true });
+  const route = page.getByRole('form', { name: 'تغییر نامک محصول', exact: true });
   await route.getByLabel('نامک محصول').fill('e2e-' + suffix);
   await route.getByRole('button').click();
+  await route.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   await page.getByRole('form', { name: 'ذخیره سئو', exact: true }).waitFor();
   const seo = page.getByRole('form', { name: 'ذخیره سئو', exact: true });
   await seo.getByLabel('عنوان سئو', { exact: true }).fill('سئوی مرورگر ' + suffix);

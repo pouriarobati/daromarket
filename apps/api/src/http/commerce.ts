@@ -711,6 +711,22 @@ export function registerCommerce(
             ? { categoryIds: [i.subcategoryId], primaryCategoryId: i.subcategoryId }
             : {}),
         });
+        const namespace = (await seo.namespaces(tx)).items[0];
+        if (!namespace) throw new DomainError('ServiceUnavailable');
+        const productPath = await seo.productPathFromTitle(
+          tx,
+          namespace.id,
+          product.title,
+          product.id,
+        );
+        await seo.reserveRoute(tx, actor, {
+          ownerType: 'product',
+          ownerId: product.id,
+          ownerVersion: product.version,
+          namespaceId: namespace.id,
+          path: productPath,
+          reason: 'Create product route from title',
+        });
         const sku = await catalog.createSku(tx, actor, product.id, product.version, {
           code: 'DM-' + product.id.replaceAll('-', '').slice(0, 16).toUpperCase(),
           options: [],
@@ -739,7 +755,7 @@ export function registerCommerce(
           initialOnHand: i.initialStock,
           reason: 'Initial product stock',
         });
-        await changed(product.id, ['product', 'sku', 'price', 'inventory']);
+        await changed(product.id, ['product', 'route', 'sku', 'price', 'inventory']);
         return {
           body: {
             product: await catalog.getProduct(tx, product.id),
