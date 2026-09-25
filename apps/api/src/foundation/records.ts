@@ -45,6 +45,8 @@ const allowed = new Set([
   'media.processed.v1',
   'seo.route.changed.v1',
   'order.created.v1',
+  'payment.captured.v1',
+  'payment.failed.v1',
 ]);
 const eventFields: Record<string, string[]> = {
   'catalog.product.published.v1': ['productId', 'productVersion', 'policyVersion', 'routeId'],
@@ -72,6 +74,8 @@ const eventFields: Record<string, string[]> = {
   'media.failed.v1': ['assetId', 'assetVersion', 'safeFailureCode'],
   'seo.route.changed.v1': ['routeId', 'routeVersion', 'operationId'],
   'order.created.v1': ['orderId', 'orderNumber', 'reservationId'],
+  'payment.captured.v1': ['paymentId', 'orderId', 'attemptId', 'providerCode'],
+  'payment.failed.v1': ['paymentId', 'orderId', 'attemptId', 'providerCode'],
 };
 export function validEvent(
   type: string,
@@ -99,6 +103,7 @@ export function validEvent(
       return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
     if (field === 'pinnedSourceVersion') return /^[a-f0-9]{64}$/.test(v);
     if (field === 'orderNumber') return /^DM-[0-9]{8}-[A-Z0-9]{8}$/.test(v);
+    if (field === 'providerCode') return /^[a-z][a-z0-9_.-]{1,63}$/.test(v);
     if (field === 'policyVersion') return v === 'product-publish-v1';
     if (field === 'profileVersion') return v === 'product-image-v1';
     if (field.endsWith('Version')) return /^[1-9][0-9]*$/.test(v);

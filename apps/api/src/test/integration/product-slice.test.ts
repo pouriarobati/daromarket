@@ -26,6 +26,10 @@ import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
 import { resolveCheckoutDelivery } from '../../modules/checkout/application.js';
+import {
+  createAttempt as createPaymentAttempt,
+  applyProviderEvent,
+} from '../../modules/payment/application.js';
 
 await test(
   'real staff → catalog → S3/Sharp worker → publish → current public facts',
@@ -1200,6 +1204,52 @@ await test(
       ).rows[0]!;
       assert.equal(held.state, 'held');
       assert.ok(BigInt(held.reserved) >= 1n);
+
+      const paymentAttempt = await writeTransaction(db, (tx) =>
+        createPaymentAttempt(
+          tx,
+          orderCreated.orderId,
+          'test_provider',
+          'integration-payment-' + suffix,
+        ),
+      );
+      const capturedPayment = await writeTransaction(db, (tx) =>
+        applyProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'capture-' + suffix,
+          attemptId: paymentAttempt.id,
+          providerReference: 'provider-ref-' + suffix,
+          outcome: 'captured',
+          payloadHash: 'a'.repeat(64),
+        }),
+      );
+      assert.equal(capturedPayment.state, 'captured');
+      const duplicateCapture = await writeTransaction(db, (tx) =>
+        applyProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'capture-' + suffix,
+          attemptId: paymentAttempt.id,
+          providerReference: 'provider-ref-' + suffix,
+          outcome: 'captured',
+          payloadHash: 'a'.repeat(64),
+        }),
+      );
+      assert.equal(duplicateCapture.state, 'captured');
+      const paymentOrder = (
+        await sql<{ payment_status: string; status: string }>`
+          select payment_status,status from commerce_order where id=${orderCreated.orderId}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(paymentOrder.payment_status, 'paid');
+      assert.equal(paymentOrder.status, 'confirmed');
+      const committed = (
+        await sql<{ state: string }>`
+          select state from inventory_reservation where id=${orderCreated.reservationId}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(committed.state, 'committed');
+      const paymentPage = await ok('PaymentAdminPage', 'GET', '/api/v1/admin/payments');
+      assert.ok(paymentPage.items.some((item) => item.id === capturedPayment.id));
 
       const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
       assert.ok(ledger.items.some((item) => item.accountId === account.id));

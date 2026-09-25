@@ -53,6 +53,7 @@ import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
 import * as customer from '../modules/customer/application.js';
+import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
@@ -176,6 +177,10 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.payment.list':
+        return { body: await payment.listPayments(tx, query) };
+      case 'admin.payment.get':
+        return { body: await payment.getPayment(tx, id) };
       case 'admin.customer.list':
         return {
           body: await customer.listCustomers(
