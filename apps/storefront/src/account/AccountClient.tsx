@@ -18,6 +18,33 @@ function text(form: FormData, key: string) {
 function toman(irr: string) {
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
 }
+function orderStatus(value: string) {
+  return (
+    (
+      {
+        pending: 'در انتظار تأیید',
+        confirmed: 'تأییدشده',
+        processing: 'در حال آماده‌سازی',
+        shipped: 'ارسال‌شده',
+        delivered: 'تحویل‌شده',
+        cancelled: 'لغوشده',
+      } as Record<string, string>
+    )[value] ?? value
+  );
+}
+function paymentStatus(value: string) {
+  return (
+    (
+      {
+        unpaid: 'پرداخت‌نشده',
+        authorized: 'تأیید پرداخت',
+        paid: 'پرداخت‌شده',
+        refunded: 'بازپرداخت‌شده',
+        failed: 'ناموفق',
+      } as Record<string, string>
+    )[value] ?? value
+  );
+}
 function mutationHeaders(extra: HeadersInit = {}) {
   return {
     'content-type': 'application/json',
@@ -344,7 +371,7 @@ export function AccountPage() {
                 <span>{new Date(order.createdAt).toLocaleDateString('fa-IR')}</span>
               </div>
               <span>
-                {order.status} · {order.paymentStatus}
+                {orderStatus(order.status)} · {paymentStatus(order.paymentStatus)}
               </span>
               <strong>{toman(order.totalIrr)}</strong>
             </article>

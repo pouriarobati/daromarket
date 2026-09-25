@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
 import { readCart, StorefrontCommerceError } from './client';
+import { PurchaseProgress } from './PurchaseProgress';
 
 type S = components['schemas'];
 
@@ -92,7 +93,8 @@ export function CheckoutForm() {
     );
 
   return (
-    <form className="checkout-form" onSubmit={(event) => void submit(event)}>
+    <form className="checkout-form" onSubmit={(event) => void submit(event)} aria-busy={busy}>
+      <PurchaseProgress active="details" />
       <header className="checkout-form__header">
         <div>
           <h1>اطلاعات دریافت‌کننده</h1>
