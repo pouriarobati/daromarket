@@ -579,5 +579,9 @@ export const operationRoutes = {
   "storefront.checkout.get": {
     "method": "GET",
     "path": "/api/v1/storefront/checkout/{id}"
+  },
+  "storefront.checkout.order": {
+    "method": "POST",
+    "path": "/api/v1/storefront/checkout/{id}/order"
   }
 } as const;

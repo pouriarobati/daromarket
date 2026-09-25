@@ -46,6 +46,125 @@ function fingerprint(value: unknown): string {
   return createHash('sha256').update(canonicalJson(value)).digest('base64url');
 }
 
+export async function resolveCheckoutDelivery(
+  tx: TransactionContext,
+  attemptId: string,
+  shippingIrr: string,
+  taxIrr: string,
+): Promise<{
+  quoteId: string;
+  attemptVersion: string;
+  quoteFingerprint: string;
+  totalIrr: string;
+}> {
+  const shipping = BigInt(shippingIrr);
+  const tax = BigInt(taxIrr);
+  if (shipping < 0n || tax < 0n) throw new DomainError('ValidationError');
+
+  const attempt = (
+    await sql<{ id: string; quote_id: string; state: string }>`
+      select id,quote_id,state from checkout_attempt where id=${attemptId} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!attempt) throw new DomainError('ResourceNotFound');
+  if (attempt.state !== 'open') throw new DomainError('Conflict', { reasonCode: 'CheckoutClosed' });
+
+  const current = (
+    await sql<{
+      id: string;
+      cart_id: string;
+      cart_version: string;
+      subtotal_irr: string;
+      discount_irr: string;
+      quote_fingerprint: string;
+      address_fingerprint: string;
+    }>`
+      select id,cart_id,cart_version::text,subtotal_irr::text,discount_irr::text,
+        quote_fingerprint,address_fingerprint
+      from checkout_quote where id=${attempt.quote_id}
+    `.execute(tx)
+  ).rows[0];
+  if (!current) throw new DomainError('ResourceNotFound');
+
+  const subtotal = BigInt(current.subtotal_irr);
+  const discount = BigInt(current.discount_irr);
+  const total = subtotal - discount + shipping + tax;
+  if (total < 0n) throw new DomainError('ValidationError');
+
+  const quoteId = randomUUID();
+  const now = (await sql<{ value: Date }>`select transaction_timestamp() value`.execute(tx))
+    .rows[0]!.value;
+  const expiresAt = new Date(now.getTime() + quoteTtlMinutes * 60 * 1000);
+
+  await sql`
+    insert into checkout_quote(
+      id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
+      shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,
+      policy_version,evaluated_at,expires_at
+    ) values(
+      ${quoteId},${attempt.id},${current.cart_id},${current.cart_version},'ready',
+      ${subtotal.toString()},${discount.toString()},${shipping.toString()},${tax.toString()},
+      ${total.toString()},${current.quote_fingerprint},${current.address_fingerprint},
+      'checkout-quote-v1',${now},${expiresAt}
+    )
+  `.execute(tx);
+
+  const lines = (
+    await sql<{
+      position: number;
+      cart_item_id: string;
+      sku_id: string;
+      product_id: string;
+      title: string;
+      sku_code: string;
+      quantity: number;
+      unit_selling_irr: string;
+      line_subtotal_irr: string;
+      price_timeline_id: string | null;
+      price_timeline_version: string | null;
+      inventory_available: string;
+      issue: string | null;
+    }>`
+      select position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
+        unit_selling_irr::text,line_subtotal_irr::text,price_timeline_id,
+        price_timeline_version::text,inventory_available::text,issue
+      from checkout_quote_line where quote_id=${current.id} order by position,id
+    `.execute(tx)
+  ).rows;
+
+  for (const line of lines)
+    await sql`
+      insert into checkout_quote_line(
+        id,quote_id,position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
+        unit_selling_irr,line_subtotal_irr,price_timeline_id,price_timeline_version,
+        inventory_available,issue
+      ) values(
+        ${randomUUID()},${quoteId},${line.position},${line.cart_item_id},${line.sku_id},
+        ${line.product_id},${line.title},${line.sku_code},${line.quantity},
+        ${line.unit_selling_irr},${line.line_subtotal_irr},${line.price_timeline_id},
+        ${line.price_timeline_version},${line.inventory_available},${line.issue}
+      )
+    `.execute(tx);
+
+  await sql`
+    update checkout_attempt
+    set quote_id=${quoteId},version=version+1,updated_at=now()
+    where id=${attempt.id}
+  `.execute(tx);
+
+  const next = (
+    await sql<{ version: string }>`
+      select version::text from checkout_attempt where id=${attempt.id}
+    `.execute(tx)
+  ).rows[0]!;
+  return {
+    quoteId,
+    attemptVersion: next.version,
+    quoteFingerprint: current.quote_fingerprint,
+    totalIrr: total.toString(),
+  };
+}
+
 export async function startCheckout(
   tx: TransactionContext,
   key: Buffer,

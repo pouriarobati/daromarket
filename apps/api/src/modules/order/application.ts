@@ -29,6 +29,7 @@ type OrderRow = {
   subtotal_irr: string;
   discount_irr: string;
   shipping_irr: string;
+  tax_irr: string;
   total_irr: string;
   created_at: Date;
   updated_at: Date;
@@ -49,6 +50,7 @@ function view(row: OrderRow): Schemas['OrderAdmin'] {
     subtotalIrr: String(row.subtotal_irr),
     discountIrr: String(row.discount_irr),
     shippingIrr: String(row.shipping_irr),
+    taxIrr: String(row.tax_irr),
     totalIrr: String(row.total_irr),
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -66,7 +68,7 @@ export async function listOrders(
     await sql<OrderRow>`
       select id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
         status,payment_status,fulfillment_status,subtotal_irr::text,discount_irr::text,
-        shipping_irr::text,total_irr::text,created_at,updated_at
+        shipping_irr::text,tax_irr::text,total_irr::text,created_at,updated_at
       from commerce_order
       where (${q}='' or order_number ilike '%' || ${q} || '%'
         or coalesce(customer_name,'') ilike '%' || ${q} || '%'
@@ -88,7 +90,7 @@ export async function getOrder(
     await sql<OrderRow>`
       select id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
         status,payment_status,fulfillment_status,subtotal_irr::text,discount_irr::text,
-        shipping_irr::text,total_irr::text,created_at,updated_at
+        shipping_irr::text,tax_irr::text,total_irr::text,created_at,updated_at
       from commerce_order where id=${id}
     `.execute(tx)
   ).rows[0];

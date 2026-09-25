@@ -44,6 +44,7 @@ const allowed = new Set([
   'media.failed.v1',
   'media.processed.v1',
   'seo.route.changed.v1',
+  'order.created.v1',
 ]);
 const eventFields: Record<string, string[]> = {
   'catalog.product.published.v1': ['productId', 'productVersion', 'policyVersion', 'routeId'],
@@ -70,6 +71,7 @@ const eventFields: Record<string, string[]> = {
   'media.cleanup.requested.v1': ['assetId', 'assetVersion', 'retirementClaim'],
   'media.failed.v1': ['assetId', 'assetVersion', 'safeFailureCode'],
   'seo.route.changed.v1': ['routeId', 'routeVersion', 'operationId'],
+  'order.created.v1': ['orderId', 'orderNumber', 'reservationId'],
 };
 export function validEvent(
   type: string,
@@ -96,6 +98,7 @@ export function validEvent(
     if (field.endsWith('Id') || field === 'retirementClaim')
       return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
     if (field === 'pinnedSourceVersion') return /^[a-f0-9]{64}$/.test(v);
+    if (field === 'orderNumber') return /^DM-[0-9]{8}-[A-Z0-9]{8}$/.test(v);
     if (field === 'policyVersion') return v === 'product-publish-v1';
     if (field === 'profileVersion') return v === 'product-image-v1';
     if (field.endsWith('Version')) return /^[1-9][0-9]*$/.test(v);
