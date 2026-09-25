@@ -186,7 +186,6 @@ export function CollectionsAdmin({
                   >,
                   minDiscountPercent: nullablePercent(fieldText(data, 'minDiscountPercent')),
                   maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscountPercent')),
-                  includeDescendantCategories: data.get('includeDescendantCategories') === 'on',
                   productIds,
                   brandIds,
                   categoryIds,
@@ -222,10 +221,6 @@ export function CollectionsAdmin({
                     <option value="discount_desc">بیشترین درصد تخفیف</option>
                     <option value="name_asc">نام محصول</option>
                   </select>
-                </label>
-                <label className="checkbox-row">
-                  <input name="includeDescendantCategories" type="checkbox" defaultChecked />
-                  شامل ساب‌کتگوری‌های کتگوری انتخاب‌شده
                 </label>
                 <AdminInput
                   name="minDiscountPercent"
@@ -816,7 +811,6 @@ export function CollectionsAdmin({
                 >,
                 minDiscountPercent: nullablePercent(fieldText(data, 'minDiscount')),
                 maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscount')),
-                includeDescendantCategories: data.get('descendants') === 'on',
                 backgroundType: fieldText(data,'backgroundType') as NonNullable<S['ProductCollectionPatch']['backgroundType']>,
                 backgroundColor: fieldText(data,'backgroundColor') || null,
                 gradientFrom: fieldText(data,'gradientFrom') || null,

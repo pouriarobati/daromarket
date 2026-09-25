@@ -329,7 +329,7 @@ export async function createCollection(
   ) values(
     ${id},${input.adminName.trim()},${input.displayName?.trim() || null},${input.sortMode ?? 'newest'},
     ${input.minDiscountPercent ?? null},${input.maxDiscountPercent ?? null},
-    ${input.includeDescendantCategories ?? true},${input.backgroundType ?? 'none'},${input.backgroundColor ?? null},${input.gradientFrom ?? null},${input.gradientTo ?? null},${input.gradientAngle ?? 135},${input.leadMediaAssetId ?? null},${actor.principalId},${actor.principalId}
+    true,${input.backgroundType ?? 'none'},${input.backgroundColor ?? null},${input.gradientFrom ?? null},${input.gradientTo ?? null},${input.gradientAngle ?? 135},${input.leadMediaAssetId ?? null},${actor.principalId},${actor.principalId}
   )`.execute(tx);
   for (const [position, productId] of input.productIds.entries())
     await sql`insert into product_collection_product(collection_id,product_id,position,added_by)
@@ -390,7 +390,7 @@ export async function updateCollection(
     sort_mode=${input.sortMode ?? before.sort_mode},
     min_discount_percent=${min ?? null},
     max_discount_percent=${max ?? null},
-    include_descendant_categories=${input.includeDescendantCategories ?? before.include_descendant_categories},
+    include_descendant_categories=true,
     background_type=${input.backgroundType ?? before.background_type},
     background_color=${input.backgroundColor === undefined ? before.background_color : input.backgroundColor},
     gradient_from=${input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom},
@@ -665,7 +665,6 @@ async function resolveCollectionProductIdsInternal(
         select category_id from product_collection_category where collection_id=${id}
         union
         select c.id from category c join selected_categories s on c.parent_id=s.id
-        where ${collection.include_descendant_categories}
       ),
       sourced(product_id) as (
         select product_id from product_collection_product where collection_id=${id}
