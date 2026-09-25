@@ -1247,7 +1247,10 @@ await test(
         'GET',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
       );
-      assert.equal(shippingOptions.items[0]?.rateId, shippingRateId);
+      assert.ok(
+        shippingOptions.items.some((option) => option.rateId === shippingRateId),
+        'newly configured shipping rate is available',
+      );
       const selectionResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',

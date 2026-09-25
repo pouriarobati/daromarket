@@ -7,6 +7,7 @@ import { PurchaseProgress } from './PurchaseProgress';
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
 type ShippingPage = components['schemas']['ShippingOptionPage'];
+type OrderResult = components['schemas']['CheckoutOrderResult'];
 
 function toman(irr: string | null): string {
   if (irr === null) return 'هنوز محاسبه نشده';
@@ -25,9 +26,10 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [options, setOptions] = useState<ShippingOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [order, setOrder] = useState<OrderResult>();
 
   async function load() {
-    const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id), {
+    const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id) + '/', {
       cache: 'no-store',
     });
     if (!checkoutResponse.ok) throw new Error('checkout');
@@ -35,7 +37,7 @@ export function CheckoutSummary({ id }: { id: string }) {
     setAttempt(next);
     if (next.quote.status === 'delivery_unresolved') {
       const optionResponse = await fetch(
-        '/api/checkout/' + encodeURIComponent(id) + '/shipping-options',
+        '/api/checkout/' + encodeURIComponent(id) + '/shipping-options/',
         { cache: 'no-store' },
       );
       if (!optionResponse.ok) throw new Error('shipping-options');
@@ -43,11 +45,50 @@ export function CheckoutSummary({ id }: { id: string }) {
     } else setOptions([]);
   }
 
+  async function placeOrder() {
+    if (!attempt || attempt.quote.status !== 'ready') return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/order/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'if-match': '"v' + attempt.version + '"',
+          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+        },
+        body: JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
+      });
+      if (!response.ok) throw new Error('order');
+      setOrder((await response.json()) as OrderResult);
+    } catch {
+      setError('ثبت سفارش انجام نشد. قیمت و موجودی را دوباره بررسی کنید.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   useEffect(() => {
     void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
   }, [id]);
 
   if (!attempt) return <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>;
+  if (order)
+    return (
+      <section className="checkout-summary">
+        <PurchaseProgress active="delivery" />
+        <div className="ui-feedback ui-feedback--success">
+          <h1>سفارش ثبت شد</h1>
+          <p>
+            شماره سفارش: <strong>{order.orderNumber}</strong>
+          </p>
+          <p>سفارش در انتظار تکمیل پرداخت است.</p>
+          <a className="ui-button" href="/account">
+            مشاهده سفارش‌های من
+          </a>
+        </div>
+      </section>
+    );
   return (
     <section className="checkout-summary" aria-labelledby="checkout-summary-title" aria-busy={busy}>
       <PurchaseProgress active="delivery" />
@@ -132,7 +173,7 @@ export function CheckoutSummary({ id }: { id: string }) {
                   onClick={() => {
                     setBusy(true);
                     setError('');
-                    void fetch('/api/checkout/' + encodeURIComponent(id) + '/shipping-selection', {
+                    void fetch('/api/checkout/' + encodeURIComponent(id) + '/shipping-selection/', {
                       method: 'POST',
                       headers: {
                         'content-type': 'application/json',
@@ -178,6 +219,16 @@ export function CheckoutSummary({ id }: { id: string }) {
         <a className="ui-button ui-button--secondary" href="/cart">
           بازگشت به سبد خرید
         </a>
+        {attempt.quote.status === 'ready' && (
+          <button
+            className="ui-button"
+            type="button"
+            disabled={busy}
+            onClick={() => void placeOrder()}
+          >
+            {busy ? 'در حال ثبت سفارش…' : 'ثبت سفارش'}
+          </button>
+        )}
       </div>
     </section>
   );

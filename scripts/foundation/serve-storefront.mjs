@@ -17,11 +17,32 @@ const child = spawnCommand(
   ['apps/storefront/.next/standalone/apps/storefront/server.js'],
   { cwd: root, env: { ...process.env, PORT: String(internalPort), HOSTNAME: '127.0.0.1' } },
 );
+const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']);
+const apiOrigin = process.env.DARO_API_ORIGIN ?? 'http://127.0.0.1:3100';
+function requiresBackend(path) {
+  const pathname = new URL(path, 'http://storefront.local').pathname;
+  return (
+    !pathname.startsWith('/_next/') &&
+    !pathname.startsWith('/api/') &&
+    pathname !== '/foundation' &&
+    !pathname.startsWith('/foundation/')
+  );
+}
+async function assertBackendReady() {
+  const health = await fetch(new URL('/api/v1/health/ready', apiOrigin), {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(1500),
+  });
+  if (!health.ok) {
+    await health.body?.cancel();
+    throw new Error('Backend unavailable');
+  }
+  await health.body?.cancel();
+}
 const server = createServer((request, response) => {
-  request.resume();
   void (async () => {
-    if (!['GET', 'HEAD'].includes(request.method)) {
-      response.writeHead(405);
+    if (!allowedMethods.has(request.method)) {
+      response.writeHead(405, { allow: [...allowedMethods].join(', ') });
       response.end();
       return;
     }
@@ -31,6 +52,8 @@ const server = createServer((request, response) => {
       response.end();
       return;
     }
+    if ((request.method === 'GET' || request.method === 'HEAD') && requiresBackend(path))
+      await assertBackendReady();
     const headers = {};
     for (const name of [
       'accept',
@@ -40,11 +63,29 @@ const server = createServer((request, response) => {
       'next-router-state-tree',
       'next-router-prefetch',
       'next-url',
+      'content-type',
+      'cookie',
+      'if-match',
+      'idempotency-key',
+      'origin',
     ])
       if (typeof request.headers[name] === 'string') headers[name] = request.headers[name];
+    let body;
+    if (request.method === 'GET' || request.method === 'HEAD') request.resume();
+    else {
+      const chunks = [];
+      let requestSize = 0;
+      for await (const chunk of request) {
+        requestSize += chunk.length;
+        if (requestSize > 1024 * 1024) throw new Error('Request budget exceeded');
+        chunks.push(chunk);
+      }
+      body = Buffer.concat(chunks);
+    }
     const upstream = await fetch('http://127.0.0.1:' + internalPort + path, {
       method: request.method,
       headers,
+      ...(body !== undefined ? { body } : {}),
       redirect: 'manual',
       signal: AbortSignal.timeout(20000),
     });
@@ -61,9 +102,12 @@ const server = createServer((request, response) => {
           'content-encoding',
           'content-length',
           'keep-alive',
+          'set-cookie',
         ].includes(key)
       )
         outgoing[key] = value;
+    const setCookies = upstream.headers.getSetCookie?.() ?? [];
+    if (setCookies.length) outgoing['set-cookie'] = setCookies;
     const chunks = [];
     let size = 0;
     if (upstream.body)

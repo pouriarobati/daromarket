@@ -24,7 +24,7 @@ async function parse<T>(response: Response): Promise<T> {
 }
 
 export async function ensureCart(): Promise<{ cart: S['CartView']; version: string }> {
-  const response = await fetch('/api/cart', {
+  const response = await fetch('/api/cart/', {
     method: 'POST',
     headers: { 'idempotency-key': crypto.randomUUID() + crypto.randomUUID() },
   });
@@ -33,7 +33,7 @@ export async function ensureCart(): Promise<{ cart: S['CartView']; version: stri
 }
 
 export async function readCart(): Promise<{ cart: S['CartView']; version: string }> {
-  const response = await fetch('/api/cart', { cache: 'no-store' });
+  const response = await fetch('/api/cart/', { cache: 'no-store' });
   if (response.status === 404) return ensureCart();
   const cart = await parse<S['CartView']>(response);
   return { cart, version: response.headers.get('etag')?.replace(/^"v|"$/g, '') ?? cart.version };
@@ -41,7 +41,7 @@ export async function readCart(): Promise<{ cart: S['CartView']; version: string
 
 export async function addSku(skuId: string): Promise<S['CartView']> {
   const { version } = await ensureCart();
-  const response = await fetch('/api/cart/items', {
+  const response = await fetch('/api/cart/items/', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -57,7 +57,7 @@ export async function setQuantity(
   quantity: number,
   version: string,
 ): Promise<S['CartView']> {
-  const response = await fetch('/api/cart/items/' + encodeURIComponent(itemId), {
+  const response = await fetch('/api/cart/items/' + encodeURIComponent(itemId) + '/', {
     method: 'PATCH',
     headers: {
       'content-type': 'application/json',
@@ -70,7 +70,7 @@ export async function setQuantity(
 }
 
 export async function removeItem(itemId: string, version: string): Promise<S['CartView']> {
-  const response = await fetch('/api/cart/items/' + encodeURIComponent(itemId), {
+  const response = await fetch('/api/cart/items/' + encodeURIComponent(itemId) + '/', {
     method: 'DELETE',
     headers: {
       'if-match': '"v' + version + '"',

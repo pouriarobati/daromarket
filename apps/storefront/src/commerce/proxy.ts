@@ -22,18 +22,17 @@ export async function proxyCommerce(request: Request, apiPath: string): Promise<
   if (match) headers.set('if-match', match);
   const idempotency =
     request.headers.get('idempotency-key') ?? crypto.randomUUID() + crypto.randomUUID();
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    headers.set('idempotency-key', idempotency);
-    headers.set('content-type', 'application/json');
-  }
-  const body =
-    request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();
+  const mutation = request.method !== 'GET' && request.method !== 'HEAD';
+  if (mutation) headers.set('idempotency-key', idempotency);
+  const body = mutation ? await request.text() : undefined;
+  const contentType = request.headers.get('content-type');
+  if (body && contentType) headers.set('content-type', contentType);
   const result = await fetch(upstream, {
     method: request.method,
     headers,
     cache: 'no-store',
     redirect: 'manual',
-    ...(body !== undefined ? { body } : {}),
+    ...(body ? { body } : {}),
   });
   const outputHeaders = new Headers();
   outputHeaders.set('content-type', result.headers.get('content-type') ?? 'application/json');

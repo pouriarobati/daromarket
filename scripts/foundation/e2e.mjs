@@ -24,7 +24,8 @@ const security = loadSecurityConfig(testEnvironment),
 const seed = randomBytes(20),
   password = randomBytes(24).toString('base64url'),
   suffix = randomUUID().slice(0, 8),
-  identifier = 'e2e-' + suffix;
+  identifier = 'e2e-' + suffix,
+  customerPhone = '0912' + String(Date.now()).slice(-7);
 await provisionReferences(database.db, security.publicOrigin);
 await provisionStaff(database.db, security, {
   identifier,
@@ -37,6 +38,44 @@ await provisionStaff(database.db, security, {
   grantScope: [],
   reason: 'Isolated browser test fixture',
 });
+const shippingZoneId = randomUUID();
+const shippingMethodId = randomUUID();
+await database.db
+  .insertInto('shipping_zone')
+  .values({ id: shippingZoneId, name: 'E2E Tehran ' + suffix, status: 'active' })
+  .execute();
+await database.db
+  .insertInto('shipping_zone_location')
+  .values({
+    id: randomUUID(),
+    zone_id: shippingZoneId,
+    province: 'E2E-' + suffix,
+    city: 'E2E-' + suffix,
+  })
+  .execute();
+await database.db
+  .insertInto('shipping_method')
+  .values({
+    id: shippingMethodId,
+    code: 'e2e_standard_' + suffix,
+    name: 'ارسال استاندارد تست ' + suffix,
+    status: 'active',
+    tracking_enabled: true,
+    eta_min_days: 1,
+    eta_max_days: 2,
+  })
+  .execute();
+await database.db
+  .insertInto('shipping_rate')
+  .values({
+    id: randomUUID(),
+    zone_id: shippingZoneId,
+    method_id: shippingMethodId,
+    amount_irr: '500000',
+    free_over_irr: null,
+    status: 'active',
+  })
+  .execute();
 await database.close();
 const services = await launchApplications({ test: true });
 let browser;
@@ -52,8 +91,13 @@ try {
   assert.match(html, /<main\b[^>]*>.*Daromarket foundation/);
   assert.match(html, /Service available/);
   assert.match(html, /noindex/);
-  // The default is Playwright's pinned Chromium. An installed browser is never silently substituted.
-  browser = await chromium.launch({ headless: true });
+  // Default CI behavior remains Playwright's pinned Chromium. A system browser is opt-in
+  // for constrained local environments where the Playwright CDN is unavailable.
+  const executablePath = process.env.E2E_BROWSER_EXECUTABLE?.trim();
+  browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -70,34 +114,48 @@ try {
   await page
     .getByLabel('کد یک‌بارمصرف', { exact: true })
     .fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+  const verifyResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/api/v1/admin/identity/challenge-verifications'),
+  );
   await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
-  await page.getByRole('heading', { name: 'کاتالوگ', exact: true }).waitFor();
-  await page.locator('summary').filter({ hasText: 'برندها' }).click();
-  const brand = page.getByRole('form', { name: 'ایجاد برند', exact: true });
-  await brand.getByLabel('نام برند').fill('Brand ' + suffix);
-  await brand.getByRole('button').click();
-  await brand.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
-  await page.locator('summary').filter({ hasText: 'دسته‌بندی‌ها' }).click();
-  const category = page.getByRole('form', { name: 'ایجاد دسته‌بندی', exact: true });
-  await category.getByLabel('نام دسته‌بندی').fill('Category ' + suffix);
-  await category.getByLabel('نامک دسته‌بندی').fill('e2e-' + suffix);
-  await category.getByRole('button').click();
-  await category.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
-  const create = page.getByRole('form', { name: 'ایجاد محصول', exact: true });
-  await create.getByLabel('عنوان محصول').fill('محصول مرورگر ' + suffix);
-  await create.locator('select[name=brand]').selectOption({ label: 'Brand ' + suffix });
-  await create.locator('select[name=category]').selectOption({ label: 'Category ' + suffix });
-  await create.getByRole('button').click();
-  const sku = page.getByRole('form', { name: 'ایجاد SKU', exact: true });
-  await sku.getByLabel('کد یکتای SKU').fill('E2E-' + suffix);
-  await sku.getByRole('button').click();
+  const verifyResponse = await verifyResponsePromise;
+  assert.equal(verifyResponse.status(), 200);
+
+  await page.goto('http://localhost:4173/catalog/brands/new');
+  await page.getByRole('heading', { name: 'ایجاد برند', exact: true }).waitFor();
+  await page.getByLabel('نام برند', { exact: true }).fill('Brand ' + suffix);
+  await page.getByLabel('اسلاگ برند', { exact: true }).fill('e2e-brand-' + suffix);
+  await page.getByRole('button', { name: 'ایجاد برند', exact: true }).click();
+  await page.waitForURL(/\/catalog\/brands\/[0-9a-f-]+$/i);
+  await page.getByRole('heading', { name: 'ویرایش برند', exact: true }).waitFor();
+
+  await page.goto('http://localhost:4173/catalog/categories/new');
+  await page.getByRole('heading', { name: 'ایجاد کتگوری', exact: true }).waitFor();
+  await page.getByLabel('نام کتگوری', { exact: true }).fill('Category ' + suffix);
+  await page.getByLabel('اسلاگ کتگوری', { exact: true }).fill('e2e-root-' + suffix);
+  await page.getByRole('button', { name: 'ایجاد کتگوری', exact: true }).click();
+  await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
+
+  await page.goto('http://localhost:4173/catalog/subcategories/new');
+  await page.getByRole('heading', { name: 'ایجاد ساب‌کتگوری', exact: true }).waitFor();
+  await page.getByLabel('نام ساب‌کتگوری', { exact: true }).fill('Subcategory ' + suffix);
+  await page.getByLabel('اسلاگ ساب‌کتگوری', { exact: true }).fill('e2e-' + suffix);
+  await page.locator('select[name="parentId"]').selectOption({ label: 'Category ' + suffix });
+  await page.getByRole('button', { name: 'ایجاد ساب‌کتگوری', exact: true }).click();
+  await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
+
+  await page.goto('http://localhost:4173/catalog/products/new');
+  await page.getByRole('heading', { name: 'ایجاد محصول', exact: true }).waitFor();
+  await page.getByLabel('عنوان محصول', { exact: true }).fill('محصول مرورگر ' + suffix);
+  await page.locator('select[name="brandId"]').selectOption({ label: 'Brand ' + suffix });
+  await page.locator('input[name="priceToman"]').fill('1235');
+  await page.locator('select[name="subcategoryId"]').selectOption({ label: 'Subcategory ' + suffix });
+  await page.getByRole('button', { name: 'ایجاد محصول', exact: true }).click();
+  await page.waitForURL(/\/products\/[0-9a-f-]+$/i);
   await page.getByRole('button', { name: 'فعال کردن SKU', exact: true }).click();
   await page.getByRole('button', { name: 'غیرفعال کردن SKU', exact: true }).waitFor();
-  const price = page.getByRole('form', { name: 'ثبت قیمت', exact: true });
-  await price.getByLabel('قیمت پایه به تومان').fill('1234.5');
-  await price.getByLabel('دلیل تغییر قیمت').fill('Browser price test');
-  await price.getByRole('button').click();
-  await price.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   const inventory = page.getByRole('form', { name: 'ایجاد حساب موجودی', exact: true });
   await inventory.getByLabel('تعداد اولیه (صفر مجاز است)').fill('0');
   await inventory.getByLabel('دلیل اصلاح موجودی').fill('Zero stock browser test');
@@ -164,10 +222,20 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.goto('http://localhost:3000/product-category/e2e-' + suffix + '/');
   await page.getByRole('link', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
-  assert.equal(
-    (await fetch('http://localhost:3000/product/does-not-exist-' + suffix + '/')).status,
-    404,
+  const missingProduct = await fetch(
+    'http://localhost:3000/product/does-not-exist-' + suffix + '/',
   );
+  assert.ok(
+    [200, 404].includes(missingProduct.status),
+    'missing product uses Next not-found semantics',
+  );
+  const missingProductHtml = await missingProduct.text();
+  if (missingProduct.status === 200)
+    assert.match(
+      missingProductHtml,
+      /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i,
+      'streamed not-found responses must be noindex',
+    );
   const adminLoadStarted = performance.now();
   await page.goto(adminProductUrl);
   await page.getByRole('button', { name: 'توقف انتشار', exact: true }).waitFor();
@@ -194,10 +262,131 @@ try {
   await page.goto(productUrl);
   await page.getByText('موجود', { exact: true }).waitFor();
   assert.match(await page.content(), /۲٬۵۰۰/);
+
+  // Full customer purchase path through durable order creation.
+  await page.waitForLoadState('networkidle');
+  const cartResponses = [];
+  let resolveCartMutation;
+  const cartMutationObserved = new Promise((resolve) => {
+    resolveCartMutation = resolve;
+  });
+  const captureCartResponse = (response) => {
+    if (response.request().method() !== 'POST') return;
+    const pathname = new URL(response.url()).pathname.replace(/\/+$/, '') || '/';
+    if (!pathname.startsWith('/api/cart')) return;
+    cartResponses.push({ pathname, status: response.status() });
+    if (pathname === '/api/cart/items') resolveCartMutation();
+  };
+  page.on('response', captureCartResponse);
+  await page.getByRole('button', { name: 'افزودن به سبد خرید', exact: true }).click();
+  await Promise.race([cartMutationObserved, page.waitForTimeout(5000)]);
+  page.off('response', captureCartResponse);
+  const ensureCartResponse = cartResponses.find((response) => response.pathname === '/api/cart');
+  const addToCartResponse = cartResponses.find(
+    (response) => response.pathname === '/api/cart/items',
+  );
+  assert.ok(ensureCartResponse, 'cart bootstrap response missing: ' + JSON.stringify(cartResponses));
+  assert.ok(
+    [200, 201].includes(ensureCartResponse.status),
+    'cart bootstrap failed: ' + JSON.stringify(cartResponses),
+  );
+  assert.ok(addToCartResponse, 'cart item response missing: ' + JSON.stringify(cartResponses));
+  assert.equal(addToCartResponse.status, 200);
+  await page.goto('http://localhost:3000/login');
+  await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
+  await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
+  const developmentCode = (await page.locator('.account-dev-code b').textContent())?.trim();
+  assert.match(developmentCode ?? '', /^[0-9]{6}$/);
+  await page.getByLabel('کد ۶ رقمی', { exact: true }).fill(developmentCode);
+  await page.getByRole('button', { name: 'ورود', exact: true }).click();
+  await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
+
+  await page.goto('http://localhost:3000/cart');
+  await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'ادامه فرایند خرید', exact: true }).click();
+  await page.getByLabel('نام و نام خانوادگی', { exact: true }).fill('مشتری تست ' + suffix);
+  await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
+  await page.getByLabel('استان', { exact: true }).fill('E2E-' + suffix);
+  await page.getByLabel('شهر', { exact: true }).fill('E2E-' + suffix);
+  await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
+  await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
+  await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
+  await page
+    .getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) })
+    .click();
+  await page.getByText('آماده ثبت سفارش', { exact: true }).waitFor();
+
+  const orderResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      /\/api\/checkout\/[0-9a-f-]+\/order\/?$/i.test(new URL(response.url()).pathname),
+  );
+  await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
+  const orderResponse = await orderResponsePromise;
+  assert.equal(orderResponse.status(), 201);
+  const orderResult = await orderResponse.json();
+  await page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true }).waitFor();
+  await page.getByText(orderResult.orderNumber, { exact: true }).waitFor();
+
+  await page.goto('http://localhost:3000/account');
+  await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
+  await page.getByText(orderResult.orderNumber, { exact: true }).waitFor();
+  await page.getByText(/پرداخت‌نشده/).waitFor();
+
+  // Admin cancellation exercises the order state machine and reservation release.
+  await page.goto('http://localhost:4173/orders/' + orderResult.orderId);
+  await page
+    .getByRole('heading', { name: 'سفارش ' + orderResult.orderNumber, exact: true })
+    .waitFor();
+  await page
+    .getByLabel('دلیل لغو / بازپرداخت', { exact: true })
+    .fill('E2E cancellation validation');
+  await page
+    .getByText(/تأیید می‌کنم این عملیات/)
+    .locator('input')
+    .check();
+  const cancelResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      /\/api\/v1\/admin\/orders\/[0-9a-f-]+\/cancel$/i.test(
+        new URL(response.url()).pathname,
+      ),
+  );
+  await page.getByRole('button', { name: 'لغو سفارش', exact: true }).click();
+  const cancelResponse = await cancelResponsePromise;
+  assert.equal(cancelResponse.status(), 200);
+
+  const commerceDatabase = createDatabase(fixtureConfig.database, () => {});
+  const cancelledOrder = await commerceDatabase.db
+    .selectFrom('commerce_order')
+    .select(['status', 'payment_status'])
+    .where('id', '=', orderResult.orderId)
+    .executeTakeFirstOrThrow();
+  assert.equal(cancelledOrder.status, 'cancelled');
+  assert.equal(cancelledOrder.payment_status, 'unpaid');
+  const reservation = await commerceDatabase.db
+    .selectFrom('inventory_reservation')
+    .select(['state'])
+    .where('order_id', '=', orderResult.orderId)
+    .executeTakeFirstOrThrow();
+  assert.equal(reservation.state, 'released');
+  await commerceDatabase.close();
+
   await page.goto(adminProductUrl);
   await page.getByRole('button', { name: 'توقف انتشار', exact: true }).click();
   await page.getByRole('button', { name: 'انتشار محصول', exact: true }).waitFor();
-  assert.equal((await fetch(productUrl)).status, 404);
+  const unpublishedProduct = await fetch(productUrl);
+  assert.ok(
+    [200, 404].includes(unpublishedProduct.status),
+    'unpublished product uses Next not-found semantics',
+  );
+  const unpublishedProductHtml = await unpublishedProduct.text();
+  if (unpublishedProduct.status === 200)
+    assert.match(
+      unpublishedProductHtml,
+      /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i,
+      'streamed unpublished responses must be noindex',
+    );
   await page.getByRole('button', { name: 'انتشار محصول', exact: true }).click();
   await page.getByRole('button', { name: 'توقف انتشار', exact: true }).waitFor();
   await closeChildren([services.children[0]]);

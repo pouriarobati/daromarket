@@ -48,7 +48,7 @@ export function CheckoutForm() {
       postalCode: formText(form, 'postalCode') || null,
     };
     try {
-      const response = await fetch('/api/checkout', {
+      const response = await fetch('/api/checkout/', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

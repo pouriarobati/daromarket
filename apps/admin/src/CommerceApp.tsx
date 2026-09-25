@@ -1382,11 +1382,12 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               label="ثبت نشانی محصول"
               action={async (d) => {
                 const ns = (await api.call('admin.seo.namespaces')).items[0]!;
+                const currentProduct = await api.call('admin.product.get', { params });
                 await api.call('admin.seo.reserve', {
                   body: {
                     ownerType: 'product',
                     ownerId: id,
-                    ownerVersion: product.version,
+                    ownerVersion: currentProduct.version,
                     namespaceId: ns.id,
                     path: '/product/' + text(d, 'slug') + '/',
                     reason,
