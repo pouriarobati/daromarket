@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.ts';
+import { AddToCart } from '../cart/AddToCart.tsx';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -83,7 +84,6 @@ function OfferFacts({ offer }: { offer: Offer }) {
         </p>
       )}
       <p className="pdp__availability">{availabilityLabel(offer.availability)}</p>
-      <p className="pdp__purchase-note">خرید آنلاین برای این محصول در این مرحله فعال نیست.</p>
     </section>
   );
 }
@@ -237,6 +237,10 @@ export function ProductDetail({ data }: { data: ProductPage }) {
             <p className="pdp__summary">{data.product.shortDescription}</p>
           )}
           <OfferFacts offer={offer} />
+          <AddToCart
+            skuId={data.skus[0]!.id}
+            disabled={offer.availability !== 'available' || validPrice(offer.selling) === null}
+          />
         </div>
       </div>
 

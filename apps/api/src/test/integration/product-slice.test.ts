@@ -1105,6 +1105,71 @@ await test(
           .availability,
         'available',
       );
+      const ensuredCartResponse = await request(
+        'POST',
+        '/api/v1/storefront/cart',
+        undefined,
+        undefined,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(
+        ensuredCartResponse.statusCode,
+        200,
+        'Cart ensure failed: ' + ensuredCartResponse.body,
+      );
+      const ensuredCart = ensuredCartResponse.json<Schemas['CartView']>();
+      assert.equal(ensuredCart.items.length, 0);
+      const addedCartResponse = await request(
+        'POST',
+        '/api/v1/storefront/cart/items',
+        { skuId: sku.id, quantity: 1 },
+        ensuredCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(addedCartResponse.statusCode, 200);
+      const addedCart = addedCartResponse.json<Schemas['CartView']>();
+      assert.equal(addedCart.items[0]?.skuId, sku.id);
+      assert.equal(addedCart.issues.length, 0);
+      assert.equal(
+        (
+          await request(
+            'POST',
+            '/api/v1/storefront/cart/items',
+            { skuId: sku.id, quantity: 1 },
+            ensuredCart.version,
+            { origin: security.publicOrigin },
+          )
+        ).statusCode,
+        412,
+      );
+      const checkoutResponse = await request(
+        'POST',
+        '/api/v1/storefront/checkout',
+        {
+          cartQuoteFingerprint: addedCart.quoteFingerprint,
+          guestName: 'Integration Guest',
+          phone: '09121234567',
+          email: 'guest@example.test',
+          province: 'تهران',
+          city: 'تهران',
+          addressLine1: 'خیابان تست، پلاک ۱',
+          addressLine2: null,
+          postalCode: '1234567890',
+        },
+        addedCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(checkoutResponse.statusCode, 201);
+      const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
+      assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
+      assert.equal(checkoutAttempt.quote.lines[0]?.skuId, sku.id);
+      const checkoutRead = await ok(
+        'CheckoutAttemptView',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id,
+      );
+      assert.equal(checkoutRead.id, checkoutAttempt.id);
+      assert.equal(checkoutRead.phone, '09121234567');
       const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
       assert.ok(ledger.items.some((item) => item.accountId === account.id));
       assert.ok(BigInt(ledger.totalAvailable) >= 0n);
@@ -1450,7 +1515,7 @@ await test(
           'POST',
           homePath + '/schedule/cancel',
           {
-            scheduleId: home.scheduledPublication!.id,
+            scheduleId: home.scheduledPublication.id,
             reason: 'Integration cancellation',
           },
           home.version,
@@ -1490,7 +1555,7 @@ await test(
           'POST',
           homePath + '/rollback',
           {
-            revisionNumber: publishedRevisionNumber!,
+            revisionNumber: publishedRevisionNumber,
             reason: 'Integration rollback to published revision',
           },
           home.version,

@@ -11,6 +11,7 @@ import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';
 import '../src/search/search.css';
+import '../src/cart/cart.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

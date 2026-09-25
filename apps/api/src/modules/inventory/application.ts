@@ -26,6 +26,23 @@ export async function availability(
     : [];
   return new Map(rows.map((r) => [r.sku_id, r.available ? 'available' : 'unavailable']));
 }
+export async function availableQuantities(
+  tx: TransactionContext,
+  skuIds: string[],
+): Promise<Map<string, bigint>> {
+  if (!skuIds.length) return new Map();
+  const rows = (
+    await sql<{ sku_id: string; available: string }>`
+      select a.sku_id,coalesce(sum(a.on_hand-a.reserved),0)::text available
+      from inventory_account a
+      join stock_location l on l.id=a.stock_location_id and l.status='active'
+      where a.sku_id in (${sql.join(skuIds)})
+      group by a.sku_id
+    `.execute(tx)
+  ).rows;
+  return new Map(rows.map((row) => [row.sku_id, BigInt(row.available)]));
+}
+
 export function quantity(input: string, signed = false): bigint {
   if (!(signed ? /^-?(0|[1-9][0-9]{0,18})$/ : /^(0|[1-9][0-9]{0,18})$/).test(input))
     throw new DomainError('ValidationError');

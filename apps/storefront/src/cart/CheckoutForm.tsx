@@ -1,0 +1,175 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import type { components } from '@daromarket/api-client';
+import { readCart, StorefrontCommerceError } from './client';
+
+type S = components['schemas'];
+
+function formText(form: FormData, key: string): string {
+  const value = form.get(key);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function toman(irr: string): string {
+  return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
+}
+
+export function CheckoutForm() {
+  const router = useRouter();
+  const [cart, setCart] = useState<S['CartView']>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void readCart().then(
+      ({ cart: value }) => setCart(value),
+      () => setError('دریافت سبد خرید انجام نشد.'),
+    );
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!cart || cart.items.length === 0 || cart.issues.length) return;
+    setBusy(true);
+    setError('');
+    const form = new FormData(event.currentTarget);
+    const body = {
+      cartQuoteFingerprint: cart.quoteFingerprint,
+      guestName: formText(form, 'guestName'),
+      phone: formText(form, 'phone'),
+      email: formText(form, 'email') || null,
+      province: formText(form, 'province'),
+      city: formText(form, 'city'),
+      addressLine1: formText(form, 'addressLine1'),
+      addressLine2: formText(form, 'addressLine2') || null,
+      postalCode: formText(form, 'postalCode') || null,
+    };
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'if-match': '"v' + cart.version + '"',
+          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+        },
+        body: JSON.stringify(body),
+      });
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const code =
+          payload &&
+          typeof payload === 'object' &&
+          'code' in payload &&
+          typeof payload.code === 'string'
+            ? payload.code
+            : 'ServiceUnavailable';
+        throw new StorefrontCommerceError(response.status, code);
+      }
+      const attempt = payload as S['CheckoutAttemptView'];
+      router.push('/checkout/' + attempt.id);
+    } catch (failure) {
+      if (failure instanceof StorefrontCommerceError) {
+        if (failure.code === 'PreconditionFailed')
+          setError('قیمت یا موجودی سبد تغییر کرده است؛ به سبد خرید برگردید و دوباره بررسی کنید.');
+        else if (failure.code === 'Conflict')
+          setError('این سبد در حال حاضر قابل ادامه نیست یا یک پرداخت باز دارد.');
+        else setError('شروع فرایند خرید انجام نشد.');
+      } else setError('شروع فرایند خرید انجام نشد.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!cart) return <p role="status">{error || 'در حال بررسی سبد خرید…'}</p>;
+  if (!cart.items.length)
+    return (
+      <div className="empty-state">
+        <h2>سبد خرید خالی است</h2>
+        <a href="/search">مشاهده محصولات</a>
+      </div>
+    );
+
+  return (
+    <form className="checkout-form" onSubmit={(event) => void submit(event)}>
+      <header className="checkout-form__header">
+        <div>
+          <h1>اطلاعات دریافت‌کننده</h1>
+          <p>برای V1 خرید مهمان فعال است و شماره موبایل الزامی است.</p>
+        </div>
+        <strong>{toman(cart.subtotalIrr)}</strong>
+      </header>
+
+      {cart.issues.length > 0 && (
+        <p role="alert">سبد خرید نیاز به اصلاح دارد. ابتدا به سبد خرید برگردید.</p>
+      )}
+      {error && <p role="alert">{error}</p>}
+
+      <fieldset disabled={busy || cart.issues.length > 0}>
+        <legend>مشخصات تماس</legend>
+        <div className="checkout-form__grid">
+          <label>
+            نام و نام خانوادگی
+            <input name="guestName" required maxLength={200} autoComplete="name" />
+          </label>
+          <label>
+            شماره موبایل
+            <input
+              name="phone"
+              required
+              inputMode="tel"
+              maxLength={32}
+              autoComplete="tel"
+              placeholder="09xxxxxxxxx"
+            />
+          </label>
+          <label className="checkout-form__full">
+            ایمیل (اختیاری)
+            <input name="email" type="email" maxLength={320} autoComplete="email" />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset disabled={busy || cart.issues.length > 0}>
+        <legend>آدرس تحویل</legend>
+        <div className="checkout-form__grid">
+          <label>
+            استان
+            <input name="province" required maxLength={120} autoComplete="address-level1" />
+          </label>
+          <label>
+            شهر
+            <input name="city" required maxLength={120} autoComplete="address-level2" />
+          </label>
+          <label className="checkout-form__full">
+            آدرس
+            <textarea name="addressLine1" required maxLength={500} rows={3} />
+          </label>
+          <label>
+            ادامه آدرس (اختیاری)
+            <input name="addressLine2" maxLength={500} />
+          </label>
+          <label>
+            کد پستی (اختیاری)
+            <input
+              name="postalCode"
+              maxLength={32}
+              inputMode="numeric"
+              autoComplete="postal-code"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <div className="checkout-form__actions">
+        <a className="ui-button ui-button--secondary" href="/cart">
+          بازگشت به سبد خرید
+        </a>
+        <button className="ui-button" type="submit" disabled={busy || cart.issues.length > 0}>
+          {busy ? 'در حال ثبت…' : 'ثبت اطلاعات و ادامه'}
+        </button>
+      </div>
+    </form>
+  );
+}

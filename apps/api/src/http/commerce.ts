@@ -53,6 +53,8 @@ import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
 import * as customer from '../modules/customer/application.js';
+import * as cart from '../modules/cart/application.js';
+import * as checkout from '../modules/checkout/application.js';
 
 type JsonSchema = Record<string, unknown>;
 interface Operation {
@@ -1235,77 +1237,174 @@ export function registerCommerce(
             };
           } else if (path.startsWith('/api/v1/storefront/')) {
             await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
-            result = await readTransaction(db, async (tx) => {
-              if (op === 'storefront.route') {
-                if (typeof query['path'] !== 'string') throw new DomainError('ValidationError');
-                return { body: await storefront.resolveRoute(tx, query['path']) };
-              }
-              if (op === 'storefront.navigation') return { body: await storefront.navigation(tx) };
-              if (op === 'storefront.home')
-                return { body: await storefront.homePage(tx, security) };
-              if (op === 'storefront.collection')
-                return {
-                  body: await storefront.collectionPage(tx, request.params['id']!, security),
-                };
-              if (op === 'storefront.seo.sitemap.summary')
-                return { body: await storefront.sitemapSummary(tx) };
-              if (op === 'storefront.seo.sitemap.routes') {
-                const kind = query['kind'];
-                if (kind !== 'product' && kind !== 'category' && kind !== 'brand')
-                  throw new DomainError('ValidationError');
-                const page = typeof query['page'] === 'number' ? query['page'] : undefined;
-                const pageSize =
-                  typeof query['pageSize'] === 'number' ? query['pageSize'] : undefined;
-                return {
-                  body: await storefront.sitemapRoutePage(tx, kind, page, pageSize),
-                };
-              }
-              if (op === 'storefront.product')
-                return {
-                  body: await storefront.productPage(
+            const cartToken = cart.tokenFromCookie(browserProof.cookie);
+            const idempotencyKey = header('idempotency-key');
+            const expectedVersion = match ? match.slice(2, -1) : undefined;
+            if (unsafe && browserProof.origin !== security.publicOrigin)
+              throw new DomainError('PermissionDenied');
+            if (op.startsWith('storefront.cart.') || op.startsWith('storefront.checkout.'))
+              reply.header('Cache-Control', 'no-store');
+
+            if (op === 'storefront.cart.ensure') {
+              const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
+              const ensured = await writeTransaction(db, (tx) =>
+                cart.ensureAnonymousCart(tx, security.key, requestedToken),
+              );
+              const secure = new URL(security.publicOrigin).protocol === 'https:' ? '; Secure' : '';
+              reply.header(
+                'set-cookie',
+                cart.cartCookieName +
+                  '=' +
+                  ensured.token +
+                  '; Path=/; HttpOnly; SameSite=Lax' +
+                  secure,
+              );
+              result = { body: ensured.cart };
+            } else if (
+              op === 'storefront.cart.add' ||
+              op === 'storefront.cart.quantity' ||
+              op === 'storefront.cart.remove' ||
+              op === 'storefront.checkout.start'
+            ) {
+              if (!cartToken) throw new DomainError('ResourceNotFound');
+              result = await writeTransaction(db, async (tx) => {
+                const owner = await cart.ownedCart(tx, security.key, cartToken);
+                const run = async () => {
+                  if (op === 'storefront.cart.add')
+                    return cart.addItem(
+                      tx,
+                      security.key,
+                      cartToken,
+                      expectedVersion,
+                      request.body as Schemas['CartItemWrite'],
+                    );
+                  if (op === 'storefront.cart.quantity')
+                    return cart.setItemQuantity(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                      expectedVersion,
+                      request.body as Schemas['CartQuantityWrite'],
+                    );
+                  if (op === 'storefront.cart.remove')
+                    return cart.removeItem(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                      expectedVersion,
+                    );
+                  return checkout.startCheckout(
                     tx,
-                    request.params['id']!,
-                    security,
-                    query['selectedSkuId'] as string | undefined,
-                  ),
+                    security.key,
+                    cartToken,
+                    expectedVersion,
+                    request.body as Schemas['CheckoutStartWrite'],
+                  );
                 };
-              if (op === 'storefront.search.products')
-                return {
-                  body: await storefront.searchPage(
-                    tx,
-                    typeof query['q'] === 'string' ? query['q'] : '',
-                    security,
-                    query['page'] as number | undefined,
-                    query['pageSize'] as number | undefined,
-                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
-                    query['brandId'] as string | undefined,
-                  ),
-                };
-              if (op === 'storefront.category')
-                return {
-                  body: await storefront.categoryPage(
-                    tx,
-                    request.params['id']!,
-                    security,
-                    query['page'] as number | undefined,
-                    query['pageSize'] as number | undefined,
-                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
-                    query['brandId'] as string | undefined,
-                  ),
-                };
-              if (op === 'storefront.brand')
-                return {
-                  body: await storefront.brandPage(
-                    tx,
-                    request.params['id']!,
-                    security,
-                    query['page'] as number | undefined,
-                    query['pageSize'] as number | undefined,
-                    query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
-                  ),
-                };
-              throw new DomainError('ResourceNotFound');
-            });
+                const idempotentResult = await idempotent(
+                  tx,
+                  security.key,
+                  owner.id,
+                  op,
+                  idempotencyKey,
+                  { params: request.params, body: request.body, match },
+                  run,
+                  status,
+                  'cart',
+                );
+                if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
+                return { body: idempotentResult.value };
+              });
+            } else
+              result = await readTransaction(db, async (tx) => {
+                if (op === 'storefront.cart.get') {
+                  if (!cartToken) throw new DomainError('ResourceNotFound');
+                  return { body: await cart.readCart(tx, security.key, cartToken) };
+                }
+                if (op === 'storefront.checkout.get') {
+                  if (!cartToken) throw new DomainError('ResourceNotFound');
+                  return {
+                    body: await checkout.getCheckout(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                    ),
+                  };
+                }
+                if (op === 'storefront.route') {
+                  if (typeof query['path'] !== 'string') throw new DomainError('ValidationError');
+                  return { body: await storefront.resolveRoute(tx, query['path']) };
+                }
+                if (op === 'storefront.navigation')
+                  return { body: await storefront.navigation(tx) };
+                if (op === 'storefront.home')
+                  return { body: await storefront.homePage(tx, security) };
+                if (op === 'storefront.collection')
+                  return {
+                    body: await storefront.collectionPage(tx, request.params['id']!, security),
+                  };
+                if (op === 'storefront.seo.sitemap.summary')
+                  return { body: await storefront.sitemapSummary(tx) };
+                if (op === 'storefront.seo.sitemap.routes') {
+                  const kind = query['kind'];
+                  if (kind !== 'product' && kind !== 'category' && kind !== 'brand')
+                    throw new DomainError('ValidationError');
+                  const page = typeof query['page'] === 'number' ? query['page'] : undefined;
+                  const pageSize =
+                    typeof query['pageSize'] === 'number' ? query['pageSize'] : undefined;
+                  return {
+                    body: await storefront.sitemapRoutePage(tx, kind, page, pageSize),
+                  };
+                }
+                if (op === 'storefront.product')
+                  return {
+                    body: await storefront.productPage(
+                      tx,
+                      request.params['id']!,
+                      security,
+                      query['selectedSkuId'] as string | undefined,
+                    ),
+                  };
+                if (op === 'storefront.search.products')
+                  return {
+                    body: await storefront.searchPage(
+                      tx,
+                      typeof query['q'] === 'string' ? query['q'] : '',
+                      security,
+                      query['page'] as number | undefined,
+                      query['pageSize'] as number | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['brandId'] as string | undefined,
+                    ),
+                  };
+                if (op === 'storefront.category')
+                  return {
+                    body: await storefront.categoryPage(
+                      tx,
+                      request.params['id']!,
+                      security,
+                      query['page'] as number | undefined,
+                      query['pageSize'] as number | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['brandId'] as string | undefined,
+                    ),
+                  };
+                if (op === 'storefront.brand')
+                  return {
+                    body: await storefront.brandPage(
+                      tx,
+                      request.params['id']!,
+                      security,
+                      query['page'] as number | undefined,
+                      query['pageSize'] as number | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                    ),
+                  };
+                throw new DomainError('ResourceNotFound');
+              });
           } else {
             if (unsafe)
               await rateLimit(db, security.key, 'staff.network', browserProof.network, 1000);

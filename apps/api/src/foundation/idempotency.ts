@@ -25,6 +25,7 @@ export async function idempotent<T>(
   request: unknown,
   work: () => Promise<T>,
   status = 200,
+  realm: 'staff' | 'cart' = 'staff',
 ): Promise<{ value: T; replayed: boolean }> {
   if (!/^[\x21-\x7e]{16,128}$/.test(token)) throw new DomainError('ValidationError');
   const owner = hash(key, 'owner', principal),
@@ -34,7 +35,7 @@ export async function idempotent<T>(
   const created = await sql<{
     id: string;
   }>`insert into idempotency_record(id,realm,owner_scope_hash,operation_code,key_hash,request_digest,state,expires_at)
-    values(${id},'staff',${owner},${operation},${keyHash},${digest},'processing',now()+interval '24 hours')
+    values(${id},${realm},${owner},${operation},${keyHash},${digest},'processing',now()+interval '24 hours')
     on conflict(realm,owner_scope_hash,operation_code,key_hash) do nothing returning id`.execute(
     tx,
   );
@@ -45,7 +46,7 @@ export async function idempotent<T>(
         state: string;
         response_body: T;
       }>`select request_digest,state,response_body from idempotency_record
-      where realm='staff' and owner_scope_hash=${owner} and operation_code=${operation} and key_hash=${keyHash} for update`.execute(
+      where realm=${realm} and owner_scope_hash=${owner} and operation_code=${operation} and key_hash=${keyHash} for update`.execute(
         tx,
       )
     ).rows[0]!;

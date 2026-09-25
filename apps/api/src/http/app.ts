@@ -190,7 +190,10 @@ export async function createHttpApp(
       const adminRequest = request.url.startsWith('/api/v1/admin/');
       if (
         !(adminRequest && origin === overrides.security?.adminOrigin) &&
-        !(!adminRequest && config.corsOrigins.includes(origin))
+        !(
+          !adminRequest &&
+          (origin === overrides.security?.publicOrigin || config.corsOrigins.includes(origin))
+        )
       ) {
         done(new TechnicalError('PermissionDenied'));
         return;
