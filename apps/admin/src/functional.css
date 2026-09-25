@@ -517,6 +517,22 @@ textarea {
   min-width: 800px;
   border-collapse: collapse;
 }
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+.pagination span {
+  min-width: 74px;
+  text-align: center;
+  font-weight: 700;
+}
+.pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
 .data-table th,
 .data-table td {
   padding: 13px 14px;
