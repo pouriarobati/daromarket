@@ -3,6 +3,7 @@ import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
+import { PaginationControls } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -15,6 +16,9 @@ function errorText(error: unknown): string {
 export function AuditLogCenter() {
   const [items, setItems] = useState<S['AuditView'][]>([]);
   const [selected, setSelected] = useState<S['AuditView']>();
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [filters, setFilters] = useState({
     from: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
@@ -28,28 +32,48 @@ export function AuditLogCenter() {
   });
   const [message, setMessage] = useState('');
 
-  async function search(cursor?: string) {
+  async function search(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+    activeFilters = filters,
+  ) {
     setMessage('');
     try {
       const result = await api.call('admin.audit.search', {
         query: {
-          from: filters.from,
-          to: filters.to,
-          purpose: filters.purpose,
-          limit: 100,
-          ...(filters.resourceType ? { resourceType: filters.resourceType } : {}),
-          ...(filters.resourceId ? { resourceId: filters.resourceId } : {}),
-          ...(filters.actorId ? { actorId: filters.actorId } : {}),
-          ...(filters.actionCode ? { actionCode: filters.actionCode } : {}),
-          ...(filters.requestId ? { requestId: filters.requestId } : {}),
-          ...(cursor ? { cursor } : {}),
+          from: activeFilters.from,
+          to: activeFilters.to,
+          purpose: activeFilters.purpose,
+          limit: 25,
+          ...(activeFilters.resourceType ? { resourceType: activeFilters.resourceType } : {}),
+          ...(activeFilters.resourceId ? { resourceId: activeFilters.resourceId } : {}),
+          ...(activeFilters.actorId ? { actorId: activeFilters.actorId } : {}),
+          ...(activeFilters.actionCode ? { actionCode: activeFilters.actionCode } : {}),
+          ...(activeFilters.requestId ? { requestId: activeFilters.requestId } : {}),
+          ...(nextStart ? { cursor: nextStart } : {}),
         },
       });
       setItems(result.items);
+      setCursor(nextStart);
+      setCursorHistory(history);
+      setPage(nextPage);
       setNextCursor(result.pageInfo.nextCursor);
     } catch (error) {
       setMessage(errorText(error));
     }
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    await search(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await search(previousCursor, page - 1, history);
   }
 
   useEffect(() => {
@@ -72,27 +96,7 @@ export function AuditLogCenter() {
     setFilters(next);
     setSelected(undefined);
     setMessage('');
-    void api
-      .call('admin.audit.search', {
-        query: {
-          from: next.from,
-          to: next.to,
-          purpose: next.purpose,
-          limit: 100,
-          ...(next.resourceType ? { resourceType: next.resourceType } : {}),
-          ...(next.resourceId ? { resourceId: next.resourceId } : {}),
-          ...(next.actorId ? { actorId: next.actorId } : {}),
-          ...(next.actionCode ? { actionCode: next.actionCode } : {}),
-          ...(next.requestId ? { requestId: next.requestId } : {}),
-        },
-      })
-      .then(
-        (result) => {
-          setItems(result.items);
-          setNextCursor(result.pageInfo.nextCursor);
-        },
-        (error) => setMessage(errorText(error)),
-      );
+    void search(undefined, 1, [], next);
   }
 
   return (
@@ -185,11 +189,13 @@ export function AuditLogCenter() {
             </tbody>
           </table>
         </div>
-        {nextCursor && (
-          <button type="button" onClick={() => void search(nextCursor)}>
-            صفحه بعد
-          </button>
-        )}
+        <PaginationControls
+          page={page}
+          canPrevious={cursorHistory.length > 0}
+          canNext={Boolean(nextCursor)}
+          onPrevious={() => void previousPage()}
+          onNext={() => void nextPage()}
+        />
       </section>
 
       {selected && (
