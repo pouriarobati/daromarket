@@ -79,7 +79,12 @@ const AuditLogCenter = lazy(() =>
     default: module.AuditLogCenter,
   })),
 );
-import { AdminFileInput, SearchToolbar, StatusBadge } from './merchandising/AdminUi.js';
+import {
+  AdminFileInput,
+  PaginationControls,
+  SearchToolbar,
+  StatusBadge,
+} from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
 export function ActionForm({
@@ -188,32 +193,6 @@ export function Field({
     </label>
   );
 }
-function PaginationControls({
-  page,
-  canPrevious,
-  canNext,
-  onPrevious,
-  onNext,
-}: {
-  page: number;
-  canPrevious: boolean;
-  canNext: boolean;
-  onPrevious: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <nav className="pagination" aria-label="صفحه‌بندی لیست">
-      <button type="button" disabled={!canPrevious} onClick={onPrevious}>
-        صفحه قبل
-      </button>
-      <span aria-current="page">صفحه {page.toLocaleString('fa-IR')}</span>
-      <button type="button" disabled={!canNext} onClick={onNext}>
-        صفحه بعد
-      </button>
-    </nav>
-  );
-}
-
 export function CommerceApp() {
   const [session, setSession] = useState<S['SessionView'] | null | undefined>(undefined),
     [challenge, setChallenge] = useState<string | null>(null),

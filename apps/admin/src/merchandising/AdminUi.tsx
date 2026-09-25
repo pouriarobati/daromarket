@@ -160,6 +160,32 @@ export function SearchToolbar({
   );
 }
 
+export function PaginationControls({
+  page,
+  canPrevious,
+  canNext,
+  onPrevious,
+  onNext,
+}: {
+  page: number;
+  canPrevious: boolean;
+  canNext: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <nav className="pagination" aria-label="صفحه‌بندی لیست">
+      <button type="button" disabled={!canPrevious} onClick={onPrevious}>
+        صفحه قبل
+      </button>
+      <span aria-current="page">صفحه {page.toLocaleString('fa-IR')}</span>
+      <button type="button" disabled={!canNext} onClick={onNext}>
+        صفحه بعد
+      </button>
+    </nav>
+  );
+}
+
 export function AsyncActionButton({
   label,
   busyLabel = 'در حال انجام…',
