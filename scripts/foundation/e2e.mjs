@@ -126,7 +126,7 @@ try {
   await page.goto('http://localhost:4173/catalog/brands/new');
   await page.getByRole('heading', { name: 'ایجاد برند', exact: true }).waitFor();
   await page.getByLabel('نام برند', { exact: true }).fill('Brand ' + suffix);
-  await page.getByLabel('اسلاگ برند', { exact: true }).fill('e2e-brand-' + suffix);
+  await page.locator('input[name="slug"]').fill('e2e-brand-' + suffix);
   await page.getByRole('button', { name: 'ایجاد برند', exact: true }).click();
   await page.waitForURL(/\/catalog\/brands\/[0-9a-f-]+$/i);
   await page.getByRole('heading', { name: 'ویرایش برند', exact: true }).waitFor();
