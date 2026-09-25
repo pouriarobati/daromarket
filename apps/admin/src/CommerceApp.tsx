@@ -387,7 +387,10 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
   const [error, setError] = useState('');
   const can = (code: string) => caps.includes(code);
   const canOnboard =
-    can('catalog.product.create') && can('catalog.sku.manage') && can('pricing.change');
+    can('catalog.product.create') &&
+    can('catalog.sku.manage') &&
+    can('pricing.change') &&
+    can('inventory.adjust');
 
   useEffect(() => {
     void Promise.all([
@@ -418,7 +421,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
             <Link to="/catalog/products">محصولات</Link> / ایجاد
           </p>
           <h1>ایجاد محصول</h1>
-          <p>محصول همراه با SKU اولیه و قیمت اولیه در یک عملیات اتمیک ساخته می‌شود.</p>
+          <p>محصول همراه با SKU، قیمت و موجودی اولیه در یک عملیات اتمیک ساخته می‌شود.</p>
         </div>
         <Link className="button" to="/catalog/products">
           بازگشت به لیست
@@ -436,6 +439,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               body: {
                 title: text(d, 'title'),
                 priceToman: text(d, 'priceToman'),
+                initialStock: text(d, 'initialStock'),
                 description: text(d, 'description') || null,
                 brandId: brandId || null,
                 subcategoryId: subcategoryId || null,
@@ -486,6 +490,25 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
           </section>
 
           <section className="editor-section">
+            <h2>موجودی اولیه</h2>
+            <p className="muted">
+              تعداد قابل فروش اولیه این SKU را وارد کنید. مقدار صفر مجاز است و بعد از فروش، موجودی به‌صورت خودکار به‌روزرسانی می‌شود.
+            </p>
+            <label>
+              موجودی اولیه (عدد)
+              <input
+                name="initialStock"
+                type="text"
+                inputMode="numeric"
+                pattern="0|[1-9][0-9]*"
+                maxLength={19}
+                defaultValue="0"
+                required
+              />
+            </label>
+          </section>
+
+          <section className="editor-section">
             <h2>طبقه‌بندی</h2>
             <label>
               ساب‌کتگوری (اختیاری)
@@ -504,7 +527,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         </ActionForm>
       ) : (
         <div className="empty-state">
-          برای ایجاد محصول به دسترسی Product Create، SKU Manage و Pricing Change نیاز است.
+          برای ایجاد محصول به دسترسی Product Create، SKU Manage، Pricing Change و Inventory Adjust نیاز است.
         </div>
       )}
     </>

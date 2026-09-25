@@ -335,6 +335,51 @@ await test(
       assert.ok(exported.content.includes('Imported ' + suffix));
       assert.ok(exported.count >= 1);
 
+      const onboarded = await ok(
+        'ProductOnboardingView',
+        'POST',
+        '/api/v1/admin/products/onboarding',
+        {
+          title: 'Onboarded product ' + suffix,
+          description: 'Product onboarding with initial stock',
+          brandId: brand.id,
+          subcategoryId: null,
+          priceToman: '5432',
+          initialStock: '7',
+        },
+      );
+      assert.equal(onboarded.inventory.skuId, onboarded.sku.id);
+      assert.equal(onboarded.inventory.onHand, '7');
+      assert.equal(onboarded.inventory.reserved, '0');
+      assert.equal(onboarded.inventory.available, '7');
+      const onboardedInventory = await ok(
+        'InventoryBalancePage',
+        'GET',
+        '/api/v1/admin/skus/' + onboarded.sku.id + '/inventory',
+      );
+      assert.equal(onboardedInventory.items.length, 1);
+      assert.equal(onboardedInventory.items[0]?.onHand, '7');
+      const onboardingFailureTitle = 'Onboarding rollback ' + suffix;
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/products/onboarding', {
+            title: onboardingFailureTitle,
+            priceToman: '1000',
+            initialStock: '9223372036854775808',
+          })
+        ).statusCode,
+        400,
+      );
+      assert.equal(
+        (
+          await sql<{
+            n: string;
+          }>`select count(*)::text n from product where title=${onboardingFailureTitle}`.execute(db)
+        ).rows[0]!.n,
+        '0',
+        'Invalid initial stock rolls back product, SKU and price creation',
+      );
+
       let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'محصول آزمایشی ' + suffix,
         brandId: brand.id,

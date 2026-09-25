@@ -3689,11 +3689,13 @@ export interface components {
             brandId?: string | null;
             subcategoryId?: string | null;
             priceToman: string;
+            initialStock: string;
         };
         ProductOnboardingView: {
             product: components["schemas"]["ProductAdmin"];
             sku: components["schemas"]["SkuAdmin"];
             price: components["schemas"]["PriceCurrent"];
+            inventory: components["schemas"]["InventoryBalance"];
         };
         RootCategoryCreate: {
             name: string;
