@@ -1,6 +1,7 @@
 import { readFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { root, assertRuntime } from './process.mjs';
+import { runSecurityPreflight } from './security-preflight.mjs';
 
 function requireCheck(condition, message) {
   if (!condition) throw new Error(message);
@@ -24,6 +25,7 @@ function sorted(values) {
 }
 
 assertRuntime();
+await runSecurityPreflight();
 const blockers = JSON.parse(await text('docs/deployment/launch-blockers.json'));
 requireCheck(blockers.schemaVersion === 1, 'Unsupported launch blocker schema');
 requireCheck(blockers.scope === 'target-production-launch', 'Unexpected launch blocker scope');
@@ -88,7 +90,7 @@ for (const path of [
 ])
   requireCheck(await exists(path), `Missing SEO cutover route: ${path}`);
 
-const redirectMap = await text('docs/seo/phase-13-redirect-map.csv');
+const redirectMap = await text('docs/seo/phase-42-redirect-map.csv');
 const redirectRows = redirectMap.trimEnd().split(/\r?\n/).length - 1;
 requireCheck(redirectRows === 89, `Redirect map row count changed: ${redirectRows}`);
 

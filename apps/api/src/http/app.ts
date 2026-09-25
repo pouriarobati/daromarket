@@ -184,6 +184,9 @@ export async function createHttpApp(
       .header('X-Content-Type-Options', 'nosniff')
       .header('X-Frame-Options', 'DENY')
       .header('Referrer-Policy', 'no-referrer')
+      .header('X-DNS-Prefetch-Control', 'off')
+      .header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=()')
+      .header('Strict-Transport-Security', 'max-age=31536000')
       .header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     const origin = request.headers.origin;
     if (origin) {

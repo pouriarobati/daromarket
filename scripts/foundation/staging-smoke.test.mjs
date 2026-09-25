@@ -8,6 +8,13 @@ const env = {
   DARO_STAGING_API_ORIGIN: 'https://api-stage.example.test',
   DARO_STAGING_ADMIN_ORIGIN: 'https://admin-stage.example.test',
 };
+const securityHeaders = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=()',
+  'strict-transport-security': 'max-age=31536000',
+};
 
 function ok(body = '', headers = {}) {
   return new Response(body, { status: 200, headers });
@@ -30,9 +37,15 @@ test('staging smoke verifies health, noindex and SEO endpoints without mutations
   const fakeFetch = async (url, init) => {
     seen.push([url, init.method, init.redirect]);
     if (url.endsWith('/api/v1/health/live') || url.endsWith('/api/v1/health/ready'))
-      return ok(JSON.stringify({ status: 'ok' }), { 'content-type': 'application/json' });
+      return ok(JSON.stringify({ status: 'ok' }), {
+        ...securityHeaders,
+        'content-type': 'application/json',
+      });
     if (url === env.DARO_STAGING_PUBLIC_ORIGIN + '/')
-      return ok('<html></html>', { 'x-robots-tag': 'noindex, nofollow' });
+      return ok('<html></html>', {
+        ...securityHeaders,
+        'x-robots-tag': 'noindex, nofollow',
+      });
     if (url.endsWith('/robots.txt')) return ok('User-agent: *\n', { 'content-type': 'text/plain' });
     if (url.endsWith('/sitemap.xml'))
       return ok('<sitemapindex/>', { 'content-type': 'application/xml' });
@@ -42,7 +55,7 @@ test('staging smoke verifies health, noindex and SEO endpoints without mutations
         headers: { location: env.DARO_STAGING_PUBLIC_ORIGIN + '/sitemap.xml' },
       });
     if (url === env.DARO_STAGING_ADMIN_ORIGIN + '/')
-      return ok('<html></html>', { 'x-robots-tag': 'noindex' });
+      return ok('<html></html>', { ...securityHeaders, 'x-robots-tag': 'noindex' });
     throw new Error('Unexpected URL ' + url);
   };
   await runStagingSmoke(env, fakeFetch);
@@ -52,8 +65,9 @@ test('staging smoke verifies health, noindex and SEO endpoints without mutations
 test('staging smoke fails closed when ingress does not mark public surfaces noindex', async () => {
   const fakeFetch = async (url) => {
     if (url.endsWith('/api/v1/health/live') || url.endsWith('/api/v1/health/ready'))
-      return ok(JSON.stringify({ status: 'ok' }));
-    if (url === env.DARO_STAGING_PUBLIC_ORIGIN + '/') return ok('<html></html>');
+      return ok(JSON.stringify({ status: 'ok' }), securityHeaders);
+    if (url === env.DARO_STAGING_PUBLIC_ORIGIN + '/')
+      return ok('<html></html>', securityHeaders);
     throw new Error('Should stop before later checks');
   };
   await assert.rejects(

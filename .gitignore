@@ -19,6 +19,10 @@ Desktop.ini
 .env.*
 !.env.example
 !.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Phase 04 isolated compatibility artifacts (never committed)
 /.phase04-spike/
