@@ -29,6 +29,7 @@ import { resolveCheckoutDelivery } from '../../modules/checkout/application.js';
 import {
   createAttempt as createPaymentAttempt,
   applyProviderEvent,
+  applyRefundProviderEvent,
 } from '../../modules/payment/application.js';
 
 await test(
@@ -1250,6 +1251,63 @@ await test(
       assert.equal(committed.state, 'committed');
       const paymentPage = await ok('PaymentAdminPage', 'GET', '/api/v1/admin/payments');
       assert.ok(paymentPage.items.some((item) => item.id === capturedPayment.id));
+
+      const orderBeforeRefund = await ok(
+        'OrderDetailAdmin',
+        'GET',
+        '/api/v1/admin/orders/' + orderCreated.orderId,
+      );
+      const cancellation = await ok(
+        'OrderCancellationResult',
+        'POST',
+        '/api/v1/admin/orders/' + orderCreated.orderId + '/cancel',
+        { reason: 'Integration full refund' },
+        orderBeforeRefund.version,
+      );
+      assert.equal(cancellation.order.paymentStatus, 'refund_pending');
+      assert.equal(cancellation.refund?.state, 'pending');
+      const refunded = await writeTransaction(db, (tx) =>
+        applyRefundProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'refund-' + suffix,
+          refundId: cancellation.refund!.id,
+          providerRefundReference: 'refund-ref-' + suffix,
+          outcome: 'succeeded',
+          payloadHash: 'b'.repeat(64),
+        }),
+      );
+      assert.equal(refunded.state, 'succeeded');
+      const duplicateRefund = await writeTransaction(db, (tx) =>
+        applyRefundProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'refund-' + suffix,
+          refundId: cancellation.refund!.id,
+          providerRefundReference: 'refund-ref-' + suffix,
+          outcome: 'succeeded',
+          payloadHash: 'b'.repeat(64),
+        }),
+      );
+      assert.equal(duplicateRefund.state, 'succeeded');
+      const refundedOrder = await ok(
+        'OrderDetailAdmin',
+        'GET',
+        '/api/v1/admin/orders/' + orderCreated.orderId,
+      );
+      assert.equal(refundedOrder.paymentStatus, 'refunded');
+      assert.equal(refundedOrder.status, 'cancelled');
+      const restored = (
+        await sql<{ state: string }>`
+          select state from inventory_reservation where id=${orderCreated.reservationId}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(restored.state, 'restored');
+      const paymentDetail = await ok(
+        'PaymentDetailAdmin',
+        'GET',
+        '/api/v1/admin/payments/' + capturedPayment.id,
+      );
+      assert.equal(paymentDetail.state, 'refunded');
+      assert.equal(paymentDetail.refunds[0]?.state, 'succeeded');
 
       const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
       assert.ok(ledger.items.some((item) => item.accountId === account.id));

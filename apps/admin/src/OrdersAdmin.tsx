@@ -17,9 +17,9 @@ const orderStatuses = [
 ] satisfies readonly S['OrderAdmin']['status'][];
 
 const transitions: Record<S['OrderAdmin']['status'], S['OrderAdmin']['status'][]> = {
-  pending: ['confirmed', 'cancelled'],
-  confirmed: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
+  pending: ['confirmed'],
+  confirmed: ['processing'],
+  processing: ['shipped'],
   shipped: ['delivered'],
   delivered: [],
   cancelled: [],
@@ -47,6 +47,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canTransition = capabilities.includes('order.transition');
+  const canRefund = capabilities.includes('payment.reconcile');
 
   async function loadList() {
     const result = await api.call('admin.order.list', {
@@ -177,6 +178,52 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                 </button>
               ))}
             </div>
+          </section>
+        )}
+
+        {canTransition && !['shipped', 'delivered', 'cancelled'].includes(detail.status) && (
+          <section className="admin-card">
+            <h2>لغو / بازپرداخت</h2>
+            <p className="muted">
+              {detail.paymentStatus === 'paid'
+                ? 'لغو سفارش پرداخت‌شده فقط از مسیر بازپرداخت انجام می‌شود.'
+                : detail.paymentStatus === 'authorized'
+                  ? 'پرداخت در وضعیت authorized است و تا تعیین تکلیف PSP امکان لغو خودکار ندارد.'
+                  : detail.paymentStatus === 'refund_pending'
+                    ? 'درخواست بازپرداخت ثبت شده و منتظر نتیجه درگاه است.'
+                    : 'لغو سفارش، رزرو موجودی را آزاد می‌کند.'}
+            </p>
+            <button
+              type="button"
+              className="button button--danger"
+              disabled={
+                detail.paymentStatus === 'authorized' ||
+                detail.paymentStatus === 'refund_pending' ||
+                (detail.paymentStatus === 'paid' && !canRefund)
+              }
+              onClick={() => {
+                const reason = window.prompt('دلیل لغو / بازپرداخت را وارد کنید:');
+                if (!reason?.trim()) return;
+                setError('');
+                void api
+                  .call('admin.order.cancel', {
+                    params: { id: detail.id },
+                    version: detail.version,
+                    body: { reason: reason.trim() },
+                  })
+                  .then((result) => {
+                    setDetail(result.order);
+                    setMessage(
+                      result.refund
+                        ? 'درخواست بازپرداخت ثبت شد و منتظر نتیجه درگاه است.'
+                        : 'سفارش لغو و رزرو موجودی آزاد شد.',
+                    );
+                  })
+                  .catch((failure) => setError(errorText(failure)));
+              }}
+            >
+              {detail.paymentStatus === 'paid' ? 'درخواست بازپرداخت و لغو' : 'لغو سفارش'}
+            </button>
           </section>
         )}
 

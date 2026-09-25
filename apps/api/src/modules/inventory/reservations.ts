@@ -271,3 +271,59 @@ export async function commitHeldReservation(
     where id=${reservationId}
   `.execute(tx);
 }
+
+export async function restoreCommittedReservation(
+  tx: TransactionContext,
+  reservationId: string,
+): Promise<void> {
+  const reservation = (
+    await sql<{ state: string }>`
+      select state from inventory_reservation where id=${reservationId} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!reservation) throw new DomainError('ResourceNotFound');
+  if (reservation.state === 'restored') return;
+  if (reservation.state !== 'committed') throw new DomainError('InvalidStateTransition');
+
+  const lines = (
+    await sql<{ id: string; account_id: string; quantity: string }>`
+      select id,account_id,quantity::text from inventory_reservation_line
+      where reservation_id=${reservationId} order by account_id
+    `.execute(tx)
+  ).rows;
+  const actor = serviceActor('payment-refund');
+  for (const line of lines) {
+    const account = (
+      await sql<{ on_hand: string; reserved: string }>`
+        select on_hand::text,reserved::text from inventory_account
+        where id=${line.account_id} for update
+      `.execute(tx)
+    ).rows[0]!;
+    const onHand = BigInt(account.on_hand);
+    const reserved = BigInt(account.reserved);
+    const quantity = BigInt(line.quantity);
+    const afterOnHand = onHand + quantity;
+    await sql`
+      update inventory_account
+      set on_hand=${afterOnHand.toString()},version=version+1,updated_at=now()
+      where id=${line.account_id}
+    `.execute(tx);
+    await sql`
+      insert into inventory_movement(
+        id,account_id,operation_id,cause_line_id,reason_code,reason,
+        actor_principal_id,actor_service_code,source_reference,request_id,
+        on_hand_delta,reserved_delta,before_on_hand,before_reserved,after_on_hand,after_reserved
+      ) values(
+        ${randomUUID()},${line.account_id},${actor.operationId},${line.id},
+        'refund_restore','Refund succeeded; inventory restored',
+        null,${actor.serviceCode},${reservationId},${actor.requestId},
+        ${quantity.toString()},0,${onHand.toString()},${reserved.toString()},
+        ${afterOnHand.toString()},${reserved.toString()}
+      )
+    `.execute(tx);
+  }
+  await sql`
+    update inventory_reservation set state='restored',updated_at=now()
+    where id=${reservationId}
+  `.execute(tx);
+}

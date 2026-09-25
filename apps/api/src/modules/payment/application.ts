@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { DomainError } from '../../foundation/domain-error.js';
 import { appendEvent, audit, type Schemas } from '../../foundation/records.js';
-import { serviceActor, type TransactionContext } from '../../foundation/transaction.js';
-import { commitHeldReservation } from '../inventory/reservations.js';
+import { serviceActor, type Actor, type TransactionContext } from '../../foundation/transaction.js';
+import { commitHeldReservation, restoreCommittedReservation } from '../inventory/reservations.js';
 
 type PaymentRow = {
   id: string;
@@ -272,6 +272,292 @@ export async function applyProviderEvent(
   return getPayment(tx, payment.id);
 }
 
+export async function requestRefund(
+  tx: TransactionContext,
+  actor: Actor,
+  orderId: string,
+  reason: string,
+): Promise<Schemas['PaymentRefundAdmin']> {
+  const payment = (
+    await sql<{ id: string; amount_irr: string; state: string }>`
+      select id,amount_irr::text,state from payment where order_id=${orderId} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!payment) throw new DomainError('ResourceNotFound');
+  if (payment.state === 'refund_pending') {
+    const existing = (
+      await sql<{
+        id: string;
+        amount_irr: string;
+        state: Schemas['PaymentRefundAdmin']['state'];
+        reason: string;
+        provider_refund_reference: string | null;
+        failure_code: string | null;
+        created_at: Date;
+        completed_at: Date | null;
+      }>`select id,amount_irr::text,state,reason,provider_refund_reference,failure_code,created_at,completed_at
+          from payment_refund where payment_id=${payment.id}`.execute(tx)
+    ).rows[0]!;
+    return refundView(payment.id, existing);
+  }
+  if (payment.state !== 'captured') throw new DomainError('InvalidStateTransition');
+
+  const prior = (
+    await sql<{
+      id: string;
+      amount_irr: string;
+      state: Schemas['PaymentRefundAdmin']['state'];
+      reason: string;
+      provider_refund_reference: string | null;
+      failure_code: string | null;
+      created_at: Date;
+      completed_at: Date | null;
+    }>`
+      select id,amount_irr::text,state,reason,provider_refund_reference,
+        failure_code,created_at,completed_at
+      from payment_refund where payment_id=${payment.id} for update
+    `.execute(tx)
+  ).rows[0];
+  if (prior) {
+    await sql`
+      update payment_refund
+      set state='pending',reason=${reason},provider_refund_reference=null,
+        failure_code=null,completed_at=null,
+        actor_principal_id=${actor.principalId},actor_service_code=${actor.serviceCode}
+      where id=${prior.id}
+    `.execute(tx);
+    await sql`
+      update payment set state='refund_pending',version=version+1,updated_at=now()
+      where id=${payment.id}
+    `.execute(tx);
+    await sql`
+      update commerce_order set payment_status='refund_pending',version=version+1,updated_at=now()
+      where id=${orderId}
+    `.execute(tx);
+    await audit(tx, actor, 'payment.refund.requested', 'Payment', payment.id, ['state'], reason);
+    const retried = (
+      await sql<{
+        id: string;
+        amount_irr: string;
+        state: Schemas['PaymentRefundAdmin']['state'];
+        reason: string;
+        provider_refund_reference: string | null;
+        failure_code: string | null;
+        created_at: Date;
+        completed_at: Date | null;
+      }>`
+        select id,amount_irr::text,state,reason,provider_refund_reference,
+          failure_code,created_at,completed_at
+        from payment_refund where id=${prior.id}
+      `.execute(tx)
+    ).rows[0]!;
+    return refundView(payment.id, retried);
+  }
+
+  const id = randomUUID();
+  const row = (
+    await sql<{
+      amount_irr: string;
+      state: Schemas['PaymentRefundAdmin']['state'];
+      reason: string;
+      provider_refund_reference: string | null;
+      failure_code: string | null;
+      created_at: Date;
+      completed_at: Date | null;
+    }>`
+      insert into payment_refund(
+        id,payment_id,amount_irr,reason,actor_principal_id,actor_service_code
+      ) values(
+        ${id},${payment.id},${payment.amount_irr},${reason},${actor.principalId},${actor.serviceCode}
+      )
+      returning amount_irr::text,state,reason,provider_refund_reference,failure_code,created_at,completed_at
+    `.execute(tx)
+  ).rows[0]!;
+  await sql`
+    update payment set state='refund_pending',version=version+1,updated_at=now()
+    where id=${payment.id}
+  `.execute(tx);
+  await sql`
+    update commerce_order set payment_status='refund_pending',version=version+1,updated_at=now()
+    where id=${orderId}
+  `.execute(tx);
+  await audit(tx, actor, 'payment.refund.requested', 'Payment', payment.id, ['state'], reason);
+  return refundView(payment.id, { id, ...row });
+}
+
+function refundView(
+  paymentId: string,
+  row: {
+    id: string;
+    amount_irr: string;
+    state: Schemas['PaymentRefundAdmin']['state'];
+    reason: string;
+    provider_refund_reference: string | null;
+    failure_code: string | null;
+    created_at: Date;
+    completed_at: Date | null;
+  },
+): Schemas['PaymentRefundAdmin'] {
+  return {
+    id: row.id,
+    paymentId,
+    amountIrr: String(row.amount_irr),
+    state: row.state,
+    reason: row.reason,
+    providerRefundReference: row.provider_refund_reference,
+    failureCode: row.failure_code,
+    createdAt: row.created_at.toISOString(),
+    completedAt: row.completed_at?.toISOString() ?? null,
+  };
+}
+
+export async function applyRefundProviderEvent(
+  tx: TransactionContext,
+  input: {
+    providerCode: string;
+    externalEventId: string;
+    refundId: string;
+    providerRefundReference: string;
+    outcome: 'succeeded' | 'failed';
+    payloadHash: string;
+    failureCode?: string | null;
+  },
+): Promise<Schemas['PaymentRefundAdmin']> {
+  const inserted = await sql<{ id: string }>`
+    insert into payment_refund_event(id,refund_id,provider_code,external_event_id,outcome,payload_hash)
+    values(
+      ${randomUUID()},${input.refundId},${input.providerCode},${input.externalEventId},
+      ${input.outcome},${input.payloadHash}
+    )
+    on conflict(provider_code,external_event_id) do nothing
+    returning id
+  `.execute(tx);
+
+  const refund = (
+    await sql<{
+      id: string;
+      payment_id: string;
+      amount_irr: string;
+      state: Schemas['PaymentRefundAdmin']['state'];
+      reason: string;
+      provider_refund_reference: string | null;
+      failure_code: string | null;
+      created_at: Date;
+      completed_at: Date | null;
+    }>`
+      select id,payment_id,amount_irr::text,state,reason,provider_refund_reference,
+        failure_code,created_at,completed_at
+      from payment_refund where id=${input.refundId} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!refund) throw new DomainError('ResourceNotFound');
+  if (!inserted.rows.length || refund.state === 'succeeded')
+    return refundView(refund.payment_id, refund);
+
+  const payment = (
+    await sql<{ order_id: string }>`
+      select order_id from payment where id=${refund.payment_id} for update
+    `.execute(tx)
+  ).rows[0]!;
+  const actor = serviceActor('payment-refund-provider.' + input.providerCode);
+
+  if (input.outcome === 'failed') {
+    await sql`
+      update payment_refund set state='failed',provider_refund_reference=${input.providerRefundReference},
+        failure_code=${input.failureCode ?? 'provider_failed'},completed_at=now()
+      where id=${refund.id}
+    `.execute(tx);
+    await sql`
+      update payment set state='captured',version=version+1,updated_at=now()
+      where id=${refund.payment_id}
+    `.execute(tx);
+    await sql`
+      update commerce_order set payment_status='paid',version=version+1,updated_at=now()
+      where id=${payment.order_id}
+    `.execute(tx);
+    await audit(
+      tx,
+      actor,
+      'payment.refund.failed',
+      'Payment',
+      refund.payment_id,
+      ['state'],
+      input.failureCode ?? null,
+    );
+    return (
+      await sql<{
+        id: string;
+        amount_irr: string;
+        state: Schemas['PaymentRefundAdmin']['state'];
+        reason: string;
+        provider_refund_reference: string | null;
+        failure_code: string | null;
+        created_at: Date;
+        completed_at: Date | null;
+      }>`select id,amount_irr::text,state,reason,provider_refund_reference,failure_code,created_at,completed_at
+          from payment_refund where id=${refund.id}`.execute(tx)
+    ).rows.map((row) => refundView(refund.payment_id, row))[0]!;
+  }
+
+  const order = (
+    await sql<{ reservation_id: string; status: string }>`
+      select reservation_id,status from commerce_order where id=${payment.order_id} for update
+    `.execute(tx)
+  ).rows[0]!;
+  await restoreCommittedReservation(tx, order.reservation_id);
+  await sql`
+    update payment_refund set state='succeeded',provider_refund_reference=${input.providerRefundReference},
+      failure_code=null,completed_at=now() where id=${refund.id}
+  `.execute(tx);
+  await sql`
+    update payment set state='refunded',version=version+1,updated_at=now()
+    where id=${refund.payment_id}
+  `.execute(tx);
+  await sql`
+    update commerce_order
+    set payment_status='refunded',status='cancelled',fulfillment_status='cancelled',
+      version=version+1,updated_at=now()
+    where id=${payment.order_id}
+  `.execute(tx);
+  if (order.status !== 'cancelled')
+    await sql`
+      insert into order_status_history(
+        id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code
+      ) values(
+        ${randomUUID()},${payment.order_id},${order.status},'cancelled',
+        'Refund succeeded',null,${actor.serviceCode}
+      )
+    `.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'payment.refunded',
+    'Payment',
+    refund.payment_id,
+    ['state'],
+    refund.reason,
+  );
+  await appendEvent(tx, actor, 'payment.refunded.v1', 'Payment', refund.payment_id, '1', {
+    paymentId: refund.payment_id,
+    orderId: payment.order_id,
+    refundId: refund.id,
+    providerCode: input.providerCode,
+  });
+  return (
+    await sql<{
+      id: string;
+      amount_irr: string;
+      state: Schemas['PaymentRefundAdmin']['state'];
+      reason: string;
+      provider_refund_reference: string | null;
+      failure_code: string | null;
+      created_at: Date;
+      completed_at: Date | null;
+    }>`select id,amount_irr::text,state,reason,provider_refund_reference,failure_code,created_at,completed_at
+        from payment_refund where id=${refund.id}`.execute(tx)
+  ).rows.map((row) => refundView(refund.payment_id, row))[0]!;
+}
+
 export async function listPayments(
   tx: TransactionContext,
   query: Record<string, unknown>,
@@ -333,5 +619,22 @@ export async function getPayment(
     createdAt: attempt.created_at.toISOString(),
     completedAt: attempt.completed_at?.toISOString() ?? null,
   }));
-  return { ...paymentView(row), attempts };
+  const refunds = (
+    await sql<{
+      id: string;
+      amount_irr: string;
+      state: Schemas['PaymentRefundAdmin']['state'];
+      reason: string;
+      provider_refund_reference: string | null;
+      failure_code: string | null;
+      created_at: Date;
+      completed_at: Date | null;
+    }>`
+      select id,amount_irr::text,state,reason,provider_refund_reference,failure_code,
+        created_at,completed_at
+      from payment_refund where payment_id=${id}
+      order by created_at desc,id desc
+    `.execute(tx)
+  ).rows.map((refund) => refundView(id, refund));
+  return { ...paymentView(row), attempts, refunds };
 }

@@ -10,6 +10,26 @@ export type ProviderStartResult = {
   redirectUrl: string;
 };
 
+export type ProviderRefundRequest = {
+  refundId: string;
+  paymentId: string;
+  providerReference: string;
+  amountIrr: string;
+  callbackUrl: string;
+};
+
+export type ProviderRefundStartResult = {
+  providerRefundReference: string;
+};
+
+export type VerifiedRefundEvent = {
+  externalEventId: string;
+  providerRefundReference: string;
+  outcome: 'succeeded' | 'failed';
+  payloadHash: string;
+  failureCode?: string | null;
+};
+
 export type VerifiedProviderEvent = {
   externalEventId: string;
   providerReference: string;
@@ -22,6 +42,11 @@ export interface PaymentProvider {
   readonly code: string;
   start(request: ProviderStartRequest): Promise<ProviderStartResult>;
   verifyCallback(headers: Record<string, string>, body: Uint8Array): Promise<VerifiedProviderEvent>;
+  refund(request: ProviderRefundRequest): Promise<ProviderRefundStartResult>;
+  verifyRefundCallback(
+    headers: Record<string, string>,
+    body: Uint8Array,
+  ): Promise<VerifiedRefundEvent>;
 }
 
 export class PaymentProviderRegistry {

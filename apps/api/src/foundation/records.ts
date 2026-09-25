@@ -47,6 +47,7 @@ const allowed = new Set([
   'order.created.v1',
   'payment.captured.v1',
   'payment.failed.v1',
+  'payment.refunded.v1',
 ]);
 const eventFields: Record<string, string[]> = {
   'catalog.product.published.v1': ['productId', 'productVersion', 'policyVersion', 'routeId'],
@@ -76,6 +77,7 @@ const eventFields: Record<string, string[]> = {
   'order.created.v1': ['orderId', 'orderNumber', 'reservationId'],
   'payment.captured.v1': ['paymentId', 'orderId', 'attemptId', 'providerCode'],
   'payment.failed.v1': ['paymentId', 'orderId', 'attemptId', 'providerCode'],
+  'payment.refunded.v1': ['paymentId', 'orderId', 'refundId', 'providerCode'],
 };
 export function validEvent(
   type: string,

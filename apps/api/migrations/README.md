@@ -5,3 +5,5 @@ Phase 05 adds five ordered, reviewed application migrations: identity/audit/outb
 Run `pnpm db:prepare` then `pnpm db:migrate` explicitly with the separate migrator configuration. Runtime startup never migrates or resets data. Correct deployed schemas through forward migrations; no destructive downgrade is supplied. The guarded integration validator tests zero-to-partial-to-latest, repeat no-op, append-only grants, and real runtime application boot in a fresh isolated schema. See [operations](../../../docs/implementation/phase-05-operations.md).
 
 Migration 0018 adds atomic Order creation and expiring Inventory reservations. Reservation lines are immutable and all hold/release/commit stock transitions are ledgered.
+
+Migration 0019 adds the provider-agnostic Payment/Attempt/Event state machine. Migration 0020 adds full-refund workflow state, refund event deduplication, and idempotent committed-inventory restoration.
