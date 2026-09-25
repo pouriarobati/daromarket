@@ -1,4 +1,5 @@
-:root {
+[Reading 1937 lines from line 1 (total: 1938 lines, 0 remaining)]
+
   font-family: Tahoma, Arial, system-ui, sans-serif;
   color: #30323d;
   background: #f4f4f6;
@@ -1935,4 +1936,47 @@ progress {
 .destructive-action-form__confirm input {
   flex: 0 0 auto;
   margin-top: 3px;
+}
+
+[executed on device: P-Robati (5122208d-19f6-4367-9404-3f3b646b5b34)]
+
+.collection-color-field {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+.collection-color-field input[type='color'] {
+  width: 3rem;
+  height: 2.75rem;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+.collection-color-preview {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+.collection-color-preview__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+.collection-color-preview__surface {
+  min-height: 9rem;
+  border: 1px solid var(--border, #d9dde5);
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  background-image: linear-gradient(45deg, #f2f2f2 25%, transparent 25%), linear-gradient(-45deg, #f2f2f2 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f2f2f2 75%), linear-gradient(-45deg, transparent 75%, #f2f2f2 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  overflow: hidden;
+}
+.collection-color-preview__surface span {
+  background: rgba(255,255,255,.88);
+  border-radius: .75rem;
+  padding: .55rem .9rem;
+  font-weight: 700;
 }

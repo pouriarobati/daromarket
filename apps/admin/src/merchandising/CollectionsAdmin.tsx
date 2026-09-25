@@ -16,6 +16,14 @@ import {
 } from './AdminUi.js';
 
 type S = components['schemas'];
+
+function CollectionColorPreview({ type, color, from, to, angle }: { type: 'none' | 'solid' | 'linear_gradient' | 'radial_gradient'; color: string; from: string; to: string; angle: number }) {
+  const background = type === 'solid' ? color
+    : type === 'linear_gradient' ? `linear-gradient(${angle}deg, ${from}, ${to})`
+    : type === 'radial_gradient' ? `radial-gradient(circle, ${from}, ${to})`
+    : 'transparent';
+  return <div className="collection-color-preview"><div className="collection-color-preview__label"><strong>پیش‌نمایش رنگ کالکشن</strong><span>{type === 'none' ? 'بدون پس‌زمینه' : type === 'solid' ? color : `${from} → ${to}`}</span></div><div className="collection-color-preview__surface" style={{ background }}><span>Product Collection</span></div></div>;
+}
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const sortModeLabels: Record<string, string> = {
   manual: 'ترتیب دستی',
@@ -100,6 +108,11 @@ export function CollectionsAdmin({
   const [subcategoryQuery, setSubcategoryQuery] = useState('');
   const [collectionQuery, setCollectionQuery] = useState('');
   const [searchQueryDraft, setSearchQueryDraft] = useState('');
+  const [backgroundType, setBackgroundType] = useState<'none' | 'solid' | 'linear_gradient' | 'radial_gradient'>('none');
+  const [backgroundColor, setBackgroundColor] = useState('#f3f4f6');
+  const [gradientFrom, setGradientFrom] = useState('#f3f4f6');
+  const [gradientTo, setGradientTo] = useState('#e5e7eb');
+  const [gradientAngle, setGradientAngle] = useState(135);
   const [sourceTab, setSourceTab] = useState<
     'products' | 'csv' | 'brand' | 'category' | 'subcategory' | 'collection' | 'search'
   >('products');
@@ -113,6 +126,11 @@ export function CollectionsAdmin({
     setCategoryIds(value.categoryIds);
     setCollectionIds(value.collectionIds);
     setSearchQueries(value.searchQueries);
+    setBackgroundType(value.backgroundType);
+    setBackgroundColor(value.backgroundColor ?? '#f3f4f6');
+    setGradientFrom(value.gradientFrom ?? '#f3f4f6');
+    setGradientTo(value.gradientTo ?? '#e5e7eb');
+    setGradientAngle(value.gradientAngle);
   }
 
   useEffect(() => {
@@ -227,12 +245,12 @@ export function CollectionsAdmin({
             <section className="editor-section">
               <h2>ظاهر کالکشن</h2>
               <div className="form-grid">
-                <label>نوع پس‌زمینه<select name="backgroundType" defaultValue="none"><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
-                <AdminInput name="backgroundColor" label="رنگ پس‌زمینه (#RRGGBB)" required={false} />
-                <AdminInput name="gradientFrom" label="رنگ شروع گرادیانت" required={false} />
-                <AdminInput name="gradientTo" label="رنگ پایان گرادیانت" required={false} />
-                <AdminInput name="gradientAngle" label="زاویه گرادیانت" type="number" defaultValue="135" required={false} />
+                <label>نوع پس‌زمینه<select name="backgroundType" value={backgroundType} onChange={(event) => setBackgroundType(event.target.value as typeof backgroundType)}><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
+                {backgroundType === 'solid' && <label>رنگ پس‌زمینه<div className="collection-color-field"><input type="color" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)} /><input name="backgroundColor" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label>}
+                {(backgroundType === 'linear_gradient' || backgroundType === 'radial_gradient') && <><label>رنگ شروع گرادیانت<div className="collection-color-field"><input type="color" value={gradientFrom} onChange={(event) => setGradientFrom(event.target.value)} /><input name="gradientFrom" value={gradientFrom} onChange={(event) => setGradientFrom(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label><label>رنگ پایان گرادیانت<div className="collection-color-field"><input type="color" value={gradientTo} onChange={(event) => setGradientTo(event.target.value)} /><input name="gradientTo" value={gradientTo} onChange={(event) => setGradientTo(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label></>}
+                {backgroundType === 'linear_gradient' && <label>زاویه گرادیانت<input name="gradientAngle" type="number" min="0" max="360" value={gradientAngle} onChange={(event) => setGradientAngle(Number(event.target.value))} /></label>}
               </div>
+              <CollectionColorPreview type={backgroundType} color={backgroundColor} from={gradientFrom} to={gradientTo} angle={gradientAngle} />
               {canUpload && <AdminFileInput name="leadImage" label="تصویر ابتدای پروداکت کالکشن (اختیاری)" accept="image/png,image/jpeg,image/webp" />}
             </section>
 
@@ -853,12 +871,11 @@ export function CollectionsAdmin({
             />
           </div>
           <section className="editor-section"><h2>ظاهر کالکشن</h2><div className="form-grid">
-            <label>نوع پس‌زمینه<select name="backgroundType" defaultValue={collection.backgroundType}><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
-            <AdminInput name="backgroundColor" label="رنگ پس‌زمینه (#RRGGBB)" defaultValue={collection.backgroundColor ?? ''} required={false} />
-            <AdminInput name="gradientFrom" label="رنگ شروع گرادیانت" defaultValue={collection.gradientFrom ?? ''} required={false} />
-            <AdminInput name="gradientTo" label="رنگ پایان گرادیانت" defaultValue={collection.gradientTo ?? ''} required={false} />
-            <AdminInput name="gradientAngle" label="زاویه گرادیانت" type="number" defaultValue={String(collection.gradientAngle)} required={false} />
-          </div>{canUpload && <AdminFileInput name="leadImage" label="تصویر ابتدای پروداکت کالکشن (اختیاری)" accept="image/png,image/jpeg,image/webp" />}</section>
+            <label>نوع پس‌زمینه<select name="backgroundType" value={backgroundType} onChange={(event) => setBackgroundType(event.target.value as typeof backgroundType)}><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
+            {backgroundType === 'solid' && <label>رنگ پس‌زمینه<div className="collection-color-field"><input type="color" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)} /><input name="backgroundColor" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label>}
+            {(backgroundType === 'linear_gradient' || backgroundType === 'radial_gradient') && <><label>رنگ شروع گرادیانت<div className="collection-color-field"><input type="color" value={gradientFrom} onChange={(event) => setGradientFrom(event.target.value)} /><input name="gradientFrom" value={gradientFrom} onChange={(event) => setGradientFrom(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label><label>رنگ پایان گرادیانت<div className="collection-color-field"><input type="color" value={gradientTo} onChange={(event) => setGradientTo(event.target.value)} /><input name="gradientTo" value={gradientTo} onChange={(event) => setGradientTo(event.target.value)} pattern="^#[0-9A-Fa-f]{6}$" /></div></label></>}
+            {backgroundType === 'linear_gradient' && <label>زاویه گرادیانت<input name="gradientAngle" type="number" min="0" max="360" value={gradientAngle} onChange={(event) => setGradientAngle(Number(event.target.value))} /></label>}
+          </div><CollectionColorPreview type={backgroundType} color={backgroundColor} from={gradientFrom} to={gradientTo} angle={gradientAngle} />{canUpload && <AdminFileInput name="leadImage" label="تصویر ابتدای پروداکت کالکشن (اختیاری)" accept="image/png,image/jpeg,image/webp" />}</section>
           <label className="checkbox-row">
             <input
               type="checkbox"
