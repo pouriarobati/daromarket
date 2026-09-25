@@ -1,23 +1,78 @@
-import { useEffect, useState, useId, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, useId, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { AdminShell } from './AdminShell.js';
 import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
-import { BrandEditor } from './merchandising/BrandEditor.js';
-import { CollectionsAdmin } from './merchandising/CollectionsAdmin.js';
-import { BannerAdmin, LandingAdmin } from './merchandising/ContentResources.js';
-import { BannerListsAdmin } from './merchandising/BannerListsAdmin.js';
-import { HomeTemplateEditor } from './merchandising/HomeTemplateEditor.js';
-import { PromotionsAdmin } from './marketing/PromotionsAdmin.js';
-import { OrdersAdmin } from './OrdersAdmin.js';
-import { NotificationCenter } from './NotificationCenter.js';
-import { Customer360 } from './Customer360.js';
-import { ImportExportCenter } from './operations/ImportExportCenter.js';
-import { SeoControlCenter } from './seo/SeoControlCenter.js';
-import { InventoryLedger } from './inventory/InventoryLedger.js';
-import { PricingCenter } from './pricing/PricingCenter.js';
-import { AuditLogCenter } from './operations/AuditLogCenter.js';
+const BrandEditor = lazy(() =>
+  import('./merchandising/BrandEditor.js').then((module) => ({ default: module.BrandEditor })),
+);
+const CollectionsAdmin = lazy(() =>
+  import('./merchandising/CollectionsAdmin.js').then((module) => ({
+    default: module.CollectionsAdmin,
+  })),
+);
+const BannerAdmin = lazy(() =>
+  import('./merchandising/ContentResources.js').then((module) => ({
+    default: module.BannerAdmin,
+  })),
+);
+const LandingAdmin = lazy(() =>
+  import('./merchandising/ContentResources.js').then((module) => ({
+    default: module.LandingAdmin,
+  })),
+);
+const BannerListsAdmin = lazy(() =>
+  import('./merchandising/BannerListsAdmin.js').then((module) => ({
+    default: module.BannerListsAdmin,
+  })),
+);
+const HomeTemplateEditor = lazy(() =>
+  import('./merchandising/HomeTemplateEditor.js').then((module) => ({
+    default: module.HomeTemplateEditor,
+  })),
+);
+const PromotionsAdmin = lazy(() =>
+  import('./marketing/PromotionsAdmin.js').then((module) => ({
+    default: module.PromotionsAdmin,
+  })),
+);
+const OrdersAdmin = lazy(() =>
+  import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
+);
+const NotificationCenter = lazy(() =>
+  import('./NotificationCenter.js').then((module) => ({
+    default: module.NotificationCenter,
+  })),
+);
+const Customer360 = lazy(() =>
+  import('./Customer360.js').then((module) => ({ default: module.Customer360 })),
+);
+const ImportExportCenter = lazy(() =>
+  import('./operations/ImportExportCenter.js').then((module) => ({
+    default: module.ImportExportCenter,
+  })),
+);
+const SeoControlCenter = lazy(() =>
+  import('./seo/SeoControlCenter.js').then((module) => ({
+    default: module.SeoControlCenter,
+  })),
+);
+const InventoryLedger = lazy(() =>
+  import('./inventory/InventoryLedger.js').then((module) => ({
+    default: module.InventoryLedger,
+  })),
+);
+const PricingCenter = lazy(() =>
+  import('./pricing/PricingCenter.js').then((module) => ({
+    default: module.PricingCenter,
+  })),
+);
+const AuditLogCenter = lazy(() =>
+  import('./operations/AuditLogCenter.js').then((module) => ({
+    default: module.AuditLogCenter,
+  })),
+);
 import { AdminFileInput, SearchToolbar, StatusBadge } from './merchandising/AdminUi.js';
 type S = components['schemas'];
 const reason = 'Staff catalog maintenance';
@@ -296,7 +351,15 @@ export function CommerceApp() {
         )
       }
     >
-      {page}
+      <Suspense
+        fallback={
+          <div className="empty-state" role="status" aria-live="polite">
+            در حال بارگذاری بخش مدیریت…
+          </div>
+        }
+      >
+        {page}
+      </Suspense>
     </AdminShell>
   );
 }
