@@ -752,24 +752,29 @@ function Catalog({
     setNext(result.pageInfo.nextCursor);
     setSearch(q);
   }
-  async function refresh() {
+  async function refresh(productQuery = search) {
     if ((section === 'products' || section === 'brands') && can('catalog.brand.read')) {
       const items = (await api.call('admin.brand.list', { query: { limit: 100 } })).items;
-      setBrands((previous) => [
-        ...items,
-        ...previous.filter((b) => !items.some((i) => i.id === b.id)),
-      ]);
+      setBrands(items);
     }
     if ((section === 'products' || section === 'categories') && can('catalog.category.read')) {
       const r = await api.request('admin.category.list', { query: { limit: 100 } });
       setCategories(r.body.items);
       setCategoryStructure(r.headers.get('x-owner-version') ?? '');
     }
-    if (section === 'products' && can('catalog.product.read')) await browse();
+    if (section === 'products' && can('catalog.product.read')) await browse(productQuery);
   }
   useEffect(() => {
-    void refresh().catch(() => setError('دریافت کاتالوگ انجام نشد.'));
-  }, []);
+    setError('');
+    setSearch('');
+    setNext(null);
+    setSelectedProducts({});
+    setBulkMessage('');
+    if (section === 'products') setProducts([]);
+    if (section === 'brands') setBrands([]);
+    if (section === 'categories') setCategories([]);
+    void refresh('').catch(() => setError('دریافت کاتالوگ انجام نشد.'));
+  }, [section]);
   return (
     <div className={'catalog catalog--' + section}>
       <div className="page-header">
