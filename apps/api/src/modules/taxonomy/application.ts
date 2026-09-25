@@ -236,13 +236,34 @@ export async function archiveCategory(
   const before = await getCategory(tx, id);
   requireVersion(before.version, expected);
   if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
-  const hasActiveChildren = requiredRow((await sql<{ value: boolean }>`select exists(select 1 from category where parent_id=${id} and status='active') value`.execute(tx)).rows[0]).value;
-  if (hasActiveChildren) throw new DomainError('Conflict', { reasonCode: 'CategoryHasActiveChildren' });
-  await sql`update category set status='archived',version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+  const subtree = (
+    await sql<{ id: string; status: string; depth: number }>`with recursive tree as (
+      select id,parent_id,status,0 depth from category where id=${id}
+      union all
+      select c.id,c.parent_id,c.status,t.depth+1 from category c join tree t on c.parent_id=t.id
+    )
+    select c.id,c.status,t.depth from category c join tree t on t.id=c.id
+    order by t.depth desc,c.id for update of c`.execute(tx)
+  ).rows;
+  const activeIds = subtree.filter((row) => row.status === 'active').map((row) => row.id);
+  if (!activeIds.includes(id)) throw new DomainError('InvalidStateTransition');
+  const archived = (
+    await sql<{ id: string; version: string }>`update category
+      set status='archived',archived_at=now(),version=version+1,updated_at=now(),updated_by=${actor.principalId}
+      where id in (${sql.join(activeIds)}) and status='active'
+      returning id,version::text`.execute(tx)
+  ).rows;
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
   const after = await getCategory(tx, id);
-  await audit(tx, actor, 'catalog.category.archive', 'Category', id, ['status'], reason);
-  await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, { categoryId: id, categoryVersion: after.version, structureVersion: after.structureVersion, changedFieldCodes: ['status'] });
+  for (const row of archived) {
+    await audit(tx, actor, 'catalog.category.archive', 'Category', row.id, ['status'], reason);
+    await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', row.id, row.version, {
+      categoryId: row.id,
+      categoryVersion: row.version,
+      structureVersion: after.structureVersion,
+      changedFieldCodes: ['status'],
+    });
+  }
   return after;
 }
 
