@@ -4101,6 +4101,10 @@ export interface components {
         };
         OrderAdminPage: {
             items: components["schemas"]["OrderAdmin"][];
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         OrderTransition: {
             /** @enum {string} */
@@ -19290,9 +19294,10 @@ export interface operations {
     "admin.order.list": {
         parameters: {
             query?: {
-                limit?: number;
                 q?: string;
                 status?: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
+                limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
