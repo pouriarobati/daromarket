@@ -4196,6 +4196,10 @@ export interface components {
         };
         CustomerAdminPage: {
             items: components["schemas"]["CustomerSummaryAdmin"][];
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         /** @enum {string} */
         CartIssueCode: "product_unpublished" | "sku_unavailable" | "unpriced" | "insufficient_inventory";
@@ -19999,6 +20003,7 @@ export interface operations {
                 q?: string;
                 status?: "active" | "blocked";
                 limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;

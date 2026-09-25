@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import { DomainError } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
+import type { CursorPosition } from '../../foundation/cursor.js';
 
 type CustomerRow = {
   principal_id: string;
@@ -39,12 +40,19 @@ function summary(row: CustomerRow): Schemas['CustomerSummaryAdmin'] {
   };
 }
 
+export type CustomerListResult = {
+  items: Schemas['CustomerSummaryAdmin'][];
+  hasNextPage: boolean;
+  nextPosition: CursorPosition | null;
+};
+
 export async function listCustomers(
   tx: TransactionContext,
   query: Record<string, unknown>,
   piiAllowed: boolean,
-): Promise<Schemas['CustomerAdminPage']> {
-  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 50;
+  position: CursorPosition | null,
+): Promise<CustomerListResult> {
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
   const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
   const status = typeof query['status'] === 'string' ? query['status'] : '';
   const rows = (
@@ -57,11 +65,24 @@ export async function listCustomers(
           or coalesce(email,'') ilike '%' || ${q} || '%'
         )))
         and (${status}='' or status=${status})
+        ${
+          position
+            ? sql`and (created_at,principal_id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
+            : sql``
+        }
       order by created_at desc,principal_id desc
-      limit ${limit}
+      limit ${limit + 1}
     `.execute(tx)
   ).rows;
-  return { items: rows.map(summary) };
+  const hasNextPage = rows.length > limit;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  return {
+    items: visible.map(summary),
+    hasNextPage,
+    nextPosition:
+      hasNextPage && last ? { id: last.principal_id, sort: last.created_at.toISOString() } : null,
+  };
 }
 
 export async function getCustomer360(

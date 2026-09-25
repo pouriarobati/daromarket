@@ -200,14 +200,39 @@ export function registerCommerce(
       }
       case 'admin.payment.get':
         return { body: await payment.getPayment(tx, id) };
-      case 'admin.customer.list':
+      case 'admin.customer.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+        const status = typeof query['status'] === 'string' ? query['status'] : '';
+        const piiAllowed = context.capabilities.includes('customer.pii.read');
+        const codec = cursorCodec(
+          security.key,
+          context.principalId +
+            ':admin.customer.list:' +
+            q +
+            ':' +
+            status +
+            ':' +
+            limit +
+            ':' +
+            String(piiAllowed),
+        );
+        const listed = await customer.listCustomers(
+          tx,
+          query,
+          piiAllowed,
+          codec.decode(query['cursor']),
+        );
         return {
-          body: await customer.listCustomers(
-            tx,
-            query,
-            context.capabilities.includes('customer.pii.read'),
-          ),
+          body: {
+            items: listed.items,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
         };
+      }
       case 'admin.customer.get':
         return {
           body: await customer.getCustomer360(

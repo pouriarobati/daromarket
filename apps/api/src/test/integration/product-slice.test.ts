@@ -1437,6 +1437,21 @@ await test(
         (await request('GET', '/api/v1/admin/payments?limit=1&cursor=invalid')).statusCode,
         400,
       );
+      const customerPage = await ok(
+        'CustomerAdminPage',
+        'GET',
+        '/api/v1/admin/customers?limit=1',
+      );
+      assert.ok(customerPage.items.length <= 1);
+      assert.equal(typeof customerPage.pageInfo.hasNextPage, 'boolean');
+      assert.ok(
+        customerPage.pageInfo.nextCursor === null ||
+          typeof customerPage.pageInfo.nextCursor === 'string',
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/admin/customers?limit=1&cursor=invalid')).statusCode,
+        400,
+      );
       const orderPage = await ok(
         'OrderAdminPage',
         'GET',
