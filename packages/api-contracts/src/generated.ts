@@ -3391,6 +3391,13 @@ export interface components {
             categoryIds: string[];
             collectionIds: string[];
             searchQueries: string[];
+            /** @enum {string} */
+            backgroundType?: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor?: string | null;
+            gradientFrom?: string | null;
+            gradientTo?: string | null;
+            gradientAngle?: number;
+            leadMediaAssetId?: string | null;
         };
         ProductCollectionPatch: {
             adminName?: string;
@@ -3403,6 +3410,13 @@ export interface components {
             productIds?: string[];
             brandIds?: string[];
             categoryIds?: string[];
+            /** @enum {string} */
+            backgroundType?: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor?: string | null;
+            gradientFrom?: string | null;
+            gradientTo?: string | null;
+            gradientAngle?: number;
+            leadMediaAssetId?: string | null;
         };
         ProductCollectionSelection: {
             productIds: string[];
@@ -3433,6 +3447,13 @@ export interface components {
             updatedAt: string;
             collectionIds: string[];
             searchQueries: string[];
+            /** @enum {string} */
+            backgroundType: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor: string | null;
+            gradientFrom: string | null;
+            gradientTo: string | null;
+            gradientAngle: number;
+            leadMediaAssetId: string | null;
         };
         ProductCollectionAdminPage: {
             items: components["schemas"]["ProductCollectionAdmin"][];
@@ -3498,27 +3519,21 @@ export interface components {
         };
         MerchandisingLandingCreate: {
             adminName: string;
-            title: string;
-            subtitle?: string | null;
-            mediaAssetId?: string | null;
-            targetPath: string;
+            displayName?: string | null;
+            items: components["schemas"]["MerchandisingLandingItemWrite"][];
         };
         MerchandisingLandingPatch: {
             adminName?: string;
-            title?: string;
-            subtitle?: string | null;
-            mediaAssetId?: string | null;
-            targetPath?: string;
+            displayName?: string | null;
+            items?: components["schemas"]["MerchandisingLandingItemWrite"][];
         };
         MerchandisingLandingAdmin: {
             /** Format: uuid */
             id: string;
             version: string;
             adminName: string;
-            title: string;
-            subtitle: string | null;
-            mediaAssetId: string | null;
-            targetPath: string;
+            displayName: string | null;
+            items: components["schemas"]["MerchandisingLandingItemAdmin"][];
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             /** Format: date-time */
@@ -3622,6 +3637,7 @@ export interface components {
             landings: components["schemas"]["HomeLandingView"][];
             brands: components["schemas"]["HomeBrandView"][];
             categories: components["schemas"]["HomeCategoryView"][];
+            collectionVisual: components["schemas"]["ProductCollectionVisual"] | null;
         };
         HomePageView: {
             sections: components["schemas"]["HomeSectionView"][];
@@ -3656,17 +3672,16 @@ export interface components {
             id: string;
             version: string;
             adminName: string;
-            title: string;
             subtitle: string | null;
             mediaAssetId: string | null;
-            targetPath: string;
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-            media: components["schemas"]["MediaView"] | null;
+            displayName: string | null;
+            itemCount: number;
         };
         ProductOnboardingCreate: {
             title: string;
@@ -4567,6 +4582,36 @@ export interface components {
         CategoryDeleteView: {
             /** @constant */
             deleted: true;
+        };
+        MerchandisingLandingItemWrite: {
+            /** @enum {string} */
+            targetType: "brand" | "category" | "product_collection";
+            /** Format: uuid */
+            targetId: string;
+            title?: string | null;
+            /** Format: uuid */
+            mediaAssetId: string;
+        };
+        MerchandisingLandingItemAdmin: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            targetType: "brand" | "category" | "product_collection";
+            /** Format: uuid */
+            targetId: string;
+            title: string | null;
+            /** Format: uuid */
+            mediaAssetId: string;
+            position: number;
+        };
+        ProductCollectionVisual: {
+            /** @enum {string} */
+            backgroundType: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor: string | null;
+            gradientFrom: string | null;
+            gradientTo: string | null;
+            gradientAngle: number;
+            leadMedia: components["schemas"]["MediaView"] | null;
         };
     };
     responses: never;

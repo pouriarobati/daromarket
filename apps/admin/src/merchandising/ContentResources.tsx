@@ -463,253 +463,53 @@ export function BannerAdmin({
   );
 }
 
-export function LandingAdmin({
-  capabilities,
-  id,
-  create = false,
-}: {
-  capabilities: string[];
-  id?: string;
-  create?: boolean;
-}) {
-  const navigate = useNavigate();
-  const [items, setItems] = useState<S['MerchandisingLandingListItem'][]>([]);
-  const [item, setItem] = useState<S['MerchandisingLandingAdmin']>();
-  const [error, setError] = useState('');
-  const canEdit = capabilities.includes('content.edit');
-  const canPublish = capabilities.includes('content.publish');
-  const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
+type LandingBuilderItem={key:string;targetType:'brand'|'category'|'product_collection';targetId:string;targetLabel:string;title:string;mediaAssetId:string|null;file:File|null};
 
-  async function refreshList(search = '') {
-    setItems(await allLandings(search));
-  }
-  async function refreshItem() {
-    if (id) setItem(await api.call('admin.landing.get', { params: { id } }));
-  }
+export function LandingAdmin({capabilities,id,create=false}:{capabilities:string[];id?:string;create?:boolean}) {
+  const navigate=useNavigate();
+  const [items,setItems]=useState<S['MerchandisingLandingListItem'][]>([]);
+  const [item,setItem]=useState<S['MerchandisingLandingAdmin']>();
+  const [builder,setBuilder]=useState<LandingBuilderItem[]>([]);
+  const [error,setError]=useState('');
+  const [targetType,setTargetType]=useState<LandingBuilderItem['targetType']>('brand');
+  const [targetQuery,setTargetQuery]=useState('');
+  const [targetOptions,setTargetOptions]=useState<DynamicTargetOption[]>([]);
+  const [targetId,setTargetId]=useState('');
+  const [itemTitle,setItemTitle]=useState('');
+  const [itemFile,setItemFile]=useState<File|null>(null);
+  const [editingKey,setEditingKey]=useState<string|null>(null);
+  const [dragKey,setDragKey]=useState<string|null>(null);
+  const canEdit=capabilities.includes('content.edit'),canPublish=capabilities.includes('content.publish');
+  const canUpload=capabilities.includes('media.upload')&&capabilities.includes('media.manage');
 
-  useEffect(() => {
-    const action = id ? refreshItem() : create ? Promise.resolve() : refreshList();
-    void action.catch((reason) => setError(errorMessage(reason)));
-  }, [id, create]);
+  async function refreshList(search=''){setItems(await allLandings(search));}
+  async function refreshItem(){if(!id)return;const value=await api.call('admin.landing.get',{params:{id}});setItem(value);setBuilder(value.items.map(x=>({key:x.id,targetType:x.targetType,targetId:x.targetId,targetLabel:x.targetId,title:x.title??'',mediaAssetId:x.mediaAssetId,file:null})));}
+  useEffect(()=>{void (id?refreshItem():create?Promise.resolve():refreshList()).catch(r=>setError(errorMessage(r)));},[id,create]);
 
-  if (!id && !create)
-    return (
-      <>
-        <div className="page-header">
-          <div>
-            <p className="breadcrumb">محتوا / لندینگ‌ها</p>
-            <h1>مدیریت لندینگ‌ها</h1>
-            <p>مقصدهای قابل استفاده در Landing Row و سایر placementهای محتوایی.</p>
-          </div>
-        </div>
-        {error && <p role="alert">{error}</p>}
-        <SearchToolbar
-          placeholder="جستجو در نام لندینگ"
-          onSearch={refreshList}
-          actions={
-            canEdit ? (
-              <Link className="button button--primary" to="/merchandising/landings/new">
-                + ایجاد لندینگ
-              </Link>
-            ) : undefined
-          }
-        />
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>شناسه</th>
-                <th>عنوان</th>
-                <th>تصویر</th>
-                <th>وضعیت</th>
-                <th>مسیر</th>
-                <th>آخرین تغییر</th>
-                <th>عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((landing) => {
-                const src = previewUrl(landing.media);
-                return (
-                  <tr key={landing.id}>
-                    <td>
-                      <code>{landing.id.slice(0, 8)}</code>
-                    </td>
-                    <td>
-                      <b>{landing.adminName}</b>
-                      <small>{landing.title}</small>
-                    </td>
-                    <td>
-                      {src ? (
-                        <img
-                          className="table-thumbnail"
-                          src={src}
-                          alt={landing.title}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="table-thumbnail table-thumbnail--empty">—</span>
-                      )}
-                    </td>
-                    <td>
-                      <StatusBadge status={landing.status} />
-                    </td>
-                    <td>
-                      <code dir="ltr">{landing.targetPath}</code>
-                    </td>
-                    <td>{dateFa(landing.updatedAt)}</td>
-                    <td>
-                      <Link className="table-action" to={'/merchandising/landings/' + landing.id}>
-                        ویرایش
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-              {!items.length && (
-                <tr>
-                  <td colSpan={7}>
-                    <div className="table-empty">لندینگی پیدا نشد.</div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </>
-    );
+  if(!id&&!create) return <><div className="page-header"><div><p className="breadcrumb">محتوا / لندینگ رو</p><h1>Landing Row</h1><p>ردیف‌های مستقل شامل Brand Page، Category و Product Collection.</p></div></div>{error&&<p role="alert">{error}</p>}<SearchToolbar placeholder="جستجو در نام لندینگ رو" onSearch={refreshList} actions={canEdit?<Link className="button button--primary" to="/merchandising/landings/new">+ ایجاد Landing Row</Link>:undefined}/><div className="data-table-wrap"><table className="data-table"><thead><tr><th>نام ادمین</th><th>عنوان نمایشی</th><th>آیتم‌ها</th><th>وضعیت</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><b>{x.adminName}</b></td><td>{x.displayName??'—'}</td><td>{x.itemCount}</td><td><StatusBadge status={x.status}/></td><td>{dateFa(x.updatedAt)}</td><td><Link className="table-action" to={'/merchandising/landings/'+x.id}>ویرایش</Link></td></tr>)}</tbody></table></div></>;
 
-  if (id && !item)
-    return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت لندینگ…'}</p>;
+  if(id&&!item)return <p role={error?'alert':'status'}>{error||'در حال دریافت Landing Row…'}</p>;
+  const current=item;
+  const reset=()=>{setEditingKey(null);setTargetType('brand');setTargetId('');setTargetQuery('');setTargetOptions([]);setItemTitle('');setItemFile(null);};
+  const addOrEdit=()=>{if(!targetId)throw new Error('Target required');if(!editingKey&&!itemFile)throw new Error('Image required');const label=targetOptions.find(x=>x.id===targetId)?.label??targetId;setBuilder(list=>{const value:LandingBuilderItem={key:editingKey??crypto.randomUUID(),targetType,targetId,targetLabel:label,title:itemTitle,mediaAssetId:editingKey?list.find(x=>x.key===editingKey)?.mediaAssetId??null:null,file:itemFile??(editingKey?list.find(x=>x.key===editingKey)?.file??null:null)};return editingKey?list.map(x=>x.key===editingKey?value:x):[...list,value];});reset();};
 
-  const editing = Boolean(id);
-  const current = item;
-
-  return (
-    <>
-      <div className="page-header">
-        <div>
-          <p className="breadcrumb">لندینگ‌ها / {editing ? 'ویرایش' : 'ایجاد'}</p>
-          <h1>{editing ? current!.adminName : 'ایجاد لندینگ'}</h1>
-          {current && (
-            <div className="status-row">
-              <StatusBadge status={current.status} />
-            </div>
-          )}
-        </div>
-        <Link className="button" to="/merchandising/landings">
-          بازگشت به لیست
-        </Link>
-      </div>
-
-      {error && <p role="alert">{error}</p>}
-
-      {canEdit && (!current || current.status !== 'archived') && (
-        <AdminForm
-          key={current?.version ?? 'new-landing'}
-          label={editing ? 'ذخیره تغییرات لندینگ' : 'ایجاد لندینگ'}
-          action={async (data) => {
-            const file = data.get('image');
-            let mediaAssetId = current?.mediaAssetId ?? null;
-            if (file instanceof File && file.size) {
-              if (!canUpload) throw new Error('Media permission required');
-              mediaAssetId = await uploadReadyMedia(file);
-            }
-            if (!editing) {
-              const created = await api.call('admin.landing.create', {
-                body: {
-                  adminName: fieldText(data, 'adminName'),
-                  title: fieldText(data, 'title'),
-                  subtitle: fieldText(data, 'subtitle') || null,
-                  targetPath: fieldText(data, 'targetPath'),
-                  ...(mediaAssetId ? { mediaAssetId } : {}),
-                },
-              });
-              await navigate('/merchandising/landings/' + created.id);
-              return;
-            }
-            setItem(
-              await api.call('admin.landing.update', {
-                params: { id: current!.id },
-                version: current!.version,
-                body: {
-                  adminName: fieldText(data, 'adminName'),
-                  title: fieldText(data, 'title'),
-                  subtitle: fieldText(data, 'subtitle') || null,
-                  targetPath: fieldText(data, 'targetPath'),
-                  mediaAssetId,
-                },
-              }),
-            );
-          }}
-        >
-          <div className="form-grid">
-            <AdminInput
-              name="adminName"
-              label="نام داخلی"
-              defaultValue={current?.adminName ?? ''}
-            />
-            <AdminInput name="title" label="عنوان نمایشی" defaultValue={current?.title ?? ''} />
-            <AdminInput
-              name="subtitle"
-              label="زیرعنوان (اختیاری)"
-              defaultValue={current?.subtitle ?? ''}
-              required={false}
-            />
-            <AdminInput
-              name="targetPath"
-              label="مسیر لندینگ"
-              defaultValue={current?.targetPath ?? ''}
-            />
-          </div>
-          {canUpload && (
-            <AdminFileInput
-              name="image"
-              label="تصویر (اختیاری)"
-              accept="image/png,image/jpeg,image/webp"
-            />
-          )}
-        </AdminForm>
-      )}
-
-      {current && (
-        <section className="editor-danger-zone">
-          <h2>وضعیت لندینگ</h2>
-          <div className="action-row">
-            {current.status === 'draft' && canPublish && (
-              <AsyncActionButton
-                label="فعال کردن"
-                className="button button--primary"
-                action={async () => {
-                  setItem(
-                    await api.call('admin.landing.activate', {
-                      params: { id: current.id },
-                      version: current.version,
-                      body: { reason: 'Landing approved for merchandising' },
-                    }),
-                  );
-                }}
-              />
-            )}
-            {current.status !== 'archived' && canEdit && (
-              <AsyncActionButton
-                label="آرشیو لندینگ"
-                className="button button--danger"
-                confirmText="لندینگ آرشیو شود؟ اگر در Home منتشرشده استفاده شده باشد عملیات رد می‌شود."
-                action={async () => {
-                  setItem(
-                    await api.call('admin.landing.archive', {
-                      params: { id: current.id },
-                      version: current.version,
-                      body: { reason: 'Landing retired' },
-                    }),
-                  );
-                }}
-              />
-            )}
-          </div>
-        </section>
-      )}
-    </>
-  );
+  return <><div className="page-header"><div><p className="breadcrumb">Landing Row / {id?'ویرایش':'ایجاد'}</p><h1>{current?.adminName??'ایجاد Landing Row'}</h1>{current&&<StatusBadge status={current.status}/>}</div><Link className="button" to="/merchandising/landings">بازگشت</Link></div>{error&&<p role="alert">{error}</p>}
+  {canEdit&&(!current||current.status!=='archived')&&<AdminForm key={current?.version??'new'} label={id?'ذخیره Landing Row':'ایجاد Landing Row'} action={async data=>{
+    const written=[] as S['MerchandisingLandingItemWrite'][];
+    for(const x of builder){let mediaAssetId=x.mediaAssetId;if(x.file)mediaAssetId=await uploadReadyMedia(x.file);if(!mediaAssetId)throw new Error('Image required');written.push({targetType:x.targetType,targetId:x.targetId,title:x.title.trim()||null,mediaAssetId});}
+    if(!written.length)throw new Error('At least one item required');
+    const body={adminName:fieldText(data,'adminName'),displayName:fieldText(data,'displayName')||null,items:written};
+    if(!id){const created=await api.call('admin.landing.create',{body});await navigate('/merchandising/landings/'+created.id);return;}
+    const updated=await api.call('admin.landing.update',{params:{id},version:current!.version,body});setItem(updated);setBuilder(updated.items.map(x=>({key:x.id,targetType:x.targetType,targetId:x.targetId,targetLabel:x.targetId,title:x.title??'',mediaAssetId:x.mediaAssetId,file:null})));
+  }}>
+    <section className="editor-section"><h2>اطلاعات Landing Row</h2><div className="form-grid"><AdminInput name="adminName" label="عنوان Landing Row در پنل ادمین" defaultValue={current?.adminName??''}/><AdminInput name="displayName" label="عنوان نمایشی Landing Row سمت کاربر (اختیاری)" defaultValue={current?.displayName??''} required={false}/></div></section>
+    <section className="editor-section"><h2>{editingKey?'ویرایش آیتم':'افزودن آیتم'}</h2><div className="form-grid"><label>نوع آیتم<select value={targetType} onChange={e=>{setTargetType(e.target.value as LandingBuilderItem['targetType']);setTargetId('');setTargetOptions([]);}}><option value="brand">Brand Page</option><option value="category">Category</option><option value="product_collection">Product Collection</option></select></label><label>تایتل آیتم (اختیاری)<input name="_itemTitle" value={itemTitle} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setItemTitle(e.target.value)} /></label></div>
+      <div className="inline-search"><input type="search" value={targetQuery} onChange={e=>setTargetQuery(e.target.value)} placeholder="جستجوی مقصد"/><button type="button" onClick={()=>void searchDynamicTargets(targetType,targetQuery).then(setTargetOptions)}>جستجو</button></div>
+      <label>مقصد<select value={targetId} onChange={e=>setTargetId(e.target.value)}><option value="">انتخاب کنید</option>{targetOptions.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+      {canUpload&&<label>تصویر آیتم<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setItemFile(e.target.files?.[0]??null)}/></label>}
+      <div className="action-row"><button type="button" className="button button--primary" onClick={()=>{try{addOrEdit()}catch(e){setError(errorMessage(e));}}}>{editingKey?'ثبت ویرایش آیتم':'افزودن به Landing Row'}</button>{editingKey&&<button type="button" className="button" onClick={reset}>انصراف</button>}</div>
+    </section>
+    <section className="editor-section"><h2>آیتم‌های Landing Row</h2><p>برای تغییر ترتیب، آیتم‌ها را Drag & Drop کنید.</p><div className="selection-list">{builder.map((x,index)=><div key={x.key} className="selection-list__item" draggable onDragStart={()=>setDragKey(x.key)} onDragOver={e=>e.preventDefault()} onDrop={()=>{if(!dragKey||dragKey===x.key)return;setBuilder(list=>{const from=list.findIndex(v=>v.key===dragKey),to=list.findIndex(v=>v.key===x.key),next=[...list];const [m]=next.splice(from,1);if(m)next.splice(to,0,m);return next;});setDragKey(null);}}><span><b>{index+1}. {x.title||x.targetLabel}</b><small>{dynamicTargetLabels[x.targetType]} · {x.file?.name??(x.mediaAssetId?'تصویر ثبت شده':'بدون تصویر')}</small></span><div><button type="button" onClick={()=>{setEditingKey(x.key);setTargetType(x.targetType);setTargetId(x.targetId);setTargetOptions([{id:x.targetId,label:x.targetLabel}]);setItemTitle(x.title);setItemFile(x.file);}}>ویرایش</button><button type="button" onClick={()=>setBuilder(v=>v.filter(i=>i.key!==x.key))}>حذف</button></div></div>)}</div></section>
+  </AdminForm>}
+  {current&&<section className="editor-danger-zone"><h2>وضعیت Landing Row</h2><div className="action-row">{current.status==='draft'&&canPublish&&<AsyncActionButton label="فعال کردن" className="button button--primary" action={async()=>setItem(await api.call('admin.landing.activate',{params:{id:current.id},version:current.version,body:{reason:'Landing row approved'}}))}/>} {current.status!=='archived'&&canEdit&&<AsyncActionButton label="آرشیو" className="button button--danger" action={async()=>setItem(await api.call('admin.landing.archive',{params:{id:current.id},version:current.version,body:{reason:'Landing row retired'}}))}/>}</div></section>}</>;
 }

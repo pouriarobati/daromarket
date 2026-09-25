@@ -14,6 +14,7 @@ const emptySection = {
   landings: [],
   brands: [],
   categories: [],
+  collectionVisual: null,
 } satisfies Omit<HomeSection, 'sectionType' | 'title'>;
 
 function render(home: HomePageView) {

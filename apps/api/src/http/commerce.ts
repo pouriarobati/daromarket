@@ -498,14 +498,14 @@ export function registerCommerce(
         };
       case 'admin.landing.create': {
         const value = input('MerchandisingLandingCreate');
-        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        for (const item of value.items) await requireReady(tx, item.mediaAssetId);
         return { body: await merchandising.createLanding(tx, actor, value) };
       }
       case 'admin.landing.get':
         return { body: await merchandising.getLanding(tx, id) };
       case 'admin.landing.update': {
         const value = input('MerchandisingLandingPatch');
-        if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
+        for (const item of value.items ?? []) await requireReady(tx, item.mediaAssetId);
         return { body: await merchandising.updateLanding(tx, actor, id, expected, value) };
       }
       case 'admin.landing.activate':
@@ -641,13 +641,15 @@ export function registerCommerce(
           };
         }
         const items = await Promise.all(ids.map((row) => merchandising.getLanding(tx, row.id)));
-        const assetIds = items.flatMap((item) => (item.mediaAssetId ? [item.mediaAssetId] : []));
-        const media = await mediaViews(tx, assetIds, security.mediaOrigin);
         return {
           body: {
             items: items.map((item) => ({
-              ...item,
-              media: item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
+              id: item.id,
+              adminName: item.adminName,
+              displayName: item.displayName,
+              status: item.status,
+              updatedAt: item.updatedAt,
+              itemCount: item.items.length,
             })),
             pageInfo,
           },

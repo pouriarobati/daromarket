@@ -31447,6 +31447,64 @@ export const document = {
             },
             "maxItems": 50,
             "uniqueItems": true
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "leadMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -31543,6 +31601,64 @@ export const document = {
             },
             "maxItems": 100,
             "uniqueItems": true
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "leadMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [],
@@ -31735,6 +31851,64 @@ export const document = {
             },
             "maxItems": 50,
             "uniqueItems": true
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "leadMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -31753,7 +31927,13 @@ export const document = {
           "createdAt",
           "updatedAt",
           "collectionIds",
-          "searchQueries"
+          "searchQueries",
+          "backgroundType",
+          "backgroundColor",
+          "gradientFrom",
+          "gradientTo",
+          "gradientAngle",
+          "leadMediaAssetId"
         ]
       },
       "ProductCollectionAdminPage": {
@@ -32187,45 +32367,29 @@ export const document = {
             "minLength": 1,
             "maxLength": 200
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300
-          },
-          "subtitle": {
+          "displayName": {
             "anyOf": [
               {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 500
+                "maxLength": 300
               },
               {
                 "type": "null"
               }
             ]
           },
-          "mediaAssetId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "targetPath": {
-            "type": "string",
-            "pattern": "^/",
-            "minLength": 1,
-            "maxLength": 2000
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MerchandisingLandingItemWrite"
+            },
+            "maxItems": 50
           }
         },
         "required": [
           "adminName",
-          "title",
-          "targetPath"
+          "items"
         ]
       },
       "MerchandisingLandingPatch": {
@@ -32237,39 +32401,24 @@ export const document = {
             "minLength": 1,
             "maxLength": 200
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300
-          },
-          "subtitle": {
+          "displayName": {
             "anyOf": [
               {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 500
+                "maxLength": 300
               },
               {
                 "type": "null"
               }
             ]
           },
-          "mediaAssetId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "targetPath": {
-            "type": "string",
-            "pattern": "^/",
-            "minLength": 1,
-            "maxLength": 2000
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MerchandisingLandingItemWrite"
+            },
+            "maxItems": 50
           }
         },
         "required": [],
@@ -32292,39 +32441,24 @@ export const document = {
             "minLength": 1,
             "maxLength": 200
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300
-          },
-          "subtitle": {
+          "displayName": {
             "anyOf": [
               {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 500
+                "maxLength": 300
               },
               {
                 "type": "null"
               }
             ]
           },
-          "mediaAssetId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "targetPath": {
-            "type": "string",
-            "pattern": "^/",
-            "minLength": 1,
-            "maxLength": 2000
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MerchandisingLandingItemAdmin"
+            },
+            "maxItems": 50
           },
           "status": {
             "type": "string",
@@ -32347,10 +32481,8 @@ export const document = {
           "id",
           "version",
           "adminName",
-          "title",
-          "subtitle",
-          "mediaAssetId",
-          "targetPath",
+          "displayName",
+          "items",
           "status",
           "createdAt",
           "updatedAt"
@@ -32974,6 +33106,16 @@ export const document = {
               "$ref": "#/components/schemas/HomeCategoryView"
             },
             "maxItems": 100
+          },
+          "collectionVisual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductCollectionVisual"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -32983,7 +33125,8 @@ export const document = {
           "banners",
           "landings",
           "brands",
-          "categories"
+          "categories",
+          "collectionVisual"
         ]
       },
       "HomePageView": {
@@ -33172,11 +33315,6 @@ export const document = {
             "minLength": 1,
             "maxLength": 200
           },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300
-          },
           "subtitle": {
             "anyOf": [
               {
@@ -33200,12 +33338,6 @@ export const document = {
               }
             ]
           },
-          "targetPath": {
-            "type": "string",
-            "pattern": "^/",
-            "minLength": 1,
-            "maxLength": 2000
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -33222,29 +33354,32 @@ export const document = {
             "type": "string",
             "format": "date-time"
           },
-          "media": {
+          "displayName": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/MediaView"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "id",
           "version",
           "adminName",
-          "title",
           "subtitle",
           "mediaAssetId",
-          "targetPath",
           "status",
           "createdAt",
           "updatedAt",
-          "media"
+          "displayName",
+          "itemCount"
         ]
       },
       "ProductOnboardingCreate": {
@@ -37857,6 +37992,161 @@ export const document = {
         },
         "required": [
           "deleted"
+        ]
+      },
+      "MerchandisingLandingItemWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "category",
+              "product_collection"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "targetType",
+          "targetId",
+          "mediaAssetId"
+        ]
+      },
+      "MerchandisingLandingItemAdmin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "category",
+              "product_collection"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "targetType",
+          "targetId",
+          "title",
+          "mediaAssetId",
+          "position"
+        ]
+      },
+      "ProductCollectionVisual": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer"
+          },
+          "leadMedia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "backgroundType",
+          "backgroundColor",
+          "gradientFrom",
+          "gradientTo",
+          "gradientAngle",
+          "leadMedia"
         ]
       }
     },

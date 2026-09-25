@@ -12,6 +12,7 @@ import {
   errorMessage,
   fieldText,
   nullablePercent,
+  uploadReadyMedia,
 } from './AdminUi.js';
 
 type S = components['schemas'];
@@ -76,6 +77,7 @@ export function CollectionsAdmin({
 }) {
   const navigate = useNavigate();
   const canEdit = capabilities.includes('content.edit');
+  const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
   const canPublish = capabilities.includes('content.publish');
   const [collection, setCollection] = useState<S['ProductCollectionAdmin']>();
   const [items, setItems] = useState<S['ProductCollectionAdmin'][]>([]);
@@ -155,6 +157,8 @@ export function CollectionsAdmin({
             className="editor-form"
             label="ایجاد پروداکت کالکشن"
             action={async (data) => {
+              const leadFile=data.get('leadImage');
+              const leadMediaAssetId=leadFile instanceof File && leadFile.size ? await uploadReadyMedia(leadFile) : null;
               const created = await api.call('admin.collection.create', {
                 body: {
                   adminName: fieldText(data, 'adminName'),
@@ -170,6 +174,12 @@ export function CollectionsAdmin({
                   categoryIds,
                   collectionIds,
                   searchQueries,
+                  backgroundType: fieldText(data,'backgroundType') as NonNullable<S['ProductCollectionCreate']['backgroundType']>,
+                  backgroundColor: fieldText(data,'backgroundColor') || null,
+                  gradientFrom: fieldText(data,'gradientFrom') || null,
+                  gradientTo: fieldText(data,'gradientTo') || null,
+                  gradientAngle: Number(fieldText(data,'gradientAngle') || 135),
+                  leadMediaAssetId,
                 },
               });
               await navigate('/merchandising/collections/' + created.id);
@@ -212,6 +222,18 @@ export function CollectionsAdmin({
                   type="number"
                 />
               </div>
+            </section>
+
+            <section className="editor-section">
+              <h2>ظاهر کالکشن</h2>
+              <div className="form-grid">
+                <label>نوع پس‌زمینه<select name="backgroundType" defaultValue="none"><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
+                <AdminInput name="backgroundColor" label="رنگ پس‌زمینه (#RRGGBB)" required={false} />
+                <AdminInput name="gradientFrom" label="رنگ شروع گرادیانت" required={false} />
+                <AdminInput name="gradientTo" label="رنگ پایان گرادیانت" required={false} />
+                <AdminInput name="gradientAngle" label="زاویه گرادیانت" type="number" defaultValue="135" required={false} />
+              </div>
+              {canUpload && <AdminFileInput name="leadImage" label="تصویر ابتدای پروداکت کالکشن (اختیاری)" accept="image/png,image/jpeg,image/webp" />}
             </section>
 
             <section className="editor-section collection-source-editor">
@@ -763,6 +785,8 @@ export function CollectionsAdmin({
           key={'meta-' + collection.version}
           label="ذخیره تنظیمات کالکشن"
           action={async (data) => {
+            const leadFile=data.get('leadImage');
+            const leadMediaAssetId=leadFile instanceof File && leadFile.size ? await uploadReadyMedia(leadFile) : collection.leadMediaAssetId;
             const updated = await api.call('admin.collection.update', {
               params: { id: collection.id },
               version: collection.version,
@@ -775,6 +799,12 @@ export function CollectionsAdmin({
                 minDiscountPercent: nullablePercent(fieldText(data, 'minDiscount')),
                 maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscount')),
                 includeDescendantCategories: data.get('descendants') === 'on',
+                backgroundType: fieldText(data,'backgroundType') as NonNullable<S['ProductCollectionPatch']['backgroundType']>,
+                backgroundColor: fieldText(data,'backgroundColor') || null,
+                gradientFrom: fieldText(data,'gradientFrom') || null,
+                gradientTo: fieldText(data,'gradientTo') || null,
+                gradientAngle: Number(fieldText(data,'gradientAngle') || 135),
+                leadMediaAssetId,
               },
             });
             setCollection(updated);
@@ -822,6 +852,13 @@ export function CollectionsAdmin({
               required={false}
             />
           </div>
+          <section className="editor-section"><h2>ظاهر کالکشن</h2><div className="form-grid">
+            <label>نوع پس‌زمینه<select name="backgroundType" defaultValue={collection.backgroundType}><option value="none">بدون رنگ</option><option value="solid">رنگ ساده</option><option value="linear_gradient">گرادیانت خطی</option><option value="radial_gradient">گرادیانت شعاعی</option></select></label>
+            <AdminInput name="backgroundColor" label="رنگ پس‌زمینه (#RRGGBB)" defaultValue={collection.backgroundColor ?? ''} required={false} />
+            <AdminInput name="gradientFrom" label="رنگ شروع گرادیانت" defaultValue={collection.gradientFrom ?? ''} required={false} />
+            <AdminInput name="gradientTo" label="رنگ پایان گرادیانت" defaultValue={collection.gradientTo ?? ''} required={false} />
+            <AdminInput name="gradientAngle" label="زاویه گرادیانت" type="number" defaultValue={String(collection.gradientAngle)} required={false} />
+          </div>{canUpload && <AdminFileInput name="leadImage" label="تصویر ابتدای پروداکت کالکشن (اختیاری)" accept="image/png,image/jpeg,image/webp" />}</section>
           <label className="checkbox-row">
             <input
               type="checkbox"

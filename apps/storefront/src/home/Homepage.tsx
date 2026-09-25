@@ -60,10 +60,16 @@ function BannerSection({ section }: { section: HomeSection }) {
 
 function ProductCollectionSection({ section }: { section: HomeSection }) {
   if (!section.products.length) return null;
+  const visual=section.collectionVisual;
+  const background = visual?.backgroundType === 'solid' ? visual.backgroundColor ?? undefined
+    : visual?.backgroundType === 'linear_gradient' && visual.gradientFrom && visual.gradientTo ? `linear-gradient(${visual.gradientAngle}deg, ${visual.gradientFrom}, ${visual.gradientTo})`
+    : visual?.backgroundType === 'radial_gradient' && visual.gradientFrom && visual.gradientTo ? `radial-gradient(circle, ${visual.gradientFrom}, ${visual.gradientTo})` : undefined;
+  const leadSrc=visual?.leadMedia ? mediaUrl(visual.leadMedia) : null;
   return (
-    <section className="home-section home-products" data-section-type={section.sectionType}>
+    <section className="home-section home-products" data-section-type={section.sectionType} style={background ? { background } : undefined}>
       <SectionHeading section={section} />
       <ul className="product-grid home-products__grid" role="list">
+        {leadSrc && <li className="home-products__lead"><img src={leadSrc} alt={visual?.leadMedia?.alt ?? section.title ?? ''} loading="lazy" /></li>}
         {section.products.map((product, index) => (
           <li key={product.id}>
             <ProductCard product={product} requestId="homepage" primary={index === 0} />

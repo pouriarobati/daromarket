@@ -91,7 +91,7 @@ type Resources = {
   collections: S['ProductCollectionAdmin'][];
   banners: S['MerchandisingBannerAdmin'][];
   bannerLists: S['MerchandisingBannerListAdmin'][];
-  landings: S['MerchandisingLandingAdmin'][];
+  landings: S['MerchandisingLandingListItem'][];
   brands: S['BrandAdmin'][];
   categories: S['CategoryAdmin'][];
 };

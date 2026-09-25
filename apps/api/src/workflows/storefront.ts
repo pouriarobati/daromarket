@@ -362,33 +362,32 @@ async function homeBannerItems(
   return resolved.filter((item): item is Schemas['HomeBannerView'] => item !== null);
 }
 
-async function homeLandingItems(
-  tx: TransactionContext,
-  ids: string[],
-  config: SecurityConfig,
-): Promise<Schemas['HomeLandingView'][]> {
-  const landings = await Promise.all(ids.map((id) => merchandising.getLanding(tx, id)));
-  const assetIds = landings.flatMap((landing) =>
-    landing.mediaAssetId ? [landing.mediaAssetId] : [],
-  );
-  const views = await mediaViews(tx, assetIds, config.mediaOrigin);
-  return landings.flatMap((landing) => {
-    if (landing.status !== 'active') return [];
-    const media = landing.mediaAssetId
-      ? views.get(landing.mediaAssetId)
-        ? { ...requiredRow(views.get(landing.mediaAssetId)), alt: landing.title }
-        : null
-      : null;
-    return [
-      {
-        id: landing.id,
-        title: landing.title,
-        subtitle: landing.subtitle,
-        targetPath: landing.targetPath,
-        media,
-      },
-    ];
-  });
+async function landingItemTargetPath(tx: TransactionContext, item: Schemas['MerchandisingLandingItemAdmin']): Promise<string | null> {
+  if(item.targetType==='product_collection'){
+    const c=await merchandising.getCollection(tx,item.targetId);
+    return c.status==='active'&&c.displayName?'/collection/'+c.id+'/':null;
+  }
+  if(item.targetType==='brand'){
+    if((await getBrand(tx,item.targetId)).status!=='active') return null;
+    return (await ownerRoute(tx,'brand',item.targetId))?.normalized_path??null;
+  }
+  const category=await getCategory(tx,item.targetId);
+  if(category.status!=='active'||category.parentId!==null) return null;
+  return (await ownerRoute(tx,'category',item.targetId))?.normalized_path??null;
+}
+
+async function homeLandingItems(tx: TransactionContext, ids: string[], config: SecurityConfig): Promise<Schemas['HomeLandingView'][]> {
+  const rows=await Promise.all(ids.map(id=>merchandising.getLanding(tx,id)));
+  const active=rows.filter(row=>row.status==='active');
+  const assetIds=active.flatMap(row=>row.items.map(item=>item.mediaAssetId));
+  const views=await mediaViews(tx,assetIds,config.mediaOrigin);
+  const result:Schemas['HomeLandingView'][]=[];
+  for(const row of active) for(const item of row.items){
+    const media=views.get(item.mediaAssetId),targetPath=await landingItemTargetPath(tx,item);
+    if(!media||!targetPath) continue;
+    result.push({id:item.id,title:item.title??row.displayName??row.adminName,subtitle:null,targetPath,media:{...media,alt:item.title??row.displayName??row.adminName}});
+  }
+  return result;
 }
 
 export async function homePage(
@@ -408,6 +407,7 @@ export async function homePage(
       landings: [],
       brands: [],
       categories: [],
+      collectionVisual: null,
     };
 
     if (section.sectionType === 'product_collection' && section.productCollectionId) {
@@ -417,6 +417,9 @@ export async function homePage(
         maxItems,
       );
       base.products = ids.length ? productCards(ids, await facts(tx, ids, config)) : [];
+      const collection = await merchandising.getCollection(tx, section.productCollectionId);
+      const leadMedia = collection.leadMediaAssetId ? (await mediaViews(tx, [collection.leadMediaAssetId], config.mediaOrigin)).get(collection.leadMediaAssetId) ?? null : null;
+      base.collectionVisual = { backgroundType: collection.backgroundType, backgroundColor: collection.backgroundColor, gradientFrom: collection.gradientFrom, gradientTo: collection.gradientTo, gradientAngle: collection.gradientAngle, leadMedia };
     } else if (section.sectionType === 'banner_list' && section.bannerListId) {
       const bannerIds = await merchandising.bannerListBannerIds(tx, section.bannerListId);
       base.banners = await homeBannerItems(tx, bannerIds.slice(0, maxItems), config);

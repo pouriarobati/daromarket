@@ -25,6 +25,12 @@ interface CollectionRow {
   min_discount_percent: number | null;
   max_discount_percent: number | null;
   include_descendant_categories: boolean;
+  background_type: Schemas['ProductCollectionAdmin']['backgroundType'];
+  background_color: string | null;
+  gradient_from: string | null;
+  gradient_to: string | null;
+  gradient_angle: number;
+  lead_media_asset_id: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -61,10 +67,7 @@ interface LandingRow {
   id: string;
   version: string;
   admin_name: string;
-  title: string;
-  subtitle: string | null;
-  media_asset_id: string | null;
-  target_path: string;
+  display_name: string | null;
   status: ContentStatus;
   created_at: Date;
   updated_at: Date;
@@ -117,7 +120,7 @@ async function collectionRow(
   return requiredRow(
     (
       await sql<CollectionRow>`select id,version::text,admin_name,display_name,status,sort_mode,
-        min_discount_percent,max_discount_percent,include_descendant_categories,created_at,updated_at
+        min_discount_percent,max_discount_percent,include_descendant_categories,background_type,background_color,gradient_from,gradient_to,gradient_angle,lead_media_asset_id,created_at,updated_at
         from product_collection where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
     ).rows[0],
   );
@@ -139,6 +142,12 @@ export async function getCollection(
     minDiscountPercent: row.min_discount_percent,
     maxDiscountPercent: row.max_discount_percent,
     includeDescendantCategories: row.include_descendant_categories,
+    backgroundType: row.background_type,
+    backgroundColor: row.background_color,
+    gradientFrom: row.gradient_from,
+    gradientTo: row.gradient_to,
+    gradientAngle: row.gradient_angle,
+    leadMediaAssetId: row.lead_media_asset_id,
     ...selected,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -280,7 +289,7 @@ async function referencedByPublishedHome(
 
 async function replaceMediaHold(
   tx: TransactionContext,
-  ownerType: 'merchandising_banner' | 'merchandising_landing',
+  ownerType: 'merchandising_banner' | 'merchandising_landing' | 'merchandising_landing_item' | 'product_collection',
   ownerId: string,
   before: string | null,
   after: string | null,
@@ -295,12 +304,19 @@ async function replaceMediaHold(
       on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
 }
 
+function validateCollectionVisual(type: Schemas['ProductCollectionAdmin']['backgroundType'], color: string|null, from: string|null, to: string|null): void {
+  if (type === 'solid' && !color) throw new DomainError('ValidationError', { reasonCode: 'BackgroundColorRequired' });
+  if ((type === 'linear_gradient' || type === 'radial_gradient') && (!from || !to)) throw new DomainError('ValidationError', { reasonCode: 'GradientColorsRequired' });
+}
+
 export async function createCollection(
   tx: TransactionContext,
   actor: Actor,
   input: Schemas['ProductCollectionCreate'],
 ): Promise<Schemas['ProductCollectionAdmin']> {
   validateDiscountRange(input.minDiscountPercent, input.maxDiscountPercent);
+  validateCollectionVisual(input.backgroundType ?? 'none', input.backgroundColor ?? null, input.gradientFrom ?? null, input.gradientTo ?? null);
+  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId))) throw new DomainError('MediaNotReady');
   await requireProducts(tx, input.productIds);
   await requireBrands(tx, input.brandIds);
   await requireCategories(tx, input.categoryIds);
@@ -309,11 +325,11 @@ export async function createCollection(
   const id = randomUUID();
   await sql`insert into product_collection(
     id,admin_name,display_name,sort_mode,min_discount_percent,max_discount_percent,
-    include_descendant_categories,created_by,updated_by
+    include_descendant_categories,background_type,background_color,gradient_from,gradient_to,gradient_angle,lead_media_asset_id,created_by,updated_by
   ) values(
     ${id},${input.adminName.trim()},${input.displayName?.trim() || null},${input.sortMode ?? 'newest'},
     ${input.minDiscountPercent ?? null},${input.maxDiscountPercent ?? null},
-    ${input.includeDescendantCategories ?? true},${actor.principalId},${actor.principalId}
+    ${input.includeDescendantCategories ?? true},${input.backgroundType ?? 'none'},${input.backgroundColor ?? null},${input.gradientFrom ?? null},${input.gradientTo ?? null},${input.gradientAngle ?? 135},${input.leadMediaAssetId ?? null},${actor.principalId},${actor.principalId}
   )`.execute(tx);
   for (const [position, productId] of input.productIds.entries())
     await sql`insert into product_collection_product(collection_id,product_id,position,added_by)
@@ -335,6 +351,7 @@ export async function createCollection(
       ${id},${rule.queryText},${rule.normalizedQuery},${rule.alternateQuery},
       ${rule.titlePrefixPattern},${rule.normalizationVersion}
     )`.execute(tx);
+  await replaceMediaHold(tx, 'product_collection', id, null, input.leadMediaAssetId ?? null);
   await audit(tx, actor, 'merchandising.collection.create', 'ProductCollection', id, [
     'admin_name',
     'display_name',
@@ -364,6 +381,9 @@ export async function updateCollection(
   const max =
     input.maxDiscountPercent === undefined ? before.max_discount_percent : input.maxDiscountPercent;
   validateDiscountRange(min, max);
+  const visualType=input.backgroundType ?? before.background_type, visualColor=input.backgroundColor===undefined?before.background_color:input.backgroundColor, visualFrom=input.gradientFrom===undefined?before.gradient_from:input.gradientFrom, visualTo=input.gradientTo===undefined?before.gradient_to:input.gradientTo;
+  validateCollectionVisual(visualType, visualColor, visualFrom, visualTo);
+  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId))) throw new DomainError('MediaNotReady');
   await sql`update product_collection set
     admin_name=${input.adminName?.trim() ?? before.admin_name},
     display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
@@ -371,8 +391,15 @@ export async function updateCollection(
     min_discount_percent=${min ?? null},
     max_discount_percent=${max ?? null},
     include_descendant_categories=${input.includeDescendantCategories ?? before.include_descendant_categories},
+    background_type=${input.backgroundType ?? before.background_type},
+    background_color=${input.backgroundColor === undefined ? before.background_color : input.backgroundColor},
+    gradient_from=${input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom},
+    gradient_to=${input.gradientTo === undefined ? before.gradient_to : input.gradientTo},
+    gradient_angle=${input.gradientAngle ?? before.gradient_angle},
+    lead_media_asset_id=${input.leadMediaAssetId === undefined ? before.lead_media_asset_id : input.leadMediaAssetId},
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
+  await replaceMediaHold(tx, 'product_collection', id, before.lead_media_asset_id, input.leadMediaAssetId === undefined ? before.lead_media_asset_id : input.leadMediaAssetId);
   await audit(
     tx,
     actor,
@@ -1083,79 +1110,62 @@ export async function bannerListIds(
 }
 
 async function landingRow(tx: TransactionContext, id: string, lock = false): Promise<LandingRow> {
-  return requiredRow(
-    (
-      await sql<LandingRow>`select id,version::text,admin_name,title,subtitle,media_asset_id,target_path,status,created_at,updated_at
-        from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
-    ).rows[0],
-  );
+  return requiredRow((await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
+    from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)).rows[0]);
 }
 
-export async function getLanding(
-  tx: TransactionContext,
-  id: string,
-): Promise<Schemas['MerchandisingLandingAdmin']> {
-  const row = await landingRow(tx, id);
-  return {
-    id: row.id,
-    version: row.version,
-    adminName: row.admin_name,
-    title: row.title,
-    subtitle: row.subtitle,
-    mediaAssetId: row.media_asset_id,
-    targetPath: row.target_path,
-    status: row.status,
-    createdAt: row.created_at.toISOString(),
-    updatedAt: row.updated_at.toISOString(),
-  };
+async function landingItems(tx: TransactionContext, landingId: string): Promise<Schemas['MerchandisingLandingItemAdmin'][]> {
+  const rows=(await sql<{id:string;target_type:'brand'|'category'|'product_collection';target_id:string;title:string|null;media_asset_id:string;position:number}>`
+    select id,target_type,target_id,title,media_asset_id,position from merchandising_landing_item
+    where landing_id=${landingId} order by position,id`.execute(tx)).rows;
+  return rows.map(r=>({id:r.id,targetType:r.target_type,targetId:r.target_id,title:r.title,mediaAssetId:r.media_asset_id,position:r.position}));
 }
 
-export async function createLanding(
-  tx: TransactionContext,
-  actor: Actor,
-  input: Schemas['MerchandisingLandingCreate'],
-): Promise<Schemas['MerchandisingLandingAdmin']> {
-  const id = randomUUID();
-  await sql`insert into merchandising_landing(
-    id,admin_name,title,subtitle,media_asset_id,target_path,created_by,updated_by
-  ) values(
-    ${id},${input.adminName.trim()},${input.title.trim()},${input.subtitle?.trim() || null},
-    ${input.mediaAssetId ?? null},${input.targetPath},${actor.principalId},${actor.principalId}
-  )`.execute(tx);
-  await replaceMediaHold(tx, 'merchandising_landing', id, null, input.mediaAssetId ?? null);
-  await audit(tx, actor, 'merchandising.landing.create', 'MerchandisingLanding', id, ['content']);
-  return getLanding(tx, id);
+async function validateLandingItems(tx: TransactionContext, items: Schemas['MerchandisingLandingItemWrite'][]): Promise<void> {
+  if (!items.length) throw new DomainError('ValidationError', { reasonCode: 'LandingItemsRequired' });
+  for (const item of items) {
+    await validateBannerTarget(tx, 'dynamic', null, item.targetType, item.targetId);
+    if (!(await mediaReady(tx,item.mediaAssetId))) throw new DomainError('MediaNotReady');
+  }
 }
 
-export async function updateLanding(
-  tx: TransactionContext,
-  actor: Actor,
-  id: string,
-  expected: string | undefined,
-  input: Schemas['MerchandisingLandingPatch'],
-): Promise<Schemas['MerchandisingLandingAdmin']> {
-  const before = await landingRow(tx, id, true);
-  requireVersion(before.version, expected);
-  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
-  const nextMedia = input.mediaAssetId === undefined ? before.media_asset_id : input.mediaAssetId;
-  await sql`update merchandising_landing set
-    admin_name=${input.adminName?.trim() ?? before.admin_name},
-    title=${input.title?.trim() ?? before.title},
-    subtitle=${input.subtitle === undefined ? before.subtitle : input.subtitle?.trim() || null},
-    media_asset_id=${nextMedia},
-    target_path=${input.targetPath ?? before.target_path},
-    version=version+1,updated_at=now(),updated_by=${actor.principalId}
-    where id=${id}`.execute(tx);
-  await replaceMediaHold(tx, 'merchandising_landing', id, before.media_asset_id, nextMedia);
-  await audit(
-    tx,
-    actor,
-    'merchandising.landing.update',
-    'MerchandisingLanding',
-    id,
-    Object.keys(input),
-  );
-  return getLanding(tx, id);
+async function replaceLandingItems(tx: TransactionContext, landingId: string, items: Schemas['MerchandisingLandingItemWrite'][]): Promise<void> {
+  const previous=await landingItems(tx,landingId);
+  for(const item of previous) await replaceMediaHold(tx,'merchandising_landing_item',item.id,item.mediaAssetId,null);
+  await sql`delete from merchandising_landing_item where landing_id=${landingId}`.execute(tx);
+  for(const [position,item] of items.entries()){
+    const itemId=randomUUID();
+    await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,title,media_asset_id,position)
+      values(${itemId},${landingId},${item.targetType},${item.targetId},${item.title?.trim()||null},${item.mediaAssetId},${position})`.execute(tx);
+    await replaceMediaHold(tx,'merchandising_landing_item',itemId,null,item.mediaAssetId);
+  }
+}
+
+export async function getLanding(tx: TransactionContext,id: string): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const row=await landingRow(tx,id);
+  return {id:row.id,version:row.version,adminName:row.admin_name,displayName:row.display_name,items:await landingItems(tx,id),status:row.status,createdAt:row.created_at.toISOString(),updatedAt:row.updated_at.toISOString()};
+}
+
+export async function createLanding(tx: TransactionContext,actor: Actor,input: Schemas['MerchandisingLandingCreate']): Promise<Schemas['MerchandisingLandingAdmin']> {
+  await validateLandingItems(tx,input.items);
+  const id=randomUUID();
+  await sql`insert into merchandising_landing(id,admin_name,display_name,created_by,updated_by)
+    values(${id},${input.adminName.trim()},${input.displayName?.trim()||null},${actor.principalId},${actor.principalId})`.execute(tx);
+  await replaceLandingItems(tx,id,input.items);
+  await audit(tx,actor,'merchandising.landing.create','MerchandisingLanding',id,['content','items']);
+  return getLanding(tx,id);
+}
+
+export async function updateLanding(tx: TransactionContext,actor: Actor,id: string,expected: string|undefined,input: Schemas['MerchandisingLandingPatch']): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const before=await landingRow(tx,id,true); requireVersion(before.version,expected);
+  if(before.status==='archived') throw new DomainError('InvalidStateTransition');
+  if(input.items) await validateLandingItems(tx,input.items);
+  await sql`update merchandising_landing set admin_name=${input.adminName?.trim()??before.admin_name},
+    display_name=${input.displayName===undefined?before.display_name:input.displayName?.trim()||null},
+    version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+  if(input.items) await replaceLandingItems(tx,id,input.items);
+  await audit(tx,actor,'merchandising.landing.update','MerchandisingLanding',id,Object.keys(input));
+  return getLanding(tx,id);
 }
 
 async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> {
@@ -1223,18 +1233,11 @@ async function transitionLanding(
     throw new DomainError('InvalidStateTransition');
   if (target === 'archived' && (await referencedByPublishedHome(tx, 'landing', id)))
     throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
-  if (
-    target === 'active' &&
-    before.media_asset_id &&
-    !(await mediaReady(tx, before.media_asset_id))
-  )
-    throw new DomainError('MediaNotReady');
+  if (target === 'active') await validateLandingItems(tx, (await landingItems(tx, id)).map(({ targetType, targetId, title, mediaAssetId }) => ({ targetType, targetId, title, mediaAssetId })));
   await sql`update merchandising_landing set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
-  if (target === 'archived')
-    await replaceMediaHold(tx, 'merchandising_landing', id, before.media_asset_id, null);
   await audit(
     tx,
     actor,
