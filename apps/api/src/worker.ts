@@ -12,6 +12,30 @@ import { startOutbox } from './foundation/outbox.js';
 import { mediaApplication } from './modules/media/application.js';
 import { processDueHomeTemplatePublications } from './modules/merchandising/application.js';
 import { processExpiredReservations } from './modules/inventory/reservations.js';
+import { createNotification } from './modules/notification/application.js';
+import { writeTransaction, type Database } from './foundation/transaction.js';
+
+async function notifyWorkerFailure(
+  db: Database,
+  route: string,
+  audienceCapability: string,
+): Promise<void> {
+  const hour = new Date().toISOString().slice(0, 13);
+  try {
+    await writeTransaction(db, (tx) =>
+      createNotification(tx, {
+        dedupeKey: 'worker-failed:' + route + ':' + hour,
+        severity: 'error',
+        title: 'خطای Worker',
+        body: 'پردازش پس‌زمینه ' + route + ' با خطا متوقف شد.',
+        audienceCapability,
+      }),
+    );
+  } catch {
+    // A notification failure must never cascade into a second worker failure.
+  }
+}
+
 export async function startWorker(
   config: BackendConfig,
   telemetry: Telemetry,
@@ -44,11 +68,16 @@ export async function startWorker(
             code: 'completed-' + completed,
           });
       })
-      .catch(() => {
+      .catch(async () => {
         logger('error', 'RequestFailed', {
           route: 'scheduled-homepage-publications',
           code: 'WorkerSweepFailed',
         });
+        await notifyWorkerFailure(
+          database.db,
+          'scheduled-homepage-publications',
+          'content.publish',
+        );
       })
       .finally(() => {
         publicationRun = null;
@@ -70,11 +99,12 @@ export async function startWorker(
             code: 'completed-' + completed,
           });
       })
-      .catch(() => {
+      .catch(async () => {
         logger('error', 'RequestFailed', {
           route: 'inventory-reservation-expiry',
           code: 'WorkerSweepFailed',
         });
+        await notifyWorkerFailure(database.db, 'inventory-reservation-expiry', 'inventory.read');
       })
       .finally(() => {
         reservationRun = null;

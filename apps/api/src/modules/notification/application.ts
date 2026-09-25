@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError } from '../../foundation/domain-error.js';
@@ -29,6 +30,31 @@ function view(row: Row): Schemas['AdminNotification'] {
     readAt: row.read_at?.toISOString() ?? null,
     dismissedAt: row.dismissed_at?.toISOString() ?? null,
   };
+}
+
+export async function createNotification(
+  tx: TransactionContext,
+  input: {
+    dedupeKey: string;
+    severity: Schemas['AdminNotification']['severity'];
+    title: string;
+    body: string;
+    audienceCapability?: string | null;
+    resourceType?: string | null;
+    resourceId?: string | null;
+    expiresAt?: Date | null;
+  },
+): Promise<void> {
+  await sql`
+    insert into admin_notification(
+      id,severity,title,body,audience_capability,resource_type,resource_id,expires_at,dedupe_key
+    ) values(
+      ${randomUUID()},${input.severity},${input.title},${input.body},
+      ${input.audienceCapability ?? null},${input.resourceType ?? null},
+      ${input.resourceId ?? null},${input.expiresAt ?? null},${input.dedupeKey}
+    )
+    on conflict do nothing
+  `.execute(tx);
 }
 
 export async function listNotifications(

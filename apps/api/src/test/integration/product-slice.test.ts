@@ -1249,11 +1249,49 @@ await test(
           'integration-payment-' + suffix,
         ),
       );
+      const failedPayment = await writeTransaction(db, (tx) =>
+        applyProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'failure-' + suffix,
+          attemptId: paymentAttempt.id,
+          providerReference: 'failed-ref-' + suffix,
+          outcome: 'failed',
+          payloadHash: 'f'.repeat(64),
+          failureCode: 'integration_failure',
+        }),
+      );
+      assert.equal(failedPayment.state, 'failed');
+      const paymentFailureNotification = (
+        await sql<{ count: string }>`
+          select count(*)::text count from admin_notification
+          where dedupe_key=${'payment-failed:test_provider:failure-' + suffix}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(paymentFailureNotification.count, '1');
+      await writeTransaction(db, (tx) =>
+        applyProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'failure-' + suffix,
+          attemptId: paymentAttempt.id,
+          providerReference: 'failed-ref-' + suffix,
+          outcome: 'failed',
+          payloadHash: 'f'.repeat(64),
+          failureCode: 'integration_failure',
+        }),
+      );
+      const paymentRetryAttempt = await writeTransaction(db, (tx) =>
+        createPaymentAttempt(
+          tx,
+          orderCreated.orderId,
+          'test_provider',
+          'integration-payment-retry-' + suffix,
+        ),
+      );
       const capturedPayment = await writeTransaction(db, (tx) =>
         applyProviderEvent(tx, {
           providerCode: 'test_provider',
           externalEventId: 'capture-' + suffix,
-          attemptId: paymentAttempt.id,
+          attemptId: paymentRetryAttempt.id,
           providerReference: 'provider-ref-' + suffix,
           outcome: 'captured',
           payloadHash: 'a'.repeat(64),
@@ -1264,7 +1302,7 @@ await test(
         applyProviderEvent(tx, {
           providerCode: 'test_provider',
           externalEventId: 'capture-' + suffix,
-          attemptId: paymentAttempt.id,
+          attemptId: paymentRetryAttempt.id,
           providerReference: 'provider-ref-' + suffix,
           outcome: 'captured',
           payloadHash: 'a'.repeat(64),
@@ -1301,6 +1339,25 @@ await test(
       );
       assert.equal(cancellation.order.paymentStatus, 'refund_pending');
       assert.equal(cancellation.refund?.state, 'pending');
+      const failedRefund = await writeTransaction(db, (tx) =>
+        applyRefundProviderEvent(tx, {
+          providerCode: 'test_provider',
+          externalEventId: 'refund-failed-' + suffix,
+          refundId: cancellation.refund!.id,
+          providerRefundReference: 'refund-failed-ref-' + suffix,
+          outcome: 'failed',
+          payloadHash: 'c'.repeat(64),
+          failureCode: 'integration_refund_failure',
+        }),
+      );
+      assert.equal(failedRefund.state, 'failed');
+      const refundFailureNotification = (
+        await sql<{ count: string }>`
+          select count(*)::text count from admin_notification
+          where dedupe_key=${'refund-failed:test_provider:refund-failed-' + suffix}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(refundFailureNotification.count, '1');
       const refunded = await writeTransaction(db, (tx) =>
         applyRefundProviderEvent(tx, {
           providerCode: 'test_provider',
