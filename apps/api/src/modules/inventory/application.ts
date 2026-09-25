@@ -210,7 +210,15 @@ export async function movements(
   };
 }
 
-export async function ledger(tx: TransactionContext): Promise<Schemas['InventoryLedgerPage']> {
+export async function ledger(
+  tx: TransactionContext,
+  query: Record<string, unknown>,
+  cursor: ReturnType<typeof import('../../foundation/cursor.js').cursorCodec>,
+): Promise<Schemas['InventoryLedgerPage']> {
+  const position = cursor.decode(query['cursor']);
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
+  const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+  const reason = typeof query['reason'] === 'string' ? query['reason'] : '';
   const items = (
     await sql<{
       id: string;
@@ -239,8 +247,23 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
       join sku s on s.id=a.sku_id
       join product p on p.id=s.product_id
       join stock_location l on l.id=a.stock_location_id
-      order by m.recorded_at desc,m.id desc limit 1000`.execute(tx)
+      where (${q}='' or p.title ilike '%' || ${q} || '%'
+        or s.code ilike '%' || ${q} || '%'
+        or l.code ilike '%' || ${q} || '%'
+        or l.label ilike '%' || ${q} || '%'
+        or m.reason ilike '%' || ${q} || '%'
+        or coalesce(m.source_reference,'') ilike '%' || ${q} || '%')
+        and (${reason}='' or m.reason_code=${reason})
+        ${
+          position
+            ? sql`and (m.recorded_at,m.id)<(${position.sort}::timestamptz,${position.id}::uuid)`
+            : sql``
+        }
+      order by m.recorded_at desc,m.id desc limit ${limit + 1}`.execute(tx)
   ).rows;
+  const selected = items.slice(0, limit);
+  const last = selected.at(-1);
+  const hasNextPage = items.length > limit;
   const totals = (
     await sql<{ accounts: number; on_hand: string; reserved: string; available: string }>`
       select count(*)::int accounts,
@@ -250,7 +273,7 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
       from inventory_account`.execute(tx)
   ).rows[0] ?? { accounts: 0, on_hand: '0', reserved: '0', available: '0' };
   return {
-    items: items.map((row) => ({
+    items: selected.map((row) => ({
       id: row.id,
       recordedAt: new Date(row.recorded_at).toISOString(),
       accountId: row.account_id,
@@ -266,7 +289,8 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
         | 'correction'
         | 'reservation_hold'
         | 'reservation_release'
-        | 'reservation_commit',
+        | 'reservation_commit'
+        | 'refund_restore',
       reason: row.reason,
       onHandDelta: row.on_hand_delta,
       beforeOnHand: row.before_on_hand,
@@ -276,10 +300,17 @@ export async function ledger(tx: TransactionContext): Promise<Schemas['Inventory
       sourceReference: row.source_reference,
       operationId: row.operation_id,
     })),
-    movementCount: items.length,
+    movementCount: selected.length,
     accountCount: totals.accounts,
     totalOnHand: totals.on_hand,
     totalReserved: totals.reserved,
     totalAvailable: totals.available,
+    pageInfo: {
+      nextCursor:
+        hasNextPage && last
+          ? cursor.encode({ id: last.id, sort: new Date(last.recorded_at).toISOString() })
+          : null,
+      hasNextPage,
+    },
   };
 }

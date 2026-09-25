@@ -1151,7 +1151,7 @@ export function registerCommerce(
         };
       }
       case 'admin.inventory.ledger':
-        return { body: await inventory.ledger(tx) };
+        return { body: await inventory.ledger(tx, query, cursor()) };
       case 'admin.inventory.locations':
         return { body: await inventory.locations(tx) };
       case 'admin.inventory.read':

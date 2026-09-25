@@ -1564,9 +1564,27 @@ await test(
       assert.equal(paymentDetail.state, 'refunded');
       assert.equal(paymentDetail.refunds[0]?.state, 'succeeded');
 
-      const ledger = await ok('InventoryLedgerPage', 'GET', '/api/v1/admin/inventory/ledger');
+      const ledger = await ok(
+        'InventoryLedgerPage',
+        'GET',
+        '/api/v1/admin/inventory/ledger?limit=25',
+      );
       assert.ok(ledger.items.some((item) => item.accountId === account.id));
       assert.ok(BigInt(ledger.totalAvailable) >= 0n);
+      assert.equal(typeof ledger.pageInfo.hasNextPage, 'boolean');
+      assert.ok(
+        ledger.pageInfo.nextCursor === null || typeof ledger.pageInfo.nextCursor === 'string',
+      );
+      const filteredLedger = await ok(
+        'InventoryLedgerPage',
+        'GET',
+        '/api/v1/admin/inventory/ledger?limit=25&reason=refund_restore',
+      );
+      assert.ok(filteredLedger.items.every((item) => item.reasonCode === 'refund_restore'));
+      assert.equal(
+        (await request('GET', '/api/v1/admin/inventory/ledger?cursor=invalid')).statusCode,
+        400,
+      );
       assert.equal(
         (
           await request(

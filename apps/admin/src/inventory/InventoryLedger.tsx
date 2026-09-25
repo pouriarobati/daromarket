@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { PaginationControls } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -8,37 +9,72 @@ export function InventoryLedger() {
   const [data, setData] = useState<S['InventoryLedgerPage']>();
   const [query, setQuery] = useState('');
   const [reason, setReason] = useState('all');
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [appliedReason, setAppliedReason] = useState('all');
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+
+  async function load(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+    filterQuery = appliedQuery,
+    filterReason = appliedReason,
+  ) {
+    const result = await api.call('admin.inventory.ledger', {
+      query: {
+        limit: 25,
+        ...(filterQuery ? { q: filterQuery } : {}),
+        ...(filterReason !== 'all'
+          ? {
+              reason: filterReason as
+                | 'opening'
+                | 'manual_count'
+                | 'correction'
+                | 'reservation_hold'
+                | 'reservation_release'
+                | 'reservation_commit'
+                | 'refund_restore',
+            }
+          : {}),
+        ...(nextStart ? { cursor: nextStart } : {}),
+      },
+    });
+    setData(result);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+    setAppliedQuery(filterQuery);
+    setAppliedReason(filterReason);
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    await load(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await load(previousCursor, page - 1, history);
+  }
+
   useEffect(() => {
-    void api
-      .call('admin.inventory.ledger')
-      .then(setData, (error) =>
-        setMessage(
-          error instanceof CommerceError
-            ? 'دریافت Ledger انجام نشد. شناسه پیگیری: ' + error.requestId
-            : 'دریافت Ledger انجام نشد.',
-        ),
-      );
-  }, []);
-  const items = useMemo(
-    () =>
-      (data?.items ?? []).filter(
-        (item) =>
-          (reason === 'all' || item.reasonCode === reason) &&
-          (!query ||
-            [
-              item.productTitle,
-              item.skuCode,
-              item.locationCode,
-              item.reason,
-              item.sourceReference ?? '',
-            ]
-              .join(' ')
-              .toLocaleLowerCase('fa')
-              .includes(query.toLocaleLowerCase('fa'))),
+    void load(undefined, 1, [], '', 'all').catch((error) =>
+      setMessage(
+        error instanceof CommerceError
+          ? 'دریافت Ledger انجام نشد. شناسه پیگیری: ' + error.requestId
+          : 'دریافت Ledger انجام نشد.',
       ),
-    [data, query, reason],
-  );
+    );
+  }, []);
+
+  const items = data?.items ?? [];
   return (
     <div className="admin-center">
       <div className="page-header">
@@ -72,7 +108,20 @@ export function InventoryLedger() {
         </div>
       )}
       <section className="editor-section">
-        <div className="inline-actions">
+        <form
+          className="inline-actions"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setMessage('');
+            void load(undefined, 1, [], query.trim(), reason).catch((error) =>
+              setMessage(
+                error instanceof CommerceError
+                  ? 'دریافت Ledger انجام نشد. شناسه پیگیری: ' + error.requestId
+                  : 'دریافت Ledger انجام نشد.',
+              ),
+            );
+          }}
+        >
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -83,8 +132,13 @@ export function InventoryLedger() {
             <option value="opening">Opening</option>
             <option value="manual_count">Manual Count</option>
             <option value="correction">Correction</option>
+            <option value="reservation_hold">Reservation Hold</option>
+            <option value="reservation_release">Reservation Release</option>
+            <option value="reservation_commit">Reservation Commit</option>
+            <option value="refund_restore">Refund Restore</option>
           </select>
-        </div>
+          <button type="submit">اعمال فیلتر</button>
+        </form>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>
@@ -123,6 +177,17 @@ export function InventoryLedger() {
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          page={page}
+          canPrevious={cursorHistory.length > 0}
+          canNext={Boolean(nextCursor)}
+          onPrevious={() =>
+            void previousPage().catch(() => setMessage('دریافت صفحه قبل Ledger انجام نشد.'))
+          }
+          onNext={() =>
+            void nextPage().catch(() => setMessage('دریافت صفحه بعد Ledger انجام نشد.'))
+          }
+        />
       </section>
       {message && <p role="status">{message}</p>}
     </div>

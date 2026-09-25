@@ -19685,6 +19685,55 @@ export const document = {
     "/api/v1/admin/inventory/ledger": {
       "get": {
         "operationId": "admin.inventory.ledger",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "opening",
+                "manual_count",
+                "correction",
+                "reservation_hold",
+                "reservation_release",
+                "reservation_commit",
+                "refund_restore"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
@@ -19801,28 +19850,6 @@ export const document = {
           "inventory.read"
         ],
         "x-if-match": false,
-        "parameters": [
-          {
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 2000
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          }
-        ],
         "security": [
           {
             "staffCookie": []
@@ -34909,7 +34936,7 @@ export const document = {
         "properties": {
           "items": {
             "type": "array",
-            "maxItems": 1000,
+            "maxItems": 100,
             "items": {
               "$ref": "#/components/schemas/InventoryLedgerItem"
             }
@@ -34917,7 +34944,7 @@ export const document = {
           "movementCount": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000
+            "maximum": 100
           },
           "accountCount": {
             "type": "integer",
@@ -34934,6 +34961,31 @@ export const document = {
           "totalAvailable": {
             "type": "string",
             "pattern": "^-?[0-9]+$"
+          },
+          "pageInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
         "required": [
@@ -34942,7 +34994,8 @@ export const document = {
           "accountCount",
           "totalOnHand",
           "totalReserved",
-          "totalAvailable"
+          "totalAvailable",
+          "pageInfo"
         ]
       },
       "PriceScheduleWrite": {
