@@ -14,6 +14,23 @@ export interface RouteRecord {
   target_route_id: string | null;
   status: string;
 }
+export function productSlugFromTitle(title: string): string {
+  const normalized = title
+    .normalize('NFC')
+    .replaceAll('ي', 'ی')
+    .replaceAll('ك', 'ک')
+    .replace(/[۰-۹٠-٩]/g, (digit) =>
+      String(digit.charCodeAt(0) - (digit >= '۰' ? 0x6f0 : 0x660)),
+    )
+    .toLowerCase()
+    .replace(/\p{M}+/gu, '')
+    .replace(/\u200c+/gu, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  const limited = [...normalized].slice(0, 160).join('').replace(/-$/g, '');
+  return limited || 'product';
+}
 export function normalizeRoute(path: string): string {
   if (
     !path.startsWith('/') ||
@@ -201,6 +218,34 @@ export async function routeAdmin(
     targetRouteId: row.target_route_id,
     status: row.status as 'active' | 'retired',
   };
+}
+export async function productPathFromTitle(
+  tx: TransactionContext,
+  namespaceId: string,
+  title: string,
+  productId: string,
+): Promise<string> {
+  requiredRow(
+    (
+      await sql<{ id: string }>`select id from route_namespace where id=${namespaceId} and locale='fa' for update`.execute(
+        tx,
+      )
+    ).rows[0],
+  );
+  const base = productSlugFromTitle(title);
+  const compactId = productId.replaceAll('-', '');
+  const candidates = [base, base + '-' + compactId.slice(0, 8), base + '-' + compactId];
+  for (const slug of candidates) {
+    const path = '/product/' + slug + '/';
+    const normalized = normalizeRoute(path);
+    const exists = (
+      await sql<{ id: string }>`select id from route_claim where namespace_id=${namespaceId} and normalized_path=${normalized} limit 1`.execute(
+        tx,
+      )
+    ).rows[0];
+    if (!exists) return path;
+  }
+  throw new DomainError('Conflict', { reasonCode: 'ProductRouteUnavailable' });
 }
 export async function reserveRoute(
   tx: TransactionContext,

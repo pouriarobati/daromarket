@@ -352,6 +352,15 @@ await test(
       assert.equal(onboarded.inventory.onHand, '7');
       assert.equal(onboarded.inventory.reserved, '0');
       assert.equal(onboarded.inventory.available, '7');
+      const onboardedRoute = await ok(
+        'RouteAdmin',
+        'GET',
+        '/api/v1/admin/routes?ownerType=product&ownerId=' + onboarded.product.id,
+      );
+      assert.equal(
+        decodeURIComponent(onboardedRoute.path),
+        '/product/onboarded-product-' + suffix + '/',
+      );
       const onboardedInventory = await ok(
         'InventoryBalancePage',
         'GET',
