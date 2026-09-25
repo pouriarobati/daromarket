@@ -643,18 +643,38 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             )}
 
             {section.sectionType === 'landing_row' && (
-              <label>
-                لندینگ‌ها
-                <MultiSelect
-                  disabled={!canEdit}
-                  value={section.landingIds}
-                  options={activeLandings.map((landing) => ({
-                    id: landing.id,
-                    label: landing.adminName,
-                  }))}
-                  onChange={(landingIds) => patch(index, { landingIds })}
-                />
-              </label>
+              <div className="source-picker">
+                <label>
+                  افزودن لندینگ
+                  <select
+                    disabled={!canEdit}
+                    value=""
+                    onChange={(event) => {
+                      const landingId = event.target.value;
+                      if (landingId && !section.landingIds.includes(landingId))
+                        patch(index, { landingIds: [...section.landingIds, landingId] });
+                    }}
+                  >
+                    <option value="">انتخاب کنید</option>
+                    {activeLandings.filter((landing) => !section.landingIds.includes(landing.id)).map((landing) => (
+                      <option key={landing.id} value={landing.id}>{landing.adminName}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="selection-list">
+                  {section.landingIds.map((landingId, landingIndex) => {
+                    const landing = activeLandings.find((item) => item.id === landingId);
+                    return <div className="selection-list__item" key={landingId}>
+                      <span>{landing?.adminName ?? landingId}</span>
+                      <div>
+                        <button type="button" disabled={!canEdit || landingIndex === 0} onClick={() => patch(index, { landingIds: move(section.landingIds, landingIndex, -1) })}>↑</button>
+                        <button type="button" disabled={!canEdit || landingIndex === section.landingIds.length - 1} onClick={() => patch(index, { landingIds: move(section.landingIds, landingIndex, 1) })}>↓</button>
+                        <button type="button" disabled={!canEdit} onClick={() => patch(index, { landingIds: section.landingIds.filter((value) => value !== landingId) })}>حذف</button>
+                      </div>
+                    </div>;
+                  })}
+                </div>
+              </div>
             )}
 
             {section.sectionType === 'brand_row' && (

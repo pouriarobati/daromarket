@@ -663,5 +663,13 @@ export const operationRoutes = {
   "storefront.search.event": {
     "method": "POST",
     "path": "/api/v1/storefront/search/events"
+  },
+  "admin.category.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/{id}/archive"
+  },
+  "admin.category.delete": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/{id}/delete"
   }
 } as const;

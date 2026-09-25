@@ -750,6 +750,13 @@ export function registerCommerce(
         await refreshAffected(tx, 'category', id);
         return { body: result };
       }
+      case 'admin.category.archive': {
+        const result = await taxonomy.archiveCategory(tx, actor, id, expected, input('MerchandisingCommand').reason);
+        await refreshAffected(tx, 'category', id);
+        return { body: result };
+      }
+      case 'admin.category.delete':
+        return { body: await taxonomy.deleteCategory(tx, actor, id, expected, input('MerchandisingCommand').reason) };
       case 'admin.category.move': {
         const result = await taxonomy.moveCategory(tx, actor, id, expected, input('CategoryMove'));
         await refreshAffected(tx, 'category', id);

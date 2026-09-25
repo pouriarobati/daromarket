@@ -35,6 +35,7 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
   const editing = Boolean(id);
   const [brand, setBrand] = useState<S['BrandAdmin']>();
   const [route, setRoute] = useState<S['RouteAdmin'] | null>(null);
+  const [slugPreview, setSlugPreview] = useState('');
   const [error, setError] = useState('');
   const canManage = capabilities.includes('catalog.brand.manage');
   const canSeo = capabilities.includes('seo.manage');
@@ -45,11 +46,11 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
     const value = await api.call('admin.brand.get', { params: { id } });
     setBrand(value);
     try {
-      setRoute(
-        await api.call('admin.seo.owner', {
-          query: { ownerType: 'brand', ownerId: id },
-        }),
-      );
+      const ownerRoute = await api.call('admin.seo.owner', {
+        query: { ownerType: 'brand', ownerId: id },
+      });
+      setRoute(ownerRoute);
+      setSlugPreview(slugFromPath(ownerRoute.path));
     } catch (reason) {
       if (reason instanceof CommerceError && reason.code === 'ResourceNotFound') setRoute(null);
       else throw reason;
@@ -170,12 +171,16 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
           <div className="form-grid">
             <AdminInput name="name" label="نام برند" defaultValue={brand?.name ?? ''} />
             {canSeo && (
-              <AdminInput
-                name="slug"
-                label="اسلاگ برند"
-                defaultValue={currentSlug}
-                required={false}
-              />
+              <label>
+                اسلاگ برند
+                <input
+                  name="slug"
+                  value={slugPreview}
+                  required={false}
+                  onChange={(event) => setSlugPreview(event.target.value)}
+                />
+                <small dir="ltr">نشانی عمومی: /brand/{slugPreview.trim() || '<slug>'}/</small>
+              </label>
             )}
           </div>
           <label>

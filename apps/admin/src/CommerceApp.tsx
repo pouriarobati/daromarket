@@ -155,12 +155,14 @@ export function Field({
   label,
   type = 'text',
   value,
+  defaultValue,
   required = true,
 }: {
   name: string;
   label: string;
   type?: string;
   value?: string;
+  defaultValue?: string;
   required?: boolean;
 }) {
   return (
@@ -169,7 +171,7 @@ export function Field({
       <input
         name={name}
         type={type}
-        defaultValue={value}
+        defaultValue={defaultValue ?? value}
         required={required}
         maxLength={type === 'password' ? 1024 : 1000}
       />
@@ -334,6 +336,8 @@ export function CommerceApp() {
       <CategoryCreate capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/subcategories/new' ? (
       <SubcategoryCreate capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/catalog/categories/') && id ? (
+      <CategoryEditor id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/brands/new' ? (
       <BrandEditor capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/catalog/brands/') && id ? (
@@ -510,6 +514,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
 function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
   const [structure, setStructure] = useState('');
+  const [slugPreview, setSlugPreview] = useState('');
   const [error, setError] = useState('');
   const can = (code: string) => caps.includes(code);
 
@@ -557,13 +562,16 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
         >
           <div className="form-grid">
             <Field name="name" label="نام کتگوری" />
-            <Field name="slug" label="اسلاگ کتگوری" />
+            <label>
+              اسلاگ کتگوری
+              <input name="slug" required value={slugPreview} onChange={(event) => setSlugPreview(event.target.value)} />
+            </label>
             <label className="form-grid__full">
               توضیحات (اختیاری)
               <textarea name="description" rows={4} maxLength={4000} />
             </label>
           </div>
-          <p className="muted">نشانی عمومی: /product-category/&lt;slug&gt;/</p>
+          <p className="muted" dir="ltr">نشانی عمومی: /product-category/{slugPreview.trim() || '<slug>'}/</p>
         </ActionForm>
       )}
     </>
@@ -574,6 +582,8 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
   const [roots, setRoots] = useState<S['CategoryAdmin'][]>([]);
   const [structure, setStructure] = useState('');
+  const [parentId, setParentId] = useState('');
+  const [slugPreview, setSlugPreview] = useState('');
   const [error, setError] = useState('');
   const can = (code: string) => caps.includes(code);
 
@@ -622,10 +632,13 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
         >
           <div className="form-grid">
             <Field name="name" label="نام ساب‌کتگوری" />
-            <Field name="slug" label="اسلاگ ساب‌کتگوری" />
+            <label>
+              اسلاگ ساب‌کتگوری
+              <input name="slug" required value={slugPreview} onChange={(event) => setSlugPreview(event.target.value)} />
+            </label>
             <label>
               کتگوری والد
-              <select name="parentId" required>
+              <select name="parentId" required value={parentId} onChange={(event) => setParentId(event.target.value)}>
                 <option value="">انتخاب کتگوری</option>
                 {roots.map((root) => (
                   <option key={root.id} value={root.id}>
@@ -639,11 +652,32 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
               <textarea name="description" rows={4} maxLength={4000} />
             </label>
           </div>
-          <p className="muted">نشانی عمومی: /product-category/&lt;slug&gt;/</p>
+          <p className="muted" dir="ltr">
+            نشانی عمومی ساب‌کتگوری: /product-category/{roots.find((root) => root.id === parentId)?.name ?? '<category>'}/{slugPreview.trim() || '<subcategory>'}/
+          </p>
         </ActionForm>
       )}
     </>
   );
+}
+
+function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: string[] }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState<S['CategoryAdmin']>();
+  const [error, setError] = useState('');
+  const canManage = caps.includes('catalog.category.manage');
+  useEffect(() => { void api.call('admin.category.get', { params: { id } }).then(setValue, () => setError('دریافت کتگوری انجام نشد.')); }, [id]);
+  if (!value) return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت…'}</p>;
+  return <>
+    <div className="page-header"><div><p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ویرایش</p><h1>{value.name}</h1><StatusBadge status={value.status} /></div></div>
+    {error && <p role="alert">{error}</p>}
+    {canManage && value.status !== 'archived' && <ActionForm label="ذخیره تغییرات" action={async (data) => setValue(await api.call('admin.category.update', { params: { id }, version: value.version, body: { name: text(data, 'name'), description: text(data, 'description') || null } }))}>
+      <Field name="name" label="نام" defaultValue={value.name} />
+      <label>توضیحات<textarea name="description" defaultValue={value.description ?? ''} /></label>
+    </ActionForm>}
+    {canManage && value.status === 'active' && <ActionForm label="غیرفعال کردن" action={async () => setValue(await api.call('admin.category.archive', { params: { id }, version: value.version, body: { reason: 'Disabled from Admin' } }))}><p>در صورت داشتن ساب‌کتگوری فعال، ابتدا باید آن‌ها غیرفعال شوند.</p></ActionForm>}
+    {canManage && value.status === 'archived' && <ActionForm label="حذف کتگوری" action={async () => { await api.call('admin.category.delete', { params: { id }, version: value.version, body: { reason: 'Deleted from Admin' } }); await navigate('/catalog/categories'); }}><p>حذف فقط زمانی انجام می‌شود که هیچ وابستگی کاتالوگ، SEO یا Merchandising باقی نمانده باشد.</p></ActionForm>}
+  </>;
 }
 
 function Catalog({
@@ -672,7 +706,9 @@ function Catalog({
     [bulkBrandId, setBulkBrandId] = useState(''),
     [bulkCategoryIds, setBulkCategoryIds] = useState<string[]>([]),
     [bulkBusy, setBulkBusy] = useState(false),
-    [bulkMessage, setBulkMessage] = useState('');
+    [bulkMessage, setBulkMessage] = useState(''),
+    [categoryStructure, setCategoryStructure] = useState(''),
+    [draggedCategoryId, setDraggedCategoryId] = useState<string | null>(null);
   const can = (c: string) => caps.includes(c);
   async function browse(q = search, cursor?: string) {
     const result = await api.call('admin.product.list', {
@@ -694,6 +730,7 @@ function Catalog({
     if ((section === 'products' || section === 'categories') && can('catalog.category.read')) {
       const r = await api.request('admin.category.list', { query: { limit: 100 } });
       setCategories(r.body.items);
+      setCategoryStructure(r.headers.get('x-owner-version') ?? '');
     }
     if (section === 'products' && can('catalog.product.read')) await browse();
   }
@@ -1023,11 +1060,26 @@ function Catalog({
                   <th>وضعیت</th>
                   <th>جایگاه</th>
                   <th>کتگوری والد</th>
+                  <th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((c) => (
-                  <tr key={c.id}>
+                  <tr
+                    key={c.id}
+                    draggable={can('catalog.category.manage') && c.status !== 'archived'}
+                    onDragStart={() => setDraggedCategoryId(c.id)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => {
+                      const dragged = categories.find((item) => item.id === draggedCategoryId);
+                      if (!dragged || dragged.id === c.id || dragged.parentId !== c.parentId) return;
+                      const siblings = categories.filter((item) => item.parentId === c.parentId && item.status !== 'archived').sort((a, b) => a.position - b.position);
+                      const from = siblings.findIndex((item) => item.id === dragged.id), to = siblings.findIndex((item) => item.id === c.id);
+                      const ordered = [...siblings]; const [moved] = ordered.splice(from, 1); if (!moved) return; ordered.splice(to, 0, moved);
+                      void api.call('admin.category.move', { params: { id: dragged.id }, version: dragged.version, body: { parentId: dragged.parentId, expectedStructureVersion: categoryStructure, oldSiblingIds: [], newSiblingIds: ordered.map((item) => item.id), reason: 'Reordered from Admin' } }).then(() => refresh()).catch(() => setError('تغییر جایگاه کتگوری انجام نشد.'));
+                      setDraggedCategoryId(null);
+                    }}
+                  >
                     <td>
                       <b>{c.name}</b>
                     </td>
@@ -1041,6 +1093,7 @@ function Catalog({
                         ? (categories.find((parent) => parent.id === c.parentId)?.name ?? '—')
                         : '—'}
                     </td>
+                    <td><Link className="table-action" to={'/catalog/categories/' + c.id}>ویرایش / وضعیت</Link></td>
                   </tr>
                 ))}
               </tbody>

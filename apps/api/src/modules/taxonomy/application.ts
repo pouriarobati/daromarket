@@ -225,6 +225,49 @@ export async function activateCategory(
   await audit(tx, actor, 'catalog.category.activate', 'Category', id, ['status'], reason);
   return getCategory(tx, id);
 }
+export async function archiveCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['CategoryAdmin']> {
+  await structureVersion(tx, true);
+  const before = await getCategory(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
+  const hasActiveChildren = requiredRow((await sql<{ value: boolean }>`select exists(select 1 from category where parent_id=${id} and status='active') value`.execute(tx)).rows[0]).value;
+  if (hasActiveChildren) throw new DomainError('Conflict', { reasonCode: 'CategoryHasActiveChildren' });
+  await sql`update category set status='archived',version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
+  const after = await getCategory(tx, id);
+  await audit(tx, actor, 'catalog.category.archive', 'Category', id, ['status'], reason);
+  await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, { categoryId: id, categoryVersion: after.version, structureVersion: after.structureVersion, changedFieldCodes: ['status'] });
+  return after;
+}
+
+export async function deleteCategory(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ deleted: true }> {
+  const before = await getCategory(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
+  const referenced = requiredRow((await sql<{ value: boolean }>`select (
+    exists(select 1 from category where parent_id=${id}) or exists(select 1 from product_category where category_id=${id}) or
+    exists(select 1 from route_claim where category_id=${id}) or exists(select 1 from product_collection_category where category_id=${id}) or
+    exists(select 1 from home_section_category where category_id=${id})
+  ) value`.execute(tx)).rows[0]).value;
+  if (referenced) throw new DomainError('Conflict', { reasonCode: 'CategoryReferenced' });
+  await sql`delete from category where id=${id} and status='archived'`.execute(tx);
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
+  await audit(tx, actor, 'catalog.category.delete', 'Category', id, ['deleted'], reason);
+  return { deleted: true };
+}
+
 export async function moveCategory(
   tx: TransactionContext,
   actor: Actor,
