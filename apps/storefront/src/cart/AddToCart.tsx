@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { addSku, StorefrontCommerceError } from './client';
+import { addSku, StorefrontCommerceError } from './client.ts';
 
 export function AddToCart({ skuId, disabled }: { skuId: string; disabled: boolean }) {
   const [busy, setBusy] = useState(false);

@@ -20,8 +20,8 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.match(html, /<input[^>]+maxLength="200"/);
   assert.match(html, /<button type="submit">جستجو<\/button>/);
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(new Set(destinations), new Set(['#main-content', '/']));
-  assert.doesNotMatch(html, /cart|account|admin|checkout|payment|foundation/);
+  assert.deepEqual(new Set(destinations), new Set(['#main-content', '/', '/cart', '/account']));
+  assert.doesNotMatch(html, /admin|payment|foundation/);
 });
 
 await test('current Home state is server-known and never incorrectly marks Product or 404 as Home', () => {
@@ -55,5 +55,6 @@ await test('shell preserves page-owned headings, scoped ProductCard Toman and PD
   assert.match(pdp, /تومان/);
   assert.doesNotMatch(pdp, /ریال/);
   assert.match(pdp, /متن اصلی محصول/);
-  assert.match(pdp, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
+  assert.match(pdp, /افزودن به سبد خرید/);
+  assert.match(pdp, /<button type="button" disabled="">/);
 });

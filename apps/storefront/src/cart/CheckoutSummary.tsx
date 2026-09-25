@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
-import { PurchaseProgress } from './PurchaseProgress';
+import { PurchaseProgress } from './PurchaseProgress.tsx';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];

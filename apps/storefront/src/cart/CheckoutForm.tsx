@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
-import { readCart, StorefrontCommerceError } from './client';
-import { PurchaseProgress } from './PurchaseProgress';
+import { readCart, StorefrontCommerceError } from './client.ts';
+import { PurchaseProgress } from './PurchaseProgress.tsx';
 
 type S = components['schemas'];
 

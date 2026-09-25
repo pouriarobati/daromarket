@@ -1,4 +1,4 @@
-import { loadStorefrontConfig } from '../config/server';
+import { loadStorefrontConfig } from '../config/server.ts';
 
 const forwarded = ['etag', 'set-cookie', 'x-request-id', 'idempotency-replayed'] as const;
 

@@ -28,7 +28,8 @@ await test('PDP renders exact Toman base price, availability and purchase-disabl
   assert.match(html, /تومان/);
   assert.doesNotMatch(html, /ریال/);
   assert.match(html, /ناموجود/);
-  assert.match(html, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
+  assert.match(html, /افزودن به سبد خرید/);
+  assert.match(html, /<button type="button" disabled="">/);
   assert.match(html, /متن اصلی محصول/);
   assert.match(html, /تصویر محصول در دسترس نیست/);
   assert.equal((html.match(/<h1/g) ?? []).length, 1);

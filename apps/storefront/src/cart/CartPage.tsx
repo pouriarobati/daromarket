@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
-import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client';
-import { PurchaseProgress } from './PurchaseProgress';
+import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client.ts';
+import { PurchaseProgress } from './PurchaseProgress.tsx';
 
 type Cart = components['schemas']['CartView'];
 
