@@ -300,7 +300,13 @@ export async function schedulePrice(
 
 export async function pricingControl(
   tx: TransactionContext,
+  query: Record<string, unknown>,
+  cursor: ReturnType<typeof import('../../foundation/cursor.js').cursorCodec>,
 ): Promise<Schemas['PricingControlPage']> {
+  const position = cursor.decode(query['cursor']);
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
+  const q = typeof query['q'] === 'string' ? query['q'].trim() : '';
+  const scheduledOnly = query['scheduledOnly'] === 'true';
   const rows = (
     await sql<{
       timeline_id: string;
@@ -317,12 +323,14 @@ export async function pricingControl(
       next_selling: string | null;
       next_comparison: string | null;
       revision_count: number;
+      updated_at: Date;
     }>`select t.id timeline_id,t.version::text,t.selected_revision_id revision_id,
       s.id sku_id,s.code sku_code,p.id product_id,p.title product_title,
       cur.selling_minor::text current_selling,cur.comparison_minor::text current_comparison,
       cur.valid_to current_valid_to,nxt.valid_from next_valid_from,
       nxt.selling_minor::text next_selling,nxt.comparison_minor::text next_comparison,
-      (select count(*)::int from price_revision r where r.timeline_id=t.id) revision_count
+      (select count(*)::int from price_revision r where r.timeline_id=t.id) revision_count,
+      t.updated_at
       from price_timeline t
       join sku s on s.id=t.sku_id
       join product p on p.id=s.product_id
@@ -339,10 +347,31 @@ export async function pricingControl(
         where pp.revision_id=t.selected_revision_id and pp.valid_from>now()
         order by pp.valid_from asc limit 1
       ) nxt on true
-      order by t.updated_at desc,t.id desc limit 1000`.execute(tx)
+      where (${q}='' or p.title ilike '%' || ${q} || '%' or s.code ilike '%' || ${q} || '%')
+        and (${scheduledOnly}=false or nxt.valid_from is not null)
+        ${position ? sql`and (t.updated_at,t.id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``}
+      order by t.updated_at desc,t.id desc limit ${limit + 1}`.execute(tx)
   ).rows;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  const hasNextPage = rows.length > limit;
+  const totals = (
+    await sql<{ count: number; scheduled_count: number; unpriced_count: number }>`
+      select count(*)::int count,
+        count(*) filter (where exists (
+          select 1 from price_period pp
+          where pp.revision_id=t.selected_revision_id and pp.valid_from>now()
+        ))::int scheduled_count,
+        count(*) filter (where not exists (
+          select 1 from price_period pp
+          where pp.revision_id=t.selected_revision_id
+            and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+        ))::int unpriced_count
+      from price_timeline t
+    `.execute(tx)
+  ).rows[0] ?? { count: 0, scheduled_count: 0, unpriced_count: 0 };
   return {
-    items: rows.map((row) => ({
+    items: visible.map((row) => ({
       timelineId: row.timeline_id,
       version: row.version,
       revisionId: row.revision_id,
@@ -358,8 +387,15 @@ export async function pricingControl(
       scheduledComparisonRial: row.next_comparison,
       revisionCount: row.revision_count,
     })),
-    count: rows.length,
-    scheduledCount: rows.filter((row) => row.next_valid_from !== null).length,
-    unpricedCount: rows.filter((row) => row.current_selling === null).length,
+    count: totals.count,
+    scheduledCount: totals.scheduled_count,
+    unpricedCount: totals.unpriced_count,
+    pageInfo: {
+      nextCursor:
+        hasNextPage && last
+          ? cursor.encode({ id: last.timeline_id, sort: last.updated_at.toISOString() })
+          : null,
+      hasNextPage,
+    },
   };
 }
