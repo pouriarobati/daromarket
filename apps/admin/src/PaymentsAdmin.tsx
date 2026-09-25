@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { StatusBadge } from './merchandising/AdminUi.js';
+import { PaginationControls, StatusBadge } from './merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -21,14 +21,43 @@ function errorText(error: unknown) {
 export function PaymentsAdmin({ id }: { id?: string }) {
   const [items, setItems] = useState<S['PaymentAdmin'][]>([]);
   const [detail, setDetail] = useState<S['PaymentDetailAdmin']>();
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
+  const [page, setPage] = useState(1);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState('');
+
+  async function loadList(
+    nextStart: string | undefined = undefined,
+    nextPage = 1,
+    history: (string | undefined)[] = [],
+  ) {
+    const result = await api.call('admin.payment.list', {
+      query: { limit: 25, ...(nextStart ? { cursor: nextStart } : {}) },
+    });
+    setItems(result.items);
+    setCursor(nextStart);
+    setCursorHistory(history);
+    setPage(nextPage);
+    setNextCursor(result.pageInfo.nextCursor);
+  }
+
+  async function nextPage() {
+    if (!nextCursor) return;
+    await loadList(nextCursor, page + 1, [...cursorHistory, cursor]);
+  }
+
+  async function previousPage() {
+    if (!cursorHistory.length) return;
+    const history = [...cursorHistory];
+    const previousCursor = history.pop();
+    await loadList(previousCursor, page - 1, history);
+  }
+
   useEffect(() => {
-    void (
-      id
-        ? api.call('admin.payment.get', { params: { id } }).then(setDetail)
-        : api
-            .call('admin.payment.list', { query: { limit: 100 } })
-            .then((result) => setItems(result.items))
+    void (id
+      ? api.call('admin.payment.get', { params: { id } }).then(setDetail)
+      : loadList()
     ).catch((failure) => setError(errorText(failure)));
   }, [id]);
 
@@ -206,6 +235,15 @@ export function PaymentsAdmin({ id }: { id?: string }) {
           </tbody>
         </table>
       </div>
+      <PaginationControls
+        page={page}
+        canPrevious={cursorHistory.length > 0}
+        canNext={Boolean(nextCursor)}
+        onPrevious={() =>
+          void previousPage().catch((failure) => setError(errorText(failure)))
+        }
+        onNext={() => void nextPage().catch((failure) => setError(errorText(failure)))}
+      />
     </div>
   );
 }

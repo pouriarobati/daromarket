@@ -4376,6 +4376,10 @@ export interface components {
         };
         PaymentAdminPage: {
             items: components["schemas"]["PaymentAdmin"][];
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         PaymentRefundAdmin: {
             /** Format: uuid */
@@ -21259,6 +21263,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;

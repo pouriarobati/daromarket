@@ -22838,7 +22838,17 @@ export const document = {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 25
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
             }
           }
         ],
@@ -36938,10 +36948,36 @@ export const document = {
               "$ref": "#/components/schemas/PaymentAdmin"
             },
             "maxItems": 100
+          },
+          "pageInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
         "required": [
-          "items"
+          "items",
+          "pageInfo"
         ]
       },
       "PaymentRefundAdmin": {

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { DomainError } from '../../foundation/domain-error.js';
 import { appendEvent, audit, type Schemas } from '../../foundation/records.js';
+import type { CursorPosition } from '../../foundation/cursor.js';
 import { serviceActor, type Actor, type TransactionContext } from '../../foundation/transaction.js';
 import { commitHeldReservation, restoreCommittedReservation } from '../inventory/reservations.js';
 import { createNotification } from '../notification/application.js';
@@ -583,22 +584,42 @@ export async function applyRefundProviderEvent(
   ).rows.map((row) => refundView(refund.payment_id, row))[0]!;
 }
 
+export type PaymentListResult = {
+  items: Schemas['PaymentAdmin'][];
+  hasNextPage: boolean;
+  nextPosition: CursorPosition | null;
+};
+
 export async function listPayments(
   tx: TransactionContext,
   query: Record<string, unknown>,
-): Promise<Schemas['PaymentAdminPage']> {
-  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 50;
+  position: CursorPosition | null,
+): Promise<PaymentListResult> {
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
   const rows = (
     await sql<PaymentRow>`
       select p.id,p.version::text,p.order_id,o.order_number,p.amount_irr::text,
         p.state,p.created_at,p.updated_at
       from payment p
       join commerce_order o on o.id=p.order_id
+      ${
+        position
+          ? sql`where (p.created_at,p.id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
+          : sql``
+      }
       order by p.created_at desc,p.id desc
-      limit ${limit}
+      limit ${limit + 1}
     `.execute(tx)
   ).rows;
-  return { items: rows.map(paymentView) };
+  const hasNextPage = rows.length > limit;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  return {
+    items: visible.map(paymentView),
+    hasNextPage,
+    nextPosition:
+      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+  };
 }
 
 export async function getPayment(
