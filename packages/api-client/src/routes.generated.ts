@@ -659,5 +659,9 @@ export const operationRoutes = {
   "admin.shipment.update": {
     "method": "PATCH",
     "path": "/api/v1/admin/orders/{id}/shipment"
+  },
+  "storefront.search.event": {
+    "method": "POST",
+    "path": "/api/v1/storefront/search/events"
   }
 } as const;

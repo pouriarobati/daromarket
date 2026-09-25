@@ -1049,6 +1049,53 @@ await test(
         );
         const searchByBrand = await ok('SearchPage', 'GET', searchSortUrl + '&brandId=' + brand.id);
         assert.equal(searchByBrand.pageInfo.total, 24);
+        const searchByCategory = await ok(
+          'SearchPage',
+          'GET',
+          searchSortUrl + '&categoryId=' + category.id,
+        );
+        assert.equal(searchByCategory.pageInfo.total, 24);
+        assert.deepEqual(
+          searchByCategory.categoryFacet.values.find((value) => value.categoryId === category.id),
+          { categoryId: category.id, name: category.name, count: 24 },
+        );
+        const searchPriceRange = await ok(
+          'SearchPage',
+          'GET',
+          searchSortUrl + '&maxPriceIrr=15000',
+        );
+        assert.equal(searchPriceRange.pageInfo.total, 1);
+        assert.equal(searchPriceRange.items[0]!.id, product.id);
+        const searchInStock = await ok(
+          'SearchPage',
+          'GET',
+          searchSortUrl + '&availability=inStock',
+        );
+        assert.equal(searchInStock.pageInfo.total, 0);
+        const searchNewest = await ok('SearchPage', 'GET', searchSortUrl + '&sort=newest');
+        assert.equal(searchNewest.pageInfo.total, 24);
+        assert.equal(searchNewest.items.length, 24);
+        assert.ok(searchNewest.items.some((item) => item.id === product.id));
+        assert.ok(searchNewest.items.some((item) => item.id === highestPricedProductId));
+        const searchEvent = await request(
+          'POST',
+          '/api/v1/storefront/search/events',
+          {
+            eventId: randomUUID(),
+            normalizedQuery: suffix,
+            queryState: 'results',
+            resultCount: 24,
+            filters: { categoryId: category.id, availability: false },
+          },
+          undefined,
+          { origin: security.publicOrigin },
+        );
+        assert.equal(searchEvent.statusCode, 202);
+        assert.equal(searchEvent.json<Schemas['SearchEventAccepted']>().accepted, true);
+        assert.equal(
+          (await request('GET', searchSortUrl + '&minPriceIrr=20000&maxPriceIrr=10000')).statusCode,
+          400,
+        );
         const searchEmptyBrand = await ok(
           'SearchPage',
           'GET',

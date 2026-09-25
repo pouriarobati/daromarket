@@ -94,3 +94,60 @@
   background: var(--color-trust-surface);
   color: var(--color-brand);
 }
+
+.search-filters {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.search-price-filter {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+}
+
+.search-price-filter label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}
+
+.search-price-filter input[type='text'],
+.search-price-filter input:not([type]) {
+  min-block-size: var(--control-min-block-size);
+}
+
+.search-price-filter__stock {
+  display: flex !important;
+  min-block-size: var(--control-min-block-size);
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.search-price-filter button {
+  min-block-size: var(--control-min-block-size);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: white;
+  font-weight: var(--weight-medium);
+}
+
+@media (min-width: 64rem) {
+  .search-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-price-filter {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    align-items: end;
+  }
+}
