@@ -112,6 +112,41 @@ export function PaymentsAdmin({ id }: { id?: string }) {
             </table>
           </div>
         </section>
+        <section className="admin-card">
+          <h2>بازپرداخت‌ها</h2>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>وضعیت</th>
+                  <th>مبلغ</th>
+                  <th>دلیل</th>
+                  <th>Reference</th>
+                  <th>Failure</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.refunds.map((refund) => (
+                  <tr key={refund.id}>
+                    <td>
+                      <StatusBadge status={refund.state} />
+                    </td>
+                    <td>{toman(refund.amountIrr)}</td>
+                    <td>{refund.reason}</td>
+                    <td>{refund.providerRefundReference || '-'}</td>
+                    <td>{refund.failureCode || '-'}</td>
+                  </tr>
+                ))}
+                {!detail.refunds.length && (
+                  <tr>
+                    <td colSpan={5}>بازپرداختی ثبت نشده است.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <div className="admin-card">
           <b>PSP Adapter</b>
           <p>

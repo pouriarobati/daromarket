@@ -3,13 +3,15 @@ import { sql } from 'kysely';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
+import { releaseHeldReservation } from '../inventory/reservations.js';
+import * as payment from '../payment/application.js';
 
 type Status = Schemas['OrderAdmin']['status'];
 
 const transitions: Record<Status, readonly Status[]> = {
-  pending: ['confirmed', 'cancelled'],
-  confirmed: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
+  pending: ['confirmed'],
+  confirmed: ['processing'],
+  processing: ['shipped'],
   shipped: ['delivered'],
   delivered: [],
   cancelled: [],
@@ -197,6 +199,58 @@ export async function transitionOrder(
     input.reason,
   );
   return getOrder(tx, id);
+}
+
+export async function cancelOrder(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['OrderCancelWrite'],
+  canRefund: boolean,
+): Promise<Schemas['OrderCancellationResult']> {
+  const current = await getOrder(tx, id);
+  requireVersion(current.version, expected);
+  if (['shipped', 'delivered', 'cancelled'].includes(current.status))
+    throw new DomainError('InvalidStateTransition');
+
+  const row = (
+    await sql<{ reservation_id: string | null; payment_status: string }>`
+      select reservation_id,payment_status from commerce_order where id=${id} for update
+    `.execute(tx)
+  ).rows[0]!;
+  if (row.payment_status === 'paid') {
+    if (!canRefund) throw new DomainError('PermissionDenied');
+    const refund = await payment.requestRefund(tx, actor, id, input.reason);
+    return { order: await getOrder(tx, id), refund };
+  }
+  if (['authorized', 'refund_pending', 'refunded'].includes(row.payment_status))
+    throw new DomainError('InvalidStateTransition');
+
+  if (row.reservation_id) await releaseHeldReservation(tx, row.reservation_id);
+  await sql`
+    update commerce_order
+    set status='cancelled',fulfillment_status='cancelled',version=version+1,updated_at=now()
+    where id=${id}
+  `.execute(tx);
+  await sql`
+    insert into order_status_history(
+      id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code
+    ) values(
+      ${randomUUID()},${id},${current.status},'cancelled',${input.reason},
+      ${actor.principalId},${actor.serviceCode}
+    )
+  `.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'order.cancel',
+    'Order',
+    id,
+    ['status', 'fulfillment_status'],
+    input.reason,
+  );
+  return { order: await getOrder(tx, id), refund: null };
 }
 
 export async function addOrderNote(

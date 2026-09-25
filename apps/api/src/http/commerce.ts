@@ -227,6 +227,17 @@ export function registerCommerce(
         return {
           body: await order.transitionOrder(tx, actor, id, expected, input('OrderTransition')),
         };
+      case 'admin.order.cancel':
+        return {
+          body: await order.cancelOrder(
+            tx,
+            actor,
+            id,
+            expected,
+            input('OrderCancelWrite'),
+            context.capabilities.includes('payment.reconcile'),
+          ),
+        };
       case 'admin.order.note':
         return { body: await order.addOrderNote(tx, actor, id, input('OrderNoteWrite')) };
       case 'admin.dataExchange.productExport':

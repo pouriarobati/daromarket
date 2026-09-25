@@ -591,5 +591,9 @@ export const operationRoutes = {
   "admin.payment.get": {
     "method": "GET",
     "path": "/api/v1/admin/payments/{id}"
+  },
+  "admin.order.cancel": {
+    "method": "POST",
+    "path": "/api/v1/admin/orders/{id}/cancel"
   }
 } as const;

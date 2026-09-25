@@ -22954,6 +22954,182 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "operationId": "admin.order.cancel",
+        "responses": {
+          "200": {
+            "description": "Cancellation accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCancellationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "order.transition"
+        ],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCancelWrite"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -31727,7 +31903,8 @@ export const document = {
               "correction",
               "reservation_hold",
               "reservation_release",
-              "reservation_commit"
+              "reservation_commit",
+              "refund_restore"
             ]
           },
           "reason": {
@@ -32120,6 +32297,7 @@ export const document = {
               "unpaid",
               "authorized",
               "paid",
+              "refund_pending",
               "refunded",
               "failed"
             ]
@@ -32403,6 +32581,7 @@ export const document = {
               "unpaid",
               "authorized",
               "paid",
+              "refund_pending",
               "refunded",
               "failed"
             ]
@@ -32461,6 +32640,10 @@ export const document = {
               "$ref": "#/components/schemas/OrderNoteAdmin"
             },
             "maxItems": 500
+          },
+          "taxIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
           }
         },
         "required": [
@@ -32482,7 +32665,8 @@ export const document = {
           "updatedAt",
           "lines",
           "history",
-          "notes"
+          "notes",
+          "taxIrr"
         ]
       },
       "OrderAdminPage": {
@@ -32763,6 +32947,7 @@ export const document = {
               "unpaid",
               "authorized",
               "paid",
+              "refund_pending",
               "refunded",
               "failed"
             ]
@@ -33599,6 +33784,7 @@ export const document = {
               "authorized",
               "captured",
               "failed",
+              "refund_pending",
               "refunded"
             ]
           },
@@ -33740,6 +33926,7 @@ export const document = {
               "authorized",
               "captured",
               "failed",
+              "refund_pending",
               "refunded"
             ]
           },
@@ -33757,6 +33944,13 @@ export const document = {
               "$ref": "#/components/schemas/PaymentAttemptAdmin"
             },
             "maxItems": 10
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentRefundAdmin"
+            },
+            "maxItems": 10
           }
         },
         "required": [
@@ -33769,7 +33963,8 @@ export const document = {
           "state",
           "createdAt",
           "updatedAt",
-          "attempts"
+          "attempts",
+          "refunds"
         ]
       },
       "PaymentAdminPage": {
@@ -33786,6 +33981,118 @@ export const document = {
         },
         "required": [
           "items"
+        ]
+      },
+      "PaymentRefundAdmin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "providerRefundReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "paymentId",
+          "amountIrr",
+          "state",
+          "reason",
+          "providerRefundReference",
+          "failureCode",
+          "createdAt",
+          "completedAt"
+        ]
+      },
+      "OrderCancelWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "OrderCancellationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/OrderDetailAdmin"
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentRefundAdmin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "order",
+          "refund"
         ]
       }
     },
