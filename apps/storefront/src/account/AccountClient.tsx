@@ -176,7 +176,9 @@ export function AccountPage() {
     const [profile, addressPage, orderPage] = await Promise.all([
       json<S['CustomerAccountView']>(session),
       fetch('/api/account/addresses/', { cache: 'no-store' }).then(json<S['CustomerAddressPage']>),
-      fetch('/api/account/orders/', { cache: 'no-store' }).then(json<S['CustomerAccountOrderPage']>),
+      fetch('/api/account/orders/', { cache: 'no-store' }).then(
+        json<S['CustomerAccountOrderPage']>,
+      ),
     ]);
     setAccount(profile);
     setAddresses(addressPage.items);
@@ -361,7 +363,7 @@ export function AccountPage() {
         </form>
       </section>
 
-      <section className="account-panel">
+      <section className="account-panel" id="orders">
         <h2>سفارش‌های من</h2>
         <div className="account-orders">
           {orders.map((order) => (

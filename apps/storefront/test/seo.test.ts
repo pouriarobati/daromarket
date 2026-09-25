@@ -6,6 +6,7 @@ import {
   sitemapIndexXml,
   sitemapUrlSetXml,
 } from '../src/seo/sitemap.js';
+import { legacyRedirectTarget } from '../src/seo/legacyRedirect.js';
 
 await test('sitemap index partitions only non-empty owner kinds deterministically', () => {
   const xml = sitemapIndexXml('https://daromarket.test', {
@@ -45,4 +46,39 @@ await test('sitemap kind allowlist rejects arbitrary route families', () => {
   assert.equal(isSitemapKind('brand'), true);
   assert.equal(isSitemapKind('search'), false);
   assert.equal(isSitemapKind('cart'), false);
+});
+
+await test('legacy account routes redirect to the current account workspace', () => {
+  assert.equal(legacyRedirectTarget(new URL('https://daromarket.test/my-account/')), '/account/');
+  assert.equal(
+    legacyRedirectTarget(new URL('https://daromarket.test/my-account/orders/')),
+    '/account/#orders',
+  );
+});
+
+await test('legacy product search rewrites only proven query semantics', () => {
+  assert.equal(
+    legacyRedirectTarget(new URL('https://daromarket.test/?s=ویتامین&post_type=product')),
+    '/search/?q=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86',
+  );
+  assert.equal(
+    legacyRedirectTarget(
+      new URL('https://daromarket.test/shop/?s=ویتامین&post_type=product&orderby=price'),
+    ),
+    '/search/?q=%D9%88%DB%8C%D8%AA%D8%A7%D9%85%DB%8C%D9%86&sort=priceAsc',
+  );
+});
+await test('legacy product search preserves pagination but rejects ambiguous states', () => {
+  assert.equal(
+    legacyRedirectTarget(new URL('https://daromarket.test/page/2/?s=کلسیم&post_type=product')),
+    '/search/?q=%DA%A9%D9%84%D8%B3%DB%8C%D9%85&page=2',
+  );
+  assert.equal(legacyRedirectTarget(new URL('https://daromarket.test/shop/')), null);
+  assert.equal(legacyRedirectTarget(new URL('https://daromarket.test/?s=ویتامین')), null);
+  assert.equal(
+    legacyRedirectTarget(
+      new URL('https://daromarket.test/shop/?s=ویتامین&post_type=product&stock_status=instock'),
+    ),
+    null,
+  );
 });
