@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { StatusBadge } from './merchandising/AdminUi.js';
+import { formText } from './form.js';
 
 type S = components['schemas'];
 
@@ -22,7 +23,7 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
   const [items, setItems] = useState<S['CustomerSummaryAdmin'][]>([]);
   const [detail, setDetail] = useState<S['Customer360Admin']>();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<S['CustomerSummaryAdmin']['status'] | ''>('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canPii = capabilities.includes('customer.pii.read');
@@ -32,7 +33,7 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
       query: {
         limit: 100,
         ...(query ? { q: query } : {}),
-        ...(status ? { status: status as 'active' | 'blocked' } : {}),
+        ...(status ? { status } : {}),
       },
     });
     setItems(result.items);
@@ -171,7 +172,7 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
-              const body = String(form.get('body') || '').trim();
+              const body = formText(form, 'body');
               if (!body) return;
               setError('');
               void api
@@ -221,7 +222,16 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
           onChange={(event) => setQuery(event.target.value)}
           placeholder={canPii ? 'نام، موبایل یا ایمیل' : 'نام مشتری'}
         />
-        <select value={status} onChange={(event) => setStatus(event.target.value)}>
+        <select
+          value={status}
+          onChange={(event) =>
+            setStatus(
+              event.target.value === 'active' || event.target.value === 'blocked'
+                ? event.target.value
+                : '',
+            )
+          }
+        >
           <option value="">همه وضعیت‌ها</option>
           <option value="active">active</option>
           <option value="blocked">blocked</option>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 
 type S = components['schemas'];
@@ -59,14 +60,14 @@ export function AuditLogCenter() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const next = {
-      from: String(form.get('from') ?? ''),
-      to: String(form.get('to') ?? ''),
-      purpose: String(form.get('purpose') ?? '').trim(),
-      resourceType: String(form.get('resourceType') ?? '').trim(),
-      resourceId: String(form.get('resourceId') ?? '').trim(),
-      actorId: String(form.get('actorId') ?? '').trim(),
-      actionCode: String(form.get('actionCode') ?? '').trim(),
-      requestId: String(form.get('requestId') ?? '').trim(),
+      from: formText(form, 'from'),
+      to: formText(form, 'to'),
+      purpose: formText(form, 'purpose'),
+      resourceType: formText(form, 'resourceType'),
+      resourceId: formText(form, 'resourceId'),
+      actorId: formText(form, 'actorId'),
+      actionCode: formText(form, 'actionCode'),
+      requestId: formText(form, 'requestId'),
     };
     setFilters(next);
     setSelected(undefined);

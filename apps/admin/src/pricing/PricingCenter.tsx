@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 
 type S = components['schemas'];
@@ -153,7 +154,7 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                 onSubmit={(event) => {
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
-                  const comparison = String(form.get('comparisonToman') ?? '').trim();
+                  const comparison = formText(form, 'comparisonToman');
                   setBusy(true);
                   setMessage('');
                   void api
@@ -162,10 +163,10 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                       version: selected.version,
                       body: {
                         skuId: selected.skuId,
-                        startsAt: String(form.get('startsAt')),
-                        sellingToman: String(form.get('sellingToman') ?? '').trim(),
+                        startsAt: formText(form, 'startsAt'),
+                        sellingToman: formText(form, 'sellingToman'),
                         comparisonToman: comparison || null,
-                        reason: String(form.get('reason') ?? '').trim(),
+                        reason: formText(form, 'reason'),
                       },
                     })
                     .then(
