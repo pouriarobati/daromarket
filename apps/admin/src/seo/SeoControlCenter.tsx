@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { formText } from '../form.js';
 import { StatusBadge } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
@@ -143,8 +144,8 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
                     params: { id: selected.routeId },
                     version: metadata.metadataVersion,
                     body: {
-                      title: String(form.get('title') ?? '').trim() || null,
-                      description: String(form.get('description') ?? '').trim() || null,
+                      title: formText(form, 'title') || null,
+                      description: formText(form, 'description') || null,
                       indexable: form.get('indexable') === 'on',
                       canonicalMode: 'self',
                       reason: 'SEO Control Center update',

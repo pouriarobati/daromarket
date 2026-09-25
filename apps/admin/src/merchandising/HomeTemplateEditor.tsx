@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 import {
@@ -305,8 +306,8 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
-              const publishAt = String(form.get('publishAt') ?? '');
-              const reason = String(form.get('reason') ?? '').trim();
+              const publishAt = formText(form, 'publishAt');
+              const reason = formText(form, 'reason');
               setBusy(true);
               setMessage('');
               void api

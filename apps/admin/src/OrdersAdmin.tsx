@@ -3,8 +3,18 @@ import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { StatusBadge } from './merchandising/AdminUi.js';
+import { formText } from './form.js';
 
 type S = components['schemas'];
+
+const orderStatuses = [
+  'pending',
+  'confirmed',
+  'processing',
+  'shipped',
+  'delivered',
+  'cancelled',
+] satisfies readonly S['OrderAdmin']['status'][];
 
 const transitions: Record<S['OrderAdmin']['status'], S['OrderAdmin']['status'][]> = {
   pending: ['confirmed', 'cancelled'],
@@ -33,7 +43,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
   const [orders, setOrders] = useState<S['OrderAdmin'][]>([]);
   const [detail, setDetail] = useState<S['OrderDetailAdmin']>();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<S['OrderAdmin']['status'] | ''>('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canTransition = capabilities.includes('order.transition');
@@ -43,7 +53,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
       query: {
         limit: 100,
         ...(query ? { q: query } : {}),
-        ...(status ? { status: status as S['OrderAdmin']['status'] } : {}),
+        ...(status ? { status } : {}),
       },
     });
     setOrders(result.items);
@@ -177,7 +187,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
               onSubmit={(event) => {
                 event.preventDefault();
                 const form = new FormData(event.currentTarget);
-                const body = String(form.get('body') || '').trim();
+                const body = formText(form, 'body');
                 if (!body) return;
                 setError('');
                 void api
@@ -243,7 +253,12 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
           onChange={(event) => setQuery(event.target.value)}
           placeholder="شماره سفارش، نام، موبایل یا ایمیل"
         />
-        <select value={status} onChange={(event) => setStatus(event.target.value)}>
+        <select
+          value={status}
+          onChange={(event) =>
+            setStatus(orderStatuses.find((item) => item === event.target.value) ?? '')
+          }
+        >
           <option value="">همه وضعیت‌ها</option>
           {Object.keys(transitions).map((item) => (
             <option key={item} value={item}>
