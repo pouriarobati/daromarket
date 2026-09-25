@@ -33,6 +33,10 @@ type QuoteRow = {
   total_irr: string | null;
   quote_fingerprint: string;
   expires_at: Date;
+  shipping_method_code: string | null;
+  shipping_method_name: string | null;
+  shipping_eta_min_days: number | null;
+  shipping_eta_max_days: number | null;
 };
 
 type QuoteLine = {
@@ -76,7 +80,8 @@ export async function createOrderFromCheckout(
   const quote = (
     await sql<QuoteRow>`
       select id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,
-        tax_irr::text,total_irr::text,quote_fingerprint,expires_at
+        tax_irr::text,total_irr::text,quote_fingerprint,expires_at,
+        shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days
       from checkout_quote where id=${attempt.quote_id}
     `.execute(tx)
   ).rows[0];
@@ -87,7 +92,15 @@ export async function createOrderFromCheckout(
     throw new DomainError('Conflict', { reasonCode: 'CheckoutQuoteExpired' });
   if (quote.quote_fingerprint !== input.quoteFingerprint)
     throw new DomainError('PreconditionFailed');
-  if (quote.shipping_irr === null || quote.tax_irr === null || quote.total_irr === null)
+  if (
+    quote.shipping_irr === null ||
+    quote.tax_irr === null ||
+    quote.total_irr === null ||
+    !quote.shipping_method_code ||
+    !quote.shipping_method_name ||
+    quote.shipping_eta_min_days === null ||
+    quote.shipping_eta_max_days === null
+  )
     throw new DomainError('Conflict', { reasonCode: 'CheckoutQuoteIncomplete' });
   const currentCart = await cart.readCart(tx, key, token);
   if (
@@ -118,13 +131,15 @@ export async function createOrderFromCheckout(
       id,order_number,customer_id,customer_name,customer_phone,customer_email,
       status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,
       checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,
-      delivery_address_line1,delivery_address_line2,delivery_postal_code
+      delivery_address_line1,delivery_address_line2,delivery_postal_code,
+      shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days
     ) values(
       ${orderId},${number},${attempt.customer_id},${attempt.guest_name},${attempt.guest_phone},
       ${attempt.guest_email},'pending','unpaid','unfulfilled',${quote.subtotal_irr},
       ${quote.discount_irr},${quote.shipping_irr},${quote.tax_irr},${quote.total_irr},
       ${attempt.id},${quote.id},${attempt.province},${attempt.city},${attempt.address_line1},
-      ${attempt.address_line2},${attempt.postal_code}
+      ${attempt.address_line2},${attempt.postal_code},${quote.shipping_method_code},
+      ${quote.shipping_method_name},${quote.shipping_eta_min_days},${quote.shipping_eta_max_days}
     )
   `.execute(tx);
 
@@ -138,6 +153,11 @@ export async function createOrderFromCheckout(
         ${line.position}
       )
     `.execute(tx);
+
+  await sql`
+    insert into shipment(id,order_id,status,method_code,method_name)
+    values(${randomUUID()},${orderId},'pending',${quote.shipping_method_code},${quote.shipping_method_name})
+  `.execute(tx);
 
   const reservation = await holdReservation(
     tx,

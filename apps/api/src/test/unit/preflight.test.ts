@@ -24,6 +24,7 @@ const productionEnvironment = {
   DARO_MEDIA_ORIGIN: 'https://media.example.test',
   DARO_CUSTOMER_OTP_WEBHOOK_URL: 'https://sms.example.test/customer-otp',
   DARO_CUSTOMER_OTP_WEBHOOK_TOKEN: 'test-customer-otp-token',
+  DARO_CHECKOUT_TAX_BPS: '0',
 };
 await test('launch environment preflight accepts a production-safe synthetic configuration', () => {
   const summary = validateLaunchEnvironment(productionEnvironment);
@@ -44,6 +45,7 @@ await test('launch environment preflight fails closed on deployment-boundary vio
     { DARO_DB_TLS: 'disable' },
     { DARO_TELEMETRY_ENABLED: 'false' },
     { DARO_CUSTOMER_OTP_WEBHOOK_URL: undefined },
+    { DARO_CHECKOUT_TAX_BPS: undefined },
     { DARO_ADMIN_ORIGIN: productionEnvironment.DARO_PUBLIC_ORIGIN },
     { DARO_MIGRATION_DB_URL: 'postgresql://migrator:secret@db.internal/daromarket' },
   ]) {

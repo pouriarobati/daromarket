@@ -56,6 +56,7 @@ import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
+import * as shipping from '../modules/shipping/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
@@ -220,6 +221,16 @@ export function registerCommerce(
             id,
             input('AdminNotificationStateWrite'),
           ),
+        };
+      case 'admin.shipping.rule.list':
+        return { body: await shipping.listRules(tx) };
+      case 'admin.shipping.rule.upsert':
+        return { body: await shipping.upsertRule(tx, actor, input('ShippingRuleWrite')) };
+      case 'admin.shipment.get':
+        return { body: await shipping.getShipment(tx, id) };
+      case 'admin.shipment.update':
+        return {
+          body: await shipping.updateShipment(tx, actor, id, expected, input('ShipmentPatch')),
         };
       case 'admin.order.list':
         return { body: await order.listOrders(tx, query) };
@@ -1261,7 +1272,11 @@ export function registerCommerce(
             const expectedVersion = match ? match.slice(2, -1) : undefined;
             if (unsafe && browserProof.origin !== security.publicOrigin)
               throw new DomainError('PermissionDenied');
-            if (op.startsWith('storefront.cart.') || op.startsWith('storefront.checkout.'))
+            if (
+              op.startsWith('storefront.cart.') ||
+              op.startsWith('storefront.checkout.') ||
+              op.startsWith('storefront.shipping.')
+            )
               reply.header('Cache-Control', 'no-store');
 
             if (op.startsWith('storefront.customer.') || op === 'storefront.customer.session')
@@ -1422,6 +1437,7 @@ export function registerCommerce(
               op === 'storefront.cart.quantity' ||
               op === 'storefront.cart.remove' ||
               op === 'storefront.checkout.start' ||
+              op === 'storefront.shipping.select' ||
               op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
@@ -1466,6 +1482,16 @@ export function registerCommerce(
                       request.body as Schemas['CheckoutStartWrite'],
                       signedIn?.customerId ?? null,
                     );
+                  if (op === 'storefront.shipping.select')
+                    return shipping.selectOption(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                      expectedVersion,
+                      (request.body as Schemas['ShippingSelectionWrite']).rateId,
+                      config.checkout.taxBps,
+                    );
                   return createOrderFromCheckout(
                     tx,
                     security.key,
@@ -1499,6 +1525,17 @@ export function registerCommerce(
                   if (!cartToken) throw new DomainError('ResourceNotFound');
                   return {
                     body: await checkout.getCheckout(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                    ),
+                  };
+                }
+                if (op === 'storefront.shipping.options') {
+                  if (!cartToken) throw new DomainError('ResourceNotFound');
+                  return {
+                    body: await shipping.listOptions(
                       tx,
                       security.key,
                       cartToken,

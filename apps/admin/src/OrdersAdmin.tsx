@@ -42,6 +42,7 @@ function errorText(error: unknown) {
 export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: string[] }) {
   const [orders, setOrders] = useState<S['OrderAdmin'][]>([]);
   const [detail, setDetail] = useState<S['OrderDetailAdmin']>();
+  const [shipment, setShipment] = useState<S['ShipmentView'] | null>(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<S['OrderAdmin']['status'] | ''>('');
   const [error, setError] = useState('');
@@ -62,7 +63,14 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
 
   async function loadDetail() {
     if (!id) return;
-    setDetail(await api.call('admin.order.get', { params: { id } }));
+    const orderView = await api.call('admin.order.get', { params: { id } });
+    setDetail(orderView);
+    try {
+      setShipment(await api.call('admin.shipment.get', { params: { id } }));
+    } catch (failure) {
+      if (failure instanceof CommerceError && failure.code === 'ResourceNotFound') setShipment(null);
+      else throw failure;
+    }
   }
 
   useEffect(() => {
@@ -114,6 +122,61 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
               <b>{toman(detail.totalIrr)}</b>
             </div>
           </div>
+        </section>
+
+        <section className="admin-card">
+          <h2>ارسال و رهگیری</h2>
+          {shipment ? (
+            <>
+              <div className="metric-grid">
+                <div><span>روش</span><b>{shipment.methodName}</b></div>
+                <div><span>وضعیت</span><StatusBadge status={shipment.status} /></div>
+                <div><span>کد رهگیری</span><b>{shipment.trackingCode || '—'}</b></div>
+                <div><span>مرجع حمل</span><b>{shipment.carrierReference || '—'}</b></div>
+              </div>
+              {canTransition && (
+                <form
+                  className="inline-controls"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = new FormData(event.currentTarget);
+                    const nextStatus = formText(form, 'status') as S['ShipmentView']['status'];
+                    const reason = formText(form, 'reason');
+                    if (!reason) return;
+                    setError('');
+                    void api
+                      .call('admin.shipment.update', {
+                        params: { id: detail.id },
+                        version: shipment.version,
+                        body: {
+                          status: nextStatus,
+                          trackingCode: formText(form, 'trackingCode') || null,
+                          carrierReference: formText(form, 'carrierReference') || null,
+                          reason,
+                        },
+                      })
+                      .then((next) => {
+                        setShipment(next);
+                        setMessage('اطلاعات ارسال به‌روزرسانی شد.');
+                      })
+                      .catch((failure) => setError(errorText(failure)));
+                  }}
+                >
+                  <select name="status" defaultValue={shipment.status}>
+                    {['pending','ready','shipped','delivered','failed','cancelled'].map((value) => (
+                      <option key={value} value={value}>{value}</option>
+                    ))}
+                  </select>
+                  <input name="trackingCode" defaultValue={shipment.trackingCode || ''} placeholder="کد رهگیری" />
+                  <input name="carrierReference" defaultValue={shipment.carrierReference || ''} placeholder="مرجع شرکت حمل" />
+                  <input name="reason" required placeholder="دلیل تغییر" />
+                  <button type="submit">ذخیره ارسال</button>
+                </form>
+              )}
+            </>
+          ) : (
+            <p className="muted">این سفارش قبل از فعال‌شدن Shipping Domain ساخته شده است.</p>
+          )}
         </section>
 
         <section className="admin-card">

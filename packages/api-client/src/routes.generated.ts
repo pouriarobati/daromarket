@@ -635,5 +635,29 @@ export const operationRoutes = {
   "storefront.customer.order.list": {
     "method": "GET",
     "path": "/api/v1/storefront/account/orders"
+  },
+  "storefront.shipping.options": {
+    "method": "GET",
+    "path": "/api/v1/storefront/checkout/{id}/shipping-options"
+  },
+  "storefront.shipping.select": {
+    "method": "POST",
+    "path": "/api/v1/storefront/checkout/{id}/shipping-selection"
+  },
+  "admin.shipping.rule.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/shipping/rules"
+  },
+  "admin.shipping.rule.upsert": {
+    "method": "POST",
+    "path": "/api/v1/admin/shipping/rules"
+  },
+  "admin.shipment.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/orders/{id}/shipment"
+  },
+  "admin.shipment.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/orders/{id}/shipment"
   }
 } as const;

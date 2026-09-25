@@ -28,6 +28,7 @@ export interface BackendConfig {
     endpoint?: string;
     token?: string;
   };
+  checkout: { taxBps: number };
   corsOrigins: readonly string[];
   trustedProxies: readonly string[];
 }
@@ -191,6 +192,9 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
   if (otpToken && (otpToken.length < 16 || otpToken.length > 512))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
+  if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
+  const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
   const corsOrigins = (env['DARO_CORS_ORIGINS'] ?? '')
     .split(',')
     .filter(Boolean)
@@ -229,6 +233,7 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
         ? { mode: 'webhook' as const, endpoint: otpEndpoint, token: otpToken }
         : { mode: 'development' as const },
     ),
+    checkout: Object.freeze({ taxBps: checkoutTaxBps }),
     corsOrigins: Object.freeze(corsOrigins),
     trustedProxies: Object.freeze(trustedProxies),
   });

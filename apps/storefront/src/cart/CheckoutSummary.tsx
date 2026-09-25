@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
+type ShippingOption = components['schemas']['ShippingOptionView'];
+type ShippingPage = components['schemas']['ShippingOptionPage'];
 
 function toman(irr: string | null): string {
   if (irr === null) return 'هنوز محاسبه نشده';
@@ -12,16 +14,29 @@ function toman(irr: string | null): string {
 
 export function CheckoutSummary({ id }: { id: string }) {
   const [attempt, setAttempt] = useState<Attempt>();
+  const [options, setOptions] = useState<ShippingOption[]>([]);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  async function load() {
+    const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id), {
+      cache: 'no-store',
+    });
+    if (!checkoutResponse.ok) throw new Error('checkout');
+    const next = (await checkoutResponse.json()) as Attempt;
+    setAttempt(next);
+    if (next.quote.status === 'delivery_unresolved') {
+      const optionResponse = await fetch(
+        '/api/checkout/' + encodeURIComponent(id) + '/shipping-options',
+        { cache: 'no-store' },
+      );
+      if (!optionResponse.ok) throw new Error('shipping-options');
+      setOptions(((await optionResponse.json()) as ShippingPage).items);
+    } else setOptions([]);
+  }
+
   useEffect(() => {
-    void fetch('/api/checkout/' + encodeURIComponent(id), { cache: 'no-store' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('checkout');
-        return (await response.json()) as Attempt;
-      })
-      .then(setAttempt)
-      .catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
+    void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
   }, [id]);
 
   if (!attempt) return <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>;
@@ -92,10 +107,60 @@ export function CheckoutSummary({ id }: { id: string }) {
           مبلغ نهایی <strong>{toman(attempt.quote.totalIrr)}</strong>
         </p>
       </aside>
-      {attempt.quote.status === 'delivery_unresolved' && (
-        <div className="ui-feedback ui-feedback--info">
-          اطلاعات Checkout ثبت شده است. انتخاب روش ارسال، رزرو موجودی و ایجاد سفارش در مرحله بعدی
-          Commerce انجام می‌شود.
+      {attempt.quote.status === 'delivery_unresolved' ? (
+        <section className="checkout-summary__shipping">
+          <h2>روش ارسال</h2>
+          {options.length ? (
+            <div className="checkout-summary__shipping-options">
+              {options.map((option) => (
+                <button
+                  key={option.rateId}
+                  type="button"
+                  className="ui-button ui-button--secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setBusy(true);
+                    setError('');
+                    void fetch('/api/checkout/' + encodeURIComponent(id) + '/shipping-selection', {
+                      method: 'POST',
+                      headers: {
+                        'content-type': 'application/json',
+                        'if-match': '"v' + attempt.version + '"',
+                        'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+                      },
+                      body: JSON.stringify({ rateId: option.rateId }),
+                    })
+                      .then(async (response) => {
+                        if (!response.ok) throw new Error('shipping');
+                        await load();
+                      })
+                      .catch(() => setError('انتخاب روش ارسال انجام نشد.'))
+                      .finally(() => setBusy(false));
+                  }}
+                >
+                  <b>{option.name}</b>
+                  <span>
+                    {toman(option.amountIrr)} · {option.etaMinDays} تا {option.etaMaxDays} روز
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="ui-feedback ui-feedback--warning">
+              برای این آدرس روش ارسال فعالی تعریف نشده است.
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className="ui-feedback ui-feedback--success">
+          روش ارسال: <b>{attempt.quote.shippingMethodName}</b>
+          {attempt.quote.shippingEtaMinDays !== null &&
+            attempt.quote.shippingEtaMaxDays !== null &&
+            ' · ' +
+              attempt.quote.shippingEtaMinDays +
+              ' تا ' +
+              attempt.quote.shippingEtaMaxDays +
+              ' روز'}
         </div>
       )}
       <div className="checkout-form__actions">
