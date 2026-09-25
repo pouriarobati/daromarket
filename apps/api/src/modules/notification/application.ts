@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError } from '../../foundation/domain-error.js';
+import type { CursorPosition } from '../../foundation/cursor.js';
 import type { Schemas } from '../../foundation/records.js';
 
 type Row = {
@@ -57,13 +58,21 @@ export async function createNotification(
   `.execute(tx);
 }
 
+export type NotificationListResult = {
+  items: Schemas['AdminNotification'][];
+  unreadCount: number;
+  hasNextPage: boolean;
+  nextPosition: CursorPosition | null;
+};
+
 export async function listNotifications(
   tx: TransactionContext,
   principalId: string,
   capabilities: readonly string[],
   query: Record<string, unknown>,
-): Promise<Schemas['AdminNotificationPage']> {
-  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 50;
+  position: CursorPosition | null,
+): Promise<NotificationListResult> {
+  const limit = typeof query['limit'] === 'number' ? Math.min(query['limit'], 100) : 25;
   const includeRead = query['includeRead'] === 'true';
   const capabilityList = capabilities.length ? capabilities : ['__none__'];
   const rows = (
@@ -78,8 +87,13 @@ export async function listNotifications(
         and (n.expires_at is null or n.expires_at>now())
         and r.dismissed_at is null
         and (${includeRead} or r.read_at is null)
+        ${
+          position
+            ? sql`and (n.created_at,n.id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
+            : sql``
+        }
       order by n.created_at desc,n.id desc
-      limit ${limit}
+      limit ${limit + 1}
     `.execute(tx)
   ).rows;
   const unreadCount = (
@@ -94,7 +108,16 @@ export async function listNotifications(
         and r.dismissed_at is null and r.read_at is null
     `.execute(tx)
   ).rows[0]!.count;
-  return { items: rows.map(view), unreadCount: Number(unreadCount) };
+  const hasNextPage = rows.length > limit;
+  const visible = rows.slice(0, limit);
+  const last = visible.at(-1);
+  return {
+    items: visible.map(view),
+    unreadCount: Number(unreadCount),
+    hasNextPage,
+    nextPosition:
+      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+  };
 }
 
 export async function updateNotificationState(
@@ -107,7 +130,7 @@ export async function updateNotificationState(
   const visible = await listNotifications(tx, principalId, capabilities, {
     includeRead: true,
     limit: 100,
-  });
+  }, null);
   if (!visible.items.some((item) => item.id === id)) throw new DomainError('ResourceNotFound');
   await sql`
     insert into admin_notification_receipt(notification_id,principal_id,read_at,dismissed_at)
@@ -128,7 +151,7 @@ export async function updateNotificationState(
   const result = await listNotifications(tx, principalId, capabilities, {
     includeRead: true,
     limit: 100,
-  });
+  }, null);
   const item = result.items.find((entry) => entry.id === id);
   if (!item) {
     const row = (

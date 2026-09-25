@@ -1452,6 +1452,27 @@ await test(
         (await request('GET', '/api/v1/admin/customers?limit=1&cursor=invalid')).statusCode,
         400,
       );
+      const notificationPage = await ok(
+        'AdminNotificationPage',
+        'GET',
+        '/api/v1/admin/notifications?includeRead=true&limit=1',
+      );
+      assert.ok(notificationPage.items.length <= 1);
+      assert.equal(typeof notificationPage.unreadCount, 'number');
+      assert.equal(typeof notificationPage.pageInfo.hasNextPage, 'boolean');
+      assert.ok(
+        notificationPage.pageInfo.nextCursor === null ||
+          typeof notificationPage.pageInfo.nextCursor === 'string',
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/admin/notifications?includeRead=true&limit=1&cursor=invalid',
+          )
+        ).statusCode,
+        400,
+      );
       const orderPage = await ok(
         'OrderAdminPage',
         'GET',

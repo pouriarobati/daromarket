@@ -4132,6 +4132,10 @@ export interface components {
         AdminNotificationPage: {
             items: components["schemas"]["AdminNotification"][];
             unreadCount: number;
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         AdminNotificationStateWrite: {
             /** @enum {string} */
@@ -19770,6 +19774,7 @@ export interface operations {
             query?: {
                 includeRead?: "true" | "false";
                 limit?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
