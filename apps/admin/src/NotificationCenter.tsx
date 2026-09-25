@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { statusLabel } from './merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
@@ -74,7 +75,7 @@ export function NotificationCenter() {
           >
             <div>
               <span className={'notification-severity notification-severity--' + item.severity}>
-                {item.severity}
+                {statusLabel(item.severity)}
               </span>
               <h2>{item.title}</h2>
               <p>{item.body}</p>

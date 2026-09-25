@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { NotificationBell } from './NotificationBell.js';
 
@@ -212,6 +212,19 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
   const reportsOpen = location.pathname === '/analytics' || location.pathname === '/marketing';
   const daroTimeOpen = location.pathname.startsWith('/marketing/promotions');
 
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
   async function toggleFullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
@@ -219,7 +232,10 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
 
   return (
     <div className={open ? 'admin-layout admin-layout--menu-open' : 'admin-layout'} dir="rtl">
-      <aside className="admin-sidebar" aria-label="راهبری پنل">
+      <a className="admin-skip-link" href="#admin-main">
+        پرش به محتوای اصلی
+      </a>
+      <aside id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
         <div className="admin-brand">
           <span className="admin-brand__wordmark">
             Daro<span>market</span>
@@ -368,6 +384,8 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-label="باز و بسته کردن منو"
+            aria-expanded={open}
+            aria-controls="admin-sidebar"
           >
             <span aria-hidden="true">☰</span>
           </button>
@@ -394,7 +412,9 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             {failure}
           </div>
         )}
-        <main className="admin-content">{children}</main>
+        <main id="admin-main" className="admin-content" tabIndex={-1}>
+          {children}
+        </main>
       </div>
 
       {open && (

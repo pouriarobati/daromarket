@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { StatusBadge } from './merchandising/AdminUi.js';
+import { StatusBadge, statusLabel } from './merchandising/AdminUi.js';
 import { formText } from './form.js';
 
 type S = components['schemas'];
@@ -68,7 +68,8 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
     try {
       setShipment(await api.call('admin.shipment.get', { params: { id } }));
     } catch (failure) {
-      if (failure instanceof CommerceError && failure.code === 'ResourceNotFound') setShipment(null);
+      if (failure instanceof CommerceError && failure.code === 'ResourceNotFound')
+        setShipment(null);
       else throw failure;
     }
   }
@@ -129,10 +130,22 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
           {shipment ? (
             <>
               <div className="metric-grid">
-                <div><span>روش</span><b>{shipment.methodName}</b></div>
-                <div><span>وضعیت</span><StatusBadge status={shipment.status} /></div>
-                <div><span>کد رهگیری</span><b>{shipment.trackingCode || '—'}</b></div>
-                <div><span>مرجع حمل</span><b>{shipment.carrierReference || '—'}</b></div>
+                <div>
+                  <span>روش</span>
+                  <b>{shipment.methodName}</b>
+                </div>
+                <div>
+                  <span>وضعیت</span>
+                  <StatusBadge status={shipment.status} />
+                </div>
+                <div>
+                  <span>کد رهگیری</span>
+                  <b>{shipment.trackingCode || '—'}</b>
+                </div>
+                <div>
+                  <span>مرجع حمل</span>
+                  <b>{shipment.carrierReference || '—'}</b>
+                </div>
               </div>
               {canTransition && (
                 <form
@@ -163,12 +176,24 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                   }}
                 >
                   <select name="status" defaultValue={shipment.status}>
-                    {['pending','ready','shipped','delivered','failed','cancelled'].map((value) => (
-                      <option key={value} value={value}>{value}</option>
-                    ))}
+                    {['pending', 'ready', 'shipped', 'delivered', 'failed', 'cancelled'].map(
+                      (value) => (
+                        <option key={value} value={value}>
+                          {statusLabel(value)}
+                        </option>
+                      ),
+                    )}
                   </select>
-                  <input name="trackingCode" defaultValue={shipment.trackingCode || ''} placeholder="کد رهگیری" />
-                  <input name="carrierReference" defaultValue={shipment.carrierReference || ''} placeholder="مرجع شرکت حمل" />
+                  <input
+                    name="trackingCode"
+                    defaultValue={shipment.trackingCode || ''}
+                    placeholder="کد رهگیری"
+                  />
+                  <input
+                    name="carrierReference"
+                    defaultValue={shipment.carrierReference || ''}
+                    placeholder="مرجع شرکت حمل"
+                  />
                   <input name="reason" required placeholder="دلیل تغییر" />
                   <button type="submit">ذخیره ارسال</button>
                 </form>
@@ -215,32 +240,56 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
         {canTransition && transitions[detail.status].length > 0 && (
           <section className="admin-card">
             <h2>تغییر وضعیت</h2>
-            <div className="inline-controls">
-              {transitions[detail.status].map((target) => (
-                <button
-                  key={target}
-                  type="button"
-                  onClick={() => {
-                    const reason = window.prompt('دلیل تغییر وضعیت را وارد کنید:');
-                    if (!reason?.trim()) return;
-                    setError('');
-                    void api
-                      .call('admin.order.transition', {
-                        params: { id: detail.id },
-                        version: detail.version,
-                        body: { status: target, reason: reason.trim() },
-                      })
-                      .then((next) => {
-                        setDetail(next);
-                        setMessage('وضعیت سفارش به‌روزرسانی شد.');
-                      })
-                      .catch((failure) => setError(errorText(failure)));
-                  }}
-                >
-                  {target}
-                </button>
-              ))}
-            </div>
+            <form
+              className="inline-controls"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const target = formText(form, 'target') as S['OrderAdmin']['status'];
+                const reason = formText(form, 'reason');
+                if (!reason || !transitions[detail.status].includes(target)) return;
+                setError('');
+                setMessage('');
+                void api
+                  .call('admin.order.transition', {
+                    params: { id: detail.id },
+                    version: detail.version,
+                    body: { status: target, reason },
+                  })
+                  .then((next) => {
+                    event.currentTarget.reset();
+                    setDetail(next);
+                    setMessage('وضعیت سفارش به‌روزرسانی شد.');
+                  })
+                  .catch((failure) => setError(errorText(failure)));
+              }}
+            >
+              <label>
+                وضعیت جدید
+                <select name="target" required defaultValue="">
+                  <option value="" disabled>
+                    انتخاب وضعیت
+                  </option>
+                  {transitions[detail.status].map((target) => (
+                    <option key={target} value={target}>
+                      {statusLabel(target)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="inline-controls__grow">
+                دلیل تغییر
+                <input
+                  name="reason"
+                  required
+                  maxLength={1000}
+                  placeholder="دلیل عملیاتی تغییر وضعیت"
+                />
+              </label>
+              <button type="submit" className="button button--primary">
+                ثبت تغییر وضعیت
+              </button>
+            </form>
           </section>
         )}
 
@@ -256,25 +305,23 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                     ? 'درخواست بازپرداخت ثبت شده و منتظر نتیجه درگاه است.'
                     : 'لغو سفارش، رزرو موجودی را آزاد می‌کند.'}
             </p>
-            <button
-              type="button"
-              className="button button--danger"
-              disabled={
-                detail.paymentStatus === 'authorized' ||
-                detail.paymentStatus === 'refund_pending' ||
-                (detail.paymentStatus === 'paid' && !canRefund)
-              }
-              onClick={() => {
-                const reason = window.prompt('دلیل لغو / بازپرداخت را وارد کنید:');
-                if (!reason?.trim()) return;
+            <form
+              className="destructive-action-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const reason = formText(form, 'reason');
+                if (!reason) return;
                 setError('');
+                setMessage('');
                 void api
                   .call('admin.order.cancel', {
                     params: { id: detail.id },
                     version: detail.version,
-                    body: { reason: reason.trim() },
+                    body: { reason },
                   })
                   .then((result) => {
+                    event.currentTarget.reset();
                     setDetail(result.order);
                     setMessage(
                       result.refund
@@ -285,8 +332,40 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                   .catch((failure) => setError(errorText(failure)));
               }}
             >
-              {detail.paymentStatus === 'paid' ? 'درخواست بازپرداخت و لغو' : 'لغو سفارش'}
-            </button>
+              <label className="destructive-action-form__reason">
+                دلیل لغو / بازپرداخت
+                <textarea
+                  name="reason"
+                  rows={2}
+                  required
+                  maxLength={1000}
+                  placeholder="دلیل این عملیات را برای Audit Log ثبت کنید"
+                />
+              </label>
+              <label className="destructive-action-form__confirm">
+                <input
+                  type="checkbox"
+                  required
+                  disabled={
+                    detail.paymentStatus === 'authorized' ||
+                    detail.paymentStatus === 'refund_pending' ||
+                    (detail.paymentStatus === 'paid' && !canRefund)
+                  }
+                />
+                تأیید می‌کنم این عملیات روی سفارش و موجودی/پرداخت اثر می‌گذارد.
+              </label>
+              <button
+                type="submit"
+                className="button button--danger"
+                disabled={
+                  detail.paymentStatus === 'authorized' ||
+                  detail.paymentStatus === 'refund_pending' ||
+                  (detail.paymentStatus === 'paid' && !canRefund)
+                }
+              >
+                {detail.paymentStatus === 'paid' ? 'درخواست بازپرداخت و لغو' : 'لغو سفارش'}
+              </button>
+            </form>
           </section>
         )}
 
@@ -372,7 +451,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
           <option value="">همه وضعیت‌ها</option>
           {Object.keys(transitions).map((item) => (
             <option key={item} value={item}>
-              {item}
+              {statusLabel(item)}
             </option>
           ))}
         </select>
