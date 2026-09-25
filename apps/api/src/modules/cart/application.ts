@@ -1,0 +1,269 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import type { TransactionContext } from '../../foundation/transaction.js';
+import { DomainError, requireVersion } from '../../foundation/domain-error.js';
+import { canonicalJson } from '../../foundation/idempotency.js';
+import { hash, opaque } from '../identity/crypto.js';
+import * as pricing from '../pricing/application.js';
+import * as inventory from '../inventory/application.js';
+import { purchaseSkuFacts } from '../catalog/reads.js';
+import type { Schemas } from '../../foundation/records.js';
+
+type CartRow = {
+  id: string;
+  version: string;
+  state: Schemas['CartView']['state'];
+};
+
+type ItemRow = {
+  id: string;
+  sku_id: string;
+  quantity: number;
+};
+
+export const cartCookieName = 'dm_cart';
+
+export function creationToken(key: Buffer, idempotencyKey: string): string {
+  return hash(key, 'cart-create-token-v1', idempotencyKey).toString('base64url');
+}
+
+export function tokenFromCookie(cookieHeader: string): string | null {
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === cartCookieName) {
+      const value = rest.join('=');
+      return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
+    }
+  }
+  return null;
+}
+
+function tokenDigest(key: Buffer, token: string): Buffer {
+  return hash(key, 'cart-token-v1', token);
+}
+
+async function cartRow(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  lock = false,
+): Promise<CartRow> {
+  const digest = tokenDigest(key, token);
+  const query = lock
+    ? sql<CartRow>`select id,version::text,state from cart
+        where anonymous_token_hash=${digest} for update`
+    : sql<CartRow>`select id,version::text,state from cart
+        where anonymous_token_hash=${digest}`;
+  const row = (await query.execute(tx)).rows[0];
+  if (!row || row.state !== 'active') throw new DomainError('ResourceNotFound');
+  return row;
+}
+
+export async function ensureAnonymousCart(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string | null,
+): Promise<{ token: string; created: boolean; cart: Schemas['CartView'] }> {
+  if (token) {
+    try {
+      return { token, created: false, cart: await readCart(tx, key, token) };
+    } catch (error) {
+      if (!(error instanceof DomainError) || error.code !== 'ResourceNotFound') throw error;
+    }
+  }
+  const nextToken = token ?? opaque();
+  const id = randomUUID();
+  await sql`insert into cart(id,anonymous_token_hash)
+    values(${id},${tokenDigest(key, nextToken)})`.execute(tx);
+  return { token: nextToken, created: true, cart: await readCart(tx, key, nextToken) };
+}
+
+async function itemRows(tx: TransactionContext, cartId: string): Promise<ItemRow[]> {
+  return (
+    await sql<ItemRow>`select id,sku_id,quantity from cart_item
+      where cart_id=${cartId} order by created_at,id`.execute(tx)
+  ).rows;
+}
+
+export async function readCart(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+): Promise<Schemas['CartView']> {
+  const cart = await cartRow(tx, key, token);
+  const rows = await itemRows(tx, cart.id);
+  const skuIds = rows.map((row) => row.sku_id);
+  const [facts, prices, available] = await Promise.all([
+    purchaseSkuFacts(tx, skuIds),
+    pricing.currentPrices(tx, skuIds),
+    inventory.availableQuantities(tx, skuIds),
+  ]);
+  const priceBySku = new Map(prices.map((price) => [price.skuId, price]));
+  const evaluatedAt =
+    prices[0]?.evaluatedAt ??
+    (await sql<{ now: Date }>`select now() as now`.execute(tx)).rows[0]!.now.toISOString();
+  let subtotal = 0n;
+  const issues = new Set<Schemas['CartIssueCode']>();
+
+  const items: Schemas['CartLineView'][] = rows.map((row) => {
+    const fact = facts.get(row.sku_id)!;
+    const price = priceBySku.get(row.sku_id)!;
+    const availableQuantity = available.get(row.sku_id) ?? 0n;
+    let issue: Schemas['CartIssueCode'] | null = null;
+    if (fact.productStatus !== 'published') issue = 'product_unpublished';
+    else if (fact.skuStatus !== 'enabled') issue = 'sku_unavailable';
+    else if (!price.selling) issue = 'unpriced';
+    else if (BigInt(row.quantity) > availableQuantity) issue = 'insufficient_inventory';
+    if (issue) issues.add(issue);
+    const unit = price.selling?.minor ?? null;
+    const lineSubtotal = unit ? (BigInt(unit) * BigInt(row.quantity)).toString() : null;
+    if (lineSubtotal) subtotal += BigInt(lineSubtotal);
+    return {
+      id: row.id,
+      skuId: row.sku_id,
+      productId: fact.productId,
+      title: fact.title,
+      skuCode: fact.skuCode,
+      quantity: row.quantity,
+      unitSellingIrr: unit,
+      lineSubtotalIrr: lineSubtotal,
+      availableQuantity: availableQuantity.toString(),
+      issue,
+    };
+  });
+
+  const quoteFingerprint = createHash('sha256')
+    .update(
+      canonicalJson({
+        cartId: cart.id,
+        cartVersion: cart.version,
+        lines: rows.map((row) => {
+          const price = priceBySku.get(row.sku_id)!;
+          return {
+            skuId: row.sku_id,
+            quantity: row.quantity,
+            priceTimelineId: price.timelineId,
+            priceVersion: price.version,
+            priceRevisionId: price.revisionId,
+            sellingIrr: price.selling?.minor ?? null,
+            availableQuantity: (available.get(row.sku_id) ?? 0n).toString(),
+          };
+        }),
+      }),
+    )
+    .digest('base64url');
+  return {
+    id: cart.id,
+    version: cart.version,
+    state: cart.state,
+    items,
+    subtotalIrr: subtotal.toString(),
+    quoteFingerprint,
+    issues: [...issues],
+    evaluatedAt,
+  };
+}
+
+async function assertPurchasable(
+  tx: TransactionContext,
+  skuId: string,
+  quantity: number,
+): Promise<void> {
+  const [facts, prices, available] = await Promise.all([
+    purchaseSkuFacts(tx, [skuId]),
+    pricing.currentPrices(tx, [skuId]),
+    inventory.availableQuantities(tx, [skuId]),
+  ]);
+  const fact = facts.get(skuId);
+  const price = prices[0];
+  if (!fact || fact.productStatus !== 'published' || fact.skuStatus !== 'enabled')
+    throw new DomainError('Conflict', { reasonCode: 'SkuNotPurchasable' });
+  if (!price?.selling) throw new DomainError('Conflict', { reasonCode: 'SkuUnpriced' });
+  if ((available.get(skuId) ?? 0n) < BigInt(quantity))
+    throw new DomainError('InventoryUnavailable', { skuId });
+}
+
+async function bump(tx: TransactionContext, cartId: string): Promise<void> {
+  await sql`update cart set version=version+1,updated_at=now() where id=${cartId}`.execute(tx);
+}
+
+export async function addItem(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  expectedVersion: string | undefined,
+  input: Schemas['CartItemWrite'],
+): Promise<Schemas['CartView']> {
+  const cart = await cartRow(tx, key, token, true);
+  requireVersion(cart.version, expectedVersion);
+  const existing = (
+    await sql<{ id: string; quantity: number }>`select id,quantity from cart_item
+      where cart_id=${cart.id} and sku_id=${input.skuId} for update`.execute(tx)
+  ).rows[0];
+  const nextQuantity = (existing?.quantity ?? 0) + input.quantity;
+  if (nextQuantity > 999) throw new DomainError('ValidationError');
+  await assertPurchasable(tx, input.skuId, nextQuantity);
+  if (existing)
+    await sql`update cart_item set quantity=${nextQuantity},updated_at=now()
+      where id=${existing.id}`.execute(tx);
+  else
+    await sql`insert into cart_item(id,cart_id,sku_id,quantity)
+      values(${randomUUID()},${cart.id},${input.skuId},${input.quantity})`.execute(tx);
+  await bump(tx, cart.id);
+  return readCart(tx, key, token);
+}
+
+export async function setItemQuantity(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  itemId: string,
+  expectedVersion: string | undefined,
+  input: Schemas['CartQuantityWrite'],
+): Promise<Schemas['CartView']> {
+  const cart = await cartRow(tx, key, token, true);
+  requireVersion(cart.version, expectedVersion);
+  const item = (
+    await sql<ItemRow>`select id,sku_id,quantity from cart_item
+      where id=${itemId} and cart_id=${cart.id} for update`.execute(tx)
+  ).rows[0];
+  if (!item) throw new DomainError('ResourceNotFound');
+  if (input.quantity === 0) await sql`delete from cart_item where id=${item.id}`.execute(tx);
+  else {
+    await assertPurchasable(tx, item.sku_id, input.quantity);
+    await sql`update cart_item set quantity=${input.quantity},updated_at=now()
+      where id=${item.id}`.execute(tx);
+  }
+  await bump(tx, cart.id);
+  return readCart(tx, key, token);
+}
+
+export async function removeItem(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  itemId: string,
+  expectedVersion: string | undefined,
+): Promise<Schemas['CartView']> {
+  return setItemQuantity(tx, key, token, itemId, expectedVersion, { quantity: 0 });
+}
+
+export async function lockOwnedCart(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  expectedVersion?: string,
+): Promise<{ id: string; version: string }> {
+  const cart = await cartRow(tx, key, token, true);
+  if (expectedVersion) requireVersion(cart.version, expectedVersion);
+  return { id: cart.id, version: cart.version };
+}
+
+export async function ownedCart(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+): Promise<{ id: string; version: string }> {
+  const cart = await cartRow(tx, key, token);
+  return { id: cart.id, version: cart.version };
+}

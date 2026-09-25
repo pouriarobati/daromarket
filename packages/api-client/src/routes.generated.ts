@@ -551,5 +551,33 @@ export const operationRoutes = {
   "admin.customer.note": {
     "method": "POST",
     "path": "/api/v1/admin/customers/{id}/notes"
+  },
+  "storefront.cart.get": {
+    "method": "GET",
+    "path": "/api/v1/storefront/cart"
+  },
+  "storefront.cart.ensure": {
+    "method": "POST",
+    "path": "/api/v1/storefront/cart"
+  },
+  "storefront.cart.add": {
+    "method": "POST",
+    "path": "/api/v1/storefront/cart/items"
+  },
+  "storefront.cart.quantity": {
+    "method": "PATCH",
+    "path": "/api/v1/storefront/cart/items/{id}"
+  },
+  "storefront.cart.remove": {
+    "method": "DELETE",
+    "path": "/api/v1/storefront/cart/items/{id}"
+  },
+  "storefront.checkout.start": {
+    "method": "POST",
+    "path": "/api/v1/storefront/checkout"
+  },
+  "storefront.checkout.get": {
+    "method": "GET",
+    "path": "/api/v1/storefront/checkout/{id}"
   }
 } as const;

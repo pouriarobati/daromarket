@@ -161,7 +161,12 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read", "pricing.read", "inventory.read", "seo.read"],
+        "x-capabilities": [
+          "catalog.product.read",
+          "pricing.read",
+          "inventory.read",
+          "seo.read"
+        ],
         "x-if-match": false,
         "security": [
           {
@@ -1070,7 +1075,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.read"],
+        "x-capabilities": [
+          "catalog.brand.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -1224,7 +1231,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.manage"],
+        "x-capabilities": [
+          "catalog.brand.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -1380,7 +1389,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.read"],
+        "x-capabilities": [
+          "catalog.brand.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -1513,7 +1524,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.manage"],
+        "x-capabilities": [
+          "catalog.brand.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -1687,7 +1700,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.read"],
+        "x-capabilities": [
+          "catalog.category.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -1726,7 +1741,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["all", "root", "subcategory"],
+              "enum": [
+                "all",
+                "root",
+                "subcategory"
+              ],
               "default": "all"
             }
           },
@@ -1736,7 +1755,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["all", "root", "subcategory"],
+              "enum": [
+                "all",
+                "root",
+                "subcategory"
+              ],
               "default": "all"
             }
           },
@@ -1746,7 +1769,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["all", "root", "subcategory"],
+              "enum": [
+                "all",
+                "root",
+                "subcategory"
+              ],
               "default": "all"
             }
           },
@@ -1756,7 +1783,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["all", "root", "subcategory"],
+              "enum": [
+                "all",
+                "root",
+                "subcategory"
+              ],
               "default": "all"
             }
           }
@@ -1881,7 +1912,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage"],
+        "x-capabilities": [
+          "catalog.category.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -2037,7 +2070,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.read"],
+        "x-capabilities": [
+          "catalog.category.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -2170,7 +2205,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage"],
+        "x-capabilities": [
+          "catalog.category.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -2344,7 +2381,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -2498,7 +2537,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.create"],
+        "x-capabilities": [
+          "catalog.product.create"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -2654,7 +2695,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -2787,7 +2830,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update"],
+        "x-capabilities": [
+          "catalog.product.update"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -2961,7 +3006,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage"],
+        "x-capabilities": [
+          "catalog.category.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -3135,7 +3182,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage"],
+        "x-capabilities": [
+          "catalog.category.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -3309,7 +3358,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.publish"],
+        "x-capabilities": [
+          "catalog.product.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -3483,7 +3534,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.unpublish"],
+        "x-capabilities": [
+          "catalog.product.unpublish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -3657,7 +3710,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.archive"],
+        "x-capabilities": [
+          "catalog.product.archive"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -3831,7 +3886,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.publish"],
+        "x-capabilities": [
+          "catalog.product.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -4005,7 +4062,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -4140,7 +4199,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.sku.manage"],
+        "x-capabilities": [
+          "catalog.sku.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -4312,7 +4373,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -4467,7 +4530,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -4602,7 +4667,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.sku.manage"],
+        "x-capabilities": [
+          "catalog.sku.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -4776,7 +4843,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.sku.manage"],
+        "x-capabilities": [
+          "catalog.sku.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -4950,7 +5019,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.sku.manage"],
+        "x-capabilities": [
+          "catalog.sku.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -5124,7 +5195,9 @@
             }
           }
         },
-        "x-capabilities": ["media.upload"],
+        "x-capabilities": [
+          "media.upload"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -5280,7 +5353,9 @@
             }
           }
         },
-        "x-capabilities": ["media.upload"],
+        "x-capabilities": [
+          "media.upload"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -5445,7 +5520,9 @@
             }
           }
         },
-        "x-capabilities": ["media.read"],
+        "x-capabilities": [
+          "media.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -5580,7 +5657,9 @@
             }
           }
         },
-        "x-capabilities": ["media.manage"],
+        "x-capabilities": [
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -5754,7 +5833,10 @@
             }
           }
         },
-        "x-capabilities": ["operations.jobs.manage", "media.manage"],
+        "x-capabilities": [
+          "operations.jobs.manage",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -5928,7 +6010,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read", "media.read"],
+        "x-capabilities": [
+          "catalog.product.read",
+          "media.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -6081,7 +6166,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update", "media.manage"],
+        "x-capabilities": [
+          "catalog.product.update",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -6255,7 +6343,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update", "media.manage"],
+        "x-capabilities": [
+          "catalog.product.update",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -6436,7 +6527,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update", "media.manage"],
+        "x-capabilities": [
+          "catalog.product.update",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -6619,7 +6713,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update", "media.manage"],
+        "x-capabilities": [
+          "catalog.product.update",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -6802,7 +6899,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.update", "media.manage"],
+        "x-capabilities": [
+          "catalog.product.update",
+          "media.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -6976,7 +7076,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.read"],
+        "x-capabilities": [
+          "pricing.read"
+        ],
         "x-if-match": false,
         "security": [
           {
@@ -7100,7 +7202,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.read"],
+        "x-capabilities": [
+          "pricing.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -7235,7 +7339,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.change"],
+        "x-capabilities": [
+          "pricing.change"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -7400,7 +7506,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.change"],
+        "x-capabilities": [
+          "pricing.change"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -7574,7 +7682,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.read"],
+        "x-capabilities": [
+          "pricing.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -7729,7 +7839,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.read"],
+        "x-capabilities": [
+          "inventory.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -7875,7 +7987,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.adjust"],
+        "x-capabilities": [
+          "inventory.adjust"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8031,7 +8145,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.read"],
+        "x-capabilities": [
+          "inventory.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8186,7 +8302,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.adjust"],
+        "x-capabilities": [
+          "inventory.adjust"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -8360,7 +8478,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.read"],
+        "x-capabilities": [
+          "inventory.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8515,7 +8635,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.manage"],
+        "x-capabilities": [
+          "seo.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8669,7 +8791,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.read"],
+        "x-capabilities": [
+          "seo.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8678,7 +8802,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["product", "category", "brand"]
+              "enum": [
+                "product",
+                "category",
+                "brand"
+              ]
             }
           },
           {
@@ -8813,7 +8941,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.read"],
+        "x-capabilities": [
+          "seo.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -8948,7 +9078,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.read"],
+        "x-capabilities": [
+          "seo.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -9081,7 +9213,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.manage"],
+        "x-capabilities": [
+          "seo.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -9255,7 +9389,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.manage"],
+        "x-capabilities": [
+          "seo.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -9856,7 +9992,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc"]
+              "enum": [
+                "priceAsc",
+                "priceDesc"
+              ]
             }
           },
           {
@@ -10025,7 +10164,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc"]
+              "enum": [
+                "priceAsc",
+                "priceDesc"
+              ]
             }
           },
           {
@@ -10155,7 +10297,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.read"],
+        "x-capabilities": [
+          "seo.read"
+        ],
         "x-if-match": false,
         "security": [
           {
@@ -10279,7 +10423,9 @@
             }
           }
         },
-        "x-capabilities": ["operations.jobs.read"],
+        "x-capabilities": [
+          "operations.jobs.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -10308,7 +10454,14 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["pending", "leased", "enqueued", "completed", "dead_letter", "resolved"]
+              "enum": [
+                "pending",
+                "leased",
+                "enqueued",
+                "completed",
+                "dead_letter",
+                "resolved"
+              ]
             }
           },
           {
@@ -10444,7 +10597,9 @@
             }
           }
         },
-        "x-capabilities": ["operations.jobs.manage"],
+        "x-capabilities": [
+          "operations.jobs.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -10618,7 +10773,9 @@
             }
           }
         },
-        "x-capabilities": ["audit.read"],
+        "x-capabilities": [
+          "audit.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -10839,7 +10996,9 @@
             }
           }
         },
-        "x-capabilities": ["audit.read"],
+        "x-capabilities": [
+          "audit.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -10936,7 +11095,9 @@
             }
           }
         },
-        "x-capabilities": ["media.upload"],
+        "x-capabilities": [
+          "media.upload"
+        ],
         "x-if-match": false
       }
     },
@@ -11093,7 +11254,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc"]
+              "enum": [
+                "priceAsc",
+                "priceDesc"
+              ]
             }
           }
         ]
@@ -11343,7 +11507,11 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["product", "category", "brand"]
+              "enum": [
+                "product",
+                "category",
+                "brand"
+              ]
             }
           },
           {
@@ -11484,7 +11652,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -11638,7 +11808,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -11794,7 +11966,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -11927,7 +12101,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -12101,7 +12277,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -12275,7 +12453,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -12449,7 +12629,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -12623,7 +12805,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -12777,7 +12961,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -12933,7 +13119,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -13066,7 +13254,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -13240,7 +13430,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -13414,7 +13606,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -13588,7 +13782,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -13742,7 +13938,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -13898,7 +14096,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -14031,7 +14231,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -14205,7 +14407,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -14379,7 +14583,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -14553,7 +14759,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -14676,7 +14884,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -14841,7 +15051,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -15006,7 +15218,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.manage"],
+        "x-capabilities": [
+          "catalog.brand.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -15180,7 +15394,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.brand.manage"],
+        "x-capabilities": [
+          "catalog.brand.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -15473,7 +15689,11 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.create", "catalog.sku.manage", "pricing.change"],
+        "x-capabilities": [
+          "catalog.product.create",
+          "catalog.sku.manage",
+          "pricing.change"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -15629,7 +15849,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage", "seo.manage"],
+        "x-capabilities": [
+          "catalog.category.manage",
+          "seo.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -15785,7 +16008,10 @@
             }
           }
         },
-        "x-capabilities": ["catalog.category.manage", "seo.manage"],
+        "x-capabilities": [
+          "catalog.category.manage",
+          "seo.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -15941,7 +16167,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -16095,7 +16323,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -16251,7 +16481,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -16384,7 +16616,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -16558,7 +16792,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -16732,7 +16968,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -17036,7 +17274,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.read"],
+        "x-capabilities": [
+          "promotion.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -17075,7 +17315,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["draft", "active", "retired"]
+              "enum": [
+                "draft",
+                "active",
+                "retired"
+              ]
             }
           }
         ],
@@ -17199,7 +17443,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.manage"],
+        "x-capabilities": [
+          "promotion.manage"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -17355,7 +17601,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.read"],
+        "x-capabilities": [
+          "promotion.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -17488,7 +17736,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.manage"],
+        "x-capabilities": [
+          "promotion.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -17662,7 +17912,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.manage"],
+        "x-capabilities": [
+          "promotion.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -17836,7 +18088,9 @@
             }
           }
         },
-        "x-capabilities": ["promotion.manage"],
+        "x-capabilities": [
+          "promotion.manage"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -18010,7 +18264,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -18145,7 +18401,9 @@
             }
           }
         },
-        "x-capabilities": ["content.read"],
+        "x-capabilities": [
+          "content.read"
+        ],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -18270,7 +18528,9 @@
             }
           }
         },
-        "x-capabilities": ["content.edit"],
+        "x-capabilities": [
+          "content.edit"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -18435,7 +18695,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -18600,7 +18862,9 @@
             }
           }
         },
-        "x-capabilities": ["content.publish"],
+        "x-capabilities": [
+          "content.publish"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -18765,7 +19029,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -18921,7 +19187,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.read"],
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -19046,7 +19314,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.create"],
+        "x-capabilities": [
+          "catalog.product.create"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -19202,7 +19472,9 @@
             }
           }
         },
-        "x-capabilities": ["catalog.product.create"],
+        "x-capabilities": [
+          "catalog.product.create"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -19358,7 +19630,9 @@
             }
           }
         },
-        "x-capabilities": ["seo.read"],
+        "x-capabilities": [
+          "seo.read"
+        ],
         "x-if-match": false,
         "security": [
           {
@@ -19482,7 +19756,9 @@
             }
           }
         },
-        "x-capabilities": ["inventory.read"],
+        "x-capabilities": [
+          "inventory.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -19628,7 +19904,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.read"],
+        "x-capabilities": [
+          "pricing.read"
+        ],
         "x-if-match": false,
         "security": [
           {
@@ -19752,7 +20030,9 @@
             }
           }
         },
-        "x-capabilities": ["pricing.change"],
+        "x-capabilities": [
+          "pricing.change"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -19926,7 +20206,9 @@
             }
           }
         },
-        "x-capabilities": ["order.read"],
+        "x-capabilities": [
+          "order.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -19964,7 +20246,14 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+              "enum": [
+                "pending",
+                "confirmed",
+                "processing",
+                "shipped",
+                "delivered",
+                "cancelled"
+              ]
             }
           },
           {
@@ -20101,7 +20390,9 @@
             }
           }
         },
-        "x-capabilities": ["order.read"],
+        "x-capabilities": [
+          "order.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -20236,7 +20527,9 @@
             }
           }
         },
-        "x-capabilities": ["order.transition"],
+        "x-capabilities": [
+          "order.transition"
+        ],
         "x-if-match": true,
         "parameters": [
           {
@@ -20410,7 +20703,9 @@
             }
           }
         },
-        "x-capabilities": ["order.transition"],
+        "x-capabilities": [
+          "order.transition"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -20584,7 +20879,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["true", "false"],
+              "enum": [
+                "true",
+                "false"
+              ],
               "default": "false"
             }
           },
@@ -20887,7 +21185,9 @@
             }
           }
         },
-        "x-capabilities": ["customer.read"],
+        "x-capabilities": [
+          "customer.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -20905,7 +21205,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["active", "blocked"]
+              "enum": [
+                "active",
+                "blocked"
+              ]
             }
           },
           {
@@ -21042,7 +21345,9 @@
             }
           }
         },
-        "x-capabilities": ["customer.read"],
+        "x-capabilities": [
+          "customer.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -21177,7 +21482,9 @@
             }
           }
         },
-        "x-capabilities": ["customer.read"],
+        "x-capabilities": [
+          "customer.read"
+        ],
         "x-if-match": false,
         "parameters": [
           {
@@ -21226,6 +21533,991 @@
           }
         ]
       }
+    },
+    "/api/v1/storefront/cart": {
+      "get": {
+        "operationId": "storefront.cart.get",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": []
+      },
+      "post": {
+        "operationId": "storefront.cart.ensure",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/storefront/cart/items": {
+      "post": {
+        "operationId": "storefront.cart.add",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartItemWrite"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/cart/items/{id}": {
+      "patch": {
+        "operationId": "storefront.cart.quantity",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartQuantityWrite"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "storefront.cart.remove",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/storefront/checkout": {
+      "post": {
+        "operationId": "storefront.checkout.start",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutAttemptView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutStartWrite"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storefront/checkout/{id}": {
+      "get": {
+        "operationId": "storefront.checkout.get",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutAttemptView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -21235,10 +22527,14 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok"]
+            "enum": [
+              "ok"
+            ]
           }
         },
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "additionalProperties": false
       },
       "Problem": {
@@ -21308,7 +22604,11 @@
                   "maxLength": 256
                 }
               },
-              "required": ["path", "code", "message"],
+              "required": [
+                "path",
+                "code",
+                "message"
+              ],
               "additionalProperties": false
             }
           },
@@ -21317,7 +22617,15 @@
             "additionalProperties": true
           }
         },
-        "required": ["type", "title", "status", "code", "detail", "instance", "requestId"],
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail",
+          "instance",
+          "requestId"
+        ],
         "additionalProperties": false
       },
       "EmptyQuery": {
@@ -21335,17 +22643,26 @@
           },
           "currency": {
             "type": "string",
-            "enum": ["IRR"]
+            "enum": [
+              "IRR"
+            ]
           },
           "unit": {
             "type": "string",
-            "enum": ["rial"]
+            "enum": [
+              "rial"
+            ]
           },
           "scale": {
             "const": 0
           }
         },
-        "required": ["minor", "currency", "unit", "scale"]
+        "required": [
+          "minor",
+          "currency",
+          "unit",
+          "scale"
+        ]
       },
       "PriceInput": {
         "type": "object",
@@ -21358,10 +22675,16 @@
           },
           "unit": {
             "type": "string",
-            "enum": ["irr", "toman"]
+            "enum": [
+              "irr",
+              "toman"
+            ]
           }
         },
-        "required": ["amount", "unit"]
+        "required": [
+          "amount",
+          "unit"
+        ]
       },
       "Reason": {
         "type": "object",
@@ -21373,7 +22696,9 @@
             "maxLength": 1000
           }
         },
-        "required": ["reason"]
+        "required": [
+          "reason"
+        ]
       },
       "Empty": {
         "type": "object",
@@ -21403,7 +22728,12 @@
             "maxLength": 64
           }
         },
-        "required": ["operationId", "resourceId", "version", "state"]
+        "required": [
+          "operationId",
+          "resourceId",
+          "version",
+          "state"
+        ]
       },
       "Pending": {
         "type": "object",
@@ -21428,7 +22758,12 @@
             "maxLength": 2048
           }
         },
-        "required": ["operationId", "resourceId", "state", "statusUrl"]
+        "required": [
+          "operationId",
+          "resourceId",
+          "state",
+          "statusUrl"
+        ]
       },
       "ContentDocument": {
         "type": "object",
@@ -21449,7 +22784,11 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": ["paragraph", "heading", "list"]
+                  "enum": [
+                    "paragraph",
+                    "heading",
+                    "list"
+                  ]
                 },
                 "text": {
                   "type": "string",
@@ -21471,12 +22810,18 @@
                   "maxItems": 100
                 }
               },
-              "required": ["id", "type"]
+              "required": [
+                "id",
+                "type"
+              ]
             },
             "maxItems": 200
           }
         },
-        "required": ["schemaVersion", "blocks"]
+        "required": [
+          "schemaVersion",
+          "blocks"
+        ]
       },
       "TypedAttribute": {
         "type": "object",
@@ -21508,7 +22853,10 @@
             "format": "uuid"
           }
         },
-        "required": ["definitionId", "ordinal"]
+        "required": [
+          "definitionId",
+          "ordinal"
+        ]
       },
       "ProductCreate": {
         "type": "object",
@@ -21543,7 +22891,11 @@
                     },
                     "type": {
                       "type": "string",
-                      "enum": ["paragraph", "heading", "list"]
+                      "enum": [
+                        "paragraph",
+                        "heading",
+                        "list"
+                      ]
                     },
                     "text": {
                       "type": "string",
@@ -21565,12 +22917,18 @@
                       "maxItems": 100
                     }
                   },
-                  "required": ["id", "type"]
+                  "required": [
+                    "id",
+                    "type"
+                  ]
                 },
                 "maxItems": 200
               }
             },
-            "required": ["schemaVersion", "blocks"]
+            "required": [
+              "schemaVersion",
+              "blocks"
+            ]
           },
           "brandId": {
             "type": "string",
@@ -21620,7 +22978,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "ordinal"]
+              "required": [
+                "definitionId",
+                "ordinal"
+              ]
             },
             "maxItems": 200
           },
@@ -21633,7 +22994,9 @@
             "maxItems": 20
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "ProductPatch": {
         "type": "object",
@@ -21677,7 +23040,11 @@
                         },
                         "type": {
                           "type": "string",
-                          "enum": ["paragraph", "heading", "list"]
+                          "enum": [
+                            "paragraph",
+                            "heading",
+                            "list"
+                          ]
                         },
                         "text": {
                           "type": "string",
@@ -21699,12 +23066,18 @@
                           "maxItems": 100
                         }
                       },
-                      "required": ["id", "type"]
+                      "required": [
+                        "id",
+                        "type"
+                      ]
                     },
                     "maxItems": 200
                   }
                 },
-                "required": ["schemaVersion", "blocks"]
+                "required": [
+                  "schemaVersion",
+                  "blocks"
+                ]
               },
               {
                 "type": "null"
@@ -21773,7 +23146,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "ordinal"]
+              "required": [
+                "definitionId",
+                "ordinal"
+              ]
             },
             "maxItems": 200
           }
@@ -21831,7 +23207,11 @@
                         },
                         "type": {
                           "type": "string",
-                          "enum": ["paragraph", "heading", "list"]
+                          "enum": [
+                            "paragraph",
+                            "heading",
+                            "list"
+                          ]
                         },
                         "text": {
                           "type": "string",
@@ -21853,12 +23233,18 @@
                           "maxItems": 100
                         }
                       },
-                      "required": ["id", "type"]
+                      "required": [
+                        "id",
+                        "type"
+                      ]
                     },
                     "maxItems": 200
                   }
                 },
-                "required": ["schemaVersion", "blocks"]
+                "required": [
+                  "schemaVersion",
+                  "blocks"
+                ]
               },
               {
                 "type": "null"
@@ -21927,7 +23313,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "ordinal"]
+              "required": [
+                "definitionId",
+                "ordinal"
+              ]
             },
             "maxItems": 200
           },
@@ -21941,11 +23330,21 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "published", "unpublished", "archived"]
+            "enum": [
+              "draft",
+              "published",
+              "unpublished",
+              "archived"
+            ]
           },
           "saleEligibilityStatus": {
             "type": "string",
-            "enum": ["pending_review", "approved", "restricted", "rejected"]
+            "enum": [
+              "pending_review",
+              "approved",
+              "restricted",
+              "rejected"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -21979,7 +23378,12 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["pending_review", "approved", "restricted", "rejected"]
+            "enum": [
+              "pending_review",
+              "approved",
+              "restricted",
+              "rejected"
+            ]
           },
           "reason": {
             "type": "string",
@@ -21992,7 +23396,11 @@
             "maxLength": 300
           }
         },
-        "required": ["status", "reason", "policyReference"]
+        "required": [
+          "status",
+          "reason",
+          "policyReference"
+        ]
       },
       "PublishRequest": {
         "type": "object",
@@ -22000,7 +23408,9 @@
         "properties": {
           "policyVersion": {
             "type": "string",
-            "enum": ["product-publish-v1"]
+            "enum": [
+              "product-publish-v1"
+            ]
           },
           "reason": {
             "type": "string",
@@ -22008,7 +23418,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["policyVersion", "reason"]
+        "required": [
+          "policyVersion",
+          "reason"
+        ]
       },
       "Readiness": {
         "type": "object",
@@ -22024,7 +23437,9 @@
           },
           "policyVersion": {
             "type": "string",
-            "enum": ["product-publish-v1"]
+            "enum": [
+              "product-publish-v1"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -22060,7 +23475,12 @@
                   "maxLength": 1000
                 }
               },
-              "required": ["code", "path", "owner", "message"]
+              "required": [
+                "code",
+                "path",
+                "owner",
+                "message"
+              ]
             },
             "maxItems": 100
           },
@@ -22091,7 +23511,12 @@
                   "maxLength": 1000
                 }
               },
-              "required": ["code", "path", "owner", "message"]
+              "required": [
+                "code",
+                "path",
+                "owner",
+                "message"
+              ]
             },
             "maxItems": 100
           }
@@ -22135,7 +23560,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "valueId"]
+              "required": [
+                "definitionId",
+                "valueId"
+              ]
             },
             "maxItems": 20
           },
@@ -22171,7 +23599,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "ordinal"]
+              "required": [
+                "definitionId",
+                "ordinal"
+              ]
             },
             "maxItems": 200
           },
@@ -22196,7 +23627,10 @@
             "maxLength": 30
           }
         },
-        "required": ["code", "options"]
+        "required": [
+          "code",
+          "options"
+        ]
       },
       "SkuAdmin": {
         "type": "object",
@@ -22242,7 +23676,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "valueId"]
+              "required": [
+                "definitionId",
+                "valueId"
+              ]
             },
             "maxItems": 20
           },
@@ -22278,7 +23715,10 @@
                   "format": "uuid"
                 }
               },
-              "required": ["definitionId", "ordinal"]
+              "required": [
+                "definitionId",
+                "ordinal"
+              ]
             },
             "maxItems": 200
           },
@@ -22336,7 +23776,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["enabled", "disabled", "archived"]
+            "enum": [
+              "enabled",
+              "disabled",
+              "archived"
+            ]
           }
         },
         "required": [
@@ -22373,7 +23817,9 @@
             "format": "uuid"
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "BrandPatch": {
         "type": "object",
@@ -22453,10 +23899,20 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "archived"]
+            "enum": [
+              "active",
+              "archived"
+            ]
           }
         },
-        "required": ["id", "version", "name", "description", "mediaAssetId", "status"]
+        "required": [
+          "id",
+          "version",
+          "name",
+          "description",
+          "mediaAssetId",
+          "status"
+        ]
       },
       "CategoryCreate": {
         "type": "object",
@@ -22485,7 +23941,10 @@
             "pattern": "^[1-9][0-9]*$"
           }
         },
-        "required": ["name", "expectedStructureVersion"]
+        "required": [
+          "name",
+          "expectedStructureVersion"
+        ]
       },
       "CategoryPatch": {
         "type": "object",
@@ -22580,7 +24039,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "structureVersion": {
             "type": "string",
@@ -22691,15 +24154,30 @@
                 },
                 "mimeType": {
                   "type": "string",
-                  "enum": ["image/png", "image/jpeg", "image/webp"]
+                  "enum": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                  ]
                 }
               },
-              "required": ["profile", "url", "width", "height", "mimeType"]
+              "required": [
+                "profile",
+                "url",
+                "width",
+                "height",
+                "mimeType"
+              ]
             },
             "maxItems": 20
           }
         },
-        "required": ["assetId", "manifestVersion", "alt", "derivatives"]
+        "required": [
+          "assetId",
+          "manifestVersion",
+          "alt",
+          "derivatives"
+        ]
       },
       "UploadAuthorize": {
         "type": "object",
@@ -22712,7 +24190,11 @@
           },
           "contentType": {
             "type": "string",
-            "enum": ["image/png", "image/jpeg", "image/webp"]
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
           },
           "sizeBytes": {
             "type": "integer",
@@ -22720,7 +24202,11 @@
             "maximum": 10485760
           }
         },
-        "required": ["filename", "contentType", "sizeBytes"]
+        "required": [
+          "filename",
+          "contentType",
+          "sizeBytes"
+        ]
       },
       "UploadAuthorization": {
         "type": "object",
@@ -22752,7 +24238,13 @@
             "format": "date-time"
           }
         },
-        "required": ["assetId", "uploadIntentId", "uploadUrl", "requiredHeaders", "expiresAt"]
+        "required": [
+          "assetId",
+          "uploadIntentId",
+          "uploadUrl",
+          "requiredHeaders",
+          "expiresAt"
+        ]
       },
       "UploadFinalize": {
         "type": "object",
@@ -22772,7 +24264,11 @@
             "pattern": "^[a-f0-9]{64}$"
           }
         },
-        "required": ["uploadIntentId", "sourceVersion", "sha256"]
+        "required": [
+          "uploadIntentId",
+          "sourceVersion",
+          "sha256"
+        ]
       },
       "UploadReceipt": {
         "type": "object",
@@ -22788,7 +24284,10 @@
             "pattern": "^[a-f0-9]{64}$"
           }
         },
-        "required": ["sourceVersion", "sha256"]
+        "required": [
+          "sourceVersion",
+          "sha256"
+        ]
       },
       "MediaAdmin": {
         "type": "object",
@@ -22904,15 +24403,30 @@
                         },
                         "mimeType": {
                           "type": "string",
-                          "enum": ["image/png", "image/jpeg", "image/webp"]
+                          "enum": [
+                            "image/png",
+                            "image/jpeg",
+                            "image/webp"
+                          ]
                         }
                       },
-                      "required": ["profile", "url", "width", "height", "mimeType"]
+                      "required": [
+                        "profile",
+                        "url",
+                        "width",
+                        "height",
+                        "mimeType"
+                      ]
                     },
                     "maxItems": 20
                   }
                 },
-                "required": ["assetId", "manifestVersion", "alt", "derivatives"]
+                "required": [
+                  "assetId",
+                  "manifestVersion",
+                  "alt",
+                  "derivatives"
+                ]
               },
               {
                 "type": "null"
@@ -22958,7 +24472,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["assetId", "alt"]
+        "required": [
+          "assetId",
+          "alt"
+        ]
       },
       "MediaUsagePatch": {
         "type": "object",
@@ -22970,7 +24487,9 @@
             "maxLength": 1000
           }
         },
-        "required": ["alt"]
+        "required": [
+          "alt"
+        ]
       },
       "MediaReorder": {
         "type": "object",
@@ -22985,7 +24504,9 @@
             "maxItems": 100
           }
         },
-        "required": ["orderedUsageIds"]
+        "required": [
+          "orderedUsageIds"
+        ]
       },
       "MediaUsage": {
         "type": "object",
@@ -23062,18 +24583,42 @@
                     },
                     "mimeType": {
                       "type": "string",
-                      "enum": ["image/png", "image/jpeg", "image/webp"]
+                      "enum": [
+                        "image/png",
+                        "image/jpeg",
+                        "image/webp"
+                      ]
                     }
                   },
-                  "required": ["profile", "url", "width", "height", "mimeType"]
+                  "required": [
+                    "profile",
+                    "url",
+                    "width",
+                    "height",
+                    "mimeType"
+                  ]
                 },
                 "maxItems": 20
               }
             },
-            "required": ["assetId", "manifestVersion", "alt", "derivatives"]
+            "required": [
+              "assetId",
+              "manifestVersion",
+              "alt",
+              "derivatives"
+            ]
           }
         },
-        "required": ["id", "version", "ownerId", "assetId", "position", "isPrimary", "alt", "media"]
+        "required": [
+          "id",
+          "version",
+          "ownerId",
+          "assetId",
+          "position",
+          "isPrimary",
+          "alt",
+          "media"
+        ]
       },
       "PricingPolicyView": {
         "type": "object",
@@ -23089,41 +24634,60 @@
             "properties": {
               "currency": {
                 "type": "string",
-                "enum": ["IRR"]
+                "enum": [
+                  "IRR"
+                ]
               },
               "unit": {
                 "type": "string",
-                "enum": ["rial"]
+                "enum": [
+                  "rial"
+                ]
               },
               "scale": {
                 "const": 0
               }
             },
-            "required": ["currency", "unit", "scale"]
+            "required": [
+              "currency",
+              "unit",
+              "scale"
+            ]
           },
           "financePolicyVersion": {
             "type": "string",
-            "enum": ["consumer-price-v1"]
+            "enum": [
+              "consumer-price-v1"
+            ]
           },
           "acceptedInputUnits": {
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["irr", "toman"]
+              "enum": [
+                "irr",
+                "toman"
+              ]
             },
             "maxItems": 2
           },
           "roundingMode": {
             "type": "string",
-            "enum": ["ROUND_HALF_UP"]
+            "enum": [
+              "ROUND_HALF_UP"
+            ]
           },
           "roundingQuantumIrr": {
             "type": "string",
-            "enum": ["10"]
+            "enum": [
+              "10"
+            ]
           },
           "taxStatus": {
             "type": "string",
-            "enum": ["not_calculated"]
+            "enum": [
+              "not_calculated"
+            ]
           }
         },
         "required": [
@@ -23146,7 +24710,9 @@
           },
           "financePolicyVersion": {
             "type": "string",
-            "enum": ["consumer-price-v1"]
+            "enum": [
+              "consumer-price-v1"
+            ]
           },
           "periods": {
             "type": "array",
@@ -23169,7 +24735,10 @@
                   "$ref": "#/components/schemas/PriceInput"
                 }
               },
-              "required": ["validFrom", "selling"]
+              "required": [
+                "validFrom",
+                "selling"
+              ]
             },
             "maxItems": 100,
             "minItems": 1
@@ -23180,7 +24749,12 @@
             "maxLength": 1000
           }
         },
-        "required": ["moneyUnitId", "financePolicyVersion", "periods", "reason"]
+        "required": [
+          "moneyUnitId",
+          "financePolicyVersion",
+          "periods",
+          "reason"
+        ]
       },
       "PriceCurrent": {
         "type": "object",
@@ -23229,15 +24803,22 @@
           },
           "state": {
             "type": "string",
-            "enum": ["priced", "unpriced"]
+            "enum": [
+              "priced",
+              "unpriced"
+            ]
           },
           "priceBasis": {
             "type": "string",
-            "enum": ["base_sellable"]
+            "enum": [
+              "base_sellable"
+            ]
           },
           "taxStatus": {
             "type": "string",
-            "enum": ["not_calculated"]
+            "enum": [
+              "not_calculated"
+            ]
           },
           "consumerPayable": {
             "type": "null"
@@ -23340,7 +24921,9 @@
           },
           "roundingPolicyVersion": {
             "type": "string",
-            "enum": ["consumer-price-v1"]
+            "enum": [
+              "consumer-price-v1"
+            ]
           }
         },
         "required": [
@@ -23399,7 +24982,9 @@
           },
           "financePolicyVersion": {
             "type": "string",
-            "enum": ["consumer-price-v1"]
+            "enum": [
+              "consumer-price-v1"
+            ]
           }
         },
         "required": [
@@ -23437,10 +25022,19 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "archived"]
+            "enum": [
+              "active",
+              "archived"
+            ]
           }
         },
-        "required": ["id", "version", "code", "label", "status"]
+        "required": [
+          "id",
+          "version",
+          "code",
+          "label",
+          "status"
+        ]
       },
       "InventoryAccountCreate": {
         "type": "object",
@@ -23464,7 +25058,12 @@
             "maxLength": 1000
           }
         },
-        "required": ["skuId", "stockLocationId", "initialOnHand", "reason"]
+        "required": [
+          "skuId",
+          "stockLocationId",
+          "initialOnHand",
+          "reason"
+        ]
       },
       "InventoryAdjust": {
         "type": "object",
@@ -23476,7 +25075,10 @@
           },
           "reasonCode": {
             "type": "string",
-            "enum": ["manual_count", "correction"]
+            "enum": [
+              "manual_count",
+              "correction"
+            ]
           },
           "reason": {
             "type": "string",
@@ -23489,7 +25091,11 @@
             "maxLength": 300
           }
         },
-        "required": ["onHandDelta", "reasonCode", "reason"]
+        "required": [
+          "onHandDelta",
+          "reasonCode",
+          "reason"
+        ]
       },
       "InventoryBalance": {
         "type": "object",
@@ -23525,7 +25131,9 @@
           },
           "quantityUnit": {
             "type": "string",
-            "enum": ["each"]
+            "enum": [
+              "each"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -23652,7 +25260,11 @@
         "properties": {
           "ownerType": {
             "type": "string",
-            "enum": ["product", "category", "brand"]
+            "enum": [
+              "product",
+              "category",
+              "brand"
+            ]
           },
           "ownerId": {
             "type": "string",
@@ -23677,7 +25289,14 @@
             "maxLength": 1000
           }
         },
-        "required": ["ownerType", "ownerId", "ownerVersion", "namespaceId", "path", "reason"]
+        "required": [
+          "ownerType",
+          "ownerId",
+          "ownerVersion",
+          "namespaceId",
+          "path",
+          "reason"
+        ]
       },
       "RouteAdmin": {
         "type": "object",
@@ -23702,7 +25321,10 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["entity", "redirect"]
+            "enum": [
+              "entity",
+              "redirect"
+            ]
           },
           "ownerId": {
             "anyOf": [
@@ -23728,7 +25350,10 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "retired"]
+            "enum": [
+              "active",
+              "retired"
+            ]
           }
         },
         "required": [
@@ -23775,7 +25400,9 @@
           },
           "canonicalMode": {
             "type": "string",
-            "enum": ["self"]
+            "enum": [
+              "self"
+            ]
           },
           "reason": {
             "type": "string",
@@ -23783,7 +25410,11 @@
             "maxLength": 1000
           }
         },
-        "required": ["indexable", "canonicalMode", "reason"]
+        "required": [
+          "indexable",
+          "canonicalMode",
+          "reason"
+        ]
       },
       "MetadataAdmin": {
         "type": "object",
@@ -23826,7 +25457,9 @@
           },
           "canonicalMode": {
             "type": "string",
-            "enum": ["self"]
+            "enum": [
+              "self"
+            ]
           },
           "canonicalRouteId": {
             "anyOf": [
@@ -23872,7 +25505,11 @@
             "maxLength": 1000
           }
         },
-        "required": ["newPath", "ownerVersion", "reason"]
+        "required": [
+          "newPath",
+          "ownerVersion",
+          "reason"
+        ]
       },
       "AnalyticsDashboard": {
         "type": "object",
@@ -24004,7 +25641,10 @@
             "format": "date-time"
           }
         },
-        "required": ["csrfToken", "expiresAt"]
+        "required": [
+          "csrfToken",
+          "expiresAt"
+        ]
       },
       "StaffLoginRequest": {
         "type": "object",
@@ -24021,7 +25661,10 @@
             "maxLength": 1024
           }
         },
-        "required": ["identifier", "password"]
+        "required": [
+          "identifier",
+          "password"
+        ]
       },
       "StaffChallengeView": {
         "type": "object",
@@ -24037,10 +25680,17 @@
           },
           "nextAction": {
             "type": "string",
-            "enum": ["verify_totp", "complete_password_login"]
+            "enum": [
+              "verify_totp",
+              "complete_password_login"
+            ]
           }
         },
-        "required": ["challengeId", "expiresAt", "nextAction"]
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "nextAction"
+        ]
       },
       "StaffVerifyRequest": {
         "type": "object",
@@ -24055,7 +25705,9 @@
             "pattern": "^[0-9]{6}$"
           }
         },
-        "required": ["challengeId"]
+        "required": [
+          "challengeId"
+        ]
       },
       "SessionView": {
         "type": "object",
@@ -24067,7 +25719,9 @@
           },
           "realm": {
             "type": "string",
-            "enum": ["staff"]
+            "enum": [
+              "staff"
+            ]
           },
           "expiresAt": {
             "type": "string",
@@ -24075,7 +25729,10 @@
           },
           "proofStrength": {
             "type": "string",
-            "enum": ["password", "password_totp"]
+            "enum": [
+              "password",
+              "password_totp"
+            ]
           },
           "capabilities": {
             "type": "array",
@@ -24087,7 +25744,13 @@
             "maxItems": 42
           }
         },
-        "required": ["principalId", "realm", "expiresAt", "proofStrength", "capabilities"]
+        "required": [
+          "principalId",
+          "realm",
+          "expiresAt",
+          "proofStrength",
+          "capabilities"
+        ]
       },
       "LogoutView": {
         "type": "object",
@@ -24097,7 +25760,9 @@
             "const": true
           }
         },
-        "required": ["revoked"]
+        "required": [
+          "revoked"
+        ]
       },
       "SeoView": {
         "type": "object",
@@ -24131,7 +25796,14 @@
             "type": "boolean"
           }
         },
-        "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+        "required": [
+          "routeId",
+          "path",
+          "canonicalPath",
+          "title",
+          "description",
+          "indexable"
+        ]
       },
       "OfferView": {
         "type": "object",
@@ -24143,15 +25815,24 @@
           },
           "saleEligibilityStatus": {
             "type": "string",
-            "enum": ["pending_review", "approved", "restricted", "rejected"]
+            "enum": [
+              "pending_review",
+              "approved",
+              "restricted",
+              "rejected"
+            ]
           },
           "priceBasis": {
             "type": "string",
-            "enum": ["base_sellable"]
+            "enum": [
+              "base_sellable"
+            ]
           },
           "taxStatus": {
             "type": "string",
-            "enum": ["not_calculated"]
+            "enum": [
+              "not_calculated"
+            ]
           },
           "consumerPayable": {
             "type": "null"
@@ -24190,7 +25871,11 @@
           },
           "availability": {
             "type": "string",
-            "enum": ["available", "unavailable", "unknown"]
+            "enum": [
+              "available",
+              "unavailable",
+              "unknown"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -24285,15 +25970,30 @@
                         },
                         "mimeType": {
                           "type": "string",
-                          "enum": ["image/png", "image/jpeg", "image/webp"]
+                          "enum": [
+                            "image/png",
+                            "image/jpeg",
+                            "image/webp"
+                          ]
                         }
                       },
-                      "required": ["profile", "url", "width", "height", "mimeType"]
+                      "required": [
+                        "profile",
+                        "url",
+                        "width",
+                        "height",
+                        "mimeType"
+                      ]
                     },
                     "maxItems": 20
                   }
                 },
-                "required": ["assetId", "manifestVersion", "alt", "derivatives"]
+                "required": [
+                  "assetId",
+                  "manifestVersion",
+                  "alt",
+                  "derivatives"
+                ]
               },
               {
                 "type": "null"
@@ -24316,7 +26016,10 @@
                     "maxLength": 300
                   }
                 },
-                "required": ["id", "name"]
+                "required": [
+                  "id",
+                  "name"
+                ]
               },
               {
                 "type": "null"
@@ -24334,7 +26037,14 @@
             ]
           }
         },
-        "required": ["id", "title", "path", "media", "brand", "offer"]
+        "required": [
+          "id",
+          "title",
+          "path",
+          "media",
+          "brand",
+          "offer"
+        ]
       },
       "ProductPage": {
         "type": "object",
@@ -24386,7 +26096,11 @@
                             },
                             "type": {
                               "type": "string",
-                              "enum": ["paragraph", "heading", "list"]
+                              "enum": [
+                                "paragraph",
+                                "heading",
+                                "list"
+                              ]
                             },
                             "text": {
                               "type": "string",
@@ -24408,12 +26122,18 @@
                               "maxItems": 100
                             }
                           },
-                          "required": ["id", "type"]
+                          "required": [
+                            "id",
+                            "type"
+                          ]
                         },
                         "maxItems": 200
                       }
                     },
-                    "required": ["schemaVersion", "blocks"]
+                    "required": [
+                      "schemaVersion",
+                      "blocks"
+                    ]
                   },
                   {
                     "type": "null"
@@ -24452,7 +26172,10 @@
                       "format": "uuid"
                     }
                   },
-                  "required": ["definitionId", "ordinal"]
+                  "required": [
+                    "definitionId",
+                    "ordinal"
+                  ]
                 },
                 "maxItems": 200
               },
@@ -24472,7 +26195,10 @@
                         "maxLength": 300
                       }
                     },
-                    "required": ["id", "name"]
+                    "required": [
+                      "id",
+                      "name"
+                    ]
                   },
                   {
                     "type": "null"
@@ -24480,7 +26206,14 @@
                 ]
               }
             },
-            "required": ["id", "title", "shortDescription", "body", "attributes", "brand"]
+            "required": [
+              "id",
+              "title",
+              "shortDescription",
+              "body",
+              "attributes",
+              "brand"
+            ]
           },
           "options": {
             "type": "array",
@@ -24513,12 +26246,19 @@
                         "maxLength": 300
                       }
                     },
-                    "required": ["id", "label"]
+                    "required": [
+                      "id",
+                      "label"
+                    ]
                   },
                   "maxItems": 100
                 }
               },
-              "required": ["definitionId", "label", "values"]
+              "required": [
+                "definitionId",
+                "label",
+                "values"
+              ]
             },
             "maxItems": 20
           },
@@ -24547,7 +26287,10 @@
                         "format": "uuid"
                       }
                     },
-                    "required": ["definitionId", "valueId"]
+                    "required": [
+                      "definitionId",
+                      "valueId"
+                    ]
                   },
                   "maxItems": 20
                 },
@@ -24555,7 +26298,11 @@
                   "$ref": "#/components/schemas/OfferView"
                 }
               },
-              "required": ["id", "options", "offer"]
+              "required": [
+                "id",
+                "options",
+                "offer"
+              ]
             },
             "maxItems": 100
           },
@@ -24604,15 +26351,30 @@
                       },
                       "mimeType": {
                         "type": "string",
-                        "enum": ["image/png", "image/jpeg", "image/webp"]
+                        "enum": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/webp"
+                        ]
                       }
                     },
-                    "required": ["profile", "url", "width", "height", "mimeType"]
+                    "required": [
+                      "profile",
+                      "url",
+                      "width",
+                      "height",
+                      "mimeType"
+                    ]
                   },
                   "maxItems": 20
                 }
               },
-              "required": ["assetId", "manifestVersion", "alt", "derivatives"]
+              "required": [
+                "assetId",
+                "manifestVersion",
+                "alt",
+                "derivatives"
+              ]
             },
             "maxItems": 100
           },
@@ -24633,7 +26395,10 @@
                   "maxLength": 2048
                 }
               },
-              "required": ["label", "path"]
+              "required": [
+                "label",
+                "path"
+              ]
             },
             "maxItems": 100
           },
@@ -24669,7 +26434,14 @@
                 "type": "boolean"
               }
             },
-            "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+            "required": [
+              "routeId",
+              "path",
+              "canonicalPath",
+              "title",
+              "description",
+              "indexable"
+            ]
           },
           "structuredData": {
             "type": "array",
@@ -24726,7 +26498,12 @@
                 "minimum": 0
               }
             },
-            "required": ["page", "pageSize", "total", "pageCount"]
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "pageCount"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -24746,7 +26523,10 @@
                 "maxLength": 300
               }
             },
-            "required": ["id", "name"]
+            "required": [
+              "id",
+              "name"
+            ]
           },
           "breadcrumb": {
             "type": "array",
@@ -24765,7 +26545,10 @@
                   "maxLength": 2048
                 }
               },
-              "required": ["label", "path"]
+              "required": [
+                "label",
+                "path"
+              ]
             },
             "maxItems": 100
           },
@@ -24799,12 +26582,19 @@
                         "minimum": 0
                       }
                     },
-                    "required": ["valueId", "label", "count"]
+                    "required": [
+                      "valueId",
+                      "label",
+                      "count"
+                    ]
                   },
                   "maxItems": 100
                 }
               },
-              "required": ["definitionId", "values"]
+              "required": [
+                "definitionId",
+                "values"
+              ]
             },
             "maxItems": 100
           },
@@ -24840,7 +26630,14 @@
                 "type": "boolean"
               }
             },
-            "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+            "required": [
+              "routeId",
+              "path",
+              "canonicalPath",
+              "title",
+              "description",
+              "indexable"
+            ]
           },
           "brandFacet": {
             "$ref": "#/components/schemas/BrandFacet"
@@ -24889,7 +26686,12 @@
                 "minimum": 0
               }
             },
-            "required": ["page", "pageSize", "total", "pageCount"]
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "pageCount"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -24907,7 +26709,11 @@
           },
           "queryState": {
             "type": "string",
-            "enum": ["results", "no_results", "empty"]
+            "enum": [
+              "results",
+              "no_results",
+              "empty"
+            ]
           },
           "facets": {
             "type": "array",
@@ -24939,12 +26745,19 @@
                         "minimum": 0
                       }
                     },
-                    "required": ["valueId", "label", "count"]
+                    "required": [
+                      "valueId",
+                      "label",
+                      "count"
+                    ]
                   },
                   "maxItems": 100
                 }
               },
-              "required": ["definitionId", "values"]
+              "required": [
+                "definitionId",
+                "values"
+              ]
             },
             "maxItems": 100
           },
@@ -24969,7 +26782,12 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["product", "category", "brand", "redirect"]
+            "enum": [
+              "product",
+              "category",
+              "brand",
+              "redirect"
+            ]
           },
           "resourceId": {
             "anyOf": [
@@ -24996,7 +26814,11 @@
           },
           "statusCode": {
             "type": "integer",
-            "enum": [200, 301, 308]
+            "enum": [
+              200,
+              301,
+              308
+            ]
           },
           "seo": {
             "type": "object",
@@ -25030,10 +26852,23 @@
                 "type": "boolean"
               }
             },
-            "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+            "required": [
+              "routeId",
+              "path",
+              "canonicalPath",
+              "title",
+              "description",
+              "indexable"
+            ]
           }
         },
-        "required": ["kind", "resourceId", "redirectPath", "statusCode", "seo"]
+        "required": [
+          "kind",
+          "resourceId",
+          "redirectPath",
+          "statusCode",
+          "seo"
+        ]
       },
       "NavigationView": {
         "type": "object",
@@ -25071,7 +26906,12 @@
                   ]
                 }
               },
-              "required": ["id", "name", "path", "parentId"]
+              "required": [
+                "id",
+                "name",
+                "path",
+                "parentId"
+              ]
             },
             "maxItems": 200
           },
@@ -25096,7 +26936,11 @@
                   "maxLength": 2048
                 }
               },
-              "required": ["id", "name", "path"]
+              "required": [
+                "id",
+                "name",
+                "path"
+              ]
             },
             "maxItems": 200
           },
@@ -25117,7 +26961,10 @@
                   "maxLength": 2048
                 }
               },
-              "required": ["label", "path"]
+              "required": [
+                "label",
+                "path"
+              ]
             },
             "maxItems": 100
           },
@@ -25126,7 +26973,12 @@
             "format": "date-time"
           }
         },
-        "required": ["categories", "brands", "links", "evaluatedAt"]
+        "required": [
+          "categories",
+          "brands",
+          "links",
+          "evaluatedAt"
+        ]
       },
       "ProductAdminPage": {
         "type": "object",
@@ -25159,10 +27011,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "SkuAdminPage": {
         "type": "object",
@@ -25195,10 +27053,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "BrandAdminPage": {
         "type": "object",
@@ -25231,10 +27095,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "CategoryAdminPage": {
         "type": "object",
@@ -25267,10 +27137,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "MediaUsagePage": {
         "type": "object",
@@ -25303,10 +27179,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "StockLocationViewPage": {
         "type": "object",
@@ -25339,10 +27221,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "InventoryBalancePage": {
         "type": "object",
@@ -25375,10 +27263,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "InventoryMovementPage": {
         "type": "object",
@@ -25411,10 +27305,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "PriceRevisionPage": {
         "type": "object",
@@ -25447,10 +27347,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "RouteNamespaceView": {
         "type": "object",
@@ -25477,15 +27383,24 @@
                 },
                 "locale": {
                   "type": "string",
-                  "enum": ["fa"]
+                  "enum": [
+                    "fa"
+                  ]
                 }
               },
-              "required": ["id", "version", "hostScope", "locale"]
+              "required": [
+                "id",
+                "version",
+                "hostScope",
+                "locale"
+              ]
             },
             "maxItems": 10
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "JobView": {
         "type": "object",
@@ -25510,7 +27425,14 @@
           },
           "state": {
             "type": "string",
-            "enum": ["pending", "leased", "enqueued", "completed", "dead_letter", "resolved"]
+            "enum": [
+              "pending",
+              "leased",
+              "enqueued",
+              "completed",
+              "dead_letter",
+              "resolved"
+            ]
           },
           "attempts": {
             "type": "integer",
@@ -25550,7 +27472,10 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": ["replay", "resolve"]
+            "enum": [
+              "replay",
+              "resolve"
+            ]
           },
           "reason": {
             "type": "string",
@@ -25562,7 +27487,10 @@
             "pattern": "^[a-z][a-z0-9_.]{0,63}$"
           }
         },
-        "required": ["action", "reason"]
+        "required": [
+          "action",
+          "reason"
+        ]
       },
       "AuditView": {
         "type": "object",
@@ -25694,10 +27622,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "AuditViewPage": {
         "type": "object",
@@ -25730,10 +27664,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "BrandPage": {
         "type": "object",
@@ -25767,7 +27707,12 @@
                 "minimum": 0
               }
             },
-            "required": ["page", "pageSize", "total", "pageCount"]
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "pageCount"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
@@ -25803,12 +27748,19 @@
                         "minimum": 0
                       }
                     },
-                    "required": ["valueId", "label", "count"]
+                    "required": [
+                      "valueId",
+                      "label",
+                      "count"
+                    ]
                   },
                   "maxItems": 100
                 }
               },
-              "required": ["definitionId", "values"]
+              "required": [
+                "definitionId",
+                "values"
+              ]
             },
             "maxItems": 100
           },
@@ -25844,7 +27796,14 @@
                 "type": "boolean"
               }
             },
-            "required": ["routeId", "path", "canonicalPath", "title", "description", "indexable"]
+            "required": [
+              "routeId",
+              "path",
+              "canonicalPath",
+              "title",
+              "description",
+              "indexable"
+            ]
           },
           "brand": {
             "type": "object",
@@ -25860,10 +27819,20 @@
                 "maxLength": 300
               }
             },
-            "required": ["id", "name"]
+            "required": [
+              "id",
+              "name"
+            ]
           }
         },
-        "required": ["items", "pageInfo", "evaluatedAt", "facets", "brand", "seo"]
+        "required": [
+          "items",
+          "pageInfo",
+          "evaluatedAt",
+          "facets",
+          "brand",
+          "seo"
+        ]
       },
       "SitemapSummary": {
         "type": "object",
@@ -25886,14 +27855,21 @@
                 "minimum": 0
               }
             },
-            "required": ["product", "category", "brand"]
+            "required": [
+              "product",
+              "category",
+              "brand"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": ["counts", "evaluatedAt"]
+        "required": [
+          "counts",
+          "evaluatedAt"
+        ]
       },
       "SitemapRoutePage": {
         "type": "object",
@@ -25901,7 +27877,11 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["product", "category", "brand"]
+            "enum": [
+              "product",
+              "category",
+              "brand"
+            ]
           },
           "items": {
             "type": "array",
@@ -25916,7 +27896,9 @@
                   "maxLength": 2048
                 }
               },
-              "required": ["path"]
+              "required": [
+                "path"
+              ]
             }
           },
           "pageInfo": {
@@ -25941,14 +27923,24 @@
                 "minimum": 0
               }
             },
-            "required": ["page", "pageSize", "total", "pageCount"]
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "pageCount"
+            ]
           },
           "evaluatedAt": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": ["kind", "items", "pageInfo", "evaluatedAt"]
+        "required": [
+          "kind",
+          "items",
+          "pageInfo",
+          "evaluatedAt"
+        ]
       },
       "BrandFacet": {
         "type": "object",
@@ -25975,11 +27967,17 @@
                   "minimum": 0
                 }
               },
-              "required": ["brandId", "name", "count"]
+              "required": [
+                "brandId",
+                "name",
+                "count"
+              ]
             }
           }
         },
-        "required": ["values"]
+        "required": [
+          "values"
+        ]
       },
       "ProductCollectionCreate": {
         "type": "object",
@@ -26004,7 +28002,14 @@
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": [
+              "manual",
+              "newest",
+              "price_asc",
+              "price_desc",
+              "discount_desc",
+              "name_asc"
+            ]
           },
           "minDiscountPercent": {
             "anyOf": [
@@ -26112,7 +28117,14 @@
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": [
+              "manual",
+              "newest",
+              "price_asc",
+              "price_desc",
+              "discount_desc",
+              "name_asc"
+            ]
           },
           "minDiscountPercent": {
             "anyOf": [
@@ -26223,7 +28235,13 @@
             "uniqueItems": true
           }
         },
-        "required": ["productIds", "brandIds", "categoryIds", "collectionIds", "searchQueries"]
+        "required": [
+          "productIds",
+          "brandIds",
+          "categoryIds",
+          "collectionIds",
+          "searchQueries"
+        ]
       },
       "ProductCollectionAdmin": {
         "type": "object",
@@ -26256,11 +28274,22 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": [
+              "manual",
+              "newest",
+              "price_asc",
+              "price_desc",
+              "discount_desc",
+              "name_asc"
+            ]
           },
           "minDiscountPercent": {
             "anyOf": [
@@ -26394,10 +28423,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "MerchandisingBannerCreate": {
         "type": "object",
@@ -26438,7 +28473,10 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
@@ -26457,7 +28495,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -26477,10 +28521,20 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["21:9", "16:9", "3:1", "2:1", "1:1"]
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:1",
+              "2:1",
+              "1:1"
+            ]
           }
         },
-        "required": ["adminName", "targetMode", "ratio"]
+        "required": [
+          "adminName",
+          "targetMode",
+          "ratio"
+        ]
       },
       "MerchandisingBannerPatch": {
         "type": "object",
@@ -26521,7 +28575,10 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
@@ -26540,7 +28597,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -26560,7 +28623,13 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["21:9", "16:9", "3:1", "2:1", "1:1"]
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:1",
+              "2:1",
+              "1:1"
+            ]
           }
         },
         "required": [],
@@ -26613,7 +28682,10 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
@@ -26632,7 +28704,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -26652,11 +28730,21 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["21:9", "16:9", "3:1", "2:1", "1:1"]
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:1",
+              "2:1",
+              "1:1"
+            ]
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -26715,10 +28803,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "MerchandisingLandingCreate": {
         "type": "object",
@@ -26764,7 +28858,11 @@
             "maxLength": 2000
           }
         },
-        "required": ["adminName", "title", "targetPath"]
+        "required": [
+          "adminName",
+          "title",
+          "targetPath"
+        ]
       },
       "MerchandisingLandingPatch": {
         "type": "object",
@@ -26866,7 +28964,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -26921,10 +29023,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "HomeSectionWrite": {
         "type": "object",
@@ -27183,7 +29291,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["sections", "reason"]
+        "required": [
+          "sections",
+          "reason"
+        ]
       },
       "HomeTemplateAdmin": {
         "type": "object",
@@ -27254,7 +29365,9 @@
             "maxLength": 1000
           }
         },
-        "required": ["reason"]
+        "required": [
+          "reason"
+        ]
       },
       "BrandDeleteView": {
         "type": "object",
@@ -27264,7 +29377,9 @@
             "const": true
           }
         },
-        "required": ["deleted"]
+        "required": [
+          "deleted"
+        ]
       },
       "HomeBannerView": {
         "type": "object",
@@ -27301,13 +29416,25 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["21:9", "16:9", "3:1", "2:1", "1:1"]
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:1",
+              "2:1",
+              "1:1"
+            ]
           },
           "media": {
             "$ref": "#/components/schemas/MediaView"
           }
         },
-        "required": ["id", "title", "targetPath", "ratio", "media"]
+        "required": [
+          "id",
+          "title",
+          "targetPath",
+          "ratio",
+          "media"
+        ]
       },
       "HomeLandingView": {
         "type": "object",
@@ -27351,7 +29478,13 @@
             ]
           }
         },
-        "required": ["id", "title", "subtitle", "targetPath", "media"]
+        "required": [
+          "id",
+          "title",
+          "subtitle",
+          "targetPath",
+          "media"
+        ]
       },
       "HomeBrandView": {
         "type": "object",
@@ -27372,7 +29505,11 @@
             "maxLength": 2048
           }
         },
-        "required": ["id", "name", "path"]
+        "required": [
+          "id",
+          "name",
+          "path"
+        ]
       },
       "HomeCategoryView": {
         "type": "object",
@@ -27404,7 +29541,12 @@
             ]
           }
         },
-        "required": ["id", "name", "path", "parentId"]
+        "required": [
+          "id",
+          "name",
+          "path",
+          "parentId"
+        ]
       },
       "HomeSectionView": {
         "type": "object",
@@ -27496,7 +29638,10 @@
             "format": "date-time"
           }
         },
-        "required": ["sections", "evaluatedAt"]
+        "required": [
+          "sections",
+          "evaluatedAt"
+        ]
       },
       "MerchandisingBannerListItem": {
         "type": "object",
@@ -27545,7 +29690,10 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
@@ -27564,7 +29712,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -27584,11 +29738,21 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["21:9", "16:9", "3:1", "2:1", "1:1"]
+            "enum": [
+              "21:9",
+              "16:9",
+              "3:1",
+              "2:1",
+              "1:1"
+            ]
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -27680,7 +29844,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -27764,7 +29932,10 @@
             "maxLength": 37
           }
         },
-        "required": ["title", "priceToman"]
+        "required": [
+          "title",
+          "priceToman"
+        ]
       },
       "ProductOnboardingView": {
         "type": "object",
@@ -27780,7 +29951,11 @@
             "$ref": "#/components/schemas/PriceCurrent"
           }
         },
-        "required": ["product", "sku", "price"]
+        "required": [
+          "product",
+          "sku",
+          "price"
+        ]
       },
       "RootCategoryCreate": {
         "type": "object",
@@ -27813,7 +29988,11 @@
             "pattern": "^[1-9][0-9]*$"
           }
         },
-        "required": ["name", "slug", "expectedStructureVersion"]
+        "required": [
+          "name",
+          "slug",
+          "expectedStructureVersion"
+        ]
       },
       "SubcategoryCreate": {
         "type": "object",
@@ -27850,7 +30029,12 @@
             "pattern": "^[1-9][0-9]*$"
           }
         },
-        "required": ["name", "slug", "parentId", "expectedStructureVersion"]
+        "required": [
+          "name",
+          "slug",
+          "parentId",
+          "expectedStructureVersion"
+        ]
       },
       "MerchandisingBannerListCreate": {
         "type": "object",
@@ -27883,7 +30067,10 @@
             "uniqueItems": true
           }
         },
-        "required": ["adminName", "bannerIds"]
+        "required": [
+          "adminName",
+          "bannerIds"
+        ]
       },
       "MerchandisingBannerListPatch": {
         "type": "object",
@@ -27959,7 +30146,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -28012,10 +30203,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "StorefrontCollectionPage": {
         "type": "object",
@@ -28042,7 +30239,12 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "title", "items", "evaluatedAt"]
+        "required": [
+          "id",
+          "title",
+          "items",
+          "evaluatedAt"
+        ]
       },
       "PromotionEffect": {
         "type": "object",
@@ -28054,11 +30256,15 @@
           },
           "campaignType": {
             "type": "string",
-            "enum": ["darotime"]
+            "enum": [
+              "darotime"
+            ]
           },
           "label": {
             "type": "string",
-            "enum": ["داروتایم"]
+            "enum": [
+              "داروتایم"
+            ]
           },
           "campaignName": {
             "type": "string",
@@ -28067,7 +30273,10 @@
           },
           "effectType": {
             "type": "string",
-            "enum": ["percentage", "fixed_amount"]
+            "enum": [
+              "percentage",
+              "fixed_amount"
+            ]
           },
           "percentageBps": {
             "anyOf": [
@@ -28120,7 +30329,10 @@
           },
           "effectType": {
             "type": "string",
-            "enum": ["percentage", "fixed_amount"]
+            "enum": [
+              "percentage",
+              "fixed_amount"
+            ]
           },
           "percentageBps": {
             "anyOf": [
@@ -28189,7 +30401,9 @@
             "maxLength": 500
           }
         },
-        "required": ["reason"]
+        "required": [
+          "reason"
+        ]
       },
       "PromotionAdmin": {
         "type": "object",
@@ -28205,7 +30419,9 @@
           },
           "campaignType": {
             "type": "string",
-            "enum": ["darotime"]
+            "enum": [
+              "darotime"
+            ]
           },
           "name": {
             "type": "string",
@@ -28214,15 +30430,28 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "retired"]
+            "enum": [
+              "draft",
+              "active",
+              "retired"
+            ]
           },
           "phase": {
             "type": "string",
-            "enum": ["draft", "scheduled", "running", "expired", "retired"]
+            "enum": [
+              "draft",
+              "scheduled",
+              "running",
+              "expired",
+              "retired"
+            ]
           },
           "effectType": {
             "type": "string",
-            "enum": ["percentage", "fixed_amount"]
+            "enum": [
+              "percentage",
+              "fixed_amount"
+            ]
           },
           "percentageBps": {
             "anyOf": [
@@ -28318,10 +30547,16 @@
                 "type": "boolean"
               }
             },
-            "required": ["nextCursor", "hasNextPage"]
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
           }
         },
-        "required": ["items", "pageInfo"]
+        "required": [
+          "items",
+          "pageInfo"
+        ]
       },
       "HomeTemplatePublicationSchedule": {
         "type": "object",
@@ -28354,7 +30589,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["scheduled", "completed", "cancelled", "failed"]
+            "enum": [
+              "scheduled",
+              "completed",
+              "cancelled",
+              "failed"
+            ]
           },
           "requestedBy": {
             "type": "string",
@@ -28428,7 +30668,11 @@
           },
           "state": {
             "type": "string",
-            "enum": ["draft", "published", "superseded"]
+            "enum": [
+              "draft",
+              "published",
+              "superseded"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -28473,7 +30717,9 @@
             }
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "HomeTemplatePreview": {
         "type": "object",
@@ -28485,7 +30731,11 @@
           },
           "state": {
             "type": "string",
-            "enum": ["draft", "published", "superseded"]
+            "enum": [
+              "draft",
+              "published",
+              "superseded"
+            ]
           },
           "isCurrentDraft": {
             "type": "boolean"
@@ -28501,7 +30751,13 @@
             }
           }
         },
-        "required": ["revisionNumber", "state", "isCurrentDraft", "isCurrentPublished", "sections"]
+        "required": [
+          "revisionNumber",
+          "state",
+          "isCurrentDraft",
+          "isCurrentPublished",
+          "sections"
+        ]
       },
       "HomeTemplateRollback": {
         "type": "object",
@@ -28517,7 +30773,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["revisionNumber", "reason"]
+        "required": [
+          "revisionNumber",
+          "reason"
+        ]
       },
       "HomeTemplateScheduleWrite": {
         "type": "object",
@@ -28533,7 +30792,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["publishAt", "reason"]
+        "required": [
+          "publishAt",
+          "reason"
+        ]
       },
       "HomeTemplateScheduleCancel": {
         "type": "object",
@@ -28549,7 +30811,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["scheduleId", "reason"]
+        "required": [
+          "scheduleId",
+          "reason"
+        ]
       },
       "ProductBulkItem": {
         "type": "object",
@@ -28564,7 +30829,10 @@
             "pattern": "^[1-9][0-9]*$"
           }
         },
-        "required": ["id", "version"]
+        "required": [
+          "id",
+          "version"
+        ]
       },
       "ProductBulkRequest": {
         "type": "object",
@@ -28580,7 +30848,12 @@
           },
           "action": {
             "type": "string",
-            "enum": ["publish", "unpublish", "set_brand", "set_categories"]
+            "enum": [
+              "publish",
+              "unpublish",
+              "set_brand",
+              "set_categories"
+            ]
           },
           "brandId": {
             "anyOf": [
@@ -28608,7 +30881,11 @@
             "maxLength": 1000
           }
         },
-        "required": ["items", "action", "reason"]
+        "required": [
+          "items",
+          "action",
+          "reason"
+        ]
       },
       "ProductBulkResult": {
         "type": "object",
@@ -28616,7 +30893,12 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": ["publish", "unpublish", "set_brand", "set_categories"]
+            "enum": [
+              "publish",
+              "unpublish",
+              "set_brand",
+              "set_categories"
+            ]
           },
           "count": {
             "type": "integer",
@@ -28632,7 +30914,11 @@
             }
           }
         },
-        "required": ["action", "count", "items"]
+        "required": [
+          "action",
+          "count",
+          "items"
+        ]
       },
       "ProductExportView": {
         "type": "object",
@@ -28657,7 +30943,12 @@
             "maximum": 5000
           }
         },
-        "required": ["fileName", "contentType", "content", "count"]
+        "required": [
+          "fileName",
+          "contentType",
+          "content",
+          "count"
+        ]
       },
       "ProductImportRequest": {
         "type": "object",
@@ -28669,7 +30960,9 @@
             "maxLength": 2000000
           }
         },
-        "required": ["csv"]
+        "required": [
+          "csv"
+        ]
       },
       "ProductImportExecute": {
         "type": "object",
@@ -28686,7 +30979,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["csv", "reason"]
+        "required": [
+          "csv",
+          "reason"
+        ]
       },
       "ProductImportPreviewRow": {
         "type": "object",
@@ -28710,7 +31006,11 @@
             }
           }
         },
-        "required": ["row", "valid", "errors"]
+        "required": [
+          "row",
+          "valid",
+          "errors"
+        ]
       },
       "ProductImportPreview": {
         "type": "object",
@@ -28743,7 +31043,13 @@
             }
           }
         },
-        "required": ["valid", "count", "validCount", "invalidCount", "rows"]
+        "required": [
+          "valid",
+          "count",
+          "validCount",
+          "invalidCount",
+          "rows"
+        ]
       },
       "ProductImportResult": {
         "type": "object",
@@ -28763,7 +31069,10 @@
             }
           }
         },
-        "required": ["count", "items"]
+        "required": [
+          "count",
+          "items"
+        ]
       },
       "SeoControlItem": {
         "type": "object",
@@ -28784,7 +31093,12 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["product", "category", "brand", "redirect"]
+            "enum": [
+              "product",
+              "category",
+              "brand",
+              "redirect"
+            ]
           },
           "ownerId": {
             "anyOf": [
@@ -28810,7 +31124,10 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "retired"]
+            "enum": [
+              "active",
+              "retired"
+            ]
           },
           "metadataVersion": {
             "anyOf": [
@@ -28913,7 +31230,14 @@
             "maximum": 1000
           }
         },
-        "required": ["items", "total", "active", "redirects", "indexable", "missingMetadata"]
+        "required": [
+          "items",
+          "total",
+          "active",
+          "redirects",
+          "indexable",
+          "missingMetadata"
+        ]
       },
       "InventoryLedgerItem": {
         "type": "object",
@@ -28961,7 +31285,11 @@
           },
           "reasonCode": {
             "type": "string",
-            "enum": ["opening", "manual_count", "correction"]
+            "enum": [
+              "opening",
+              "manual_count",
+              "correction"
+            ]
           },
           "reason": {
             "type": "string",
@@ -29098,7 +31426,12 @@
             "maxLength": 1000
           }
         },
-        "required": ["skuId", "startsAt", "sellingToman", "reason"]
+        "required": [
+          "skuId",
+          "startsAt",
+          "sellingToman",
+          "reason"
+        ]
       },
       "PricingControlItem": {
         "type": "object",
@@ -29249,7 +31582,12 @@
             "maximum": 1000
           }
         },
-        "required": ["items", "count", "scheduledCount", "unpricedCount"]
+        "required": [
+          "items",
+          "count",
+          "scheduledCount",
+          "unpricedCount"
+        ]
       },
       "OrderAdmin": {
         "type": "object",
@@ -29309,15 +31647,34 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
             "type": "string",
-            "enum": ["unpaid", "authorized", "paid", "refunded", "failed"]
+            "enum": [
+              "unpaid",
+              "authorized",
+              "paid",
+              "refunded",
+              "failed"
+            ]
           },
           "fulfillmentStatus": {
             "type": "string",
-            "enum": ["unfulfilled", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "unfulfilled",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "subtotalIrr": {
             "type": "string",
@@ -29447,7 +31804,14 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "processing",
+                  "shipped",
+                  "delivered",
+                  "cancelled"
+                ]
               },
               {
                 "type": "null"
@@ -29456,7 +31820,14 @@
           },
           "toStatus": {
             "type": "string",
-            "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "reason": {
             "type": "string"
@@ -29466,7 +31837,13 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "fromStatus", "toStatus", "reason", "occurredAt"]
+        "required": [
+          "id",
+          "fromStatus",
+          "toStatus",
+          "reason",
+          "occurredAt"
+        ]
       },
       "OrderNoteAdmin": {
         "type": "object",
@@ -29484,7 +31861,11 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "body", "createdAt"]
+        "required": [
+          "id",
+          "body",
+          "createdAt"
+        ]
       },
       "OrderDetailAdmin": {
         "type": "object",
@@ -29544,15 +31925,34 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
             "type": "string",
-            "enum": ["unpaid", "authorized", "paid", "refunded", "failed"]
+            "enum": [
+              "unpaid",
+              "authorized",
+              "paid",
+              "refunded",
+              "failed"
+            ]
           },
           "fulfillmentStatus": {
             "type": "string",
-            "enum": ["unfulfilled", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "unfulfilled",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "subtotalIrr": {
             "type": "string",
@@ -29634,7 +32034,9 @@
             "maxItems": 100
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "OrderTransition": {
         "type": "object",
@@ -29642,7 +32044,14 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "reason": {
             "type": "string",
@@ -29650,7 +32059,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["status", "reason"]
+        "required": [
+          "status",
+          "reason"
+        ]
       },
       "OrderNoteWrite": {
         "type": "object",
@@ -29662,7 +32074,9 @@
             "maxLength": 4000
           }
         },
-        "required": ["body"]
+        "required": [
+          "body"
+        ]
       },
       "AdminNotification": {
         "type": "object",
@@ -29674,7 +32088,12 @@
           },
           "severity": {
             "type": "string",
-            "enum": ["info", "success", "warning", "error"]
+            "enum": [
+              "info",
+              "success",
+              "warning",
+              "error"
+            ]
           },
           "title": {
             "type": "string"
@@ -29770,7 +32189,10 @@
             "minimum": 0
           }
         },
-        "required": ["items", "unreadCount"]
+        "required": [
+          "items",
+          "unreadCount"
+        ]
       },
       "AdminNotificationStateWrite": {
         "type": "object",
@@ -29778,10 +32200,15 @@
         "properties": {
           "state": {
             "type": "string",
-            "enum": ["read", "dismissed"]
+            "enum": [
+              "read",
+              "dismissed"
+            ]
           }
         },
-        "required": ["state"]
+        "required": [
+          "state"
+        ]
       },
       "CustomerSummaryAdmin": {
         "type": "object",
@@ -29817,7 +32244,10 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "blocked"]
+            "enum": [
+              "active",
+              "blocked"
+            ]
           },
           "marketingConsent": {
             "type": "boolean"
@@ -29855,11 +32285,24 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]
+            "enum": [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled"
+            ]
           },
           "paymentStatus": {
             "type": "string",
-            "enum": ["unpaid", "authorized", "paid", "refunded", "failed"]
+            "enum": [
+              "unpaid",
+              "authorized",
+              "paid",
+              "refunded",
+              "failed"
+            ]
           },
           "totalIrr": {
             "type": "string",
@@ -29870,7 +32313,14 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "orderNumber", "status", "paymentStatus", "totalIrr", "createdAt"]
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentStatus",
+          "totalIrr",
+          "createdAt"
+        ]
       },
       "CustomerNoteAdmin": {
         "type": "object",
@@ -29888,7 +32338,11 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "body", "createdAt"]
+        "required": [
+          "id",
+          "body",
+          "createdAt"
+        ]
       },
       "CustomerNoteWrite": {
         "type": "object",
@@ -29900,7 +32354,9 @@
             "maxLength": 4000
           }
         },
-        "required": ["body"]
+        "required": [
+          "body"
+        ]
       },
       "Customer360Admin": {
         "type": "object",
@@ -29936,7 +32392,10 @@
           },
           "status": {
             "type": "string",
-            "enum": ["active", "blocked"]
+            "enum": [
+              "active",
+              "blocked"
+            ]
           },
           "marketingConsent": {
             "type": "boolean"
@@ -30033,7 +32492,553 @@
             "maxItems": 100
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
+      },
+      "CartIssueCode": {
+        "type": "string",
+        "enum": [
+          "product_unpublished",
+          "sku_unavailable",
+          "unpriced",
+          "insufficient_inventory"
+        ]
+      },
+      "CartLineView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "skuCode": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "unitSellingIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lineSubtotalIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availableQuantity": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CartIssueCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "skuId",
+          "productId",
+          "title",
+          "skuCode",
+          "quantity",
+          "unitSellingIrr",
+          "lineSubtotalIrr",
+          "availableQuantity",
+          "issue"
+        ]
+      },
+      "CartView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "converted",
+              "expired"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineView"
+            },
+            "maxItems": 200
+          },
+          "subtotalIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "quoteFingerprint": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartIssueCode"
+            },
+            "uniqueItems": true
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "state",
+          "items",
+          "subtotalIrr",
+          "quoteFingerprint",
+          "issues",
+          "evaluatedAt"
+        ]
+      },
+      "CartItemWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "skuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          }
+        },
+        "required": [
+          "skuId",
+          "quantity"
+        ]
+      },
+      "CartQuantityWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "CheckoutAddressView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "province": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "addressLine1": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "addressLine2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "province",
+          "city",
+          "addressLine1",
+          "addressLine2",
+          "postalCode"
+        ]
+      },
+      "CheckoutQuoteLineView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "skuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "skuCode": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "unitSellingIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "lineSubtotalIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "availableQuantity": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          }
+        },
+        "required": [
+          "id",
+          "skuId",
+          "productId",
+          "title",
+          "skuCode",
+          "quantity",
+          "unitSellingIrr",
+          "lineSubtotalIrr",
+          "availableQuantity"
+        ]
+      },
+      "CheckoutIssueCode": {
+        "type": "string",
+        "enum": [
+          "delivery_unresolved",
+          "quote_expired",
+          "price_changed",
+          "inventory_unavailable"
+        ]
+      },
+      "CheckoutQuoteView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "delivery_unresolved",
+              "ready",
+              "expired"
+            ]
+          },
+          "subtotalIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "discountIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "shippingIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taxIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totalIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoteFingerprint": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutIssueCode"
+            },
+            "uniqueItems": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutQuoteLineView"
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "subtotalIrr",
+          "discountIrr",
+          "shippingIrr",
+          "taxIrr",
+          "totalIrr",
+          "quoteFingerprint",
+          "evaluatedAt",
+          "expiresAt",
+          "issues",
+          "lines"
+        ]
+      },
+      "CheckoutStartWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cartQuoteFingerprint": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "guestName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 32
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "province": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "addressLine1": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "addressLine2": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cartQuoteFingerprint",
+          "guestName",
+          "phone",
+          "province",
+          "city",
+          "addressLine1"
+        ]
+      },
+      "CheckoutAttemptView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "order_created",
+              "abandoned"
+            ]
+          },
+          "cartId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cartVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "guestName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "$ref": "#/components/schemas/CheckoutAddressView"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/CheckoutQuoteView"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "state",
+          "cartId",
+          "cartVersion",
+          "guestName",
+          "phone",
+          "email",
+          "address",
+          "quote"
+        ]
       }
     },
     "securitySchemes": {

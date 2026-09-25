@@ -1,0 +1,130 @@
+.cart-page,
+.checkout-form,
+.checkout-summary {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1.5rem 3rem;
+}
+.cart-page__header,
+.checkout-form__header,
+.checkout-summary > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.cart-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: 1rem;
+  align-items: start;
+}
+.cart-lines {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cart-line,
+.cart-summary,
+.checkout-form fieldset,
+.checkout-summary article,
+.checkout-summary__totals {
+  border: 1px solid var(--ui-border, #ddd);
+  border-radius: 0.75rem;
+  background: var(--ui-surface, #fff);
+}
+.cart-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+.cart-line__actions {
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+}
+.cart-line__issue {
+  color: #a33;
+}
+.cart-summary {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  position: sticky;
+  top: 1rem;
+}
+.checkout-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+.checkout-form__grid,
+.checkout-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+.checkout-form__grid label {
+  display: grid;
+  gap: 0.35rem;
+}
+.checkout-form__full {
+  grid-column: 1 / -1;
+}
+.checkout-form input,
+.checkout-form textarea {
+  width: 100%;
+  min-height: 44px;
+}
+.checkout-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.checkout-summary article {
+  padding: 1rem;
+}
+.checkout-summary__totals {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+.checkout-summary__totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+.data-table-wrap {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th,
+.data-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--ui-border, #ddd);
+  text-align: start;
+}
+@media (max-width: 48rem) {
+  .cart-page__header,
+  .checkout-form__header,
+  .checkout-summary > header,
+  .cart-line {
+    flex-direction: column;
+  }
+  .cart-page__layout,
+  .checkout-form__grid,
+  .checkout-summary__grid {
+    grid-template-columns: 1fr;
+  }
+  .cart-summary {
+    position: static;
+  }
+}

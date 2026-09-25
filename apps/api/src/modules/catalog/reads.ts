@@ -160,3 +160,35 @@ export async function adminProductIds(
     )
   ).rows;
 }
+
+export type PurchaseSkuFact = {
+  skuId: string;
+  productId: string;
+  title: string;
+  skuCode: string;
+  skuStatus: 'enabled' | 'disabled' | 'archived';
+  productStatus: 'draft' | 'published' | 'unpublished' | 'archived';
+};
+
+export async function purchaseSkuFacts(
+  tx: TransactionContext,
+  skuIds: string[],
+): Promise<Map<string, PurchaseSkuFact>> {
+  if (!skuIds.length) return new Map();
+  const rows = (
+    await sql<{
+      sku_id: string;
+      product_id: string;
+      title: string;
+      sku_code: string;
+      sku_status: PurchaseSkuFact['skuStatus'];
+      product_status: PurchaseSkuFact['productStatus'];
+    }>`select s.id sku_id,s.product_id,p.title,s.code sku_code,s.status sku_status,
+       p.status product_status from sku s join product p on p.id=s.product_id
+       where s.id in (${sql.join(skuIds)})`.execute(tx)
+  ).rows;
+  return new Map(rows.map((row) => [row.sku_id, {
+    skuId: row.sku_id, productId: row.product_id, title: row.title,
+    skuCode: row.sku_code, skuStatus: row.sku_status, productStatus: row.product_status,
+  }]));
+}

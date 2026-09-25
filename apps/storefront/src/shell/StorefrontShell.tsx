@@ -18,6 +18,11 @@ function Navigation({ currentPath, label }: { currentPath?: string | undefined; 
             خانه
           </a>
         </li>
+        <li>
+          <a href="/cart" aria-current={currentPath === '/cart' ? 'page' : undefined}>
+            سبد خرید
+          </a>
+        </li>
       </ul>
     </nav>
   );

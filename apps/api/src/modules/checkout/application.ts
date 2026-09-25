@@ -1,0 +1,233 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import type { TransactionContext } from '../../foundation/transaction.js';
+import { DomainError } from '../../foundation/domain-error.js';
+import { canonicalJson } from '../../foundation/idempotency.js';
+import type { Schemas } from '../../foundation/records.js';
+import * as cart from '../cart/application.js';
+import * as pricing from '../pricing/application.js';
+
+const quoteTtlMinutes = 10;
+
+function digits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (char) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(char)))
+    .replace(/[٠-٩]/g, (char) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(char)));
+}
+
+function mobile(value: string): string {
+  const compact = digits(value).replace(/[\s()-]/g, '');
+  const normalized = compact.startsWith('+98') ? '0' + compact.slice(3) : compact;
+  if (!/^09[0-9]{9}$/.test(normalized)) throw new DomainError('ValidationError');
+  return normalized;
+}
+
+function requiredText(value: string, max: number): string {
+  const text = value.trim();
+  if (!text || text.length > max) throw new DomainError('ValidationError');
+  return text;
+}
+
+function optionalText(value: string | null | undefined, max: number): string | null {
+  const text = value?.trim() ?? '';
+  if (!text) return null;
+  if (text.length > max) throw new DomainError('ValidationError');
+  return text;
+}
+
+function email(value: string | null | undefined): string | null {
+  const text = optionalText(value, 320);
+  if (!text) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) throw new DomainError('ValidationError');
+  return text.toLowerCase();
+}
+
+function fingerprint(value: unknown): string {
+  return createHash('sha256').update(canonicalJson(value)).digest('base64url');
+}
+
+export async function startCheckout(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  expectedCartVersion: string | undefined,
+  input: Schemas['CheckoutStartWrite'],
+): Promise<Schemas['CheckoutAttemptView']> {
+  const locked = await cart.lockOwnedCart(tx, key, token, expectedCartVersion);
+  const view = await cart.readCart(tx, key, token);
+  if (!view.items.length) throw new DomainError('Conflict', { reasonCode: 'EmptyCart' });
+  if (view.issues.length) throw new DomainError('Conflict', { reasonCode: 'CartHasIssues' });
+  if (view.quoteFingerprint !== input.cartQuoteFingerprint)
+    throw new DomainError('PreconditionFailed', {
+      currentQuoteFingerprint: view.quoteFingerprint,
+    });
+  const guestName = requiredText(input.guestName, 200);
+  const guestPhone = mobile(input.phone);
+  const guestEmail = email(input.email);
+
+  const address = {
+    province: requiredText(input.province, 120),
+    city: requiredText(input.city, 120),
+    addressLine1: requiredText(input.addressLine1, 500),
+    addressLine2: optionalText(input.addressLine2, 500),
+    postalCode: optionalText(input.postalCode, 32),
+  };
+  const addressFingerprint = fingerprint(address);
+  const existing = (
+    await sql<{ id: string }>`select id from checkout_attempt
+      where cart_id=${locked.id} and state='open' for update`.execute(tx)
+  ).rows[0];
+  if (existing) throw new DomainError('Conflict', { reasonCode: 'CheckoutAlreadyOpen' });
+
+  const attemptId = randomUUID();
+  const quoteId = randomUUID();
+  const expiresAt = new Date(
+    Date.parse(view.evaluatedAt) + quoteTtlMinutes * 60 * 1000,
+  ).toISOString();
+  await sql`insert into checkout_attempt(
+    id,cart_id,cart_version,guest_name,guest_phone,guest_email,
+    province,city,address_line1,address_line2,postal_code,quote_id
+  ) values(
+    ${attemptId},${locked.id},${locked.version},${guestName},${guestPhone},${guestEmail},
+    ${address.province},${address.city},${address.addressLine1},${address.addressLine2},
+    ${address.postalCode},${quoteId}
+  )`.execute(tx);
+
+  await sql`insert into checkout_quote(
+    id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
+    quote_fingerprint,address_fingerprint,policy_version,evaluated_at,expires_at
+  ) values(
+    ${quoteId},${attemptId},${locked.id},${locked.version},'delivery_unresolved',
+    ${view.subtotalIrr},0,${view.quoteFingerprint},${addressFingerprint},
+    'checkout-quote-v1',${view.evaluatedAt},${expiresAt}
+  )`.execute(tx);
+  const prices = await pricing.currentPrices(
+    tx,
+    view.items.map((item) => item.skuId),
+  );
+  const priceBySku = new Map(prices.map((price) => [price.skuId, price]));
+  for (const [position, item] of view.items.entries()) {
+    const price = priceBySku.get(item.skuId)!;
+    await sql`insert into checkout_quote_line(
+      id,quote_id,position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
+      unit_selling_irr,line_subtotal_irr,price_timeline_id,price_timeline_version,
+      inventory_available,issue
+    ) values(
+      ${randomUUID()},${quoteId},${position},${item.id},${item.skuId},${item.productId},
+      ${item.title},${item.skuCode},${item.quantity},${item.unitSellingIrr!},
+      ${item.lineSubtotalIrr!},${price.timelineId},${price.version},
+      ${item.availableQuantity},null
+    )`.execute(tx);
+  }
+  return getCheckout(tx, key, token, attemptId);
+}
+
+type AttemptRow = {
+  id: string;
+  version: string;
+  state: Schemas['CheckoutAttemptView']['state'];
+  cart_id: string;
+  cart_version: string;
+  guest_name: string | null;
+  guest_phone: string | null;
+  guest_email: string | null;
+  province: string;
+  city: string;
+  address_line1: string;
+  address_line2: string | null;
+  postal_code: string | null;
+  quote_id: string;
+};
+
+type QuoteRow = {
+  id: string;
+  status: Schemas['CheckoutQuoteView']['status'];
+  subtotal_irr: string;
+  discount_irr: string;
+  shipping_irr: string | null;
+  tax_irr: string | null;
+  total_irr: string | null;
+  quote_fingerprint: string;
+  evaluated_at: Date;
+  expires_at: Date;
+};
+
+export async function getCheckout(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  attemptId: string,
+): Promise<Schemas['CheckoutAttemptView']> {
+  const owned = await cart.ownedCart(tx, key, token);
+  const attempt = (
+    await sql<AttemptRow>`select id,version::text,state,cart_id,cart_version::text,
+      guest_name,guest_phone,guest_email,province,city,address_line1,address_line2,
+      postal_code,quote_id from checkout_attempt
+      where id=${attemptId} and cart_id=${owned.id}`.execute(tx)
+  ).rows[0];
+  if (!attempt) throw new DomainError('ResourceNotFound');
+  const quote = (
+    await sql<QuoteRow>`select id,status,subtotal_irr::text,discount_irr::text,
+      shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,
+      evaluated_at,expires_at from checkout_quote where id=${attempt.quote_id}`.execute(tx)
+  ).rows[0];
+  if (!quote) throw new DomainError('ResourceNotFound');
+
+  const lines = (
+    await sql<{
+      id: string;
+      sku_id: string;
+      product_id: string;
+      title: string;
+      sku_code: string;
+      quantity: number;
+      unit_selling_irr: string;
+      line_subtotal_irr: string;
+      inventory_available: string;
+    }>`select id,sku_id,product_id,title,sku_code,quantity,unit_selling_irr::text,
+      line_subtotal_irr::text,inventory_available::text
+      from checkout_quote_line where quote_id=${quote.id} order by position,id`.execute(tx)
+  ).rows.map((line) => ({
+    id: line.id,
+    skuId: line.sku_id,
+    productId: line.product_id,
+    title: line.title,
+    skuCode: line.sku_code,
+    quantity: line.quantity,
+    unitSellingIrr: line.unit_selling_irr,
+    lineSubtotalIrr: line.line_subtotal_irr,
+    availableQuantity: line.inventory_available,
+  }));
+
+  return {
+    id: attempt.id,
+    version: attempt.version,
+    state: attempt.state,
+    cartId: attempt.cart_id,
+    cartVersion: attempt.cart_version,
+    guestName: attempt.guest_name,
+    phone: attempt.guest_phone,
+    email: attempt.guest_email,
+    address: {
+      province: attempt.province,
+      city: attempt.city,
+      addressLine1: attempt.address_line1,
+      addressLine2: attempt.address_line2,
+      postalCode: attempt.postal_code,
+    },
+    quote: {
+      id: quote.id,
+      status: quote.status,
+      subtotalIrr: quote.subtotal_irr,
+      discountIrr: quote.discount_irr,
+      shippingIrr: quote.shipping_irr,
+      taxIrr: quote.tax_irr,
+      totalIrr: quote.total_irr,
+      quoteFingerprint: quote.quote_fingerprint,
+      evaluatedAt: quote.evaluated_at.toISOString(),
+      expiresAt: quote.expires_at.toISOString(),
+      issues: quote.status === 'delivery_unresolved' ? ['delivery_unresolved'] : [],
+      lines,
+    },
+  };
+}
