@@ -65,7 +65,7 @@ export function LoginForm() {
     setError('');
     try {
       const form = new FormData(event.currentTarget);
-      const response = await fetch('/api/account/otp/request', {
+      const response = await fetch('/api/account/otp/request/', {
         method: 'POST',
         headers: mutationHeaders(),
         body: JSON.stringify({ mobile: text(form, 'mobile') }),
@@ -85,7 +85,7 @@ export function LoginForm() {
     setError('');
     try {
       const form = new FormData(event.currentTarget);
-      const response = await fetch('/api/account/otp/verify', {
+      const response = await fetch('/api/account/otp/verify/', {
         method: 'POST',
         headers: mutationHeaders(),
         body: JSON.stringify({ challengeId: challenge.challengeId, code: text(form, 'code') }),
@@ -168,15 +168,15 @@ export function AccountPage() {
   const [message, setMessage] = useState('');
 
   async function load() {
-    const session = await fetch('/api/account/session', { cache: 'no-store' });
+    const session = await fetch('/api/account/session/', { cache: 'no-store' });
     if (session.status === 401) {
       router.replace('/login');
       return;
     }
     const [profile, addressPage, orderPage] = await Promise.all([
       json<S['CustomerAccountView']>(session),
-      fetch('/api/account/addresses', { cache: 'no-store' }).then(json<S['CustomerAddressPage']>),
-      fetch('/api/account/orders', { cache: 'no-store' }).then(json<S['CustomerAccountOrderPage']>),
+      fetch('/api/account/addresses/', { cache: 'no-store' }).then(json<S['CustomerAddressPage']>),
+      fetch('/api/account/orders/', { cache: 'no-store' }).then(json<S['CustomerAccountOrderPage']>),
     ]);
     setAccount(profile);
     setAddresses(addressPage.items);
@@ -200,7 +200,7 @@ export function AccountPage() {
           type="button"
           className="button-secondary"
           onClick={() =>
-            void fetch('/api/account/logout', {
+            void fetch('/api/account/logout/', {
               method: 'POST',
               headers: mutationHeaders(),
               body: '{}',
@@ -228,7 +228,7 @@ export function AccountPage() {
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            void fetch('/api/account/profile', {
+            void fetch('/api/account/profile/', {
               method: 'PATCH',
               headers: mutationHeaders(),
               body: JSON.stringify({
@@ -282,7 +282,7 @@ export function AccountPage() {
                 type="button"
                 className="button-secondary"
                 onClick={() =>
-                  void fetch('/api/account/addresses/' + address.id, {
+                  void fetch('/api/account/addresses/' + address.id + '/', {
                     method: 'DELETE',
                     headers: mutationHeaders({ 'if-match': '"v' + address.version + '"' }),
                   }).then(() => load())
@@ -298,7 +298,7 @@ export function AccountPage() {
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            void fetch('/api/account/addresses', {
+            void fetch('/api/account/addresses/', {
               method: 'POST',
               headers: mutationHeaders(),
               body: JSON.stringify({
