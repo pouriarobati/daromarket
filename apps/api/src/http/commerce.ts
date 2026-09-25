@@ -181,8 +181,23 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
-      case 'admin.payment.list':
-        return { body: await payment.listPayments(tx, query) };
+      case 'admin.payment.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const codec = cursorCodec(
+          security.key,
+          context.principalId + ':admin.payment.list:' + limit,
+        );
+        const listed = await payment.listPayments(tx, query, codec.decode(query['cursor']));
+        return {
+          body: {
+            items: listed.items,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
+        };
+      }
       case 'admin.payment.get':
         return { body: await payment.getPayment(tx, id) };
       case 'admin.customer.list':

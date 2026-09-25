@@ -1428,6 +1428,15 @@ await test(
       assert.equal(committed.state, 'committed');
       const paymentPage = await ok('PaymentAdminPage', 'GET', '/api/v1/admin/payments');
       assert.ok(paymentPage.items.some((item) => item.id === capturedPayment.id));
+      assert.equal(typeof paymentPage.pageInfo.hasNextPage, 'boolean');
+      assert.ok(
+        paymentPage.pageInfo.nextCursor === null ||
+          typeof paymentPage.pageInfo.nextCursor === 'string',
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/admin/payments?limit=1&cursor=invalid')).statusCode,
+        400,
+      );
       const orderPage = await ok(
         'OrderAdminPage',
         'GET',
