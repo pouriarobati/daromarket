@@ -714,7 +714,10 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
       <label>توضیحات<textarea name="description" defaultValue={value.description ?? ''} /></label>
     </ActionForm>}
     {canManage && value.status === 'active' && <ActionForm label="غیرفعال کردن" action={async () => setValue(await api.call('admin.category.archive', { params: { id }, version: value.version, body: { reason: 'Disabled from Admin' } }))}><p>این کتگوری و تمام ساب‌کتگوری‌های فعال زیرمجموعه آن غیرفعال می‌شوند.</p></ActionForm>}
-    {canManage && value.status === 'archived' && <ActionForm label="حذف کتگوری" action={async () => { await api.call('admin.category.delete', { params: { id }, version: value.version, body: { reason: 'Deleted from Admin' } }); await navigate('/catalog/categories'); }}><p>حذف فقط زمانی انجام می‌شود که هیچ وابستگی کاتالوگ، SEO یا Merchandising باقی نمانده باشد.</p></ActionForm>}
+    {canManage && value.status === 'archived' && <>
+      <ActionForm label="بازیابی از آرشیو" action={async () => setValue(await api.call('admin.category.activate', { params: { id }, version: value.version, body: { reason: 'Restored from Admin' } }))}><p>فقط همین کتگوری فعال می‌شود. ساب‌کتگوری‌های آرشیوشده به‌صورت خودکار بازیابی نمی‌شوند.</p></ActionForm>
+      <ActionForm label="حذف کتگوری" action={async () => { await api.call('admin.category.delete', { params: { id }, version: value.version, body: { reason: 'Deleted from Admin' } }); await navigate('/catalog/categories'); }}><p>کتگوری و ساب‌کتگوری‌های آرشیوشده آن حذف می‌شوند. SEO Routeهای متعلق به همان‌ها نیز پاک می‌شوند؛ Product یا Merchandising reference همچنان مانع حذف است.</p></ActionForm>
+    </>}
   </>;
 }
 

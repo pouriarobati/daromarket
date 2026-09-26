@@ -216,14 +216,31 @@ export async function activateCategory(
   await structureVersion(tx, true);
   const before = await getCategory(tx, id);
   requireVersion(before.version, expected);
-  if (before.status !== 'draft') throw new DomainError('InvalidStateTransition');
+  if (!['draft', 'archived'].includes(before.status))
+    throw new DomainError('InvalidStateTransition');
   if (before.parentId && (await getCategory(tx, before.parentId)).status !== 'active')
-    throw new DomainError('Conflict');
-  await sql`update category set status='active',version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    throw new DomainError('Conflict', { reasonCode: 'CategoryParentInactive' });
+  const restoring = before.status === 'archived';
+  await sql`update category set status='active',archived_at=null,version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
     tx,
   );
-  await audit(tx, actor, 'catalog.category.activate', 'Category', id, ['status'], reason);
-  return getCategory(tx, id);
+  const after = await getCategory(tx, id);
+  await audit(
+    tx,
+    actor,
+    restoring ? 'catalog.category.restore' : 'catalog.category.activate',
+    'Category',
+    id,
+    ['status'],
+    reason,
+  );
+  await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, {
+    categoryId: id,
+    categoryVersion: after.version,
+    structureVersion: after.structureVersion,
+    changedFieldCodes: ['status'],
+  });
+  return after;
 }
 export async function archiveCategory(
   tx: TransactionContext,
@@ -277,15 +294,52 @@ export async function deleteCategory(
   const before = await getCategory(tx, id);
   requireVersion(before.version, expected);
   if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
-  const referenced = requiredRow((await sql<{ value: boolean }>`select (
-    exists(select 1 from category where parent_id=${id}) or exists(select 1 from product_category where category_id=${id}) or
-    exists(select 1 from route_claim where category_id=${id}) or exists(select 1 from product_collection_category where category_id=${id}) or
-    exists(select 1 from home_section_category where category_id=${id})
-  ) value`.execute(tx)).rows[0]).value;
-  if (referenced) throw new DomainError('Conflict', { reasonCode: 'CategoryReferenced' });
-  await sql`delete from category where id=${id} and status='archived'`.execute(tx);
+  const subtree = (
+    await sql<{ id: string; status: string; depth: number }>`with recursive tree as (
+      select id,parent_id,status,0 depth from category where id=${id}
+      union all
+      select c.id,c.parent_id,c.status,t.depth+1 from category c join tree t on c.parent_id=t.id
+    )
+    select c.id,c.status,t.depth from category c join tree t on t.id=c.id
+    order by t.depth desc,c.id for update of c`.execute(tx)
+  ).rows;
+  if (subtree.some((row) => row.status !== 'archived'))
+    throw new DomainError('Conflict', { reasonCode: 'CategorySubtreeNotArchived' });
+  const ids = subtree.map((row) => row.id);
+  const externallyReferenced = requiredRow(
+    (
+      await sql<{ value: boolean }>`select (
+        exists(select 1 from product_category where category_id in (${sql.join(ids)})) or
+        exists(select 1 from product_collection_category where category_id in (${sql.join(ids)})) or
+        exists(select 1 from home_section_category where category_id in (${sql.join(ids)}))
+      ) value`.execute(tx)
+    ).rows[0],
+  ).value;
+  if (externallyReferenced)
+    throw new DomainError('Conflict', { reasonCode: 'CategoryReferenced' });
+  const ownedRoutes = (
+    await sql<{ id: string }>`select id from route_claim where category_id in (${sql.join(ids)}) for update`.execute(
+      tx,
+    )
+  ).rows.map((row) => row.id);
+  if (ownedRoutes.length) {
+    const aliases = (
+      await sql<{ id: string }>`select id from route_claim where target_route_id in (${sql.join(ownedRoutes)}) for update`.execute(
+        tx,
+      )
+    ).rows.map((row) => row.id);
+    const routeIds = [...ownedRoutes, ...aliases];
+    await sql`delete from route_history where route_id in (${sql.join(routeIds)})`.execute(tx);
+    await sql`delete from seo_metadata where route_id in (${sql.join(routeIds)})`.execute(tx);
+    if (aliases.length)
+      await sql`delete from route_claim where id in (${sql.join(aliases)})`.execute(tx);
+    await sql`delete from route_claim where id in (${sql.join(ownedRoutes)})`.execute(tx);
+  }
+  for (const row of subtree) {
+    await sql`delete from category where id=${row.id} and status='archived'`.execute(tx);
+    await audit(tx, actor, 'catalog.category.delete', 'Category', row.id, ['deleted'], reason);
+  }
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
-  await audit(tx, actor, 'catalog.category.delete', 'Category', id, ['deleted'], reason);
   return { deleted: true };
 }
 
