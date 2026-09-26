@@ -13,7 +13,7 @@ export function SearchTelemetry({ normalizedQuery, queryState, resultCount, filt
   useEffect(() => {
     if (!normalizedQuery || queryState === 'empty') return;
     const controller = new AbortController();
-    void fetch('/api/v1/storefront/search/events', {
+    void fetch('/api/v1/storefront/search/events/', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

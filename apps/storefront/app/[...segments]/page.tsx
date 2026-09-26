@@ -4,12 +4,20 @@ import type { Metadata } from 'next';
 import { createCommerceClient, CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import { ProductContent, CategoryContent, BrandContent } from '../../src/CommerceDocument';
+import { StorefrontDocumentClient } from '../../src/commerce/StorefrontDocumentClient';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
 import { StorefrontShell } from '../../src/shell/StorefrontShell';
 export const dynamic = 'force-dynamic';
 interface Props {
   params: Promise<{ segments: string[] }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+function publicPath(segments: string[]): string {
+  try {
+    return '/' + segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join('/') + '/';
+  } catch {
+    notFound();
+  }
 }
 const load = cache(
   async (
@@ -78,7 +86,7 @@ async function data(props: Props) {
   const sort = rawSort as DiscoveryPriceSort;
   const brandId = rawBrandId.toLowerCase();
   return load(
-    '/' + segments.map(encodeURIComponent).join('/') + '/',
+    publicPath(segments),
     typeof query['page'] === 'string' ? query['page'] : '1',
     typeof query['selectedSkuId'] === 'string' ? query['selectedSkuId'] : '',
     sort,
@@ -90,6 +98,8 @@ async function data(props: Props) {
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  if (loadStorefrontConfig().environment !== 'production')
+    return { title: 'Daromarket local CSR', robots: { index: false, follow: false } };
   const { value } = await data(props);
   return {
     title: value.seo.title,
@@ -99,6 +109,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 export default async function Page(props: Props) {
+  if (loadStorefrontConfig().environment !== 'production') {
+    const { segments } = await props.params;
+    const path = publicPath(segments);
+    return (
+      <StorefrontShell currentPath={path}>
+        <StorefrontDocumentClient path={path} />
+      </StorefrontShell>
+    );
+  }
   const { value, requestId, sort, brandId } = await data(props);
   return (
     <StorefrontShell currentPath={value.seo.path}>

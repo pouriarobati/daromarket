@@ -22,6 +22,11 @@ function previewUrl(media: S['MediaView'] | null): string | null {
   return [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
 }
 
+function adminMediaPreviewUrl(media: S['MediaAdmin'] | null): string | null {
+  if (!media?.manifest) return null;
+  return [...media.manifest.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+}
+
 function dateFa(value: string) {
   return new Date(value).toLocaleDateString('fa-IR');
 }
@@ -83,6 +88,8 @@ export function BannerAdmin({
   const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
   const [targetId, setTargetId] = useState('');
   const [ratio, setRatio] = useState<BannerRatio>('16:9');
+  const [previewMedia, setPreviewMedia] = useState<S['MediaAdmin'] | null>(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const canEdit = capabilities.includes('content.edit');
   const canPublish = capabilities.includes('content.publish');
   const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
@@ -98,6 +105,11 @@ export function BannerAdmin({
     setTargetType(value.dynamicTargetType ?? 'product_collection');
     setTargetId(value.dynamicTargetId ?? '');
     setRatio(value.ratio);
+    setPreviewMedia(
+      value.mediaAssetId && capabilities.includes('media.manage')
+        ? await api.call('admin.media.get', { params: { id: value.mediaAssetId } })
+        : null,
+    );
     if (value.dynamicTargetType && value.dynamicTargetId) {
       setTargetOptions([
         {
@@ -115,6 +127,13 @@ export function BannerAdmin({
     const action = id ? refreshItem() : create ? Promise.resolve() : refreshList();
     void action.catch((reason) => setError(errorMessage(reason)));
   }, [id, create]);
+
+  useEffect(
+    () => () => {
+      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    },
+    [localPreviewUrl],
+  );
 
   if (!id && !create)
     return (
@@ -213,6 +232,7 @@ export function BannerAdmin({
 
   const editing = Boolean(id);
   const current = item;
+  const activePreviewUrl = localPreviewUrl ?? adminMediaPreviewUrl(previewMedia);
 
   return (
     <>
@@ -415,8 +435,33 @@ export function BannerAdmin({
                 label={current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
                 accept="image/png,image/jpeg,image/webp"
                 required={!current?.mediaAssetId}
+                onFile={(file) => setLocalPreviewUrl(file ? URL.createObjectURL(file) : null)}
               />
             )}
+          </section>
+
+          <section className="editor-section banner-editor-preview">
+            <div>
+              <h2>پیش‌نمایش بنر</h2>
+              <p className="muted">پیش‌نمایش با نسبت تصویر انتخاب‌شده؛ فایل جدید قبل از آپلود نمایش داده می‌شود.</p>
+            </div>
+            <div
+              className="banner-editor-preview__canvas"
+              style={{ aspectRatio: ratio.replace(':', ' / ') }}
+            >
+              {activePreviewUrl ? (
+                <img
+                  src={activePreviewUrl}
+                  alt={current?.altText || 'پیش‌نمایش بنر'}
+                />
+              ) : (
+                <span>برای مشاهده پیش‌نمایش، تصویر بنر را انتخاب کنید.</span>
+              )}
+            </div>
+            <div className="banner-editor-preview__meta">
+              <span>Ratio: <b dir="ltr">{ratio}</b></span>
+              <span>مقصد: <b>{targetMode === 'link' ? 'لینک مستقیم' : dynamicTargetLabels[targetType]}</b></span>
+            </div>
           </section>
         </AdminForm>
       )}

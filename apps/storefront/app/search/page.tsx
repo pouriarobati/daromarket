@@ -5,6 +5,7 @@ import { CommerceError, createCommerceClient } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
 import { SearchResults } from '../../src/search/SearchResults';
+import { SearchResultsClient } from '../../src/search/SearchResultsClient';
 import { StorefrontShell } from '../../src/shell/StorefrontShell';
 
 export const dynamic = 'force-dynamic';
@@ -111,6 +112,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const value = await input(props);
+  if (loadStorefrontConfig().environment !== 'production')
+    return (
+      <StorefrontShell currentPath="/search" searchQuery={value.query}>
+        <SearchResultsClient value={value} />
+      </StorefrontShell>
+    );
   const response = await load(value);
   return (
     <StorefrontShell currentPath="/search" searchQuery={value.query}>
