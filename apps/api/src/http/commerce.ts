@@ -875,9 +875,15 @@ export function registerCommerce(
       case 'admin.category.activate': {
         if (!(await seo.ownerRoute(tx, 'category', id)))
           throw new DomainError('Conflict', { reasonCode: 'RouteRequired' });
-        return {
-          body: await taxonomy.activateCategory(tx, actor, id, expected, input('Reason').reason),
-        };
+        const result = await taxonomy.activateCategory(
+          tx,
+          actor,
+          id,
+          expected,
+          input('Reason').reason,
+        );
+        await refreshAffected(tx, 'category', id);
+        return { body: result };
       }
       case 'admin.product.bulk': {
         const value = input('ProductBulkRequest');
