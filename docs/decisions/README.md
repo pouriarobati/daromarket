@@ -28,6 +28,8 @@ See the records below and [target architecture](../architecture/target-architect
 
 Phase 04 adds [0021 — Supporting foundation tooling](0021-foundation-tooling.md), accepted after its isolated compatibility checks. It does not replace ADR0001–0020.
 
+Phase 16 adds [0022 — Bounded homepage aggregate read](0022-homepage-read-architecture.md), preserving the existing Storefront freshness/cache decisions while bounding and batching Homepage composition.
+
 ## Design and product decisions
 
 - [DDR-0001 — Canonical recovered specification](design/0001-canonical-recovered-specification.md): design-input method; no historical pixel approval.

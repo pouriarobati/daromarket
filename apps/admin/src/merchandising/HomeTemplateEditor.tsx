@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
+import {
+  HOMEPAGE_COMPOSITION_POLICY,
+  homepageCompositionExcess,
+  homepageCompositionUsage,
+} from './homeCompositionPolicy.js';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
@@ -171,6 +176,29 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const activeLandings = resources.landings.filter((item) => item.status === 'active');
   const activeBrands = resources.brands.filter((item) => item.status === 'active');
   const activeCategories = resources.categories.filter((item) => item.status === 'active');
+  const compositionUsage = homepageCompositionUsage(
+    sections
+      .filter((section) => section.enabled)
+      .map((section) => ({
+        sectionType: section.sectionType,
+        maxItems: section.maxItems,
+        selectedItemCount:
+          section.sectionType === 'brand_row'
+            ? section.brandIds.length
+            : section.sectionType === 'category_row'
+              ? section.categoryIds.length
+              : section.bannerIds.length,
+      })),
+  );
+  const compositionExcess = homepageCompositionExcess(compositionUsage);
+  const compositionExcessLabel = compositionExcess
+    ? {
+        enabledSections: 'تعداد سکشن',
+        productCards: 'کارت محصول',
+        mediaItems: 'آیتم تصویری',
+        navigationItems: 'آیتم کتگوری/برند',
+      }[compositionExcess.budget]
+    : null;
 
   return (
     <>
@@ -198,6 +226,28 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
       </div>
 
       {message && <p role="status">{message}</p>}
+
+      <div className="status-row" aria-label="بودجه انتشار هوم‌پیج">
+        <span className="status-badge">
+          سکشن {compositionUsage.enabledSections}/{HOMEPAGE_COMPOSITION_POLICY.maxEnabledSections}
+        </span>
+        <span className="status-badge">
+          کارت محصول {compositionUsage.productCards}/{HOMEPAGE_COMPOSITION_POLICY.maxProductCards}
+        </span>
+        <span className="status-badge">
+          آیتم تصویری {compositionUsage.mediaItems}/{HOMEPAGE_COMPOSITION_POLICY.maxMediaItems}
+        </span>
+        <span className="status-badge">
+          کتگوری/برند {compositionUsage.navigationItems}/
+          {HOMEPAGE_COMPOSITION_POLICY.maxNavigationItems}
+        </span>
+        {compositionExcess && (
+          <span className="status-badge status-badge--draft" role="alert">
+            بودجه {compositionExcessLabel} بیش از حد مجاز است ({compositionExcess.requested}/
+            {compositionExcess.maximum})
+          </span>
+        )}
+      </div>
 
       <section className="panel-card">
         <div className="panel-card__heading">
@@ -253,7 +303,8 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               <button
                 type="button"
                 className="button"
-                disabled={busy || dirty || sections.length === 0}
+                disabled={busy || dirty || sections.length === 0 || Boolean(compositionExcess)}
+                title={compositionExcess ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.' : undefined}
                 onClick={() => setShowSchedule((value) => !value)}
               >
                 زمان‌بندی انتشار
@@ -561,7 +612,10 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 <input
                   type="number"
                   min={1}
-                  max={100}
+                  max={HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
+                  placeholder={String(
+                    HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems,
+                  )}
                   value={section.maxItems ?? ''}
                   disabled={!canEdit}
                   onChange={(event) =>
@@ -570,6 +624,10 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     })
                   }
                 />
+                <small>
+                  پیش‌فرض {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems}،
+                  حداکثر {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
+                </small>
               </label>
               <label className="checkbox-row">
                 <input
@@ -656,22 +714,60 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     }}
                   >
                     <option value="">انتخاب کنید</option>
-                    {activeLandings.filter((landing) => !section.landingIds.includes(landing.id)).map((landing) => (
-                      <option key={landing.id} value={landing.id}>{landing.adminName}</option>
-                    ))}
+                    {activeLandings
+                      .filter((landing) => !section.landingIds.includes(landing.id))
+                      .map((landing) => (
+                        <option key={landing.id} value={landing.id}>
+                          {landing.adminName}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 <div className="selection-list">
                   {section.landingIds.map((landingId, landingIndex) => {
                     const landing = activeLandings.find((item) => item.id === landingId);
-                    return <div className="selection-list__item" key={landingId}>
-                      <span>{landing?.adminName ?? landingId}</span>
-                      <div>
-                        <button type="button" disabled={!canEdit || landingIndex === 0} onClick={() => patch(index, { landingIds: move(section.landingIds, landingIndex, -1) })}>↑</button>
-                        <button type="button" disabled={!canEdit || landingIndex === section.landingIds.length - 1} onClick={() => patch(index, { landingIds: move(section.landingIds, landingIndex, 1) })}>↓</button>
-                        <button type="button" disabled={!canEdit} onClick={() => patch(index, { landingIds: section.landingIds.filter((value) => value !== landingId) })}>حذف</button>
+                    return (
+                      <div className="selection-list__item" key={landingId}>
+                        <span>{landing?.adminName ?? landingId}</span>
+                        <div>
+                          <button
+                            type="button"
+                            disabled={!canEdit || landingIndex === 0}
+                            onClick={() =>
+                              patch(index, {
+                                landingIds: move(section.landingIds, landingIndex, -1),
+                              })
+                            }
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canEdit || landingIndex === section.landingIds.length - 1}
+                            onClick={() =>
+                              patch(index, {
+                                landingIds: move(section.landingIds, landingIndex, 1),
+                              })
+                            }
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canEdit}
+                            onClick={() =>
+                              patch(index, {
+                                landingIds: section.landingIds.filter(
+                                  (value) => value !== landingId,
+                                ),
+                              })
+                            }
+                          >
+                            حذف
+                          </button>
+                        </div>
                       </div>
-                    </div>;
+                    );
                   })}
                 </div>
               </div>
@@ -763,13 +859,21 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <button
             type="button"
             className="button"
-            disabled={busy || dirty || sections.length === 0 || publicationLocked}
+            disabled={
+              busy ||
+              dirty ||
+              sections.length === 0 ||
+              publicationLocked ||
+              Boolean(compositionExcess)
+            }
             title={
               dirty
                 ? 'ابتدا پیش‌نویس را ذخیره کنید.'
-                : publicationLocked
-                  ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
-                  : undefined
+                : compositionExcess
+                  ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.'
+                  : publicationLocked
+                    ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
+                    : undefined
             }
             onClick={() => {
               setBusy(true);

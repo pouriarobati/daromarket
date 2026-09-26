@@ -470,6 +470,38 @@ export async function brandSummaries(
       ).rows
     : [];
 }
+
+export async function activeBrandSummaries(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Array<{ id: string; name: string }>> {
+  const unique = [...new Set(ids)];
+  return unique.length
+    ? (
+        await sql<{
+          id: string;
+          name: string;
+        }>`select id,name from brand where status='active' and id in (${sql.join(unique)})`.execute(tx)
+      ).rows
+    : [];
+}
+
+export async function activeCategorySummaries(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Array<{ id: string; name: string; parentId: string | null }>> {
+  const unique = [...new Set(ids)];
+  return unique.length
+    ? (
+        await sql<{
+          id: string;
+          name: string;
+          parentId: string | null;
+        }>`select id,name,parent_id as "parentId" from category
+          where status='active' and id in (${sql.join(unique)})`.execute(tx)
+      ).rows
+    : [];
+}
 export async function ancestors(
   tx: TransactionContext,
   id: string,

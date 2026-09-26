@@ -29,6 +29,16 @@ Supported section types:
 
 The builder supports ordering, drag/drop, move up/down, duplicate, optional title, max-items, enable/disable, discard unsaved changes, Save Draft and atomic Publish.
 
+### Homepage read and publication budget
+
+The public Home remains one bounded page-aggregate API, not one request per section. Mutable ProductCard facts are composed inside one read-only REPEATABLE READ snapshot and remain no-store under ADR 0012.
+
+Publish enforces the safety policy in ADR 0022: at most 16 enabled sections, 48 ProductCards, 48 banner/landing/collection-lead media items and 96 Category/Brand navigation items. Per-section defaults/hard limits are owned by the shared Homepage composition policy and shown by Admin. Product Collections are capped at 8 cards per Home section.
+
+Runtime clamps the same per-section limits defensively. Product Collection membership retains each collection's ordering, but ProductCard owner facts are hydrated once for the union of Home Product IDs. Homepage section references and merchandising resources use bounded batch reads.
+
+For landing rows, max-items is the number of rendered landing cards after Landing resources are expanded; it is not the number of Landing resources to load.
+
 ## Product Creation
 
 Product onboarding is a dedicated Admin flow.

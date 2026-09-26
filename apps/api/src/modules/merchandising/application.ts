@@ -1,4 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import {
+  HOMEPAGE_COMPOSITION_POLICY,
+  homepageCompositionExcess,
+  homepageCompositionUsage,
+  homepageSectionRequestedLimit,
+} from '@daromarket/api-contracts';
 import { sql } from 'kysely';
 import { audit, type Schemas } from '../../foundation/records.js';
 import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
@@ -154,6 +160,49 @@ export async function getCollection(
   };
 }
 
+export type CollectionPresentation = Pick<
+  Schemas['ProductCollectionAdmin'],
+  | 'id'
+  | 'status'
+  | 'displayName'
+  | 'backgroundType'
+  | 'backgroundColor'
+  | 'gradientFrom'
+  | 'gradientTo'
+  | 'gradientAngle'
+  | 'leadMediaAssetId'
+>;
+
+export async function collectionPresentations(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Map<string, CollectionPresentation>> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  const rows = (
+    await sql<CollectionRow>`select id,version::text,admin_name,display_name,status,sort_mode,
+      min_discount_percent,max_discount_percent,include_descendant_categories,background_type,
+      background_color,gradient_from,gradient_to,gradient_angle,lead_media_asset_id,created_at,updated_at
+      from product_collection where id in (${sql.join(unique)})`.execute(tx)
+  ).rows;
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        id: row.id,
+        status: row.status,
+        displayName: row.display_name,
+        backgroundType: row.background_type,
+        backgroundColor: row.background_color,
+        gradientFrom: row.gradient_from,
+        gradientTo: row.gradient_to,
+        gradientAngle: row.gradient_angle,
+        leadMediaAssetId: row.lead_media_asset_id,
+      },
+    ]),
+  );
+}
+
 function validateDiscountRange(
   min: number | null | undefined,
   max: number | null | undefined,
@@ -289,7 +338,11 @@ async function referencedByPublishedHome(
 
 async function replaceMediaHold(
   tx: TransactionContext,
-  ownerType: 'merchandising_banner' | 'merchandising_landing' | 'merchandising_landing_item' | 'product_collection',
+  ownerType:
+    | 'merchandising_banner'
+    | 'merchandising_landing'
+    | 'merchandising_landing_item'
+    | 'product_collection',
   ownerId: string,
   before: string | null,
   after: string | null,
@@ -304,9 +357,16 @@ async function replaceMediaHold(
       on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
 }
 
-function validateCollectionVisual(type: Schemas['ProductCollectionAdmin']['backgroundType'], color: string|null, from: string|null, to: string|null): void {
-  if (type === 'solid' && !color) throw new DomainError('ValidationError', { reasonCode: 'BackgroundColorRequired' });
-  if ((type === 'linear_gradient' || type === 'radial_gradient') && (!from || !to)) throw new DomainError('ValidationError', { reasonCode: 'GradientColorsRequired' });
+function validateCollectionVisual(
+  type: Schemas['ProductCollectionAdmin']['backgroundType'],
+  color: string | null,
+  from: string | null,
+  to: string | null,
+): void {
+  if (type === 'solid' && !color)
+    throw new DomainError('ValidationError', { reasonCode: 'BackgroundColorRequired' });
+  if ((type === 'linear_gradient' || type === 'radial_gradient') && (!from || !to))
+    throw new DomainError('ValidationError', { reasonCode: 'GradientColorsRequired' });
 }
 
 export async function createCollection(
@@ -315,8 +375,14 @@ export async function createCollection(
   input: Schemas['ProductCollectionCreate'],
 ): Promise<Schemas['ProductCollectionAdmin']> {
   validateDiscountRange(input.minDiscountPercent, input.maxDiscountPercent);
-  validateCollectionVisual(input.backgroundType ?? 'none', input.backgroundColor ?? null, input.gradientFrom ?? null, input.gradientTo ?? null);
-  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId))) throw new DomainError('MediaNotReady');
+  validateCollectionVisual(
+    input.backgroundType ?? 'none',
+    input.backgroundColor ?? null,
+    input.gradientFrom ?? null,
+    input.gradientTo ?? null,
+  );
+  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId)))
+    throw new DomainError('MediaNotReady');
   await requireProducts(tx, input.productIds);
   await requireBrands(tx, input.brandIds);
   await requireCategories(tx, input.categoryIds);
@@ -381,9 +447,14 @@ export async function updateCollection(
   const max =
     input.maxDiscountPercent === undefined ? before.max_discount_percent : input.maxDiscountPercent;
   validateDiscountRange(min, max);
-  const visualType=input.backgroundType ?? before.background_type, visualColor=input.backgroundColor===undefined?before.background_color:input.backgroundColor, visualFrom=input.gradientFrom===undefined?before.gradient_from:input.gradientFrom, visualTo=input.gradientTo===undefined?before.gradient_to:input.gradientTo;
+  const visualType = input.backgroundType ?? before.background_type,
+    visualColor =
+      input.backgroundColor === undefined ? before.background_color : input.backgroundColor,
+    visualFrom = input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom,
+    visualTo = input.gradientTo === undefined ? before.gradient_to : input.gradientTo;
   validateCollectionVisual(visualType, visualColor, visualFrom, visualTo);
-  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId))) throw new DomainError('MediaNotReady');
+  if (input.leadMediaAssetId && !(await mediaReady(tx, input.leadMediaAssetId)))
+    throw new DomainError('MediaNotReady');
   await sql`update product_collection set
     admin_name=${input.adminName?.trim() ?? before.admin_name},
     display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
@@ -399,7 +470,13 @@ export async function updateCollection(
     lead_media_asset_id=${input.leadMediaAssetId === undefined ? before.lead_media_asset_id : input.leadMediaAssetId},
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
-  await replaceMediaHold(tx, 'product_collection', id, before.lead_media_asset_id, input.leadMediaAssetId === undefined ? before.lead_media_asset_id : input.leadMediaAssetId);
+  await replaceMediaHold(
+    tx,
+    'product_collection',
+    id,
+    before.lead_media_asset_id,
+    input.leadMediaAssetId === undefined ? before.lead_media_asset_id : input.leadMediaAssetId,
+  );
   await audit(
     tx,
     actor,
@@ -755,11 +832,7 @@ async function bannerRow(tx: TransactionContext, id: string, lock = false): Prom
   );
 }
 
-export async function getBanner(
-  tx: TransactionContext,
-  id: string,
-): Promise<Schemas['MerchandisingBannerAdmin']> {
-  const row = await bannerRow(tx, id);
+function bannerAdmin(row: BannerRow): Schemas['MerchandisingBannerAdmin'] {
   return {
     id: row.id,
     version: row.version,
@@ -776,6 +849,27 @@ export async function getBanner(
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
+}
+
+export async function getBanner(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['MerchandisingBannerAdmin']> {
+  return bannerAdmin(await bannerRow(tx, id));
+}
+
+export async function getBanners(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Map<string, Schemas['MerchandisingBannerAdmin']>> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  const rows = (
+    await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
+      target_mode,target_path,dynamic_target_type,dynamic_target_id,ratio,status,created_at,updated_at
+      from merchandising_banner where id in (${sql.join(unique)})`.execute(tx)
+  ).rows;
+  return new Map(rows.map((row) => [row.id, bannerAdmin(row)]));
 }
 
 async function validateBannerTarget(
@@ -935,6 +1029,22 @@ export async function bannerListBannerIds(tx: TransactionContext, id: string): P
     await sql<{ id: string }>`select banner_id id from merchandising_banner_list_banner
       where banner_list_id=${id} order by position`.execute(tx)
   ).rows.map((row) => row.id);
+}
+
+export async function bannerListBannerIdsByList(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Map<string, string[]>> {
+  const unique = [...new Set(ids)];
+  const result = new Map(unique.map((id) => [id, [] as string[]]));
+  if (!unique.length) return result;
+  const rows = (
+    await sql<{ banner_list_id: string; banner_id: string }>`select banner_list_id,banner_id
+      from merchandising_banner_list_banner where banner_list_id in (${sql.join(unique)})
+      order by banner_list_id,position`.execute(tx)
+  ).rows;
+  for (const row of rows) result.get(row.banner_list_id)!.push(row.banner_id);
+  return result;
 }
 
 async function requireBanners(tx: TransactionContext, ids: readonly string[]): Promise<void> {
@@ -1109,62 +1219,182 @@ export async function bannerListIds(
 }
 
 async function landingRow(tx: TransactionContext, id: string, lock = false): Promise<LandingRow> {
-  return requiredRow((await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
-    from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)).rows[0]);
+  return requiredRow(
+    (
+      await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
+    from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
+    ).rows[0],
+  );
 }
 
-async function landingItems(tx: TransactionContext, landingId: string): Promise<Schemas['MerchandisingLandingItemAdmin'][]> {
-  const rows=(await sql<{id:string;target_type:'brand'|'category'|'product_collection';target_id:string;title:string|null;media_asset_id:string;position:number}>`
+async function landingItems(
+  tx: TransactionContext,
+  landingId: string,
+): Promise<Schemas['MerchandisingLandingItemAdmin'][]> {
+  const rows = (
+    await sql<{
+      id: string;
+      target_type: 'brand' | 'category' | 'product_collection';
+      target_id: string;
+      title: string | null;
+      media_asset_id: string;
+      position: number;
+    }>`
     select id,target_type,target_id,title,media_asset_id,position from merchandising_landing_item
-    where landing_id=${landingId} order by position,id`.execute(tx)).rows;
-  return rows.map(r=>({id:r.id,targetType:r.target_type,targetId:r.target_id,title:r.title,mediaAssetId:r.media_asset_id,position:r.position}));
+    where landing_id=${landingId} order by position,id`.execute(tx)
+  ).rows;
+  return rows.map((r) => ({
+    id: r.id,
+    targetType: r.target_type,
+    targetId: r.target_id,
+    title: r.title,
+    mediaAssetId: r.media_asset_id,
+    position: r.position,
+  }));
 }
 
-async function validateLandingItems(tx: TransactionContext, items: Schemas['MerchandisingLandingItemWrite'][]): Promise<void> {
-  if (!items.length) throw new DomainError('ValidationError', { reasonCode: 'LandingItemsRequired' });
+async function validateLandingItems(
+  tx: TransactionContext,
+  items: Schemas['MerchandisingLandingItemWrite'][],
+): Promise<void> {
+  if (!items.length)
+    throw new DomainError('ValidationError', { reasonCode: 'LandingItemsRequired' });
   for (const item of items) {
     await validateBannerTarget(tx, 'dynamic', null, item.targetType, item.targetId);
-    if (!(await mediaReady(tx,item.mediaAssetId))) throw new DomainError('MediaNotReady');
+    if (!(await mediaReady(tx, item.mediaAssetId))) throw new DomainError('MediaNotReady');
   }
 }
 
-async function replaceLandingItems(tx: TransactionContext, landingId: string, items: Schemas['MerchandisingLandingItemWrite'][]): Promise<void> {
-  const previous=await landingItems(tx,landingId);
-  for(const item of previous) await replaceMediaHold(tx,'merchandising_landing_item',item.id,item.mediaAssetId,null);
+async function replaceLandingItems(
+  tx: TransactionContext,
+  landingId: string,
+  items: Schemas['MerchandisingLandingItemWrite'][],
+): Promise<void> {
+  const previous = await landingItems(tx, landingId);
+  for (const item of previous)
+    await replaceMediaHold(tx, 'merchandising_landing_item', item.id, item.mediaAssetId, null);
   await sql`delete from merchandising_landing_item where landing_id=${landingId}`.execute(tx);
-  for(const [position,item] of items.entries()){
-    const itemId=randomUUID();
+  for (const [position, item] of items.entries()) {
+    const itemId = randomUUID();
     await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,title,media_asset_id,position)
-      values(${itemId},${landingId},${item.targetType},${item.targetId},${item.title?.trim()||null},${item.mediaAssetId},${position})`.execute(tx);
-    await replaceMediaHold(tx,'merchandising_landing_item',itemId,null,item.mediaAssetId);
+      values(${itemId},${landingId},${item.targetType},${item.targetId},${item.title?.trim() || null},${item.mediaAssetId},${position})`.execute(
+      tx,
+    );
+    await replaceMediaHold(tx, 'merchandising_landing_item', itemId, null, item.mediaAssetId);
   }
 }
 
-export async function getLanding(tx: TransactionContext,id: string): Promise<Schemas['MerchandisingLandingAdmin']> {
-  const row=await landingRow(tx,id);
-  return {id:row.id,version:row.version,adminName:row.admin_name,displayName:row.display_name,items:await landingItems(tx,id),status:row.status,createdAt:row.created_at.toISOString(),updatedAt:row.updated_at.toISOString()};
+export async function getLanding(
+  tx: TransactionContext,
+  id: string,
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const row = await landingRow(tx, id);
+  return {
+    id: row.id,
+    version: row.version,
+    adminName: row.admin_name,
+    displayName: row.display_name,
+    items: await landingItems(tx, id),
+    status: row.status,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
 }
 
-export async function createLanding(tx: TransactionContext,actor: Actor,input: Schemas['MerchandisingLandingCreate']): Promise<Schemas['MerchandisingLandingAdmin']> {
-  await validateLandingItems(tx,input.items);
-  const id=randomUUID();
+export async function getLandings(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Map<string, Schemas['MerchandisingLandingAdmin']>> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  const rows = (
+    await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
+      from merchandising_landing where id in (${sql.join(unique)})`.execute(tx)
+  ).rows;
+  const itemRows = (
+    await sql<{
+      landing_id: string;
+      id: string;
+      target_type: 'brand' | 'category' | 'product_collection';
+      target_id: string;
+      title: string | null;
+      media_asset_id: string;
+      position: number;
+    }>`select landing_id,id,target_type,target_id,title,media_asset_id,position
+      from merchandising_landing_item where landing_id in (${sql.join(unique)})
+      order by landing_id,position,id`.execute(tx)
+  ).rows;
+  const items = new Map<string, Schemas['MerchandisingLandingItemAdmin'][]>();
+  for (const id of unique) items.set(id, []);
+  for (const item of itemRows)
+    items.get(item.landing_id)!.push({
+      id: item.id,
+      targetType: item.target_type,
+      targetId: item.target_id,
+      title: item.title,
+      mediaAssetId: item.media_asset_id,
+      position: item.position,
+    });
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      {
+        id: row.id,
+        version: row.version,
+        adminName: row.admin_name,
+        displayName: row.display_name,
+        items: items.get(row.id) ?? [],
+        status: row.status,
+        createdAt: row.created_at.toISOString(),
+        updatedAt: row.updated_at.toISOString(),
+      },
+    ]),
+  );
+}
+
+export async function createLanding(
+  tx: TransactionContext,
+  actor: Actor,
+  input: Schemas['MerchandisingLandingCreate'],
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  await validateLandingItems(tx, input.items);
+  const id = randomUUID();
   await sql`insert into merchandising_landing(id,admin_name,display_name,created_by,updated_by)
-    values(${id},${input.adminName.trim()},${input.displayName?.trim()||null},${actor.principalId},${actor.principalId})`.execute(tx);
-  await replaceLandingItems(tx,id,input.items);
-  await audit(tx,actor,'merchandising.landing.create','MerchandisingLanding',id,['content','items']);
-  return getLanding(tx,id);
+    values(${id},${input.adminName.trim()},${input.displayName?.trim() || null},${actor.principalId},${actor.principalId})`.execute(
+    tx,
+  );
+  await replaceLandingItems(tx, id, input.items);
+  await audit(tx, actor, 'merchandising.landing.create', 'MerchandisingLanding', id, [
+    'content',
+    'items',
+  ]);
+  return getLanding(tx, id);
 }
 
-export async function updateLanding(tx: TransactionContext,actor: Actor,id: string,expected: string|undefined,input: Schemas['MerchandisingLandingPatch']): Promise<Schemas['MerchandisingLandingAdmin']> {
-  const before=await landingRow(tx,id,true); requireVersion(before.version,expected);
-  if(before.status==='archived') throw new DomainError('InvalidStateTransition');
-  if(input.items) await validateLandingItems(tx,input.items);
-  await sql`update merchandising_landing set admin_name=${input.adminName?.trim()??before.admin_name},
-    display_name=${input.displayName===undefined?before.display_name:input.displayName?.trim()||null},
+export async function updateLanding(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  input: Schemas['MerchandisingLandingPatch'],
+): Promise<Schemas['MerchandisingLandingAdmin']> {
+  const before = await landingRow(tx, id, true);
+  requireVersion(before.version, expected);
+  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
+  if (input.items) await validateLandingItems(tx, input.items);
+  await sql`update merchandising_landing set admin_name=${input.adminName?.trim() ?? before.admin_name},
+    display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
     version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
-  if(input.items) await replaceLandingItems(tx,id,input.items);
-  await audit(tx,actor,'merchandising.landing.update','MerchandisingLanding',id,Object.keys(input));
-  return getLanding(tx,id);
+  if (input.items) await replaceLandingItems(tx, id, input.items);
+  await audit(
+    tx,
+    actor,
+    'merchandising.landing.update',
+    'MerchandisingLanding',
+    id,
+    Object.keys(input),
+  );
+  return getLanding(tx, id);
 }
 
 async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> {
@@ -1232,7 +1462,16 @@ async function transitionLanding(
     throw new DomainError('InvalidStateTransition');
   if (target === 'archived' && (await referencedByPublishedHome(tx, 'landing', id)))
     throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
-  if (target === 'active') await validateLandingItems(tx, (await landingItems(tx, id)).map(({ targetType, targetId, title, mediaAssetId }) => ({ targetType, targetId, title, mediaAssetId })));
+  if (target === 'active')
+    await validateLandingItems(
+      tx,
+      (await landingItems(tx, id)).map(({ targetType, targetId, title, mediaAssetId }) => ({
+        targetType,
+        targetId,
+        title,
+        mediaAssetId,
+      })),
+    );
   await sql`update merchandising_landing set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
@@ -1418,32 +1657,47 @@ async function assertNoScheduledPublication(
     throw new DomainError('Conflict', { reasonCode: 'HomepagePublicationScheduled' });
 }
 
-async function sectionReferenceIds(
-  tx: TransactionContext,
-  sectionId: string,
-): Promise<{
+type HomeSectionReferences = {
   bannerIds: string[];
   landingIds: string[];
   brandIds: string[];
   categoryIds: string[];
-}> {
-  const bannerIds = (
-    await sql<{ id: string }>`select banner_id as id from home_section_banner
-      where section_id=${sectionId} order by position`.execute(tx)
-  ).rows.map((row) => row.id);
-  const landingIds = (
-    await sql<{ id: string }>`select landing_id as id from home_section_landing
-      where section_id=${sectionId} order by position`.execute(tx)
-  ).rows.map((row) => row.id);
-  const brandIds = (
-    await sql<{ id: string }>`select brand_id as id from home_section_brand
-      where section_id=${sectionId} order by position`.execute(tx)
-  ).rows.map((row) => row.id);
-  const categoryIds = (
-    await sql<{ id: string }>`select category_id as id from home_section_category
-      where section_id=${sectionId} order by position`.execute(tx)
-  ).rows.map((row) => row.id);
-  return { bannerIds, landingIds, brandIds, categoryIds };
+};
+
+async function sectionReferences(
+  tx: TransactionContext,
+  sectionIds: readonly string[],
+): Promise<Map<string, HomeSectionReferences>> {
+  const references = new Map<string, HomeSectionReferences>(
+    sectionIds.map((id): [string, HomeSectionReferences] => [
+      id,
+      { bannerIds: [], landingIds: [], brandIds: [], categoryIds: [] },
+    ]),
+  );
+  if (!sectionIds.length) return references;
+
+  async function append(
+    table:
+      | 'home_section_banner'
+      | 'home_section_landing'
+      | 'home_section_brand'
+      | 'home_section_category',
+    column: 'banner_id' | 'landing_id' | 'brand_id' | 'category_id',
+    key: keyof HomeSectionReferences,
+  ) {
+    const rows = (
+      await sql<{ section_id: string; id: string }>`select section_id,${sql.ref(column)} as id
+        from ${sql.table(table)} where section_id in (${sql.join(sectionIds)})
+        order by section_id,position`.execute(tx)
+    ).rows;
+    for (const row of rows) references.get(row.section_id)![key].push(row.id);
+  }
+
+  await append('home_section_banner', 'banner_id', 'bannerIds');
+  await append('home_section_landing', 'landing_id', 'landingIds');
+  await append('home_section_brand', 'brand_id', 'brandIds');
+  await append('home_section_category', 'category_id', 'categoryIds');
+  return references;
 }
 
 async function homeSections(
@@ -1463,19 +1717,21 @@ async function homeSections(
     }>`select id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id
       from home_section where revision_id=${revisionId} order by position`.execute(tx)
   ).rows;
-  return Promise.all(
-    rows.map(async (row) => ({
-      id: row.id,
-      position: row.position,
-      sectionType: row.section_type,
-      title: row.title,
-      enabled: row.enabled,
-      maxItems: row.max_items,
-      productCollectionId: row.product_collection_id,
-      bannerListId: row.banner_list_id,
-      ...(await sectionReferenceIds(tx, row.id)),
-    })),
+  const references = await sectionReferences(
+    tx,
+    rows.map((row) => row.id),
   );
+  return rows.map((row) => ({
+    id: row.id,
+    position: row.position,
+    sectionType: row.section_type,
+    title: row.title,
+    enabled: row.enabled,
+    maxItems: row.max_items,
+    productCollectionId: row.product_collection_id,
+    bannerListId: row.banner_list_id,
+    ...references.get(row.id)!,
+  }));
 }
 
 export async function getHomeTemplate(
@@ -1792,12 +2048,27 @@ export async function updateHomeTemplateDraft(
   return getHomeTemplate(tx);
 }
 
+function assertHomepagePublishSectionLimit(section: Schemas['HomeSectionAdmin']): void {
+  const requested = homepageSectionRequestedLimit(section.sectionType, section.maxItems);
+  const maximum = HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems;
+  if (requested > maximum)
+    throw new DomainError('Conflict', {
+      reasonCode: 'HomepageSectionItemLimitExceeded',
+      sectionId: section.id,
+      sectionType: section.sectionType,
+      requested,
+      maximum,
+    });
+}
+
 async function validateHomePublish(tx: TransactionContext, revisionId: string): Promise<void> {
   const draftSections = await homeSections(tx, revisionId);
   if (!draftSections.length)
     throw new DomainError('Conflict', { reasonCode: 'HomepageRequiresSection' });
 
-  for (const section of draftSections.filter((item) => item.enabled)) {
+  const enabled = draftSections.filter((item) => item.enabled);
+  for (const section of enabled) {
+    assertHomepagePublishSectionLimit(section);
     if (section.sectionType === 'product_collection') {
       const row = await collectionRow(tx, section.productCollectionId!);
       if (row.status !== 'active')
@@ -1850,6 +2121,26 @@ async function validateHomePublish(tx: TransactionContext, revisionId: string): 
         throw new DomainError('Conflict', { reasonCode: 'InactiveCategory' });
     }
   }
+
+  const excess = homepageCompositionExcess(
+    homepageCompositionUsage(
+      enabled.map((section) => ({
+        sectionType: section.sectionType,
+        maxItems: section.maxItems,
+        selectedItemCount:
+          section.sectionType === 'brand_row'
+            ? section.brandIds.length
+            : section.sectionType === 'category_row'
+              ? section.categoryIds.length
+              : section.bannerIds.length,
+      })),
+    ),
+  );
+  if (excess)
+    throw new DomainError('Conflict', {
+      reasonCode: 'HomepageCompositionBudgetExceeded',
+      ...excess,
+    });
 }
 
 async function cloneRevisionSections(
@@ -1986,12 +2277,7 @@ async function executeScheduledHomeTemplatePublication(
       schedule.revision_id !== draft.id ||
       draft.state !== 'draft'
     ) {
-      await failScheduledHomeTemplatePublication(
-        tx,
-        schedule.id,
-        template.id,
-        'stale_schedule',
-      );
+      await failScheduledHomeTemplatePublication(tx, schedule.id, template.id, 'stale_schedule');
       return false;
     }
 

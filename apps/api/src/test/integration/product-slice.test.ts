@@ -394,7 +394,8 @@ await test(
         'archived',
       );
       assert.equal(
-        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeGrandchild.id)).status,
+        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeGrandchild.id))
+          .status,
         'archived',
       );
       const importCsv =
@@ -505,7 +506,9 @@ await test(
       const searchedSeo = await ok(
         'SeoControlPage',
         'GET',
-        '/api/v1/admin/seo/control?q=' + encodeURIComponent('test-' + suffix) + '&kind=product&limit=25',
+        '/api/v1/admin/seo/control?q=' +
+          encodeURIComponent('test-' + suffix) +
+          '&kind=product&limit=25',
       );
       assert.ok(searchedSeo.items.some((item) => item.routeId === route.id));
       assert.ok(searchedSeo.items.every((item) => item.kind === 'product'));
@@ -982,7 +985,10 @@ await test(
           '/api/v1/admin/pricing/control?limit=1&cursor=' +
             encodeURIComponent(pricingFirstPage.pageInfo.nextCursor!),
         );
-        assert.notEqual(pricingSecondPage.items[0]?.timelineId, pricingFirstPage.items[0]?.timelineId);
+        assert.notEqual(
+          pricingSecondPage.items[0]?.timelineId,
+          pricingFirstPage.items[0]?.timelineId,
+        );
         const scheduledOnlyControl = await ok(
           'PricingControlPage',
           'GET',
@@ -1583,11 +1589,7 @@ await test(
         (await request('GET', '/api/v1/admin/payments?limit=1&cursor=invalid')).statusCode,
         400,
       );
-      const customerPage = await ok(
-        'CustomerAdminPage',
-        'GET',
-        '/api/v1/admin/customers?limit=1',
-      );
+      const customerPage = await ok('CustomerAdminPage', 'GET', '/api/v1/admin/customers?limit=1');
       assert.ok(customerPage.items.length <= 1);
       assert.equal(typeof customerPage.pageInfo.hasNextPage, 'boolean');
       assert.ok(
@@ -1619,11 +1621,7 @@ await test(
         ).statusCode,
         400,
       );
-      const orderPage = await ok(
-        'OrderAdminPage',
-        'GET',
-        '/api/v1/admin/orders?limit=1',
-      );
+      const orderPage = await ok('OrderAdminPage', 'GET', '/api/v1/admin/orders?limit=1');
       assert.ok(orderPage.items.length <= 1);
       assert.equal(typeof orderPage.pageInfo.hasNextPage, 'boolean');
       assert.ok(
@@ -2030,6 +2028,56 @@ await test(
         assert.equal(homepageState.draft_state, 'draft');
         assert.equal(homepageState.scheduled_count, '0');
         assert.equal(homepageState.template_version, home.version);
+
+        const overSectionLimitWrite = await request(
+          'PUT',
+          homePath,
+          {
+            sections: [{ ...section, maxItems: 25 }],
+            reason: 'Integration homepage section budget',
+          },
+          home.version,
+        );
+        assert.equal(overSectionLimitWrite.statusCode, 200);
+        home = overSectionLimitWrite.json<Schemas['HomeTemplateAdmin']>();
+        assert.equal(
+          (
+            await request(
+              'POST',
+              homePath + '/publish',
+              { reason: 'Must reject oversized homepage section' },
+              home.version,
+            )
+          ).statusCode,
+          409,
+        );
+
+        const overCompositionBudgetWrite = await request(
+          'PUT',
+          homePath,
+          {
+            sections: Array.from({ length: 5 }, (_, index) => ({
+              ...section,
+              title: firstTitle + ' budget ' + index,
+              maxItems: 24,
+            })),
+            reason: 'Integration homepage composition budget',
+          },
+          home.version,
+        );
+        assert.equal(overCompositionBudgetWrite.statusCode, 200);
+        home = overCompositionBudgetWrite.json<Schemas['HomeTemplateAdmin']>();
+        assert.equal(
+          (
+            await request(
+              'POST',
+              homePath + '/publish',
+              { reason: 'Must reject oversized homepage composition' },
+              home.version,
+            )
+          ).statusCode,
+          409,
+        );
 
         const initialDraftWrite = await request(
           'PUT',

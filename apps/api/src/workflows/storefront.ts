@@ -1,3 +1,8 @@
+import {
+  homepageCompositionExcess,
+  homepageCompositionUsage,
+  homepageSectionEffectiveLimit,
+} from '@daromarket/api-contracts';
 import { now, type TransactionContext } from '../foundation/transaction.js';
 import type { Schemas } from '../foundation/records.js';
 import { DomainError, requiredRow } from '../foundation/domain-error.js';
@@ -9,6 +14,8 @@ import {
   getBrand,
   getCategory,
   brandSummaries,
+  activeBrandSummaries,
+  activeCategorySummaries,
   ancestors,
   descendants,
   activeBrands,
@@ -266,8 +273,8 @@ async function homeBrandItems(
   tx: TransactionContext,
   ids: string[],
   limit: number,
+  all: Awaited<ReturnType<typeof activeBrands>>,
 ): Promise<Schemas['HomeBrandView'][]> {
-  const all = await activeBrands(tx);
   const byId = new Map(all.map((item) => [item.id, item]));
   const selected = (
     ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all
@@ -287,8 +294,8 @@ async function homeCategoryItems(
   tx: TransactionContext,
   ids: string[],
   limit: number,
+  all: Awaited<ReturnType<typeof activeCategories>>,
 ): Promise<Schemas['HomeCategoryView'][]> {
-  const all = await activeCategories(tx);
   const byId = new Map(all.map((item) => [item.id, item]));
   const selected = (
     ids.length ? ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) : all
@@ -306,35 +313,66 @@ async function homeCategoryItems(
   });
 }
 
-async function bannerTargetPath(
+type HomeDynamicTarget = {
+  key: string;
+  targetType: 'product_collection' | 'brand' | 'product' | 'category' | 'subcategory';
+  targetId: string;
+};
+
+async function homeDynamicTargetPaths(
   tx: TransactionContext,
-  banner: Schemas['MerchandisingBannerAdmin'],
-): Promise<string | null> {
-  if (banner.targetMode === 'link') return banner.targetPath;
-  if (!banner.dynamicTargetType || !banner.dynamicTargetId) return null;
-  if (banner.dynamicTargetType === 'product_collection') {
-    const collection = await merchandising.getCollection(tx, banner.dynamicTargetId);
-    return collection.status === 'active' && collection.displayName
-      ? '/collection/' + collection.id + '/'
-      : null;
+  targets: readonly HomeDynamicTarget[],
+): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const uniqueIds = (type: HomeDynamicTarget['targetType']) => [
+    ...new Set(targets.filter((item) => item.targetType === type).map((item) => item.targetId)),
+  ];
+
+  const collectionIds = uniqueIds('product_collection');
+  const productIds = uniqueIds('product');
+  const brandIds = uniqueIds('brand');
+  const categoryIds = [...new Set([...uniqueIds('category'), ...uniqueIds('subcategory')])];
+
+  const [collections, products, brands, categories, productRoutes, brandRoutes, categoryRoutes] =
+    await Promise.all([
+      merchandising.collectionPresentations(tx, collectionIds),
+      productIds.length ? catalog.products(tx, productIds) : Promise.resolve([]),
+      activeBrandSummaries(tx, brandIds),
+      activeCategorySummaries(tx, categoryIds),
+      ownerRoutes(tx, 'product', productIds),
+      ownerRoutes(tx, 'brand', brandIds),
+      ownerRoutes(tx, 'category', categoryIds),
+    ]);
+
+  const productStatus = new Map(products.map((item) => [item.id, item.status]));
+  const activeBrandIds = new Set(brands.map((item) => item.id));
+  const activeCategoryParents = new Map(categories.map((item) => [item.id, item.parentId]));
+
+  for (const target of targets) {
+    if (target.targetType === 'product_collection') {
+      const collection = collections.get(target.targetId);
+      if (collection?.status === 'active' && collection.displayName)
+        result.set(target.key, '/collection/' + target.targetId + '/');
+      continue;
+    }
+    if (target.targetType === 'product') {
+      const route = productRoutes.get(target.targetId);
+      if (productStatus.get(target.targetId) === 'published' && route)
+        result.set(target.key, route.normalized_path);
+      continue;
+    }
+    if (target.targetType === 'brand') {
+      const route = brandRoutes.get(target.targetId);
+      if (activeBrandIds.has(target.targetId) && route) result.set(target.key, route.normalized_path);
+      continue;
+    }
+    const parentId = activeCategoryParents.get(target.targetId);
+    const route = categoryRoutes.get(target.targetId);
+    const shapeMatches =
+      target.targetType === 'category' ? parentId === null : parentId !== undefined && parentId !== null;
+    if (shapeMatches && route) result.set(target.key, route.normalized_path);
   }
-  const ownerType =
-    banner.dynamicTargetType === 'brand'
-      ? 'brand'
-      : banner.dynamicTargetType === 'product'
-        ? 'product'
-        : 'category';
-  if (ownerType === 'brand') {
-    if ((await getBrand(tx, banner.dynamicTargetId)).status !== 'active') return null;
-  } else if (ownerType === 'product') {
-    if ((await getProduct(tx, banner.dynamicTargetId)).status !== 'published') return null;
-  } else {
-    const category = await getCategory(tx, banner.dynamicTargetId);
-    if (category.status !== 'active') return null;
-    if (banner.dynamicTargetType === 'category' && category.parentId !== null) return null;
-    if (banner.dynamicTargetType === 'subcategory' && category.parentId === null) return null;
-  }
-  return (await ownerRoute(tx, ownerType, banner.dynamicTargetId))?.normalized_path ?? null;
+  return result;
 }
 
 async function homeBannerItems(
@@ -342,50 +380,72 @@ async function homeBannerItems(
   ids: string[],
   config: SecurityConfig,
 ): Promise<Schemas['HomeBannerView'][]> {
-  const banners = await Promise.all(ids.map((id) => merchandising.getBanner(tx, id)));
+  const byId = await merchandising.getBanners(tx, ids);
+  const banners = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const assetIds = banners.flatMap((banner) => (banner.mediaAssetId ? [banner.mediaAssetId] : []));
   const views = await mediaViews(tx, assetIds, config.mediaOrigin);
-  const resolved = await Promise.all(
-    banners.map(async (banner) => {
-      if (banner.status !== 'active' || !banner.mediaAssetId) return null;
-      const view = views.get(banner.mediaAssetId);
-      if (!view) return null;
-      return {
+  const dynamicTargets: HomeDynamicTarget[] = banners.flatMap((banner) =>
+    banner.targetMode === 'dynamic' && banner.dynamicTargetType && banner.dynamicTargetId
+      ? [{ key: banner.id, targetType: banner.dynamicTargetType, targetId: banner.dynamicTargetId }]
+      : [],
+  );
+  const targetPaths = await homeDynamicTargetPaths(tx, dynamicTargets);
+  return banners.flatMap((banner) => {
+    if (banner.status !== 'active' || !banner.mediaAssetId) return [];
+    const view = views.get(banner.mediaAssetId);
+    if (!view) return [];
+    const targetPath =
+      banner.targetMode === 'link' ? banner.targetPath : (targetPaths.get(banner.id) ?? null);
+    return [
+      {
         id: banner.id,
         title: banner.title,
-        targetPath: await bannerTargetPath(tx, banner),
+        targetPath,
         ratio: banner.ratio,
         media: { ...view, alt: banner.altText },
-      };
-    }),
+      },
+    ];
+  });
+}
+
+async function homeLandingItems(
+  tx: TransactionContext,
+  ids: string[],
+  limit: number,
+  config: SecurityConfig,
+): Promise<Schemas['HomeLandingView'][]> {
+  const byId = await merchandising.getLandings(tx, ids);
+  const rows = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+  const candidates = rows
+    .filter((row) => row.status === 'active')
+    .flatMap((row) => row.items.map((item) => ({ row, item })))
+    .slice(0, limit);
+  const views = await mediaViews(
+    tx,
+    candidates.map(({ item }) => item.mediaAssetId),
+    config.mediaOrigin,
   );
-  return resolved.filter((item): item is Schemas['HomeBannerView'] => item !== null);
-}
-
-async function landingItemTargetPath(tx: TransactionContext, item: Schemas['MerchandisingLandingItemAdmin']): Promise<string | null> {
-  if(item.targetType==='product_collection'){
-    const c=await merchandising.getCollection(tx,item.targetId);
-    return c.status==='active'&&c.displayName?'/collection/'+c.id+'/':null;
-  }
-  if(item.targetType==='brand'){
-    if((await getBrand(tx,item.targetId)).status!=='active') return null;
-    return (await ownerRoute(tx,'brand',item.targetId))?.normalized_path??null;
-  }
-  const category=await getCategory(tx,item.targetId);
-  if(category.status!=='active'||category.parentId!==null) return null;
-  return (await ownerRoute(tx,'category',item.targetId))?.normalized_path??null;
-}
-
-async function homeLandingItems(tx: TransactionContext, ids: string[], config: SecurityConfig): Promise<Schemas['HomeLandingView'][]> {
-  const rows=await Promise.all(ids.map(id=>merchandising.getLanding(tx,id)));
-  const active=rows.filter(row=>row.status==='active');
-  const assetIds=active.flatMap(row=>row.items.map(item=>item.mediaAssetId));
-  const views=await mediaViews(tx,assetIds,config.mediaOrigin);
-  const result:Schemas['HomeLandingView'][]=[];
-  for(const row of active) for(const item of row.items){
-    const media=views.get(item.mediaAssetId),targetPath=await landingItemTargetPath(tx,item);
-    if(!media||!targetPath) continue;
-    result.push({id:item.id,title:item.title??row.displayName??row.adminName,subtitle:null,targetPath,media:{...media,alt:item.title??row.displayName??row.adminName}});
+  const targetPaths = await homeDynamicTargetPaths(
+    tx,
+    candidates.map(({ item }) => ({
+      key: item.id,
+      targetType: item.targetType,
+      targetId: item.targetId,
+    })),
+  );
+  const result: Schemas['HomeLandingView'][] = [];
+  for (const { row, item } of candidates) {
+    const media = views.get(item.mediaAssetId);
+    const targetPath = targetPaths.get(item.id);
+    if (!media || !targetPath) continue;
+    const title = item.title ?? row.displayName ?? row.adminName;
+    result.push({
+      id: item.id,
+      title,
+      subtitle: null,
+      targetPath,
+      media: { ...media, alt: title },
+    });
   }
   return result;
 }
@@ -395,10 +455,69 @@ export async function homePage(
   config: SecurityConfig,
 ): Promise<Schemas['HomePageView']> {
   const sections = await merchandising.publishedHomeSections(tx);
+  const compositionExcess = homepageCompositionExcess(
+    homepageCompositionUsage(
+      sections.map((section) => ({
+        sectionType: section.sectionType,
+        maxItems: section.maxItems,
+        selectedItemCount:
+          section.sectionType === 'brand_row'
+            ? section.brandIds.length
+            : section.sectionType === 'category_row'
+              ? section.categoryIds.length
+              : section.bannerIds.length,
+      })),
+    ),
+  );
+  if (compositionExcess)
+    throw new DomainError('ServiceUnavailable', {
+      reasonCode: 'HomepageCompositionBudgetExceeded',
+      ...compositionExcess,
+    });
+
+  const limits = new Map(
+    sections.map((section) => [
+      section.id,
+      homepageSectionEffectiveLimit(section.sectionType, section.maxItems),
+    ]),
+  );
+
+  const productIdsBySection = new Map<string, string[]>();
+  const collectionIds: string[] = [];
+  for (const section of sections) {
+    if (section.sectionType !== 'product_collection' || !section.productCollectionId) continue;
+    collectionIds.push(section.productCollectionId);
+    productIdsBySection.set(
+      section.id,
+      await merchandising.resolveCollectionProductIds(
+        tx,
+        section.productCollectionId,
+        limits.get(section.id)!,
+      ),
+    );
+  }
+
+  const allProductIds = [...new Set([...productIdsBySection.values()].flatMap((ids) => ids))];
+  const homeFacts = allProductIds.length ? await facts(tx, allProductIds, config) : null;
+  const collections = await merchandising.collectionPresentations(tx, collectionIds);
+  const leadAssetIds = [...collections.values()].flatMap((collection) =>
+    collection.leadMediaAssetId ? [collection.leadMediaAssetId] : [],
+  );
+  const leadMedia = await mediaViews(tx, leadAssetIds, config.mediaOrigin);
+  const homeBrands = sections.some((section) => section.sectionType === 'brand_row')
+    ? await activeBrands(tx)
+    : [];
+  const homeCategories = sections.some((section) => section.sectionType === 'category_row')
+    ? await activeCategories(tx)
+    : [];
+  const bannerIdsByList = await merchandising.bannerListBannerIdsByList(
+    tx,
+    sections.flatMap((section) => (section.bannerListId ? [section.bannerListId] : [])),
+  );
 
   const resolved: Schemas['HomeSectionView'][] = [];
   for (const section of sections) {
-    const maxItems = Math.min(section.maxItems ?? 20, 100);
+    const maxItems = limits.get(section.id)!;
     const base: Schemas['HomeSectionView'] = {
       sectionType: section.sectionType,
       title: section.title,
@@ -411,26 +530,30 @@ export async function homePage(
     };
 
     if (section.sectionType === 'product_collection' && section.productCollectionId) {
-      const ids = await merchandising.resolveCollectionProductIds(
-        tx,
-        section.productCollectionId,
-        maxItems,
-      );
-      base.products = ids.length ? productCards(ids, await facts(tx, ids, config)) : [];
-      const collection = await merchandising.getCollection(tx, section.productCollectionId);
-      const leadMedia = collection.leadMediaAssetId ? (await mediaViews(tx, [collection.leadMediaAssetId], config.mediaOrigin)).get(collection.leadMediaAssetId) ?? null : null;
-      base.collectionVisual = { backgroundType: collection.backgroundType, backgroundColor: collection.backgroundColor, gradientFrom: collection.gradientFrom, gradientTo: collection.gradientTo, gradientAngle: collection.gradientAngle, leadMedia };
+      const ids = productIdsBySection.get(section.id) ?? [];
+      base.products = ids.length && homeFacts ? productCards(ids, homeFacts) : [];
+      const collection = requiredRow(collections.get(section.productCollectionId));
+      base.collectionVisual = {
+        backgroundType: collection.backgroundType,
+        backgroundColor: collection.backgroundColor,
+        gradientFrom: collection.gradientFrom,
+        gradientTo: collection.gradientTo,
+        gradientAngle: collection.gradientAngle,
+        leadMedia: collection.leadMediaAssetId
+          ? (leadMedia.get(collection.leadMediaAssetId) ?? null)
+          : null,
+      };
     } else if (section.sectionType === 'banner_list' && section.bannerListId) {
-      const bannerIds = await merchandising.bannerListBannerIds(tx, section.bannerListId);
+      const bannerIds = bannerIdsByList.get(section.bannerListId) ?? [];
       base.banners = await homeBannerItems(tx, bannerIds.slice(0, maxItems), config);
     } else if (section.sectionType === 'mega_banner' || section.sectionType === 'banner') {
       base.banners = await homeBannerItems(tx, section.bannerIds.slice(0, maxItems), config);
     } else if (section.sectionType === 'landing_row') {
-      base.landings = await homeLandingItems(tx, section.landingIds.slice(0, maxItems), config);
+      base.landings = await homeLandingItems(tx, section.landingIds, maxItems, config);
     } else if (section.sectionType === 'brand_row') {
-      base.brands = await homeBrandItems(tx, section.brandIds, maxItems);
+      base.brands = await homeBrandItems(tx, section.brandIds, maxItems, homeBrands);
     } else if (section.sectionType === 'category_row') {
-      base.categories = await homeCategoryItems(tx, section.categoryIds, maxItems);
+      base.categories = await homeCategoryItems(tx, section.categoryIds, maxItems, homeCategories);
     }
     resolved.push(base);
   }
