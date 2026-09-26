@@ -383,6 +383,17 @@ export function registerCommerce(
         await refreshAffected(tx, 'brand', id);
         return { body: result };
       }
+      case 'admin.brand.restore': {
+        const result = await taxonomy.restoreBrand(
+          tx,
+          actor,
+          id,
+          expected,
+          input('MerchandisingCommand').reason,
+        );
+        await refreshAffected(tx, 'brand', id);
+        return { body: result };
+      }
       case 'admin.brand.delete':
         return {
           body: await taxonomy.deleteBrand(

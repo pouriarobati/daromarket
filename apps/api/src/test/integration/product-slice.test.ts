@@ -251,7 +251,7 @@ await test(
       );
       const adminCookie = new Map(cookies),
         adminCsrf = csrf;
-      const brand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
+      let brand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
         name: 'Integration brand ' + suffix,
       });
       const emptyBrand = await ok('BrandAdmin', 'POST', '/api/v1/admin/brands', {
@@ -290,6 +290,23 @@ await test(
         path: '/brand/test-' + suffix + '/',
         reason: 'Test brand route',
       });
+      const archivedBrand = await ok(
+        'BrandAdmin',
+        'POST',
+        '/api/v1/admin/brands/' + brand.id + '/archive',
+        { reason: 'Archive brand integration' },
+        brand.version,
+      );
+      assert.equal(archivedBrand.status, 'archived');
+      const restoredBrand = await ok(
+        'BrandAdmin',
+        'POST',
+        '/api/v1/admin/brands/' + brand.id + '/restore',
+        { reason: 'Restore brand integration' },
+        archivedBrand.version,
+      );
+      assert.equal(restoredBrand.status, 'active');
+      brand = restoredBrand;
       await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
         namespaceId: namespace.id,
         ownerType: 'category',

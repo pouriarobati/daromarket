@@ -247,7 +247,23 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
       )}
 
       {brand?.status === 'archived' && canManage && (
-        <AdminForm
+        <>
+          <AdminForm
+            label="بازیابی از آرشیو"
+            action={async (data) => {
+              setBrand(
+                await api.call('admin.brand.restore', {
+                  params: { id: brand.id },
+                  version: brand.version,
+                  body: { reason: fieldText(data, 'reason') || 'Restored from Admin' },
+                }),
+              );
+            }}
+          >
+            <AdminInput name="reason" label="دلیل بازیابی" />
+            <p className="muted">برند دوباره فعال می‌شود و محصولات مرتبط مجدداً refresh می‌شوند.</p>
+          </AdminForm>
+          <AdminForm
           label="حذف دائمی برند"
           action={async (data) => {
             await api.call('admin.brand.delete', {
@@ -264,6 +280,7 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
             است.
           </p>
         </AdminForm>
+        </>
       )}
     </>
   );
