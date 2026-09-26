@@ -671,5 +671,9 @@ export const operationRoutes = {
   "admin.category.delete": {
     "method": "POST",
     "path": "/api/v1/admin/categories/{id}/delete"
+  },
+  "admin.brand.restore": {
+    "method": "POST",
+    "path": "/api/v1/admin/brands/{id}/restore"
   }
 } as const;

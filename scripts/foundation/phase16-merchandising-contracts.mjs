@@ -765,6 +765,9 @@ doc.paths['/api/v1/admin/merchandising/landings/{id}/archive'] = {
 doc.paths['/api/v1/admin/brands/{id}/archive'] = {
   post: commandOp('admin.brand.archive', 'BrandAdmin', 'catalog.brand.manage'),
 };
+doc.paths['/api/v1/admin/brands/{id}/restore'] = {
+  post: commandOp('admin.brand.restore', 'BrandAdmin', 'catalog.brand.manage'),
+};
 doc.paths['/api/v1/admin/brands/{id}/delete'] = {
   post: commandOp('admin.brand.delete', 'BrandDeleteView', 'catalog.brand.manage'),
 };

@@ -121,6 +121,30 @@ export async function archiveBrand(
   });
   return after;
 }
+export async function restoreBrand(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<Schemas['BrandAdmin']> {
+  requiredRow(
+    (await sql<{ id: string }>`select id from brand where id=${id} for update`.execute(tx)).rows[0],
+  );
+  const before = await getBrand(tx, id);
+  requireVersion(before.version, expected);
+  if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
+  await sql`update brand set status='active',archived_at=null,version=version+1,
+    updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+  const after = await getBrand(tx, id);
+  await audit(tx, actor, 'catalog.brand.restore', 'Brand', id, ['status'], reason);
+  await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
+    brandId: id,
+    brandVersion: after.version,
+    changedFieldCodes: ['status'],
+  });
+  return after;
+}
 export async function deleteBrand(
   tx: TransactionContext,
   actor: Actor,
