@@ -75,7 +75,8 @@ export async function updateBrand(
   await sql`update brand set
     name=${input.name?.trim() ?? before.name},
     description=${input.description === undefined ? before.description : input.description},
-    media_asset_id=${nextMedia},version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    media_asset_id=${nextMedia},version=version+1,updated_at=now(),
+    updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
     where id=${id}`.execute(tx);
   if (before.mediaAssetId !== nextMedia) {
     if (before.mediaAssetId)
@@ -111,7 +112,7 @@ export async function archiveBrand(
   requireVersion(before.version, expected);
   if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
   await sql`update brand set status='archived',archived_at=now(),version=version+1,
-    updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(tx);
   const after = await getBrand(tx, id);
   await audit(tx, actor, 'catalog.brand.archive', 'Brand', id, ['status'], reason);
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
@@ -135,7 +136,7 @@ export async function restoreBrand(
   requireVersion(before.version, expected);
   if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
   await sql`update brand set status='active',archived_at=null,version=version+1,
-    updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(tx);
   const after = await getBrand(tx, id);
   await audit(tx, actor, 'catalog.brand.restore', 'Brand', id, ['status'], reason);
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
@@ -217,7 +218,7 @@ export async function updateCategory(
   requireVersion(before.version, expected);
   if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
   if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
-  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
   const after = await getCategory(tx, id);
@@ -245,7 +246,7 @@ export async function activateCategory(
   if (before.parentId && (await getCategory(tx, before.parentId)).status !== 'active')
     throw new DomainError('Conflict', { reasonCode: 'CategoryParentInactive' });
   const restoring = before.status === 'archived';
-  await sql`update category set status='active',archived_at=null,version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+  await sql`update category set status='active',archived_at=null,version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
   const after = await getCategory(tx, id);
@@ -290,7 +291,8 @@ export async function archiveCategory(
   if (!activeIds.includes(id)) throw new DomainError('InvalidStateTransition');
   const archived = (
     await sql<{ id: string; version: string }>`update category
-      set status='archived',archived_at=now(),version=version+1,updated_at=now(),updated_by=${actor.principalId}
+      set status='archived',archived_at=now(),version=version+1,updated_at=now(),
+        updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
       where id in (${sql.join(activeIds)}) and status='active'
       returning id,version::text`.execute(tx)
   ).rows;
@@ -353,7 +355,16 @@ export async function deleteCategory(
       )
     ).rows.map((row) => row.id);
     const routeIds = [...ownedRoutes, ...aliases];
-    await sql`delete from route_history where route_id in (${sql.join(routeIds)})`.execute(tx);
+    const persistentRouteReference = requiredRow(
+      (
+        await sql<{ value: boolean }>`select (
+          exists(select 1 from route_history where route_id in (${sql.join(routeIds)})) or
+          exists(select 1 from search_document where route_id in (${sql.join(routeIds)}))
+        ) value`.execute(tx)
+      ).rows[0],
+    ).value;
+    if (persistentRouteReference)
+      throw new DomainError('Conflict', { reasonCode: 'CategoryRouteHistoryPreserved' });
     await sql`delete from seo_metadata where route_id in (${sql.join(routeIds)})`.execute(tx);
     if (aliases.length)
       await sql`delete from route_claim where id in (${sql.join(aliases)})`.execute(tx);
@@ -410,7 +421,8 @@ export async function moveCategory(
   await sql`update category set parent_id=${input.parentId} where id=${id}`.execute(tx);
   for (const list of [input.oldSiblingIds, input.newSiblingIds])
     for (let i = 0; i < list.length; i++)
-      await sql`update category set position=${i},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${list[i]}`.execute(
+      await sql`update category set position=${i},version=version+1,updated_at=now(),updated_by=${actor.principalId},
+        updated_by_service_code=${actor.serviceCode} where id=${list[i]}`.execute(
         tx,
       );
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(

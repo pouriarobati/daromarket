@@ -137,6 +137,16 @@ export function ActionForm({
   );
 }
 function errorText(error: CommerceError) {
+  const reasonCode = typeof error.meta['reasonCode'] === 'string' ? error.meta['reasonCode'] : '';
+  const reasonMessage = (
+    {
+      CategoryParentInactive: 'ابتدا کتگوری والد را بازیابی کنید؛ ساب‌کتگوری زیر والد آرشیوشده قابل فعال‌سازی نیست.',
+      CategoryReferenced: 'این کتگوری هنوز به محصول، کالکشن یا محتوای صفحه اصلی متصل است.',
+      CategorySubtreeNotArchived: 'برای حذف، ابتدا تمام ساب‌کتگوری‌های زیرمجموعه باید آرشیو باشند.',
+      CategoryRouteHistoryPreserved: 'این کتگوری سابقه URL یا Search دارد و برای حفظ تاریخچه قابل حذف دائمی نیست.',
+    } as Record<string, string>
+  )[reasonCode];
+  if (reasonMessage) return reasonMessage;
   return (
     (
       {
