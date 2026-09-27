@@ -26,9 +26,16 @@ import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation
 import { validateHealthQuery, validateHealthResponse } from '../foundation/validation.js';
 import type { Telemetry } from '../foundation/telemetry.js';
 const READINESS = Symbol('foundation-readiness');
-function safeRoute(url: string): string {
-  const path = url.split('?')[0];
-  return path === '/api/v1/health/live' || path === '/api/v1/health/ready' ? path : '_unmatched_';
+function safeRoute(request: FastifyRequest): string {
+  const route = request.routeOptions?.url;
+  if (
+    typeof route !== 'string' ||
+    !route.startsWith('/api/') ||
+    route.length > 96 ||
+    !/^[a-zA-Z0-9_/:.*-]+$/.test(route)
+  )
+    return '_unmatched_';
+  return route;
 }
 export function sendSafeProblem(error: unknown, request: FastifyRequest, reply: FastifyReply) {
   if (error instanceof DomainError)
@@ -173,7 +180,7 @@ export async function createHttpApp(
     { start: number; span: ReturnType<Telemetry['tracer']['startSpan']>; route: string }
   >();
   instance.addHook('onRequest', (request, reply, done) => {
-    const route = safeRoute(request.url);
+    const route = safeRoute(request);
     const span = telemetry.tracer.startSpan(
       (request.method === 'GET' ? 'GET' : 'OTHER') + ' ' + route,
     );
