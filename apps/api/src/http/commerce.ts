@@ -1418,12 +1418,13 @@ export function registerCommerce(
               reply.header('Cache-Control', 'no-store');
 
             if (op === 'storefront.customer.otp.request') {
+              const mobile = customerAuth.normalizeIranMobile(
+                (request.body as Schemas['CustomerOtpRequest']).mobile,
+              );
+              await rateLimit(db, security.key, 'customer.otp.request.network', browserProof.network, 20);
+              await rateLimit(db, security.key, 'customer.otp.request.global', 'all', 500);
               const created = await writeTransaction(db, (tx) =>
-                customerAuth.createOtpChallenge(
-                  tx,
-                  security.key,
-                  (request.body as Schemas['CustomerOtpRequest']).mobile,
-                ),
+                customerAuth.createOtpChallenge(tx, security.key, mobile),
               );
               try {
                 await deliverCustomerOtp(config.customerOtp, created.mobile, created.code);
@@ -1440,6 +1441,7 @@ export function registerCommerce(
                 },
               };
             } else if (op === 'storefront.customer.otp.verify') {
+              await rateLimit(db, security.key, 'customer.otp.verify.network', browserProof.network, 60);
               const verified = await writeTransaction(db, (tx) =>
                 customerAuth.verifyOtpChallenge(
                   tx,
