@@ -64,6 +64,8 @@ function requireSecurityHeaders(response, label) {
     throw new Error(label + ' missing permissions-policy');
   if (!(response.headers.get('strict-transport-security') ?? '').includes('max-age='))
     throw new Error(label + ' missing strict-transport-security');
+  if (!(response.headers.get('content-security-policy') ?? '').includes("frame-ancestors 'none'"))
+    throw new Error(label + ' missing content-security-policy');
 }
 export async function runStagingSmoke(env = process.env, fetchImpl = fetch) {
   const { publicOrigin, apiOrigin, adminOrigin } = stagingTargets(env);

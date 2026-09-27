@@ -100,6 +100,8 @@ async function initialize() {
     env({
       DARO_ENV: 'development',
       DARO_API_ORIGIN: 'http://127.0.0.1:3100',
+      DARO_PUBLIC_ORIGIN: 'http://localhost:3000',
+      DARO_MEDIA_ORIGIN: 'http://localhost:3100',
       NEXT_TELEMETRY_DISABLED: '1',
     }),
   );
