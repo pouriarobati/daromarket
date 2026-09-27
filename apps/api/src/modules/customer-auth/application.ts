@@ -8,7 +8,14 @@ import { hash, opaque, same } from '../identity/crypto.js';
 const challengeTtlMinutes = 5;
 const sessionAbsoluteDays = 30;
 const sessionIdleDays = 7;
-export const customerSessionCookie = 'daro_customer_session';
+const productionCustomerSessionCookie = '__Host-daromarket_customer';
+const localCustomerSessionCookie = 'daro_customer_session';
+
+export function customerSessionCookieName(publicOrigin: string): string {
+  return new URL(publicOrigin).protocol === 'https:'
+    ? productionCustomerSessionCookie
+    : localCustomerSessionCookie;
+}
 
 export function normalizeIranMobile(value: string): string {
   let input = value.trim().replace(/[\s()-]/g, '');
@@ -20,21 +27,28 @@ export function normalizeIranMobile(value: string): string {
 }
 
 function cookieValue(cookie: string, name: string): string | null {
+  const matches: string[] = [];
   for (const part of cookie.split(';')) {
     const [key, ...rest] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(rest.join('='));
+    if (key !== name) continue;
+    try {
+      matches.push(decodeURIComponent(rest.join('=')));
+    } catch {
+      return null;
+    }
   }
-  return null;
+  return matches.length === 1 ? matches[0]! : null;
 }
 
-export function sessionTokenFromCookie(cookie: string): string | null {
-  return cookieValue(cookie, customerSessionCookie);
+export function sessionTokenFromCookie(cookie: string, publicOrigin: string): string | null {
+  const value = cookieValue(cookie, customerSessionCookieName(publicOrigin));
+  return value && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 
 export function sessionCookie(token: string, publicOrigin: string): string {
   const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
   return (
-    customerSessionCookie +
+    customerSessionCookieName(publicOrigin) +
     '=' +
     encodeURIComponent(token) +
     '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' +
@@ -45,7 +59,11 @@ export function sessionCookie(token: string, publicOrigin: string): string {
 
 export function clearedSessionCookie(publicOrigin: string): string {
   const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
-  return customerSessionCookie + '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' + secure;
+  return (
+    customerSessionCookieName(publicOrigin) +
+    '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' +
+    secure
+  );
 }
 
 export async function createOtpChallenge(
@@ -246,8 +264,9 @@ export async function authenticateSession(
   tx: TransactionContext,
   key: Buffer,
   cookie: string,
+  publicOrigin: string,
 ): Promise<Schemas['CustomerAccountView'] | null> {
-  const token = sessionTokenFromCookie(cookie);
+  const token = sessionTokenFromCookie(cookie, publicOrigin);
   if (!token) return null;
   const tokenHash = hash(key, 'customer-session-v1', token);
   const row = (
@@ -288,8 +307,9 @@ export async function logoutSession(
   tx: TransactionContext,
   key: Buffer,
   cookie: string,
+  publicOrigin: string,
 ): Promise<void> {
-  const token = sessionTokenFromCookie(cookie);
+  const token = sessionTokenFromCookie(cookie, publicOrigin);
   if (!token) return;
   const tokenHash = hash(key, 'customer-session-v1', token);
   await sql`

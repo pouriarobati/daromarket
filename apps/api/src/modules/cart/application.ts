@@ -21,21 +21,37 @@ type ItemRow = {
   quantity: number;
 };
 
-export const cartCookieName = 'dm_cart';
+const productionCartCookieName = '__Host-daromarket_cart';
+const localCartCookieName = 'dm_cart';
+
+export function cartCookieName(publicOrigin: string): string {
+  return new URL(publicOrigin).protocol === 'https:' ? productionCartCookieName : localCartCookieName;
+}
 
 export function creationToken(key: Buffer, idempotencyKey: string): string {
   return hash(key, 'cart-create-token-v1', idempotencyKey).toString('base64url');
 }
 
-export function tokenFromCookie(cookieHeader: string): string | null {
+export function tokenFromCookie(cookieHeader: string, publicOrigin: string): string | null {
+  const expectedName = cartCookieName(publicOrigin);
+  const matches: string[] = [];
   for (const part of cookieHeader.split(';')) {
     const [name, ...rest] = part.trim().split('=');
-    if (name === cartCookieName) {
-      const value = rest.join('=');
-      return /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
-    }
+    if (name === expectedName) matches.push(rest.join('='));
   }
-  return null;
+  if (matches.length !== 1) return null;
+  return /^[A-Za-z0-9_-]{43}$/.test(matches[0]!) ? matches[0]! : null;
+}
+
+export function cartCookie(token: string, publicOrigin: string): string {
+  const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
+  return (
+    cartCookieName(publicOrigin) +
+    '=' +
+    token +
+    '; Path=/; HttpOnly; SameSite=Lax' +
+    secure
+  );
 }
 
 function tokenDigest(key: Buffer, token: string): Buffer {

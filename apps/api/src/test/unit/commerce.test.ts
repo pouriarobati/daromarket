@@ -20,6 +20,12 @@ import {
 import { normalizePersian } from '../../modules/search/application.js';
 import { normalizeRoute, productSlugFromTitle } from '../../modules/seo/application.js';
 import { detectImage } from '../../modules/media/application.js';
+import { cartCookie, cartCookieName, tokenFromCookie } from '../../modules/cart/application.js';
+import {
+  customerSessionCookieName,
+  sessionCookie,
+  sessionTokenFromCookie,
+} from '../../modules/customer-auth/application.js';
 await test('M35-01–19 exact Money vectors and strict input boundary', () => {
   const parsed = parsePriceInput({ amount: '1', unit: 'toman' });
   assert.equal(parsed.numerator / parsed.denominator, 10n);
@@ -97,6 +103,32 @@ await test('Argon2id password profile, AEAD binding and RFC6238 replay protectio
   assert.throws(() => decrypt(key, 'b', encrypted));
   encrypted[encrypted.length - 1] = encrypted[encrypted.length - 1]! ^ 1;
   assert.throws(() => decrypt(key, 'a', encrypted));
+});
+await test('public session cookies use host prefixes on HTTPS and reject duplicate cookies', () => {
+  const token = 'a'.repeat(43);
+  const productionOrigin = 'https://www.daromarket.test';
+  const localOrigin = 'http://localhost:3000';
+  assert.equal(customerSessionCookieName(productionOrigin), '__Host-daromarket_customer');
+  assert.equal(cartCookieName(productionOrigin), '__Host-daromarket_cart');
+  assert.match(sessionCookie(token, productionOrigin), /^__Host-daromarket_customer=.*; Secure$/);
+  assert.match(cartCookie(token, productionOrigin), /^__Host-daromarket_cart=.*; Secure$/);
+  assert.equal(sessionTokenFromCookie('__Host-daromarket_customer=' + token, productionOrigin), token);
+  assert.equal(tokenFromCookie('__Host-daromarket_cart=' + token, productionOrigin), token);
+  assert.equal(
+    sessionTokenFromCookie(
+      '__Host-daromarket_customer=' + token + '; __Host-daromarket_customer=' + token,
+      productionOrigin,
+    ),
+    null,
+  );
+  assert.equal(
+    tokenFromCookie('__Host-daromarket_cart=' + token + '; __Host-daromarket_cart=' + token, productionOrigin),
+    null,
+  );
+  assert.equal(customerSessionCookieName(localOrigin), 'daro_customer_session');
+  assert.equal(cartCookieName(localOrigin), 'dm_cart');
+  assert.doesNotMatch(sessionCookie(token, localOrigin), /; Secure/);
+  assert.doesNotMatch(cartCookie(token, localOrigin), /; Secure/);
 });
 await test('Persian normalization, canonical path rejection and MIME spoofing', () => {
   assert.equal(normalizePersian('ي ك ۱۲٣ ABC').primary, 'ی ک 123 abc');

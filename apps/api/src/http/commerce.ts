@@ -1402,7 +1402,7 @@ export function registerCommerce(
             };
           } else if (path.startsWith('/api/v1/storefront/')) {
             await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
-            const cartToken = cart.tokenFromCookie(browserProof.cookie);
+            const cartToken = cart.tokenFromCookie(browserProof.cookie, security.publicOrigin);
             const idempotencyKey = header('idempotency-key');
             const expectedVersion = match ? match.slice(2, -1) : undefined;
             if (unsafe && browserProof.origin !== security.publicOrigin)
@@ -1462,13 +1462,19 @@ export function registerCommerce(
                   tx,
                   security.key,
                   browserProof.cookie,
+                  security.publicOrigin,
                 );
                 if (!account) throw new DomainError('AuthenticationRequired');
                 return { body: account };
               });
             } else if (op === 'storefront.customer.logout') {
               await writeTransaction(db, (tx) =>
-                customerAuth.logoutSession(tx, security.key, browserProof.cookie),
+                customerAuth.logoutSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                ),
               );
               reply.header('set-cookie', customerAuth.clearedSessionCookie(security.publicOrigin));
               reply.status(204);
@@ -1486,6 +1492,7 @@ export function registerCommerce(
                   tx,
                   security.key,
                   browserProof.cookie,
+                  security.publicOrigin,
                 );
                 if (!account) throw new DomainError('AuthenticationRequired');
                 if (op === 'storefront.customer.profile')
@@ -1537,6 +1544,7 @@ export function registerCommerce(
                       tx,
                       security.key,
                       browserProof.cookie,
+                      security.publicOrigin,
                     );
                     if (!account) throw new DomainError('AuthenticationRequired');
                     const r = await idempotent(
@@ -1559,15 +1567,7 @@ export function registerCommerce(
               const ensured = await writeTransaction(db, (tx) =>
                 cart.ensureAnonymousCart(tx, security.key, requestedToken),
               );
-              const secure = new URL(security.publicOrigin).protocol === 'https:' ? '; Secure' : '';
-              reply.header(
-                'set-cookie',
-                cart.cartCookieName +
-                  '=' +
-                  ensured.token +
-                  '; Path=/; HttpOnly; SameSite=Lax' +
-                  secure,
-              );
+              reply.header('set-cookie', cart.cartCookie(ensured.token, security.publicOrigin));
               result = { body: ensured.cart };
             } else if (
               op === 'storefront.cart.add' ||
@@ -1582,7 +1582,12 @@ export function registerCommerce(
                 const owner = await cart.ownedCart(tx, security.key, cartToken);
                 const signedIn =
                   op === 'storefront.checkout.start'
-                    ? await customerAuth.authenticateSession(tx, security.key, browserProof.cookie)
+                    ? await customerAuth.authenticateSession(
+                        tx,
+                        security.key,
+                        browserProof.cookie,
+                        security.publicOrigin,
+                      )
                     : null;
                 const run = async () => {
                   if (op === 'storefront.cart.add')

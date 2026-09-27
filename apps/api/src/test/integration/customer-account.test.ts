@@ -62,7 +62,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
 
     const cookie = sessionCookie(verified.token, security.publicOrigin);
     const authenticated = await writeTransaction(db.db, (tx) =>
-      authenticateSession(tx, security.key, cookie),
+      authenticateSession(tx, security.key, cookie, security.publicOrigin),
     );
     assert.equal(authenticated?.phone, mobile);
 
