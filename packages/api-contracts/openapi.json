@@ -32326,7 +32326,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -32428,7 +32428,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -32535,7 +32535,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -33201,7 +33201,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -33259,7 +33259,7 @@
           },
           "targetPath": {
             "type": "string",
-            "pattern": "^/",
+            "pattern": "^/(?!/)",
             "minLength": 1,
             "maxLength": 2000
           },
@@ -33506,7 +33506,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },

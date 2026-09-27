@@ -32342,7 +32342,7 @@ export const document = {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -32444,7 +32444,7 @@ export const document = {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -32551,7 +32551,7 @@ export const document = {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -33217,7 +33217,7 @@ export const document = {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -33275,7 +33275,7 @@ export const document = {
           },
           "targetPath": {
             "type": "string",
-            "pattern": "^/",
+            "pattern": "^/(?!/)",
             "minLength": 1,
             "maxLength": 2000
           },
@@ -33522,7 +33522,7 @@ export const document = {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/",
+                "pattern": "^/(?!/)",
                 "minLength": 1,
                 "maxLength": 2000
               },

@@ -26,6 +26,7 @@ import {
   sessionCookie,
   sessionTokenFromCookie,
 } from '../../modules/customer-auth/application.js';
+import { validateInternalTargetPath } from '../../modules/merchandising/application.js';
 await test('M35-01–19 exact Money vectors and strict input boundary', () => {
   const parsed = parsePriceInput({ amount: '1', unit: 'toman' });
   assert.equal(parsed.numerator / parsed.denominator, 10n);
@@ -129,6 +130,18 @@ await test('public session cookies use host prefixes on HTTPS and reject duplica
   assert.equal(cartCookieName(localOrigin), 'dm_cart');
   assert.doesNotMatch(sessionCookie(token, localOrigin), /; Secure/);
   assert.doesNotMatch(cartCookie(token, localOrigin), /; Secure/);
+});
+await test('merchandising link targets cannot escape the storefront origin', () => {
+  for (const valid of ['/', '/product/example/', '/search?q=test', '/category/#items'])
+    assert.doesNotThrow(() => validateInternalTargetPath(valid));
+  for (const invalid of [
+    '//evil.example/path',
+    '/\\\\evil.example/path',
+    'https://evil.example/path',
+    'javascript:alert(1)',
+    '/bad\u0000path',
+  ])
+    assert.throws(() => validateInternalTargetPath(invalid), /ValidationError/);
 });
 await test('Persian normalization, canonical path rejection and MIME spoofing', () => {
   assert.equal(normalizePersian('ي ك ۱۲٣ ABC').primary, 'ی ک 123 abc');

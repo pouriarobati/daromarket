@@ -872,6 +872,19 @@ export async function getBanners(
   return new Map(rows.map((row) => [row.id, bannerAdmin(row)]));
 }
 
+export function validateInternalTargetPath(targetPath: string): void {
+  if (
+    !targetPath.startsWith('/') ||
+    targetPath.startsWith('//') ||
+    targetPath.includes('\\') ||
+    /[\u0000-\u001f\u007f]/.test(targetPath)
+  )
+    throw new DomainError('ValidationError');
+  const base = new URL('https://storefront.invalid');
+  const resolved = new URL(targetPath, base);
+  if (resolved.origin !== base.origin) throw new DomainError('ValidationError');
+}
+
 async function validateBannerTarget(
   tx: TransactionContext,
   targetMode: Schemas['MerchandisingBannerCreate']['targetMode'],
@@ -881,6 +894,7 @@ async function validateBannerTarget(
 ): Promise<void> {
   if (targetMode === 'link') {
     if (!targetPath || targetType || targetId) throw new DomainError('ValidationError');
+    validateInternalTargetPath(targetPath);
     return;
   }
   if (targetMode !== 'dynamic' || !targetType || !targetId || targetPath)
