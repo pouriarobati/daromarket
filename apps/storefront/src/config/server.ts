@@ -23,5 +23,11 @@ export function loadStorefrontConfig(env: NodeJS.ProcessEnv = process.env) {
   const publicUrl = new URL(publicOrigin);
   if (publicUrl.origin !== publicOrigin || !['https:', 'http:'].includes(publicUrl.protocol))
     throw new Error('Invalid DARO_PUBLIC_ORIGIN');
-  return Object.freeze({ environment, apiOrigin: url.origin, publicOrigin });
+  const mediaOrigin =
+    env['DARO_MEDIA_ORIGIN'] ?? (environment === 'production' ? undefined : url.origin);
+  if (!mediaOrigin) throw new Error('DARO_MEDIA_ORIGIN is required');
+  const mediaUrl = new URL(mediaOrigin);
+  if (mediaUrl.origin !== mediaOrigin || !['https:', 'http:'].includes(mediaUrl.protocol))
+    throw new Error('Invalid DARO_MEDIA_ORIGIN');
+  return Object.freeze({ environment, apiOrigin: url.origin, publicOrigin, mediaOrigin });
 }

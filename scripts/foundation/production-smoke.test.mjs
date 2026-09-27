@@ -13,6 +13,7 @@ const headers = {
   'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer',
   'strict-transport-security': 'max-age=31536000',
+  'content-security-policy': "default-src 'self'; frame-ancestors 'none'",
 };
 const ok = (body = '', extra = {}) =>
   new Response(body, { status: 200, headers: { ...headers, ...extra } });

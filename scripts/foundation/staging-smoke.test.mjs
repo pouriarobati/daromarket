@@ -14,6 +14,7 @@ const securityHeaders = {
   'referrer-policy': 'no-referrer',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=()',
   'strict-transport-security': 'max-age=31536000',
+  'content-security-policy': "default-src 'self'; frame-ancestors 'none'",
 };
 
 function ok(body = '', headers = {}) {

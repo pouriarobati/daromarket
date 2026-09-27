@@ -48,6 +48,8 @@ function security(response, label) {
     if (response.headers.get(name) !== value) throw new Error(label + ' missing ' + name);
   if (!(response.headers.get('strict-transport-security') ?? '').includes('max-age='))
     throw new Error(label + ' missing strict-transport-security');
+  if (!(response.headers.get('content-security-policy') ?? '').includes("frame-ancestors 'none'"))
+    throw new Error(label + ' missing content-security-policy');
 }
 export async function runProductionSmoke(env = process.env, fetchImpl = fetch) {
   const { publicOrigin, apiOrigin, adminOrigin } = productionTargets(env);

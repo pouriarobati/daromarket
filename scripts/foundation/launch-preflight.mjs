@@ -78,7 +78,7 @@ for (const key of [
   requireCheck(apiEnv.includes(key + '='), `Missing API env inventory key: ${key}`);
 
 const storefrontEnv = await text('apps/storefront/.env.example');
-for (const key of ['DARO_ENV', 'DARO_API_ORIGIN', 'DARO_PUBLIC_ORIGIN'])
+for (const key of ['DARO_ENV', 'DARO_API_ORIGIN', 'DARO_PUBLIC_ORIGIN', 'DARO_MEDIA_ORIGIN'])
   requireCheck(storefrontEnv.includes(key + '='), `Missing Storefront env inventory key: ${key}`);
 requireCheck(
   !/^NEXT_PUBLIC_[A-Z0-9_]*=/m.test(storefrontEnv),
