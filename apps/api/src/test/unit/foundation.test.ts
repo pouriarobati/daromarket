@@ -171,6 +171,10 @@ await test(
       });
       assert.equal(oversized.statusCode, 413);
       assert.equal(isProblem(oversized.json()), true);
+      const records = lines.map((line) => JSON.parse(line) as { route?: string });
+      assert.ok(records.some((record) => record.route === '/api/v1/health/live'));
+      assert.ok(records.some((record) => record.route === '/api/v1/health/ready'));
+      assert.ok(records.some((record) => record.route === '_unmatched_'));
       assert.doesNotMatch(lines.join('\n'), /private-test-value|untrusted-client-id/);
     } finally {
       await service.close();
