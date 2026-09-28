@@ -129,7 +129,62 @@ await test(
       DARO_MEDIA_ORIGIN: 'http://localhost:3100',
     });
     // Instrumentation is initialized before the dynamic framework import, as in main.ts.
-    const { createHttpApp } = await import('../../http/app.js');
+    const { createHttpApp, securityEventForResponse } = await import('../../http/app.js');
+    assert.equal(
+      securityEventForResponse(
+        401,
+        '/api/v1/admin/identity/challenge-verifications',
+        'POST',
+        security.adminOrigin,
+        'csrf',
+        security.adminOrigin,
+      ),
+      'MfaFailed',
+    );
+    assert.equal(
+      securityEventForResponse(
+        401,
+        '/api/v1/storefront/account/session',
+        'GET',
+        undefined,
+        undefined,
+        security.adminOrigin,
+      ),
+      'AuthenticationFailed',
+    );
+    assert.equal(
+      securityEventForResponse(
+        403,
+        '/api/v1/admin/products/:id',
+        'PATCH',
+        security.adminOrigin,
+        undefined,
+        security.adminOrigin,
+      ),
+      'CsrfRejected',
+    );
+    assert.equal(
+      securityEventForResponse(
+        403,
+        '/api/v1/admin/products/:id',
+        'PATCH',
+        'https://untrusted.example',
+        undefined,
+        security.adminOrigin,
+      ),
+      'AuthorizationDenied',
+    );
+    assert.equal(
+      securityEventForResponse(
+        429,
+        '/api/v1/storefront/auth/otp/request',
+        'POST',
+        undefined,
+        undefined,
+        security.adminOrigin,
+      ),
+      'RateLimitExceeded',
+    );
     const lines: string[] = [];
     let available = true;
     const service = await createHttpApp(config, telemetry, {
@@ -221,7 +276,8 @@ await test(
       });
       assert.equal(oversized.statusCode, 413);
       assert.equal(isProblem(oversized.json()), true);
-      const records = lines.map((line) => JSON.parse(line) as { route?: string });
+      const records = lines.map((line) => JSON.parse(line) as { route?: string; event?: string });
+      assert.ok(records.some((record) => record.event === 'AuthorizationDenied'));
       assert.ok(records.some((record) => record.route === '/api/v1/health/live'));
       assert.ok(records.some((record) => record.route === '/api/v1/health/ready'));
       assert.ok(records.some((record) => record.route === '_unmatched_'));

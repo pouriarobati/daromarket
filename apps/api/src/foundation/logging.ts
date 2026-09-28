@@ -6,7 +6,12 @@ export type LogEvent =
   | 'RequestFailed'
   | 'DependencyUnavailable'
   | 'QueueError'
-  | 'ConfigurationInvalid';
+  | 'ConfigurationInvalid'
+  | 'AuthenticationFailed'
+  | 'MfaFailed'
+  | 'AuthorizationDenied'
+  | 'CsrfRejected'
+  | 'RateLimitExceeded';
 export interface LogFields {
   eventId?: string;
   deliveryId?: string;
