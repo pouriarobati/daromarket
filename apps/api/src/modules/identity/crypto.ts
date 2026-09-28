@@ -18,13 +18,14 @@ export function same(left: Buffer, right: Buffer): boolean {
 }
 export function encrypt(key: Buffer, scope: string, value: Buffer): Buffer {
   const nonce = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, nonce);
+  const cipher = createCipheriv('aes-256-gcm', key, nonce, { authTagLength: 16 });
   cipher.setAAD(Buffer.from(scope));
   const bytes = Buffer.concat([cipher.update(value), cipher.final()]);
   return Buffer.concat([nonce, cipher.getAuthTag(), bytes]);
 }
 export function decrypt(key: Buffer, scope: string, value: Buffer): Buffer {
-  const cipher = createDecipheriv('aes-256-gcm', key, value.subarray(0, 12));
+  if (value.length < 28) throw new DomainError('ValidationError');
+  const cipher = createDecipheriv('aes-256-gcm', key, value.subarray(0, 12), { authTagLength: 16 });
   cipher.setAAD(Buffer.from(scope));
   cipher.setAuthTag(value.subarray(12, 28));
   return Buffer.concat([cipher.update(value.subarray(28)), cipher.final()]);

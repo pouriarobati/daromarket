@@ -208,8 +208,11 @@ export async function createHttpApp(
         done(new TechnicalError('PermissionDenied'));
         return;
       }
-      if (!adminRequest)
+      if (!adminRequest) {
+        // Exact equality against the configured public/CORS allowlist is enforced above before echoing.
+        // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
         reply.header('Access-Control-Allow-Origin', origin).header('Vary', 'Origin');
+      }
     }
     done();
   });

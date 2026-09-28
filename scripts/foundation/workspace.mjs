@@ -1,5 +1,5 @@
 import { resolve, relative } from 'node:path';
-import { cp } from 'node:fs/promises';
+import { cp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { root, assertRuntime, runNode, runTool } from './process.mjs';
 export const workspaces = [
@@ -29,7 +29,8 @@ export async function runWorkspace(workspace, task) {
   }
   if (task === 'typecheck') {
     if (workspace === 'apps/storefront') await runTool('next', 'next', ['typegen'], cwd);
-    await runTool('typescript', 'tsc', ['-p', 'tsconfig.json', '--noEmit'], cwd);
+    const project = workspace === 'apps/storefront' ? 'tsconfig.typecheck.json' : 'tsconfig.json';
+    await runTool('typescript', 'tsc', ['-p', project, '--noEmit'], cwd);
     return;
   }
   if (task === 'test') {
@@ -46,6 +47,7 @@ export async function runWorkspace(workspace, task) {
     return;
   }
   if (workspace === 'apps/storefront') {
+    await rm(resolve(cwd, '.next/dev/types'), { recursive: true, force: true });
     await runTool('next', 'next', ['build'], cwd);
     await cp(
       resolve(cwd, '.next/static'),
