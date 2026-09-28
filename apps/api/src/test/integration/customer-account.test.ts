@@ -6,6 +6,7 @@ import { loadBackendConfig, assertTestDatabase } from '../../config/environment.
 import { loadSecurityConfig } from '../../config/security.js';
 import { createDatabase } from '../../foundation/database.js';
 import { createLogger } from '../../foundation/logging.js';
+import { initializeTelemetry } from '../../foundation/telemetry.js';
 import { writeTransaction } from '../../foundation/transaction.js';
 import {
   createOtpChallenge,
@@ -121,3 +122,56 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     await db.close();
   }
 });
+
+await test(
+  'customer OTP HTTP route enforces dedicated network throttling',
+  { timeout: 20000 },
+  async () => {
+    const config = loadBackendConfig();
+    assertTestDatabase(config.database, config.environment);
+    const security = loadSecurityConfig();
+    const telemetry = initializeTelemetry(config, 'api');
+    const cleanupDb = createDatabase(
+      config.database,
+      createLogger(config, 'tooling', () => {}),
+    );
+    const { createHttpApp } = await import('../../http/app.js');
+    const service = await createHttpApp(config, telemetry, {
+      security,
+      logger: createLogger(config, 'api', () => {}),
+    });
+    const marker = String(randomInt(100, 900));
+    const mobilePrefix = '0912' + marker;
+    try {
+      await sql`
+      delete from identity_rate_limit
+      where scope_code in ('customer.otp.request.network','customer.otp.request.global')
+    `.execute(cleanupDb.db);
+      for (let index = 0; index <= 20; index += 1) {
+        const mobile = mobilePrefix + String(index).padStart(4, '0');
+        const response = await service.app.inject({
+          method: 'POST',
+          url: '/api/v1/storefront/auth/otp/request',
+          headers: {
+            origin: security.publicOrigin,
+            'content-type': 'application/json',
+            'idempotency-key': 'otp-rate-limit-integration-' + String(index).padStart(3, '0'),
+          },
+          payload: { mobile },
+        });
+        assert.equal(response.statusCode, index < 20 ? 201 : 429);
+      }
+    } finally {
+      await sql`
+      delete from customer_otp_challenge where normalized_mobile like ${mobilePrefix + '%'}
+    `.execute(cleanupDb.db);
+      await sql`
+      delete from identity_rate_limit
+      where scope_code in ('customer.otp.request.network','customer.otp.request.global')
+    `.execute(cleanupDb.db);
+      await service.close();
+      await telemetry.shutdown();
+      await cleanupDb.close();
+    }
+  },
+);
