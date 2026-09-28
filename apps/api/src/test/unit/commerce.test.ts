@@ -102,6 +102,7 @@ await test('Argon2id password profile, AEAD binding and RFC6238 replay protectio
     encrypted = encrypt(key, 'a', seed);
   assert.deepEqual(decrypt(key, 'a', encrypted), seed);
   assert.throws(() => decrypt(key, 'b', encrypted));
+  assert.throws(() => decrypt(key, 'a', encrypted.subarray(0, 27)), /ValidationError/);
   encrypted[encrypted.length - 1] = encrypted[encrypted.length - 1]! ^ 1;
   assert.throws(() => decrypt(key, 'a', encrypted));
 });
