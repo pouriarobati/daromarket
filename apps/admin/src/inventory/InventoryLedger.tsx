@@ -30,14 +30,7 @@ export function InventoryLedger() {
         ...(filterQuery ? { q: filterQuery } : {}),
         ...(filterReason !== 'all'
           ? {
-              reason: filterReason as
-                | 'opening'
-                | 'manual_count'
-                | 'correction'
-                | 'reservation_hold'
-                | 'reservation_release'
-                | 'reservation_commit'
-                | 'refund_restore',
+              reason: filterReason,
             }
           : {}),
         ...(nextStart ? { cursor: nextStart } : {}),

@@ -983,7 +983,7 @@ await test(
           'PricingControlPage',
           'GET',
           '/api/v1/admin/pricing/control?limit=1&cursor=' +
-            encodeURIComponent(pricingFirstPage.pageInfo.nextCursor!),
+            encodeURIComponent(pricingFirstPage.pageInfo.nextCursor),
         );
         assert.notEqual(
           pricingSecondPage.items[0]?.timelineId,

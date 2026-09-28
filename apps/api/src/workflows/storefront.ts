@@ -492,7 +492,7 @@ export async function homePage(
       await merchandising.resolveCollectionProductIds(
         tx,
         section.productCollectionId,
-        limits.get(section.id)!,
+        limits.get(section.id),
       ),
     );
   }

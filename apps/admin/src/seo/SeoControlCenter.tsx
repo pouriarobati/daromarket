@@ -38,7 +38,7 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
       query: {
         limit: 25,
         ...(filterQuery ? { q: filterQuery } : {}),
-        kind: filterKind as 'all' | 'product' | 'category' | 'brand' | 'redirect',
+        kind: filterKind,
         ...(nextStart ? { cursor: nextStart } : {}),
       },
     });
