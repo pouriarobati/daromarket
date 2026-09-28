@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApiClient, ApiTransportError } from '../index.js';
+import { createApiClient, ApiTransportError, createCommerceClient } from '../index.js';
 await test('native fetch client checks responses and limits exposed error data', async () => {
   let path = '';
   const transport: typeof fetch = (input, init) => {
@@ -25,4 +25,15 @@ await test('native fetch client checks responses and limits exposed error data',
     );
   }
   assert.throws(() => createApiClient('https://user:secret@example.com'));
+});
+await test('commerce client includes credentials for explicitly configured cross-origin API', async () => {
+  let credentials: RequestCredentials | undefined;
+  const transport: typeof fetch = (_input, init) => {
+    credentials = init?.credentials;
+    return Promise.resolve(Response.json({ authenticated: false }));
+  };
+  await createCommerceClient('https://api.example.test', transport).call(
+    'storefront.customer.session',
+  );
+  assert.equal(credentials, 'include');
 });
