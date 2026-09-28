@@ -81,7 +81,7 @@ export function createCommerceClient(origin: string, transport: typeof fetch = f
     const result = await response(
       await transport(url, {
         method: route.method,
-        credentials: 'same-origin',
+        credentials: 'include',
         cache: 'no-store',
         redirect: 'error',
         headers: {
@@ -117,7 +117,7 @@ export function createCommerceClient(origin: string, transport: typeof fetch = f
       const result = await response(
         await transport(new URL(path, base), {
           method: 'PUT',
-          credentials: 'same-origin',
+          credentials: 'include',
           headers: { 'content-type': file.type, 'x-csrf-token': csrf },
           body: file,
           signal: AbortSignal.timeout(30000),

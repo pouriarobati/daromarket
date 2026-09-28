@@ -119,11 +119,21 @@ await test(
   async () => {
     const config = loadBackendConfig(environment);
     const telemetry = initializeTelemetry(config, 'api');
+    const security = loadSecurityConfig({
+      DARO_ENV: 'development',
+      DARO_IDENTITY_LOOKUP_KEY: '1'.repeat(64),
+      DARO_IDENTITY_ENCRYPTION_KEY: '2'.repeat(64),
+      DARO_IDENTITY_KEY_VERSION: 'v1',
+      DARO_ADMIN_ORIGIN: 'http://localhost:4173',
+      DARO_PUBLIC_ORIGIN: 'http://localhost:3000',
+      DARO_MEDIA_ORIGIN: 'http://localhost:3100',
+    });
     // Instrumentation is initialized before the dynamic framework import, as in main.ts.
     const { createHttpApp } = await import('../../http/app.js');
     const lines: string[] = [];
     let available = true;
     const service = await createHttpApp(config, telemetry, {
+      security,
       logger: createLogger(config, 'api', (line) => lines.push(line)),
       checkReadiness: () =>
         available ? Promise.resolve() : Promise.reject(new Error('private-test-value')),
@@ -159,6 +169,46 @@ await test(
           await service.app.inject({
             url: '/api/v1/health/live',
             headers: { origin: 'https://untrusted.example' },
+          })
+        ).statusCode,
+        403,
+      );
+      const publicCors = await service.app.inject({
+        method: 'OPTIONS',
+        url: '/api/v1/storefront/auth/otp/request',
+        headers: {
+          origin: security.publicOrigin,
+          'access-control-request-method': 'POST',
+          'access-control-request-headers': 'content-type, idempotency-key',
+        },
+      });
+      assert.equal(publicCors.statusCode, 204);
+      assert.equal(publicCors.headers['access-control-allow-origin'], security.publicOrigin);
+      assert.equal(publicCors.headers['access-control-allow-credentials'], 'true');
+      assert.match(String(publicCors.headers['access-control-allow-methods']), /POST/);
+      assert.match(String(publicCors.headers['access-control-allow-headers']), /content-type/);
+      const adminCors = await service.app.inject({
+        method: 'OPTIONS',
+        url: '/api/v1/admin/identity/challenges',
+        headers: {
+          origin: security.adminOrigin,
+          'access-control-request-method': 'POST',
+          'access-control-request-headers': 'content-type, x-csrf-token, idempotency-key',
+        },
+      });
+      assert.equal(adminCors.statusCode, 204);
+      assert.equal(adminCors.headers['access-control-allow-origin'], security.adminOrigin);
+      assert.equal(adminCors.headers['access-control-allow-credentials'], 'true');
+      assert.equal(
+        (
+          await service.app.inject({
+            method: 'OPTIONS',
+            url: '/api/v1/admin/identity/challenges',
+            headers: {
+              origin: security.adminOrigin,
+              'access-control-request-method': 'POST',
+              'access-control-request-headers': 'content-type, x-private-header',
+            },
           })
         ).statusCode,
         403,

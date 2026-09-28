@@ -26,6 +26,18 @@ import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation
 import { validateHealthQuery, validateHealthResponse } from '../foundation/validation.js';
 import type { Telemetry } from '../foundation/telemetry.js';
 const READINESS = Symbol('foundation-readiness');
+const corsMethods = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
+const corsHeaders = ['accept', 'content-type', 'x-csrf-token', 'idempotency-key', 'if-match'] as const;
+function requestedCorsHeaders(value: string | undefined): string[] {
+  if (!value) return [];
+  const headers = value
+    .split(',')
+    .map((header) => header.trim().toLowerCase())
+    .filter(Boolean);
+  if (headers.some((header) => !corsHeaders.includes(header as (typeof corsHeaders)[number])))
+    throw new TechnicalError('PermissionDenied');
+  return headers;
+}
 function safeRoute(request: FastifyRequest): string {
   const route = request.routeOptions?.url;
   if (
@@ -198,20 +210,40 @@ export async function createHttpApp(
     const origin = request.headers.origin;
     if (origin) {
       const adminRequest = request.url.startsWith('/api/v1/admin/');
-      if (
-        !(adminRequest && origin === overrides.security?.adminOrigin) &&
-        !(
-          !adminRequest &&
-          (origin === overrides.security?.publicOrigin || config.corsOrigins.includes(origin))
-        )
-      ) {
+      const allowed =
+        (adminRequest && origin === overrides.security?.adminOrigin) ||
+        (!adminRequest &&
+          (origin === overrides.security?.publicOrigin || config.corsOrigins.includes(origin)));
+      if (!allowed) {
         done(new TechnicalError('PermissionDenied'));
         return;
       }
-      if (!adminRequest) {
-        // Exact equality against the configured public/CORS allowlist is enforced above before echoing.
-        // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
-        reply.header('Access-Control-Allow-Origin', origin).header('Vary', 'Origin');
+      // Exact equality against the configured admin/public/CORS allowlist is enforced above before echoing.
+      // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
+      reply
+        .header('Access-Control-Allow-Origin', origin)
+        .header('Access-Control-Allow-Credentials', 'true')
+        .header('Vary', 'Origin');
+      if (request.method === 'OPTIONS') {
+        const requestedMethod = request.headers['access-control-request-method']?.toUpperCase();
+        if (!requestedMethod || !corsMethods.split(', ').includes(requestedMethod)) {
+          done(new TechnicalError('PermissionDenied'));
+          return;
+        }
+        let requestedHeaders: string[];
+        try {
+          requestedHeaders = requestedCorsHeaders(request.headers['access-control-request-headers']);
+        } catch (error) {
+          done(error instanceof Error ? error : new TechnicalError('PermissionDenied'));
+          return;
+        }
+        reply
+          .status(204)
+          .header('Access-Control-Allow-Methods', corsMethods)
+          .header('Access-Control-Allow-Headers', requestedHeaders.join(', '))
+          .header('Access-Control-Max-Age', '600')
+          .send();
+        return;
       }
     }
     done();
