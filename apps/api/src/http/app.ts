@@ -21,13 +21,19 @@ import { DomainError } from '../foundation/domain-error.js';
 import { registerCommerce } from './commerce.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
-import { createLogger, type Logger } from '../foundation/logging.js';
+import { createLogger, type LogEvent, type Logger } from '../foundation/logging.js';
 import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation/problem.js';
 import { validateHealthQuery, validateHealthResponse } from '../foundation/validation.js';
 import type { Telemetry } from '../foundation/telemetry.js';
 const READINESS = Symbol('foundation-readiness');
 const corsMethods = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
-const corsHeaders = ['accept', 'content-type', 'x-csrf-token', 'idempotency-key', 'if-match'] as const;
+const corsHeaders = [
+  'accept',
+  'content-type',
+  'x-csrf-token',
+  'idempotency-key',
+  'if-match',
+] as const;
 function requestedCorsHeaders(value: string | undefined): string[] {
   if (!value) return [];
   const headers = value
@@ -37,6 +43,24 @@ function requestedCorsHeaders(value: string | undefined): string[] {
   if (headers.some((header) => !corsHeaders.includes(header as (typeof corsHeaders)[number])))
     throw new TechnicalError('PermissionDenied');
   return headers;
+}
+export function securityEventForResponse(
+  status: number,
+  route: string,
+  method: string,
+  origin: string | undefined,
+  csrf: string | undefined,
+  adminOrigin: string | undefined,
+): LogEvent | null {
+  if (status === 429) return 'RateLimitExceeded';
+  if (status === 401)
+    return route === '/api/v1/admin/identity/challenge-verifications'
+      ? 'MfaFailed'
+      : 'AuthenticationFailed';
+  if (status !== 403) return null;
+  if (method !== 'GET' && route.startsWith('/api/v1/admin/') && origin === adminOrigin && !csrf)
+    return 'CsrfRejected';
+  return 'AuthorizationDenied';
 }
 function safeRoute(request: FastifyRequest): string {
   const route = request.routeOptions?.url;
@@ -232,7 +256,9 @@ export async function createHttpApp(
         }
         let requestedHeaders: string[];
         try {
-          requestedHeaders = requestedCorsHeaders(request.headers['access-control-request-headers']);
+          requestedHeaders = requestedCorsHeaders(
+            request.headers['access-control-request-headers'],
+          );
         } catch (error) {
           done(error instanceof Error ? error : new TechnicalError('PermissionDenied'));
           return;
@@ -275,6 +301,24 @@ export async function createHttpApp(
         ...(reply.statusCode >= 400 ? { code: errorCodeForStatus(reply.statusCode) } : {}),
       },
     );
+    const securityEvent = securityEventForResponse(
+      reply.statusCode,
+      state.route,
+      request.method,
+      typeof request.headers.origin === 'string' ? request.headers.origin : undefined,
+      typeof request.headers['x-csrf-token'] === 'string'
+        ? request.headers['x-csrf-token']
+        : undefined,
+      overrides.security?.adminOrigin,
+    );
+    if (securityEvent)
+      logger('warn', securityEvent, {
+        requestId: request.id,
+        traceId: state.span.spanContext().traceId,
+        route: state.route,
+        status: reply.statusCode,
+        code: errorCodeForStatus(reply.statusCode),
+      });
     state.span.end();
     contexts.delete(request);
     done();
