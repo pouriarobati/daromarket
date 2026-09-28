@@ -44,7 +44,10 @@ export async function createOrderFromCheckout(
   )
     throw new DomainError('Conflict', { reasonCode: 'CheckoutQuoteIncomplete' });
   const currentCart = await cart.readCart(tx, key, token);
-  if (currentCart.version !== owned.version || currentCart.quoteFingerprint !== quote.quoteFingerprint)
+  if (
+    currentCart.version !== owned.version ||
+    currentCart.quoteFingerprint !== quote.quoteFingerprint
+  )
     throw new DomainError('PreconditionFailed');
   if (currentCart.issues.length) throw new DomainError('Conflict', { reasonCode: 'CartHasIssues' });
 
@@ -55,23 +58,49 @@ export async function createOrderFromCheckout(
   const now = new Date();
   const orderId = randomUUID();
   const number = orderNumber(now);
-  await order.createCheckoutOrder(tx, {
-    orderId, orderNumber: number, customerId: attempt.customerId, customerName: attempt.guestName,
-    customerPhone: attempt.guestPhone, customerEmail: attempt.guestEmail, subtotalIrr: quote.subtotalIrr,
-    discountIrr: quote.discountIrr, shippingIrr: quote.shippingIrr, taxIrr: quote.taxIrr,
-    totalIrr: quote.totalIrr, checkoutAttemptId: attempt.id, checkoutQuoteId: quote.id,
-    province: attempt.province, city: attempt.city, addressLine1: attempt.addressLine1,
-    addressLine2: attempt.addressLine2, postalCode: attempt.postalCode,
-    shippingMethodCode: quote.shippingMethodCode, shippingMethodName: quote.shippingMethodName,
-    shippingEtaMinDays: quote.shippingEtaMinDays, shippingEtaMaxDays: quote.shippingEtaMaxDays,
-  }, lines.map((line) => ({
-    productId: line.productId, skuId: line.skuId, title: line.title, skuCode: line.skuCode,
-    quantity: line.quantity, unitPriceIrr: line.unitSellingIrr, lineTotalIrr: line.lineSubtotalIrr,
-    position: line.position,
-  })));
+  await order.createCheckoutOrder(
+    tx,
+    {
+      orderId,
+      orderNumber: number,
+      customerId: attempt.customerId,
+      customerName: attempt.guestName,
+      customerPhone: attempt.guestPhone,
+      customerEmail: attempt.guestEmail,
+      subtotalIrr: quote.subtotalIrr,
+      discountIrr: quote.discountIrr,
+      shippingIrr: quote.shippingIrr,
+      taxIrr: quote.taxIrr,
+      totalIrr: quote.totalIrr,
+      checkoutAttemptId: attempt.id,
+      checkoutQuoteId: quote.id,
+      province: attempt.province,
+      city: attempt.city,
+      addressLine1: attempt.addressLine1,
+      addressLine2: attempt.addressLine2,
+      postalCode: attempt.postalCode,
+      shippingMethodCode: quote.shippingMethodCode,
+      shippingMethodName: quote.shippingMethodName,
+      shippingEtaMinDays: quote.shippingEtaMinDays,
+      shippingEtaMaxDays: quote.shippingEtaMaxDays,
+    },
+    lines.map((line) => ({
+      productId: line.productId,
+      skuId: line.skuId,
+      title: line.title,
+      skuCode: line.skuCode,
+      quantity: line.quantity,
+      unitPriceIrr: line.unitSellingIrr,
+      lineTotalIrr: line.lineSubtotalIrr,
+      position: line.position,
+    })),
+  );
 
   const reservation = await holdReservation(
-    tx, attempt.id, orderId, lines.map((line) => ({ skuId: line.skuId, quantity: line.quantity })),
+    tx,
+    attempt.id,
+    orderId,
+    lines.map((line) => ({ skuId: line.skuId, quantity: line.quantity })),
   );
   await order.attachReservationAndRecordCreation(tx, actor, orderId, reservation.id);
   await checkout.completeOrderCheckout(tx, attempt.id, owned.id, orderId);

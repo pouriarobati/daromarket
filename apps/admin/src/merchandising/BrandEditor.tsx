@@ -264,22 +264,22 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
             <p className="muted">برند دوباره فعال می‌شود و محصولات مرتبط مجدداً refresh می‌شوند.</p>
           </AdminForm>
           <AdminForm
-          label="حذف دائمی برند"
-          action={async (data) => {
-            await api.call('admin.brand.delete', {
-              params: { id: brand.id },
-              version: brand.version,
-              body: { reason: fieldText(data, 'reason') },
-            });
-            await navigate('/catalog/brands');
-          }}
-        >
-          <AdminInput name="reason" label="دلیل حذف دائمی" />
-          <p className="muted">
-            فقط برند بدون Product، SEO Route، Product Collection یا Home reference قابل حذف دائمی
-            است.
-          </p>
-        </AdminForm>
+            label="حذف دائمی برند"
+            action={async (data) => {
+              await api.call('admin.brand.delete', {
+                params: { id: brand.id },
+                version: brand.version,
+                body: { reason: fieldText(data, 'reason') },
+              });
+              await navigate('/catalog/brands');
+            }}
+          >
+            <AdminInput name="reason" label="دلیل حذف دائمی" />
+            <p className="muted">
+              فقط برند بدون Product، SEO Route، Product Collection یا Home reference قابل حذف دائمی
+              است.
+            </p>
+          </AdminForm>
         </>
       )}
     </>

@@ -115,8 +115,7 @@ export async function listNotifications(
     items: visible.map(view),
     unreadCount: Number(unreadCount),
     hasNextPage,
-    nextPosition:
-      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+    nextPosition: hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
   };
 }
 
@@ -127,10 +126,16 @@ export async function updateNotificationState(
   id: string,
   input: Schemas['AdminNotificationStateWrite'],
 ): Promise<Schemas['AdminNotification']> {
-  const visible = await listNotifications(tx, principalId, capabilities, {
-    includeRead: true,
-    limit: 100,
-  }, null);
+  const visible = await listNotifications(
+    tx,
+    principalId,
+    capabilities,
+    {
+      includeRead: true,
+      limit: 100,
+    },
+    null,
+  );
   if (!visible.items.some((item) => item.id === id)) throw new DomainError('ResourceNotFound');
   await sql`
     insert into admin_notification_receipt(notification_id,principal_id,read_at,dismissed_at)
@@ -148,10 +153,16 @@ export async function updateNotificationState(
         when ${input.state}='dismissed' then now()
         else admin_notification_receipt.dismissed_at end
   `.execute(tx);
-  const result = await listNotifications(tx, principalId, capabilities, {
-    includeRead: true,
-    limit: 100,
-  }, null);
+  const result = await listNotifications(
+    tx,
+    principalId,
+    capabilities,
+    {
+      includeRead: true,
+      limit: 100,
+    },
+    null,
+  );
   const item = result.items.find((entry) => entry.id === id);
   if (!item) {
     const row = (

@@ -67,8 +67,7 @@ test('staging smoke fails closed when ingress does not mark public surfaces noin
   const fakeFetch = async (url) => {
     if (url.endsWith('/api/v1/health/live') || url.endsWith('/api/v1/health/ready'))
       return ok(JSON.stringify({ status: 'ok' }), securityHeaders);
-    if (url === env.DARO_STAGING_PUBLIC_ORIGIN + '/')
-      return ok('<html></html>', securityHeaders);
+    if (url === env.DARO_STAGING_PUBLIC_ORIGIN + '/') return ok('<html></html>', securityHeaders);
     throw new Error('Should stop before later checks');
   };
   await assert.rejects(

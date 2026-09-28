@@ -55,9 +55,8 @@ export function PaymentsAdmin({ id }: { id?: string }) {
   }
 
   useEffect(() => {
-    void (id
-      ? api.call('admin.payment.get', { params: { id } }).then(setDetail)
-      : loadList()
+    void (
+      id ? api.call('admin.payment.get', { params: { id } }).then(setDetail) : loadList()
     ).catch((failure) => setError(errorText(failure)));
   }, [id]);
 
@@ -239,9 +238,7 @@ export function PaymentsAdmin({ id }: { id?: string }) {
         page={page}
         canPrevious={cursorHistory.length > 0}
         canNext={Boolean(nextCursor)}
-        onPrevious={() =>
-          void previousPage().catch((failure) => setError(errorText(failure)))
-        }
+        onPrevious={() => void previousPage().catch((failure) => setError(errorText(failure)))}
         onNext={() => void nextPage().catch((failure) => setError(errorText(failure)))}
       />
     </div>

@@ -25,7 +25,9 @@ const productionCartCookieName = '__Host-daromarket_cart';
 const localCartCookieName = 'dm_cart';
 
 export function cartCookieName(publicOrigin: string): string {
-  return new URL(publicOrigin).protocol === 'https:' ? productionCartCookieName : localCartCookieName;
+  return new URL(publicOrigin).protocol === 'https:'
+    ? productionCartCookieName
+    : localCartCookieName;
 }
 
 export function creationToken(key: Buffer, idempotencyKey: string): string {
@@ -45,13 +47,7 @@ export function tokenFromCookie(cookieHeader: string, publicOrigin: string): str
 
 export function cartCookie(token: string, publicOrigin: string): string {
   const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
-  return (
-    cartCookieName(publicOrigin) +
-    '=' +
-    token +
-    '; Path=/; HttpOnly; SameSite=Lax' +
-    secure
-  );
+  return cartCookieName(publicOrigin) + '=' + token + '; Path=/; HttpOnly; SameSite=Lax' + secure;
 }
 
 function tokenDigest(key: Buffer, token: string): Buffer {

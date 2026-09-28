@@ -14,14 +14,34 @@ import { allBannerLists, allBanners } from './data.js';
 
 type S = components['schemas'];
 
-function BannerListPreview({ selected, banners }: { selected: string[]; banners: S['MerchandisingBannerListItem'][] }) {
-  if (!selected.length) return <div className="empty-state">برای پیش‌نمایش حداقل یک بنر انتخاب کنید.</div>;
-  return <section className="editor-section"><h2>پیش‌نمایش بنر لیست</h2><div className="selection-list">{selected.map((id) => {
-    const banner = banners.find((item) => item.id === id);
-    if (!banner) return null;
-    const src = [...(banner.media?.derivatives ?? [])].sort((a, b) => b.width - a.width)[0]?.url;
-    return <div className="selection-list__item" key={id}>{src ? <img className="table-thumbnail" src={src} alt={banner.altText} /> : null}<span>{banner.title || banner.adminName}</span></div>;
-  })}</div></section>;
+function BannerListPreview({
+  selected,
+  banners,
+}: {
+  selected: string[];
+  banners: S['MerchandisingBannerListItem'][];
+}) {
+  if (!selected.length)
+    return <div className="empty-state">برای پیش‌نمایش حداقل یک بنر انتخاب کنید.</div>;
+  return (
+    <section className="editor-section">
+      <h2>پیش‌نمایش بنر لیست</h2>
+      <div className="selection-list">
+        {selected.map((id) => {
+          const banner = banners.find((item) => item.id === id);
+          if (!banner) return null;
+          const src = [...(banner.media?.derivatives ?? [])].sort((a, b) => b.width - a.width)[0]
+            ?.url;
+          return (
+            <div className="selection-list__item" key={id}>
+              {src ? <img className="table-thumbnail" src={src} alt={banner.altText} /> : null}
+              <span>{banner.title || banner.adminName}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 function move(values: string[], index: number, delta: -1 | 1) {

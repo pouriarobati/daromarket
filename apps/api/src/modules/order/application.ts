@@ -35,19 +35,47 @@ export type CheckoutOrderWrite = {
   shippingEtaMaxDays: number;
 };
 
-export type CheckoutOrderLineWrite = { productId:string;skuId:string;title:string;skuCode:string;quantity:number;unitPriceIrr:string;lineTotalIrr:string;position:number };
+export type CheckoutOrderLineWrite = {
+  productId: string;
+  skuId: string;
+  title: string;
+  skuCode: string;
+  quantity: number;
+  unitPriceIrr: string;
+  lineTotalIrr: string;
+  position: number;
+};
 
-export async function createCheckoutOrder(tx: TransactionContext, input: CheckoutOrderWrite, lines: CheckoutOrderLineWrite[]): Promise<void> {
-  await sql`insert into commerce_order(id,order_number,customer_id,customer_name,customer_phone,customer_email,status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days) values(${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},${input.shippingMethodCode},${input.shippingMethodName},${input.shippingEtaMinDays},${input.shippingEtaMaxDays})`.execute(tx);
-  for (const line of lines) await sql`insert into commerce_order_line(id,order_id,product_id,sku_id,title,sku_code,quantity,unit_price_irr,line_total_irr,position) values(${randomUUID()},${input.orderId},${line.productId},${line.skuId},${line.title},${line.skuCode},${line.quantity},${line.unitPriceIrr},${line.lineTotalIrr},${line.position})`.execute(tx);
-  await sql`insert into shipment(id,order_id,status,method_code,method_name) values(${randomUUID()},${input.orderId},'pending',${input.shippingMethodCode},${input.shippingMethodName})`.execute(tx);
+export async function createCheckoutOrder(
+  tx: TransactionContext,
+  input: CheckoutOrderWrite,
+  lines: CheckoutOrderLineWrite[],
+): Promise<void> {
+  await sql`insert into commerce_order(id,order_number,customer_id,customer_name,customer_phone,customer_email,status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days) values(${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},${input.shippingMethodCode},${input.shippingMethodName},${input.shippingEtaMinDays},${input.shippingEtaMaxDays})`.execute(
+    tx,
+  );
+  for (const line of lines)
+    await sql`insert into commerce_order_line(id,order_id,product_id,sku_id,title,sku_code,quantity,unit_price_irr,line_total_irr,position) values(${randomUUID()},${input.orderId},${line.productId},${line.skuId},${line.title},${line.skuCode},${line.quantity},${line.unitPriceIrr},${line.lineTotalIrr},${line.position})`.execute(
+      tx,
+    );
+  await sql`insert into shipment(id,order_id,status,method_code,method_name) values(${randomUUID()},${input.orderId},'pending',${input.shippingMethodCode},${input.shippingMethodName})`.execute(
+    tx,
+  );
 }
 
-export async function attachReservationAndRecordCreation(tx: TransactionContext, actor: Actor, orderId: string, reservationId: string): Promise<void> {
-  await sql`update commerce_order set reservation_id=${reservationId} where id=${orderId}`.execute(tx);
-  await sql`insert into order_status_history(id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code) values(${randomUUID()},${orderId},null,'pending','Checkout created order',null,${actor.serviceCode})`.execute(tx);
+export async function attachReservationAndRecordCreation(
+  tx: TransactionContext,
+  actor: Actor,
+  orderId: string,
+  reservationId: string,
+): Promise<void> {
+  await sql`update commerce_order set reservation_id=${reservationId} where id=${orderId}`.execute(
+    tx,
+  );
+  await sql`insert into order_status_history(id,order_id,from_status,to_status,reason,actor_principal_id,actor_service_code) values(${randomUUID()},${orderId},null,'pending','Checkout created order',null,${actor.serviceCode})`.execute(
+    tx,
+  );
 }
-
 
 const transitions: Record<Status, readonly Status[]> = {
   pending: ['confirmed'],
@@ -140,8 +168,7 @@ export async function listOrders(
   return {
     items: visible.map(view),
     hasNextPage,
-    nextPosition:
-      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+    nextPosition: hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
   };
 }
 

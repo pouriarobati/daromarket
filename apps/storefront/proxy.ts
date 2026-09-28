@@ -5,7 +5,11 @@ import { buildStorefrontCsp } from './src/security/csp';
 export function proxy(request: NextRequest) {
   const config = loadStorefrontConfig();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = buildStorefrontCsp(nonce, config.environment as 'development' | 'test' | 'production', config.mediaOrigin);
+  const csp = buildStorefrontCsp(
+    nonce,
+    config.environment as 'development' | 'test' | 'production',
+    config.mediaOrigin,
+  );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);

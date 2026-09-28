@@ -14,7 +14,11 @@ interface Props {
 }
 function publicPath(segments: string[]): string {
   try {
-    return '/' + segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join('/') + '/';
+    return (
+      '/' +
+      segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join('/') +
+      '/'
+    );
   } catch {
     notFound();
   }

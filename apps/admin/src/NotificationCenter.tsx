@@ -132,9 +132,7 @@ export function NotificationCenter() {
         page={page}
         canPrevious={cursorHistory.length > 0}
         canNext={Boolean(nextCursor)}
-        onPrevious={() =>
-          void previousPage().catch((failure) => setError(errorText(failure)))
-        }
+        onPrevious={() => void previousPage().catch((failure) => setError(errorText(failure)))}
         onNext={() => void nextPage().catch((failure) => setError(errorText(failure)))}
       />
     </div>

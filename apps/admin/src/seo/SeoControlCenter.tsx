@@ -140,7 +140,9 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
             <option value="brand">Brand</option>
             <option value="redirect">Redirect</option>
           </select>
-          <button type="submit" className="button">اعمال فیلتر</button>
+          <button type="submit" className="button">
+            اعمال فیلتر
+          </button>
         </form>
         <div className="data-table-wrap">
           <table className="data-table">

@@ -187,8 +187,17 @@ export async function purchaseSkuFacts(
        p.status product_status from sku s join product p on p.id=s.product_id
        where s.id in (${sql.join(skuIds)})`.execute(tx)
   ).rows;
-  return new Map(rows.map((row) => [row.sku_id, {
-    skuId: row.sku_id, productId: row.product_id, title: row.title,
-    skuCode: row.sku_code, skuStatus: row.sku_status, productStatus: row.product_status,
-  }]));
+  return new Map(
+    rows.map((row) => [
+      row.sku_id,
+      {
+        skuId: row.sku_id,
+        productId: row.product_id,
+        title: row.title,
+        skuCode: row.sku_code,
+        skuStatus: row.sku_status,
+        productStatus: row.product_status,
+      },
+    ]),
+  );
 }

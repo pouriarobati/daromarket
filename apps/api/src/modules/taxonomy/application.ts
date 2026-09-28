@@ -112,7 +112,9 @@ export async function archiveBrand(
   requireVersion(before.version, expected);
   if (before.status !== 'active') throw new DomainError('InvalidStateTransition');
   await sql`update brand set status='archived',archived_at=now(),version=version+1,
-    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(tx);
+    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+    tx,
+  );
   const after = await getBrand(tx, id);
   await audit(tx, actor, 'catalog.brand.archive', 'Brand', id, ['status'], reason);
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
@@ -136,7 +138,9 @@ export async function restoreBrand(
   requireVersion(before.version, expected);
   if (before.status !== 'archived') throw new DomainError('InvalidStateTransition');
   await sql`update brand set status='active',archived_at=null,version=version+1,
-    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(tx);
+    updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+    tx,
+  );
   const after = await getBrand(tx, id);
   await audit(tx, actor, 'catalog.brand.restore', 'Brand', id, ['status'], reason);
   await appendEvent(tx, actor, 'taxonomy.brand.changed.v1', 'Brand', id, after.version, {
@@ -296,7 +300,9 @@ export async function archiveCategory(
       where id in (${sql.join(activeIds)}) and status='active'
       returning id,version::text`.execute(tx)
   ).rows;
-  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
+    tx,
+  );
   const after = await getCategory(tx, id);
   for (const row of archived) {
     await audit(tx, actor, 'catalog.category.archive', 'Category', row.id, ['status'], reason);
@@ -341,16 +347,17 @@ export async function deleteCategory(
       ) value`.execute(tx)
     ).rows[0],
   ).value;
-  if (externallyReferenced)
-    throw new DomainError('Conflict', { reasonCode: 'CategoryReferenced' });
+  if (externallyReferenced) throw new DomainError('Conflict', { reasonCode: 'CategoryReferenced' });
   const ownedRoutes = (
-    await sql<{ id: string }>`select id from route_claim where category_id in (${sql.join(ids)}) for update`.execute(
-      tx,
-    )
+    await sql<{
+      id: string;
+    }>`select id from route_claim where category_id in (${sql.join(ids)}) for update`.execute(tx)
   ).rows.map((row) => row.id);
   if (ownedRoutes.length) {
     const aliases = (
-      await sql<{ id: string }>`select id from route_claim where target_route_id in (${sql.join(ownedRoutes)}) for update`.execute(
+      await sql<{
+        id: string;
+      }>`select id from route_claim where target_route_id in (${sql.join(ownedRoutes)}) for update`.execute(
         tx,
       )
     ).rows.map((row) => row.id);
@@ -374,7 +381,9 @@ export async function deleteCategory(
     await sql`delete from category where id=${row.id} and status='archived'`.execute(tx);
     await audit(tx, actor, 'catalog.category.delete', 'Category', row.id, ['deleted'], reason);
   }
-  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(tx);
+  await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
+    tx,
+  );
   return { deleted: true };
 }
 
@@ -422,9 +431,7 @@ export async function moveCategory(
   for (const list of [input.oldSiblingIds, input.newSiblingIds])
     for (let i = 0; i < list.length; i++)
       await sql`update category set position=${i},version=version+1,updated_at=now(),updated_by=${actor.principalId},
-        updated_by_service_code=${actor.serviceCode} where id=${list[i]}`.execute(
-        tx,
-      );
+        updated_by_service_code=${actor.serviceCode} where id=${list[i]}`.execute(tx);
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
     tx,
   );
@@ -481,7 +488,9 @@ export async function activeBrandSummaries(
         await sql<{
           id: string;
           name: string;
-        }>`select id,name from brand where status='active' and id in (${sql.join(unique)})`.execute(tx)
+        }>`select id,name from brand where status='active' and id in (${sql.join(unique)})`.execute(
+          tx,
+        )
       ).rows
     : [];
 }

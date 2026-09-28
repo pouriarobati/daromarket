@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE shipping_zone (
   id uuid PRIMARY KEY,
   name text NOT NULL UNIQUE CHECK(length(btrim(name)) BETWEEN 1 AND 200),
@@ -93,11 +95,15 @@ CREATE TABLE shipment_event (
 );
 CREATE INDEX shipment_event_shipment_idx
   ON shipment_event(shipment_id,occurred_at DESC,id DESC);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS shipment_event;
 DROP TABLE IF EXISTS shipment;
 ALTER TABLE commerce_order
@@ -116,5 +122,7 @@ DROP TABLE IF EXISTS shipping_rate;
 DROP TABLE IF EXISTS shipping_method;
 DROP TABLE IF EXISTS shipping_zone_location;
 DROP TABLE IF EXISTS shipping_zone;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

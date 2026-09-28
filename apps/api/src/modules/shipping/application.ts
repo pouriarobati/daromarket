@@ -71,7 +71,9 @@ export async function upsertRule(
   if (input.etaMaxDays < input.etaMinDays) throw new DomainError('ValidationError');
 
   let zoneId = (
-    await sql<{ id: string }>`select id from shipping_zone where name=${zoneName} for update`.execute(tx)
+    await sql<{
+      id: string;
+    }>`select id from shipping_zone where name=${zoneName} for update`.execute(tx)
   ).rows[0]?.id;
   if (!zoneId) {
     zoneId = randomUUID();
@@ -83,7 +85,9 @@ export async function upsertRule(
     on conflict do nothing
   `.execute(tx);
   let methodId = (
-    await sql<{ id: string }>`select id from shipping_method where code=${methodCode} for update`.execute(tx)
+    await sql<{
+      id: string;
+    }>`select id from shipping_method where code=${methodCode} for update`.execute(tx)
   ).rows[0]?.id;
   if (!methodId) {
     methodId = randomUUID();
@@ -120,7 +124,15 @@ export async function upsertRule(
     `.execute(tx)
   ).rows[0]!.id;
 
-  await audit(tx, actor, 'shipping.rule.upsert', 'ShippingRate', rateId, ['rule'], 'Shipping config');
+  await audit(
+    tx,
+    actor,
+    'shipping.rule.upsert',
+    'ShippingRate',
+    rateId,
+    ['rule'],
+    'Shipping config',
+  );
   const rule = (await listRules(tx)).items.find(
     (item) => item.rateId === rateId && item.province === province && item.city === city,
   );
@@ -226,7 +238,12 @@ export async function selectOption(
       etaMaxDays: row.eta_max_days,
     },
   );
-  return { option, quoteId: resolved.quoteId, attemptVersion: resolved.attemptVersion, totalIrr: resolved.totalIrr };
+  return {
+    option,
+    quoteId: resolved.quoteId,
+    attemptVersion: resolved.attemptVersion,
+    totalIrr: resolved.totalIrr,
+  };
 }
 type ShipmentRow = {
   id: string;
@@ -290,7 +307,10 @@ export async function updateShipment(
 ): Promise<Schemas['ShipmentView']> {
   const current = await getShipment(tx, orderId);
   requireVersion(current.version, expected);
-  const allowed: Record<Schemas['ShipmentView']['status'], readonly Schemas['ShipmentView']['status'][]> = {
+  const allowed: Record<
+    Schemas['ShipmentView']['status'],
+    readonly Schemas['ShipmentView']['status'][]
+  > = {
     pending: ['ready', 'cancelled', 'failed'],
     ready: ['shipped', 'cancelled', 'failed'],
     shipped: ['delivered', 'failed'],

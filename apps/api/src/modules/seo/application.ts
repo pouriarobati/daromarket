@@ -19,9 +19,7 @@ export function productSlugFromTitle(title: string): string {
     .normalize('NFC')
     .replaceAll('ي', 'ی')
     .replaceAll('ك', 'ک')
-    .replace(/[۰-۹٠-٩]/g, (digit) =>
-      String(digit.charCodeAt(0) - (digit >= '۰' ? 0x6f0 : 0x660)),
-    )
+    .replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x6f0 : 0x660)))
     .toLowerCase()
     .replace(/\p{M}+/gu, '')
     .replace(/\u200c+/gu, '-')
@@ -227,7 +225,9 @@ export async function productPathFromTitle(
 ): Promise<string> {
   requiredRow(
     (
-      await sql<{ id: string }>`select id from route_namespace where id=${namespaceId} and locale='fa' for update`.execute(
+      await sql<{
+        id: string;
+      }>`select id from route_namespace where id=${namespaceId} and locale='fa' for update`.execute(
         tx,
       )
     ).rows[0],
@@ -239,7 +239,9 @@ export async function productPathFromTitle(
     const path = '/product/' + slug + '/';
     const normalized = normalizeRoute(path);
     const exists = (
-      await sql<{ id: string }>`select id from route_claim where namespace_id=${namespaceId} and normalized_path=${normalized} limit 1`.execute(
+      await sql<{
+        id: string;
+      }>`select id from route_claim where namespace_id=${namespaceId} and normalized_path=${normalized} limit 1`.execute(
         tx,
       )
     ).rows[0];
@@ -452,7 +454,13 @@ export async function controlCenter(
   const last = visible.at(-1);
   const hasNextPage = rows.length > limit;
   const totals = (
-    await sql<{ total:number; active:number; redirects:number; indexable:number; missing_metadata:number }>`
+    await sql<{
+      total: number;
+      active: number;
+      redirects: number;
+      indexable: number;
+      missing_metadata: number;
+    }>`
       select count(*)::int total,
         count(*) filter (where r.status='active')::int active,
         count(*) filter (where r.kind='redirect')::int redirects,
@@ -461,7 +469,7 @@ export async function controlCenter(
           and (nullif(trim(m.title),'') is null or nullif(trim(m.description),'') is null))::int missing_metadata
       from route_claim r left join seo_metadata m on m.route_id=r.id
     `.execute(tx)
-  ).rows[0] ?? { total:0, active:0, redirects:0, indexable:0, missing_metadata:0 };
+  ).rows[0] ?? { total: 0, active: 0, redirects: 0, indexable: 0, missing_metadata: 0 };
   return {
     items: visible.map((row) => ({
       routeId: row.route_id,

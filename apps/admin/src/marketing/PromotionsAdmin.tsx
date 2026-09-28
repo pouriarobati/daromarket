@@ -2,7 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { PaginationControls, StatusBadge, errorMessage, fieldText } from '../merchandising/AdminUi.js';
+import {
+  PaginationControls,
+  StatusBadge,
+  errorMessage,
+  fieldText,
+} from '../merchandising/AdminUi.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 
@@ -73,7 +78,9 @@ export function PromotionsAdmin({
   const [listQuery, setListQuery] = useState('');
   const [listStatus, setListStatus] = useState<'all' | 'draft' | 'active' | 'retired'>('all');
   const [appliedListQuery, setAppliedListQuery] = useState('');
-  const [appliedListStatus, setAppliedListStatus] = useState<'all' | 'draft' | 'active' | 'retired'>('all');
+  const [appliedListStatus, setAppliedListStatus] = useState<
+    'all' | 'draft' | 'active' | 'retired'
+  >('all');
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
   const [page, setPage] = useState(1);
@@ -231,7 +238,9 @@ export function PromotionsAdmin({
             <option value="active">Active</option>
             <option value="retired">Retired</option>
           </select>
-          <button type="submit" className="button">اعمال فیلتر</button>
+          <button type="submit" className="button">
+            اعمال فیلتر
+          </button>
         </form>
         <div className="data-table-wrap">
           <table className="data-table">

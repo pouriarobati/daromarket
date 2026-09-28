@@ -363,13 +363,16 @@ async function homeDynamicTargetPaths(
     }
     if (target.targetType === 'brand') {
       const route = brandRoutes.get(target.targetId);
-      if (activeBrandIds.has(target.targetId) && route) result.set(target.key, route.normalized_path);
+      if (activeBrandIds.has(target.targetId) && route)
+        result.set(target.key, route.normalized_path);
       continue;
     }
     const parentId = activeCategoryParents.get(target.targetId);
     const route = categoryRoutes.get(target.targetId);
     const shapeMatches =
-      target.targetType === 'category' ? parentId === null : parentId !== undefined && parentId !== null;
+      target.targetType === 'category'
+        ? parentId === null
+        : parentId !== undefined && parentId !== null;
     if (shapeMatches && route) result.set(target.key, route.normalized_path);
   }
   return result;

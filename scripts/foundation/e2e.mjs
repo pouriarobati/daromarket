@@ -152,7 +152,9 @@ try {
   await page.locator('select[name="brandId"]').selectOption({ label: 'Brand ' + suffix });
   await page.locator('input[name="priceToman"]').fill('1235');
   await page.getByLabel('موجودی اولیه (عدد)', { exact: true }).fill('0');
-  await page.locator('select[name="subcategoryId"]').selectOption({ label: 'Subcategory ' + suffix });
+  await page
+    .locator('select[name="subcategoryId"]')
+    .selectOption({ label: 'Subcategory ' + suffix });
   await page.getByRole('button', { name: 'ایجاد محصول', exact: true }).click();
   await page.waitForURL(/\/products\/[0-9a-f-]+$/i);
   await page.getByRole('button', { name: 'فعال کردن SKU', exact: true }).click();
@@ -284,7 +286,10 @@ try {
   const addToCartResponse = cartResponses.find(
     (response) => response.pathname === '/api/cart/items',
   );
-  assert.ok(ensureCartResponse, 'cart bootstrap response missing: ' + JSON.stringify(cartResponses));
+  assert.ok(
+    ensureCartResponse,
+    'cart bootstrap response missing: ' + JSON.stringify(cartResponses),
+  );
   assert.ok(
     [200, 201].includes(ensureCartResponse.status),
     'cart bootstrap failed: ' + JSON.stringify(cartResponses),
@@ -310,9 +315,7 @@ try {
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
-  await page
-    .getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) })
-    .click();
+  await page.getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) }).click();
   await page.getByText('آماده ثبت سفارش', { exact: true }).waitFor();
 
   const orderResponsePromise = page.waitForResponse(
@@ -347,9 +350,7 @@ try {
   const cancelResponsePromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' &&
-      /\/api\/v1\/admin\/orders\/[0-9a-f-]+\/cancel$/i.test(
-        new URL(response.url()).pathname,
-      ),
+      /\/api\/v1\/admin\/orders\/[0-9a-f-]+\/cancel$/i.test(new URL(response.url()).pathname),
   );
   await page.getByRole('button', { name: 'لغو سفارش', exact: true }).click();
   const cancelResponse = await cancelResponsePromise;

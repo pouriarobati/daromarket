@@ -30,7 +30,12 @@ type Section = {
   selectedItemCount?: number;
 };
 export function homepageCompositionUsage(sections: readonly Section[]) {
-  const usage = { enabledSections: sections.length, productCards: 0, mediaItems: 0, navigationItems: 0 };
+  const usage = {
+    enabledSections: sections.length,
+    productCards: 0,
+    mediaItems: 0,
+    navigationItems: 0,
+  };
   for (const section of sections) {
     const rule = HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType];
     const limit = Math.min(section.maxItems ?? rule.defaultItems, rule.maxItems);
@@ -52,9 +57,17 @@ export function homepageCompositionUsage(sections: readonly Section[]) {
 export function homepageCompositionExcess(usage: ReturnType<typeof homepageCompositionUsage>) {
   const p = HOMEPAGE_COMPOSITION_POLICY;
   if (usage.enabledSections > p.maxEnabledSections)
-    return { budget: 'enabledSections' as const, requested: usage.enabledSections, maximum: p.maxEnabledSections };
+    return {
+      budget: 'enabledSections' as const,
+      requested: usage.enabledSections,
+      maximum: p.maxEnabledSections,
+    };
   if (usage.productCards > p.maxProductCards)
-    return { budget: 'productCards' as const, requested: usage.productCards, maximum: p.maxProductCards };
+    return {
+      budget: 'productCards' as const,
+      requested: usage.productCards,
+      maximum: p.maxProductCards,
+    };
   if (usage.mediaItems > p.maxMediaItems)
     return { budget: 'mediaItems' as const, requested: usage.mediaItems, maximum: p.maxMediaItems };
   if (usage.navigationItems > p.maxNavigationItems)

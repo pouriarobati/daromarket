@@ -1,7 +1,9 @@
 ﻿import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE UNIQUE INDEX customer_profile_phone_unique
   ON customer_profile(phone) WHERE phone IS NOT NULL;
 
@@ -65,10 +67,14 @@ CREATE UNIQUE INDEX customer_address_one_default
 ALTER TABLE checkout_attempt DROP CONSTRAINT IF EXISTS checkout_attempt_check;
 ALTER TABLE checkout_attempt ADD CONSTRAINT checkout_attempt_identity_check
   CHECK(customer_id IS NOT NULL OR guest_phone IS NOT NULL);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE checkout_attempt DROP CONSTRAINT IF EXISTS checkout_attempt_identity_check;
 ALTER TABLE checkout_attempt ADD CONSTRAINT checkout_attempt_check
   CHECK((customer_id IS NULL)=(guest_phone IS NOT NULL));
@@ -77,5 +83,7 @@ DROP TABLE IF EXISTS customer_session;
 DROP TABLE IF EXISTS customer_otp_challenge;
 DROP TABLE IF EXISTS customer_mobile_identity;
 DROP INDEX IF EXISTS customer_profile_phone_unique;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

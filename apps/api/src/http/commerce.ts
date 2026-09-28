@@ -872,12 +872,26 @@ export function registerCommerce(
         return { body: result };
       }
       case 'admin.category.archive': {
-        const result = await taxonomy.archiveCategory(tx, actor, id, expected, input('MerchandisingCommand').reason);
+        const result = await taxonomy.archiveCategory(
+          tx,
+          actor,
+          id,
+          expected,
+          input('MerchandisingCommand').reason,
+        );
         await refreshAffected(tx, 'category', id);
         return { body: result };
       }
       case 'admin.category.delete':
-        return { body: await taxonomy.deleteCategory(tx, actor, id, expected, input('MerchandisingCommand').reason) };
+        return {
+          body: await taxonomy.deleteCategory(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.category.move': {
         const result = await taxonomy.moveCategory(tx, actor, id, expected, input('CategoryMove'));
         await refreshAffected(tx, 'category', id);
@@ -1421,7 +1435,13 @@ export function registerCommerce(
               const mobile = customerAuth.normalizeIranMobile(
                 (request.body as Schemas['CustomerOtpRequest']).mobile,
               );
-              await rateLimit(db, security.key, 'customer.otp.request.network', browserProof.network, 20);
+              await rateLimit(
+                db,
+                security.key,
+                'customer.otp.request.network',
+                browserProof.network,
+                20,
+              );
               await rateLimit(db, security.key, 'customer.otp.request.global', 'all', 500);
               const created = await writeTransaction(db, (tx) =>
                 customerAuth.createOtpChallenge(tx, security.key, mobile),
@@ -1441,7 +1461,13 @@ export function registerCommerce(
                 },
               };
             } else if (op === 'storefront.customer.otp.verify') {
-              await rateLimit(db, security.key, 'customer.otp.verify.network', browserProof.network, 60);
+              await rateLimit(
+                db,
+                security.key,
+                'customer.otp.verify.network',
+                browserProof.network,
+                60,
+              );
               const verified = await writeTransaction(db, (tx) =>
                 customerAuth.verifyOtpChallenge(
                   tx,
