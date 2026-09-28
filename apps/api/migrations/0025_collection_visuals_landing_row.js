@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE product_collection
   ADD COLUMN background_type text NOT NULL DEFAULT 'none' CHECK(background_type IN ('none','solid','linear_gradient','radial_gradient')),
   ADD COLUMN background_color text CHECK(background_color IS NULL OR background_color ~ '^#[0-9A-Fa-f]{6}$'),
@@ -29,11 +31,15 @@ CREATE TABLE merchandising_landing_item (
   UNIQUE(landing_id,position) DEFERRABLE INITIALLY DEFERRED
 );
 CREATE INDEX merchandising_landing_item_target ON merchandising_landing_item(target_type,target_id);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS merchandising_landing_item;
 UPDATE merchandising_landing SET display_name=coalesce(display_name,admin_name),target_path=coalesce(target_path,'/');
 ALTER TABLE merchandising_landing ALTER COLUMN display_name SET NOT NULL, ALTER COLUMN target_path SET NOT NULL;
@@ -45,5 +51,7 @@ ALTER TABLE product_collection
   DROP COLUMN gradient_from,
   DROP COLUMN background_color,
   DROP COLUMN background_type;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

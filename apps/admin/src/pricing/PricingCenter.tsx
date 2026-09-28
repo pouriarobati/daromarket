@@ -177,7 +177,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
             />
             فقط زمان‌بندی‌شده‌ها
           </label>
-          <button type="submit" className="button">اعمال فیلتر</button>
+          <button type="submit" className="button">
+            اعمال فیلتر
+          </button>
         </form>
 
         <div className="data-table-wrap">
@@ -352,9 +354,7 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
               onPrevious={() =>
                 void previousHistoryPage().catch((error) => setMessage(errorText(error)))
               }
-              onNext={() =>
-                void nextHistoryPage().catch((error) => setMessage(errorText(error)))
-              }
+              onNext={() => void nextHistoryPage().catch((error) => setMessage(errorText(error)))}
             />
           </section>
         </>

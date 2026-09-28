@@ -617,8 +617,7 @@ export async function listPayments(
   return {
     items: visible.map(paymentView),
     hasNextPage,
-    nextPosition:
-      hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+    nextPosition: hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
   };
 }
 

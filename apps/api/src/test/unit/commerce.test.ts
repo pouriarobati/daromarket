@@ -114,7 +114,10 @@ await test('public session cookies use host prefixes on HTTPS and reject duplica
   assert.equal(cartCookieName(productionOrigin), '__Host-daromarket_cart');
   assert.match(sessionCookie(token, productionOrigin), /^__Host-daromarket_customer=.*; Secure$/);
   assert.match(cartCookie(token, productionOrigin), /^__Host-daromarket_cart=.*; Secure$/);
-  assert.equal(sessionTokenFromCookie('__Host-daromarket_customer=' + token, productionOrigin), token);
+  assert.equal(
+    sessionTokenFromCookie('__Host-daromarket_customer=' + token, productionOrigin),
+    token,
+  );
   assert.equal(tokenFromCookie('__Host-daromarket_cart=' + token, productionOrigin), token);
   assert.equal(
     sessionTokenFromCookie(
@@ -124,7 +127,10 @@ await test('public session cookies use host prefixes on HTTPS and reject duplica
     null,
   );
   assert.equal(
-    tokenFromCookie('__Host-daromarket_cart=' + token + '; __Host-daromarket_cart=' + token, productionOrigin),
+    tokenFromCookie(
+      '__Host-daromarket_cart=' + token + '; __Host-daromarket_cart=' + token,
+      productionOrigin,
+    ),
     null,
   );
   assert.equal(customerSessionCookieName(localOrigin), 'daro_customer_session');
@@ -153,7 +159,10 @@ await test('Persian normalization, canonical path rejection and MIME spoofing', 
   assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
   assert.throws(() => normalizePersian('bad\u202etest'), /ValidationError/);
   assert.throws(() => normalizePersian('bad\u0000test'), /ValidationError/);
-  assert.equal(productSlugFromTitle('  کرم ضد آفتاب بی‌رنگ SPF ۵۰  '), 'کرم-ضد-آفتاب-بی-رنگ-spf-50');
+  assert.equal(
+    productSlugFromTitle('  کرم ضد آفتاب بی‌رنگ SPF ۵۰  '),
+    'کرم-ضد-آفتاب-بی-رنگ-spf-50',
+  );
   assert.equal(productSlugFromTitle('ويتامين C + Zinc'), 'ویتامین-c-zinc');
   assert.equal(productSlugFromTitle('🎯'), 'product');
   assert.equal(normalizeRoute('/product/کالا'), '/product/%DA%A9%D8%A7%D9%84%D8%A7/');

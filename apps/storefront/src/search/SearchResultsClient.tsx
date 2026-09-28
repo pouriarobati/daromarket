@@ -35,8 +35,12 @@ export function SearchResultsClient({ value }: { value: SearchInput }) {
           ...(value.sort ? { sort: value.sort } : {}),
           ...(value.brandId ? { brandId: value.brandId } : {}),
           ...(value.categoryId ? { categoryId: value.categoryId } : {}),
-          ...(value.minPriceToman ? { minPriceIrr: (BigInt(value.minPriceToman) * 10n).toString() } : {}),
-          ...(value.maxPriceToman ? { maxPriceIrr: (BigInt(value.maxPriceToman) * 10n).toString() } : {}),
+          ...(value.minPriceToman
+            ? { minPriceIrr: (BigInt(value.minPriceToman) * 10n).toString() }
+            : {}),
+          ...(value.maxPriceToman
+            ? { maxPriceIrr: (BigInt(value.maxPriceToman) * 10n).toString() }
+            : {}),
           ...(value.inStockOnly ? { availability: 'inStock' as const } : {}),
         },
         signal: controller.signal,

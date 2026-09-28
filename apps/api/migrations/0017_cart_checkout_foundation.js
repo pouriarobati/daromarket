@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE cart (
   id uuid PRIMARY KEY,
   version bigint NOT NULL DEFAULT 1 CHECK(version>0),
@@ -26,13 +28,17 @@ CREATE TABLE cart_item (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE(cart_id,sku_id), UNIQUE(id,cart_id)
 );
-`).execute(db);
+`,
+    )
+    .execute(db);
   await phaseTwo(db);
   await phaseThree(db);
   await harden(db);
 }
 async function phaseTwo(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE checkout_attempt (
   id uuid PRIMARY KEY,
   version bigint NOT NULL DEFAULT 1 CHECK(version>0),
@@ -58,11 +64,15 @@ CREATE TABLE checkout_attempt (
 );
 CREATE UNIQUE INDEX checkout_open_cart ON checkout_attempt(cart_id)
   WHERE state='open';
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 async function phaseThree(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE checkout_quote (
   id uuid PRIMARY KEY,
   attempt_id uuid NOT NULL REFERENCES checkout_attempt,
@@ -106,7 +116,9 @@ CREATE TABLE checkout_quote_line (
 ALTER TABLE checkout_attempt
   ADD FOREIGN KEY(quote_id) REFERENCES checkout_quote(id)
   DEFERRABLE INITIALLY DEFERRED;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 async function harden(db) {
   const current = await sql`select current_user as name`.execute(db);
@@ -119,19 +131,21 @@ async function harden(db) {
         : null;
   if (!runtime) throw new Error('Approved migration role required');
   await sql
-    .raw(
-      `REVOKE UPDATE, DELETE, TRUNCATE ON checkout_quote, checkout_quote_line FROM ${runtime}`,
-    )
+    .raw(`REVOKE UPDATE, DELETE, TRUNCATE ON checkout_quote, checkout_quote_line FROM ${runtime}`)
     .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS checkout_quote_line;
 ALTER TABLE checkout_attempt DROP CONSTRAINT IF EXISTS checkout_attempt_quote_id_fkey;
 DROP TABLE IF EXISTS checkout_quote;
 DROP TABLE IF EXISTS checkout_attempt;
 DROP TABLE IF EXISTS cart_item;
 DROP TABLE IF EXISTS cart;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

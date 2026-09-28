@@ -140,10 +140,12 @@ function errorText(error: CommerceError) {
   const reasonCode = typeof error.meta['reasonCode'] === 'string' ? error.meta['reasonCode'] : '';
   const reasonMessage = (
     {
-      CategoryParentInactive: 'ابتدا کتگوری والد را بازیابی کنید؛ ساب‌کتگوری زیر والد آرشیوشده قابل فعال‌سازی نیست.',
+      CategoryParentInactive:
+        'ابتدا کتگوری والد را بازیابی کنید؛ ساب‌کتگوری زیر والد آرشیوشده قابل فعال‌سازی نیست.',
       CategoryReferenced: 'این کتگوری هنوز به محصول، کالکشن یا محتوای صفحه اصلی متصل است.',
       CategorySubtreeNotArchived: 'برای حذف، ابتدا تمام ساب‌کتگوری‌های زیرمجموعه باید آرشیو باشند.',
-      CategoryRouteHistoryPreserved: 'این کتگوری سابقه URL یا Search دارد و برای حفظ تاریخچه قابل حذف دائمی نیست.',
+      CategoryRouteHistoryPreserved:
+        'این کتگوری سابقه URL یا Search دارد و برای حفظ تاریخچه قابل حذف دائمی نیست.',
     } as Record<string, string>
   )[reasonCode];
   if (reasonMessage) return reasonMessage;
@@ -167,9 +169,7 @@ function text(data: FormData, key: string) {
 }
 function productSlugFromPath(path: string) {
   try {
-    const segments = decodeURIComponent(path)
-      .split('/')
-      .filter(Boolean);
+    const segments = decodeURIComponent(path).split('/').filter(Boolean);
     return segments[0] === 'product' ? (segments[1] ?? '') : '';
   } catch {
     return '';
@@ -446,7 +446,10 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
             <Link to="/catalog/products">محصولات</Link> / ایجاد
           </p>
           <h1>ایجاد محصول</h1>
-          <p>محصول همراه با SKU، قیمت، موجودی اولیه و نشانی SEO از عنوان محصول در یک عملیات اتمیک ساخته می‌شود.</p>
+          <p>
+            محصول همراه با SKU، قیمت، موجودی اولیه و نشانی SEO از عنوان محصول در یک عملیات اتمیک
+            ساخته می‌شود.
+          </p>
         </div>
         <Link className="button" to="/catalog/products">
           بازگشت به لیست
@@ -517,7 +520,8 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
           <section className="editor-section">
             <h2>موجودی اولیه</h2>
             <p className="muted">
-              تعداد قابل فروش اولیه این SKU را وارد کنید. مقدار صفر مجاز است و بعد از فروش، موجودی به‌صورت خودکار به‌روزرسانی می‌شود.
+              تعداد قابل فروش اولیه این SKU را وارد کنید. مقدار صفر مجاز است و بعد از فروش، موجودی
+              به‌صورت خودکار به‌روزرسانی می‌شود.
             </p>
             <label>
               موجودی اولیه (عدد)
@@ -552,7 +556,8 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         </ActionForm>
       ) : (
         <div className="empty-state">
-          برای ایجاد محصول به دسترسی Product Create، SKU Manage، Pricing Change و Inventory Adjust نیاز است.
+          برای ایجاد محصول به دسترسی Product Create، SKU Manage، Pricing Change و Inventory Adjust
+          نیاز است.
         </div>
       )}
     </>
@@ -612,14 +617,21 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             <Field name="name" label="نام کتگوری" />
             <label>
               اسلاگ کتگوری
-              <input name="slug" required value={slugPreview} onChange={(event) => setSlugPreview(event.target.value)} />
+              <input
+                name="slug"
+                required
+                value={slugPreview}
+                onChange={(event) => setSlugPreview(event.target.value)}
+              />
             </label>
             <label className="form-grid__full">
               توضیحات (اختیاری)
               <textarea name="description" rows={4} maxLength={4000} />
             </label>
           </div>
-          <p className="muted" dir="ltr">نشانی عمومی: /product-category/{slugPreview.trim() || '<slug>'}/</p>
+          <p className="muted" dir="ltr">
+            نشانی عمومی: /product-category/{slugPreview.trim() || '<slug>'}/
+          </p>
         </ActionForm>
       )}
     </>
@@ -682,11 +694,21 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             <Field name="name" label="نام ساب‌کتگوری" />
             <label>
               اسلاگ ساب‌کتگوری
-              <input name="slug" required value={slugPreview} onChange={(event) => setSlugPreview(event.target.value)} />
+              <input
+                name="slug"
+                required
+                value={slugPreview}
+                onChange={(event) => setSlugPreview(event.target.value)}
+              />
             </label>
             <label>
               کتگوری والد
-              <select name="parentId" required value={parentId} onChange={(event) => setParentId(event.target.value)}>
+              <select
+                name="parentId"
+                required
+                value={parentId}
+                onChange={(event) => setParentId(event.target.value)}
+              >
                 <option value="">انتخاب کتگوری</option>
                 {roots.map((root) => (
                   <option key={root.id} value={root.id}>
@@ -701,7 +723,9 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             </label>
           </div>
           <p className="muted" dir="ltr">
-            نشانی عمومی ساب‌کتگوری: /product-category/{roots.find((root) => root.id === parentId)?.name ?? '<category>'}/{slugPreview.trim() || '<subcategory>'}/
+            نشانی عمومی ساب‌کتگوری: /product-category/
+            {roots.find((root) => root.id === parentId)?.name ?? '<category>'}/
+            {slugPreview.trim() || '<subcategory>'}/
           </p>
         </ActionForm>
       )}
@@ -714,21 +738,98 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
   const [value, setValue] = useState<S['CategoryAdmin']>();
   const [error, setError] = useState('');
   const canManage = caps.includes('catalog.category.manage');
-  useEffect(() => { void api.call('admin.category.get', { params: { id } }).then(setValue, () => setError('دریافت کتگوری انجام نشد.')); }, [id]);
+  useEffect(() => {
+    void api
+      .call('admin.category.get', { params: { id } })
+      .then(setValue, () => setError('دریافت کتگوری انجام نشد.'));
+  }, [id]);
   if (!value) return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت…'}</p>;
-  return <>
-    <div className="page-header"><div><p className="breadcrumb"><Link to="/catalog/categories">کتگوری‌ها</Link> / ویرایش</p><h1>{value.name}</h1><StatusBadge status={value.status} /></div></div>
-    {error && <p role="alert">{error}</p>}
-    {canManage && value.status !== 'archived' && <ActionForm label="ذخیره تغییرات" action={async (data) => setValue(await api.call('admin.category.update', { params: { id }, version: value.version, body: { name: text(data, 'name'), description: text(data, 'description') || null } }))}>
-      <Field name="name" label="نام" defaultValue={value.name} />
-      <label>توضیحات<textarea name="description" defaultValue={value.description ?? ''} /></label>
-    </ActionForm>}
-    {canManage && value.status === 'active' && <ActionForm label="غیرفعال کردن" action={async () => setValue(await api.call('admin.category.archive', { params: { id }, version: value.version, body: { reason: 'Disabled from Admin' } }))}><p>این کتگوری و تمام ساب‌کتگوری‌های فعال زیرمجموعه آن غیرفعال می‌شوند.</p></ActionForm>}
-    {canManage && value.status === 'archived' && <>
-      <ActionForm label="بازیابی از آرشیو" action={async () => setValue(await api.call('admin.category.activate', { params: { id }, version: value.version, body: { reason: 'Restored from Admin' } }))}><p>فقط همین کتگوری فعال می‌شود. ساب‌کتگوری‌های آرشیوشده به‌صورت خودکار بازیابی نمی‌شوند.</p></ActionForm>
-      <ActionForm label="حذف کتگوری" action={async () => { await api.call('admin.category.delete', { params: { id }, version: value.version, body: { reason: 'Deleted from Admin' } }); await navigate('/catalog/categories'); }}><p>کتگوری و ساب‌کتگوری‌های آرشیوشده آن حذف می‌شوند. SEO Routeهای متعلق به همان‌ها نیز پاک می‌شوند؛ Product یا Merchandising reference همچنان مانع حذف است.</p></ActionForm>
-    </>}
-  </>;
+  return (
+    <>
+      <div className="page-header">
+        <div>
+          <p className="breadcrumb">
+            <Link to="/catalog/categories">کتگوری‌ها</Link> / ویرایش
+          </p>
+          <h1>{value.name}</h1>
+          <StatusBadge status={value.status} />
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {canManage && value.status !== 'archived' && (
+        <ActionForm
+          label="ذخیره تغییرات"
+          action={async (data) =>
+            setValue(
+              await api.call('admin.category.update', {
+                params: { id },
+                version: value.version,
+                body: { name: text(data, 'name'), description: text(data, 'description') || null },
+              }),
+            )
+          }
+        >
+          <Field name="name" label="نام" defaultValue={value.name} />
+          <label>
+            توضیحات
+            <textarea name="description" defaultValue={value.description ?? ''} />
+          </label>
+        </ActionForm>
+      )}
+      {canManage && value.status === 'active' && (
+        <ActionForm
+          label="غیرفعال کردن"
+          action={async () =>
+            setValue(
+              await api.call('admin.category.archive', {
+                params: { id },
+                version: value.version,
+                body: { reason: 'Disabled from Admin' },
+              }),
+            )
+          }
+        >
+          <p>این کتگوری و تمام ساب‌کتگوری‌های فعال زیرمجموعه آن غیرفعال می‌شوند.</p>
+        </ActionForm>
+      )}
+      {canManage && value.status === 'archived' && (
+        <>
+          <ActionForm
+            label="بازیابی از آرشیو"
+            action={async () =>
+              setValue(
+                await api.call('admin.category.activate', {
+                  params: { id },
+                  version: value.version,
+                  body: { reason: 'Restored from Admin' },
+                }),
+              )
+            }
+          >
+            <p>
+              فقط همین کتگوری فعال می‌شود. ساب‌کتگوری‌های آرشیوشده به‌صورت خودکار بازیابی نمی‌شوند.
+            </p>
+          </ActionForm>
+          <ActionForm
+            label="حذف کتگوری"
+            action={async () => {
+              await api.call('admin.category.delete', {
+                params: { id },
+                version: value.version,
+                body: { reason: 'Deleted from Admin' },
+              });
+              await navigate('/catalog/categories');
+            }}
+          >
+            <p>
+              کتگوری و ساب‌کتگوری‌های آرشیوشده آن حذف می‌شوند. SEO Routeهای متعلق به همان‌ها نیز پاک
+              می‌شوند؛ Product یا Merchandising reference همچنان مانع حذف است.
+            </p>
+          </ActionForm>
+        </>
+      )}
+    </>
+  );
 }
 
 function Catalog({
@@ -853,7 +954,9 @@ function Catalog({
       ...new Set(
         pageItems
           .map((item) => item.parentId)
-          .filter((parentId): parentId is string => Boolean(parentId) && !visibleNames.has(parentId!)),
+          .filter(
+            (parentId): parentId is string => Boolean(parentId) && !visibleNames.has(parentId!),
+          ),
       ),
     ];
     const parents = await Promise.all(
@@ -1276,11 +1379,33 @@ function Catalog({
                     onDrop={() => {
                       if (!canReorderCurrentCategorySet) return;
                       const dragged = categories.find((item) => item.id === draggedCategoryId);
-                      if (!dragged || dragged.id === c.id || dragged.parentId !== c.parentId) return;
-                      const siblings = categories.filter((item) => item.parentId === c.parentId && item.status !== 'archived').sort((a, b) => a.position - b.position);
-                      const from = siblings.findIndex((item) => item.id === dragged.id), to = siblings.findIndex((item) => item.id === c.id);
-                      const ordered = [...siblings]; const [moved] = ordered.splice(from, 1); if (!moved) return; ordered.splice(to, 0, moved);
-                      void api.call('admin.category.move', { params: { id: dragged.id }, version: dragged.version, body: { parentId: dragged.parentId, expectedStructureVersion: categoryStructure, oldSiblingIds: [], newSiblingIds: ordered.map((item) => item.id), reason: 'Reordered from Admin' } }).then(() => refresh()).catch(() => setError('تغییر جایگاه کتگوری انجام نشد.'));
+                      if (!dragged || dragged.id === c.id || dragged.parentId !== c.parentId)
+                        return;
+                      const siblings = categories
+                        .filter(
+                          (item) => item.parentId === c.parentId && item.status !== 'archived',
+                        )
+                        .sort((a, b) => a.position - b.position);
+                      const from = siblings.findIndex((item) => item.id === dragged.id),
+                        to = siblings.findIndex((item) => item.id === c.id);
+                      const ordered = [...siblings];
+                      const [moved] = ordered.splice(from, 1);
+                      if (!moved) return;
+                      ordered.splice(to, 0, moved);
+                      void api
+                        .call('admin.category.move', {
+                          params: { id: dragged.id },
+                          version: dragged.version,
+                          body: {
+                            parentId: dragged.parentId,
+                            expectedStructureVersion: categoryStructure,
+                            oldSiblingIds: [],
+                            newSiblingIds: ordered.map((item) => item.id),
+                            reason: 'Reordered from Admin',
+                          },
+                        })
+                        .then(() => refresh())
+                        .catch(() => setError('تغییر جایگاه کتگوری انجام نشد.'));
                       setDraggedCategoryId(null);
                     }}
                   >
@@ -1292,10 +1417,12 @@ function Catalog({
                       <StatusBadge status={c.status} />
                     </td>
                     <td>{c.position}</td>
+                    <td>{c.parentId ? (categoryParentNames[c.parentId] ?? '—') : '—'}</td>
                     <td>
-                      {c.parentId ? (categoryParentNames[c.parentId] ?? '—') : '—'}
+                      <Link className="table-action" to={'/catalog/categories/' + c.id}>
+                        ویرایش / وضعیت
+                      </Link>
                     </td>
-                    <td><Link className="table-action" to={'/catalog/categories/' + c.id}>ویرایش / وضعیت</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -1303,7 +1430,8 @@ function Catalog({
           </div>
           {!canReorderCurrentCategorySet && can('catalog.category.manage') && (
             <p className="muted">
-              مرتب‌سازی Drag & Drop فقط وقتی فعال است که همه کتگوری‌ها در یک صفحه و بدون فیلتر نمایش داده شوند.
+              مرتب‌سازی Drag & Drop فقط وقتی فعال است که همه کتگوری‌ها در یک صفحه و بدون فیلتر نمایش
+              داده شوند.
             </p>
           )}
           <PaginationControls

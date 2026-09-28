@@ -2015,8 +2015,8 @@ progress {
   overflow: hidden;
 }
 .collection-color-preview__surface span {
-  background: rgba(255,255,255,.88);
-  border-radius: .75rem;
-  padding: .55rem .9rem;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.9rem;
   font-weight: 700;
 }

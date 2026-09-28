@@ -55,8 +55,7 @@ export async function runSecurityPreflight() {
 
   const ignore = await readFile(resolve(root, '.gitignore'), 'utf8');
   for (const required of ['.local/', '.env', '*.pem', '*.key'])
-    if (!ignore.includes(required))
-      throw new Error(`Missing secret ignore rule: ${required}`);
+    if (!ignore.includes(required)) throw new Error(`Missing secret ignore rule: ${required}`);
 
   console.log(`PASS: tracked-secret preflight scanned ${files.length} files.`);
 }
