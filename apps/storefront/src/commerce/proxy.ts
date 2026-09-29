@@ -7,7 +7,11 @@ function sameOrigin(request: Request, publicOrigin: string): boolean {
   return request.headers.get('origin') === publicOrigin;
 }
 
-export async function proxyCommerce(request: Request, apiPath: string): Promise<Response> {
+export async function proxyCommerce(
+  request: Request,
+  apiPath: string,
+  transport: typeof fetch = fetch,
+): Promise<Response> {
   const config = loadStorefrontConfig();
   if (!sameOrigin(request, config.publicOrigin))
     return new Response('Forbidden', { status: 403, headers: { 'cache-control': 'no-store' } });
@@ -27,13 +31,33 @@ export async function proxyCommerce(request: Request, apiPath: string): Promise<
   const body = mutation ? await request.text() : undefined;
   const contentType = request.headers.get('content-type');
   if (body && contentType) headers.set('content-type', contentType);
-  const result = await fetch(upstream, {
-    method: request.method,
-    headers,
-    cache: 'no-store',
-    redirect: 'manual',
-    ...(body ? { body } : {}),
-  });
+  let result: Response;
+  try {
+    result = await transport(upstream, {
+      method: request.method,
+      headers,
+      cache: 'no-store',
+      redirect: 'manual',
+      ...(body ? { body } : {}),
+    });
+  } catch {
+    return new Response(
+      JSON.stringify({
+        type: 'urn:daromarket:problem:ServiceUnavailable',
+        title: 'Service unavailable',
+        status: 503,
+        code: 'ServiceUnavailable',
+        detail: 'The upstream commerce service is unavailable.',
+      }),
+      {
+        status: 503,
+        headers: {
+          'cache-control': 'no-store',
+          'content-type': 'application/problem+json; charset=utf-8',
+        },
+      },
+    );
+  }
   const outputHeaders = new Headers();
   outputHeaders.set('content-type', result.headers.get('content-type') ?? 'application/json');
   outputHeaders.set('cache-control', 'no-store');
