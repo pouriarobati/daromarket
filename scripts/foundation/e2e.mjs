@@ -209,11 +209,31 @@ try {
   assert.doesNotMatch(pdpHtml, /application\/ld\+json/);
   await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
+  const primaryProductImage = page.locator('.pdp__gallery img').first();
+  await primaryProductImage.waitFor({ state: 'visible' });
   assert.equal(
-    await page
-      .locator('img')
-      .first()
-      .evaluate((img) => img.complete && img.naturalWidth > 0),
+    await primaryProductImage.evaluate(async (img) => {
+      if (img.complete) return img.naturalWidth > 0;
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(false), 10_000);
+        img.addEventListener(
+          'load',
+          () => {
+            clearTimeout(timer);
+            resolve(img.naturalWidth > 0);
+          },
+          { once: true },
+        );
+        img.addEventListener(
+          'error',
+          () => {
+            clearTimeout(timer);
+            resolve(false);
+          },
+          { once: true },
+        );
+      });
+    }),
     true,
   );
   await page.setViewportSize({ width: 390, height: 844 });
