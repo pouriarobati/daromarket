@@ -4,6 +4,8 @@ Phase 06A: [validate-phase06a.py](validate-phase06a.py) checks current design ha
 
 These scripts use the existing Python standard library only. They are documentation/evidence utilities, not application code and not a choice of the future runtime.
 
+For evergreen CI repository integrity, run [validate-repository.py](validate-repository.py). It checks current local Markdown links/fences, the fixed app/package roots, versioned API namespaces and `git diff --check` without rewriting or weakening any historical phase snapshot. Phase validators below remain evidence-bound to their original change scopes.
+
 For the current Phase 03 / Phase 03.5 working tree run `python scripts/validate-domain-contracts.py`. It invokes the existing offline evidence/link checks, preserves Phase 02 architecture/ADRs against `30c0f33`, validates 97 design mappings, 23 question dispositions, critical operations/capabilities/events/table coverage, heading anchors and tracked/untracked whitespace. Its offline PASS reports documentation integrity and derives contract-entry readiness from current A/B question classes; the23 closure checks and24 pseudo-test cases do not prove runtime behavior. It preserves the original Phase 03 FAIL as history and validates the owner-approved closure/source hash. No dependencies, database or network are used.
 
 - [validate-domain-contracts.py](validate-domain-contracts.py): current Phase 03 offline coverage and preservation check.
