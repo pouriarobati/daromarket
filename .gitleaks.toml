@@ -1,0 +1,25 @@
+title = "Daromarket Gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Historical README prose false positive"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["3b23a9142bf6975401a7e145c757a00efcb9dc17"]
+paths = ['''^README\.md$''']
+
+[[allowlists]]
+description = "Historical empty S3 example variables false positive"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["1b64b9fed25e738dc4b1cf25243c09e7d53972a1"]
+paths = ['''^apps/api/\.env\.example$''']
+
+[[allowlists]]
+description = "Historical security architecture prose false positive"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["30c0f33ad2bbabc1ba5ee656a17d50bf8356acd4"]
+paths = ['''^docs/architecture/security-architecture\.md$''']

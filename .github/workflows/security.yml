@@ -78,6 +78,7 @@ jobs:
         with:
           version: 8.30.1
           path: .
+          config-path: .gitleaks.toml
 
   sbom:
     runs-on: ubuntu-24.04
