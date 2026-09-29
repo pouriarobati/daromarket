@@ -202,10 +202,10 @@ try {
   const pdp = await fetch(productUrl);
   assert.equal(pdp.status, 200);
   const pdpHtml = await pdp.text();
-  assert.match(pdpHtml, new RegExp('سئوی مرورگر ' + suffix));
-  assert.match(pdpHtml, /application\/ld\+json/);
-  assert.match(pdpHtml, /ناموجود/);
-  assert.doesNotMatch(pdpHtml, /"@type":"Offer"/);
+  assert.match(pdpHtml, /<title>Daromarket local CSR<\/title>/);
+  assert.match(pdpHtml, /noindex/);
+  assert.match(pdpHtml, /role="status"/);
+  assert.doesNotMatch(pdpHtml, /application\/ld\+json/);
   await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   assert.equal(
