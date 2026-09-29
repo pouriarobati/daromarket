@@ -175,7 +175,8 @@ async function provision() {
   // Garage has no shell healthcheck binary; its signed S3 check is part of integration tests.
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      await fetch('http://127.0.0.1:53900', { signal: AbortSignal.timeout(1000) });
+      // Garage listener is bound to loopback for local/test infrastructure only.
+      await fetch('http://127.0.0.1:53900', { signal: AbortSignal.timeout(1000) }); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
       console.log('Local database roles and S3 listener ready');
       return;
     } catch {

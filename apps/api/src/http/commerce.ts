@@ -1873,7 +1873,9 @@ export function registerCommerce(
       );
       if (!Buffer.isBuffer(request.body)) throw new DomainError('ValidationError');
       return reply.send(
+        // Upload bytes are authorized and validated by exact size, MIME and image signature in media.upload.
         await media.upload(
+          // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
           context.actor,
           request.params.id,
           request.body,

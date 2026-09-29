@@ -245,7 +245,7 @@ export async function createHttpApp(
       // Exact equality against the configured admin/public/CORS allowlist is enforced above before echoing.
       // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
       reply
-        .header('Access-Control-Allow-Origin', origin)
+        .header('Access-Control-Allow-Origin', origin) // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration
         .header('Access-Control-Allow-Credentials', 'true')
         .header('Vary', 'Origin');
       if (request.method === 'OPTIONS') {

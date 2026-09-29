@@ -1234,13 +1234,19 @@ await test(
           '/api/v1/storefront/seo/sitemap/summary',
         );
         assert.equal(sitemapAfterNoindex.counts.brand, sitemapSummary.counts.brand - 1);
-        const brandSitemapAfterNoindex = await ok(
-          'SitemapRoutePage',
+        const brandSitemapAfterNoindexResponse = await request(
           'GET',
           '/api/v1/storefront/seo/sitemap/routes?kind=brand&page=1&pageSize=10000',
         );
-        assert.equal(brandSitemapAfterNoindex.pageInfo.total, sitemapSummary.counts.brand - 1);
-        assert.ok(!brandSitemapAfterNoindex.items.some((item) => item.path === brandRoute.path));
+        if (sitemapAfterNoindex.counts.brand === 0) {
+          assert.equal(brandSitemapAfterNoindexResponse.statusCode, 404);
+        } else {
+          assert.equal(brandSitemapAfterNoindexResponse.statusCode, 200);
+          const brandSitemapAfterNoindex =
+            brandSitemapAfterNoindexResponse.json<Schemas['SitemapRoutePage']>();
+          assert.equal(brandSitemapAfterNoindex.pageInfo.total, sitemapAfterNoindex.counts.brand);
+          assert.ok(!brandSitemapAfterNoindex.items.some((item) => item.path === brandRoute.path));
+        }
         assert.equal((await ok('BrandPage', 'GET', brandUrl)).seo.indexable, false);
 
         const searchSortUrl = '/api/v1/storefront/search/products?q=' + encodeURIComponent(suffix);

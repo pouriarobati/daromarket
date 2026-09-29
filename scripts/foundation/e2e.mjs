@@ -87,7 +87,8 @@ try {
     'http://127.0.0.1:4173',
   ])
     await waitReady(url, services.children);
-  const html = await (await fetch('http://127.0.0.1:3000/foundation/')).text();
+  // Loopback-only local E2E endpoint; production transport policy is validated separately.
+  const html = await (await fetch('http://127.0.0.1:3000/foundation/')).text(); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
   assert.match(html, /<main\b[^>]*>.*Checking service/);
   assert.doesNotMatch(html, /Service available/);
   assert.match(html, /noindex/);
