@@ -14,6 +14,10 @@ Desktop.ini
 *.tmp
 *.temp
 
+# Python validator cache
+__pycache__/
+*.py[cod]
+
 # Local environment files may contain secrets; examples may be tracked.
 .env
 .env.*
