@@ -167,6 +167,7 @@ async function provision() {
       if (!(await client.query('select 1 from pg_database where datname=$1', [database])).rowCount)
         await client.query('create database ' + database + ' owner ' + owner);
       await client.query('revoke all on database ' + database + ' from public');
+      await client.query('revoke temporary on database ' + database + ' from public, ' + runtime);
       await client.query('grant connect on database ' + database + ' to ' + owner + ', ' + runtime);
     } finally {
       await client.end();
