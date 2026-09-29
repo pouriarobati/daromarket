@@ -21,9 +21,19 @@ async function execute(config: DatabaseConfig, test: boolean, task: string): Pro
     ),
   );
   const runtime = test ? 'daromarket_test_runtime' : 'daromarket_runtime';
+  const databaseName = test ? 'daromarket_test' : 'daromarket';
   try {
     if (task === 'db:prepare') {
       await sql`create extension if not exists pg_trgm`.execute(database.db);
+      await sql
+        .raw('revoke connect,temporary on database ' + databaseName + ' from public')
+        .execute(database.db);
+      await sql
+        .raw('revoke temporary on database ' + databaseName + ' from ' + runtime)
+        .execute(database.db);
+      await sql
+        .raw('grant connect on database ' + databaseName + ' to ' + runtime)
+        .execute(database.db);
       await sql`revoke create on schema public from public`.execute(database.db);
       await prepareQueueSchema(config);
       for (const schema of ['public', 'pgboss']) {
@@ -61,6 +71,15 @@ async function execute(config: DatabaseConfig, test: boolean, task: string): Pro
       console.log((test ? 'test' : 'development') + ' foundation schema prepared');
     } else if (task === 'db:status') {
       await database.checkReadiness();
+      const privileges = (
+        await sql<{ temporary: boolean; createPublic: boolean }>`
+          select
+            has_database_privilege(${runtime}, current_database(), 'TEMP') as temporary,
+            has_schema_privilege(${runtime}, 'public', 'CREATE') as "createPublic"
+        `.execute(database.db)
+      ).rows[0];
+      if (!privileges || privileges.temporary || privileges.createPublic)
+        throw new Error('Runtime database privileges are too broad');
       console.log(
         (test ? 'test' : 'development') + ' PostgreSQL 18 / pg_trgm / pg-boss schema ready',
       );
