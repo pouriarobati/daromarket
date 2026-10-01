@@ -15,6 +15,11 @@ export function BrandFacet({ facet, activeBrandId = '', allHref, brandHref }: Pr
   return (
     <details className="brand-facet" open={Boolean(active)}>
       <summary>{active ? `برند: ${active.name}` : 'فیلتر برند'}</summary>
+      {facet.truncated && (
+        <p>
+          بخشی از گزینه‌ها نمایش داده می‌شود؛ برای محدود کردن نتایج، جستجوی دقیق‌تری انجام دهید.
+        </p>
+      )}
       <nav aria-label="فیلتر برند">
         {active && (
           <a className="brand-facet__clear" href={allHref}>

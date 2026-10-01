@@ -4,9 +4,44 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { components } from '@daromarket/api-client';
 import { Homepage } from '../src/home/Homepage.js';
+import { ResponsiveMedia } from '../src/ui/ResponsiveMedia.js';
 
 type HomePageView = components['schemas']['HomePageView'];
 type HomeSection = HomePageView['sections'][number];
+await test('responsive home media uses width candidates and reserves image geometry', () => {
+  const html = renderToStaticMarkup(
+    createElement(ResponsiveMedia, {
+      sizes: '50vw',
+      media: {
+        assetId: 'asset',
+        manifestVersion: '1',
+        alt: 'banner',
+        derivatives: [
+          {
+            profile: 'small',
+            width: 320,
+            height: 160,
+            mimeType: 'image/webp',
+            url: 'https://media.example.test/small.webp',
+          },
+          {
+            profile: 'large',
+            width: 1280,
+            height: 640,
+            mimeType: 'image/webp',
+            url: 'https://media.example.test/large.webp',
+          },
+        ],
+      },
+    }),
+  );
+  assert.match(html, /320w/);
+  assert.match(html, /1280w/);
+  assert.match(html, /sizes="50vw"/);
+  assert.match(html, /width="320" height="160"/);
+  assert.match(html, /loading="lazy"/);
+  assert.doesNotMatch(html, /fetchPriority="high"/);
+});
 
 const emptySection = {
   products: [],

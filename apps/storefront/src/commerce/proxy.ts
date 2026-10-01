@@ -19,6 +19,9 @@ export async function proxyCommerce(
   const incoming = new URL(request.url);
   upstream.search = incoming.search;
   const headers = new Headers({ accept: 'application/json' });
+  // Supplied by the private renderer's ingress; never expose the renderer directly.
+  const network = request.headers.get('x-forwarded-for');
+  if (network) headers.set('x-forwarded-for', network);
   headers.set('origin', config.publicOrigin);
   const cookie = request.headers.get('cookie');
   if (cookie) headers.set('cookie', cookie);
@@ -38,6 +41,7 @@ export async function proxyCommerce(
       headers,
       cache: 'no-store',
       redirect: 'manual',
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
       ...(body ? { body } : {}),
     });
   } catch {
@@ -62,9 +66,11 @@ export async function proxyCommerce(
   outputHeaders.set('content-type', result.headers.get('content-type') ?? 'application/json');
   outputHeaders.set('cache-control', 'no-store');
   for (const name of forwarded) {
+    if (name === 'set-cookie') continue;
     const value = result.headers.get(name);
     if (value) outputHeaders.set(name, value);
   }
+  for (const cookie of result.headers.getSetCookie()) outputHeaders.append('set-cookie', cookie);
   return new Response(result.body, {
     status: result.status,
     headers: outputHeaders,

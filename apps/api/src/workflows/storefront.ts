@@ -38,6 +38,7 @@ import {
   type SitemapKind,
 } from '../modules/seo/application.js';
 import type { SecurityConfig } from '../config/security.js';
+import { boundedWithSelection } from './discovery-bounds.js';
 export async function ownerFacts(
   tx: TransactionContext,
   route: RouteRecord,
@@ -149,8 +150,17 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
               taxStatus: 'not_calculated',
               consumerPayable: null,
               purchasable: false,
+              cartEligible:
+                p.saleEligibilityStatus === 'approved' &&
+                price.selling !== null &&
+                stock.get(s.id) === 'available',
+              cartIssues: [
+                ...(p.saleEligibilityStatus === 'approved' ? [] : ['sale.not_approved' as const]),
+                ...(price.selling ? [] : ['price.unavailable' as const]),
+                ...(stock.get(s.id) === 'available' ? [] : ['inventory.unavailable' as const]),
+              ],
               issues: [
-                'checkout.not_enabled',
+                'checkout.quote_required',
                 ...(p.saleEligibilityStatus === 'approved' ? [] : ['sale.not_approved']),
               ],
               selling: price.selling,
@@ -202,8 +212,8 @@ async function brandFacet(
     .sort((a, b) =>
       a.name === b.name ? a.brandId.localeCompare(b.brandId) : a.name < b.name ? -1 : 1,
     );
-  if (values.length > 100) throw new DomainError('ServiceUnavailable');
-  return { values };
+  const selectedValue = values.find((value) => value.brandId === selected?.id);
+  return boundedWithSelection(values, selectedValue);
 }
 
 async function selectedCategory(
@@ -239,8 +249,8 @@ async function categoryFacet(
     .sort((a, b) =>
       a.name === b.name ? a.categoryId.localeCompare(b.categoryId) : a.name < b.name ? -1 : 1,
     );
-  if (values.length > 100) throw new DomainError('ServiceUnavailable');
-  return { values };
+  const selectedValue = values.find((value) => value.categoryId === selected?.id);
+  return boundedWithSelection(values, selectedValue);
 }
 
 function productCards(
@@ -456,8 +466,11 @@ async function homeLandingItems(
 export async function homePage(
   tx: TransactionContext,
   config: SecurityConfig,
+  previewSections?: Schemas['HomeSectionAdmin'][],
 ): Promise<Schemas['HomePageView']> {
-  const sections = await merchandising.publishedHomeSections(tx);
+  const sections =
+    previewSections?.filter((section) => section.enabled) ??
+    (await merchandising.publishedHomeSections(tx));
   const compositionExcess = homepageCompositionExcess(
     homepageCompositionUsage(
       sections.map((section) => ({
@@ -811,11 +824,10 @@ export async function navigation(tx: TransactionContext): Promise<Schemas['Navig
     const r = brandRoutes.get(b.id);
     return r ? [{ ...b, path: r.normalized_path }] : [];
   });
-  if (visibleCategories.length + visibleBrands.length > 500)
-    throw new DomainError('ServiceUnavailable');
   return {
-    categories: visibleCategories,
-    brands: visibleBrands,
+    categories: visibleCategories.slice(0, 250),
+    brands: visibleBrands.slice(0, 250),
+    truncated: visibleCategories.length > 250 || visibleBrands.length > 250,
     links: [],
     evaluatedAt: await now(tx),
   };

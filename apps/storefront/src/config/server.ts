@@ -1,8 +1,20 @@
-export function loadStorefrontConfig(env: NodeJS.ProcessEnv = process.env) {
+export function loadStorefrontConfig(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+) {
   const environment =
     env['DARO_ENV'] ?? (env['NODE_ENV'] === 'production' ? 'production' : 'development');
   if (!['development', 'test', 'production'].includes(environment))
     throw new Error('Invalid DARO_ENV');
+  const renderMode = env['DARO_STOREFRONT_RENDER_MODE'] ?? 'server';
+  if (
+    !['server', 'client'].includes(renderMode) ||
+    (environment === 'production' && renderMode !== 'server')
+  )
+    throw new Error('Invalid DARO_STOREFRONT_RENDER_MODE');
+  const indexing =
+    env['DARO_STOREFRONT_INDEXABLE'] ?? (environment === 'production' ? 'true' : 'false');
+  if (!['true', 'false'].includes(indexing)) throw new Error('Invalid DARO_STOREFRONT_INDEXABLE');
+  const indexable = environment === 'production' && indexing === 'true';
   const origin =
     env['DARO_API_ORIGIN'] ?? (environment === 'production' ? undefined : 'http://127.0.0.1:3100');
   if (!origin) throw new Error('DARO_API_ORIGIN is required');
@@ -29,5 +41,12 @@ export function loadStorefrontConfig(env: NodeJS.ProcessEnv = process.env) {
   const mediaUrl = new URL(mediaOrigin);
   if (mediaUrl.origin !== mediaOrigin || !['https:', 'http:'].includes(mediaUrl.protocol))
     throw new Error('Invalid DARO_MEDIA_ORIGIN');
-  return Object.freeze({ environment, apiOrigin: url.origin, publicOrigin, mediaOrigin });
+  return Object.freeze({
+    environment,
+    renderMode,
+    indexable,
+    apiOrigin: url.origin,
+    publicOrigin,
+    mediaOrigin,
+  });
 }

@@ -14,4 +14,6 @@ for (const key of [
   assert.equal(config[key], true, key);
 assert.equal(config.skipLibCheck, false);
 if (process.argv.includes('--test')) await import('../../scripts/foundation/boundaries.test.mjs');
+if (process.argv.includes('--test'))
+  await import('../../scripts/foundation/proxy-network.test.mjs');
 console.log('Shared tooling configuration verified');

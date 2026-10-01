@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 import { sql } from 'kysely';
+import { DomainError } from '../../foundation/domain-error.js';
 import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
 import { loadSecurityConfig } from '../../config/security.js';
 import { createDatabase } from '../../foundation/database.js';
@@ -136,10 +137,14 @@ await test(
       createLogger(config, 'tooling', () => {}),
     );
     const { createHttpApp } = await import('../../http/app.js');
-    const service = await createHttpApp(config, telemetry, {
-      security,
-      logger: createLogger(config, 'api', () => {}),
-    });
+    const service = await createHttpApp(
+      { ...config, trustedProxies: ['127.0.0.1/32'] },
+      telemetry,
+      {
+        security,
+        logger: createLogger(config, 'api', () => {}),
+      },
+    );
     const marker = String(randomInt(100, 900));
     const mobilePrefix = '0912' + marker;
     try {
@@ -151,8 +156,10 @@ await test(
         const mobile = mobilePrefix + String(index).padStart(4, '0');
         const response = await service.app.inject({
           method: 'POST',
+          remoteAddress: '127.0.0.1',
           url: '/api/v1/storefront/auth/otp/request',
           headers: {
+            'x-forwarded-for': '192.0.2.10',
             origin: security.publicOrigin,
             'content-type': 'application/json',
             'idempotency-key': 'otp-rate-limit-integration-' + String(index).padStart(3, '0'),
@@ -161,6 +168,23 @@ await test(
         });
         assert.equal(response.statusCode, index < 20 ? 201 : 429);
       }
+      const otherClient = await service.app.inject({
+        method: 'POST',
+        remoteAddress: '127.0.0.1',
+        url: '/api/v1/storefront/auth/otp/request',
+        headers: {
+          origin: security.publicOrigin,
+          'content-type': 'application/json',
+          'x-forwarded-for': '192.0.2.11',
+          'idempotency-key': 'otp-rate-limit-integration-other-client',
+        },
+        payload: { mobile: mobilePrefix + '0099' },
+      });
+      assert.equal(
+        otherClient.statusCode,
+        201,
+        'separate clients retain separate OTP network budgets',
+      );
     } finally {
       await sql`
       delete from customer_otp_challenge where normalized_mobile like ${mobilePrefix + '%'}
@@ -175,3 +199,38 @@ await test(
     }
   },
 );
+
+await test('concurrent OTP issuance admits one challenge per mobile cooldown', async () => {
+  const config = loadBackendConfig();
+  assertTestDatabase(config.database, config.environment);
+  const security = loadSecurityConfig();
+  const database = createDatabase(
+    config.database,
+    createLogger(config, 'tooling', () => {}),
+  );
+  const mobile = '0913' + String(randomInt(1_000_000, 9_999_999));
+  try {
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, () =>
+        writeTransaction(database.db, (tx) => createOtpChallenge(tx, security.key, mobile)),
+      ),
+    );
+    assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1);
+    for (const result of results)
+      if (result.status === 'rejected') {
+        assert.ok(result.reason instanceof DomainError);
+        assert.equal(result.reason.code, 'RateLimited');
+      }
+    const count = await sql<{
+      count: string;
+    }>`select count(*)::text count from customer_otp_challenge where normalized_mobile=${mobile}`.execute(
+      database.db,
+    );
+    assert.equal(count.rows[0]?.count, '1');
+  } finally {
+    await sql`delete from customer_otp_challenge where normalized_mobile=${mobile}`.execute(
+      database.db,
+    );
+    await database.close();
+  }
+});

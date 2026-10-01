@@ -43,6 +43,7 @@ async function launch(name, options = {}) {
   const testRuntime = options.test && ['api', 'worker'].includes(name);
   const env = await localEnvironment(testRuntime ? 'test' : name);
   if (testRuntime) {
+    env.DARO_TRUST_PROXY_CIDRS = '127.0.0.1/32,::1/128';
     delete env.DARO_MIGRATION_DB_URL;
     delete env.DARO_TEST_MIGRATION_DB_URL;
   }

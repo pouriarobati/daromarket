@@ -1383,6 +1383,26 @@ await test(
       );
       const ensuredCart = ensuredCartResponse.json<Schemas['CartView']>();
       assert.equal(ensuredCart.items.length, 0);
+      const deniedCart = await request(
+        'POST',
+        '/api/v1/storefront/cart/items',
+        { skuId: sku.id, quantity: 1 },
+        ensuredCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(deniedCart.statusCode, 409, 'unapproved products cannot enter a cart');
+      product = await ok('ProductAdmin', 'GET', ppath);
+      product = await ok(
+        'ProductAdmin',
+        'POST',
+        ppath + '/sale-eligibility',
+        {
+          status: 'approved',
+          reason: 'Isolated test sale approval',
+          policyReference: 'integration-test-only',
+        },
+        product.version,
+      );
       const addedCartResponse = await request(
         'POST',
         '/api/v1/storefront/cart/items',

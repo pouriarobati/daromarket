@@ -35,6 +35,7 @@ export async function runWorkspace(workspace, task) {
   }
   if (task === 'test') {
     if (workspace === 'apps/storefront' || workspace === 'apps/admin') {
+      if (workspace === 'apps/storefront') await runTool('next', 'next', ['typegen'], cwd);
       await runTool('typescript', 'tsc', ['-p', 'tsconfig.test.json'], cwd);
       await runNode(['--test', '.test-build/test/*.test.js'], { cwd });
     } else {

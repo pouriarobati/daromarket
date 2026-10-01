@@ -19,6 +19,11 @@ export function CategoryFacet({ facet, activeCategoryId = '', allHref, categoryH
   return (
     <details className="brand-facet" open={Boolean(active)}>
       <summary>{active ? `کتگوری: ${active.name}` : 'فیلتر کتگوری'}</summary>
+      {facet.truncated && (
+        <p>
+          بخشی از گزینه‌ها نمایش داده می‌شود؛ برای محدود کردن نتایج، جستجوی دقیق‌تری انجام دهید.
+        </p>
+      )}
       <nav aria-label="فیلتر کتگوری">
         {active && (
           <a className="brand-facet__clear" href={allHref}>

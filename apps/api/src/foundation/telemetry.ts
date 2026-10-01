@@ -53,6 +53,9 @@ export function initializeTelemetry(
     tracer: traces.getTracer('foundation'),
     requests: meter.createCounter('http.server.requests'),
     duration: meter.createHistogram('http.server.duration', { unit: 'ms' }),
+    databaseDuration: meter.createHistogram('db.query.duration', { unit: 'ms' }),
+    commerceOutcomes: meter.createCounter('commerce.stage.requests'),
+    searchOutcomes: meter.createCounter('commerce.search.responses'),
     outboxAttempts: meter.createCounter('outbox.delivery.attempts'),
     outboxAge: meter.createHistogram('outbox.delivery.age', { unit: 's' }),
     shutdown: async () => {

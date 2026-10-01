@@ -239,8 +239,21 @@ export function ProductDetail({ data }: { data: ProductPage }) {
           <OfferFacts offer={offer} />
           <AddToCart
             skuId={data.skus[0]!.id}
-            disabled={offer.availability !== 'available' || validPrice(offer.selling) === null}
+            disabled={
+              offer.cartEligible !== true ||
+              offer.availability !== 'available' ||
+              validPrice(offer.selling) === null
+            }
           />
+          {offer.cartEligible !== true && (
+            <p role="status">
+              {offer.saleEligibilityStatus !== 'approved'
+                ? 'این محصول در حال حاضر مجاز به فروش نیست.'
+                : offer.availability !== 'available'
+                  ? 'این محصول در حال حاضر موجود نیست.'
+                  : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
+            </p>
+          )}
         </div>
       </div>
 

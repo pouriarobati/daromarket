@@ -1,4 +1,5 @@
-import { CommerceError, createCommerceClient } from '@daromarket/api-client';
+import { serverCommerceClient } from '../../../../src/commerce/server';
+import { CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../../../src/config/server';
 import {
   isSitemapKind,
@@ -41,12 +42,11 @@ export async function GET(_request: Request, context: Context) {
 
   const config = loadStorefrontConfig();
   try {
-    const response = await createCommerceClient(config.apiOrigin).request(
-      'storefront.seo.sitemap.routes',
-      {
-        query: { kind: params.kind, page, pageSize: SITEMAP_PARTITION_SIZE },
-      },
-    );
+    const response = await (
+      await serverCommerceClient()
+    ).request('storefront.seo.sitemap.routes', {
+      query: { kind: params.kind, page, pageSize: SITEMAP_PARTITION_SIZE },
+    });
     return new Response(
       sitemapUrlSetXml(
         config.publicOrigin,

@@ -29516,6 +29516,22 @@ export const document = {
           "purchasable": {
             "const": false
           },
+          "cartEligible": {
+            "type": "boolean",
+            "description": "Whether one unit can currently be added to cart. Not a final payable quote or stock guarantee."
+          },
+          "cartIssues": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sale.not_approved",
+                "price.unavailable",
+                "inventory.unavailable"
+              ]
+            },
+            "maxItems": 3
+          },
           "issues": {
             "type": "array",
             "items": {
@@ -30554,6 +30570,10 @@ export const document = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "truncated": {
+            "type": "boolean",
+            "description": "Additional entries exist beyond this bounded response."
+          },
           "categories": {
             "type": "array",
             "items": {
@@ -31626,6 +31646,10 @@ export const document = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "truncated": {
+            "type": "boolean",
+            "description": "Additional entries exist beyond this bounded response."
+          },
           "values": {
             "type": "array",
             "maxItems": 100,
@@ -34550,6 +34574,13 @@ export const document = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "presentationError": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "presentation": {
+            "$ref": "#/components/schemas/HomePageView"
+          },
           "revisionNumber": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
@@ -38388,6 +38419,10 @@ export const document = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "truncated": {
+            "type": "boolean",
+            "description": "Additional entries exist beyond this bounded response."
+          },
           "values": {
             "type": "array",
             "maxItems": 100,

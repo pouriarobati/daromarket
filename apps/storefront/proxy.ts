@@ -15,6 +15,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);
+  if (!config.indexable) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 }
 

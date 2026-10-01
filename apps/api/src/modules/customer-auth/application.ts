@@ -73,6 +73,10 @@ export async function createOtpChallenge(
 ): Promise<{ view: Schemas['CustomerOtpChallenge']; code: string; mobile: string }> {
   const mobile = normalizeIranMobile(rawMobile);
   const mobileHash = hash(key, 'customer-mobile-v1', mobile);
+  // Serialize issuance even when no challenge row exists yet. The transaction releases the lock.
+  await sql`select pg_advisory_xact_lock(${mobileHash.readBigInt64BE(0).toString()}::bigint)`.execute(
+    tx,
+  );
   const recent = (
     await sql<{ count: string; latest: Date | null }>`
       select count(*)::text count,max(created_at) latest

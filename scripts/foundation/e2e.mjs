@@ -200,13 +200,25 @@ try {
     fullPage: true,
   });
   const productUrl = 'http://localhost:3000/product/e2e-' + suffix + '/';
+  const eligibilityForm = page.getByRole('form', { name: 'ثبت وضعیت مجاز بودن فروش', exact: true });
+  await eligibilityForm.locator('select[name="eligibility"]').selectOption('approved');
+  await eligibilityForm.getByLabel('دلیل تصمیم').fill('Isolated browser test sale approval');
+  await eligibilityForm.getByLabel('مرجع تصمیم').fill('e2e-test-only');
+  await eligibilityForm.getByRole('button').click();
+  await page.waitForLoadState('networkidle');
   const pdp = await fetch(productUrl);
   assert.equal(pdp.status, 200);
   const pdpHtml = await pdp.text();
-  assert.match(pdpHtml, /<title>Daromarket local CSR<\/title>/);
+  assert.doesNotMatch(pdpHtml, /Daromarket local CSR/);
   assert.match(pdpHtml, /noindex/);
-  assert.match(pdpHtml, /role="status"/);
-  assert.doesNotMatch(pdpHtml, /application\/ld\+json/);
+  assert.match(pdpHtml, /<h1\b/);
+  assert.match(pdpHtml, /application\/ld\+json/);
+  assert.match(pdpHtml, /rel="canonical"/);
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJs.newPage();
+  await noJsPage.goto(productUrl);
+  await noJsPage.locator('.pdp h1').waitFor();
+  await noJs.close();
   await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   const primaryProductImage = page.locator('.pdp__gallery img').first();

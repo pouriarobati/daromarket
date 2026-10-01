@@ -1,7 +1,8 @@
+import { serverCommerceClient } from '../../../src/commerce/server';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { CommerceError, createCommerceClient } from '@daromarket/api-client';
+import { CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../../src/config/server';
 import { CollectionContent } from '../../../src/collection/CollectionPage';
 import { CollectionClient } from '../../../src/collection/CollectionClient';
@@ -18,10 +19,9 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const load = cache(async (id: string) => {
   if (!uuidPattern.test(id)) notFound();
   try {
-    return await createCommerceClient(loadStorefrontConfig().apiOrigin).request(
-      'storefront.collection',
-      { params: { id: id.toLowerCase() } },
-    );
+    return await (
+      await serverCommerceClient()
+    ).request('storefront.collection', { params: { id: id.toLowerCase() } });
   } catch (error) {
     if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
     throw error;
@@ -30,7 +30,7 @@ const load = cache(async (id: string) => {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { id } = await props.params;
-  if (loadStorefrontConfig().environment !== 'production') {
+  if (loadStorefrontConfig().renderMode === 'client') {
     if (!uuidPattern.test(id)) notFound();
     return { title: 'Daromarket local CSR', robots: { index: false, follow: false } };
   }
@@ -44,7 +44,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const { id } = await props.params;
   if (!uuidPattern.test(id)) notFound();
-  if (loadStorefrontConfig().environment !== 'production')
+  if (loadStorefrontConfig().renderMode === 'client')
     return (
       <StorefrontShell currentPath={'/collection/' + id.toLowerCase() + '/'}>
         <CollectionClient id={id.toLowerCase()} />

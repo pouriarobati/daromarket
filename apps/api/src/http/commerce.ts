@@ -1,7 +1,5 @@
-import { Ajv2020 } from 'ajv/dist/2020.js';
-import formatsModule from 'ajv-formats';
-import { document } from '@daromarket/api-contracts';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { ajv, spec, refs, proof, canonicalResponse, type JsonSchema } from './commerce-contract.js';
+import type { FastifyInstance } from 'fastify';
 import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError, requireVersion } from '../foundation/domain-error.js';
@@ -18,7 +16,6 @@ import {
   identityApplication,
   authorize,
   rateLimit,
-  type BrowserProof,
   type StaffContext,
 } from '../modules/identity/application.js';
 import * as catalog from '../modules/catalog/application.js';
@@ -62,72 +59,6 @@ import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
 
-type JsonSchema = Record<string, unknown>;
-interface Operation {
-  operationId: string;
-  'x-capabilities': string[];
-  'x-if-match': boolean;
-  parameters?: Array<{ in: string; name: string; required: boolean; schema: JsonSchema }>;
-  requestBody?: { content: { 'application/json': { schema: JsonSchema } } };
-  responses: Record<string, { content?: { 'application/json'?: { schema: JsonSchema } } }>;
-}
-interface Specification {
-  components: { schemas: Record<string, JsonSchema> };
-  paths: Record<string, Record<string, Operation>>;
-}
-const spec = document as unknown as Specification;
-function refs(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(refs);
-  if (value && typeof value === 'object')
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [
-        k,
-        k === '$ref' && typeof v === 'string'
-          ? v.replace('#/components/schemas/', 'urn:daro:schema:')
-          : refs(v),
-      ]),
-    );
-  return value;
-}
-const ajv = new Ajv2020({ strict: true, allErrors: true, coerceTypes: false });
-formatsModule.default(ajv);
-for (const [name, schema] of Object.entries(spec.components.schemas))
-  ajv.addSchema(refs(schema) as JsonSchema, 'urn:daro:schema:' + name);
-function proof(request: FastifyRequest): BrowserProof {
-  const header = (name: string) =>
-    typeof request.headers[name] === 'string' ? request.headers[name] : '';
-  return {
-    cookie: header('cookie'),
-    csrf: header('x-csrf-token'),
-    origin: header('origin'),
-    network: request.ip,
-    requestId: request.id,
-  };
-}
-function canonicalResponse(input: unknown): unknown {
-  if (Array.isArray(input)) return input.map(canonicalResponse);
-  if (input && typeof input === 'object')
-    return Object.fromEntries(
-      Object.entries(input).map(([k, v]) => [
-        k,
-        typeof v === 'string' &&
-        [
-          'createdAt',
-          'updatedAt',
-          'recordedAt',
-          'occurredAt',
-          'evaluatedAt',
-          'validFrom',
-          'validTo',
-          'validUntil',
-          'expiresAt',
-        ].includes(k)
-          ? new Date(v).toISOString()
-          : canonicalResponse(v),
-      ]),
-    );
-  return input;
-}
 interface Result {
   body: unknown;
   ownerVersion?: string;
@@ -621,13 +552,23 @@ export function registerCommerce(
         };
       case 'admin.homeTemplate.get':
         return { body: await merchandising.getHomeTemplate(tx) };
-      case 'admin.homeTemplate.preview':
-        return {
-          body: await merchandising.previewHomeTemplate(
-            tx,
-            typeof query['revisionNumber'] === 'string' ? query['revisionNumber'] : undefined,
-          ),
-        };
+      case 'admin.homeTemplate.preview': {
+        const preview = await merchandising.previewHomeTemplate(
+          tx,
+          typeof query['revisionNumber'] === 'string' ? query['revisionNumber'] : undefined,
+        );
+        try {
+          return {
+            body: {
+              ...preview,
+              presentation: await storefront.homePage(tx, security, preview.sections),
+            },
+          };
+        } catch (error) {
+          if (!(error instanceof DomainError)) throw error;
+          return { body: { ...preview, presentationError: error.code } };
+        }
+      }
       case 'admin.homeTemplate.history':
         return { body: await merchandising.homeTemplateHistory(tx) };
       case 'admin.homeTemplate.updateDraft':

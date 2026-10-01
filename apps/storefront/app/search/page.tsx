@@ -1,7 +1,8 @@
-﻿import { cache } from 'react';
+import { serverCommerceClient } from '../../src/commerce/server';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { CommerceError, createCommerceClient } from '@daromarket/api-client';
+import { CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
 import { SearchResults } from '../../src/search/SearchResults';
@@ -26,9 +27,10 @@ interface SearchInput {
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const load = cache(async (value: SearchInput) => {
-  const config = loadStorefrontConfig();
   try {
-    return await createCommerceClient(config.apiOrigin).request('storefront.search.products', {
+    return await (
+      await serverCommerceClient()
+    ).request('storefront.search.products', {
       query: {
         q: value.query,
         page: value.page,
@@ -112,7 +114,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const value = await input(props);
-  if (loadStorefrontConfig().environment !== 'production')
+  if (loadStorefrontConfig().renderMode === 'client')
     return (
       <StorefrontShell currentPath="/search" searchQuery={value.query}>
         <SearchResultsClient value={value} />

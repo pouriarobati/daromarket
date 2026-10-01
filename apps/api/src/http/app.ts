@@ -19,6 +19,7 @@ import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError } from '../foundation/domain-error.js';
 import { registerCommerce } from './commerce.js';
+import { commerceStage } from './commerce-observation.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
 import { createLogger, type LogEvent, type Logger } from '../foundation/logging.js';
@@ -175,7 +176,10 @@ export async function createHttpApp(
   const logger = overrides.logger ?? createLogger(config, 'api');
   const database = overrides.checkReadiness
     ? undefined
-    : createDatabase(config.database, logger, overrides.onQuery);
+    : createDatabase(config.database, logger, (duration) => {
+        telemetry.databaseDuration.record(duration);
+        overrides.onQuery?.(duration);
+      });
   const readiness = overrides.checkReadiness ?? database?.checkReadiness;
   if (!readiness) throw new Error('Readiness boundary is required');
   const adapter = new FastifyAdapter({
@@ -288,6 +292,8 @@ export async function createHttpApp(
     };
     telemetry.requests.add(1, attributes);
     telemetry.duration.record(durationMs, attributes);
+    const stage = commerceStage(state.route, request.method);
+    if (stage) telemetry.commerceOutcomes.add(1, { stage, statusClass: attributes.statusClass });
     state.span.setAttribute('http.response.status_code', reply.statusCode);
     logger(
       reply.statusCode >= 500 ? 'error' : 'info',
@@ -322,6 +328,19 @@ export async function createHttpApp(
     state.span.end();
     contexts.delete(request);
     done();
+  });
+  instance.addHook('preSerialization', (request, _reply, payload, done) => {
+    if (
+      commerceStage(safeRoute(request), request.method) === 'search' &&
+      payload &&
+      typeof payload === 'object' &&
+      'queryState' in payload
+    ) {
+      const state = payload.queryState;
+      if (state === 'results' || state === 'no_results' || state === 'empty')
+        telemetry.searchOutcomes.add(1, { state });
+    }
+    done(null, payload);
   });
   if (database && !overrides.security) throw new Error('Security configuration required');
   const commerce =

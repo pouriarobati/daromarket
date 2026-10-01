@@ -26,6 +26,10 @@ try {
 }
 const apiProfile = resolve(root, '.local/api.env');
 const apiContents = await readFile(apiProfile, 'utf8');
+if (!/^DARO_TRUST_PROXY_CIDRS=/m.test(apiContents)) {
+  await appendFile(apiProfile, '\nDARO_TRUST_PROXY_CIDRS="127.0.0.1/32,::1/128"\n');
+  console.log('Configured loopback-only trust for the local Storefront gateway.');
+}
 if (!/^DARO_DEV_DISABLE_STAFF_TOTP=/m.test(apiContents)) {
   const separator = apiContents.endsWith('\n') ? '' : '\n';
   await appendFile(apiProfile, separator + 'DARO_DEV_DISABLE_STAFF_TOTP="true"\n');

@@ -162,6 +162,7 @@ export async function adminProductIds(
 }
 
 export type PurchaseSkuFact = {
+  saleEligibilityStatus: string;
   skuId: string;
   productId: string;
   title: string;
@@ -183,8 +184,9 @@ export async function purchaseSkuFacts(
       sku_code: string;
       sku_status: PurchaseSkuFact['skuStatus'];
       product_status: PurchaseSkuFact['productStatus'];
+      sale_eligibility_status: string;
     }>`select s.id sku_id,s.product_id,p.title,s.code sku_code,s.status sku_status,
-       p.status product_status from sku s join product p on p.id=s.product_id
+       p.status product_status,p.sale_eligibility_status from sku s join product p on p.id=s.product_id
        where s.id in (${sql.join(skuIds)})`.execute(tx)
   ).rows;
   return new Map(
@@ -197,6 +199,7 @@ export async function purchaseSkuFacts(
         skuCode: row.sku_code,
         skuStatus: row.sku_status,
         productStatus: row.product_status,
+        saleEligibilityStatus: row.sale_eligibility_status,
       },
     ]),
   );

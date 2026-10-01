@@ -28,6 +28,27 @@ await test('technical server render expresses availability accessibly', () => {
     }),
   );
 });
+await test('commerce proxy preserves network, cookie multiplicity and cancellation', async () => {
+  const controller = new AbortController();
+  const response = await proxyCommerce(
+    new Request('http://localhost:3000/api/cart', {
+      signal: controller.signal,
+      headers: { 'x-forwarded-for': '192.0.2.15' },
+    }),
+    '/api/v1/storefront/cart',
+    (_url, options) => {
+      assert.equal(new Headers(options?.headers).get('x-forwarded-for'), '192.0.2.15');
+      assert.ok(options?.signal);
+      controller.abort();
+      assert.equal(options.signal.aborted, true);
+      const headers = new Headers();
+      headers.append('set-cookie', 'first=1; Path=/; HttpOnly');
+      headers.append('set-cookie', 'second=2; Path=/; HttpOnly');
+      return Promise.resolve(new Response('{}', { headers }));
+    },
+  );
+  assert.equal(response.headers.getSetCookie().length, 2);
+});
 
 await test('commerce proxy returns a stable 503 problem when the upstream API is unavailable', async () => {
   const unavailableTransport: typeof fetch = () =>

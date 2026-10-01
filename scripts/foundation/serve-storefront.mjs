@@ -1,5 +1,8 @@
 import { createServer } from 'node:http';
 import { spawnCommand, completion, root } from './process.mjs';
+import { createNetworkResolver } from './proxy-network.mjs';
+import { singleFlight } from './single-flight.mjs';
+const clientNetwork = createNetworkResolver(process.env.DARO_STOREFRONT_TRUST_PROXY_CIDRS);
 const port = Number(process.env.PORT ?? 3000),
   internalPort = Number(process.env.DARO_STOREFRONT_INTERNAL_PORT ?? 3002);
 if (
@@ -28,7 +31,7 @@ function requiresBackend(path) {
     !pathname.startsWith('/foundation/')
   );
 }
-async function assertBackendReady() {
+const assertBackendReady = singleFlight(async () => {
   const health = await fetch(new URL('/api/v1/health/ready', apiOrigin), {
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(1500),
@@ -38,7 +41,7 @@ async function assertBackendReady() {
     throw new Error('Backend unavailable');
   }
   await health.body?.cancel();
-}
+});
 const server = createServer((request, response) => {
   void (async () => {
     if (!allowedMethods.has(request.method)) {
@@ -55,6 +58,10 @@ const server = createServer((request, response) => {
     if ((request.method === 'GET' || request.method === 'HEAD') && requiresBackend(path))
       await assertBackendReady();
     const headers = {};
+    headers['x-forwarded-for'] = clientNetwork(
+      request.socket.remoteAddress,
+      request.headers['x-forwarded-for'],
+    );
     for (const name of [
       'accept',
       'accept-language',

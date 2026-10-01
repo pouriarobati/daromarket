@@ -1,7 +1,8 @@
+import { serverCommerceClient } from '../../src/commerce/server';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { createCommerceClient, CommerceError } from '@daromarket/api-client';
+import { CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import { ProductContent, CategoryContent, BrandContent } from '../../src/CommerceDocument';
 import { StorefrontDocumentClient } from '../../src/commerce/StorefrontDocumentClient';
@@ -35,8 +36,7 @@ const load = cache(
     hasSort: boolean,
     hasBrand: boolean,
   ) => {
-    const config = loadStorefrontConfig(),
-      client = createCommerceClient(config.apiOrigin);
+    const client = await serverCommerceClient();
     try {
       const route = await client.call('storefront.route', { query: { path } });
       if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
@@ -102,18 +102,18 @@ async function data(props: Props) {
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  if (loadStorefrontConfig().environment !== 'production')
+  if (loadStorefrontConfig().renderMode === 'client')
     return { title: 'Daromarket local CSR', robots: { index: false, follow: false } };
   const { value } = await data(props);
   return {
     title: value.seo.title,
     description: value.seo.description,
-    robots: { index: value.seo.indexable, follow: true },
+    robots: { index: loadStorefrontConfig().indexable && value.seo.indexable, follow: true },
     alternates: { canonical: loadStorefrontConfig().publicOrigin + value.seo.canonicalPath },
   };
 }
 export default async function Page(props: Props) {
-  if (loadStorefrontConfig().environment !== 'production') {
+  if (loadStorefrontConfig().renderMode === 'client') {
     const { segments } = await props.params;
     const path = publicPath(segments);
     return (

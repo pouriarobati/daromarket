@@ -19,3 +19,18 @@ await test('storefront CSP permits dev tooling without weakening production scri
   assert.doesNotMatch(csp, /upgrade-insecure-requests/);
   assert.throws(() => buildStorefrontCsp('bad nonce', 'production', 'https://media.example.test'));
 });
+
+await test('staging renders the server path independently of indexing', async () => {
+  const { loadStorefrontConfig } = await import('../src/config/server.js');
+  const env = {
+    DARO_ENV: 'production',
+    DARO_API_ORIGIN: 'https://api.example.test',
+    DARO_PUBLIC_ORIGIN: 'https://shop.example.test',
+    DARO_MEDIA_ORIGIN: 'https://media.example.test',
+    DARO_STOREFRONT_INDEXABLE: 'false',
+  };
+  assert.equal(loadStorefrontConfig(env).renderMode, 'server');
+  assert.equal(loadStorefrontConfig(env).indexable, false);
+  assert.equal(loadStorefrontConfig({ DARO_ENV: 'development' }).renderMode, 'server');
+  assert.throws(() => loadStorefrontConfig({ ...env, DARO_STOREFRONT_RENDER_MODE: 'client' }));
+});

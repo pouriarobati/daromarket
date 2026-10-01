@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { HomeContentPreview } from './HomeContentPreview.js';
 import type { components } from '@daromarket/api-client';
 import {
   HOMEPAGE_COMPOSITION_POLICY,
@@ -394,6 +395,12 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
         {preview && (
           <div className="template-sections">
+            {preview.presentation && <HomeContentPreview home={preview.presentation} />}
+            {preview.presentationError && (
+              <p role="alert">
+                بعضی منابع پیش‌نمایش قابل نمایش نیستند؛ وضعیت منابع، تصاویر و مقصدها را بررسی کنید.
+              </p>
+            )}
             <div className="status-row">
               <StatusBadge status={'revision-' + preview.revisionNumber} />
               <span className="status-badge status-badge--draft">{preview.state}</span>

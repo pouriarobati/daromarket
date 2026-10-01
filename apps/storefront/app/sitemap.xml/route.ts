@@ -1,4 +1,5 @@
-import { CommerceError, createCommerceClient } from '@daromarket/api-client';
+import { serverCommerceClient } from '../../src/commerce/server';
+import { CommerceError } from '@daromarket/api-client';
 import { loadStorefrontConfig } from '../../src/config/server';
 import { sitemapIndexXml } from '../../src/seo/sitemap';
 
@@ -18,9 +19,7 @@ function unavailable() {
 export async function GET() {
   const config = loadStorefrontConfig();
   try {
-    const summary = await createCommerceClient(config.apiOrigin).call(
-      'storefront.seo.sitemap.summary',
-    );
+    const summary = await (await serverCommerceClient()).call('storefront.seo.sitemap.summary');
     return new Response(sitemapIndexXml(config.publicOrigin, summary.counts), {
       headers: {
         'content-type': 'application/xml; charset=utf-8',

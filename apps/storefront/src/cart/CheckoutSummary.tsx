@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 
@@ -27,6 +27,7 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState<OrderResult>();
+  const orderKeys = useRef(new Map<string, string>());
 
   async function load() {
     const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id) + '/', {
@@ -50,12 +51,18 @@ export function CheckoutSummary({ id }: { id: string }) {
     setBusy(true);
     setError('');
     try {
+      const signature = id + ':' + attempt.version + ':' + attempt.quote.quoteFingerprint;
+      let key = orderKeys.current.get(signature);
+      if (!key) {
+        key = crypto.randomUUID() + crypto.randomUUID();
+        orderKeys.current.set(signature, key);
+      }
       const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/order/', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'if-match': '"v' + attempt.version + '"',
-          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+          'idempotency-key': key,
         },
         body: JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
       });
@@ -72,7 +79,22 @@ export function CheckoutSummary({ id }: { id: string }) {
     void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
   }, [id]);
 
-  if (!attempt) return <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>;
+  if (!attempt)
+    return (
+      <div>
+        <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>
+        {error && (
+          <button
+            type="button"
+            onClick={() =>
+              void load().catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
+            }
+          >
+            تلاش دوباره
+          </button>
+        )}
+      </div>
+    );
   if (order)
     return (
       <section className="checkout-summary">
@@ -92,6 +114,22 @@ export function CheckoutSummary({ id }: { id: string }) {
   return (
     <section className="checkout-summary" aria-labelledby="checkout-summary-title" aria-busy={busy}>
       <PurchaseProgress active="delivery" />
+      {error && (
+        <div role="alert" className="ui-feedback ui-feedback--warning">
+          <p>{error}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void load()
+                .then(() => setError(''))
+                .catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
+            }
+          >
+            بررسی دوباره اطلاعات
+          </button>
+        </div>
+      )}
       <header>
         <div>
           <h1 id="checkout-summary-title">خلاصه فرایند خرید</h1>

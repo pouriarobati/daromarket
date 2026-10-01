@@ -37,7 +37,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /workspace/apps/storefront/.next/standalone ./apps/storefront/.next/standalone
 COPY --from=build --chown=node:node /workspace/apps/storefront/.next/static ./apps/storefront/.next/standalone/apps/storefront/.next/static
 COPY --from=build --chown=node:node /workspace/apps/storefront/public ./apps/storefront/.next/standalone/apps/storefront/public
-COPY --from=build --chown=node:node /workspace/scripts/foundation/process.mjs /workspace/scripts/foundation/serve-storefront.mjs ./scripts/foundation/
+COPY --from=build --chown=node:node /workspace/scripts/foundation/process.mjs /workspace/scripts/foundation/serve-storefront.mjs /workspace/scripts/foundation/proxy-network.mjs /workspace/scripts/foundation/single-flight.mjs ./scripts/foundation/
 USER node
 EXPOSE 3000
 CMD ["node", "scripts/foundation/serve-storefront.mjs"]

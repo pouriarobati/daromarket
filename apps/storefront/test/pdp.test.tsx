@@ -160,3 +160,25 @@ await test('PDP rejects malformed essential identity and unsupported SKU shape',
     /InvalidProductPageSkuShape/,
   );
 });
+
+await test('PDP uses the server cart eligibility decision', () => {
+  const selling = { minor: '12350', currency: 'IRR', unit: 'rial', scale: 0 } as const;
+  const denied = render(
+    withOffer({
+      selling,
+      availability: 'available',
+      cartEligible: false,
+      saleEligibilityStatus: 'restricted',
+    }),
+  );
+  assert.match(denied, /<button type="button" disabled="">/);
+  const allowed = render(
+    withOffer({
+      selling,
+      availability: 'available',
+      cartEligible: true,
+      saleEligibilityStatus: 'approved',
+    }),
+  );
+  assert.doesNotMatch(allowed, /<button type="button" disabled="">/);
+});

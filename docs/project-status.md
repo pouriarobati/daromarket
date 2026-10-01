@@ -1,8 +1,18 @@
 # Project status
 
-Updated: 2026-09-24.
+Updated: 2026-09-29.
 
 ## Current Phase
+
+The latest implementation record is [Phase 44 — Deployment, Monitoring & Observability](implementation/phase-44-deployment-monitoring-observability.md), marked **implemented**. This status reconciliation does not certify a production deployment or rerun historical tests. The repository has progressed beyond Phase 16 into commerce and operational capabilities; the older summaries below are preserved as historical evidence.
+
+Implemented scope includes [Cart/Checkout](implementation/phase-31-cart-checkout-domain.md), [Order/inventory reservations](implementation/phase-32-order-inventory-reservation.md), [Payment state machine/provider boundary](implementation/phase-33-payment-state-machine.md), [cancellation/refund](implementation/phase-34-cancellation-refund.md), [customer OTP/accounts](implementation/phase-35-customer-auth-account.md), [shipping](implementation/phase-36-shipping-delivery-model.md), and [supported legacy SEO mappings](implementation/phase-42-seo-migration-cutover.md), alongside Admin/Storefront productization. Provider-neutral payment code does not establish a configured live PSP or authorization for real capture.
+
+**Next gate: evidence-backed production readiness, within separately authorized task scope.** All eight Class-D entries in the [launch blocker registry](deployment/launch-blockers.json) remain open. Production provider/configuration, business-policy closure, migration/cutover, and actual operational validation remain gated. No next implementation phase or deployment is automatically authorized.
+
+Validation remains scope-specific: [Phase 41](implementation/phase-41-full-commerce-e2e.md) records explicit system-Chrome E2E, [Phase 42](implementation/phase-42-seo-migration-cutover.md) records Storefront test-harness errors, and [Phase 43](implementation/phase-43-production-hardening.md)/[Phase 44](implementation/phase-44-deployment-monitoring-observability.md) record their targeted hardening/operational checks. Do not infer an all-suite current PASS. The 2026-09-29 review ran repository integrity successfully; the active Node was 24.12.0 versus required 24.21.0, so runtime suites were not rerun. This update changes documentation only.
+
+## Historical phase status (through Phase 16)
 
 Phase 16: **In Progress — Admin + Storefront Productization; owner-independent Catalog/Merchandising refinement PASS.** Owner-supplied Snapp Express panel screenshots remain the approved Admin IA/interaction-density reference, not a pixel-copy target. Admin uses a physically right-fixed RTL Sidebar and independent top-level Homepage Management, Product Collections, Banner Management, Banner Lists and Landing Management destinations. Product onboarding now requires an initial Toman price and optionally accepts description, Brand and Subcategory while creating Product + SKU + exact Pricing timeline through application boundaries. Taxonomy creation is explicit: کتگوری is root-only, ساب‌کتگوری requires an active root parent, both require slugs, and those slugs reserve real public `/product-category/<slug>/` routes; Brand slugs continue through the Brand SEO route flow. Product Collection Create itself now exposes Product search, CSV import, Brand, Category, Subcategory, descendant inclusion, Sort and Discount Range, with the established all-published fallback when no source is chosen. Banner Create/Edit now supports Link or Dynamic destinations, entity search for Product Collection/Brand/Category/Subcategory/Product, and selectable display ratios; Banner Lists are first-class ordered resources and Homepage `banner_list` sections reference them directly. The `home-template` API route is registered and no longer 404s. The Published Homepage Template is the sole source of Homepage content and sequence: Storefront renders only its sections in Admin order and injects no Category/Brand fallback when no template is published. Dynamic Product Collection Banner targets now have a real `/collection/[id]` Storefront route. Validation: workspace lint/boundary checks and typecheck PASS, API unit 12/12 PASS, real integration 7/7 PASS, Storefront tests 48/48 PASS, Storefront/Admin production builds PASS and diff check PASS. See [Admin UI Reference Spec](design/admin-ui-reference-spec.md), [Phase 16 Admin Merchandising](implementation/phase-16-admin-merchandising.md) and [Phase 16 Validation](testing/phase-16-validation.md). **Next gate: authenticated visual-regression review against the supplied Admin reference screenshots plus continued Storefront/Product-detail polish.**
 
@@ -89,7 +99,9 @@ Phase 03 work recorded: [domain ownership/aggregate decisions](domain/domain-map
 
 These are scope-specific evidence and production/feature gates. Phase 04 readiness is **PASS**: repository structure, compatibility method, database tooling/foundational interfaces and first-slice contracts are sufficiently defined. Phase04 compatibility and runtime checks have now passed. Phase 06A.2 canonical specification removes the mockup dependency for separately authorized Storefront foundations; Admin final visuals remain gated.
 
-## Not Started
+## Historical Not Started (Phase 16 snapshot)
+
+The following list is preserved from the earlier status. Later implementation records linked above supersede its claims that Cart, Checkout, Order, Payment and customer authentication are unimplemented; unresolved production approvals still apply.
 
 - Remaining Tax/Checkout/Payment/production/later-feature business approvals; actual named staff provisioning and operational configuration.
 - Commerce domains beyond the completed first Product slice; no Cart, Checkout, Order or Payment implementation.
@@ -98,7 +110,7 @@ These are scope-specific evidence and production/feature gates. Phase 04 readine
 - Source-to-target migration/redirect mapping, production migration or infrastructure configuration.
 - Storefront page implementation through the supported 06B→06G sequence plus Phase 07 product-only Search is complete: foundations, shell subset, Product Discovery, supported PLP, informational PDP, supported Homepage category discovery and SSR Product Search. Advanced Search (suggestions/fuzzy relevance/facets/sort/content), advanced variants, related Products, Home composition/SEO, campaigns/content/trust, Cart/Checkout/Payment and customer capabilities remain separate gates. Screenshot candidates still await human visual-baseline approval; final screenshot-to-source matching remains unavailable.
 
-## Next Gate
+## Historical Next Gate (Phase 16 snapshot)
 
 **Phase 16 productization.** Continue the approved Admin + Storefront productization sequence: complete Admin Catalog/Product-detail/Brand/Category operational UX on the new shell and reporting foundation, then apply the shared visual system to Storefront. Commerce Activation remains the next domain expansion after productization and still requires closure of its unresolved Class-C contracts.
 

@@ -1,16 +1,10 @@
 import type { components } from '@daromarket/api-client';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
 type HomeSection = S['HomeSectionView'];
-type MediaView = S['MediaView'];
-
-function mediaUrl(media: MediaView): string | null {
-  const derivative = [...media.derivatives].sort((a, b) => b.width - a.width)[0];
-  return derivative?.url ?? null;
-}
-
 function SectionHeading({ section }: { section: HomeSection }) {
   return section.title ? (
     <header className="home-section__heading">
@@ -19,7 +13,7 @@ function SectionHeading({ section }: { section: HomeSection }) {
   ) : null;
 }
 
-function BannerSection({ section }: { section: HomeSection }) {
+function BannerSection({ section, primary }: { section: HomeSection; primary: boolean }) {
   if (!section.banners.length) return null;
   const single = section.sectionType === 'mega_banner' || section.sectionType === 'banner';
   return (
@@ -29,17 +23,16 @@ function BannerSection({ section }: { section: HomeSection }) {
     >
       <SectionHeading section={section} />
       <div className={single ? 'home-banners__single' : 'home-banners__list'}>
-        {section.banners.map((banner) => {
-          const src = mediaUrl(banner.media);
-          if (!src) return null;
+        {section.banners.map((banner, index) => {
           const visual = (
-            <img
-              src={src}
-              alt={banner.media.alt}
-              width={banner.media.derivatives[0]?.width}
-              height={banner.media.derivatives[0]?.height}
-              loading={section.sectionType === 'mega_banner' ? 'eager' : 'lazy'}
-              fetchPriority={section.sectionType === 'mega_banner' ? 'high' : 'auto'}
+            <ResponsiveMedia
+              media={banner.media}
+              primary={primary && index === 0}
+              sizes={
+                single
+                  ? '(min-width: 80rem) 78rem, calc(100vw - 2rem)'
+                  : '(min-width: 80rem) 38rem, calc(50vw - 1.5rem)'
+              }
             />
           );
           const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
@@ -58,7 +51,13 @@ function BannerSection({ section }: { section: HomeSection }) {
   );
 }
 
-function ProductCollectionSection({ section }: { section: HomeSection }) {
+function ProductCollectionSection({
+  section,
+  primary,
+}: {
+  section: HomeSection;
+  primary: boolean;
+}) {
   if (!section.products.length) return null;
   const visual = section.collectionVisual;
   const background =
@@ -69,7 +68,7 @@ function ProductCollectionSection({ section }: { section: HomeSection }) {
         : visual?.backgroundType === 'radial_gradient' && visual.gradientFrom && visual.gradientTo
           ? `radial-gradient(circle, ${visual.gradientFrom}, ${visual.gradientTo})`
           : undefined;
-  const leadSrc = visual?.leadMedia ? mediaUrl(visual.leadMedia) : null;
+
   return (
     <section
       className="home-section home-products"
@@ -78,14 +77,22 @@ function ProductCollectionSection({ section }: { section: HomeSection }) {
     >
       <SectionHeading section={section} />
       <ul className="product-grid home-products__grid" role="list">
-        {leadSrc && (
+        {visual?.leadMedia && (
           <li className="home-products__lead">
-            <img src={leadSrc} alt={visual?.leadMedia?.alt ?? section.title ?? ''} loading="lazy" />
+            <ResponsiveMedia
+              media={visual.leadMedia}
+              sizes="(min-width: 64rem) 20rem, 50vw"
+              primary={primary}
+            />
           </li>
         )}
         {section.products.map((product, index) => (
           <li key={product.id}>
-            <ProductCard product={product} requestId="homepage" primary={index === 0} />
+            <ProductCard
+              product={product}
+              requestId="homepage"
+              primary={primary && !visual?.leadMedia && index === 0}
+            />
           </li>
         ))}
       </ul>
@@ -100,18 +107,11 @@ function LandingSection({ section }: { section: HomeSection }) {
       <SectionHeading section={section} />
       <ul className="home-landing-grid" role="list">
         {section.landings.map((landing) => {
-          const src = landing.media ? mediaUrl(landing.media) : null;
           return (
             <li key={landing.id}>
               <a className="home-landing-card" href={landing.targetPath}>
-                {src && (
-                  <img
-                    src={src}
-                    alt={landing.media?.alt ?? landing.title}
-                    width={landing.media?.derivatives[0]?.width}
-                    height={landing.media?.derivatives[0]?.height}
-                    loading="lazy"
-                  />
+                {landing.media && (
+                  <ResponsiveMedia media={landing.media} sizes="(min-width: 64rem) 25vw, 50vw" />
                 )}
                 <span>
                   <b>{landing.title}</b>
@@ -182,9 +182,9 @@ export function Homepage({ home }: { home: HomePageView }) {
           section.sectionType === 'banner' ||
           section.sectionType === 'banner_list'
         )
-          return <BannerSection key={key} section={section} />;
+          return <BannerSection key={key} section={section} primary={index === 0} />;
         if (section.sectionType === 'product_collection')
-          return <ProductCollectionSection key={key} section={section} />;
+          return <ProductCollectionSection key={key} section={section} primary={index === 0} />;
         if (section.sectionType === 'landing_row')
           return <LandingSection key={key} section={section} />;
         if (section.sectionType === 'brand_row')

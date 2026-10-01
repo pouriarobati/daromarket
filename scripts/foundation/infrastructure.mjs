@@ -36,6 +36,7 @@ async function initialize() {
       .join('\n') + '\n';
   const common = {
     DARO_ENV: 'development',
+    DARO_TRUST_PROXY_CIDRS: '127.0.0.1/32,::1/128',
     DARO_DB_TLS: 'disable',
     DARO_DB_POOL_MAX: '5',
     DARO_HOST: '127.0.0.1',

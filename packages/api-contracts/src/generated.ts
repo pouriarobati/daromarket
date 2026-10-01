@@ -2972,6 +2972,9 @@ export interface components {
             consumerPayable: null;
             /** @constant */
             purchasable: false;
+            /** @description Whether one unit can currently be added to cart. Not a final payable quote or stock guarantee. */
+            cartEligible?: boolean;
+            cartIssues?: ("sale.not_approved" | "price.unavailable" | "inventory.unavailable")[];
             issues: string[];
             selling: components["schemas"]["Money"] | null;
             comparison: components["schemas"]["Money"] | null;
@@ -3181,6 +3184,8 @@ export interface components {
             };
         };
         NavigationView: {
+            /** @description Additional entries exist beyond this bounded response. */
+            truncated?: boolean;
             categories: {
                 /** Format: uuid */
                 id: string;
@@ -3387,6 +3392,8 @@ export interface components {
             evaluatedAt: string;
         };
         BrandFacet: {
+            /** @description Additional entries exist beyond this bounded response. */
+            truncated?: boolean;
             values: {
                 /** Format: uuid */
                 brandId: string;
@@ -3868,6 +3875,8 @@ export interface components {
             items: components["schemas"]["HomeTemplateRevisionSummary"][];
         };
         HomeTemplatePreview: {
+            presentationError?: string;
+            presentation?: components["schemas"]["HomePageView"];
             revisionNumber: string;
             /** @enum {string} */
             state: "draft" | "published" | "superseded";
@@ -4603,6 +4612,8 @@ export interface components {
             reason: string;
         };
         CategoryFacet: {
+            /** @description Additional entries exist beyond this bounded response. */
+            truncated?: boolean;
             values: {
                 /** Format: uuid */
                 categoryId: string;
