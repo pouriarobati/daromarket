@@ -71,34 +71,152 @@ function WorkQueue({
   );
 }
 
-export function OverviewDashboard() {
+export function OverviewDashboard({ capabilities }: { capabilities: string[] }) {
+  const analyticsCaps = ['catalog.product.read', 'pricing.read', 'inventory.read', 'seo.read'];
+  const canAnalytics = analyticsCaps.every((code) => capabilities.includes(code));
+  const canMarketing = [
+    'catalog.product.read',
+    'catalog.brand.read',
+    'catalog.category.read',
+    'seo.read',
+  ].every((code) => capabilities.includes(code));
+  const [data, setData] = useState<S['AnalyticsDashboard']>();
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!canAnalytics) return;
+    void api
+      .call('admin.reporting.analytics')
+      .then(setData, () => setError('دریافت خلاصه عملکرد انجام نشد.'));
+  }, [canAnalytics]);
+
   return (
     <>
       <PageHeader
-        title="داشبورد"
-        description="مرکز عملیات دارومارکت؛ کاتالوگ، فروش، رفتار کاربران، Discovery و SEO از اینجا پایش می‌شود."
+        title="داشبورد مدیریت"
+        description="نمای سریع عملیات روزانه دارومارکت؛ KPIهای واقعی فروش و کاتالوگ در کنار ورودی مستقیم به ابزارهای اصلی."
         action={
-          <Link className="button button--primary" to="/catalog/products">
-            مدیریت محصولات
-          </Link>
+          capabilities.includes('catalog.product.read') ? (
+            <Link className="button button--primary" to="/catalog/products">
+              مدیریت محصولات
+            </Link>
+          ) : undefined
         }
       />
+
+      {canAnalytics && !data && (
+        <div className="dashboard-loading" role={error ? 'alert' : 'status'}>
+          {error || 'در حال دریافت خلاصه عملکرد…'}
+        </div>
+      )}
+
+      {data && (
+        <>
+          <div className="metric-grid metric-grid--overview">
+            <Metric
+              label="سفارش ۷ روز"
+              value={data.orders7d}
+              hint="بر اساس سفارش‌های ثبت‌شده"
+            />
+            <Metric
+              label="فروش ۷ روز"
+              value={toman(data.revenue7dIrr)}
+              hint="درآمد قطعی ثبت‌شده"
+              tone="good"
+            />
+            <Metric
+              label="Conversion هفت‌روزه"
+              value={formatNumber.format(data.conversionRate7d) + '٪'}
+              hint="Session تا Purchase"
+            />
+            <Metric
+              label="محصول فعال"
+              value={data.activeProducts}
+              hint={formatNumber.format(data.inactiveProducts) + ' محصول غیرفعال'}
+            />
+          </div>
+
+          <div className="dashboard-columns dashboard-columns--overview">
+            <section className="panel-card">
+              <div className="panel-card__heading">
+                <div>
+                  <h2>سلامت فروشگاه</h2>
+                  <p>وضعیت فعلی Catalog، Pricing و Inventory.</p>
+                </div>
+                <Link to="/analytics">جزئیات آنالیتیکس</Link>
+              </div>
+              <dl className="compact-stats">
+                <div>
+                  <dt>SKU فعال</dt>
+                  <dd>{formatNumber.format(data.skusEnabled)}</dd>
+                </div>
+                <div>
+                  <dt>SKU دارای قیمت جاری</dt>
+                  <dd>{formatNumber.format(data.skusWithCurrentPrice)}</dd>
+                </div>
+                <div>
+                  <dt>SKU دارای موجودی</dt>
+                  <dd>{formatNumber.format(data.skusInStock)}</dd>
+                </div>
+                <div>
+                  <dt>موجودی قابل ارائه</dt>
+                  <dd>{formatNumber.format(data.availableUnits)}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="panel-card">
+              <div className="panel-card__heading">
+                <div>
+                  <h2>عملکرد امروز</h2>
+                  <p>Snapshot کوتاه برای تصمیم‌های روزانه.</p>
+                </div>
+              </div>
+              <dl className="compact-stats">
+                <div>
+                  <dt>فروش امروز</dt>
+                  <dd>{toman(data.revenueTodayIrr)}</dd>
+                </div>
+                <div>
+                  <dt>AOV سی‌روزه</dt>
+                  <dd>{toman(data.aov30dIrr)}</dd>
+                </div>
+                <div>
+                  <dt>Session هفت‌روزه</dt>
+                  <dd>{formatNumber.format(data.sessions7d)}</dd>
+                </div>
+                <div>
+                  <dt>Purchase هفت‌روزه</dt>
+                  <dd>{formatNumber.format(data.purchases7d)}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </>
+      )}
+
       <div className="dashboard-launch-grid">
-        <Link className="launch-card" to="/analytics">
-          <span className="launch-card__eyebrow">Commerce & Product</span>
-          <b>داشبورد آنالیتیکس</b>
-          <span>فروش، Conversion، Catalog، Pricing و Inventory</span>
-        </Link>
-        <Link className="launch-card" to="/marketing">
-          <span className="launch-card__eyebrow">Growth & Discovery</span>
-          <b>داشبورد مارکتینگ</b>
-          <span>Search، SEO، CTR، Campaign و Merchandising</span>
-        </Link>
-        <Link className="launch-card" to="/catalog/products">
-          <span className="launch-card__eyebrow">Catalog</span>
-          <b>مدیریت محصولات</b>
-          <span>محصول، SKU، قیمت، موجودی و وضعیت فعال/غیرفعال</span>
-        </Link>
+        {canAnalytics && (
+          <Link className="launch-card" to="/analytics">
+            <span className="launch-card__eyebrow">Commerce & Product</span>
+            <b>داشبورد آنالیتیکس</b>
+            <span>فروش، Conversion، Catalog، Pricing و Inventory</span>
+          </Link>
+        )}
+        {canMarketing && (
+          <Link className="launch-card" to="/marketing">
+            <span className="launch-card__eyebrow">Growth & Discovery</span>
+            <b>داشبورد مارکتینگ</b>
+            <span>Search، SEO، CTR، Campaign و Merchandising</span>
+          </Link>
+        )}
+        {capabilities.includes('catalog.product.read') && (
+          <Link className="launch-card" to="/catalog/products">
+            <span className="launch-card__eyebrow">Catalog</span>
+            <b>مدیریت محصولات</b>
+            <span>محصول، SKU، قیمت، موجودی و وضعیت فعال/غیرفعال</span>
+          </Link>
+        )}
       </div>
     </>
   );

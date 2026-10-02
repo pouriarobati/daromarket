@@ -1,16 +1,16 @@
 # Project status
 
-Updated: 2026-09-29.
+Updated: 2026-10-02.
 
 ## Current Phase
 
-The latest implementation record is [Phase 44 — Deployment, Monitoring & Observability](implementation/phase-44-deployment-monitoring-observability.md), marked **implemented**. This status reconciliation does not certify a production deployment or rerun historical tests. The repository has progressed beyond Phase 16 into commerce and operational capabilities; the older summaries below are preserved as historical evidence.
+The latest implementation record is [Phase 45 — Admin UI Modernization](implementation/phase-45-admin-ui-modernization.md), marked **implemented** on its feature branch and not deployed. It modernizes the existing Admin shell, shared visual system and root dashboard while preserving current routes, permissions and operational behavior; the dashboard summary consumes the existing real reporting contract rather than synthetic data. This does not certify a production deployment or blanket acceptance of historical phases. The repository has progressed beyond Phase 16 into commerce and operational capabilities; the older summaries below are preserved as historical evidence.
 
 Implemented scope includes [Cart/Checkout](implementation/phase-31-cart-checkout-domain.md), [Order/inventory reservations](implementation/phase-32-order-inventory-reservation.md), [Payment state machine/provider boundary](implementation/phase-33-payment-state-machine.md), [cancellation/refund](implementation/phase-34-cancellation-refund.md), [customer OTP/accounts](implementation/phase-35-customer-auth-account.md), [shipping](implementation/phase-36-shipping-delivery-model.md), and [supported legacy SEO mappings](implementation/phase-42-seo-migration-cutover.md), alongside Admin/Storefront productization. Provider-neutral payment code does not establish a configured live PSP or authorization for real capture.
 
 **Next gate: evidence-backed production readiness, within separately authorized task scope.** All eight Class-D entries in the [launch blocker registry](deployment/launch-blockers.json) remain open. Production provider/configuration, business-policy closure, migration/cutover, and actual operational validation remain gated. No next implementation phase or deployment is automatically authorized.
 
-Validation remains scope-specific: [Phase 41](implementation/phase-41-full-commerce-e2e.md) records explicit system-Chrome E2E, [Phase 42](implementation/phase-42-seo-migration-cutover.md) records Storefront test-harness errors, and [Phase 43](implementation/phase-43-production-hardening.md)/[Phase 44](implementation/phase-44-deployment-monitoring-observability.md) record their targeted hardening/operational checks. Do not infer an all-suite current PASS. The 2026-09-29 review ran repository integrity successfully; the active Node was 24.12.0 versus required 24.21.0, so runtime suites were not rerun. This update changes documentation only.
+Validation remains scope-specific: [Phase 41](implementation/phase-41-full-commerce-e2e.md) records explicit system-Chrome E2E, [Phase 42](implementation/phase-42-seo-migration-cutover.md) records Storefront test-harness errors, and [Phase 43](implementation/phase-43-production-hardening.md)/[Phase 44](implementation/phase-44-deployment-monitoring-observability.md) record their targeted hardening/operational checks. For Phase 45, the repository-local pinned Node 24.21.0/pnpm 12.3.4 toolchain produced Admin lint/typecheck/test/build PASS, a 406.4 KiB entry bundle under the 450 KiB budget, and 12 authenticated installed-Chrome desktop/mobile visual captures with no horizontal overflow. The harness records only the expected pre-login session-check 401. Do not infer an all-suite current PASS.
 
 ## Historical phase status (through Phase 16)
 

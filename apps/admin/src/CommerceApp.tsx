@@ -274,7 +274,7 @@ export function CommerceApp() {
     ) : location.pathname.startsWith('/products/') && id ? (
       <ProductEditor key={id} id={id} capabilities={session.capabilities} />
     ) : (
-      <OverviewDashboard />
+      <OverviewDashboard capabilities={session.capabilities} />
     );
   return (
     <AdminShell
