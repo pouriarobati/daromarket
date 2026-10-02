@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
+import { StorefrontFooter } from './StorefrontFooter.tsx';
 
 function SearchIcon() {
   return (
@@ -59,35 +60,6 @@ function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
         <CartIcon />
         <span>سبد خرید</span>
       </a>
-    </nav>
-  );
-}
-
-function FooterNavigation({ currentPath }: { currentPath?: string | undefined }) {
-  return (
-    <nav aria-label="راهبری پایین صفحه">
-      <ul className="shell-links" role="list">
-        <li>
-          <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
-            خانه
-          </a>
-        </li>
-        <li>
-          <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
-            جستجو
-          </a>
-        </li>
-        <li>
-          <a href="/cart" aria-current={currentPath === '/cart' ? 'page' : undefined}>
-            سبد خرید
-          </a>
-        </li>
-        <li>
-          <a href="/account" aria-current={currentPath === '/account' ? 'page' : undefined}>
-            حساب کاربری
-          </a>
-        </li>
-      </ul>
     </nav>
   );
 }
@@ -153,20 +125,7 @@ export function StorefrontShell({
         {children}
       </main>
 
-      <footer className="shell-footer">
-        <div className="ui-container shell-footer-content">
-          <div className="shell-footer__brand">
-            <span className="shell-brand__mark" aria-hidden="true">
-              د
-            </span>
-            <div>
-              <p>دارومارکت</p>
-              <small>نسل جدید تجربه دارومارکت</small>
-            </div>
-          </div>
-          <FooterNavigation currentPath={currentPath} />
-        </div>
-      </footer>
+      <StorefrontFooter currentPath={currentPath} />
     </div>
   );
 }

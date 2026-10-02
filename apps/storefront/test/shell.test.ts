@@ -22,7 +22,19 @@ await test('shell supplies landmarks, early skip target and only verified route 
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(
     new Set(destinations),
-    new Set(['#main-content', '/', '/cart', '/account', '/search']),
+    new Set([
+      '#main-content',
+      '#footer-contact',
+      '/',
+      '/cart',
+      '/account',
+      '/account#orders',
+      '/search',
+      'mailto:info@daromarket.com',
+      'tel:+985143344359',
+      'tel:+989337735451',
+      'https://trustseal.enamad.ir/?id=57633&amp;Code=jBvEnopWwjrbhAHStPfd',
+    ]),
   );
   assert.doesNotMatch(html, /class="shell-mobile-nav"|class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);
@@ -33,7 +45,7 @@ await test('current Home state is server-known and never incorrectly marks Produ
     const html = renderToStaticMarkup(
       createElement(StorefrontShell, { currentPath: path, children: 'content' }),
     );
-    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 2 : 0);
+    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 1 : 0);
   }
 });
 await test('shell preserves page-owned headings, scoped ProductCard Toman and PDP behavior', () => {

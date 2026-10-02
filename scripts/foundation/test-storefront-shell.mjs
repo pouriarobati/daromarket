@@ -270,7 +270,20 @@ try {
     const hrefs = await page
       .locator('header a, footer a')
       .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-    assert.ok(hrefs.every((href) => ['/', '/#categories'].includes(href)));
+    const verifiedShellDestinations = new Set([
+      '/',
+      '/#categories',
+      '/search',
+      '/cart',
+      '/account',
+      '/account#orders',
+      '#footer-contact',
+      'mailto:info@daromarket.com',
+      'tel:+985143344359',
+      'tel:+989337735451',
+      'https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd',
+    ]);
+    assert.ok(hrefs.every((href) => verifiedShellDestinations.has(href)));
     assert.equal(await page.locator('header [aria-current=page]').count(), path === '/' ? 1 : 0);
     if (path === '/product/') {
       const mainText = await page.locator('main').innerText();
