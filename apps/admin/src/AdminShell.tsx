@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router';
+import { GlobalAdminSearch } from './GlobalAdminSearch.js';
 import { NotificationBell } from './NotificationBell.js';
 
 type ShellProps = {
@@ -230,10 +231,7 @@ function NavSection({
 
 export function AdminShell({ children, capabilities, onLogout, failure }: ShellProps) {
   const [open, setOpen] = useState(false);
-  const [navQuery, setNavQuery] = useState('');
-  const searchRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
-  const navigate = useNavigate();
   const can = (code?: string) => !code || capabilities.includes(code);
   const analyticsCaps = ['catalog.product.read', 'pricing.read', 'inventory.read', 'seo.read'];
   const marketingCaps = [
@@ -261,31 +259,15 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
 
   useEffect(() => {
     setOpen(false);
-    setNavQuery('');
   }, [location.pathname]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape' && open) setOpen(false);
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      }
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
-
-  function submitQuickNavigation(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const normalized = navQuery.trim().toLocaleLowerCase('fa-IR');
-    if (!normalized) return;
-    const target = availableQuickRoutes.find((route) =>
-      route.label.toLocaleLowerCase('fa-IR').includes(normalized),
-    );
-    if (target) void navigate(target.to);
-  }
 
   async function toggleFullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -467,29 +449,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             </div>
           </div>
 
-          <form className="admin-command-search" role="search" onSubmit={submitQuickNavigation}>
-            <span className="admin-command-search__icon" aria-hidden="true">
-              ⌕
-            </span>
-            <input
-              ref={searchRef}
-              type="search"
-              list="admin-quick-routes"
-              value={navQuery}
-              onChange={(event) => setNavQuery(event.target.value)}
-              placeholder="جست‌وجوی سریع در صفحات پنل…"
-              aria-label="جست‌وجوی سریع در صفحات پنل"
-            />
-            <datalist id="admin-quick-routes">
-              {availableQuickRoutes.map((route) => (
-                <option key={route.to} value={route.label} />
-              ))}
-            </datalist>
-            <kbd>Ctrl K</kbd>
-            <button type="submit" aria-label="باز کردن صفحه">
-              ↵
-            </button>
-          </form>
+          <GlobalAdminSearch capabilities={capabilities} routes={quickRoutes} />
 
           <div className="admin-topbar__actions">
             <NotificationBell />
