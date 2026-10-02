@@ -171,10 +171,6 @@ body {
   color: var(--color-text-secondary);
 }
 
-.shell-mobile-nav {
-  display: none;
-}
-
 /* Homepage */
 .home {
   gap: clamp(2rem, 4vw, 4rem);
@@ -799,57 +795,12 @@ body {
     display: none;
   }
 
-  .shell-mobile-nav {
-    position: fixed;
-    z-index: var(--layer-mobile-nav);
-    inset-inline: 0;
-    inset-block-end: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-block-size: calc(var(--layout-mobile-nav-min) + env(safe-area-inset-bottom, 0px));
-    padding: 0.35rem max(0.5rem, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px)
-      max(0.5rem, env(safe-area-inset-right, 0px));
-    border-block-start: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
-    background: color-mix(in srgb, var(--color-surface) 97%, transparent);
-    box-shadow: 0 -8px 28px rgb(15 23 42 / 7%);
-    backdrop-filter: blur(14px);
-  }
-
-  .shell-mobile-nav a {
-    display: grid;
-    min-block-size: 3.55rem;
-    place-items: center;
-    align-content: center;
-    gap: 0.15rem;
-    border-radius: 0.75rem;
-    color: var(--color-text-muted);
-    font-size: 0.68rem;
-    font-weight: var(--weight-medium);
-    text-decoration: none;
-  }
-
-  .shell-mobile-nav a[aria-current='page'] {
-    background: var(--color-trust-surface);
-    color: var(--color-brand);
-  }
-
-  .shell-mobile-nav svg {
-    inline-size: 1.3rem;
-    block-size: 1.3rem;
-  }
-
   .shell-main {
-    padding-block-end: calc(var(--layout-mobile-nav-min) + 3rem + env(safe-area-inset-bottom, 0px));
+    padding-block-end: clamp(2.5rem, 8vw, 4rem);
   }
 
   .shell-footer {
-    padding-block-end: calc(
-      var(--layout-mobile-nav-min) + var(--space-6) + env(safe-area-inset-bottom, 0px)
-    );
-  }
-
-  .shell-footer .shell-links {
-    display: none;
+    padding-block-end: max(var(--space-6), env(safe-area-inset-bottom, 0px));
   }
 
   .home__category-grid {
@@ -975,13 +926,6 @@ body {
 
   .checkout-form__actions .ui-button {
     inline-size: 100%;
-  }
-}
-
-@media (hover: hover) {
-  .shell-mobile-nav a:hover {
-    color: var(--color-brand);
-    text-decoration: none;
   }
 }
 

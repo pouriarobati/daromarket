@@ -10,15 +10,6 @@ function SearchIcon() {
   );
 }
 
-function HomeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M3.5 10.5 12 3l8.5 7.5" />
-      <path d="M5.5 9.5V21h13V9.5M9.5 21v-6h5v6" />
-    </svg>
-  );
-}
-
 function CartIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -67,35 +58,6 @@ function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
       >
         <CartIcon />
         <span>سبد خرید</span>
-      </a>
-    </nav>
-  );
-}
-
-function MobilePrimaryNavigation({ currentPath }: { currentPath?: string | undefined }) {
-  return (
-    <nav className="shell-mobile-nav" aria-label="راهبری اصلی موبایل">
-      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
-        <HomeIcon />
-        <span>خانه</span>
-      </a>
-      <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
-        <SearchIcon />
-        <span>جستجو</span>
-      </a>
-      <a
-        href="/cart"
-        aria-current={currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined}
-      >
-        <CartIcon />
-        <span>سبد</span>
-      </a>
-      <a
-        href="/account"
-        aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
-      >
-        <AccountIcon />
-        <span>حساب</span>
       </a>
     </nav>
   );
@@ -190,8 +152,6 @@ export function StorefrontShell({
       <main id="main-content" tabIndex={-1} className="ui-container shell-main">
         {children}
       </main>
-
-      <MobilePrimaryNavigation currentPath={currentPath} />
 
       <footer className="shell-footer">
         <div className="ui-container shell-footer-content">

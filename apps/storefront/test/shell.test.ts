@@ -24,8 +24,7 @@ await test('shell supplies landmarks, early skip target and only verified route 
     new Set(destinations),
     new Set(['#main-content', '/', '/cart', '/account', '/search']),
   );
-  assert.match(html, /class="shell-mobile-nav"/);
-  assert.doesNotMatch(html, /class="shell-mobile-menu"/);
+  assert.doesNotMatch(html, /class="shell-mobile-nav"|class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);
 });
 
@@ -34,7 +33,7 @@ await test('current Home state is server-known and never incorrectly marks Produ
     const html = renderToStaticMarkup(
       createElement(StorefrontShell, { currentPath: path, children: 'content' }),
     );
-    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 3 : 0);
+    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 2 : 0);
   }
 });
 await test('shell preserves page-owned headings, scoped ProductCard Toman and PDP behavior', () => {
