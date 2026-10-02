@@ -667,5 +667,49 @@ export const operationRoutes = {
   "storefront.analytics.events": {
     "method": "POST",
     "path": "/api/v1/storefront/analytics/events"
+  },
+  "admin.staff.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/staff"
+  },
+  "admin.staff.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/staff/{id}"
+  },
+  "admin.staff.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/staff/{id}"
+  },
+  "admin.staff.roles": {
+    "method": "PUT",
+    "path": "/api/v1/admin/staff/{id}/roles"
+  },
+  "admin.staff.disable": {
+    "method": "POST",
+    "path": "/api/v1/admin/staff/{id}/disable"
+  },
+  "admin.role.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/roles"
+  },
+  "admin.role.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/roles"
+  },
+  "admin.role.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/roles/{id}"
+  },
+  "admin.role.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/roles/{id}"
+  },
+  "admin.role.retire": {
+    "method": "POST",
+    "path": "/api/v1/admin/roles/{id}/retire"
+  },
+  "admin.permission.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/permissions"
   }
 } as const;

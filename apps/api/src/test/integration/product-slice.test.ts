@@ -190,6 +190,84 @@ await test(
       assert.ok(Number.isInteger(initialAnalytics.availableUnits));
       assert.ok(Number.isInteger(initialMarketing.activeBrands));
       assert.ok(Number.isInteger(initialMarketing.discoverableProducts));
+
+      await t.test('staff and role access-control lifecycle', async () => {
+        const actorAdminId = (
+          await sql<{
+            id: string;
+          }>`select id from admin_user where principal_id=${principal}`.execute(db)
+        ).rows[0]!.id;
+        for (const code of permissions)
+          await sql`insert into admin_grant_scope(admin_user_id,permission_id,actor_service_code)
+            select ${actorAdminId},id,'integration-access-scope' from permission where code=${code}
+            on conflict(admin_user_id,permission_id) do nothing`.execute(db);
+
+        const initialStaff = await ok(
+          'StaffAccessViewPage',
+          'GET',
+          '/api/v1/admin/staff?limit=100',
+        );
+        assert.ok(initialStaff.items.some((item) => item.principalId === principal));
+
+        const role = await ok('AdminRoleView', 'POST', '/api/v1/admin/roles', {
+          code: 'integration-' + randomUUID().slice(0, 8),
+          name: 'Integration access role',
+          capabilities: ['catalog.product.read'],
+          reason: 'Verify bounded role lifecycle',
+        });
+        assert.deepEqual(role.capabilities, ['catalog.product.read']);
+
+        const targetSeed = randomBytes(20);
+        const targetPrincipal = await provisionStaff(db, security, {
+          identifier: 'target-' + randomUUID().slice(0, 16),
+          displayName: 'Access target',
+          password,
+          totpSeed: targetSeed,
+          enrollmentCode: totp(targetSeed, BigInt(Math.floor(Date.now() / 30000)) - 1n),
+          roles: [],
+          additionalCapabilities: ['staff.read'],
+          grantScope: [],
+          reason: 'Access-control integration target',
+        });
+        const afterProvision = await ok(
+          'StaffAccessViewPage',
+          'GET',
+          '/api/v1/admin/staff?limit=100',
+        );
+        const target = afterProvision.items.find((item) => item.principalId === targetPrincipal);
+        assert.ok(target);
+
+        const assigned = await ok(
+          'StaffAccessView',
+          'PUT',
+          '/api/v1/admin/staff/' + target.id + '/roles',
+          { roleIds: [role.id], reason: 'Verify role assignment' },
+          target.version,
+        );
+        assert.deepEqual(
+          assigned.roles.map((item) => item.id),
+          [role.id],
+        );
+        assert.deepEqual(assigned.capabilities, ['catalog.product.read']);
+
+        const disabled = await ok(
+          'StaffAccessView',
+          'POST',
+          '/api/v1/admin/staff/' + target.id + '/disable',
+          { reason: 'Verify staff disable and session revocation' },
+          assigned.version,
+        );
+        assert.equal(disabled.status, 'disabled');
+
+        const retired = await ok(
+          'AdminRoleView',
+          'POST',
+          '/api/v1/admin/roles/' + role.id + '/retire',
+          { reason: 'Verify safe role retirement' },
+          role.version,
+        );
+        assert.equal(retired.status, 'retired');
+      });
       const analyticsSessionId = randomUUID();
       const analyticsEvents = [
         {
