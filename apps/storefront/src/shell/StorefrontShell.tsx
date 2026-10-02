@@ -10,9 +10,100 @@ function SearchIcon() {
   );
 }
 
-function Navigation({ currentPath, label }: { currentPath?: string | undefined; label: string }) {
+function HomeIcon() {
   return (
-    <nav aria-label={label}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M3.5 10.5 12 3l8.5 7.5" />
+      <path d="M5.5 9.5V21h13V9.5M9.5 21v-6h5v6" />
+    </svg>
+  );
+}
+
+function CartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20 8H6" />
+      <circle cx="9" cy="20" r="1.2" />
+      <circle cx="17" cy="20" r="1.2" />
+    </svg>
+  );
+}
+
+function AccountIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6" />
+    </svg>
+  );
+}
+
+function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
+  return (
+    <nav className="shell-discovery-nav" aria-label="راهبری محصولات">
+      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
+        خانه
+      </a>
+      <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
+        جستجوی محصولات
+      </a>
+    </nav>
+  );
+}
+
+function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
+  return (
+    <nav className="shell-actions" aria-label="حساب و خرید">
+      <a
+        href="/account"
+        aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
+      >
+        <AccountIcon />
+        <span>ورود / حساب</span>
+      </a>
+      <a
+        href="/cart"
+        aria-current={currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined}
+      >
+        <CartIcon />
+        <span>سبد خرید</span>
+      </a>
+    </nav>
+  );
+}
+
+function MobilePrimaryNavigation({ currentPath }: { currentPath?: string | undefined }) {
+  return (
+    <nav className="shell-mobile-nav" aria-label="راهبری اصلی موبایل">
+      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
+        <HomeIcon />
+        <span>خانه</span>
+      </a>
+      <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
+        <SearchIcon />
+        <span>جستجو</span>
+      </a>
+      <a
+        href="/cart"
+        aria-current={currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined}
+      >
+        <CartIcon />
+        <span>سبد</span>
+      </a>
+      <a
+        href="/account"
+        aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
+      >
+        <AccountIcon />
+        <span>حساب</span>
+      </a>
+    </nav>
+  );
+}
+
+function FooterNavigation({ currentPath }: { currentPath?: string | undefined }) {
+  return (
+    <nav aria-label="راهبری پایین صفحه">
       <ul className="shell-links" role="list">
         <li>
           <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
@@ -20,22 +111,17 @@ function Navigation({ currentPath, label }: { currentPath?: string | undefined; 
           </a>
         </li>
         <li>
-          <a
-            href="/cart"
-            aria-current={
-              currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined
-            }
-          >
+          <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
+            جستجو
+          </a>
+        </li>
+        <li>
+          <a href="/cart" aria-current={currentPath === '/cart' ? 'page' : undefined}>
             سبد خرید
           </a>
         </li>
         <li>
-          <a
-            href="/account"
-            aria-current={
-              currentPath === '/account' || currentPath === '/login' ? 'page' : undefined
-            }
-          >
+          <a href="/account" aria-current={currentPath === '/account' ? 'page' : undefined}>
             حساب کاربری
           </a>
         </li>
@@ -89,37 +175,12 @@ export function StorefrontShell({
             <button type="submit">جستجو</button>
           </form>
 
-          <div className="shell-header__nav">
-            <Navigation label="راهبری اصلی" currentPath={currentPath} />
+          <div className="shell-header__actions">
+            <HeaderActions currentPath={currentPath} />
           </div>
-          <div className="shell-mobile-actions">
-            <a
-              className="shell-mobile-actions__cart"
-              href="/cart"
-              aria-label="سبد خرید"
-              aria-current={currentPath === '/cart' ? 'page' : undefined}
-            >
-              سبد
-            </a>
-            <details className="shell-mobile-menu">
-              <summary aria-label="باز کردن منوی اصلی">منو</summary>
-              <nav aria-label="منوی موبایل">
-                <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
-                  خانه
-                </a>
-                <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
-                  جستجو
-                </a>
-                <a
-                  href="/account"
-                  aria-current={
-                    currentPath === '/account' || currentPath === '/login' ? 'page' : undefined
-                  }
-                >
-                  حساب کاربری
-                </a>
-              </nav>
-            </details>
+
+          <div className="shell-header__nav">
+            <DiscoveryNavigation currentPath={currentPath} />
           </div>
         </div>
       </header>
@@ -129,6 +190,8 @@ export function StorefrontShell({
       <main id="main-content" tabIndex={-1} className="ui-container shell-main">
         {children}
       </main>
+
+      <MobilePrimaryNavigation currentPath={currentPath} />
 
       <footer className="shell-footer">
         <div className="ui-container shell-footer-content">
@@ -141,7 +204,7 @@ export function StorefrontShell({
               <small>نسل جدید تجربه دارومارکت</small>
             </div>
           </div>
-          <Navigation label="راهبری پایین صفحه" currentPath={currentPath} />
+          <FooterNavigation currentPath={currentPath} />
         </div>
       </footer>
     </div>

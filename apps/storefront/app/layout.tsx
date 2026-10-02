@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
 import '../src/ui/primitives.css';
-import '../public/functional.css';
 import '../src/shell/shell.css';
 import '../src/product-discovery/product-card.css';
 import '../src/product-discovery/discovery-sort.css';
@@ -13,6 +12,7 @@ import '../src/home/homepage.css';
 import '../src/search/search.css';
 import '../src/cart/cart.css';
 import '../src/account/account.css';
+import '../src/ui/storefront-theme.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

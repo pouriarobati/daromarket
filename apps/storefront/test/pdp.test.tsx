@@ -29,7 +29,7 @@ await test('PDP renders exact Toman base price, availability and purchase-disabl
   assert.doesNotMatch(html, /ریال/);
   assert.match(html, /ناموجود/);
   assert.match(html, /افزودن به سبد خرید/);
-  assert.match(html, /<button type="button" disabled="">/);
+  assert.match(html, /<button[^>]*type="button"[^>]*disabled=""/);
   assert.match(html, /متن اصلی محصول/);
   assert.match(html, /تصویر محصول در دسترس نیست/);
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
@@ -170,7 +170,7 @@ await test('PDP uses the server cart eligibility decision', () => {
       cartEligible: false,
     }),
   );
-  assert.match(denied, /<button type="button" disabled="">/);
+  assert.match(denied, /<button[^>]*type="button"[^>]*disabled=""/);
   const allowed = render(
     withOffer({
       selling,
@@ -178,5 +178,5 @@ await test('PDP uses the server cart eligibility decision', () => {
       cartEligible: true,
     }),
   );
-  assert.doesNotMatch(allowed, /<button type="button" disabled="">/);
+  assert.doesNotMatch(allowed, /<button[^>]*type="button"[^>]*disabled=""/);
 });

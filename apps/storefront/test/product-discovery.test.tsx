@@ -266,6 +266,18 @@ await test('ProductCard keeps availability independent from missing or invalid s
   }
 });
 
+await test('cart-eligible Product exposes the compact purchase action without nesting it in the Product link', () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card({ offer: offer({ cartEligible: true, availability: 'available' }) }),
+    }),
+  );
+  assert.match(html, /cart-action--compact/);
+  assert.match(html, /<button[^>]*>افزودن<\/button>/);
+  assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
+});
+
 await test('zero-stock Product stays discoverable with valid price and no purchase action', () => {
   const html = renderToStaticMarkup(
     createElement(ProductCard, {

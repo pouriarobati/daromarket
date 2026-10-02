@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from './money.ts';
+import { AddToCart } from '../cart/AddToCart.tsx';
 
 type S = components['schemas'];
 type Props = {
@@ -318,10 +319,25 @@ function CommercialFacts({
         >
           {availability.label}
         </span>
-
       </div>
     </div>
   );
+}
+
+function canAddToCart(offer: S['OfferView'] | null): offer is S['OfferView'] {
+  if (
+    offer === null ||
+    offer.cartEligible !== true ||
+    offer.availability !== 'available' ||
+    offer.selling === null
+  )
+    return false;
+  try {
+    formatSellableToman(offer.selling);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function hasSafePath(value: unknown): boolean {
@@ -414,6 +430,9 @@ export function ProductCard({
         </span>
       </a>
       <CommercialFacts offer={product.offer} productId={product.id} requestId={requestId} />
+      {canAddToCart(product.offer) && (
+        <AddToCart skuId={product.offer.skuId} productId={product.id} disabled={false} compact />
+      )}
     </article>
   );
 }

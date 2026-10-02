@@ -8,10 +8,12 @@ export function AddToCart({
   skuId,
   productId,
   disabled,
+  compact = false,
 }: {
   skuId: string;
   productId: string;
   disabled: boolean;
+  compact?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -34,13 +36,22 @@ export function AddToCart({
     }
   }
   return (
-    <div className="cart-action">
-      <button type="button" disabled={disabled || busy} onClick={() => void add()}>
-        {busy ? 'در حال افزودن…' : 'افزودن به سبد خرید'}
+    <div className={compact ? 'cart-action cart-action--compact' : 'cart-action'}>
+      <button
+        className="cart-action__primary"
+        type="button"
+        disabled={disabled || busy}
+        onClick={() => void add()}
+      >
+        {busy ? 'در حال افزودن…' : compact ? 'افزودن' : 'افزودن به سبد خرید'}
       </button>
-      <a href="/cart">مشاهده سبد خرید</a>
+      {!compact && (
+        <a className="cart-action__secondary" href="/cart">
+          مشاهده سبد خرید
+        </a>
+      )}
       {message && (
-        <p role="status" aria-live="polite">
+        <p className="cart-action__message" role="status" aria-live="polite">
           {message}
         </p>
       )}

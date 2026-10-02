@@ -24,8 +24,8 @@ await test('shell supplies landmarks, early skip target and only verified route 
     new Set(destinations),
     new Set(['#main-content', '/', '/cart', '/account', '/search']),
   );
-  assert.match(html, /class="shell-mobile-menu"/);
-  assert.doesNotMatch(html, /class="shell-mobile-nav"/);
+  assert.match(html, /class="shell-mobile-nav"/);
+  assert.doesNotMatch(html, /class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);
 });
 
@@ -61,5 +61,5 @@ await test('shell preserves page-owned headings, scoped ProductCard Toman and PD
   assert.doesNotMatch(pdp, /ریال/);
   assert.match(pdp, /متن اصلی محصول/);
   assert.match(pdp, /افزودن به سبد خرید/);
-  assert.match(pdp, /<button type="button" disabled="">/);
+  assert.match(pdp, /<button[^>]*type="button"[^>]*disabled=""/);
 });
