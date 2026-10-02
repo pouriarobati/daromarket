@@ -39,8 +39,10 @@
 }
 
 .product-card__commercial {
-  min-block-size: 6.6rem;
-  align-content: end;
+  min-block-size: 0;
+  align-content: start;
+  gap: 0.35rem;
+  padding-block-start: 0.65rem;
 }
 
 .product-card__status-row {
@@ -61,7 +63,8 @@
 }
 
 .cart-action--compact {
-  margin-block-start: 0.15rem;
+  margin-block-start: auto;
+  padding-block-start: 0.45rem;
 }
 
 .cart-action--compact .cart-action__primary {
@@ -379,7 +382,7 @@
   }
 
   .product-card__commercial {
-    min-block-size: 6.2rem;
+    min-block-size: 0;
   }
 
   .product-card__title {
