@@ -81,6 +81,9 @@ const AuditLogCenter = lazy(() =>
     default: module.AuditLogCenter,
   })),
 );
+const AccessControl = lazy(() =>
+  import('./AccessControl.js').then((module) => ({ default: module.AccessControl })),
+);
 import {
   AdminFileInput,
   PaginationControls,
@@ -201,6 +204,8 @@ export function CommerceApp() {
       <PricingCenter capabilities={session.capabilities} />
     ) : location.pathname === '/operations/audit' ? (
       <AuditLogCenter />
+    ) : location.pathname === '/access' ? (
+      <AccessControl capabilities={session.capabilities} />
     ) : location.pathname === '/analytics' ? (
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (

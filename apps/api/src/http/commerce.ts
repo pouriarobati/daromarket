@@ -38,6 +38,7 @@ import {
 import { lockDiscovery, publicProductChanged, refreshProduct } from '../workflows/publication.js';
 import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
+import * as adminAccess from '../modules/identity/admin-access.js';
 import * as reporting from '../modules/reporting/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
@@ -276,6 +277,44 @@ export function registerCommerce(
         return { body: await reporting.analytics(tx) };
       case 'admin.reporting.marketing':
         return { body: await reporting.marketing(tx) };
+      case 'admin.staff.list':
+        return { body: await adminAccess.staffList(tx, query, cursor()) };
+      case 'admin.staff.get':
+        return { body: await adminAccess.staffView(tx, id) };
+      case 'admin.staff.update':
+        return {
+          body: await adminAccess.updateStaff(tx, actor, id, expected, input('StaffAccessPatch')),
+        };
+      case 'admin.staff.roles':
+        return {
+          body: await adminAccess.assignStaffRoles(
+            tx,
+            actor,
+            id,
+            expected,
+            input('StaffRoleAssignment'),
+          ),
+        };
+      case 'admin.staff.disable':
+        return {
+          body: await adminAccess.disableStaffUser(tx, actor, id, expected, input('Reason').reason),
+        };
+      case 'admin.role.list':
+        return { body: await adminAccess.roleList(tx, query, cursor()) };
+      case 'admin.role.get':
+        return { body: await adminAccess.roleView(tx, id) };
+      case 'admin.role.create':
+        return { body: await adminAccess.createRole(tx, actor, input('AdminRoleCreate')) };
+      case 'admin.role.update':
+        return {
+          body: await adminAccess.updateRole(tx, actor, id, expected, input('AdminRoleWrite')),
+        };
+      case 'admin.role.retire':
+        return {
+          body: await adminAccess.retireRole(tx, actor, id, expected, input('Reason').reason),
+        };
+      case 'admin.permission.list':
+        return { body: await adminAccess.permissionList(tx) };
       case 'admin.job.list':
         return { body: await operations.jobList(tx, query, cursor()) };
       case 'admin.job.action':

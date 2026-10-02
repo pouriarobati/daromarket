@@ -59,6 +59,10 @@ export function errorText(error: CommerceError) {
       CategorySubtreeNotArchived: 'برای حذف، ابتدا تمام ساب‌کتگوری‌های زیرمجموعه باید آرشیو باشند.',
       CategoryRouteHistoryPreserved:
         'این کتگوری سابقه URL یا Search دارد و برای حفظ تاریخچه قابل حذف دائمی نیست.',
+      RoleCodeExists: 'این کد Role قبلاً ثبت شده است.',
+      RoleStillAssigned: 'این Role هنوز به Staff فعال تخصیص داده شده است.',
+      LastAccessAdminRequired:
+        'این تغییر آخرین مدیر دارای دسترسی مدیریت کاربران و نقش‌ها را حذف می‌کند.',
     } as Record<string, string>
   )[reasonCode];
   if (reasonMessage) return reasonMessage;
