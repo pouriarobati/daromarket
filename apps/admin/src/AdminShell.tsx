@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router';
 import { NotificationBell } from './NotificationBell.js';
 
 type ShellProps = {
@@ -25,6 +25,7 @@ type IconName =
   | 'landing';
 
 type NavItem = { to: string; label: string; capability?: string; icon?: IconName };
+type QuickRoute = { to: string; label: string; capabilities?: string[] };
 
 function NavIcon({ name }: { name: IconName }) {
   const paths: Record<IconName, ReactNode> = {
@@ -123,6 +124,47 @@ function NavIcon({ name }: { name: IconName }) {
   );
 }
 
+const quickRoutes: QuickRoute[] = [
+  { to: '/', label: 'داشبورد' },
+  { to: '/catalog/products', label: 'محصولات', capabilities: ['catalog.product.read'] },
+  { to: '/catalog/brands', label: 'برندها', capabilities: ['catalog.brand.read'] },
+  { to: '/catalog/categories', label: 'کتگوری‌ها', capabilities: ['catalog.category.read'] },
+  { to: '/merchandising/home-template', label: 'مدیریت صفحه اصلی', capabilities: ['content.read'] },
+  { to: '/merchandising/collections', label: 'پروداکت کالکشن‌ها', capabilities: ['content.read'] },
+  { to: '/merchandising/banners', label: 'مدیریت بنرها', capabilities: ['content.read'] },
+  { to: '/merchandising/landings', label: 'مدیریت لندینگ‌ها', capabilities: ['content.read'] },
+  {
+    to: '/analytics',
+    label: 'داشبورد آنالیتیکس',
+    capabilities: ['catalog.product.read', 'pricing.read', 'inventory.read', 'seo.read'],
+  },
+  {
+    to: '/marketing',
+    label: 'داشبورد مارکتینگ',
+    capabilities: [
+      'catalog.product.read',
+      'catalog.brand.read',
+      'catalog.category.read',
+      'seo.read',
+    ],
+  },
+  { to: '/marketing/promotions', label: 'داروتایم', capabilities: ['promotion.read'] },
+  { to: '/orders', label: 'سفارش‌ها', capabilities: ['order.read'] },
+  { to: '/customers', label: 'مشتریان', capabilities: ['customer.read'] },
+  { to: '/payments', label: 'پرداخت‌ها', capabilities: ['payment.read'] },
+  { to: '/shipping', label: 'ارسال و تحویل', capabilities: ['order.read'] },
+  { to: '/inventory/ledger', label: 'Inventory Ledger', capabilities: ['inventory.read'] },
+  { to: '/pricing', label: 'Price History & Scheduled Pricing', capabilities: ['pricing.read'] },
+  {
+    to: '/operations/import-export',
+    label: 'Import / Export Center',
+    capabilities: ['catalog.product.read'],
+  },
+  { to: '/seo', label: 'SEO Control Center', capabilities: ['seo.read'] },
+  { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
+  { to: '/notifications', label: 'Admin Notification Center' },
+];
+
 const catalog: NavItem[] = [
   {
     to: '/catalog/products',
@@ -195,7 +237,10 @@ function NavSection({
 
 export function AdminShell({ children, capabilities, onLogout, failure }: ShellProps) {
   const [open, setOpen] = useState(false);
+  const [navQuery, setNavQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const can = (code?: string) => !code || capabilities.includes(code);
   const analyticsCaps = ['catalog.product.read', 'pricing.read', 'inventory.read', 'seo.read'];
   const marketingCaps = [
@@ -211,19 +256,43 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
     location.pathname.startsWith('/catalog/') || location.pathname.startsWith('/products/');
   const reportsOpen = location.pathname === '/analytics' || location.pathname === '/marketing';
   const daroTimeOpen = location.pathname.startsWith('/marketing/promotions');
+  const availableQuickRoutes = quickRoutes.filter((route) =>
+    (route.capabilities ?? []).every((code) => capabilities.includes(code)),
+  );
+  const currentRouteLabel =
+    [...availableQuickRoutes]
+      .sort((a, b) => b.to.length - a.to.length)
+      .find((route) =>
+        route.to === '/' ? location.pathname === '/' : location.pathname.startsWith(route.to),
+      )?.label ?? 'داشبورد';
 
   useEffect(() => {
     setOpen(false);
+    setNavQuery('');
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape' && open) setOpen(false);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
+
+  function submitQuickNavigation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const normalized = navQuery.trim().toLocaleLowerCase('fa-IR');
+    if (!normalized) return;
+    const target = availableQuickRoutes.find((route) =>
+      route.label.toLocaleLowerCase('fa-IR').includes(normalized),
+    );
+    if (target) void navigate(target.to);
+  }
 
   async function toggleFullscreen() {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -237,10 +306,15 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
       </a>
       <aside id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
         <div className="admin-brand">
-          <span className="admin-brand__wordmark">
-            Daro<span>market</span>
+          <span className="admin-brand__mark" aria-hidden="true">
+            D
           </span>
-          <small>پنل مدیریت دارومارکت</small>
+          <span className="admin-brand__copy">
+            <span className="admin-brand__wordmark">
+              Daro<span>market</span>
+            </span>
+            <small>پنل مدیریت</small>
+          </span>
         </div>
 
         <nav className="admin-nav">
@@ -379,16 +453,46 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
 
       <div className="admin-workspace">
         <header className="admin-topbar">
-          <button
-            className="admin-menu-button"
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-label="باز و بسته کردن منو"
-            aria-expanded={open}
-            aria-controls="admin-sidebar"
-          >
-            <span aria-hidden="true">☰</span>
-          </button>
+          <div className="admin-topbar__primary">
+            <button
+              className="admin-menu-button"
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-label="باز و بسته کردن منو"
+              aria-expanded={open}
+              aria-controls="admin-sidebar"
+            >
+              <span aria-hidden="true">☰</span>
+            </button>
+            <div className="admin-topbar__context">
+              <small>دارومارکت / پنل مدیریت</small>
+              <b>{currentRouteLabel}</b>
+            </div>
+          </div>
+
+          <form className="admin-command-search" role="search" onSubmit={submitQuickNavigation}>
+            <span className="admin-command-search__icon" aria-hidden="true">
+              ⌕
+            </span>
+            <input
+              ref={searchRef}
+              type="search"
+              list="admin-quick-routes"
+              value={navQuery}
+              onChange={(event) => setNavQuery(event.target.value)}
+              placeholder="جست‌وجوی سریع در صفحات پنل…"
+              aria-label="جست‌وجوی سریع در صفحات پنل"
+            />
+            <datalist id="admin-quick-routes">
+              {availableQuickRoutes.map((route) => (
+                <option key={route.to} value={route.label} />
+              ))}
+            </datalist>
+            <kbd>Ctrl K</kbd>
+            <button type="submit" aria-label="باز کردن صفحه">
+              ↵
+            </button>
+          </form>
 
           <div className="admin-topbar__actions">
             <NotificationBell />
@@ -401,6 +505,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             >
               <span aria-hidden="true">⛶</span>
             </button>
+            <span className="admin-topbar__separator" aria-hidden="true" />
             <button type="button" className="admin-topbar__logout" onClick={onLogout}>
               خروج
             </button>
