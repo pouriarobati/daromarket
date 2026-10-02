@@ -64,7 +64,7 @@ await test('PLP empty category is distinct from a product grid', () => {
   });
   assert.match(html, /۰ محصول/);
   assert.match(html, /id="plp-empty-heading">محصولی برای نمایش نیست/);
-  assert.match(html, /هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد/);
+  assert.match(html, /هنوز محصول فعالی در این کتگوری وجود ندارد/);
   assert.doesNotMatch(html, /class="product-grid"/);
   assert.doesNotMatch(html, /aria-label="صفحه‌بندی"/);
 });

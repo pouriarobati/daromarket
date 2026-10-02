@@ -163,7 +163,6 @@ export async function adminProductIds(
 
 export type PurchaseSkuFact = {
   productActive: boolean;
-  saleApproved: boolean;
   skuId: string;
   productId: string;
   title: string;
@@ -184,9 +183,8 @@ export async function purchaseSkuFacts(
       sku_code: string;
       sku_status: PurchaseSkuFact['skuStatus'];
       product_active: boolean;
-      sale_approved: boolean;
     }>`select s.id sku_id,s.product_id,p.title,s.code sku_code,s.status sku_status,
-       p.active product_active,(p.sale_eligibility_status='approved') sale_approved
+       p.active product_active
        from sku s join product p on p.id=s.product_id
        where s.id in (${sql.join(skuIds)})`.execute(tx)
   ).rows;
@@ -200,7 +198,6 @@ export async function purchaseSkuFacts(
         skuCode: row.sku_code,
         skuStatus: row.sku_status,
         productActive: row.product_active,
-        saleApproved: row.sale_approved,
       },
     ]),
   );

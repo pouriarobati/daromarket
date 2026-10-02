@@ -151,13 +151,11 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
               consumerPayable: null,
               purchasable: false,
               cartEligible:
-                purchaseFacts.get(s.id)?.saleApproved === true &&
+                purchaseFacts.get(s.id)?.productActive === true &&
+                s.status === 'enabled' &&
                 price.selling !== null &&
                 stock.get(s.id) === 'available',
               cartIssues: [
-                ...(purchaseFacts.get(s.id)?.saleApproved
-                  ? []
-                  : ['product.sale_restricted' as const]),
                 ...(price.selling ? [] : ['price.unavailable' as const]),
                 ...(stock.get(s.id) === 'available' ? [] : ['inventory.unavailable' as const]),
               ],

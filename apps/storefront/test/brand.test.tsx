@@ -69,7 +69,7 @@ await test('Brand empty state is explicit without a product grid or sort control
     pageInfo: { page: 1, pageSize: 24, total: 0, pageCount: 0 },
   });
   assert.match(html, /محصولی برای نمایش نیست/);
-  assert.match(html, /هنوز محصول منتشرشده‌ای برای این برند وجود ندارد/);
+  assert.match(html, /هنوز محصول فعالی برای این برند وجود ندارد/);
   assert.doesNotMatch(html, /class="product-grid"/);
   assert.doesNotMatch(html, /aria-label="مرتب‌سازی محصولات"/);
 });

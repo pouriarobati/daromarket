@@ -28,8 +28,9 @@ and coupled discovery visibility to unrelated commercial completeness checks.
 5. Archive remains an administrative lifecycle operation and always forces `active=false`.
 6. Missing price, inventory or media does not implicitly deactivate a Product. Those facts affect
    commercial presentation, cart eligibility and data-health reporting instead.
-7. Sale eligibility remains a separate purchase-policy boundary. An active Product may be visible while
-   purchase is restricted; this is not a publication state.
+7. Storefront purchase eligibility is determined by `product.active`, enabled SKU status, a valid current
+   selling price and sufficient available inventory. The legacy `sale_eligibility_status` field is not a
+   Storefront visibility or Cart gate and is not surfaced as an operator workflow.
 8. An active Product must have a canonical active Product route. Writers that cannot establish that
    invariant atomically (the current CSV import format has no route/slug column) create Products inactive
    until an operator assigns a route and activates them.
@@ -40,7 +41,8 @@ and coupled discovery visibility to unrelated commercial completeness checks.
 
 - Operators get a single, predictable visibility toggle.
 - Incomplete but intentionally visible Products can be discovered without a hidden readiness gate.
-- Commercial safety remains enforced by SKU status, pricing, inventory and sale eligibility.
+- Cart safety is enforced by Product activity, SKU status, current pricing and available inventory. Any
+  future regulated-sale policy must be modeled explicitly rather than reusing legacy sale eligibility.
 - Data-health dashboards become important because visibility is no longer a proxy for completeness.
 - Batch import is conservative until the import contract is extended to carry a canonical Product slug
   or atomically reserve a route.

@@ -1391,10 +1391,16 @@ await test(
         ),
       ]);
       assert.deepEqual(concurrent.map((r) => r.statusCode).sort(), [200, 412]);
+      const purchasablePage = await ok(
+        'ProductPage',
+        'GET',
+        '/api/v1/storefront/products/' + product.id,
+      );
+      assert.equal(purchasablePage.skus[0]!.offer.availability, 'available');
       assert.equal(
-        (await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id)).skus[0]!.offer
-          .availability,
-        'available',
+        purchasablePage.skus[0]!.offer.cartEligible,
+        true,
+        'Active + enabled SKU + price + inventory must be cart eligible',
       );
       const ensuredCartResponse = await request(
         'POST',
@@ -1410,25 +1416,15 @@ await test(
       );
       const ensuredCart = ensuredCartResponse.json<Schemas['CartView']>();
       assert.equal(ensuredCart.items.length, 0);
-      const deniedCart = await request(
-        'POST',
-        '/api/v1/storefront/cart/items',
-        { skuId: sku.id, quantity: 1 },
-        ensuredCart.version,
-        { origin: security.publicOrigin },
-      );
-      assert.equal(deniedCart.statusCode, 409, 'unapproved products cannot enter a cart');
-      product = await ok('ProductAdmin', 'GET', ppath);
-      product = await ok(
-        'ProductAdmin',
-        'POST',
-        ppath + '/sale-eligibility',
-        {
-          status: 'approved',
-          reason: 'Isolated test sale approval',
-          policyReference: 'integration-test-only',
-        },
-        product.version,
+      const legacySaleEligibility = (
+        await sql<{ status: string }>`select sale_eligibility_status status from product where id=${product.id}`.execute(
+          db,
+        )
+      ).rows[0]?.status;
+      assert.equal(
+        legacySaleEligibility,
+        'pending_review',
+        'Legacy sale eligibility must not gate storefront purchasing',
       );
       const addedCartResponse = await request(
         'POST',
