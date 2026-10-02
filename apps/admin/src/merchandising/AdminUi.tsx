@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { CommerceError } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
 
 export const operationReason = 'Admin merchandising maintenance';
 
@@ -47,14 +48,18 @@ export function AdminForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [tone, setTone] = useState<FeedbackTone>('info');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage('');
+    setTone('info');
     try {
       await action(new FormData(event.currentTarget));
-      setMessage('ذخیره شد');
+      setTone('success');
+      setMessage('تغییرات با موفقیت ذخیره شد.');
     } catch (error) {
+      setTone('error');
       setMessage(errorMessage(error));
     } finally {
       setBusy(false);
@@ -69,7 +74,7 @@ export function AdminForm({
           {busy ? 'در حال انجام…' : label}
         </button>
       </fieldset>
-      <p role="status">{message}</p>
+      <FeedbackNotice message={message} tone={tone} />
     </form>
   );
 }
@@ -154,11 +159,9 @@ export function SearchToolbar({
         {actions}
         <TableDensityControl />
       </div>
-      {message && (
-        <p className="list-toolbar__message" role="alert">
-          {message}
-        </p>
-      )}
+      <div className="list-toolbar__message">
+        <FeedbackNotice message={message} tone="error" compact />
+      </div>
     </div>
   );
 }
@@ -258,11 +261,9 @@ export function ListFilterToolbar({
         {actions}
         <TableDensityControl />
       </div>
-      {message && (
-        <p className="list-filter-toolbar__message" role="alert">
-          {message}
-        </p>
-      )}
+      <div className="list-filter-toolbar__message">
+        <FeedbackNotice message={message} tone="error" compact />
+      </div>
     </form>
   );
 }
@@ -325,11 +326,7 @@ export function AsyncActionButton({
       <button type="button" className={className} disabled={busy} onClick={() => void run()}>
         {busy ? busyLabel : label}
       </button>
-      {message && (
-        <small className="async-action__error" role="alert">
-          {message}
-        </small>
-      )}
+      <FeedbackNotice message={message} tone="error" compact />
     </span>
   );
 }

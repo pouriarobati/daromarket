@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { CommerceError } from '@daromarket/api-client';
+import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
 export function ActionForm({
   label,
   children,
@@ -13,16 +14,20 @@ export function ActionForm({
 }) {
   const statusId = useId();
   const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState(''),
+    [tone, setTone] = useState<FeedbackTone>('info');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setBusy(true);
     setMessage('');
+    setTone('info');
     try {
       await action(data);
-      setMessage('ذخیره شد');
+      setTone('success');
+      setMessage('تغییرات با موفقیت ذخیره شد.');
     } catch (e) {
+      setTone('error');
       setMessage(
         e instanceof CommerceError ? errorText(e) : 'ارتباط برقرار نشد؛ دوباره تلاش کنید.',
       );
@@ -43,9 +48,7 @@ export function ActionForm({
         {children}
         <button type="submit">{busy ? 'در حال انجام…' : label}</button>
       </fieldset>
-      <p id={statusId} role="status">
-        {message}
-      </p>
+      <FeedbackNotice id={statusId} message={message} tone={tone} />
     </form>
   );
 }
