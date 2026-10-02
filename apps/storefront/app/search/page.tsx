@@ -80,7 +80,7 @@ async function input(props: Props): Promise<SearchInput> {
   if (
     [...query].length > 200 ||
     !/^[1-9][0-9]{0,3}$/.test(pageValue) ||
-    !['', 'priceAsc', 'priceDesc', 'newest'].includes(sort) ||
+    !['', 'priceAsc', 'priceDesc', 'newest', 'bestSelling'].includes(sort) ||
     (brandId && !uuid.test(brandId)) ||
     (categoryId && !uuid.test(categoryId)) ||
     (minPriceToman && !/^[0-9]{1,37}$/.test(minPriceToman)) ||

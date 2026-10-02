@@ -7,7 +7,7 @@ import { productDiscoveryCategory } from './product-discovery.fixture.js';
 
 const render = (
   data: typeof productDiscoveryCategory,
-  sort: '' | 'priceAsc' | 'priceDesc' = '',
+  sort: '' | 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' = '',
   brandId = '',
 ) =>
   renderToStaticMarkup(
@@ -25,7 +25,8 @@ await test('PLP renders localized count and explicit current pagination state', 
     pageInfo: { page: 2, pageSize: 24, total: 125, pageCount: 4 },
   });
   assert.match(html, /۱۲۵ محصول/);
-  assert.match(html, /aria-current="page">صفحه ۲ از ۴/);
+  assert.match(html, /class="progressive-pagination"/);
+  assert.match(html, /نمایش محصولات بیشتر/);
   assert.match(html, /rel="prev" href="\/category\/"/);
   assert.match(html, /rel="next" href="\/category\/\?page=3"/);
   assert.equal((html.match(/<h1/g) ?? []).length, 1);
@@ -40,9 +41,11 @@ await test('PLP price sort is explicit and pagination preserves applied sort', (
     'priceAsc',
   );
   assert.match(html, /aria-label="مرتب‌سازی محصولات"/);
-  assert.match(html, /aria-current="true">قیمت: کم به زیاد/);
+  assert.match(html, /aria-current="true">ارزان‌ترین/);
   assert.match(html, /href="\/category\/">پیش‌فرض/);
-  assert.match(html, /href="\/category\/\?sort=priceDesc">قیمت: زیاد به کم/);
+  assert.match(html, /href="\/category\/\?sort=priceDesc">گران‌ترین/);
+  assert.match(html, /href="\/category\/\?sort=newest">جدیدترین/);
+  assert.match(html, /href="\/category\/\?sort=bestSelling">پرفروش‌ترین/);
   assert.match(html, /rel="prev" href="\/category\/\?sort=priceAsc"/);
   assert.match(html, /rel="next" href="\/category\/\?sort=priceAsc&amp;page=3"/);
 });

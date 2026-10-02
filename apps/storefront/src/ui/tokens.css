@@ -1,6 +1,6 @@
-/* Phase 06B: canonical 06A.2 Recommendations, not recovered pixel values.
-   Recovered requirements: Vazirmatn/self-hosting direction and 44px targets.
-   No verified font asset exists yet; do not add an unverified @font-face. */
+/* Phase 06B foundations.
+   Vazirmatn Variable is self-hosted from the pinned @fontsource package.
+   IRANSansX/IRANSansXV remains a future licensed typography option, not a bundled asset. */
 :root {
   --font-body: Vazirmatn, system-ui, sans-serif;
   --font-latin: var(--font-body);

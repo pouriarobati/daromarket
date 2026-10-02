@@ -125,7 +125,7 @@ export function StorefrontShell({
         {children}
       </main>
 
-      <StorefrontFooter currentPath={currentPath} />
+      <StorefrontFooter />
     </div>
   );
 }

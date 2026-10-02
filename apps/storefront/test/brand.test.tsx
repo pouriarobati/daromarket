@@ -22,7 +22,10 @@ const base: BrandPage = {
   },
 };
 
-const render = (data: BrandPage, sort: '' | 'priceAsc' | 'priceDesc' = '') =>
+const render = (
+  data: BrandPage,
+  sort: '' | 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' = '',
+) =>
   renderToStaticMarkup(
     createElement(BrandContent, {
       data,
@@ -55,9 +58,11 @@ await test('Brand price sort preserves listing URL state', () => {
     'priceDesc',
   );
   assert.match(html, /aria-label="مرتب‌سازی محصولات"/);
-  assert.match(html, /aria-current="true">قیمت: زیاد به کم/);
+  assert.match(html, /aria-current="true">گران‌ترین/);
   assert.match(html, /href="\/brand\/">پیش‌فرض/);
-  assert.match(html, /href="\/brand\/\?sort=priceAsc">قیمت: کم به زیاد/);
+  assert.match(html, /href="\/brand\/\?sort=priceAsc">ارزان‌ترین/);
+  assert.match(html, /href="\/brand\/\?sort=newest">جدیدترین/);
+  assert.match(html, /href="\/brand\/\?sort=bestSelling">پرفروش‌ترین/);
   assert.match(html, /rel="prev" href="\/brand\/\?sort=priceDesc"/);
   assert.match(html, /rel="next" href="\/brand\/\?sort=priceDesc&amp;page=3"/);
 });

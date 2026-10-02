@@ -2,7 +2,7 @@ import type { components } from '@daromarket/api-client';
 import { DiscoverySort, type DiscoveryPriceSort } from '../product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from '../product-discovery/BrandFacet.tsx';
 import { CategoryFacet } from '../product-discovery/CategoryFacet.tsx';
-import { ProductCard } from '../product-discovery/ProductCard.tsx';
+import { ProgressiveProductGrid } from '../product-discovery/ProgressiveProductGrid.tsx';
 import { SearchTelemetry } from './SearchTelemetry.tsx';
 
 type SearchPage = components['schemas']['SearchPage'];
@@ -209,7 +209,7 @@ export function SearchResults({
       {data.queryState === 'results' && (
         <div className="search-page__workspace">
           <aside className="search-page__sidebar" aria-label="فیلترهای جستجو">
-            <details className="search-filter-panel" open>
+            <details className="search-filter-panel">
               <summary>
                 <span>فیلترها</span>
                 <small>{formatFaInteger(activeFilterCount)} فعال</small>
@@ -225,38 +225,29 @@ export function SearchResults({
               ascendingHref={href({ sort: 'priceAsc' })}
               descendingHref={href({ sort: 'priceDesc' })}
               newestHref={href({ sort: 'newest' })}
+              bestSellingHref={href({ sort: 'bestSelling' })}
             />
-            <ul className="product-grid" role="list">
-              {data.items.map((product, index) => (
-                <li key={product.id}>
-                  <ProductCard
-                    product={product}
-                    requestId={requestId}
-                    primary={index === 0}
-                    analyticsContext="search"
-                    analyticsPosition={(page - 1) * data.pageInfo.pageSize + index}
-                    secondaryClickEvent="search_result_click"
-                  />
-                </li>
-              ))}
-            </ul>
-            {pageCount > 1 && (
-              <nav className="search-page__pagination" aria-label="صفحه‌بندی نتایج جستجو">
-                {page > 1 && (
-                  <a rel="prev" href={href({ page: page - 1 })}>
-                    صفحه قبل
-                  </a>
-                )}
-                <span aria-current="page">
-                  صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
-                </span>
-                {page < pageCount && (
-                  <a rel="next" href={href({ page: page + 1 })}>
-                    صفحه بعد
-                  </a>
-                )}
-              </nav>
-            )}
+            <ProgressiveProductGrid
+              initialItems={data.items}
+              initialRequestId={requestId}
+              initialPage={page}
+              pageCount={pageCount}
+              total={total}
+              pageSize={data.pageInfo.pageSize}
+              pageHref={href({ page })}
+              source={{
+                kind: 'search',
+                query: data.query,
+                sort,
+                brandId,
+                categoryId,
+                minPriceToman,
+                maxPriceToman,
+                inStockOnly,
+              }}
+              analyticsContext="search"
+              secondaryClickEvent="search_result_click"
+            />
           </section>
         </div>
       )}

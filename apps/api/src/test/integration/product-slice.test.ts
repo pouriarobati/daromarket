@@ -1190,6 +1190,12 @@ await test(
         assert.match(categoryPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
         const categoryPriceDesc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceDesc');
         assert.equal(categoryPriceDesc.items[0]!.id, highestPricedProductId);
+        const categoryNewest = await ok('CategoryPage', 'GET', plpUrl + '?sort=newest');
+        assert.equal(categoryNewest.pageInfo.total, 24);
+        assert.equal(categoryNewest.items.length, 24);
+        const categoryBestSelling = await ok('CategoryPage', 'GET', plpUrl + '?sort=bestSelling');
+        assert.equal(categoryBestSelling.pageInfo.total, 24);
+        assert.equal(categoryBestSelling.items.length, 24);
         const categoryFacet = categoryPriceDesc.brandFacet.values.find(
           (value) => value.brandId === brand.id,
         );
@@ -1233,6 +1239,10 @@ await test(
         assert.match(brandPriceAsc.seo.canonicalPath, /\?sort=priceAsc$/);
         const brandPriceDesc = await ok('BrandPage', 'GET', brandUrl + '?sort=priceDesc');
         assert.equal(brandPriceDesc.items[0]!.id, highestPricedProductId);
+        const brandNewest = await ok('BrandPage', 'GET', brandUrl + '?sort=newest');
+        assert.equal(brandNewest.pageInfo.total, 24);
+        const brandBestSelling = await ok('BrandPage', 'GET', brandUrl + '?sort=bestSelling');
+        assert.equal(brandBestSelling.pageInfo.total, 24);
 
         const navigation = await ok('NavigationView', 'GET', '/api/v1/storefront/navigation');
         const navigationBrand = navigation.brands.find((item) => item.id === brand.id);
@@ -1381,6 +1391,13 @@ await test(
         assert.equal(searchNewest.items.length, 24);
         assert.ok(searchNewest.items.some((item) => item.id === product.id));
         assert.ok(searchNewest.items.some((item) => item.id === highestPricedProductId));
+        const searchBestSelling = await ok(
+          'SearchPage',
+          'GET',
+          searchSortUrl + '&sort=bestSelling',
+        );
+        assert.equal(searchBestSelling.pageInfo.total, 24);
+        assert.equal(searchBestSelling.items.length, 24);
         const searchEvent = await request(
           'POST',
           '/api/v1/storefront/search/events',
@@ -1686,6 +1703,26 @@ await test(
       ).rows[0]!;
       assert.equal(paymentOrder.payment_status, 'paid');
       assert.equal(paymentOrder.status, 'confirmed');
+      const categoryBestSellingAfterSale = await ok(
+        'CategoryPage',
+        'GET',
+        '/api/v1/storefront/categories/' + category.id + '/page?sort=bestSelling',
+      );
+      assert.equal(categoryBestSellingAfterSale.items[0]!.id, product.id);
+      const brandBestSellingAfterSale = await ok(
+        'BrandPage',
+        'GET',
+        '/api/v1/storefront/brands/' + brand.id + '/page?sort=bestSelling',
+      );
+      assert.equal(brandBestSellingAfterSale.items[0]!.id, product.id);
+      const searchBestSellingAfterSale = await ok(
+        'SearchPage',
+        'GET',
+        '/api/v1/storefront/search/products?q=' +
+          encodeURIComponent(suffix) +
+          '&sort=bestSelling',
+      );
+      assert.equal(searchBestSellingAfterSale.items[0]!.id, product.id);
       const committed = (
         await sql<{ state: string }>`
           select state from inventory_reservation where id=${orderCreated.reservationId}

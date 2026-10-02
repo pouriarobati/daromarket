@@ -13,7 +13,7 @@ export function BrandFacet({ facet, activeBrandId = '', allHref, brandHref }: Pr
   if (!facet.values.length) return null;
   const active = facet.values.find((value) => value.brandId === activeBrandId);
   return (
-    <details className="brand-facet" open={Boolean(active)}>
+    <details className="brand-facet">
       <summary>{active ? `برند: ${active.name}` : 'فیلتر برند'}</summary>
       {facet.truncated && (
         <p>

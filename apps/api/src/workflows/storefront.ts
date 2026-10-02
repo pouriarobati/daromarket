@@ -652,7 +652,7 @@ export async function categoryPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
   brandId?: string,
 ): Promise<Schemas['CategoryPage']> {
   const category = await getCategory(tx, id);
@@ -698,7 +698,7 @@ export async function brandPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
 ): Promise<Schemas['BrandPage']> {
   const brand = await getBrand(tx, id);
   if (brand.status !== 'active') throw new DomainError('ResourceNotFound');
@@ -731,7 +731,7 @@ export async function searchPage(
   config: SecurityConfig,
   page = 1,
   pageSize = 24,
-  sort?: 'priceAsc' | 'priceDesc' | 'newest',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
   brandId?: string,
   categoryId?: string,
   minPriceIrr?: string,
