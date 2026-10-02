@@ -1,0 +1,221 @@
+import { chromium } from '@playwright/test';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  root as projectRoot,
+  assertRuntime,
+  localEnvironment,
+  spawnCommand,
+} from './foundation/process.mjs';
+import { runWorkspace } from './foundation/workspace.mjs';
+import { waitReady, closeChildren } from './foundation/applications.mjs';
+
+assertRuntime();
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const qaApiPort = '3100';
+const qaAdminPort = '4173';
+const baseUrl = 'http://localhost:' + qaAdminPort;
+const updateBaselines = process.argv.includes('--update-baselines');
+const baselineDir = resolve(root, 'apps/admin/test/visual-baselines');
+
+for (const workspace of [
+  'packages/api-contracts',
+  'packages/api-client',
+  'apps/api',
+  'apps/admin',
+]) {
+  await runWorkspace(workspace, 'build');
+}
+
+const testEnvironment = await localEnvironment('test');
+const qaEnvironment = {
+  ...testEnvironment,
+  DARO_ENV: 'development',
+  DARO_DEV_DISABLE_STAFF_TOTP: 'true',
+  DARO_ADMIN_ORIGIN: baseUrl,
+  DARO_API_PORT: qaApiPort,
+};
+const { loadBackendConfig, assertTestDatabase } =
+  await import('../apps/api/dist/config/environment.js');
+const { loadSecurityConfig } = await import('../apps/api/dist/config/security.js');
+const { createDatabase } = await import('../apps/api/dist/foundation/database.js');
+const { provisionReferences } = await import('../apps/api/dist/workflows/provision.js');
+const { provisionStaff } = await import('../apps/api/dist/modules/identity/application.js');
+const { totp } = await import('../apps/api/dist/modules/identity/crypto.js');
+const { permissions } = await import('../apps/api/dist/modules/identity/permissions.js');
+const fixtureConfig = loadBackendConfig(testEnvironment);
+assertTestDatabase(fixtureConfig.database, fixtureConfig.environment);
+const security = loadSecurityConfig(qaEnvironment);
+const database = createDatabase(fixtureConfig.database, () => {});
+const seed = randomBytes(20);
+const password = randomBytes(24).toString('base64url');
+const identifier = 'admin-qa-' + randomUUID().slice(0, 8);
+
+await provisionReferences(database.db, security.publicOrigin);
+await provisionStaff(database.db, security, {
+  identifier,
+  displayName: 'Admin visual QA',
+  password,
+  totpSeed: seed,
+  enrollmentCode: totp(seed, BigInt(Math.floor(Date.now() / 30000)) - 1n),
+  roles: [],
+  additionalCapabilities: [...permissions],
+  grantScope: [],
+  reason: 'Isolated Admin accessibility and visual regression fixture',
+});
+await database.close();
+
+const apiEnv = { ...qaEnvironment };
+apiEnv.DARO_TRUST_PROXY_CIDRS = '127.0.0.1/32,::1/128';
+delete apiEnv.DARO_MIGRATION_DB_URL;
+delete apiEnv.DARO_TEST_MIGRATION_DB_URL;
+const adminEnv = { ...(await localEnvironment('admin')) };
+adminEnv.DARO_ADMIN_PORT = qaAdminPort;
+adminEnv.DARO_API_ORIGIN = 'http://127.0.0.1:' + qaApiPort;
+
+const children = [
+  spawnCommand(process.execPath, ['apps/api/dist/main.js', 'api'], {
+    cwd: projectRoot,
+    env: apiEnv,
+  }),
+  spawnCommand(process.execPath, ['scripts/foundation/serve-admin.mjs'], {
+    cwd: projectRoot,
+    env: adminEnv,
+  }),
+];
+const routes = [
+  { name: 'dashboard', path: '/' },
+  { name: 'products', path: '/catalog/products' },
+  { name: 'home-template', path: '/merchandising/home-template' },
+  { name: 'orders', path: '/orders' },
+  { name: 'jobs', path: '/operations/jobs' },
+];
+
+async function login(page) {
+  await page.goto(baseUrl + '/', { waitUntil: 'networkidle' });
+  await page.getByLabel('شناسه کاربری', { exact: true }).fill(identifier);
+  await page.getByLabel('گذرواژه', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'ادامه ورود', exact: true }).click();
+  const adminLayout = page.locator('.admin-layout');
+  const totpInput = page.getByLabel('کد یک‌بارمصرف', { exact: true });
+  await Promise.race([adminLayout.waitFor(), totpInput.waitFor()]);
+  if (await totpInput.isVisible().catch(() => false)) {
+    await totpInput.fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+    const verifyPromise = page.waitForResponse(
+      (response) => response.url().includes('/api/v1/admin/identity/challenge-verifications'),
+    );
+    await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
+    const verify = await verifyPromise;
+    if (!verify.ok()) throw new Error('Admin QA login verification failed: HTTP ' + verify.status());
+  }
+  await adminLayout.waitFor();
+}
+
+async function auditPage(page, routeName, viewportName) {
+  const issues = await page.evaluate(() => {
+    const problems = [];
+    const ids = new Map();
+    for (const node of document.querySelectorAll('[id]')) {
+      ids.set(node.id, (ids.get(node.id) ?? 0) + 1);
+    }
+    for (const [id, count] of ids) if (count > 1) problems.push('duplicate-id:' + id);
+    for (const image of document.querySelectorAll('img')) {
+      if (!image.hasAttribute('alt')) problems.push('image-missing-alt');
+    }
+
+    const controls = document.querySelectorAll('button,input,select,textarea,a[href]');
+    for (const control of controls) {
+      if (control.matches('[hidden],[aria-hidden="true"]')) continue;
+      const labelledBy = control.getAttribute('aria-labelledby');
+      const labelledText = labelledBy
+        ? labelledBy
+            .split(/\s+/)
+            .map((id) => document.getElementById(id)?.textContent ?? '')
+            .join(' ')
+        : '';
+      const id = control.getAttribute('id');
+      const explicitLabel = id
+        ? (Array.from(document.querySelectorAll('label')).find((label) => label.htmlFor === id)
+            ?.textContent ?? '')
+        : '';
+      const label = [
+        control.getAttribute('aria-label'),
+        labelledText,
+        explicitLabel,
+        control.getAttribute('title'),
+        control.textContent,
+        control instanceof HTMLInputElement ? control.placeholder : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+      if (!label) problems.push('interactive-missing-name:' + control.tagName.toLowerCase());
+    }
+
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+      problems.push('horizontal-overflow');
+    }
+    return problems;
+  });
+  if (issues.length) {
+    throw new Error(routeName + '/' + viewportName + ': ' + issues.join(', '));
+  }
+}
+
+async function screenshot(page, routeName, viewportName) {
+  const filename = routeName + '-' + viewportName + '.png';
+  const target = resolve(baselineDir, filename);
+  if (updateBaselines) {
+    await page.screenshot({ path: target, fullPage: true, animations: 'disabled' });
+    return;
+  }
+  if (!existsSync(target)) throw new Error('Missing visual baseline: ' + filename);
+  const baseline = await readFile(target);
+  const current = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  if (Buffer.compare(baseline, current) !== 0) {
+    await mkdir(resolve(root, 'test-results'), { recursive: true });
+    await writeFile(resolve(root, 'test-results/admin-visual-' + filename), current);
+    throw new Error('Visual regression detected: ' + filename);
+  }
+}
+async function runViewport(browser, viewportName, viewport) {
+  const context = await browser.newContext({
+    viewport,
+    locale: 'fa-IR',
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  const runtimeErrors = [];
+  page.on('pageerror', (error) => runtimeErrors.push(error.message));
+
+  await login(page);
+  for (const route of routes) {
+    await page.goto(baseUrl + route.path, { waitUntil: 'networkidle' });
+    await auditPage(page, route.name, viewportName);
+    await screenshot(page, route.name, viewportName);
+  }
+
+  if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + runtimeErrors.join(' | '));
+  await context.close();
+}
+
+await mkdir(baselineDir, { recursive: true });
+let browser;
+try {
+  await waitReady('http://127.0.0.1:' + qaApiPort + '/api/v1/health/ready', children);
+  await waitReady('http://127.0.0.1:' + qaAdminPort, children);
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  await runViewport(browser, 'desktop', { width: 1440, height: 900 });
+  await runViewport(browser, 'mobile', { width: 390, height: 844 });
+  console.log(
+    updateBaselines
+      ? 'PASS admin accessibility checks and visual baselines updated'
+      : 'PASS admin accessibility and visual regression checks',
+  );
+} finally {
+  if (browser) await browser.close();
+  await closeChildren(children);
+}
