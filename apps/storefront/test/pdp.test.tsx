@@ -168,7 +168,6 @@ await test('PDP uses the server cart eligibility decision', () => {
       selling,
       availability: 'available',
       cartEligible: false,
-      saleEligibilityStatus: 'restricted',
     }),
   );
   assert.match(denied, /<button type="button" disabled="">/);
@@ -177,7 +176,6 @@ await test('PDP uses the server cart eligibility decision', () => {
       selling,
       availability: 'available',
       cartEligible: true,
-      saleEligibilityStatus: 'approved',
     }),
   );
   assert.doesNotMatch(allowed, /<button type="button" disabled="">/);

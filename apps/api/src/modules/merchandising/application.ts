@@ -775,7 +775,7 @@ async function resolveCollectionProductIdsInternal(
         select p.id,
           (select position from product_collection_product e where e.collection_id=${id} and e.product_id=p.id) explicit_position
         from product p
-        where p.status='published'
+        where p.active
           and (${!hasSources} or p.id in (select product_id from sourced))
       )
       select p.id

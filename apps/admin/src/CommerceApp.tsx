@@ -369,6 +369,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                 description: text(d, 'description') || null,
                 brandId: brandId || null,
                 subcategoryId: subcategoryId || null,
+                active: d.get('active') === 'on',
               },
             });
             await navigate('/products/' + created.product.id);
@@ -394,6 +395,10 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               <label className="form-grid__full">
                 توضیحات محصول (اختیاری)
                 <textarea name="description" rows={5} maxLength={4000} />
+              </label>
+              <label className="switch-control form-grid__full">
+                <input type="checkbox" name="active" defaultChecked />
+                <span>فعال در فروشگاه</span>
               </label>
             </div>
           </section>
@@ -760,14 +765,8 @@ function Catalog({
     [categoryNext, setCategoryNext] = useState<string | null>(null),
     [selectedProducts, setSelectedProducts] = useState<Record<string, string>>({}),
     [bulkAction, setBulkAction] = useState<
-      'publish' | 'unpublish' | 'set_brand' | 'set_categories'
-    >(
-      caps.includes('catalog.product.publish')
-        ? 'publish'
-        : caps.includes('catalog.product.unpublish')
-          ? 'unpublish'
-          : 'set_brand',
-    ),
+      'activate' | 'deactivate' | 'set_brand' | 'set_categories'
+    >('activate'),
     [bulkBrandId, setBulkBrandId] = useState(''),
     [bulkCategoryIds, setBulkCategoryIds] = useState<string[]>([]),
     [bulkBusy, setBulkBusy] = useState(false),
@@ -937,7 +936,7 @@ function Catalog({
           <h1>
             {section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'کتگوری‌ها'}
           </h1>
-          <p>مدیریت داده‌های کاتالوگ و آماده‌سازی برای انتشار در فروشگاه.</p>
+          <p>مدیریت محصول، وضعیت فعال/غیرفعال، SKU، قیمت و موجودی فروشگاه.</p>
         </div>
       </div>
       {error && <p role="alert">{error}</p>}
@@ -959,9 +958,7 @@ function Catalog({
         )}
         {section === 'products' &&
           products.length > 0 &&
-          (can('catalog.product.publish') ||
-            can('catalog.product.unpublish') ||
-            can('catalog.product.update')) && (
+          can('catalog.product.update') && (
             <div className="bulk-toolbar">
               <div>
                 <b>عملیات گروهی</b>
@@ -972,16 +969,14 @@ function Catalog({
                 disabled={bulkBusy}
                 onChange={(event) =>
                   setBulkAction(
-                    event.target.value as 'publish' | 'unpublish' | 'set_brand' | 'set_categories',
+                    event.target.value as 'activate' | 'deactivate' | 'set_brand' | 'set_categories',
                   )
                 }
               >
-                {can('catalog.product.publish') && <option value="publish">انتشار</option>}
-                {can('catalog.product.unpublish') && <option value="unpublish">لغو انتشار</option>}
-                {can('catalog.product.update') && <option value="set_brand">تغییر برند</option>}
-                {can('catalog.product.update') && (
-                  <option value="set_categories">تغییر کتگوری‌ها</option>
-                )}
+                <option value="activate">فعال‌سازی</option>
+                <option value="deactivate">غیرفعال‌سازی</option>
+                <option value="set_brand">تغییر برند</option>
+                <option value="set_categories">تغییر کتگوری‌ها</option>
               </select>
               {bulkAction === 'set_brand' && (
                 <select
@@ -1025,10 +1020,7 @@ function Catalog({
                 disabled={
                   bulkBusy ||
                   Object.keys(selectedProducts).length === 0 ||
-                  (bulkAction === 'publish' && !can('catalog.product.publish')) ||
-                  (bulkAction === 'unpublish' && !can('catalog.product.unpublish')) ||
-                  ((bulkAction === 'set_brand' || bulkAction === 'set_categories') &&
-                    !can('catalog.product.update'))
+                  !can('catalog.product.update')
                 }
                 onClick={() => {
                   const items = Object.entries(selectedProducts).map(([id, version]) => ({
@@ -1097,8 +1089,7 @@ function Catalog({
                     />
                   </th>
                   <th>محصول</th>
-                  <th>وضعیت</th>
-                  <th>مجوز فروش</th>
+                  <th>فعال در فروشگاه</th>
                   <th>آخرین تغییر</th>
                   <th>عملیات</th>
                 </tr>
@@ -1126,10 +1117,30 @@ function Catalog({
                       <small>{p.id.slice(0, 8)}</small>
                     </td>
                     <td>
-                      <StatusBadge status={p.status} />
-                    </td>
-                    <td>
-                      <StatusBadge status={p.saleEligibilityStatus} />
+                      <label className="switch-control">
+                        <input
+                          type="checkbox"
+                          checked={p.active}
+                          disabled={!can('catalog.product.update')}
+                          aria-label={(p.active ? 'غیرفعال کردن ' : 'فعال کردن ') + p.title}
+                          onChange={(event) => {
+                            const active = event.target.checked;
+                            void api
+                              .call('admin.product.update', {
+                                params: { id: p.id },
+                                version: p.version,
+                                body: { active },
+                              })
+                              .then((updated) =>
+                                setProducts((current) =>
+                                  current.map((item) => (item.id === updated.id ? updated : item)),
+                                ),
+                              )
+                              .catch(() => setError('تغییر وضعیت محصول انجام نشد.'));
+                          }}
+                        />
+                        <span>{p.active ? 'فعال' : 'غیرفعال'}</span>
+                      </label>
                     </td>
                     <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
                     <td>
@@ -1353,7 +1364,6 @@ function Catalog({
 function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: string[] }) {
   const [product, setProduct] = useState<S['ProductAdmin']>(),
     [skus, setSkus] = useState<S['SkuAdmin'][]>([]),
-    [readiness, setReadiness] = useState<S['Readiness']>(),
     [media, setMedia] = useState<S['MediaUsage'][]>([]),
     [route, setRoute] = useState<S['RouteAdmin'] | null>(null),
     [metadata, setMetadata] = useState<S['MetadataAdmin']>(),
@@ -1367,7 +1377,6 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     if (can('catalog.category.read'))
       setCategories((await api.call('admin.category.list', { query: { limit: 100 } })).items);
     setSkus((await api.call('admin.sku.list', { params })).items);
-    setReadiness(await api.call('admin.product.readiness', { params }));
     if (can('media.read')) setMedia((await api.call('admin.product.media.list', { params })).items);
     if (can('seo.read'))
       try {
@@ -1394,8 +1403,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           </p>
           <h1>{product.title}</h1>
           <div className="status-row">
-            <StatusBadge status={product.status} />
-            <StatusBadge status={product.saleEligibilityStatus} />
+            <StatusBadge status={product.active ? 'active' : 'inactive'} />
           </div>
         </div>
         <button
@@ -1410,7 +1418,6 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
         <a href="#skus">SKUها</a>
         <a href="#media">تصاویر</a>
         {can('seo.read') && <a href="#seo">SEO</a>}
-        <a href="#publishing">انتشار</a>
       </nav>
       <span id="overview" className="section-anchor" />
       {error && <p role="alert">{error}</p>}
@@ -1421,7 +1428,11 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             await api.call('admin.product.update', {
               params,
               version: product.version,
-              body: { title: text(d, 'title'), shortDescription: text(d, 'description') },
+              body: {
+                title: text(d, 'title'),
+                shortDescription: text(d, 'description'),
+                active: d.get('active') === 'on',
+              },
             });
             await refresh();
           }}
@@ -1434,6 +1445,10 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               defaultValue={product.shortDescription ?? ''}
               maxLength={4000}
             />
+          </label>
+          <label className="switch-control">
+            <input type="checkbox" name="active" defaultChecked={product.active} />
+            <span>فعال در فروشگاه</span>
           </label>
         </ActionForm>
       )}
@@ -1765,83 +1780,6 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           )}
         </details>
       )}
-      <section id="publishing" className="editor-section">
-        <h3>آمادگی انتشار</h3>
-        {readiness && (
-          <>
-            <p>{readiness.ready ? 'آماده انتشار' : 'نیازمند تکمیل اطلاعات'}</p>
-            <ul>
-              {readiness.blockingIssues.map((issue) => (
-                <li key={issue.code}>{issue.message}</li>
-              ))}
-              {readiness.warnings.map((issue) => (
-                <li key={issue.code}>{issue.message}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        {can('catalog.product.publish') && (
-          <>
-            <ActionForm
-              label="ثبت وضعیت مجاز بودن فروش"
-              action={async (d) => {
-                await api.call('admin.product.eligibility', {
-                  params,
-                  version: product.version,
-                  body: {
-                    status: text(d, 'eligibility') as S['SaleEligibilityChange']['status'],
-                    reason: text(d, 'reason'),
-                    policyReference: text(d, 'policy'),
-                  },
-                });
-                await refresh();
-              }}
-            >
-              <label>
-                وضعیت
-                <select name="eligibility" defaultValue={product.saleEligibilityStatus}>
-                  <option value="pending_review">در انتظار بررسی</option>
-                  <option value="approved">تأیید شده</option>
-                  <option value="restricted">محدود</option>
-                  <option value="rejected">رد شده</option>
-                </select>
-              </label>
-              <Field name="reason" label="دلیل تصمیم" />
-              <Field name="policy" label="مرجع تصمیم" />
-            </ActionForm>
-            {product.status !== 'published' && (
-              <ActionForm
-                label="انتشار محصول"
-                action={async () => {
-                  await api.call('admin.product.publish', {
-                    params,
-                    version: product.version,
-                    body: { policyVersion: 'product-publish-v1', reason },
-                  });
-                  await refresh();
-                }}
-              >
-                <p>شرایط انتشار در سرور دوباره بررسی می‌شود.</p>
-              </ActionForm>
-            )}
-          </>
-        )}
-        {product.status === 'published' && can('catalog.product.unpublish') && (
-          <ActionForm
-            label="توقف انتشار"
-            action={async () => {
-              await api.call('admin.product.unpublish', {
-                params,
-                version: product.version,
-                body: { reason },
-              });
-              await refresh();
-            }}
-          >
-            <p>محصول از صفحات عمومی خارج می‌شود.</p>
-          </ActionForm>
-        )}
-      </section>
     </>
   );
 }

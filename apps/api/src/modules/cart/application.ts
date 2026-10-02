@@ -122,8 +122,8 @@ export async function readCart(
     const price = priceBySku.get(row.sku_id)!;
     const availableQuantity = available.get(row.sku_id) ?? 0n;
     let issue: Schemas['CartIssueCode'] | null = null;
-    if (fact.productStatus !== 'published' || fact.saleEligibilityStatus !== 'approved')
-      issue = 'product_unpublished';
+    if (!fact.productActive) issue = 'product_inactive';
+    else if (!fact.saleApproved) issue = 'sale_restricted';
     else if (fact.skuStatus !== 'enabled') issue = 'sku_unavailable';
     else if (!price.selling) issue = 'unpriced';
     else if (BigInt(row.quantity) > availableQuantity) issue = 'insufficient_inventory';
@@ -189,12 +189,7 @@ async function assertPurchasable(
   ]);
   const fact = facts.get(skuId);
   const price = prices[0];
-  if (
-    !fact ||
-    fact.productStatus !== 'published' ||
-    fact.skuStatus !== 'enabled' ||
-    fact.saleEligibilityStatus !== 'approved'
-  )
+  if (!fact || !fact.productActive || !fact.saleApproved || fact.skuStatus !== 'enabled')
     throw new DomainError('Conflict', { reasonCode: 'SkuNotPurchasable' });
   if (!price?.selling) throw new DomainError('Conflict', { reasonCode: 'SkuUnpriced' });
   if ((available.get(skuId) ?? 0n) < BigInt(quantity))

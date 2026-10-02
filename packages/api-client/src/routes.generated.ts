@@ -92,14 +92,6 @@ export const operationRoutes = {
     "method": "POST",
     "path": "/api/v1/admin/categories/{id}/activate"
   },
-  "admin.product.publish": {
-    "method": "POST",
-    "path": "/api/v1/admin/products/{id}/publish"
-  },
-  "admin.product.unpublish": {
-    "method": "POST",
-    "path": "/api/v1/admin/products/{id}/unpublish"
-  },
   "admin.product.archive": {
     "method": "POST",
     "path": "/api/v1/admin/products/{id}/archive"
@@ -107,10 +99,6 @@ export const operationRoutes = {
   "admin.product.eligibility": {
     "method": "POST",
     "path": "/api/v1/admin/products/{id}/sale-eligibility"
-  },
-  "admin.product.readiness": {
-    "method": "GET",
-    "path": "/api/v1/admin/products/{id}/publish-readiness"
   },
   "admin.sku.create": {
     "method": "POST",
@@ -675,5 +663,9 @@ export const operationRoutes = {
   "admin.brand.restore": {
     "method": "POST",
     "path": "/api/v1/admin/brands/{id}/restore"
+  },
+  "storefront.analytics.events": {
+    "method": "POST",
+    "path": "/api/v1/storefront/analytics/events"
   }
 } as const;

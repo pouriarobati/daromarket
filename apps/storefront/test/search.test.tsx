@@ -37,7 +37,9 @@ const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '', bran
 
 await test('Search results reuse canonical ProductCard and preserve query pagination', () => {
   const html = render(base);
-  assert.match(html, /۲۶ محصول برای «ويتامين»/);
+  assert.match(html, /۲۶ محصول مطابق جستجو و فیلترهای شما/);
+  assert.match(html, /data-analytics-click-secondary="search_result_click"/);
+  assert.match(html, /data-analytics-context="search"/);
   assert.match(html, /class="product-card"/);
   assert.match(html, /۱٬۲۳۵/);
   assert.match(html, /تومان/);
@@ -90,7 +92,7 @@ await test('Search empty query has explicit recovery state without product grid'
     normalizedQuery: '',
     queryState: 'empty',
   });
-  assert.match(html, /عبارت جستجو را وارد کنید/);
+  assert.match(html, /دنبال چه محصولی هستید؟/);
   assert.match(html, /href="\/"/);
   assert.doesNotMatch(html, /class="product-grid"/);
 });

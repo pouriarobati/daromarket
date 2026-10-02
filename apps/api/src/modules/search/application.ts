@@ -127,13 +127,15 @@ export async function searchProductIds(
     throw new DomainError('ServiceUnavailable');
 
   const titlePrefix = prefixPattern(normalized.primary);
+  const fuzzyEnabled = [...normalized.primary].length >= 3;
   const basePredicate = sql`sd.generation_id=${control.active_generation_id}
     and sd.resource_kind='product' and sd.visible
-    and p.status='published' and r.status='active' and r.kind='product' and r.product_id=p.id
+    and p.active and r.status='active' and r.kind='product' and r.product_id=p.id
     and (
       sd.title_normalized=${normalized.primary}
       or sd.title_normalized like ${titlePrefix} escape '!'
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
+      or (${fuzzyEnabled} and similarity(sd.title_normalized,${normalized.primary})>=0.22)
     )`;
   const priceExpr = sql`(
     select min(pp.selling_minor)
@@ -245,9 +247,13 @@ export async function searchProductIds(
           : sql`case
             when sd.title_normalized=${normalized.primary} then 0
             when sd.title_normalized like ${titlePrefix} escape '!' then 1
-            else 2
+            when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+            else 3
           end,
-          ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate})) desc,
+          greatest(
+            ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
+            similarity(sd.title_normalized,${normalized.primary})::double precision
+          ) desc,
           sd.resource_id`;
   const ids = (
     await sql<{ id: string }>`select sd.resource_id id

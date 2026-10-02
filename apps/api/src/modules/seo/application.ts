@@ -118,7 +118,7 @@ async function sitemapTotal(tx: TransactionContext, kind: SitemapKind): Promise<
           await sql<{ total: number }>`select count(*)::int total
             from route_claim r
             join seo_metadata m on m.route_id=r.id and m.indexable
-            join product p on p.id=r.product_id and p.status='published'
+            join product p on p.id=r.product_id and p.active
             where r.status='active' and r.kind='product'`.execute(tx)
         ).rows[0]
       : kind === 'category'
@@ -163,7 +163,7 @@ export async function sitemapRoutes(
           await sql<{ path: string }>`select r.normalized_path path
             from route_claim r
             join seo_metadata m on m.route_id=r.id and m.indexable
-            join product p on p.id=r.product_id and p.status='published'
+            join product p on p.id=r.product_id and p.active
             where r.status='active' and r.kind='product'
             order by r.normalized_path,r.id
             limit ${pageSize} offset ${offset}`.execute(tx)

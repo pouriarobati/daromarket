@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
+import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -67,7 +68,15 @@ export function CheckoutSummary({ id }: { id: string }) {
         body: JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
       });
       if (!response.ok) throw new Error('order');
-      setOrder((await response.json()) as OrderResult);
+      const created = (await response.json()) as OrderResult;
+      setOrder(created);
+      trackStorefrontEvent('checkout_step', {
+        properties: {
+          step: 'order_created',
+          orderId: created.orderId,
+          totalIrr: created.totalIrr,
+        },
+      });
     } catch {
       setError('ثبت سفارش انجام نشد. قیمت و موجودی را دوباره بررسی کنید.');
     } finally {
@@ -222,6 +231,9 @@ export function CheckoutSummary({ id }: { id: string }) {
                     })
                       .then(async (response) => {
                         if (!response.ok) throw new Error('shipping');
+                        trackStorefrontEvent('checkout_step', {
+                          properties: { step: 'shipping_selected', rateId: option.rateId },
+                        });
                         await load();
                       })
                       .catch(() => setError('انتخاب روش ارسال انجام نشد.'))

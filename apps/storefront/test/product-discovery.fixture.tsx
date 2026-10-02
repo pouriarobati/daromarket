@@ -5,7 +5,6 @@ const evaluatedAt = '2026-09-17T00:00:00Z';
 const money = (minor: string): S['Money'] => ({ minor, currency: 'IRR', unit: 'rial', scale: 0 });
 const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   skuId: 'sku',
-  saleEligibilityStatus: 'approved',
   priceBasis: 'base_sellable',
   taxStatus: 'not_calculated',
   consumerPayable: null,
@@ -103,7 +102,6 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
       brand: null,
       media: image('broken'),
       offer: offer({
-        saleEligibilityStatus: 'pending_review',
         selling: money('99999999999999999999999999999999999990'),
       }),
     },

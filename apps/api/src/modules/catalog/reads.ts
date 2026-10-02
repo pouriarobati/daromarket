@@ -12,7 +12,7 @@ export async function products(
       value: Schemas['ProductAdmin'];
     }>`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
     'body',body_document,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
-    'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,'status',status,'saleEligibilityStatus',sale_eligibility_status,'createdAt',created_at,'updatedAt',updated_at) as value
+    'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
     from product p where id in (${sql.join(ids)})`.execute(tx)
   ).rows.map((r) => r.value);
 }
@@ -38,7 +38,7 @@ export async function brandProductIds(
   pageSize: number,
   sort?: 'priceAsc' | 'priceDesc',
 ): Promise<{ total: number; ids: string[] }> {
-  const where = sql`p.status='published' and p.brand_id=${brandId}`;
+  const where = sql`p.active and p.brand_id=${brandId}`;
   const total = (
     await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
       tx,
@@ -84,7 +84,7 @@ export async function categoryProductIds(
   brandCounts: Array<{ brandId: string; count: number }>;
 }> {
   if (!categoryIds.length) return { total: 0, ids: [], brandCounts: [] };
-  const baseWhere = sql`p.status='published' and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
+  const baseWhere = sql`p.active and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
   const where = brandId ? sql`${baseWhere} and p.brand_id=${brandId}` : baseWhere;
   const total = (
     await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
@@ -136,7 +136,7 @@ export async function affectedProducts(
   const rows = (
     await sql<{
       id: string;
-    }>`select p.id from product p where status='published' and ${brandId ? sql`brand_id=${brandId}` : categoryIds.length ? sql`exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))` : sql`false`} order by id limit 101`.execute(
+    }>`select p.id from product p where active and ${brandId ? sql`brand_id=${brandId}` : categoryIds.length ? sql`exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))` : sql`false`} order by id limit 101`.execute(
       tx,
     )
   ).rows;
@@ -162,13 +162,13 @@ export async function adminProductIds(
 }
 
 export type PurchaseSkuFact = {
-  saleEligibilityStatus: string;
+  productActive: boolean;
+  saleApproved: boolean;
   skuId: string;
   productId: string;
   title: string;
   skuCode: string;
   skuStatus: 'enabled' | 'disabled' | 'archived';
-  productStatus: 'draft' | 'published' | 'unpublished' | 'archived';
 };
 
 export async function purchaseSkuFacts(
@@ -183,10 +183,11 @@ export async function purchaseSkuFacts(
       title: string;
       sku_code: string;
       sku_status: PurchaseSkuFact['skuStatus'];
-      product_status: PurchaseSkuFact['productStatus'];
-      sale_eligibility_status: string;
+      product_active: boolean;
+      sale_approved: boolean;
     }>`select s.id sku_id,s.product_id,p.title,s.code sku_code,s.status sku_status,
-       p.status product_status,p.sale_eligibility_status from sku s join product p on p.id=s.product_id
+       p.active product_active,(p.sale_eligibility_status='approved') sale_approved
+       from sku s join product p on p.id=s.product_id
        where s.id in (${sql.join(skuIds)})`.execute(tx)
   ).rows;
   return new Map(
@@ -198,8 +199,8 @@ export async function purchaseSkuFacts(
         title: row.title,
         skuCode: row.sku_code,
         skuStatus: row.sku_status,
-        productStatus: row.product_status,
-        saleEligibilityStatus: row.sale_eligibility_status,
+        productActive: row.product_active,
+        saleApproved: row.sale_approved,
       },
     ]),
   );

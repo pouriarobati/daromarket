@@ -49,7 +49,7 @@ export async function ownerFacts(
     return {
       title: p.title,
       description: p.shortDescription,
-      visible: p.status === 'published',
+      visible: p.active,
       version: p.version,
     };
   }
@@ -111,11 +111,12 @@ async function breadcrumb(
 }
 async function facts(tx: TransactionContext, ids: string[], config: SecurityConfig) {
   const products = await catalog.products(tx, ids);
-  if (products.some((p) => p.status !== 'published')) throw new DomainError('ResourceNotFound');
+  if (products.some((p) => !p.active)) throw new DomainError('ResourceNotFound');
   const skus = (await catalog.skus(tx, ids)).filter((s) => s.status === 'enabled'),
     skuIds = skus.map((s) => s.id);
   const priceList = await currentPrices(tx, skuIds),
     prices = new Map(priceList.map((p) => [p.skuId, p])),
+    purchaseFacts = await catalog.purchaseSkuFacts(tx, skuIds),
     promotions = await effectivePromotions(
       tx,
       priceList,
@@ -145,24 +146,22 @@ async function facts(tx: TransactionContext, ids: string[], config: SecurityConf
             options: s.options,
             offer: {
               skuId: s.id,
-              saleEligibilityStatus: p.saleEligibilityStatus,
               priceBasis: 'base_sellable',
               taxStatus: 'not_calculated',
               consumerPayable: null,
               purchasable: false,
               cartEligible:
-                p.saleEligibilityStatus === 'approved' &&
+                purchaseFacts.get(s.id)?.saleApproved === true &&
                 price.selling !== null &&
                 stock.get(s.id) === 'available',
               cartIssues: [
-                ...(p.saleEligibilityStatus === 'approved' ? [] : ['sale.not_approved' as const]),
+                ...(purchaseFacts.get(s.id)?.saleApproved
+                  ? []
+                  : ['product.sale_restricted' as const]),
                 ...(price.selling ? [] : ['price.unavailable' as const]),
                 ...(stock.get(s.id) === 'available' ? [] : ['inventory.unavailable' as const]),
               ],
-              issues: [
-                'checkout.quote_required',
-                ...(p.saleEligibilityStatus === 'approved' ? [] : ['sale.not_approved']),
-              ],
+              issues: ['checkout.quote_required'],
               selling: price.selling,
               comparison: price.comparison,
               promotion: promotions.get(s.id) ?? null,
@@ -354,7 +353,7 @@ async function homeDynamicTargetPaths(
       ownerRoutes(tx, 'category', categoryIds),
     ]);
 
-  const productStatus = new Map(products.map((item) => [item.id, item.status]));
+  const productActive = new Map(products.map((item) => [item.id, item.active]));
   const activeBrandIds = new Set(brands.map((item) => item.id));
   const activeCategoryParents = new Map(categories.map((item) => [item.id, item.parentId]));
 
@@ -367,7 +366,7 @@ async function homeDynamicTargetPaths(
     }
     if (target.targetType === 'product') {
       const route = productRoutes.get(target.targetId);
-      if (productStatus.get(target.targetId) === 'published' && route)
+      if (productActive.get(target.targetId) === true && route)
         result.set(target.key, route.normalized_path);
       continue;
     }

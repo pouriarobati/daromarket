@@ -72,7 +72,7 @@ export function CategoryContent({
           <p>
             {brandId
               ? 'محصولی با این برند در دسته‌بندی پیدا نشد. فیلتر برند را تغییر دهید یا حذف کنید.'
-              : 'هنوز محصول منتشرشده‌ای در این دسته‌بندی وجود ندارد.'}
+              : 'هنوز محصول فعالی در این کتگوری وجود ندارد.'}
           </p>
         </section>
       )}
@@ -132,7 +132,7 @@ export function BrandContent({
       ) : (
         <section className="plp__empty" aria-labelledby="brand-empty-heading">
           <h2 id="brand-empty-heading">محصولی برای نمایش نیست</h2>
-          <p>هنوز محصول منتشرشده‌ای برای این برند وجود ندارد.</p>
+          <p>هنوز محصول فعالی برای این برند وجود ندارد.</p>
         </section>
       )}
       {pageCount > 1 && (

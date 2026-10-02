@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 
 function SearchIcon() {
   return (
@@ -83,7 +84,7 @@ export function StorefrontShell({
               type="search"
               maxLength={200}
               defaultValue={searchQuery}
-              placeholder="جستجوی محصول، برند یا کد SKU"
+              placeholder="محصول، برند یا دسته‌بندی را جستجو کنید"
             />
             <button type="submit">جستجو</button>
           </form>
@@ -91,8 +92,39 @@ export function StorefrontShell({
           <div className="shell-header__nav">
             <Navigation label="راهبری اصلی" currentPath={currentPath} />
           </div>
+          <div className="shell-mobile-actions">
+            <a
+              className="shell-mobile-actions__cart"
+              href="/cart"
+              aria-label="سبد خرید"
+              aria-current={currentPath === '/cart' ? 'page' : undefined}
+            >
+              سبد
+            </a>
+            <details className="shell-mobile-menu">
+              <summary aria-label="باز کردن منوی اصلی">منو</summary>
+              <nav aria-label="منوی موبایل">
+                <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
+                  خانه
+                </a>
+                <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
+                  جستجو
+                </a>
+                <a
+                  href="/account"
+                  aria-current={
+                    currentPath === '/account' || currentPath === '/login' ? 'page' : undefined
+                  }
+                >
+                  حساب کاربری
+                </a>
+              </nav>
+            </details>
+          </div>
         </div>
       </header>
+
+      <StorefrontAnalytics currentPath={currentPath} />
 
       <main id="main-content" tabIndex={-1} className="ui-container shell-main">
         {children}

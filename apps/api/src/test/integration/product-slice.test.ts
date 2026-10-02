@@ -21,7 +21,6 @@ import { startOutbox, claimDeliveries, consumeDelivery } from '../../foundation/
 import { sweepExpiredUploads } from '../../modules/media/application.js';
 import { readTransaction, writeTransaction } from '../../foundation/transaction.js';
 import { createProduct } from '../../modules/catalog/application.js';
-import { publish as publishProduct, lockDiscovery } from '../../workflows/publication.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
@@ -32,7 +31,7 @@ import {
 } from '../../modules/payment/application.js';
 
 await test(
-  'real staff → catalog → S3/Sharp worker → publish → current public facts',
+  'real staff → active catalog → S3/Sharp worker → current public facts',
   { timeout: 120000 },
   async (t) => {
     const config = loadBackendConfig();
@@ -122,8 +121,9 @@ await test(
       url: string,
       body?: object,
       version?: string,
+      headers: Record<string, string> = {},
     ): Promise<Schemas[K]> {
-      const r = await request(method, url, body, version);
+      const r = await request(method, url, body, version, headers);
       assert.ok(
         r.statusCode >= 200 && r.statusCode < 300,
         method + ' ' + url + ' ' + r.statusCode + ' ' + r.json<{ code?: string }>().code,
@@ -190,6 +190,61 @@ await test(
       assert.ok(Number.isInteger(initialAnalytics.availableUnits));
       assert.ok(Number.isInteger(initialMarketing.activeBrands));
       assert.ok(Number.isInteger(initialMarketing.discoverableProducts));
+      const analyticsSessionId = randomUUID();
+      const analyticsEvents = [
+        {
+          eventId: randomUUID(),
+          sessionId: analyticsSessionId,
+          eventType: 'page_view',
+          resourceId: null,
+          path: '/integration-analytics',
+          properties: { route: '/integration-analytics' },
+          occurredAt: new Date().toISOString(),
+        },
+        {
+          eventId: randomUUID(),
+          sessionId: analyticsSessionId,
+          eventType: 'promotion_impression',
+          resourceId: randomUUID(),
+          path: '/integration-analytics',
+          properties: { context: 'integration' },
+          occurredAt: new Date().toISOString(),
+        },
+      ] as const;
+      const acceptedAnalytics = await ok(
+        'StorefrontAnalyticsAccepted',
+        'POST',
+        '/api/v1/storefront/analytics/events',
+        { events: analyticsEvents },
+        undefined,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(acceptedAnalytics.accepted, 2);
+      const replayedAnalytics = await ok(
+        'StorefrontAnalyticsAccepted',
+        'POST',
+        '/api/v1/storefront/analytics/events',
+        { events: analyticsEvents },
+        undefined,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(replayedAnalytics.accepted, 0, 'Analytics ingestion is idempotent by eventId');
+      const analyticsAfterIngest = await ok(
+        'AnalyticsDashboard',
+        'GET',
+        '/api/v1/admin/reporting/analytics',
+      );
+      const marketingAfterIngest = await ok(
+        'MarketingDashboard',
+        'GET',
+        '/api/v1/admin/reporting/marketing',
+      );
+      assert.ok(analyticsAfterIngest.sessions7d >= initialAnalytics.sessions7d + 1);
+      assert.ok(marketingAfterIngest.pageViews7d >= initialMarketing.pageViews7d + 1);
+      assert.ok(
+        marketingAfterIngest.promotionImpressions7d >=
+          initialMarketing.promotionImpressions7d + 1,
+      );
       assert.throws(() => parseStrictJson('{"title":"one","ti\\u0074le":"two"}'));
       assert.equal(
         (await request('POST', '/api/v1/admin/products', '{"title":"one","title":"two"}'))
@@ -461,6 +516,15 @@ await test(
       );
       assert.equal(onboardedInventory.items.length, 1);
       assert.equal(onboardedInventory.items[0]?.onHand, '7');
+      assert.equal(onboarded.product.active, true, 'Product Create defaults to Active');
+      const inactiveOnboarded = await ok(
+        'ProductAdmin',
+        'PATCH',
+        '/api/v1/admin/products/' + onboarded.product.id,
+        { active: false },
+        onboarded.product.version,
+      );
+      assert.equal(inactiveOnboarded.active, false);
       const onboardingFailureTitle = 'Onboarding rollback ' + suffix;
       assert.equal(
         (
@@ -527,18 +591,22 @@ await test(
         (await request('GET', '/api/v1/admin/seo/control?cursor=invalid')).statusCode,
         400,
       );
-      let ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
-      assert.equal(ready.ready, false);
-      assert.ok(ready.blockingIssues.some((r) => r.code === 'sku.active_required'));
-      assert.ok(ready.blockingIssues.some((r) => r.code === 'media.primary_required'));
+      assert.equal(product.active, true, 'New products are active by default');
+      assert.equal(
+        (await request('GET', ppath + '/publish-readiness')).statusCode,
+        404,
+        'Product publish-readiness is no longer part of the Admin contract',
+      );
       const noCategory = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Missing category ' + suffix,
       });
       const bulkFirst = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Bulk first ' + suffix,
+        active: false,
       });
       let bulkSecond = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Bulk second ' + suffix,
+        active: false,
       });
       const bulkBrand = await ok('ProductBulkResult', 'POST', '/api/v1/admin/products/bulk', {
         items: [{ id: bulkFirst.id, version: bulkFirst.version }],
@@ -590,29 +658,22 @@ await test(
         ).statusCode,
         409,
       );
-      assert.ok(
-        (
-          await ok(
-            'Readiness',
-            'GET',
-            '/api/v1/admin/products/' + noCategory.id + '/publish-readiness',
-          )
-        ).blockingIssues.some((r) => r.code === 'category.required'),
-      );
+      assert.equal(noCategory.active, true);
       assert.equal(
         (
           await request(
             'POST',
             ppath + '/publish',
-            { policyVersion: 'product-publish-v1', reason: 'Missing requirements' },
+            { policyVersion: 'product-publish-v1', reason: 'Legacy endpoint removed' },
             product.version,
           )
         ).statusCode,
-        409,
+        404,
       );
       assert.equal(
         (await request('GET', '/api/v1/storefront/products/' + product.id)).statusCode,
-        404,
+        200,
+        'Active Product remains discoverable even before commercial data is complete',
       );
       let sku = await ok(
         'SkuAdmin',
@@ -652,8 +713,6 @@ await test(
         409,
         'Duplicate empty option signature',
       );
-      ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
-      assert.ok(ready.blockingIssues.some((r) => r.code === 'price.required'));
       const policy = await ok('PricingPolicyView', 'GET', '/api/v1/admin/pricing-policy');
       const priceInput = {
         moneyUnitId: policy.moneyUnitId,
@@ -770,60 +829,28 @@ await test(
         },
         meta.metadataVersion,
       );
-      ready = await ok('Readiness', 'GET', ppath + '/publish-readiness');
-      assert.equal(ready.ready, true, 'Zero stock must permit publication');
       product = await ok('ProductAdmin', 'GET', ppath);
-      const key = randomUUID();
-      const publishBody = { policyVersion: 'product-publish-v1', reason: 'Publish test product' };
-      await t.test(
-        'publication failure rolls back lifecycle, audit, projection and event together',
-        async () => {
-          const operationId = randomUUID();
-          await assert.rejects(
-            writeTransaction(db, async (tx) => {
-              await lockDiscovery(tx);
-              await publishProduct(
-                tx,
-                { principalId: principal, serviceCode: null, operationId, requestId: randomUUID() },
-                product.id,
-                product.version,
-                { policyVersion: 'product-publish-v1', reason: 'Controlled rollback' },
-                security.mediaOrigin,
-              );
-              throw new Error('Crash before commit');
-            }),
-            /Crash before commit/,
-          );
-          assert.equal((await ok('ProductAdmin', 'GET', ppath)).status, 'draft');
-          const counts = await sql<{
-            events: string;
-            audits: string;
-            visible: string;
-          }>`select (select count(*)::text from outbox_event where operation_id=${operationId}) events,(select count(*)::text from audit_log where operation_id=${operationId}) audits,(select count(*)::text from search_document where resource_id=${product.id} and visible) visible`.execute(
-            db,
-          );
-          assert.deepEqual(counts.rows[0], { events: '0', audits: '0', visible: '0' });
-        },
+      product = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { active: false },
+        product.version,
       );
-      const publishStarted = performance.now();
-      queryCount = 0;
-      const published = await request('POST', ppath + '/publish', publishBody, product.version, {
-        'idempotency-key': key,
-      });
-      assert.equal(published.statusCode, 200);
-      t.diagnostic(
-        'Publish command: ' +
-          (performance.now() - publishStarted).toFixed(1) +
-          ' ms, ' +
-          queryCount +
-          ' SQL statements.',
+      assert.equal(product.active, false);
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/products/' + product.id)).statusCode,
+        404,
+        'Inactive Product is hidden from Storefront',
       );
-      const replay = await request('POST', ppath + '/publish', publishBody, product.version, {
-        'idempotency-key': key,
-      });
-      assert.equal(replay.statusCode, 200);
-      assert.equal(replay.headers['idempotency-replayed'], 'true');
-      assert.deepEqual(replay.json(), published.json());
+      product = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { active: true },
+        product.version,
+      );
+      assert.equal(product.active, true);
       const page = await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
       assert.equal(page.skus[0]!.offer.availability, 'unavailable');
       assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
@@ -1089,7 +1116,7 @@ await test(
             String(attached.headers['x-owner-version']),
           );
           p = await ok('ProductAdmin', 'GET', path);
-          await ok('ProductAdmin', 'POST', path + '/publish', publishBody, p.version);
+          assert.equal(p.active, true);
         }
         assert.ok(highestPricedProductId);
         const categoryPriceAsc = await ok('CategoryPage', 'GET', plpUrl + '?sort=priceAsc');
@@ -1957,7 +1984,7 @@ await test(
       assert.ok(audit.items.length);
       assert.doesNotMatch(JSON.stringify(audit), /verifier|encrypted_seed|csrf_secret|token_hash/);
       await t.test('capabilities checked before replay and current state', async () => {
-        await login(['catalog.product.read', 'catalog.product.update']);
+        await login(['catalog.product.read']);
         assert.equal(
           (
             await request(
@@ -1970,7 +1997,7 @@ await test(
           403,
         );
         assert.equal(
-          (await request('POST', ppath + '/publish', publishBody, product.version)).statusCode,
+          (await request('PATCH', ppath, { active: false }, product.version)).statusCode,
           403,
         );
         await login(['catalog.product.read', 'pricing.read', 'pricing.change']);
@@ -2000,7 +2027,7 @@ await test(
             )
           ).rows[0],
       );
-      assert.equal(counts?.n, '1');
+      assert.equal(counts?.n, '0', 'Product activation emits no legacy publication event');
       await assert.rejects(
         sql`update inventory_movement set reason='tamper' where account_id=${account.id}`.execute(
           db,
@@ -2217,11 +2244,7 @@ await test(
 
       await disableStaff(db, principal, 'Test operational revocation');
       assert.equal(
-        (
-          await request('POST', ppath + '/publish', publishBody, product.version, {
-            'idempotency-key': key,
-          })
-        ).statusCode,
+        (await request('PATCH', ppath, { active: false }, product.version)).statusCode,
         401,
       );
       const expired = await login(['catalog.product.read']);

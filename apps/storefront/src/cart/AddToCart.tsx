@@ -2,8 +2,17 @@
 
 import { useState } from 'react';
 import { addSku, StorefrontCommerceError } from './client.ts';
+import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 
-export function AddToCart({ skuId, disabled }: { skuId: string; disabled: boolean }) {
+export function AddToCart({
+  skuId,
+  productId,
+  disabled,
+}: {
+  skuId: string;
+  productId: string;
+  disabled: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -12,6 +21,7 @@ export function AddToCart({ skuId, disabled }: { skuId: string; disabled: boolea
     setMessage('');
     try {
       await addSku(skuId);
+      trackStorefrontEvent('add_to_cart', { resourceId: productId, properties: { skuId } });
       setMessage('محصول به سبد خرید اضافه شد.');
     } catch (error) {
       setMessage(

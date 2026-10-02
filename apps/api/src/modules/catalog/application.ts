@@ -12,7 +12,7 @@ export async function getProduct(
     sql`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
     'body',body_document,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
     'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,
-    'status',status,'saleEligibilityStatus',sale_eligibility_status,'createdAt',created_at,'updatedAt',updated_at) as value from product p where p.id=${id}`,
+    'active',active,'createdAt',created_at,'updatedAt',updated_at) as value from product p where p.id=${id}`,
   );
 }
 export async function lockProduct(
@@ -121,26 +121,20 @@ export async function createProduct(
   await validateReferences(tx, input.brandId ?? null, ids);
   const id = randomUUID();
   const primaryId = primary(ids, input.primaryCategoryId);
-  await sql`insert into product(id,title,short_description,body_document,body_schema_version,brand_id,status,primary_category_id,created_by,updated_by)
-    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${input.brandId ?? null},'draft',${primaryId},${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into product(id,title,short_description,body_document,body_schema_version,brand_id,status,active,primary_category_id,created_by,updated_by)
+    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
   for (const category of ids)
     await sql`insert into product_category(product_id,category_id,assigned_by) values(${id},${category},${actor.principalId})`.execute(
       tx,
     );
-  await lifecycle(tx, actor, id, '1', null, 'draft', 'Created draft', null);
-  await recordEligibility(
-    tx,
-    actor,
-    id,
-    '1',
-    null,
-    'pending_review',
-    'product-eligibility-v1',
-    'Initial review required',
-  );
-  await audit(tx, actor, 'catalog.product.create', 'Product', id, ['title', 'categories', 'brand']);
+  await audit(tx, actor, 'catalog.product.create', 'Product', id, [
+    'title',
+    'categories',
+    'brand',
+    'active',
+  ]);
   return getProduct(tx, id);
 }
 export async function updateProduct(
@@ -156,7 +150,6 @@ export async function updateProduct(
   await validateReferences(tx, brand, ids);
   const locked = await lockProduct(tx, id);
   requireVersion(locked.version, expected);
-  if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
   if (input.attributes?.length) throw new DomainError('PolicyUnresolved');
   bodyValid(input.body);
   const primaryId = primary(
@@ -168,12 +161,9 @@ export async function updateProduct(
       : input.primaryCategoryId,
   );
   const body = input.body === undefined ? before.body : input.body;
-  const reset =
-    before.saleEligibilityStatus === 'approved' &&
-    (input.title !== undefined || input.body !== undefined || input.shortDescription !== undefined);
   await sql`update product set title=${input.title === undefined ? before.title : validText(input.title)},short_description=${input.shortDescription === undefined ? before.shortDescription : input.shortDescription},
     body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},brand_id=${brand},primary_category_id=${primaryId},
-    sale_eligibility_status=${reset ? 'pending_review' : before.saleEligibilityStatus} where id=${id}`.execute(
+    active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(
     tx,
   );
   if (input.categoryIds) {
@@ -183,18 +173,7 @@ export async function updateProduct(
         tx,
       );
   }
-  const version = await bumpProduct(tx, actor, id);
-  if (reset)
-    await recordEligibility(
-      tx,
-      actor,
-      id,
-      version,
-      before.saleEligibilityStatus,
-      'pending_review',
-      'product-eligibility-v1',
-      'Content changed',
-    );
+  await bumpProduct(tx, actor, id);
   await audit(tx, actor, 'catalog.product.update', 'Product', id, Object.keys(input));
   return getProduct(tx, id);
 }
@@ -218,32 +197,18 @@ export async function transitionProduct(
   actor: Actor,
   id: string,
   expected: string | undefined,
-  target: 'published' | 'unpublished' | 'archived',
+  target: 'archived',
   reason: string,
 ): Promise<Schemas['ProductAdmin']> {
   const before = await lockProduct(tx, id);
   requireVersion(before.version, expected);
-  if (
-    before.status === 'archived' ||
-    (target === 'published' && !['draft', 'unpublished'].includes(before.status)) ||
-    (target === 'unpublished' && before.status !== 'published')
-  )
-    throw new DomainError('InvalidStateTransition');
-  await sql`update product set status=${target},archived_at=${target === 'archived' ? sql`now()` : null} where id=${id}`.execute(
-    tx,
+  const legacy = requiredRow(
+    (await sql<{ status: string }>`select status from product where id=${id} for update`.execute(tx)).rows[0],
   );
+  await sql`update product set status=${target},active=false,archived_at=now() where id=${id}`.execute(tx);
   const version = await bumpProduct(tx, actor, id);
-  await lifecycle(
-    tx,
-    actor,
-    id,
-    version,
-    before.status,
-    target,
-    reason,
-    target === 'published' ? 'product-publish-v1' : null,
-  );
-  await audit(tx, actor, 'catalog.product.' + target, 'Product', id, ['status'], reason);
+  await lifecycle(tx, actor, id, version, legacy.status, target, reason, null);
+  await audit(tx, actor, 'catalog.product.legacy-transition', 'Product', id, ['active'], reason);
   return getProduct(tx, id);
 }
 export async function eligibility(
@@ -255,8 +220,9 @@ export async function eligibility(
 ): Promise<Schemas['ProductAdmin']> {
   const before = await lockProduct(tx, id);
   requireVersion(before.version, expected);
-  if (before.status === 'archived' && input.status === 'approved')
-    throw new DomainError('InvalidStateTransition');
+  const legacy = requiredRow(
+    (await sql<{ sale_eligibility_status: string }>`select sale_eligibility_status from product where id=${id} for update`.execute(tx)).rows[0],
+  );
   await sql`update product set sale_eligibility_status=${input.status} where id=${id}`.execute(tx);
   const version = await bumpProduct(tx, actor, id);
   await recordEligibility(
@@ -264,7 +230,7 @@ export async function eligibility(
     actor,
     id,
     version,
-    before.saleEligibilityStatus,
+    legacy.sale_eligibility_status,
     input.status,
     input.policyReference,
     input.reason,
@@ -312,7 +278,6 @@ export async function createSku(
 ): Promise<Schemas['SkuAdmin']> {
   const product = await lockProduct(tx, id);
   requireVersion(product.version, expected);
-  if (product.status === 'archived') throw new DomainError('InvalidStateTransition');
   if (input.options.length || input.attributes?.length || product.variantAxisIds.length)
     throw new DomainError('PolicyUnresolved', { reasonCode: 'VariantConfigurationRequired' });
   const skuId = randomUUID();
@@ -334,7 +299,7 @@ export async function skuTransition(
   reason: string,
 ): Promise<Schemas['SkuAdmin']> {
   const before = await getSku(tx, id);
-  const product = await lockProduct(tx, before.productId);
+  await lockProduct(tx, before.productId);
   const current = requiredRow(
     (
       await sql<{
@@ -344,7 +309,7 @@ export async function skuTransition(
     ).rows[0],
   );
   requireVersion(current.version, expected);
-  if (product.status === 'archived' || current.status === 'archived' || current.status === target)
+  if (current.status === 'archived' || current.status === target)
     throw new DomainError('InvalidStateTransition');
   await sql`update sku set status=${target},archived_at=${target === 'archived' ? sql`now()` : null},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
     tx,
@@ -358,7 +323,7 @@ export async function assertSku(tx: TransactionContext, id: string): Promise<voi
     (
       await sql<{
         id: string;
-      }>`select s.id from sku s join product p on p.id=s.product_id where s.id=${id} and s.status<>'archived' and p.status<>'archived' for share of s,p`.execute(
+      }>`select s.id from sku s join product p on p.id=s.product_id where s.id=${id} and s.status<>'archived' for share of s,p`.execute(
         tx,
       )
     ).rows[0],

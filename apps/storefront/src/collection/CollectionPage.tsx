@@ -28,7 +28,7 @@ export function CollectionContent({
       ) : (
         <section className="plp__empty" aria-labelledby="collection-empty-heading">
           <h2 id="collection-empty-heading">محصولی برای نمایش نیست</h2>
-          <p>در حال حاضر محصول منتشرشده‌ای در این کالکشن وجود ندارد.</p>
+          <p>در حال حاضر محصول فعالی در این کالکشن وجود ندارد.</p>
         </section>
       )}
     </div>

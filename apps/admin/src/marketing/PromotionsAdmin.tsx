@@ -389,7 +389,7 @@ export function PromotionsAdmin({
                           <small>{product.id}</small>
                         </td>
                         <td>
-                          <StatusBadge status={product.status} />
+                          <StatusBadge status={product.active ? 'active' : 'inactive'} />
                         </td>
                         <td>
                           {!productSkus[product.id] ? (

@@ -3244,358 +3244,6 @@ export const document = {
         ]
       }
     },
-    "/api/v1/admin/products/{id}/publish": {
-      "post": {
-        "operationId": "admin.product.publish",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductAdmin"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "x-capabilities": [
-          "catalog.product.publish"
-        ],
-        "x-if-match": true,
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 16,
-              "maxLength": 128
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-CSRF-Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 128
-            }
-          },
-          {
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^\"v[1-9][0-9]*\"$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublishRequest"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "staffCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/admin/products/{id}/unpublish": {
-      "post": {
-        "operationId": "admin.product.unpublish",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductAdmin"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "x-capabilities": [
-          "catalog.product.unpublish"
-        ],
-        "x-if-match": true,
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 16,
-              "maxLength": 128
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-CSRF-Token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 0,
-              "maxLength": 128
-            }
-          },
-          {
-            "in": "header",
-            "name": "If-Match",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^\"v[1-9][0-9]*\"$"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Reason"
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "staffCookie": []
-          }
-        ]
-      }
-    },
     "/api/v1/admin/products/{id}/archive": {
       "post": {
         "operationId": "admin.product.archive",
@@ -3941,143 +3589,6 @@ export const document = {
             }
           }
         },
-        "security": [
-          {
-            "staffCookie": []
-          }
-        ]
-      }
-    },
-    "/api/v1/admin/products/{id}/publish-readiness": {
-      "get": {
-        "operationId": "admin.product.readiness",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Readiness"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Safe Problem Details",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "x-capabilities": [
-          "catalog.product.read"
-        ],
-        "x-if-match": false,
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "security": [
           {
             "staffCookie": []
@@ -26194,6 +25705,136 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/storefront/analytics/events": {
+      "post": {
+        "operationId": "storefront.analytics.events",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontAnalyticsAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontAnalyticsEventBatch"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -26668,6 +26309,9 @@ export const document = {
               "format": "uuid"
             },
             "maxItems": 20
+          },
+          "active": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -26828,6 +26472,9 @@ export const document = {
               ]
             },
             "maxItems": 200
+          },
+          "active": {
+            "type": "boolean"
           }
         },
         "required": [],
@@ -27004,24 +26651,6 @@ export const document = {
             },
             "maxItems": 20
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "unpublished",
-              "archived"
-            ]
-          },
-          "saleEligibilityStatus": {
-            "type": "string",
-            "enum": [
-              "pending_review",
-              "approved",
-              "restricted",
-              "rejected"
-            ]
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -27029,6 +26658,9 @@ export const document = {
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -27042,10 +26674,9 @@ export const document = {
           "primaryCategoryId",
           "attributes",
           "variantAxisIds",
-          "status",
-          "saleEligibilityStatus",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "active"
         ]
       },
       "SaleEligibilityChange": {
@@ -27076,135 +26707,6 @@ export const document = {
           "status",
           "reason",
           "policyReference"
-        ]
-      },
-      "PublishRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "policyVersion": {
-            "type": "string",
-            "enum": [
-              "product-publish-v1"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 1000
-          }
-        },
-        "required": [
-          "policyVersion",
-          "reason"
-        ]
-      },
-      "Readiness": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "productId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]*$"
-          },
-          "policyVersion": {
-            "type": "string",
-            "enum": [
-              "product-publish-v1"
-            ]
-          },
-          "evaluatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ready": {
-            "type": "boolean"
-          },
-          "blockingIssues": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 64
-                },
-                "path": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 300
-                },
-                "owner": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 64
-                },
-                "message": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 1000
-                }
-              },
-              "required": [
-                "code",
-                "path",
-                "owner",
-                "message"
-              ]
-            },
-            "maxItems": 100
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 64
-                },
-                "path": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 300
-                },
-                "owner": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 64
-                },
-                "message": {
-                  "type": "string",
-                  "minLength": 0,
-                  "maxLength": 1000
-                }
-              },
-              "required": [
-                "code",
-                "path",
-                "owner",
-                "message"
-              ]
-            },
-            "maxItems": 100
-          }
-        },
-        "required": [
-          "productId",
-          "version",
-          "policyVersion",
-          "evaluatedAt",
-          "ready",
-          "blockingIssues",
-          "warnings"
         ]
       },
       "SkuCreate": {
@@ -29195,15 +28697,11 @@ export const document = {
             "type": "integer",
             "minimum": 0
           },
-          "productsPublished": {
+          "activeProducts": {
             "type": "integer",
             "minimum": 0
           },
-          "productsDraft": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "productsUnpublished": {
+          "inactiveProducts": {
             "type": "integer",
             "minimum": 0
           },
@@ -29230,19 +28728,92 @@ export const document = {
           "availableUnits": {
             "type": "integer",
             "minimum": 0
+          },
+          "ordersToday": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders30d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenueTodayIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "revenue7dIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "revenue30dIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "aov30dIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          },
+          "sessions7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "productViews7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addToCarts7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checkoutStarts7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "purchases7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conversionRate7d": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "topProducts": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsTopProduct"
+            }
           }
         },
         "required": [
           "productsTotal",
-          "productsPublished",
-          "productsDraft",
-          "productsUnpublished",
+          "activeProducts",
+          "inactiveProducts",
           "skusEnabled",
           "skusWithCurrentPrice",
           "skusInStock",
           "skusOutOfStock",
           "inventoryAccounts",
-          "availableUnits"
+          "availableUnits",
+          "ordersToday",
+          "orders7d",
+          "orders30d",
+          "revenueTodayIrr",
+          "revenue7dIrr",
+          "revenue30dIrr",
+          "aov30dIrr",
+          "sessions7d",
+          "productViews7d",
+          "addToCarts7d",
+          "checkoutStarts7d",
+          "purchases7d",
+          "conversionRate7d",
+          "topProducts"
         ]
       },
       "MarketingDashboard": {
@@ -29257,11 +28828,7 @@ export const document = {
             "type": "integer",
             "minimum": 0
           },
-          "publishedProducts": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "approvedProducts": {
+          "activeProducts": {
             "type": "integer",
             "minimum": 0
           },
@@ -29288,19 +28855,103 @@ export const document = {
           "discoverableProducts": {
             "type": "integer",
             "minimum": 0
+          },
+          "pageViews7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "searchQueries7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noResultSearches7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "searchNoResultRate7d": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "productImpressions7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "productClicks7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "productCtr7d": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "promotionImpressions7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "promotionClicks7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "promotionCtr7d": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "collectionImpressions7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collectionClicks7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collectionCtr7d": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "topSearches": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/SearchTermMetric"
+            }
+          },
+          "zeroResultSearches": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/SearchTermMetric"
+            }
           }
         },
         "required": [
           "activeBrands",
           "activeCategories",
-          "publishedProducts",
-          "approvedProducts",
+          "activeProducts",
           "productsWithPrimaryMedia",
           "activeProductRoutes",
           "indexableProductRoutes",
           "seoMissingTitle",
           "seoMissingDescription",
-          "discoverableProducts"
+          "discoverableProducts",
+          "pageViews7d",
+          "searchQueries7d",
+          "noResultSearches7d",
+          "searchNoResultRate7d",
+          "productImpressions7d",
+          "productClicks7d",
+          "productCtr7d",
+          "promotionImpressions7d",
+          "promotionClicks7d",
+          "promotionCtr7d",
+          "collectionImpressions7d",
+          "collectionClicks7d",
+          "collectionCtr7d",
+          "topSearches",
+          "zeroResultSearches"
         ]
       },
       "CsrfView": {
@@ -29489,15 +29140,6 @@ export const document = {
             "type": "string",
             "format": "uuid"
           },
-          "saleEligibilityStatus": {
-            "type": "string",
-            "enum": [
-              "pending_review",
-              "approved",
-              "restricted",
-              "rejected"
-            ]
-          },
           "priceBasis": {
             "type": "string",
             "enum": [
@@ -29525,7 +29167,7 @@ export const document = {
             "items": {
               "type": "string",
               "enum": [
-                "sale.not_approved",
+                "product.sale_restricted",
                 "price.unavailable",
                 "inventory.unavailable"
               ]
@@ -29586,7 +29228,6 @@ export const document = {
         },
         "required": [
           "skuId",
-          "saleEligibilityStatus",
           "priceBasis",
           "taxStatus",
           "consumerPayable",
@@ -33774,6 +33415,9 @@ export const document = {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,18})$",
             "maxLength": 19
+          },
+          "active": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -34705,8 +34349,8 @@ export const document = {
           "action": {
             "type": "string",
             "enum": [
-              "publish",
-              "unpublish",
+              "activate",
+              "deactivate",
               "set_brand",
               "set_categories"
             ]
@@ -34750,8 +34394,8 @@ export const document = {
           "action": {
             "type": "string",
             "enum": [
-              "publish",
-              "unpublish",
+              "activate",
+              "deactivate",
               "set_brand",
               "set_categories"
             ]
@@ -36539,7 +36183,8 @@ export const document = {
       "CartIssueCode": {
         "type": "string",
         "enum": [
-          "product_unpublished",
+          "product_inactive",
+          "sale_restricted",
           "sku_unavailable",
           "unpriced",
           "insufficient_inventory"
@@ -38682,6 +38327,182 @@ export const document = {
           "gradientTo",
           "gradientAngle",
           "leadMedia"
+        ]
+      },
+      "AnalyticsTopProduct": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "views": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addToCarts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unitsSold": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenueIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
+          }
+        },
+        "required": [
+          "productId",
+          "title",
+          "views",
+          "addToCarts",
+          "unitsSold",
+          "revenueIrr"
+        ]
+      },
+      "SearchTermMetric": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resultCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "query",
+          "count",
+          "resultCount"
+        ]
+      },
+      "StorefrontAnalyticsEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "page_view",
+              "product_impression",
+              "product_click",
+              "product_view",
+              "add_to_cart",
+              "remove_from_cart",
+              "cart_view",
+              "checkout_start",
+              "checkout_step",
+              "purchase",
+              "promotion_impression",
+              "promotion_click",
+              "collection_impression",
+              "collection_click",
+              "search_result_click"
+            ]
+          },
+          "resourceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^/"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "maxProperties": 16
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "eventId",
+          "sessionId",
+          "eventType",
+          "resourceId",
+          "path",
+          "properties",
+          "occurredAt"
+        ]
+      },
+      "StorefrontAnalyticsEventBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAnalyticsEvent"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "StorefrontAnalyticsAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "accepted"
         ]
       }
     },

@@ -222,7 +222,12 @@ export function ProductDetail({ data }: { data: ProductPage }) {
   const offer = currentOffer(data);
   if (!offer) throw new Error('InvalidProductPageSkuShape');
   return (
-    <article className="pdp">
+    <article
+      className="pdp"
+      data-analytics-impression="product_view"
+      data-analytics-resource-id={data.product.id}
+      data-analytics-context="pdp"
+    >
       <header className="pdp__identity">
         {data.product.brand && nonblank(data.product.brand.name) && (
           <p className="pdp__brand">برند: {data.product.brand.name}</p>
@@ -239,6 +244,7 @@ export function ProductDetail({ data }: { data: ProductPage }) {
           <OfferFacts offer={offer} />
           <AddToCart
             skuId={data.skus[0]!.id}
+            productId={data.product.id}
             disabled={
               offer.cartEligible !== true ||
               offer.availability !== 'available' ||
@@ -247,10 +253,10 @@ export function ProductDetail({ data }: { data: ProductPage }) {
           />
           {offer.cartEligible !== true && (
             <p role="status">
-              {offer.saleEligibilityStatus !== 'approved'
-                ? 'این محصول در حال حاضر مجاز به فروش نیست.'
-                : offer.availability !== 'available'
-                  ? 'این محصول در حال حاضر موجود نیست.'
+              {offer.availability !== 'available'
+                ? 'این محصول در حال حاضر موجود نیست.'
+                : validPrice(offer.selling) === null
+                  ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
                   : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
             </p>
           )}

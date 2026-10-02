@@ -10,7 +10,6 @@ export const navigation: S['NavigationView'] = {
 };
 const offer: S['OfferView'] = {
   skuId: 'sku',
-  saleEligibilityStatus: 'pending_review',
   priceBasis: 'base_sellable',
   taxStatus: 'not_calculated',
   consumerPayable: null,

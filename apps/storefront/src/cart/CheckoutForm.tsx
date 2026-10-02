@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
 import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
+import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 
 type S = components['schemas'];
 
@@ -25,7 +26,12 @@ export function CheckoutForm() {
 
   useEffect(() => {
     void readCart().then(
-      ({ cart: value }) => setCart(value),
+      ({ cart: value }) => {
+        setCart(value);
+        trackStorefrontEvent('checkout_start', {
+          properties: { itemCount: value.items.length, subtotalIrr: value.subtotalIrr },
+        });
+      },
       () => setError('دریافت سبد خرید انجام نشد.'),
     );
   }, []);
@@ -69,6 +75,9 @@ export function CheckoutForm() {
         throw new StorefrontCommerceError(response.status, code);
       }
       const attempt = payload as S['CheckoutAttemptView'];
+      trackStorefrontEvent('checkout_step', {
+        properties: { step: 'details_completed', checkoutId: attempt.id },
+      });
       router.push('/checkout/' + attempt.id);
     } catch (failure) {
       if (failure instanceof StorefrontCommerceError) {

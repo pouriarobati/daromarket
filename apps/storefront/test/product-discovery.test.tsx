@@ -57,7 +57,6 @@ const warningCodes = (warnings: string[]) =>
   warnings.map((line) => (JSON.parse(line) as { code: string }).code);
 const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   skuId: 'sku',
-  saleEligibilityStatus: 'approved',
   priceBasis: 'base_sellable',
   taxStatus: 'not_calculated',
   consumerPayable: null,
@@ -292,32 +291,6 @@ await test('ProductCard maps all approved availability states and neutral purcha
       }),
     );
     assert.match(html, new RegExp(expected));
-  }
-  const restricted = renderToStaticMarkup(
-    createElement(ProductCard, {
-      requestId: REQUEST_ID,
-      product: card({ offer: offer({ saleEligibilityStatus: 'pending_review' }) }),
-    }),
-  );
-  assert.match(restricted, /خرید این محصول فعال نیست/);
-  assert.doesNotMatch(restricted, /pending_review/);
-
-  for (const saleEligibilityStatus of ['unexpected', undefined] as const) {
-    const malformed = captureWarnings(() =>
-      renderToStaticMarkup(
-        createElement(ProductCard, {
-          requestId: REQUEST_ID,
-          product: card({
-            offer: {
-              ...offer(),
-              saleEligibilityStatus,
-            } as unknown as S['OfferView'],
-          }),
-        }),
-      ),
-    );
-    assert.match(malformed.html, /خرید این محصول فعال نیست/);
-    assert.deepEqual(warningCodes(malformed.warnings), ['invalid-sale-eligibility']);
   }
 });
 

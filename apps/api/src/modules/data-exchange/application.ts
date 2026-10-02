@@ -108,7 +108,7 @@ export async function exportProducts(
     'brandId',
     'categoryIds',
     'primaryCategoryId',
-    'status',
+    'active',
   ];
   const lines = [header.join(',')];
   for (const product of products)
@@ -121,7 +121,7 @@ export async function exportProducts(
         product.brandId ?? '',
         product.categoryIds.join('|'),
         product.primaryCategoryId ?? '',
-        product.status,
+        product.active ? 'true' : 'false',
       ]
         .map((value) => csvEscape(value))
         .join(','),
@@ -191,6 +191,9 @@ export async function importProducts(
         ...(item.row.brandId ? { brandId: item.row.brandId } : {}),
         categoryIds: item.row.categoryIds,
         ...(item.row.primaryCategoryId ? { primaryCategoryId: item.row.primaryCategoryId } : {}),
+        // This import format has no canonical route/slug column. Keep imported records
+        // inactive until an operator assigns a route, so active always means discoverable.
+        active: false,
       }),
     );
   await audit(

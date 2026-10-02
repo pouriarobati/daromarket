@@ -38,8 +38,6 @@ import {
 import {
   lockDiscovery,
   publicProductChanged,
-  publish,
-  readiness,
   refreshProduct,
 } from '../workflows/publication.js';
 import * as storefront from '../workflows/storefront.js';
@@ -55,6 +53,7 @@ import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
+import * as analytics from '../modules/analytics/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
@@ -443,7 +442,7 @@ export function registerCommerce(
               if ((await taxonomy.getBrand(tx, banner.dynamicTargetId)).status !== 'active')
                 throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
             } else if (ownerType === 'product') {
-              if ((await catalog.getProduct(tx, banner.dynamicTargetId)).status !== 'published')
+              if (!(await catalog.getProduct(tx, banner.dynamicTargetId)).active)
                 throw new DomainError('Conflict', { reasonCode: 'DynamicTargetNotPublic' });
             } else {
               const category = await taxonomy.getCategory(tx, banner.dynamicTargetId);
@@ -737,6 +736,7 @@ export function registerCommerce(
         }
         const product = await catalog.createProduct(tx, actor, {
           title: i.title,
+          active: i.active ?? true,
           ...(i.description ? { shortDescription: i.description } : {}),
           ...(i.brandId ? { brandId: i.brandId } : {}),
           ...(i.subcategoryId
@@ -853,13 +853,7 @@ export function registerCommerce(
       }
       case 'admin.product.bulk': {
         const value = input('ProductBulkRequest');
-        const requiredCapability =
-          value.action === 'publish'
-            ? 'catalog.product.publish'
-            : value.action === 'unpublish'
-              ? 'catalog.product.unpublish'
-              : 'catalog.product.update';
-        if (!context.capabilities.includes(requiredCapability))
+        if (!context.capabilities.includes('catalog.product.update'))
           throw new DomainError('PermissionDenied');
         if (new Set(value.items.map((item) => item.id)).size !== value.items.length)
           throw new DomainError('ValidationError', { reasonCode: 'DuplicateProduct' });
@@ -868,7 +862,7 @@ export function registerCommerce(
         if (value.action === 'set_categories' && value.categoryIds === undefined)
           throw new DomainError('ValidationError', { reasonCode: 'CategoriesRequired' });
         if (
-          (value.action === 'publish' || value.action === 'unpublish') &&
+          (value.action === 'activate' || value.action === 'deactivate') &&
           (value.brandId !== undefined || value.categoryIds !== undefined)
         )
           throw new DomainError('ValidationError');
@@ -879,38 +873,11 @@ export function registerCommerce(
 
         const items: Schemas['ProductAdmin'][] = [];
         for (const item of value.items) {
-          if (value.action === 'publish') {
-            items.push(
-              await publish(
-                tx,
-                actor,
-                item.id,
-                item.version,
-                { policyVersion: 'product-publish-v1', reason: value.reason },
-                security.mediaOrigin,
-              ),
-            );
-            continue;
-          }
-          if (value.action === 'unpublish') {
-            const result = await catalog.transitionProduct(
-              tx,
-              actor,
-              item.id,
-              item.version,
-              'unpublished',
-              value.reason,
-            );
-            await refreshProduct(tx, item.id);
-            await appendEvent(
-              tx,
-              actor,
-              'catalog.product.unpublished.v1',
-              'Product',
-              item.id,
-              result.version,
-              { productId: item.id, productVersion: result.version, reasonCode: 'staff_request' },
-            );
+          if (value.action === 'activate' || value.action === 'deactivate') {
+            const result = await catalog.updateProduct(tx, actor, item.id, item.version, {
+              active: value.action === 'activate',
+            });
+            await changed(item.id, ['active']);
             items.push(result);
             continue;
           }
@@ -952,35 +919,20 @@ export function registerCommerce(
         await changed(id, ['sale_eligibility'], false);
         return { body: result };
       }
-      case 'admin.product.readiness':
-        return { body: await readiness(tx, id, security.mediaOrigin) };
-      case 'admin.product.publish':
-        return {
-          body: await publish(
-            tx,
-            actor,
-            id,
-            expected,
-            input('PublishRequest'),
-            security.mediaOrigin,
-          ),
-        };
-      case 'admin.product.unpublish':
       case 'admin.product.archive': {
-        const target = op.endsWith('archive') ? 'archived' : 'unpublished';
         const result = await catalog.transitionProduct(
           tx,
           actor,
           id,
           expected,
-          target,
+          'archived',
           input('Reason').reason,
         );
         await refreshProduct(tx, id);
         await appendEvent(
           tx,
           actor,
-          'catalog.product.' + target + '.v1',
+          'catalog.product.archived.v1',
           'Product',
           id,
           result.version,
@@ -1630,6 +1582,11 @@ export function registerCommerce(
                 await search.recordSearchEvent(tx, event);
                 return { body: { accepted: true } };
               });
+            } else if (op === 'storefront.analytics.events') {
+              const events = request.body as Schemas['StorefrontAnalyticsEventBatch'];
+              result = await writeTransaction(db, async (tx) => ({
+                body: await analytics.recordStorefrontEvents(tx, events),
+              }));
             } else
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {

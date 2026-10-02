@@ -2,14 +2,20 @@ import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from './money.ts';
 
 type S = components['schemas'];
-type Props = { product: S['ProductCard']; requestId: string; primary?: boolean };
+type Props = {
+  product: S['ProductCard'];
+  requestId: string;
+  primary?: boolean;
+  analyticsContext?: string;
+  analyticsPosition?: number;
+  secondaryClickEvent?: 'search_result_click';
+};
 type ViolationCode =
   | 'invalid-identity'
   | 'invalid-brand'
   | 'missing-media'
   | 'invalid-media'
   | 'invalid-availability'
-  | 'invalid-sale-eligibility'
   | 'invalid-offer-price-contract'
   | 'invalid-selling-money'
   | 'comparison-without-selling'
@@ -111,15 +117,6 @@ function isMediaView(value: unknown): value is S['MediaView'] {
   )
     return false;
   return value.derivatives.every(isMediaDerivative);
-}
-
-function isSaleEligibilityStatus(value: unknown): value is S['OfferView']['saleEligibilityStatus'] {
-  return (
-    value === 'pending_review' ||
-    value === 'approved' ||
-    value === 'restricted' ||
-    value === 'rejected'
-  );
 }
 
 function promotionMeta(
@@ -243,14 +240,7 @@ function CommercialFacts({
   if (offer !== null && currentOffer === null)
     reportContractViolation(productId, requestId, 'invalid-offer-price-contract');
 
-  let saleEligibilityStatus: S['OfferView']['saleEligibilityStatus'] | null = null;
   if (currentOffer) {
-    if (isSaleEligibilityStatus(currentOffer.saleEligibilityStatus)) {
-      saleEligibilityStatus = currentOffer.saleEligibilityStatus;
-    } else {
-      reportContractViolation(productId, requestId, 'invalid-sale-eligibility');
-    }
-
     const expectedPriceContract =
       currentOffer.priceBasis === 'base_sellable' &&
       currentOffer.taxStatus === 'not_calculated' &&
@@ -328,9 +318,7 @@ function CommercialFacts({
         >
           {availability.label}
         </span>
-        {currentOffer && saleEligibilityStatus !== 'approved' && (
-          <span className="product-card__restriction">خرید این محصول فعال نیست</span>
-        )}
+
       </div>
     </div>
   );
@@ -363,7 +351,14 @@ function hasSafeIdentity(product: S['ProductCard']): boolean {
   );
 }
 
-export function ProductCard({ product, requestId, primary = false }: Props) {
+export function ProductCard({
+  product,
+  requestId,
+  primary = false,
+  analyticsContext,
+  analyticsPosition,
+  secondaryClickEvent,
+}: Props) {
   if (!hasSafeIdentity(product)) {
     reportContractViolation(
       isRecord(product) ? product.id : undefined,
@@ -387,9 +382,26 @@ export function ProductCard({ product, requestId, primary = false }: Props) {
     }
   }
 
+  const analyticsSource =
+    analyticsContext ?? (requestId === 'homepage' ? 'homepage' : 'product_discovery');
   return (
-    <article className="product-card">
-      <a className="product-card__link" href={product.path} aria-label={product.title}>
+    <article
+      className="product-card"
+      data-analytics-impression="product_impression"
+      data-analytics-resource-id={product.id}
+      data-analytics-context={analyticsSource}
+      data-analytics-position={analyticsPosition}
+    >
+      <a
+        className="product-card__link"
+        href={product.path}
+        aria-label={product.title}
+        data-analytics-click="product_click"
+        data-analytics-click-secondary={secondaryClickEvent}
+        data-analytics-resource-id={product.id}
+        data-analytics-context={analyticsSource}
+        data-analytics-position={analyticsPosition}
+      >
         <CardImage
           media={product.media}
           primary={primary}

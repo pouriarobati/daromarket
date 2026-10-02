@@ -94,7 +94,6 @@ await test('existing category SSR presents exact Toman, current zero-stock facts
         media: null,
         offer: {
           skuId: 'sku',
-          saleEligibilityStatus: 'pending_review',
           priceBasis: 'base_sellable',
           taxStatus: 'not_calculated',
           consumerPayable: null,

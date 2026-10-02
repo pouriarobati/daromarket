@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
+import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 
 type Cart = components['schemas']['CartView'];
 
@@ -16,7 +17,7 @@ function issueLabel(issue: components['schemas']['CartIssueCode'] | null): strin
   if (issue === 'insufficient_inventory') return 'موجودی کافی نیست';
   if (issue === 'unpriced') return 'قیمت در دسترس نیست';
   if (issue === 'sku_unavailable') return 'SKU در دسترس نیست';
-  if (issue === 'product_unpublished') return 'محصول در دسترس نیست';
+  if (issue === 'product_inactive') return 'محصول در دسترس نیست';
   return '';
 }
 
@@ -26,7 +27,12 @@ export function CartPage() {
   const [busyId, setBusyId] = useState('');
   useEffect(() => {
     void readCart().then(
-      ({ cart: value }) => setCart(value),
+      ({ cart: value }) => {
+        setCart(value);
+        trackStorefrontEvent('cart_view', {
+          properties: { itemCount: value.items.length, subtotalIrr: value.subtotalIrr },
+        });
+      },
       () => setError('دریافت سبد خرید انجام نشد.'),
     );
   }, []);
@@ -50,12 +56,16 @@ export function CartPage() {
     }
   }
 
-  async function remove(itemId: string) {
+  async function remove(itemId: string, productId: string, skuId: string) {
     if (!cart) return;
     setBusyId(itemId);
     setError('');
     try {
       setCart(await removeItem(itemId, cart.version));
+      trackStorefrontEvent('remove_from_cart', {
+        resourceId: productId,
+        properties: { skuId },
+      });
     } catch {
       setError('حذف محصول از سبد خرید انجام نشد.');
     } finally {
@@ -106,7 +116,7 @@ export function CartPage() {
                   <button
                     type="button"
                     disabled={busyId === item.id}
-                    onClick={() => void remove(item.id)}
+                    onClick={() => void remove(item.id, item.productId, item.skuId)}
                   >
                     حذف
                   </button>

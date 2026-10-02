@@ -191,21 +191,17 @@ try {
   await seo.getByLabel('اجازه نمایه‌سازی').check();
   await seo.getByRole('button').click();
   await seo.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
-  await page.getByRole('button', { name: 'انتشار محصول', exact: true }).click();
-  await page.getByRole('button', { name: 'توقف انتشار', exact: true }).waitFor();
   const adminProductUrl = page.url();
+  const productForm = page.getByRole('form', { name: 'ذخیره محصول', exact: true });
+  const activeToggle = productForm.getByLabel('فعال در فروشگاه', { exact: true });
+  await activeToggle.waitFor();
+  assert.equal(await activeToggle.isChecked(), true, 'new Products are active by default');
   await mkdir(resolve(root, 'test-results'), { recursive: true });
   await page.screenshot({
     path: resolve(root, 'test-results/phase05-admin-desktop.png'),
     fullPage: true,
   });
   const productUrl = 'http://localhost:3000/product/e2e-' + suffix + '/';
-  const eligibilityForm = page.getByRole('form', { name: 'ثبت وضعیت مجاز بودن فروش', exact: true });
-  await eligibilityForm.locator('select[name="eligibility"]').selectOption('approved');
-  await eligibilityForm.getByLabel('دلیل تصمیم').fill('Isolated browser test sale approval');
-  await eligibilityForm.getByLabel('مرجع تصمیم').fill('e2e-test-only');
-  await eligibilityForm.getByRole('button').click();
-  await page.waitForLoadState('networkidle');
   const pdp = await fetch(productUrl);
   assert.equal(pdp.status, 200);
   const pdpHtml = await pdp.text();
@@ -272,20 +268,30 @@ try {
     );
   const adminLoadStarted = performance.now();
   await page.goto(adminProductUrl);
-  await page.getByRole('button', { name: 'توقف انتشار', exact: true }).waitFor();
+  const editProductForm = page.getByRole('form', { name: 'ذخیره محصول', exact: true });
+  const editActiveToggle = editProductForm.getByLabel('فعال در فروشگاه', { exact: true });
+  await editActiveToggle.waitFor();
   console.log(
     'Admin Product detail navigation to loaded controls: ' +
       (performance.now() - adminLoadStarted).toFixed(1) +
       ' ms.',
   );
+  await editActiveToggle.uncheck();
+  await editProductForm.getByRole('button', { name: 'ذخیره محصول', exact: true }).click();
+  await editProductForm.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
+  assert.equal((await fetch(productUrl)).status, 404, 'inactive Product is hidden from Storefront');
+  await editActiveToggle.check();
+  await editProductForm.getByRole('button', { name: 'ذخیره محصول', exact: true }).click();
+  await editProductForm.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
+  assert.equal((await fetch(productUrl)).status, 200, 'reactivated Product returns to Storefront');
   const changedPrice = page.getByRole('form', { name: 'ثبت قیمت', exact: true });
   await changedPrice.getByLabel('قیمت پایه به تومان').fill('2500');
-  await changedPrice.getByLabel('دلیل تغییر قیمت').fill('Current read after publication');
+  await changedPrice.getByLabel('دلیل تغییر قیمت').fill('Current read after product activation');
   await changedPrice.getByRole('button').click();
   await changedPrice.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   const adjustment = page.getByRole('form', { name: 'ثبت اصلاح موجودی', exact: true });
   await adjustment.locator('input[name=quantity]').fill('5');
-  await adjustment.getByLabel('دلیل اصلاح موجودی').fill('Current availability after publication');
+  await adjustment.getByLabel('دلیل اصلاح موجودی').fill('Current availability after product activation');
   await adjustment.getByRole('button').click();
   await adjustment.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   await page.screenshot({

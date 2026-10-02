@@ -62,7 +62,6 @@ export async function attach(
 ): Promise<{ body: Schemas['MediaUsage']; ownerVersion: string }> {
   const product = await lockProduct(tx, id);
   requireVersion(product.version, expected);
-  if (product.status === 'archived') throw new DomainError('InvalidStateTransition');
   await requireReady(tx, input.assetId);
   const usageId = randomUUID();
   const position = (
@@ -92,7 +91,6 @@ export async function changeUsage(
 ): Promise<{ body: Schemas['MediaUsage'] | Schemas['Command']; ownerVersion: string }> {
   const product = await lockProduct(tx, id);
   requireVersion(product.version, expected);
-  if (product.status === 'archived') throw new DomainError('InvalidStateTransition');
   const before = await usage(tx, usageId, origin);
   if (before.ownerId !== id) throw new DomainError('ResourceNotFound');
   await requireReady(tx, before.assetId);
@@ -121,7 +119,7 @@ export async function changeUsage(
             operationId: actor.operationId,
             resourceId: id,
             version: ownerVersion,
-            state: product.status,
+            state: product.active ? 'active' : 'inactive',
           },
     ownerVersion,
   };
@@ -150,7 +148,12 @@ export async function reorder(
     );
   const version = await bumpProduct(tx, actor, id);
   await audit(tx, actor, 'catalog.product.media.reorder', 'Product', id, ['media_order']);
-  return { operationId: actor.operationId, resourceId: id, version, state: product.status };
+  return {
+    operationId: actor.operationId,
+    resourceId: id,
+    version,
+    state: product.active ? 'active' : 'inactive',
+  };
 }
 export async function assertNoMediaReferences(tx: TransactionContext, id: string): Promise<void> {
   const n = (

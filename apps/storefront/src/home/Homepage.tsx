@@ -37,11 +37,27 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
           );
           const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
           return banner.targetPath ? (
-            <a className={ratioClass} href={banner.targetPath} key={banner.id}>
+            <a
+              className={ratioClass}
+              href={banner.targetPath}
+              key={banner.id}
+              data-analytics-impression="promotion_impression"
+              data-analytics-click="promotion_click"
+              data-analytics-resource-id={banner.id}
+              data-analytics-position={index}
+              data-analytics-context={section.sectionType}
+            >
               {visual}
             </a>
           ) : (
-            <div className={ratioClass} key={banner.id}>
+            <div
+              className={ratioClass}
+              key={banner.id}
+              data-analytics-impression="promotion_impression"
+              data-analytics-resource-id={banner.id}
+              data-analytics-position={index}
+              data-analytics-context={section.sectionType}
+            >
               {visual}
             </div>
           );
@@ -54,9 +70,11 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
 function ProductCollectionSection({
   section,
   primary,
+  analyticsKey,
 }: {
   section: HomeSection;
   primary: boolean;
+  analyticsKey: string;
 }) {
   if (!section.products.length) return null;
   const visual = section.collectionVisual;
@@ -73,6 +91,11 @@ function ProductCollectionSection({
     <section
       className="home-section home-products"
       data-section-type={section.sectionType}
+      data-analytics-impression="collection_impression"
+      data-analytics-click="collection_click"
+      data-analytics-key={analyticsKey}
+      data-analytics-label={section.title ?? 'product_collection'}
+      data-analytics-context="homepage"
       style={background ? { background } : undefined}
     >
       <SectionHeading section={section} />
@@ -184,7 +207,14 @@ export function Homepage({ home }: { home: HomePageView }) {
         )
           return <BannerSection key={key} section={section} primary={index === 0} />;
         if (section.sectionType === 'product_collection')
-          return <ProductCollectionSection key={key} section={section} primary={index === 0} />;
+          return (
+            <ProductCollectionSection
+              key={key}
+              section={section}
+              primary={index === 0}
+              analyticsKey={key}
+            />
+          );
         if (section.sectionType === 'landing_row')
           return <LandingSection key={key} section={section} />;
         if (section.sectionType === 'brand_row')
