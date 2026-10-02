@@ -257,7 +257,8 @@
     column-gap: 1.25rem;
   }
 
-  .plp > .brand-facet {
+  .plp > .brand-facet,
+  .plp > .plp__controls > .brand-facet {
     inset-block-start: 9rem;
   }
 

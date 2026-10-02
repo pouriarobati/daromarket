@@ -1,7 +1,7 @@
 import type { components } from '@daromarket/api-client';
 import { DiscoverySort, type DiscoveryPriceSort } from './product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from './product-discovery/BrandFacet.tsx';
-import { ProductCard } from './product-discovery/ProductCard.tsx';
+import { ProgressiveProductGrid } from './product-discovery/ProgressiveProductGrid.tsx';
 import { ProductDetail } from './pdp/PdpPresentation.tsx';
 type S = components['schemas'];
 function Breadcrumb({ items }: { items: S['ProductPage']['breadcrumb'] }) {
@@ -44,28 +44,40 @@ export function CategoryContent({
         <h1>{data.category.name}</h1>
         <p className="plp__count">{formatFaInteger(total)} محصول</p>
       </header>
-      <BrandFacet
-        facet={data.brandFacet}
-        activeBrandId={brandId}
-        allHref={listingStateHref(data.seo.path, '', sort, 1)}
-        brandHref={(nextBrandId) => listingStateHref(data.seo.path, nextBrandId, sort, 1)}
-      />
-      {total > 0 && (
-        <DiscoverySort
-          active={sort}
-          defaultHref={listingStateHref(data.seo.path, brandId, '', 1)}
-          ascendingHref={listingStateHref(data.seo.path, brandId, 'priceAsc', 1)}
-          descendingHref={listingStateHref(data.seo.path, brandId, 'priceDesc', 1)}
+      <div className="plp__controls">
+        <BrandFacet
+          facet={data.brandFacet}
+          activeBrandId={brandId}
+          allHref={listingStateHref(data.seo.path, '', sort, 1)}
+          brandHref={(nextBrandId) => listingStateHref(data.seo.path, nextBrandId, sort, 1)}
         />
-      )}
+        {total > 0 && (
+          <DiscoverySort
+            active={sort}
+            defaultHref={listingStateHref(data.seo.path, brandId, '', 1)}
+            ascendingHref={listingStateHref(data.seo.path, brandId, 'priceAsc', 1)}
+            descendingHref={listingStateHref(data.seo.path, brandId, 'priceDesc', 1)}
+            newestHref={listingStateHref(data.seo.path, brandId, 'newest', 1)}
+            bestSellingHref={listingStateHref(data.seo.path, brandId, 'bestSelling', 1)}
+          />
+        )}
+      </div>
       {data.items.length ? (
-        <ul className="product-grid">
-          {data.items.map((product, index) => (
-            <li key={productListKey(product, index)}>
-              <ProductCard product={product} requestId={requestId} primary={index === 0} />
-            </li>
-          ))}
-        </ul>
+        <ProgressiveProductGrid
+          initialItems={data.items}
+          initialRequestId={requestId}
+          initialPage={page}
+          pageCount={pageCount}
+          total={total}
+          pageSize={data.pageInfo.pageSize}
+          pageHref={listingStateHref(data.seo.path, brandId, sort, page)}
+          source={{
+            kind: 'category',
+            resourceId: data.category.id,
+            sort,
+            brandId,
+          }}
+        />
       ) : (
         <section className="plp__empty" aria-labelledby="plp-empty-heading">
           <h2 id="plp-empty-heading">محصولی برای نمایش نیست</h2>
@@ -75,23 +87,6 @@ export function CategoryContent({
               : 'هنوز محصول فعالی در این کتگوری وجود ندارد.'}
           </p>
         </section>
-      )}
-      {pageCount > 1 && (
-        <nav className="plp__pagination" aria-label="صفحه‌بندی">
-          {page > 1 && (
-            <a rel="prev" href={listingStateHref(data.seo.path, brandId, sort, page - 1)}>
-              صفحه قبل
-            </a>
-          )}
-          <span className="plp__page" aria-current="page">
-            صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
-          </span>
-          {page < pageCount && (
-            <a rel="next" href={listingStateHref(data.seo.path, brandId, sort, page + 1)}>
-              صفحه بعد
-            </a>
-          )}
-        </nav>
       )}
     </div>
   );
@@ -119,38 +114,30 @@ export function BrandContent({
           defaultHref={listingStateHref(data.seo.path, '', '', 1)}
           ascendingHref={listingStateHref(data.seo.path, '', 'priceAsc', 1)}
           descendingHref={listingStateHref(data.seo.path, '', 'priceDesc', 1)}
+          newestHref={listingStateHref(data.seo.path, '', 'newest', 1)}
+          bestSellingHref={listingStateHref(data.seo.path, '', 'bestSelling', 1)}
         />
       )}
       {data.items.length ? (
-        <ul className="product-grid">
-          {data.items.map((product, index) => (
-            <li key={productListKey(product, index)}>
-              <ProductCard product={product} requestId={requestId} primary={index === 0} />
-            </li>
-          ))}
-        </ul>
+        <ProgressiveProductGrid
+          initialItems={data.items}
+          initialRequestId={requestId}
+          initialPage={page}
+          pageCount={pageCount}
+          total={total}
+          pageSize={data.pageInfo.pageSize}
+          pageHref={listingStateHref(data.seo.path, '', sort, page)}
+          source={{
+            kind: 'brand',
+            resourceId: data.brand.id,
+            sort,
+          }}
+        />
       ) : (
         <section className="plp__empty" aria-labelledby="brand-empty-heading">
           <h2 id="brand-empty-heading">محصولی برای نمایش نیست</h2>
           <p>هنوز محصول فعالی برای این برند وجود ندارد.</p>
         </section>
-      )}
-      {pageCount > 1 && (
-        <nav className="plp__pagination" aria-label="صفحه‌بندی">
-          {page > 1 && (
-            <a rel="prev" href={listingStateHref(data.seo.path, '', sort, page - 1)}>
-              صفحه قبل
-            </a>
-          )}
-          <span className="plp__page" aria-current="page">
-            صفحه {formatFaInteger(page)} از {formatFaInteger(pageCount)}
-          </span>
-          {page < pageCount && (
-            <a rel="next" href={listingStateHref(data.seo.path, '', sort, page + 1)}>
-              صفحه بعد
-            </a>
-          )}
-        </nav>
       )}
     </div>
   );
@@ -172,18 +159,4 @@ function listingStateHref(
 
 function formatFaInteger(value: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
-}
-
-function productListKey(product: S['ProductCard'], index: number): string {
-  const value = product as unknown;
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    typeof value.id === 'string' &&
-    value.id.trim().length > 0
-  ) {
-    return value.id;
-  }
-  return `invalid-product-${index}`;
 }

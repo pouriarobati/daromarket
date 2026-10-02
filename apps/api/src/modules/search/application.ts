@@ -75,7 +75,7 @@ export async function searchProductIds(
   input: string,
   page: number,
   pageSize: number,
-  sort?: 'priceAsc' | 'priceDesc' | 'newest',
+  sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
   brandId?: string,
   categoryId?: string,
   minPriceIrr?: string,
@@ -237,30 +237,43 @@ export async function searchProductIds(
     sort === 'priceAsc' || sort === 'priceDesc'
       ? sql`left join lateral (select ${priceExpr} sort_price) current_price on true`
       : sql``;
+  const salesJoin =
+    sort === 'bestSelling'
+      ? sql`left join lateral (
+          select coalesce(sum(ol.quantity),0)::bigint sold_units
+          from commerce_order_line ol
+          join commerce_order o on o.id=ol.order_id
+          where ol.product_id=p.id and o.payment_status='paid'
+            and o.status<>'cancelled' and o.created_at>=now()-interval '30 days'
+        ) recent_sales on true`
+      : sql``;
   const order =
     sort === 'priceAsc'
       ? sql`current_price.sort_price asc nulls last,sd.resource_id asc`
       : sort === 'priceDesc'
         ? sql`current_price.sort_price desc nulls last,sd.resource_id asc`
         : sort === 'newest'
-          ? sql`p.updated_at desc,p.id desc`
-          : sql`case
-            when sd.title_normalized=${normalized.primary} then 0
-            when sd.title_normalized like ${titlePrefix} escape '!' then 1
-            when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
-            else 3
-          end,
-          greatest(
-            ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
-            similarity(sd.title_normalized,${normalized.primary})::double precision
-          ) desc,
-          sd.resource_id`;
+          ? sql`p.created_at desc,p.id desc`
+          : sort === 'bestSelling'
+            ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
+            : sql`case
+              when sd.title_normalized=${normalized.primary} then 0
+              when sd.title_normalized like ${titlePrefix} escape '!' then 1
+              when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+              else 3
+            end,
+            greatest(
+              ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
+              similarity(sd.title_normalized,${normalized.primary})::double precision
+            ) desc,
+            sd.resource_id`;
   const ids = (
     await sql<{ id: string }>`select sd.resource_id id
       from search_document sd
       join product p on p.id=sd.resource_id
       join route_claim r on r.id=sd.route_id
       ${priceJoin}
+      ${salesJoin}
       where ${predicate}
       order by ${order}
       limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)

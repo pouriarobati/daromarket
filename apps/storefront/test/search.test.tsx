@@ -30,7 +30,11 @@ const base: SearchPage = {
   },
 };
 
-const render = (data: SearchPage, sort: '' | 'priceAsc' | 'priceDesc' = '', brandId = '') =>
+const render = (
+  data: SearchPage,
+  sort: '' | 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' = '',
+  brandId = '',
+) =>
   renderToStaticMarkup(
     createElement(SearchResults, { data, requestId: 'req-search-test', sort, brandId }),
   );
@@ -45,7 +49,9 @@ await test('Search results reuse canonical ProductCard and preserve query pagina
   assert.match(html, /تومان/);
   assert.match(html, /rel="next" href="\/search\?q=%D9%88/);
   assert.match(html, /%D9%8A%D8%AA%D8%A7%D9%85%D9%8A%D9%86&amp;page=2"/);
-  assert.doesNotMatch(html, /autocomplete|suggest|پرفروش/);
+  assert.doesNotMatch(html, /autocomplete|suggest/);
+  assert.match(html, /sort=bestSelling[^"]*">پرفروش‌ترین/);
+  assert.match(html, /sort=newest[^"]*">جدیدترین/);
   assert.match(html, /aria-label="فیلتر برند"/);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
 });
@@ -59,7 +65,7 @@ await test('Search price sort preserves query and pagination state', () => {
     'priceDesc',
   );
   assert.match(html, /aria-label="مرتب‌سازی محصولات"/);
-  assert.match(html, /aria-current="true">قیمت: زیاد به کم/);
+  assert.match(html, /aria-current="true">گران‌ترین/);
   assert.match(html, /href="\/search\?q=%D9%88[^"]*">پیش‌فرض/);
   assert.match(html, /sort=priceAsc/);
   assert.match(html, /rel="prev" href="[^"]*sort=priceDesc/);

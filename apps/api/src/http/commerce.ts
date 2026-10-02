@@ -1688,7 +1688,7 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                       query['categoryId'] as string | undefined,
                       query['minPriceIrr'] as string | undefined,
@@ -1704,7 +1704,7 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                     ),
                   };
@@ -1716,7 +1716,7 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                     ),
                   };
                 throw new DomainError('ResourceNotFound');

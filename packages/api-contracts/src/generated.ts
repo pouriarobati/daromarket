@@ -11726,7 +11726,7 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                sort?: "priceAsc" | "priceDesc";
+                sort?: "priceAsc" | "priceDesc" | "newest" | "bestSelling";
                 brandId?: string;
             };
             header?: never;
@@ -11844,7 +11844,7 @@ export interface operations {
                 q?: string;
                 page?: number;
                 pageSize?: number;
-                sort?: "priceAsc" | "priceDesc" | "newest";
+                sort?: "priceAsc" | "priceDesc" | "newest" | "bestSelling";
                 brandId?: string;
                 categoryId?: string;
                 minPriceIrr?: string;
@@ -12573,7 +12573,7 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                sort?: "priceAsc" | "priceDesc";
+                sort?: "priceAsc" | "priceDesc" | "newest" | "bestSelling";
             };
             header?: never;
             path: {

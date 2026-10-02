@@ -9506,7 +9506,9 @@ export const document = {
               "type": "string",
               "enum": [
                 "priceAsc",
-                "priceDesc"
+                "priceDesc",
+                "newest",
+                "bestSelling"
               ]
             }
           },
@@ -9679,7 +9681,8 @@ export const document = {
               "enum": [
                 "priceAsc",
                 "priceDesc",
-                "newest"
+                "newest",
+                "bestSelling"
               ]
             }
           },
@@ -10807,7 +10810,9 @@ export const document = {
               "type": "string",
               "enum": [
                 "priceAsc",
-                "priceDesc"
+                "priceDesc",
+                "newest",
+                "bestSelling"
               ]
             }
           }
