@@ -81,6 +81,11 @@ const AuditLogCenter = lazy(() =>
     default: module.AuditLogCenter,
   })),
 );
+const JobOperations = lazy(() =>
+  import('./operations/JobOperations.js').then((module) => ({
+    default: module.JobOperations,
+  })),
+);
 const AccessControl = lazy(() =>
   import('./AccessControl.js').then((module) => ({ default: module.AccessControl })),
 );
@@ -204,6 +209,8 @@ export function CommerceApp() {
       <PricingCenter capabilities={session.capabilities} />
     ) : location.pathname === '/operations/audit' ? (
       <AuditLogCenter />
+    ) : location.pathname === '/operations/jobs' ? (
+      <JobOperations capabilities={session.capabilities} />
     ) : location.pathname === '/access' ? (
       <AccessControl capabilities={session.capabilities} />
     ) : location.pathname === '/analytics' ? (
