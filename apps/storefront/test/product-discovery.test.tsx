@@ -243,8 +243,8 @@ await test('ProductCard shows only valid comparison while preserving valid selli
         product: card({ offer: offer({ comparison }) }),
       }),
     );
-    assert.match(html, /قیمت پایه/);
     assert.match(html, /۱٬۲۳۵/);
+    assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
     assert.equal(/قیمت مقایسه‌ای/.test(html), shouldShow);
     assert.doesNotMatch(html, /تخفیف|٪|ریال|صرفه‌جویی/);
   }
@@ -286,7 +286,8 @@ await test('zero-stock Product stays discoverable with valid price and no purcha
     }),
   );
   assert.match(html, /ناموجود/);
-  assert.match(html, /قیمت پایه/);
+  assert.match(html, /۱٬۲۳۵/);
+  assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
   assert.match(html, /href="\/product\/"/);
   assert.doesNotMatch(html, /<button|افزودن به سبد|خرید اکنون|علاقه|مقایسه|نمایش سریع/);
 });
@@ -413,8 +414,8 @@ await test('ProductCard reports only safe structured contract diagnostics', () =
         }),
       ),
     );
-    assert.match(falseyComparison.html, /قیمت پایه/);
-    assert.doesNotMatch(falseyComparison.html, /قیمت مقایسه‌ای/);
+    assert.match(falseyComparison.html, /۱٬۲۳۵/);
+    assert.doesNotMatch(falseyComparison.html, /قیمت پایه|قیمت داروتایم|قیمت مقایسه‌ای/);
     assert.deepEqual(warningCodes(falseyComparison.warnings), ['invalid-comparison-money']);
   }
 

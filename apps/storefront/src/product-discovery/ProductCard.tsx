@@ -292,7 +292,6 @@ function CommercialFacts({
       <p className="product-card__price">
         {promotion ? (
           <>
-            <span>قیمت داروتایم</span>
             <strong>
               <bdi>{promotion.effective}</bdi> <small>تومان</small>
             </strong>
@@ -303,12 +302,9 @@ function CommercialFacts({
             )}
           </>
         ) : selling ? (
-          <>
-            <span>قیمت پایه</span>
-            <strong>
-              <bdi>{selling}</bdi> <small>تومان</small>
-            </strong>
-          </>
+          <strong>
+            <bdi>{selling}</bdi> <small>تومان</small>
+          </strong>
         ) : (
           <span className="product-card__price-unavailable">قیمت در دسترس نیست</span>
         )}
