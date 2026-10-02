@@ -140,7 +140,10 @@ function promotionMeta(
     return {
       label: 'داروتایم',
       effective: formatSellableToman(effectiveMoney),
-      percent: bps === null ? null : String(bps / 100) + '٪',
+      percent:
+        bps === null
+          ? null
+          : new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(bps / 100) + '٪',
     };
   } catch {
     reportContractViolation(productId, requestId, 'invalid-promotion');
@@ -224,15 +227,18 @@ function CardImage({
     </picture>
   );
 }
-function CommercialFacts({
-  offer,
-  productId,
-  requestId,
-}: {
-  offer: S['OfferView'] | null;
-  productId: string;
-  requestId: string;
-}) {
+type CommercialView = {
+  selling: string | null;
+  comparison: string | null;
+  promotion: ReturnType<typeof promotionMeta>;
+  availability: ReturnType<typeof availabilityMeta>;
+};
+
+function readCommercialView(
+  offer: S['OfferView'] | null,
+  productId: string,
+  requestId: string,
+): CommercialView {
   let selling: string | null = null;
   let sellingMinor: bigint | null = null;
   let comparison: string | null = null;
@@ -260,6 +266,7 @@ function CommercialFacts({
     } else if (currentOffer.comparison !== null) {
       reportContractViolation(productId, requestId, 'comparison-without-selling');
     }
+
     if (selling !== null && sellingMinor !== null && currentOffer.comparison !== null) {
       try {
         const formattedComparison = formatSellableToman(currentOffer.comparison);
@@ -273,49 +280,78 @@ function CommercialFacts({
     }
   }
 
-  const promotion = promotionMeta(currentOffer?.promotion, sellingMinor, productId, requestId);
-  const availability = availabilityMeta(currentOffer, productId, requestId);
+  return {
+    selling,
+    comparison,
+    promotion: promotionMeta(currentOffer?.promotion, sellingMinor, productId, requestId),
+    availability: availabilityMeta(currentOffer, productId, requestId),
+  };
+}
 
+function PromotionOverlay({ promotion }: { promotion: NonNullable<CommercialView['promotion']> }) {
+  return (
+    <span className="product-card__promotion-overlay" aria-hidden="true">
+      <span className="product-card__promotion-name">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path d="M11.4 1.5 4.8 10h4l-1 8.5 7.4-10h-4.1l.3-7Z" />
+        </svg>
+        {promotion.label}
+      </span>
+      {promotion.percent && <strong>{promotion.percent}</strong>}
+    </span>
+  );
+}
+
+function AvailabilityOverlay({ availability }: { availability: CommercialView['availability'] }) {
+  if (availability.state === 'available') return null;
+  return (
+    <span
+      className={'product-card__availability-overlay product-card__availability-overlay--' + availability.state}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m5.2 14.8 9.6-9.6" />
+      </svg>
+      {availability.label}
+    </span>
+  );
+}
+
+function CommercialFacts({ view }: { view: CommercialView }) {
   return (
     <div className="product-card__commercial">
-      {comparison && (
+      {view.comparison && !view.promotion && (
         <p className="product-card__comparison">
-          قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
+          قیمت مقایسه‌ای: <bdi>{view.comparison}</bdi> تومان
         </p>
       )}
-      {promotion && (
-        <p className="product-card__promotion-badge">
-          {promotion.label}
-          {promotion.percent ? ' · ' + promotion.percent : ''}
-        </p>
+      {view.promotion && (
+        <span className="ui-visually-hidden">
+          {view.promotion.label}
+          {view.promotion.percent ? '، ' + view.promotion.percent + ' تخفیف' : ''}
+        </span>
       )}
       <p className="product-card__price">
-        {promotion ? (
+        {view.promotion ? (
           <>
             <strong>
-              <bdi>{promotion.effective}</bdi> <small>تومان</small>
+              <bdi>{view.promotion.effective}</bdi> <small>تومان</small>
             </strong>
-            {selling && (
+            {view.selling && (
               <del className="product-card__base-price">
-                <bdi>{selling}</bdi> تومان
+                <bdi>{view.selling}</bdi> تومان
               </del>
             )}
           </>
-        ) : selling ? (
+        ) : view.selling ? (
           <strong>
-            <bdi>{selling}</bdi> <small>تومان</small>
+            <bdi>{view.selling}</bdi> <small>تومان</small>
           </strong>
         ) : (
           <span className="product-card__price-unavailable">قیمت در دسترس نیست</span>
         )}
       </p>
-      <div className="product-card__status-row">
-        <span
-          className={'product-card__availability product-card__availability--' + availability.state}
-        >
-          {availability.label}
-        </span>
-      </div>
     </div>
   );
 }
@@ -394,11 +430,14 @@ export function ProductCard({
     }
   }
 
+  const commercial = readCommercialView(product.offer, product.id, requestId);
   const analyticsSource =
     analyticsContext ?? (requestId === 'homepage' ? 'homepage' : 'product_discovery');
   return (
     <article
       className="product-card"
+      data-availability-state={commercial.availability.state}
+      data-darotime={commercial.promotion ? 'true' : undefined}
       data-analytics-impression="product_impression"
       data-analytics-resource-id={product.id}
       data-analytics-context={analyticsSource}
@@ -414,21 +453,41 @@ export function ProductCard({
         data-analytics-context={analyticsSource}
         data-analytics-position={analyticsPosition}
       >
-        <CardImage
-          media={product.media}
-          primary={primary}
-          productId={product.id}
-          requestId={requestId}
-        />
+        <span className="product-card__media">
+          <CardImage
+            media={product.media}
+            primary={primary}
+            productId={product.id}
+            requestId={requestId}
+          />
+          {commercial.promotion && <PromotionOverlay promotion={commercial.promotion} />}
+          <AvailabilityOverlay availability={commercial.availability} />
+        </span>
         <span className="product-card__identity">
           {brandName && <span className="product-card__brand">{brandName}</span>}
           <h2 className="product-card__title">{product.title}</h2>
         </span>
       </a>
-      <CommercialFacts offer={product.offer} productId={product.id} requestId={requestId} />
-      {canAddToCart(product.offer) && (
-        <AddToCart skuId={product.offer.skuId} productId={product.id} disabled={false} compact />
-      )}
+      <CommercialFacts view={commercial} />
+      <div className="product-card__action-slot">
+        {canAddToCart(product.offer) ? (
+          <AddToCart
+            skuId={product.offer.skuId}
+            productId={product.id}
+            disabled={false}
+            compact
+            compactLabel="افزودن به سبد"
+          />
+        ) : commercial.availability.state === 'unavailable' ? (
+          <button className="product-card__disabled-action" type="button" disabled>
+            ناموجود
+          </button>
+        ) : commercial.availability.state === 'unknown' ? (
+          <button className="product-card__disabled-action" type="button" disabled>
+            موجودی نامشخص
+          </button>
+        ) : null}
+      </div>
     </article>
   );
 }

@@ -69,6 +69,21 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   evaluatedAt: '2026-09-17T00:00:00Z',
   ...overrides,
 });
+const darotime = (
+  overrides: Partial<S['PromotionEffect']> = {},
+): S['PromotionEffect'] => ({
+  promotionId: '11111111-1111-4111-8111-111111111111',
+  campaignType: 'darotime',
+  label: 'داروتایم',
+  campaignName: 'کمپین آزمایشی',
+  effectType: 'percentage',
+  percentageBps: 2000,
+  discountAmount: money('20000'),
+  effectiveSelling: money('80000'),
+  startsAt: '2026-09-17T00:00:00Z',
+  endsAt: '2026-09-18T00:00:00Z',
+  ...overrides,
+});
 
 await test('money boundary converts exact IRR to Persian Toman without mutation or precision loss', () => {
   const large = money('90071992547409930');
@@ -250,19 +265,77 @@ await test('ProductCard shows only valid comparison while preserving valid selli
   }
 });
 
-await test('ProductCard keeps availability independent from missing or invalid selling', () => {
-  for (const [product, availability] of [
-    [card({ offer: offer({ selling: null, availability: 'available' }) }), 'موجود'],
-    [card({ offer: offer({ selling: money('0'), availability: 'unavailable' }) }), 'ناموجود'],
-    [card({ offer: offer({ selling: money('1234'), availability: 'unknown' }) }), 'موجودی نامشخص'],
-    [card({ offer: null }), 'موجودی نامشخص'],
-  ] as const) {
+await test('DaroTime moves promotion UI onto the image and keeps mobile price hierarchy compact', () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card({
+        offer: offer({
+          selling: money('100000'),
+          comparison: money('120000'),
+          promotion: darotime(),
+          cartEligible: true,
+        }),
+      }),
+    }),
+  );
+
+  assert.match(html, /data-darotime="true"/);
+  assert.match(html, /product-card__promotion-overlay/);
+  assert.match(html, /داروتایم/);
+  assert.match(html, /۲۰٪/);
+  assert.match(html, /۸٬۰۰۰/);
+  assert.match(html, /<del[^>]*>.*۱۰٬۰۰۰.*تومان.*<\/del>/);
+  assert.doesNotMatch(html, /قیمت مقایسه‌ای/);
+  assert.doesNotMatch(html, /product-card__availability-overlay/);
+  assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
+  assert.match(html, /افزودن به سبد/);
+});
+
+await test('fixed-amount DaroTime keeps the image badge without inventing a percentage', () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card({
+        offer: offer({
+          selling: money('100000'),
+          promotion: darotime({
+            effectType: 'fixed_amount',
+            percentageBps: null,
+            discountAmount: money('15000'),
+            effectiveSelling: money('85000'),
+          }),
+        }),
+      }),
+    }),
+  );
+
+  assert.match(html, /product-card__promotion-overlay/);
+  assert.match(html, /داروتایم/);
+  assert.match(html, /۸٬۵۰۰/);
+  assert.doesNotMatch(html, /٪/);
+});
+
+await test('ProductCard keeps availability on media and never labels an available card as موجود', () => {
+  const cases = [
+    [card({ offer: offer({ selling: null, availability: 'available' }) }), 'available'],
+    [card({ offer: offer({ selling: money('0'), availability: 'unavailable' }) }), 'unavailable'],
+    [card({ offer: offer({ selling: money('1234'), availability: 'unknown' }) }), 'unknown'],
+    [card({ offer: null }), 'unknown'],
+  ] as const;
+
+  for (const [product, state] of cases) {
     const html = renderToStaticMarkup(
       createElement(ProductCard, { requestId: REQUEST_ID, product }),
     );
     assert.match(html, /قیمت در دسترس نیست/);
-    assert.match(html, new RegExp(availability));
     assert.match(html, /href="\/product\/"/);
+    if (state === 'available') {
+      assert.doesNotMatch(html, /product-card__availability-overlay/);
+      assert.doesNotMatch(html, />موجود</);
+    } else {
+      assert.match(html, new RegExp('product-card__availability-overlay--' + state));
+    }
   }
 });
 
@@ -274,28 +347,30 @@ await test('cart-eligible Product exposes the compact purchase action without ne
     }),
   );
   assert.match(html, /cart-action--compact/);
-  assert.match(html, /<button[^>]*>افزودن<\/button>/);
+  assert.match(html, /<button[^>]*>افزودن به سبد<\/button>/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
 });
 
-await test('zero-stock Product stays discoverable with valid price and no purchase action', () => {
+await test('zero-stock Product stays discoverable and moves ناموجود to the image treatment', () => {
   const html = renderToStaticMarkup(
     createElement(ProductCard, {
       requestId: REQUEST_ID,
       product: card({ offer: offer({ availability: 'unavailable' }) }),
     }),
   );
+  assert.match(html, /product-card__availability-overlay--unavailable/);
   assert.match(html, /ناموجود/);
   assert.match(html, /۱٬۲۳۵/);
   assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
   assert.match(html, /href="\/product\/"/);
-  assert.doesNotMatch(html, /<button|افزودن به سبد|خرید اکنون|علاقه|مقایسه|نمایش سریع/);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>ناموجود<\/button>/);
+  assert.doesNotMatch(html, /افزودن به سبد|خرید اکنون|علاقه|مقایسه|نمایش سریع/);
 });
-await test('ProductCard maps all approved availability states and neutral purchase restriction', () => {
-  for (const [availability, expected] of [
-    ['available', 'موجود'],
-    ['unavailable', 'ناموجود'],
-    ['unknown', 'موجودی نامشخص'],
+await test('ProductCard only surfaces unavailable or unknown inventory states on media', () => {
+  for (const [availability, expectedClass] of [
+    ['available', null],
+    ['unavailable', 'product-card__availability-overlay--unavailable'],
+    ['unknown', 'product-card__availability-overlay--unknown'],
   ] as const) {
     const html = renderToStaticMarkup(
       createElement(ProductCard, {
@@ -303,7 +378,8 @@ await test('ProductCard maps all approved availability states and neutral purcha
         product: card({ offer: offer({ availability }) }),
       }),
     );
-    assert.match(html, new RegExp(expected));
+    if (expectedClass) assert.match(html, new RegExp(expectedClass));
+    else assert.doesNotMatch(html, /product-card__availability-overlay/);
   }
 });
 
