@@ -387,10 +387,71 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
             await navigate('/products/' + created.product.id);
           }}
         >
-          <section className="editor-section">
-            <h2>اطلاعات محصول</h2>
+          <section className="editor-section product-form-section">
+            <div className="editor-section__heading">
+              <div>
+                <h2>اطلاعات اصلی</h2>
+                <p>
+                  فقط عنوان برای هویت محصول ضروری است؛ اطلاعات تکمیلی را می‌توانید بعداً ویرایش
+                  کنید.
+                </p>
+              </div>
+              <span className="product-form-step">۱</span>
+            </div>
             <div className="form-grid">
               <Field name="title" label="عنوان محصول" />
+              <label className="switch-control">
+                <input type="checkbox" name="active" defaultChecked />
+                <span>فعال در فروشگاه</span>
+              </label>
+            </div>
+          </section>
+
+          <section className="editor-section product-form-section">
+            <div className="editor-section__heading">
+              <div>
+                <h2>فروش و موجودی</h2>
+                <p>قیمت به تومان وارد می‌شود؛ Money authority در Backend همچنان ریال است.</p>
+              </div>
+              <span className="product-form-step">۲</span>
+            </div>
+            <div className="form-grid product-commerce-grid">
+              <label>
+                قیمت پایه (تومان)
+                <input
+                  name="priceToman"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[1-9][0-9]*"
+                  required
+                />
+                <small>اجباری</small>
+              </label>
+              <label>
+                موجودی اولیه (عدد)
+                <input
+                  name="initialStock"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="0|[1-9][0-9]*"
+                  maxLength={19}
+                  defaultValue="0"
+                  required
+                />
+                <small>صفر مجاز است؛ بعد از فروش به‌صورت خودکار به‌روزرسانی می‌شود.</small>
+              </label>
+            </div>
+          </section>
+
+          <details className="editor-section product-form-section product-form-optional">
+            <summary>
+              <span>
+                <b>اطلاعات تکمیلی</b>
+                <small>اختیاری — برند، ساب‌کتگوری و توضیحات</small>
+              </span>
+              <span className="product-form-step">۳</span>
+            </summary>
+            <div className="form-grid">
               <label>
                 برند (اختیاری)
                 <select name="brandId">
@@ -404,70 +465,25 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                     ))}
                 </select>
               </label>
+              <label>
+                ساب‌کتگوری (اختیاری)
+                <select name="subcategoryId">
+                  <option value="">بدون ساب‌کتگوری</option>
+                  {subcategories
+                    .filter((c) => c.status === 'active' && c.parentId)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
               <label className="form-grid__full">
                 توضیحات محصول (اختیاری)
                 <textarea name="description" rows={5} maxLength={4000} />
               </label>
-              <label className="switch-control form-grid__full">
-                <input type="checkbox" name="active" defaultChecked />
-                <span>فعال در فروشگاه</span>
-              </label>
             </div>
-          </section>
-
-          <section className="editor-section">
-            <h2>قیمت محصول</h2>
-            <p className="muted">
-              مبلغ را به تومان وارد کنید؛ ذخیره‌سازی مالی به‌صورت دقیق و بر حسب ریال انجام می‌شود.
-            </p>
-            <label>
-              قیمت پایه (تومان)
-              <input
-                name="priceToman"
-                type="text"
-                inputMode="numeric"
-                pattern="[1-9][0-9]*"
-                required
-              />
-            </label>
-          </section>
-
-          <section className="editor-section">
-            <h2>موجودی اولیه</h2>
-            <p className="muted">
-              تعداد قابل فروش اولیه این SKU را وارد کنید. مقدار صفر مجاز است و بعد از فروش، موجودی
-              به‌صورت خودکار به‌روزرسانی می‌شود.
-            </p>
-            <label>
-              موجودی اولیه (عدد)
-              <input
-                name="initialStock"
-                type="text"
-                inputMode="numeric"
-                pattern="0|[1-9][0-9]*"
-                maxLength={19}
-                defaultValue="0"
-                required
-              />
-            </label>
-          </section>
-
-          <section className="editor-section">
-            <h2>طبقه‌بندی</h2>
-            <label>
-              ساب‌کتگوری (اختیاری)
-              <select name="subcategoryId">
-                <option value="">بدون ساب‌کتگوری</option>
-                {subcategories
-                  .filter((c) => c.status === 'active' && c.parentId)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </section>
+          </details>
         </ActionForm>
       ) : (
         <div className="empty-state">
@@ -1431,7 +1447,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
       {error && <p role="alert">{error}</p>}
       {can('catalog.product.update') && (
         <ActionForm
-          label="ذخیره محصول"
+          className="editor-form product-editor-overview"
+          label="ذخیره اطلاعات اصلی"
           action={async (d) => {
             await api.call('admin.product.update', {
               params,
@@ -1445,24 +1462,41 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             await refresh();
           }}
         >
-          <Field name="title" label="عنوان محصول" value={product.title} />
-          <label>
-            توضیح کوتاه
-            <textarea
-              name="description"
-              defaultValue={product.shortDescription ?? ''}
-              maxLength={4000}
-            />
-          </label>
-          <label className="switch-control">
-            <input type="checkbox" name="active" defaultChecked={product.active} />
-            <span>فعال در فروشگاه</span>
-          </label>
+          <section className="editor-section">
+            <div className="editor-section__heading">
+              <div>
+                <h2>اطلاعات اصلی</h2>
+                <p>
+                  موارد روزمره محصول را اینجا ویرایش کنید. فروش، رسانه و SEO در بخش‌های جدا هستند.
+                </p>
+              </div>
+            </div>
+            <div className="form-grid">
+              <Field name="title" label="عنوان محصول" value={product.title} />
+              <label className="switch-control">
+                <input type="checkbox" name="active" defaultChecked={product.active} />
+                <span>فعال در فروشگاه</span>
+              </label>
+              <label className="form-grid__full">
+                توضیح کوتاه
+                <textarea
+                  name="description"
+                  defaultValue={product.shortDescription ?? ''}
+                  maxLength={4000}
+                />
+              </label>
+            </div>
+          </section>
         </ActionForm>
       )}
       {can('catalog.product.update') && can('catalog.category.read') && (
-        <details>
-          <summary>تغییر ساب‌کتگوری</summary>
+        <details className="editor-section product-editor-optional">
+          <summary>
+            <span>
+              <b>طبقه‌بندی محصول</b>
+              <small>اختیاری — تغییر ساب‌کتگوری</small>
+            </span>
+          </summary>
           <ActionForm
             label="یافتن ساب‌کتگوری"
             action={async (d) =>
@@ -1509,7 +1543,12 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
         </details>
       )}
       <section id="skus" className="editor-section">
-        <h3>واحدهای کالا</h3>
+        <div className="editor-section__heading">
+          <div>
+            <h2>فروش و موجودی</h2>
+            <p>وضعیت SKU، قیمت، موجودی و تاریخچه‌های عملیاتی در این بخش مدیریت می‌شوند.</p>
+          </div>
+        </div>
         {skus.map((sku) => (
           <SkuEditor key={sku.id} sku={sku} caps={caps} refresh={refresh} />
         ))}
@@ -1529,8 +1568,13 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           </ActionForm>
         )}
       </section>
-      <details id="media" className="editor-section" open>
-        <summary>تصاویر محصول</summary>
+      <details id="media" className="editor-section product-editor-optional">
+        <summary>
+          <span>
+            <b>تصاویر محصول</b>
+            <small>رسانه، ترتیب، تصویر اصلی و Alt text</small>
+          </span>
+        </summary>
         <ul>
           {media.map((m) => (
             <li key={m.id}>
@@ -1697,8 +1741,13 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
         )}
       </details>
       {can('seo.manage') && (
-        <details id="seo" className="editor-section" open>
-          <summary>نشانی و سئو</summary>
+        <details id="seo" className="editor-section product-editor-optional">
+          <summary>
+            <span>
+              <b>نشانی و SEO</b>
+              <small>Slug، Metadata، Canonical و Indexability</small>
+            </span>
+          </summary>
           {!route ? (
             <ActionForm
               label="ثبت نشانی محصول"
@@ -1814,12 +1863,32 @@ function SkuEditor({
     void facts().catch(() => setError('دریافت قیمت و موجودی انجام نشد.'));
   }, [sku.id]);
   return (
-    <article>
-      <h4>
-        <bdi dir="ltr">{sku.code}</bdi>
-      </h4>
+    <article className="sku-editor-card">
+      <header className="sku-editor-card__header">
+        <div>
+          <span className="muted">SKU</span>
+          <h3>
+            <bdi dir="ltr">{sku.code}</bdi>
+          </h3>
+        </div>
+        <StatusBadge status={sku.status} />
+      </header>
       {error && <p role="alert">{error}</p>}
-      <p>{sku.status}</p>
+      <div className="sku-facts">
+        <div>
+          <span>قیمت فعلی</span>
+          <b>{can('pricing.read') ? (price?.selling?.minor ?? 'تعیین نشده') : '—'}</b>
+          {can('pricing.read') && <small>ریال</small>}
+        </div>
+        <div>
+          <span>موجودی قابل ارائه</span>
+          <b>{can('inventory.read') ? (account?.available ?? 'نامشخص') : '—'}</b>
+        </div>
+        <div>
+          <span>رزرو شده</span>
+          <b>{can('inventory.read') ? (account?.reserved ?? 'نامشخص') : '—'}</b>
+        </div>
+      </div>
       {can('catalog.sku.manage') && (
         <ActionForm
           label={sku.status === 'enabled' ? 'غیرفعال کردن SKU' : 'فعال کردن SKU'}
@@ -1835,7 +1904,6 @@ function SkuEditor({
           <span>وضعیت واحد کالا</span>
         </ActionForm>
       )}
-      {can('pricing.read') && <p>قیمت پایه (ریال): {price?.selling?.minor ?? 'تعیین نشده'}</p>}
       {can('pricing.read') && price?.timelineId && (
         <History
           key={'price' + price.version}
@@ -1888,12 +1956,6 @@ function SkuEditor({
           <Field name="amount" label="قیمت پایه به تومان" />
           <Field name="reason" label="دلیل تغییر قیمت" />
         </ActionForm>
-      )}
-      {can('inventory.read') && (
-        <p>
-          موجود: {account?.onHand ?? 'نامشخص'} — رزرو: {account?.reserved ?? 'نامشخص'} — قابل ارائه:{' '}
-          {account?.available ?? 'نامشخص'}
-        </p>
       )}
       {can('inventory.read') && account && (
         <History
