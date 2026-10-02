@@ -9,11 +9,13 @@ export function AddToCart({
   productId,
   disabled,
   compact = false,
+  compactLabel = 'افزودن',
 }: {
   skuId: string;
   productId: string;
   disabled: boolean;
   compact?: boolean;
+  compactLabel?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -43,7 +45,7 @@ export function AddToCart({
         disabled={disabled || busy}
         onClick={() => void add()}
       >
-        {busy ? 'در حال افزودن…' : compact ? 'افزودن' : 'افزودن به سبد خرید'}
+        {busy ? 'در حال افزودن…' : compact ? compactLabel : 'افزودن به سبد خرید'}
       </button>
       {!compact && (
         <a className="cart-action__secondary" href="/cart">

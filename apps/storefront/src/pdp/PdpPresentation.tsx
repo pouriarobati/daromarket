@@ -217,6 +217,39 @@ function currentOffer(data: ProductPage): Offer | null {
   if (data.skus.length !== 1) return null;
   return data.skus[0]?.offer ?? null;
 }
+
+function MobilePurchaseAction({
+  offer,
+  skuId,
+  productId,
+}: {
+  offer: Offer;
+  skuId: string;
+  productId: string;
+}) {
+  const selling = validPrice(offer.selling);
+  const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
+  if (offer.cartEligible !== true || offer.availability !== 'available' || selling === null)
+    return null;
+  return (
+    <aside className="pdp-mobile-purchase" aria-label="خرید سریع">
+      <p>
+        <span>قیمت</span>
+        <strong>
+          <bdi>{promotion ?? selling}</bdi> تومان
+        </strong>
+      </p>
+      <AddToCart
+        skuId={skuId}
+        productId={productId}
+        disabled={false}
+        compact
+        compactLabel="افزودن به سبد"
+      />
+    </aside>
+  );
+}
+
 export function ProductDetail({ data }: { data: ProductPage }) {
   if (!nonblank(data.product.title)) throw new Error('InvalidProductPageIdentity');
   const offer = currentOffer(data);
@@ -267,6 +300,8 @@ export function ProductDetail({ data }: { data: ProductPage }) {
       </div>
 
       <BodyContent body={data.product.body} />
+
+      <MobilePurchaseAction offer={offer} skuId={data.skus[0]!.id} productId={data.product.id} />
     </article>
   );
 }

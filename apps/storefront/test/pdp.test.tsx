@@ -171,6 +171,7 @@ await test('PDP uses the server cart eligibility decision', () => {
     }),
   );
   assert.match(denied, /<button[^>]*type="button"[^>]*disabled=""/);
+  assert.doesNotMatch(denied, /pdp-mobile-purchase/);
   const allowed = render(
     withOffer({
       selling,
@@ -179,4 +180,7 @@ await test('PDP uses the server cart eligibility decision', () => {
     }),
   );
   assert.doesNotMatch(allowed, /<button[^>]*type="button"[^>]*disabled=""/);
+  assert.match(allowed, /pdp-mobile-purchase/);
+  assert.match(allowed, /aria-label="خرید سریع"/);
+  assert.match(allowed, /افزودن به سبد/);
 });
