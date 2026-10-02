@@ -222,6 +222,70 @@ textarea {
   margin: 0;
 }
 
+.list-filter-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px 18px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+.list-filter-toolbar__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.list-filter-toolbar__fields > label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.list-filter-toolbar__fields input,
+.list-filter-toolbar__fields select {
+  width: 100%;
+  margin: 0;
+}
+.list-filter-toolbar__actions,
+.table-density-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.list-filter-toolbar__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.list-filter-toolbar__message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.table-density-control {
+  padding: 3px;
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  background: #f6f7fa;
+}
+.table-density-control button {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-muted);
+  font-size: 0.7rem;
+}
+.table-density-control button.is-active {
+  background: var(--admin-surface);
+  color: var(--admin-primary);
+  box-shadow: 0 1px 4px rgb(25 32 56 / 10%);
+}
+
 /* Tables */
 .data-table-wrap {
   overflow-x: auto;
@@ -276,6 +340,20 @@ textarea {
 .data-table tbody tr:hover {
   background: #fafbff;
 }
+.data-table tbody tr.is-selected {
+  background: var(--admin-primary-soft);
+}
+html[data-table-density='compact'] .data-table th,
+html[data-table-density='compact'] .data-table td {
+  padding-block: 8px;
+  padding-inline: 10px;
+}
+html[data-table-density='compact'] .data-table td {
+  font-size: 0.78rem;
+}
+html[data-table-density='compact'] .data-table td small {
+  margin-top: 1px;
+}
 .data-table tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -320,6 +398,16 @@ textarea {
   display: grid;
   place-items: center;
   color: #9ca2af;
+}
+
+@media (max-width: 760px) {
+  .list-filter-toolbar {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .list-filter-toolbar__actions {
+    justify-content: flex-start;
+  }
 }
 
 /* Status */

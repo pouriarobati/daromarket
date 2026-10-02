@@ -150,13 +150,120 @@ export function SearchToolbar({
           {busy ? 'در حال جستجو…' : 'جستجو'}
         </button>
       </form>
-      {actions && <div className="list-toolbar__actions">{actions}</div>}
+      <div className="list-toolbar__actions">
+        {actions}
+        <TableDensityControl />
+      </div>
       {message && (
         <p className="list-toolbar__message" role="alert">
           {message}
         </p>
       )}
     </div>
+  );
+}
+
+type TableDensity = 'comfortable' | 'compact';
+const tableDensityStorageKey = 'daromarket.admin.table-density';
+
+function initialTableDensity(): TableDensity {
+  if (typeof window === 'undefined') return 'comfortable';
+  return window.localStorage.getItem(tableDensityStorageKey) === 'compact'
+    ? 'compact'
+    : 'comfortable';
+}
+
+export function TableDensityControl() {
+  const [density, setDensity] = useState<TableDensity>(initialTableDensity);
+
+  useEffect(() => {
+    document.documentElement.dataset.tableDensity = density;
+    window.localStorage.setItem(tableDensityStorageKey, density);
+  }, [density]);
+
+  return (
+    <div className="table-density-control" role="group" aria-label="تراکم جدول">
+      <button
+        type="button"
+        className={density === 'comfortable' ? 'is-active' : ''}
+        aria-pressed={density === 'comfortable'}
+        onClick={() => setDensity('comfortable')}
+      >
+        عادی
+      </button>
+      <button
+        type="button"
+        className={density === 'compact' ? 'is-active' : ''}
+        aria-pressed={density === 'compact'}
+        onClick={() => setDensity('compact')}
+      >
+        فشرده
+      </button>
+    </div>
+  );
+}
+
+export function ListFilterToolbar({
+  children,
+  onApply,
+  onClear,
+  hasActiveFilters,
+  actions,
+}: {
+  children: ReactNode;
+  onApply: () => Promise<void>;
+  onClear: () => Promise<void>;
+  hasActiveFilters: boolean;
+  actions?: ReactNode;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await action();
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="list-filter-toolbar"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run(onApply);
+      }}
+      aria-busy={busy}
+    >
+      <div className="list-filter-toolbar__fields">{children}</div>
+      <div className="list-filter-toolbar__actions">
+        <button type="submit" className="button button--primary" disabled={busy}>
+          {busy ? 'در حال اعمال…' : 'اعمال فیلتر'}
+        </button>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="button"
+            disabled={busy}
+            onClick={() => void run(onClear)}
+          >
+            پاک کردن فیلترها
+          </button>
+        )}
+        {actions}
+        <TableDensityControl />
+      </div>
+      {message && (
+        <p className="list-filter-toolbar__message" role="alert">
+          {message}
+        </p>
+      )}
+    </form>
   );
 }
 

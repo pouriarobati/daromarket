@@ -1040,6 +1040,16 @@ function Catalog({
                   ))}
               </select>
             )}
+            {Object.keys(selectedProducts).length > 0 && (
+              <button
+                type="button"
+                className="button"
+                disabled={bulkBusy}
+                onClick={() => setSelectedProducts({})}
+              >
+                لغو انتخاب
+              </button>
+            )}
             <button
               type="button"
               className="button button--primary"
@@ -1120,7 +1130,10 @@ function Catalog({
               </thead>
               <tbody>
                 {products.map((p) => (
-                  <tr key={p.id}>
+                  <tr
+                    key={p.id}
+                    className={selectedProducts[p.id] === p.version ? 'is-selected' : undefined}
+                  >
                     <td>
                       <input
                         type="checkbox"
