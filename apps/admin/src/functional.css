@@ -2615,3 +2615,22 @@ textarea:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.status-badge--dead_letter {
+  background: #fff0f1;
+  color: #b83240;
+}
+.status-badge--resolved,
+.status-badge--completed {
+  background: #eaf8f1;
+  color: #237552;
+}
+.status-badge--pending,
+.status-badge--enqueued,
+.status-badge--leased {
+  background: #f1f2ff;
+  color: #545fc2;
+}
+.job-resolution-panel {
+  scroll-margin-top: 92px;
+}

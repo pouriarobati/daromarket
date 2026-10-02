@@ -162,6 +162,7 @@ const quickRoutes: QuickRoute[] = [
   },
   { to: '/seo', label: 'SEO Control Center', capabilities: ['seo.read'] },
   { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
+  { to: '/operations/jobs', label: 'Job Operations', capabilities: ['operations.jobs.read'] },
   { to: '/access', label: 'کاربران و نقش‌ها', capabilities: ['staff.read'] },
   { to: '/notifications', label: 'Admin Notification Center' },
 ];
@@ -200,15 +201,6 @@ function MenuLink({ item }: { item: NavItem }) {
         <span>{item.label}</span>
       </span>
     </NavLink>
-  );
-}
-
-function FutureItem({ label, note }: { label: string; note: string }) {
-  return (
-    <span className="admin-nav__disabled" aria-disabled="true">
-      <span>{label}</span>
-      <small>{note}</small>
-    </span>
   );
 }
 
@@ -449,7 +441,9 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             <MenuLink
               item={{ to: '/notifications', label: 'Admin Notification Center', icon: 'settings' }}
             />
-            <FutureItem label="Jobها" note="Operations UX" />
+            {can('operations.jobs.read') && (
+              <MenuLink item={{ to: '/operations/jobs', label: 'Jobها', icon: 'settings' }} />
+            )}
           </NavSection>
         </nav>
       </aside>
