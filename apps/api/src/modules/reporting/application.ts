@@ -13,9 +13,7 @@ function percentage(numerator: number, denominator: number): number {
   return Math.round((numerator / denominator) * 10000) / 100;
 }
 
-export async function analytics(
-  tx: TransactionContext,
-): Promise<Schemas['AnalyticsDashboard']> {
+export async function analytics(tx: TransactionContext): Promise<Schemas['AnalyticsDashboard']> {
   const row = (
     await sql<{
       products_total: string;
@@ -179,9 +177,7 @@ export async function analytics(
   };
 }
 
-export async function marketing(
-  tx: TransactionContext,
-): Promise<Schemas['MarketingDashboard']> {
+export async function marketing(tx: TransactionContext): Promise<Schemas['MarketingDashboard']> {
   const row = (
     await sql<{
       active_brands: string;

@@ -113,11 +113,7 @@ export function OverviewDashboard({ capabilities }: { capabilities: string[] }) 
       {data && (
         <>
           <div className="metric-grid metric-grid--overview">
-            <Metric
-              label="سفارش ۷ روز"
-              value={data.orders7d}
-              hint="بر اساس سفارش‌های ثبت‌شده"
-            />
+            <Metric label="سفارش ۷ روز" value={data.orders7d} hint="بر اساس سفارش‌های ثبت‌شده" />
             <Metric
               label="فروش ۷ روز"
               value={toman(data.revenue7dIrr)}
@@ -249,7 +245,10 @@ export function AnalyticsDashboard() {
       <div className="metric-grid">
         <Metric label="سفارش ۷ روز" value={data.orders7d} />
         <Metric label="فروش ۷ روز" value={toman(data.revenue7dIrr)} tone="good" />
-        <Metric label="Conversion هفت‌روزه" value={formatNumber.format(data.conversionRate7d) + '٪'} />
+        <Metric
+          label="Conversion هفت‌روزه"
+          value={formatNumber.format(data.conversionRate7d) + '٪'}
+        />
         <Metric label="AOV سی‌روزه" value={toman(data.aov30dIrr)} />
       </div>
       <div className="dashboard-columns">
@@ -261,11 +260,26 @@ export function AnalyticsDashboard() {
             </div>
           </div>
           <dl className="compact-stats">
-            <div><dt>Session</dt><dd>{formatNumber.format(data.sessions7d)}</dd></div>
-            <div><dt>Product View</dt><dd>{formatNumber.format(data.productViews7d)}</dd></div>
-            <div><dt>Add to Cart</dt><dd>{formatNumber.format(data.addToCarts7d)}</dd></div>
-            <div><dt>Checkout Start</dt><dd>{formatNumber.format(data.checkoutStarts7d)}</dd></div>
-            <div><dt>Purchase</dt><dd>{formatNumber.format(data.purchases7d)}</dd></div>
+            <div>
+              <dt>Session</dt>
+              <dd>{formatNumber.format(data.sessions7d)}</dd>
+            </div>
+            <div>
+              <dt>Product View</dt>
+              <dd>{formatNumber.format(data.productViews7d)}</dd>
+            </div>
+            <div>
+              <dt>Add to Cart</dt>
+              <dd>{formatNumber.format(data.addToCarts7d)}</dd>
+            </div>
+            <div>
+              <dt>Checkout Start</dt>
+              <dd>{formatNumber.format(data.checkoutStarts7d)}</dd>
+            </div>
+            <div>
+              <dt>Purchase</dt>
+              <dd>{formatNumber.format(data.purchases7d)}</dd>
+            </div>
           </dl>
         </section>
 
@@ -277,10 +291,22 @@ export function AnalyticsDashboard() {
             </div>
           </div>
           <dl className="compact-stats">
-            <div><dt>کل محصولات</dt><dd>{formatNumber.format(data.productsTotal)}</dd></div>
-            <div><dt>محصول فعال</dt><dd>{formatNumber.format(data.activeProducts)}</dd></div>
-            <div><dt>محصول غیرفعال</dt><dd>{formatNumber.format(data.inactiveProducts)}</dd></div>
-            <div><dt>SKU فعال</dt><dd>{formatNumber.format(data.skusEnabled)}</dd></div>
+            <div>
+              <dt>کل محصولات</dt>
+              <dd>{formatNumber.format(data.productsTotal)}</dd>
+            </div>
+            <div>
+              <dt>محصول فعال</dt>
+              <dd>{formatNumber.format(data.activeProducts)}</dd>
+            </div>
+            <div>
+              <dt>محصول غیرفعال</dt>
+              <dd>{formatNumber.format(data.inactiveProducts)}</dd>
+            </div>
+            <div>
+              <dt>SKU فعال</dt>
+              <dd>{formatNumber.format(data.skusEnabled)}</dd>
+            </div>
           </dl>
         </section>
       </div>
@@ -296,17 +322,33 @@ export function AnalyticsDashboard() {
           <span>SKU دارای قیمت جاری</span>
           <b>{formatNumber.format(priceCoverage)}٪</b>
         </div>
-        <progress max="100" value={priceCoverage}>{priceCoverage}%</progress>
+        <progress max="100" value={priceCoverage}>
+          {priceCoverage}%
+        </progress>
         <div className="progress-row">
           <span>SKU دارای موجودی قابل ارائه</span>
           <b>{formatNumber.format(stockCoverage)}٪</b>
         </div>
-        <progress max="100" value={stockCoverage}>{stockCoverage}%</progress>
+        <progress max="100" value={stockCoverage}>
+          {stockCoverage}%
+        </progress>
         <dl className="compact-stats">
-          <div><dt>حساب‌های موجودی</dt><dd>{formatNumber.format(data.inventoryAccounts)}</dd></div>
-          <div><dt>واحد موجود قابل ارائه</dt><dd>{formatNumber.format(data.availableUnits)}</dd></div>
-          <div><dt>فروش امروز</dt><dd>{toman(data.revenueTodayIrr)}</dd></div>
-          <div><dt>فروش ۳۰ روز</dt><dd>{toman(data.revenue30dIrr)}</dd></div>
+          <div>
+            <dt>حساب‌های موجودی</dt>
+            <dd>{formatNumber.format(data.inventoryAccounts)}</dd>
+          </div>
+          <div>
+            <dt>واحد موجود قابل ارائه</dt>
+            <dd>{formatNumber.format(data.availableUnits)}</dd>
+          </div>
+          <div>
+            <dt>فروش امروز</dt>
+            <dd>{toman(data.revenueTodayIrr)}</dd>
+          </div>
+          <div>
+            <dt>فروش ۳۰ روز</dt>
+            <dd>{toman(data.revenue30dIrr)}</dd>
+          </div>
         </dl>
       </section>
 
@@ -322,13 +364,19 @@ export function AnalyticsDashboard() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>محصول</th><th>View</th><th>Add to Cart</th><th>فروش واحدی</th><th>درآمد</th>
+                  <th>محصول</th>
+                  <th>View</th>
+                  <th>Add to Cart</th>
+                  <th>فروش واحدی</th>
+                  <th>درآمد</th>
                 </tr>
               </thead>
               <tbody>
                 {data.topProducts.map((item) => (
                   <tr key={item.productId}>
-                    <td><Link to={'/products/' + item.productId}>{item.title}</Link></td>
+                    <td>
+                      <Link to={'/products/' + item.productId}>{item.title}</Link>
+                    </td>
                     <td>{formatNumber.format(item.views)}</td>
                     <td>{formatNumber.format(item.addToCarts)}</td>
                     <td>{formatNumber.format(item.unitsSold)}</td>
@@ -338,11 +386,16 @@ export function AnalyticsDashboard() {
               </tbody>
             </table>
           </div>
-        ) : <p className="muted">هنوز داده کافی ثبت نشده است.</p>}
+        ) : (
+          <p className="muted">هنوز داده کافی ثبت نشده است.</p>
+        )}
       </section>
       <section className="panel-card">
         <div className="panel-card__heading">
-          <div><h2>صف اقدام</h2><p>Gapهای قابل اقدام در داده فعلی.</p></div>
+          <div>
+            <h2>صف اقدام</h2>
+            <p>Gapهای قابل اقدام در داده فعلی.</p>
+          </div>
         </div>
         <WorkQueue
           items={[
@@ -408,36 +461,76 @@ export function MarketingDashboard() {
       <div className="dashboard-columns">
         <section className="panel-card">
           <div className="panel-card__heading">
-            <div><h2>Discovery Coverage</h2><p>کیفیت route، SEO و تصویر برای محصولات فعال.</p></div>
+            <div>
+              <h2>Discovery Coverage</h2>
+              <p>کیفیت route، SEO و تصویر برای محصولات فعال.</p>
+            </div>
           </div>
           <div className="progress-row">
             <span>محصول Discovery-ready</span>
             <b>{formatNumber.format(discoveryCoverage)}٪</b>
           </div>
-          <progress max="100" value={discoveryCoverage}>{discoveryCoverage}%</progress>
+          <progress max="100" value={discoveryCoverage}>
+            {discoveryCoverage}%
+          </progress>
           <div className="progress-row">
             <span>Routeهای indexable</span>
             <b>{formatNumber.format(indexCoverage)}٪</b>
           </div>
-          <progress max="100" value={indexCoverage}>{indexCoverage}%</progress>
+          <progress max="100" value={indexCoverage}>
+            {indexCoverage}%
+          </progress>
           <dl className="compact-stats">
-            <div><dt>محصول فعال</dt><dd>{formatNumber.format(data.activeProducts)}</dd></div>
-            <div><dt>دارای تصویر اصلی</dt><dd>{formatNumber.format(data.productsWithPrimaryMedia)}</dd></div>
-            <div><dt>برند فعال</dt><dd>{formatNumber.format(data.activeBrands)}</dd></div>
-            <div><dt>کتگوری فعال</dt><dd>{formatNumber.format(data.activeCategories)}</dd></div>
+            <div>
+              <dt>محصول فعال</dt>
+              <dd>{formatNumber.format(data.activeProducts)}</dd>
+            </div>
+            <div>
+              <dt>دارای تصویر اصلی</dt>
+              <dd>{formatNumber.format(data.productsWithPrimaryMedia)}</dd>
+            </div>
+            <div>
+              <dt>برند فعال</dt>
+              <dd>{formatNumber.format(data.activeBrands)}</dd>
+            </div>
+            <div>
+              <dt>کتگوری فعال</dt>
+              <dd>{formatNumber.format(data.activeCategories)}</dd>
+            </div>
           </dl>
         </section>
         <section className="panel-card">
           <div className="panel-card__heading">
-            <div><h2>Engagement ۷ روز اخیر</h2><p>Impression و Click واقعی روی Storefront.</p></div>
+            <div>
+              <h2>Engagement ۷ روز اخیر</h2>
+              <p>Impression و Click واقعی روی Storefront.</p>
+            </div>
           </div>
           <dl className="compact-stats">
-            <div><dt>Product Impression</dt><dd>{formatNumber.format(data.productImpressions7d)}</dd></div>
-            <div><dt>Product Click</dt><dd>{formatNumber.format(data.productClicks7d)}</dd></div>
-            <div><dt>Promotion Impression</dt><dd>{formatNumber.format(data.promotionImpressions7d)}</dd></div>
-            <div><dt>Promotion Click</dt><dd>{formatNumber.format(data.promotionClicks7d)}</dd></div>
-            <div><dt>Collection Impression</dt><dd>{formatNumber.format(data.collectionImpressions7d)}</dd></div>
-            <div><dt>Collection Click</dt><dd>{formatNumber.format(data.collectionClicks7d)}</dd></div>
+            <div>
+              <dt>Product Impression</dt>
+              <dd>{formatNumber.format(data.productImpressions7d)}</dd>
+            </div>
+            <div>
+              <dt>Product Click</dt>
+              <dd>{formatNumber.format(data.productClicks7d)}</dd>
+            </div>
+            <div>
+              <dt>Promotion Impression</dt>
+              <dd>{formatNumber.format(data.promotionImpressions7d)}</dd>
+            </div>
+            <div>
+              <dt>Promotion Click</dt>
+              <dd>{formatNumber.format(data.promotionClicks7d)}</dd>
+            </div>
+            <div>
+              <dt>Collection Impression</dt>
+              <dd>{formatNumber.format(data.collectionImpressions7d)}</dd>
+            </div>
+            <div>
+              <dt>Collection Click</dt>
+              <dd>{formatNumber.format(data.collectionClicks7d)}</dd>
+            </div>
           </dl>
         </section>
       </div>
@@ -445,7 +538,10 @@ export function MarketingDashboard() {
       <div className="dashboard-columns">
         <section className="panel-card">
           <div className="panel-card__heading">
-            <div><h2>جستجوهای پرتکرار</h2><p>عبارت‌های واقعی ۷ روز اخیر.</p></div>
+            <div>
+              <h2>جستجوهای پرتکرار</h2>
+              <p>عبارت‌های واقعی ۷ روز اخیر.</p>
+            </div>
           </div>
           {data.topSearches.length ? (
             <ol className="rank-list">
@@ -456,12 +552,17 @@ export function MarketingDashboard() {
                 </li>
               ))}
             </ol>
-          ) : <p className="muted">هنوز جستجویی ثبت نشده است.</p>}
+          ) : (
+            <p className="muted">هنوز جستجویی ثبت نشده است.</p>
+          )}
         </section>
 
         <section className="panel-card">
           <div className="panel-card__heading">
-            <div><h2>Zero-result Search</h2><p>مهم‌ترین فرصت‌های بهبود Catalog و Search.</p></div>
+            <div>
+              <h2>Zero-result Search</h2>
+              <p>مهم‌ترین فرصت‌های بهبود Catalog و Search.</p>
+            </div>
           </div>
           {data.zeroResultSearches.length ? (
             <ol className="rank-list">
@@ -472,12 +573,17 @@ export function MarketingDashboard() {
                 </li>
               ))}
             </ol>
-          ) : <p className="muted">در ۷ روز اخیر جستجوی بدون نتیجه ثبت نشده است.</p>}
+          ) : (
+            <p className="muted">در ۷ روز اخیر جستجوی بدون نتیجه ثبت نشده است.</p>
+          )}
         </section>
       </div>
       <section className="panel-card">
         <div className="panel-card__heading">
-          <div><h2>SEO Health</h2><p>موارد قابل اقدام روی routeهای فعال محصول.</p></div>
+          <div>
+            <h2>SEO Health</h2>
+            <p>موارد قابل اقدام روی routeهای فعال محصول.</p>
+          </div>
         </div>
         <WorkQueue
           items={[
@@ -511,17 +617,32 @@ export function MarketingDashboard() {
           </div>
         </div>
         <div className="capability-grid">
-          <Link className="capability-card capability-card--ready" to="/merchandising/home-template">
-            <span>Homepage</span><b>مدیریت صفحه اصلی</b><small>Preview، ترتیب و Publish template</small><em>فعال</em>
+          <Link
+            className="capability-card capability-card--ready"
+            to="/merchandising/home-template"
+          >
+            <span>Homepage</span>
+            <b>مدیریت صفحه اصلی</b>
+            <small>Preview، ترتیب و Publish template</small>
+            <em>فعال</em>
           </Link>
           <Link className="capability-card capability-card--ready" to="/merchandising/collections">
-            <span>Discovery</span><b>پروداکت کالکشن‌ها</b><small>Category / Brand / Search / Manual</small><em>فعال</em>
+            <span>Discovery</span>
+            <b>پروداکت کالکشن‌ها</b>
+            <small>Category / Brand / Search / Manual</small>
+            <em>فعال</em>
           </Link>
           <Link className="capability-card capability-card--ready" to="/merchandising/banners">
-            <span>Campaign</span><b>مدیریت بنرها</b><small>Impression و Click قابل اندازه‌گیری</small><em>فعال</em>
+            <span>Campaign</span>
+            <b>مدیریت بنرها</b>
+            <small>Impression و Click قابل اندازه‌گیری</small>
+            <em>فعال</em>
           </Link>
           <Link className="capability-card capability-card--ready" to="/merchandising/landings">
-            <span>Content</span><b>مدیریت لندینگ‌ها</b><small>Landing Row و مسیرهای Discovery</small><em>فعال</em>
+            <span>Content</span>
+            <b>مدیریت لندینگ‌ها</b>
+            <small>Landing Row و مسیرهای Discovery</small>
+            <em>فعال</em>
           </Link>
         </div>
       </section>

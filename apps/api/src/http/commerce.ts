@@ -35,11 +35,7 @@ import {
   lockAsset,
   requireReady,
 } from '../modules/media/application.js';
-import {
-  lockDiscovery,
-  publicProductChanged,
-  refreshProduct,
-} from '../workflows/publication.js';
+import { lockDiscovery, publicProductChanged, refreshProduct } from '../workflows/publication.js';
 import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
 import * as reporting from '../modules/reporting/application.js';
@@ -929,15 +925,11 @@ export function registerCommerce(
           input('Reason').reason,
         );
         await refreshProduct(tx, id);
-        await appendEvent(
-          tx,
-          actor,
-          'catalog.product.archived.v1',
-          'Product',
-          id,
-          result.version,
-          { productId: id, productVersion: result.version, reasonCode: 'staff_request' },
-        );
+        await appendEvent(tx, actor, 'catalog.product.archived.v1', 'Product', id, result.version, {
+          productId: id,
+          productVersion: result.version,
+          reasonCode: 'staff_request',
+        });
         return { body: result };
       }
       case 'admin.sku.get':

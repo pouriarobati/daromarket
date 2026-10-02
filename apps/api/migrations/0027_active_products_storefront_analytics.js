@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE product ADD COLUMN active boolean NOT NULL DEFAULT true;
 UPDATE product SET active=(status<>'archived');
 CREATE INDEX product_active_list ON product(active,updated_at DESC,id DESC);
@@ -31,14 +33,20 @@ CREATE INDEX storefront_analytics_event_session_time
 CREATE INDEX storefront_analytics_event_resource_time
   ON storefront_analytics_event(resource_id,event_type,occurred_at DESC)
   WHERE resource_id IS NOT NULL;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS storefront_analytics_event;
 DROP INDEX IF EXISTS search_document_product_title_trgm;
 DROP INDEX IF EXISTS product_active_list;
 ALTER TABLE product DROP COLUMN IF EXISTS active;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

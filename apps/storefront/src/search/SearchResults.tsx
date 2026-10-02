@@ -115,12 +115,7 @@ export function SearchResults({
           />
         </label>
         <label className="search-price-filter__stock">
-          <input
-            type="checkbox"
-            name="availability"
-            value="inStock"
-            defaultChecked={inStockOnly}
-          />
+          <input type="checkbox" name="availability" value="inStock" defaultChecked={inStockOnly} />
           فقط کالاهای موجود
         </label>
         <button type="submit">اعمال فیلتر</button>
@@ -159,9 +154,7 @@ export function SearchResults({
         <nav className="search-active-filters" aria-label="فیلترهای فعال">
           <span>فیلترهای فعال:</span>
           {activeBrand && <a href={href({ brandId: '' })}>برند: {activeBrand.name} ×</a>}
-          {activeCategory && (
-            <a href={href({ categoryId: '' })}>کتگوری: {activeCategory.name} ×</a>
-          )}
+          {activeCategory && <a href={href({ categoryId: '' })}>کتگوری: {activeCategory.name} ×</a>}
           {minPriceToman && <a href={href({ minPriceToman: '' })}>حداقل قیمت ×</a>}
           {maxPriceToman && <a href={href({ maxPriceToman: '' })}>حداکثر قیمت ×</a>}
           {inStockOnly && <a href={href({ inStockOnly: false })}>فقط موجود ×</a>}

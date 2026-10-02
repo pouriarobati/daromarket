@@ -242,8 +242,7 @@ await test(
       assert.ok(analyticsAfterIngest.sessions7d >= initialAnalytics.sessions7d + 1);
       assert.ok(marketingAfterIngest.pageViews7d >= initialMarketing.pageViews7d + 1);
       assert.ok(
-        marketingAfterIngest.promotionImpressions7d >=
-          initialMarketing.promotionImpressions7d + 1,
+        marketingAfterIngest.promotionImpressions7d >= initialMarketing.promotionImpressions7d + 1,
       );
       assert.throws(() => parseStrictJson('{"title":"one","ti\\u0074le":"two"}'));
       assert.equal(
@@ -830,26 +829,14 @@ await test(
         meta.metadataVersion,
       );
       product = await ok('ProductAdmin', 'GET', ppath);
-      product = await ok(
-        'ProductAdmin',
-        'PATCH',
-        ppath,
-        { active: false },
-        product.version,
-      );
+      product = await ok('ProductAdmin', 'PATCH', ppath, { active: false }, product.version);
       assert.equal(product.active, false);
       assert.equal(
         (await request('GET', '/api/v1/storefront/products/' + product.id)).statusCode,
         404,
         'Inactive Product is hidden from Storefront',
       );
-      product = await ok(
-        'ProductAdmin',
-        'PATCH',
-        ppath,
-        { active: true },
-        product.version,
-      );
+      product = await ok('ProductAdmin', 'PATCH', ppath, { active: true }, product.version);
       assert.equal(product.active, true);
       const page = await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
       assert.equal(page.skus[0]!.offer.availability, 'unavailable');
@@ -1417,9 +1404,9 @@ await test(
       const ensuredCart = ensuredCartResponse.json<Schemas['CartView']>();
       assert.equal(ensuredCart.items.length, 0);
       const legacySaleEligibility = (
-        await sql<{ status: string }>`select sale_eligibility_status status from product where id=${product.id}`.execute(
-          db,
-        )
+        await sql<{
+          status: string;
+        }>`select sale_eligibility_status status from product where id=${product.id}`.execute(db)
       ).rows[0]?.status;
       assert.equal(
         legacySaleEligibility,

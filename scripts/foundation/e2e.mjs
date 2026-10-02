@@ -291,7 +291,9 @@ try {
   await changedPrice.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   const adjustment = page.getByRole('form', { name: 'ثبت اصلاح موجودی', exact: true });
   await adjustment.locator('input[name=quantity]').fill('5');
-  await adjustment.getByLabel('دلیل اصلاح موجودی').fill('Current availability after product activation');
+  await adjustment
+    .getByLabel('دلیل اصلاح موجودی')
+    .fill('Current availability after product activation');
   await adjustment.getByRole('button').click();
   await adjustment.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   await page.screenshot({

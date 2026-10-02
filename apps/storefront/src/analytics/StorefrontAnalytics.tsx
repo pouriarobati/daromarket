@@ -16,7 +16,10 @@ let flushing = false;
 
 function sessionId(): string {
   const current = sessionStorage.getItem(SESSION_KEY);
-  if (current && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(current))
+  if (
+    current &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(current)
+  )
     return current;
   const value = crypto.randomUUID();
   sessionStorage.setItem(SESSION_KEY, value);
@@ -75,7 +78,8 @@ function metadata(element: HTMLElement): {
   properties: Record<string, PropertyValue>;
 } {
   const properties: Record<string, PropertyValue> = {};
-  if (element.dataset.analyticsLabel) properties.label = element.dataset.analyticsLabel.slice(0, 300);
+  if (element.dataset.analyticsLabel)
+    properties.label = element.dataset.analyticsLabel.slice(0, 300);
   if (element.dataset.analyticsPosition) {
     const position = Number(element.dataset.analyticsPosition);
     if (Number.isSafeInteger(position) && position >= 0) properties.position = position;

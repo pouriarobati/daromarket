@@ -163,9 +163,7 @@ export async function updateProduct(
   const body = input.body === undefined ? before.body : input.body;
   await sql`update product set title=${input.title === undefined ? before.title : validText(input.title)},short_description=${input.shortDescription === undefined ? before.shortDescription : input.shortDescription},
     body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},brand_id=${brand},primary_category_id=${primaryId},
-    active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(
-    tx,
-  );
+    active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(tx);
   if (input.categoryIds) {
     await sql`delete from product_category where product_id=${id}`.execute(tx);
     for (const category of ids)
@@ -203,9 +201,15 @@ export async function transitionProduct(
   const before = await lockProduct(tx, id);
   requireVersion(before.version, expected);
   const legacy = requiredRow(
-    (await sql<{ status: string }>`select status from product where id=${id} for update`.execute(tx)).rows[0],
+    (
+      await sql<{ status: string }>`select status from product where id=${id} for update`.execute(
+        tx,
+      )
+    ).rows[0],
   );
-  await sql`update product set status=${target},active=false,archived_at=now() where id=${id}`.execute(tx);
+  await sql`update product set status=${target},active=false,archived_at=now() where id=${id}`.execute(
+    tx,
+  );
   const version = await bumpProduct(tx, actor, id);
   await lifecycle(tx, actor, id, version, legacy.status, target, reason, null);
   await audit(tx, actor, 'catalog.product.legacy-transition', 'Product', id, ['active'], reason);
@@ -221,7 +225,11 @@ export async function eligibility(
   const before = await lockProduct(tx, id);
   requireVersion(before.version, expected);
   const legacy = requiredRow(
-    (await sql<{ sale_eligibility_status: string }>`select sale_eligibility_status from product where id=${id} for update`.execute(tx)).rows[0],
+    (
+      await sql<{
+        sale_eligibility_status: string;
+      }>`select sale_eligibility_status from product where id=${id} for update`.execute(tx)
+    ).rows[0],
   );
   await sql`update product set sale_eligibility_status=${input.status} where id=${id}`.execute(tx);
   const version = await bumpProduct(tx, actor, id);

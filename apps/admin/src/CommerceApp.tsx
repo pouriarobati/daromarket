@@ -956,112 +956,108 @@ function Catalog({
             }
           />
         )}
-        {section === 'products' &&
-          products.length > 0 &&
-          can('catalog.product.update') && (
-            <div className="bulk-toolbar">
-              <div>
-                <b>عملیات گروهی</b>
-                <small>{Object.keys(selectedProducts).length} محصول انتخاب شده</small>
-              </div>
+        {section === 'products' && products.length > 0 && can('catalog.product.update') && (
+          <div className="bulk-toolbar">
+            <div>
+              <b>عملیات گروهی</b>
+              <small>{Object.keys(selectedProducts).length} محصول انتخاب شده</small>
+            </div>
+            <select
+              value={bulkAction}
+              disabled={bulkBusy}
+              onChange={(event) =>
+                setBulkAction(
+                  event.target.value as 'activate' | 'deactivate' | 'set_brand' | 'set_categories',
+                )
+              }
+            >
+              <option value="activate">فعال‌سازی</option>
+              <option value="deactivate">غیرفعال‌سازی</option>
+              <option value="set_brand">تغییر برند</option>
+              <option value="set_categories">تغییر کتگوری‌ها</option>
+            </select>
+            {bulkAction === 'set_brand' && (
               <select
-                value={bulkAction}
+                value={bulkBrandId}
+                disabled={bulkBusy}
+                onChange={(event) => setBulkBrandId(event.target.value)}
+              >
+                <option value="">بدون برند</option>
+                {brands
+                  .filter((brand) => brand.status === 'active')
+                  .map((brand) => (
+                    <option key={brand.id} value={brand.id}>
+                      {brand.name}
+                    </option>
+                  ))}
+              </select>
+            )}
+            {bulkAction === 'set_categories' && (
+              <select
+                multiple
+                value={bulkCategoryIds}
                 disabled={bulkBusy}
                 onChange={(event) =>
-                  setBulkAction(
-                    event.target.value as 'activate' | 'deactivate' | 'set_brand' | 'set_categories',
+                  setBulkCategoryIds(
+                    Array.from(event.currentTarget.selectedOptions, (option) => option.value),
                   )
                 }
               >
-                <option value="activate">فعال‌سازی</option>
-                <option value="deactivate">غیرفعال‌سازی</option>
-                <option value="set_brand">تغییر برند</option>
-                <option value="set_categories">تغییر کتگوری‌ها</option>
+                {categories
+                  .filter((category) => category.status === 'active')
+                  .map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
               </select>
-              {bulkAction === 'set_brand' && (
-                <select
-                  value={bulkBrandId}
-                  disabled={bulkBusy}
-                  onChange={(event) => setBulkBrandId(event.target.value)}
-                >
-                  <option value="">بدون برند</option>
-                  {brands
-                    .filter((brand) => brand.status === 'active')
-                    .map((brand) => (
-                      <option key={brand.id} value={brand.id}>
-                        {brand.name}
-                      </option>
-                    ))}
-                </select>
-              )}
-              {bulkAction === 'set_categories' && (
-                <select
-                  multiple
-                  value={bulkCategoryIds}
-                  disabled={bulkBusy}
-                  onChange={(event) =>
-                    setBulkCategoryIds(
-                      Array.from(event.currentTarget.selectedOptions, (option) => option.value),
-                    )
-                  }
-                >
-                  {categories
-                    .filter((category) => category.status === 'active')
-                    .map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                </select>
-              )}
-              <button
-                type="button"
-                className="button button--primary"
-                disabled={
-                  bulkBusy ||
-                  Object.keys(selectedProducts).length === 0 ||
-                  !can('catalog.product.update')
-                }
-                onClick={() => {
-                  const items = Object.entries(selectedProducts).map(([id, version]) => ({
-                    id,
-                    version,
-                  }));
-                  setBulkBusy(true);
-                  setBulkMessage('');
-                  void api
-                    .call('admin.product.bulk', {
-                      body: {
-                        items,
-                        action: bulkAction,
-                        reason: 'Bulk catalog operation from Admin',
-                        ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
-                        ...(bulkAction === 'set_categories'
-                          ? { categoryIds: bulkCategoryIds }
-                          : {}),
-                      },
-                    })
-                    .then((result) => {
-                      const updated = new Map(result.items.map((item) => [item.id, item]));
-                      setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
-                      setSelectedProducts({});
-                      setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
-                    })
-                    .catch((failure) =>
-                      setBulkMessage(
-                        failure instanceof CommerceError
-                          ? errorText(failure)
-                          : 'عملیات گروهی انجام نشد.',
-                      ),
-                    )
-                    .finally(() => setBulkBusy(false));
-                }}
-              >
-                {bulkBusy ? 'در حال اعمال…' : 'اعمال به انتخاب‌شده‌ها'}
-              </button>
-              {bulkMessage && <span role="status">{bulkMessage}</span>}
-            </div>
-          )}
+            )}
+            <button
+              type="button"
+              className="button button--primary"
+              disabled={
+                bulkBusy ||
+                Object.keys(selectedProducts).length === 0 ||
+                !can('catalog.product.update')
+              }
+              onClick={() => {
+                const items = Object.entries(selectedProducts).map(([id, version]) => ({
+                  id,
+                  version,
+                }));
+                setBulkBusy(true);
+                setBulkMessage('');
+                void api
+                  .call('admin.product.bulk', {
+                    body: {
+                      items,
+                      action: bulkAction,
+                      reason: 'Bulk catalog operation from Admin',
+                      ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
+                      ...(bulkAction === 'set_categories' ? { categoryIds: bulkCategoryIds } : {}),
+                    },
+                  })
+                  .then((result) => {
+                    const updated = new Map(result.items.map((item) => [item.id, item]));
+                    setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
+                    setSelectedProducts({});
+                    setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
+                  })
+                  .catch((failure) =>
+                    setBulkMessage(
+                      failure instanceof CommerceError
+                        ? errorText(failure)
+                        : 'عملیات گروهی انجام نشد.',
+                    ),
+                  )
+                  .finally(() => setBulkBusy(false));
+              }}
+            >
+              {bulkBusy ? 'در حال اعمال…' : 'اعمال به انتخاب‌شده‌ها'}
+            </button>
+            {bulkMessage && <span role="status">{bulkMessage}</span>}
+          </div>
+        )}
         {products.length ? (
           <div className="data-table-wrap">
             <table className="data-table">
