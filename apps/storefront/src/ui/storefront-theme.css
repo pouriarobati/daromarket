@@ -707,9 +707,10 @@ body {
     grid-column: 1 / -1;
   }
 
-  .plp > .brand-facet {
+  .plp > .brand-facet,
+  .plp > .plp__controls > .brand-facet {
     grid-column: 1;
-    grid-row: 3 / span 2;
+    grid-row: 3 / span 3;
     inline-size: 100%;
     min-inline-size: 0;
     position: sticky;
@@ -717,12 +718,16 @@ body {
   }
 
   .plp > .discovery-sort,
-  .plp > .product-grid {
+  .plp > .plp__controls > .discovery-sort--desktop,
+  .plp > .product-grid,
+  .plp > .progressive-pagination {
     grid-column: 2;
   }
 
-  .plp:not(:has(> .brand-facet)) > .discovery-sort,
-  .plp:not(:has(> .brand-facet)) > .product-grid {
+  .plp:not(:has(.brand-facet)) > .discovery-sort,
+  .plp:not(:has(.brand-facet)) > .plp__controls > .discovery-sort--desktop,
+  .plp:not(:has(.brand-facet)) > .product-grid,
+  .plp:not(:has(.brand-facet)) > .progressive-pagination {
     grid-column: 1 / -1;
   }
 
