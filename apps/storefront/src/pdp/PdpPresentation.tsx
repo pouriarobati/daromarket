@@ -228,38 +228,41 @@ export function ProductDetail({ data }: { data: ProductPage }) {
       data-analytics-resource-id={data.product.id}
       data-analytics-context="pdp"
     >
-      <header className="pdp__identity">
-        {data.product.brand && nonblank(data.product.brand.name) && (
-          <p className="pdp__brand">برند: {data.product.brand.name}</p>
-        )}
-        <h1>{data.product.title}</h1>
-      </header>
-
       <div className="pdp__core">
         <Gallery media={data.media} />
         <div className="pdp__facts">
+          <header className="pdp__identity">
+            {data.product.brand && nonblank(data.product.brand.name) && (
+              <p className="pdp__brand">برند: {data.product.brand.name}</p>
+            )}
+            <h1>{data.product.title}</h1>
+          </header>
+
           {nonblank(data.product.shortDescription) && (
             <p className="pdp__summary">{data.product.shortDescription}</p>
           )}
-          <OfferFacts offer={offer} />
-          <AddToCart
-            skuId={data.skus[0]!.id}
-            productId={data.product.id}
-            disabled={
-              offer.cartEligible !== true ||
-              offer.availability !== 'available' ||
-              validPrice(offer.selling) === null
-            }
-          />
-          {offer.cartEligible !== true && (
-            <p role="status">
-              {offer.availability !== 'available'
-                ? 'این محصول در حال حاضر موجود نیست.'
-                : validPrice(offer.selling) === null
-                  ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
-                  : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
-            </p>
-          )}
+
+          <div className="pdp__purchase">
+            <OfferFacts offer={offer} />
+            <AddToCart
+              skuId={data.skus[0]!.id}
+              productId={data.product.id}
+              disabled={
+                offer.cartEligible !== true ||
+                offer.availability !== 'available' ||
+                validPrice(offer.selling) === null
+              }
+            />
+            {offer.cartEligible !== true && (
+              <p className="pdp__purchase-status" role="status">
+                {offer.availability !== 'available'
+                  ? 'این محصول در حال حاضر موجود نیست.'
+                  : validPrice(offer.selling) === null
+                    ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
+                    : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 

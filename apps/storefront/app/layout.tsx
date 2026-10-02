@@ -13,6 +13,7 @@ import '../src/search/search.css';
 import '../src/cart/cart.css';
 import '../src/account/account.css';
 import '../src/ui/storefront-theme.css';
+import '../src/ui/storefront-polish.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

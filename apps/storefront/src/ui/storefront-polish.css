@@ -1,0 +1,426 @@
+/* Storefront polish pass 2 — denser commerce hierarchy and mobile readability. */
+
+.home__categories {
+  min-inline-size: 0;
+}
+
+.home__category-grid:has(> li:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 30rem;
+}
+
+.home__category-grid:has(> li:only-child) .home__category-link {
+  min-block-size: 6rem;
+  padding-inline: 1.25rem;
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      color-mix(in srgb, var(--color-brand) 8%, transparent),
+      transparent 45%
+    ),
+    linear-gradient(145deg, #fff, color-mix(in srgb, var(--color-trust-surface) 50%, #fff));
+}
+
+.product-card {
+  gap: 0.65rem;
+}
+
+.product-card__link {
+  gap: 0.6rem;
+}
+
+.product-card__title {
+  display: -webkit-box;
+  min-block-size: calc(2 * 1.72em);
+  overflow: hidden;
+  line-height: 1.72;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-card__commercial {
+  min-block-size: 6.6rem;
+  align-content: end;
+}
+
+.product-card__status-row {
+  min-block-size: 1.35rem;
+}
+
+.product-card__availability {
+  gap: 0.35rem;
+}
+
+.product-card__availability::before {
+  content: '';
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cart-action--compact {
+  margin-block-start: 0.15rem;
+}
+
+.cart-action--compact .cart-action__primary {
+  position: relative;
+  min-block-size: 2.55rem;
+  border-color: transparent;
+  background: var(--color-trust-surface);
+  color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand) 12%, transparent);
+}
+
+.cart-action--compact .cart-action__primary::before {
+  content: '+';
+  display: inline-grid;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  place-items: center;
+  margin-inline-end: 0.35rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.cart-action--compact .cart-action__primary:hover:not(:disabled) {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.plp__header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.plp__header h1 {
+  grid-column: 1;
+}
+
+.plp__count {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-border) 72%, transparent);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.discovery-sort {
+  min-inline-size: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 58%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+}
+
+.discovery-sort__options {
+  min-inline-size: 0;
+}
+
+.discovery-sort__option,
+.brand-facet__option {
+  border-radius: 0.65rem;
+}
+
+/* Cohesive PDP commerce column. */
+.pdp {
+  gap: 1.5rem;
+}
+
+.pdp__core {
+  align-items: start;
+}
+
+.pdp__facts {
+  gap: 1rem;
+}
+
+.pdp__identity {
+  gap: 0.45rem;
+  max-inline-size: none;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--color-border) 54%, transparent);
+}
+
+.pdp__identity h1 {
+  max-inline-size: none;
+  font-size: clamp(1.55rem, 2.65vw, 2.2rem);
+  line-height: 1.55;
+}
+
+.pdp__brand {
+  display: inline-flex;
+  min-block-size: 1.8rem;
+  align-items: center;
+  padding-inline: 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-trust-surface);
+  color: var(--color-brand);
+  font-weight: var(--weight-medium);
+}
+
+.pdp__summary {
+  padding-block: 0.15rem;
+  color: var(--color-text-secondary);
+  font-size: 0.94rem;
+  line-height: 2;
+}
+
+.pdp__purchase {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 58%, transparent);
+  border-radius: 1.05rem;
+  background: var(--color-surface);
+  box-shadow: 0 14px 34px rgb(15 23 42 / 4%);
+}
+
+.pdp__purchase .pdp__offer {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pdp__purchase .pdp__offer h2 {
+  padding-block-end: 0.65rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--color-border) 48%, transparent);
+}
+
+.pdp__purchase .pdp__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.pdp__purchase .pdp__price strong {
+  margin-inline-start: 0;
+}
+
+.pdp__purchase .pdp__availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: var(--weight-medium);
+}
+
+.pdp__purchase .pdp__availability::before {
+  content: '';
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pdp__purchase .cart-action {
+  padding-block-start: 0.2rem;
+}
+
+.pdp__purchase .cart-action__primary {
+  min-block-size: 3rem;
+}
+
+.pdp__purchase-status {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  line-height: 1.8;
+}
+
+.pdp__gallery {
+  min-inline-size: 0;
+}
+
+.pdp__picture {
+  box-shadow: 0 14px 38px rgb(15 23 42 / 4%);
+}
+
+@media (min-width: 64rem) {
+  .plp {
+    grid-template-columns: minmax(12.5rem, 13.5rem) minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .plp > .brand-facet {
+    inset-block-start: 9rem;
+  }
+
+  .brand-facet > summary {
+    cursor: default;
+  }
+
+  .brand-facet > summary::after {
+    display: none;
+  }
+
+  .brand-facet::details-content {
+    content-visibility: visible;
+  }
+
+  .brand-facet:not([open]) > nav {
+    display: grid;
+  }
+
+  .brand-facet nav {
+    max-block-size: calc(100vh - 14rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .brand-facet__values {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .brand-facet__option {
+    inline-size: 100%;
+    justify-content: flex-start;
+    padding-block: 0.55rem;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .brand-facet a.brand-facet__option:hover {
+    border-color: transparent;
+    background: var(--color-trust-surface);
+  }
+
+  .pdp__core {
+    grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.92fr);
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .pdp__facts {
+    inset-block-start: 8.75rem;
+  }
+
+  .pdp__media-list {
+    grid-template-columns: 1fr;
+  }
+
+  .pdp__media-list > li:first-child {
+    grid-column: auto;
+  }
+
+  .pdp__picture,
+  .pdp__media-placeholder {
+    max-block-size: 42rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .discovery-sort {
+    position: sticky;
+    z-index: 8;
+    inset-block-start: 7.2rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: 0 8px 20px rgb(15 23 42 / 5%);
+  }
+
+  .discovery-sort::-webkit-scrollbar {
+    display: none;
+  }
+
+  .discovery-sort__label,
+  .discovery-sort__options,
+  .discovery-sort__options > li,
+  .discovery-sort__option {
+    flex: none;
+  }
+
+  .discovery-sort__options {
+    flex-wrap: nowrap;
+  }
+
+  .pdp__purchase {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .plp__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .plp__count {
+    font-size: 0.7rem;
+  }
+
+  .brand-facet {
+    border-radius: 0.8rem;
+  }
+
+  .brand-facet > summary {
+    padding-inline: 0.9rem;
+  }
+
+  .discovery-sort {
+    margin-inline: calc(-1 * var(--layout-gutter));
+    padding-inline: var(--layout-gutter);
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .product-card__commercial {
+    min-block-size: 6.2rem;
+  }
+
+  .product-card__title {
+    min-block-size: calc(2 * 1.68em);
+    font-size: 0.86rem;
+    line-height: 1.68;
+  }
+
+  .cart-action--compact .cart-action__primary {
+    min-block-size: 2.55rem;
+  }
+
+  .pdp__identity {
+    padding-block-end: 0.85rem;
+  }
+
+  .pdp__identity h1 {
+    font-size: clamp(1.45rem, 7vw, 1.8rem);
+  }
+
+  .pdp__purchase .cart-action {
+    grid-template-columns: 1fr;
+  }
+
+  .pdp__purchase .cart-action__primary,
+  .pdp__purchase .cart-action__secondary {
+    inline-size: 100%;
+  }
+}
+
+@media (max-width: 21rem) {
+  .product-grid,
+  .home__category-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-card {
+    padding: 0.85rem;
+  }
+
+  .product-card__title {
+    font-size: 0.94rem;
+  }
+}
