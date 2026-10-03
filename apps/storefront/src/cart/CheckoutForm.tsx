@@ -6,6 +6,7 @@ import type { components } from '@daromarket/api-client';
 import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
+import { publishCart } from './state.ts';
 
 type S = components['schemas'];
 
@@ -28,6 +29,7 @@ export function CheckoutForm() {
     void readCart().then(
       ({ cart: value }) => {
         setCart(value);
+        publishCart(value);
         trackStorefrontEvent('checkout_start', {
           properties: { itemCount: value.items.length, subtotalIrr: value.subtotalIrr },
         });

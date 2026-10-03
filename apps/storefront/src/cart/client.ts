@@ -32,6 +32,12 @@ export async function ensureCart(): Promise<{ cart: S['CartView']; version: stri
   return { cart, version: response.headers.get('etag')?.replace(/^"v|"$/g, '') ?? cart.version };
 }
 
+export async function readCartIfPresent(): Promise<S['CartView'] | null> {
+  const response = await fetch('/api/cart/', { cache: 'no-store' });
+  if (response.status === 404) return null;
+  return parse<S['CartView']>(response);
+}
+
 export async function readCart(): Promise<{ cart: S['CartView']; version: string }> {
   const response = await fetch('/api/cart/', { cache: 'no-store' });
   if (response.status === 404) return ensureCart();

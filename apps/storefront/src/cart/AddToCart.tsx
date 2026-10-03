@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { addSku, StorefrontCommerceError } from './client.ts';
+import { useEffect, useState } from 'react';
+import { StorefrontCommerceError } from './client.ts';
+import { hydrateCartState, mutateSkuQuantity, skuQuantity, useCartState } from './state.ts';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 
 export function AddToCart({
@@ -17,36 +18,86 @@ export function AddToCart({
   compact?: boolean;
   compactLabel?: string;
 }) {
+  const { cart } = useCartState();
+  const quantity = skuQuantity(cart, skuId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function add() {
+  useEffect(() => {
+    void hydrateCartState().catch(() => undefined);
+  }, []);
+
+  async function mutate(direction: 'increment' | 'decrement') {
     setBusy(true);
     setMessage('');
     try {
-      await addSku(skuId);
-      trackStorefrontEvent('add_to_cart', { resourceId: productId, properties: { skuId } });
-      setMessage('محصول به سبد خرید اضافه شد.');
+      const next = await mutateSkuQuantity(skuId, direction);
+      const nextQuantity = skuQuantity(next, skuId);
+      if (direction === 'increment') {
+        trackStorefrontEvent('add_to_cart', {
+          resourceId: productId,
+          properties: { skuId, quantity: nextQuantity },
+        });
+      } else if (nextQuantity === 0) {
+        trackStorefrontEvent('remove_from_cart', {
+          resourceId: productId,
+          properties: { skuId },
+        });
+      }
     } catch (error) {
       setMessage(
         error instanceof StorefrontCommerceError && error.code === 'InventoryUnavailable'
           ? 'موجودی کافی نیست.'
-          : 'افزودن به سبد خرید انجام نشد.',
+          : error instanceof StorefrontCommerceError && error.code === 'PreconditionFailed'
+            ? 'سبد خرید به‌روز شد؛ دوباره تلاش کنید.'
+            : 'به‌روزرسانی سبد خرید انجام نشد.',
       );
     } finally {
       setBusy(false);
     }
   }
+
   return (
     <div className={compact ? 'cart-action cart-action--compact' : 'cart-action'}>
-      <button
-        className="cart-action__primary"
-        type="button"
-        disabled={disabled || busy}
-        onClick={() => void add()}
-      >
-        {busy ? 'در حال افزودن…' : compact ? compactLabel : 'افزودن به سبد خرید'}
-      </button>
+      {quantity > 0 ? (
+        <div
+          className="cart-action__stepper"
+          role="group"
+          aria-label="تعداد محصول در سبد خرید"
+          aria-busy={busy || undefined}
+        >
+          <button
+            type="button"
+            className="cart-action__stepper-button"
+            disabled={busy}
+            aria-label={quantity === 1 ? 'حذف از سبد خرید' : 'کاهش تعداد'}
+            onClick={() => void mutate('decrement')}
+          >
+            {quantity === 1 ? '×' : '−'}
+          </button>
+          <output className="cart-action__quantity" aria-live="polite" aria-atomic="true">
+            {new Intl.NumberFormat('fa-IR').format(quantity)}
+          </output>
+          <button
+            type="button"
+            className="cart-action__stepper-button"
+            disabled={busy || disabled || quantity >= 999}
+            aria-label="افزایش تعداد"
+            onClick={() => void mutate('increment')}
+          >
+            +
+          </button>
+        </div>
+      ) : (
+        <button
+          className="cart-action__primary"
+          type="button"
+          disabled={disabled || busy}
+          onClick={() => void mutate('increment')}
+        >
+          {busy ? 'در حال افزودن…' : compact ? compactLabel : 'افزودن به سبد خرید'}
+        </button>
+      )}
       {!compact && (
         <a className="cart-action__secondary" href="/cart">
           مشاهده سبد خرید

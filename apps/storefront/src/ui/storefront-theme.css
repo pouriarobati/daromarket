@@ -117,6 +117,28 @@ body {
   block-size: 1.3rem;
 }
 
+.shell-actions__cart {
+  position: relative;
+}
+
+.shell-cart-badge {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-start: 0.1rem;
+  display: inline-grid;
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  place-items: center;
+  padding-inline: 0.25rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.62rem;
+  font-weight: var(--weight-strong);
+  line-height: 1;
+}
+
 .shell-header__nav {
   grid-column: 1 / -1;
   margin-block-start: 0.1rem;
@@ -417,6 +439,54 @@ body {
 
 .cart-action--compact .cart-action__message {
   font-size: 0.7rem;
+}
+
+.cart-action__stepper {
+  display: grid;
+  min-block-size: var(--control-min-block-size);
+  grid-template-columns: minmax(2.75rem, auto) minmax(2.5rem, 1fr) minmax(2.75rem, auto);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-brand) 32%, var(--color-border));
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.cart-action__stepper-button {
+  min-inline-size: 2.75rem;
+  min-block-size: var(--control-min-block-size);
+  border: 0;
+  background: var(--color-trust-surface);
+  color: var(--color-brand);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: var(--weight-strong);
+}
+
+.cart-action__stepper-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface));
+}
+
+.cart-action__stepper-button:disabled {
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.cart-action__quantity {
+  display: grid;
+  min-inline-size: 2.5rem;
+  place-items: center;
+  padding-inline: 0.35rem;
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-action--compact .cart-action__stepper {
+  inline-size: 100%;
 }
 
 /* Listing and search */
