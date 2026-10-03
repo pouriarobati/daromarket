@@ -9506,7 +9506,9 @@ export const document = {
               "type": "string",
               "enum": [
                 "priceAsc",
-                "priceDesc"
+                "priceDesc",
+                "newest",
+                "bestSelling"
               ]
             }
           },
@@ -9679,7 +9681,8 @@ export const document = {
               "enum": [
                 "priceAsc",
                 "priceDesc",
-                "newest"
+                "newest",
+                "bestSelling"
               ]
             }
           },
@@ -10807,7 +10810,9 @@ export const document = {
               "type": "string",
               "enum": [
                 "priceAsc",
-                "priceDesc"
+                "priceDesc",
+                "newest",
+                "bestSelling"
               ]
             }
           }
@@ -37963,6 +37968,16 @@ export const document = {
           "skuCode": {
             "type": "string"
           },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "quantity": {
             "type": "integer",
             "minimum": 1,
@@ -37998,16 +38013,6 @@ export const document = {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CartIssueCode"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "media": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MediaView"
               },
               {
                 "type": "null"

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
-import { publishCart } from './client.ts';
+import { publishCart } from './state.ts';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];

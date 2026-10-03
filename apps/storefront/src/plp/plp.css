@@ -105,22 +105,24 @@
     min-inline-size: 18rem;
   }
 }
-@media (max-width: 47.999rem) {
-  .plp .brand-facet__values,
-  .search-page .brand-facet__values {
-    max-block-size: 16rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+
+.plp__controls {
+  display: contents;
+}
+
+@media (max-width: 39.99rem) {
+  .plp__controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
   }
-  .plp .brand-facet summary,
-  .search-page .brand-facet summary,
-  .brand-facet__option,
-  .discovery-sort__option {
-    min-block-size: 44px;
-    align-content: center;
+
+  .plp__controls > .brand-facet,
+  .plp__controls > .discovery-sort-mobile {
+    min-inline-size: 0;
   }
-  .discovery-sort__options {
-    max-inline-size: 100%;
-    flex-wrap: wrap;
+
+  .plp__controls > .discovery-sort--desktop {
+    display: none;
   }
 }

@@ -5,6 +5,8 @@ import type { components } from '@daromarket/api-client';
 import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { publishCart, totalCartQuantity } from './state.ts';
 
 type Cart = components['schemas']['CartView'];
 
@@ -29,6 +31,7 @@ export function CartPage() {
     void readCart().then(
       ({ cart: value }) => {
         setCart(value);
+        publishCart(value);
         trackStorefrontEvent('cart_view', {
           properties: { itemCount: value.items.length, subtotalIrr: value.subtotalIrr },
         });
@@ -42,7 +45,9 @@ export function CartPage() {
     setBusyId(itemId);
     setError('');
     try {
-      setCart(await setQuantity(itemId, next, cart.version));
+      const value = await setQuantity(itemId, next, cart.version);
+      setCart(value);
+      publishCart(value);
     } catch (failure) {
       setError(
         failure instanceof StorefrontCommerceError && failure.code === 'PreconditionFailed'
@@ -50,7 +55,10 @@ export function CartPage() {
           : 'به‌روزرسانی سبد خرید انجام نشد.',
       );
       const current = await readCart().catch(() => null);
-      if (current) setCart(current.cart);
+      if (current) {
+        setCart(current.cart);
+        publishCart(current.cart);
+      }
     } finally {
       setBusyId('');
     }
@@ -61,7 +69,9 @@ export function CartPage() {
     setBusyId(itemId);
     setError('');
     try {
-      setCart(await removeItem(itemId, cart.version));
+      const value = await removeItem(itemId, cart.version);
+      setCart(value);
+      publishCart(value);
       trackStorefrontEvent('remove_from_cart', {
         resourceId: productId,
         properties: { skuId },
@@ -83,12 +93,7 @@ export function CartPage() {
           <h1 id="cart-heading">سبد خرید</h1>
           <p>قیمت و موجودی هر بار از اطلاعات فعلی فروشگاه ارزیابی می‌شود.</p>
         </div>
-        <b>
-          {new Intl.NumberFormat('fa-IR').format(
-            cart.items.reduce((total, item) => total + item.quantity, 0),
-          )}{' '}
-          کالا
-        </b>
+        <b>{new Intl.NumberFormat('fa-IR').format(totalCartQuantity(cart))} کالا</b>
       </header>
       {error && <p role="alert">{error}</p>}
       {cart.items.length ? (
@@ -96,19 +101,20 @@ export function CartPage() {
           <ul className="cart-lines">
             {cart.items.map((item) => (
               <li key={item.id} className="cart-line">
-                {item.media?.derivatives[0] && (
-                  <img
-                    className="cart-line__image"
-                    src={item.media.derivatives[0].url}
-                    alt={item.media.alt || item.title}
-                    width={88}
-                    height={88}
-                    loading="lazy"
-                  />
-                )}
-                <div>
-                  <h2>{item.title}</h2>
-                  {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
+                <div className="cart-line__product">
+                  <div className="cart-line__media">
+                    {item.media ? (
+                      <ResponsiveMedia media={item.media} sizes="88px" />
+                    ) : (
+                      <span className="cart-line__media-placeholder" aria-hidden="true">
+                        د
+                      </span>
+                    )}
+                  </div>
+                  <div className="cart-line__identity">
+                    <h2>{item.title}</h2>
+                    {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
+                  </div>
                 </div>
                 <div className="cart-line__actions">
                   <label>

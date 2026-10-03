@@ -69,9 +69,7 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   evaluatedAt: '2026-09-17T00:00:00Z',
   ...overrides,
 });
-const darotime = (
-  overrides: Partial<S['PromotionEffect']> = {},
-): S['PromotionEffect'] => ({
+const darotime = (overrides: Partial<S['PromotionEffect']> = {}): S['PromotionEffect'] => ({
   promotionId: '11111111-1111-4111-8111-111111111111',
   campaignType: 'darotime',
   label: 'داروتایم',
@@ -245,12 +243,12 @@ await test('ProductCard omits absent Brand and uses stable neutral media fallbac
     assert.deepEqual(warningCodes(result.warnings), ['invalid-media']);
   }
 });
-await test('ProductCard shows only valid comparison while preserving valid selling', () => {
-  for (const [comparison, shouldShow] of [
-    [money('15000'), true],
-    [money('12350'), false],
-    [money('10000'), false],
-    [invalidMoney({ minor: 'oops', currency: 'IRR', unit: 'rial', scale: 0 }), false],
+await test('ProductCard never exposes comparison price while preserving valid selling', () => {
+  for (const comparison of [
+    money('15000'),
+    money('12350'),
+    money('10000'),
+    invalidMoney({ minor: 'oops', currency: 'IRR', unit: 'rial', scale: 0 }),
   ] as const) {
     const html = renderToStaticMarkup(
       createElement(ProductCard, {
@@ -259,8 +257,7 @@ await test('ProductCard shows only valid comparison while preserving valid selli
       }),
     );
     assert.match(html, /۱٬۲۳۵/);
-    assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
-    assert.equal(/قیمت مقایسه‌ای/.test(html), shouldShow);
+    assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم|قیمت مقایسه‌ای/);
     assert.doesNotMatch(html, /تخفیف|٪|ریال|صرفه‌جویی/);
   }
 });

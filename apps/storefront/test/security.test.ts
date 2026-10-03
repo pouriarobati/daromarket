@@ -21,7 +21,8 @@ await test('storefront CSP permits dev tooling without weakening production scri
 });
 
 await test('staging renders the server path independently of indexing', async () => {
-  const { loadStorefrontConfig } = await import('../src/config/server.js');
+  const { loadStorefrontConfig, loadStorefrontFeatures } = await import('../src/config/server.js');
+  assert.deepEqual(loadStorefrontFeatures({}), { cartQuantityControls: true });
   const env = {
     DARO_ENV: 'production',
     DARO_API_ORIGIN: 'https://api.example.test',

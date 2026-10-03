@@ -9373,7 +9373,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc"]
+              "enum": ["priceAsc", "priceDesc", "newest", "bestSelling"]
             }
           },
           {
@@ -9542,7 +9542,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc", "newest"]
+              "enum": ["priceAsc", "priceDesc", "newest", "bestSelling"]
             }
           },
           {
@@ -10646,7 +10646,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["priceAsc", "priceDesc"]
+              "enum": ["priceAsc", "priceDesc", "newest", "bestSelling"]
             }
           }
         ]
@@ -36437,6 +36437,16 @@
           "skuCode": {
             "type": "string"
           },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "quantity": {
             "type": "integer",
             "minimum": 1,
@@ -36472,16 +36482,6 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CartIssueCode"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "media": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MediaView"
               },
               {
                 "type": "null"

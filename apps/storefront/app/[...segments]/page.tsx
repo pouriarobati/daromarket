@@ -80,7 +80,14 @@ async function data(props: Props) {
   )
     notFound();
   const rawSort = typeof query['sort'] === 'string' ? query['sort'] : '';
-  if (rawSort && rawSort !== 'priceAsc' && rawSort !== 'priceDesc') notFound();
+  if (
+    rawSort &&
+    rawSort !== 'priceAsc' &&
+    rawSort !== 'priceDesc' &&
+    rawSort !== 'newest' &&
+    rawSort !== 'bestSelling'
+  )
+    notFound();
   const rawBrandId = typeof query['brandId'] === 'string' ? query['brandId'] : '';
   if (
     rawBrandId &&

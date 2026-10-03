@@ -31,12 +31,14 @@ export async function skus(
     )
   ).rows.map((r) => r.value);
 }
+export type StorefrontDiscoverySort = 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling';
+
 export async function brandProductIds(
   tx: TransactionContext,
   brandId: string,
   page: number,
   pageSize: number,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: StorefrontDiscoverySort,
 ): Promise<{ total: number; ids: string[] }> {
   const where = sql`p.active and p.brand_id=${brandId}`;
   const total = (
@@ -45,26 +47,41 @@ export async function brandProductIds(
     )
   ).rows[0]!.total;
   if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
-  const priceJoin = sort
-    ? sql`left join lateral (
-        select min(pp.selling_minor) sort_price
-        from sku s
-        join price_timeline pt on pt.sku_id=s.id
-        join price_period pp on pp.revision_id=pt.selected_revision_id
-          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-        where s.product_id=p.id and s.status='enabled'
-      ) current_price on true`
-    : sql``;
+  const priceJoin =
+    sort === 'priceAsc' || sort === 'priceDesc'
+      ? sql`left join lateral (
+          select min(pp.selling_minor) sort_price
+          from sku s
+          join price_timeline pt on pt.sku_id=s.id
+          join price_period pp on pp.revision_id=pt.selected_revision_id
+            and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+          where s.product_id=p.id and s.status='enabled'
+        ) current_price on true`
+      : sql``;
+  const salesJoin =
+    sort === 'bestSelling'
+      ? sql`left join lateral (
+          select coalesce(sum(ol.quantity),0)::bigint sold_units
+          from commerce_order_line ol
+          join commerce_order o on o.id=ol.order_id
+          where ol.product_id=p.id and o.payment_status='paid'
+            and o.status<>'cancelled' and o.created_at>=now()-interval '30 days'
+        ) recent_sales on true`
+      : sql``;
   const order =
     sort === 'priceAsc'
       ? sql`current_price.sort_price asc nulls last,p.id asc`
       : sort === 'priceDesc'
         ? sql`current_price.sort_price desc nulls last,p.id asc`
-        : sql`p.updated_at desc,p.id desc`;
+        : sort === 'newest'
+          ? sql`p.created_at desc,p.id desc`
+          : sort === 'bestSelling'
+            ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
+            : sql`p.updated_at desc,p.id desc`;
   const ids = (
     await sql<{
       id: string;
-    }>`select p.id from product p ${priceJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
+    }>`select p.id from product p ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
       tx,
     )
   ).rows.map((r) => r.id);
@@ -76,7 +93,7 @@ export async function categoryProductIds(
   categoryIds: string[],
   page: number,
   pageSize: number,
-  sort?: 'priceAsc' | 'priceDesc',
+  sort?: StorefrontDiscoverySort,
   brandId?: string,
 ): Promise<{
   total: number;
@@ -99,26 +116,41 @@ export async function categoryProductIds(
       group by p.brand_id order by p.brand_id limit 101`.execute(tx)
   ).rows;
   if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
-  const priceJoin = sort
-    ? sql`left join lateral (
-        select min(pp.selling_minor) sort_price
-        from sku s
-        join price_timeline pt on pt.sku_id=s.id
-        join price_period pp on pp.revision_id=pt.selected_revision_id
-          and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-        where s.product_id=p.id and s.status='enabled'
-      ) current_price on true`
-    : sql``;
+  const priceJoin =
+    sort === 'priceAsc' || sort === 'priceDesc'
+      ? sql`left join lateral (
+          select min(pp.selling_minor) sort_price
+          from sku s
+          join price_timeline pt on pt.sku_id=s.id
+          join price_period pp on pp.revision_id=pt.selected_revision_id
+            and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+          where s.product_id=p.id and s.status='enabled'
+        ) current_price on true`
+      : sql``;
+  const salesJoin =
+    sort === 'bestSelling'
+      ? sql`left join lateral (
+          select coalesce(sum(ol.quantity),0)::bigint sold_units
+          from commerce_order_line ol
+          join commerce_order o on o.id=ol.order_id
+          where ol.product_id=p.id and o.payment_status='paid'
+            and o.status<>'cancelled' and o.created_at>=now()-interval '30 days'
+        ) recent_sales on true`
+      : sql``;
   const order =
     sort === 'priceAsc'
       ? sql`current_price.sort_price asc nulls last,p.id asc`
       : sort === 'priceDesc'
         ? sql`current_price.sort_price desc nulls last,p.id asc`
-        : sql`p.updated_at desc,p.id desc`;
+        : sort === 'newest'
+          ? sql`p.created_at desc,p.id desc`
+          : sort === 'bestSelling'
+            ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
+            : sql`p.updated_at desc,p.id desc`;
   const ids = (
     await sql<{
       id: string;
-    }>`select p.id from product p ${priceJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
+    }>`select p.id from product p ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
       tx,
     )
   ).rows.map((r) => r.id);

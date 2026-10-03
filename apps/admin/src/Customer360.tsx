@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
-import { PaginationControls, StatusBadge, statusLabel } from './merchandising/AdminUi.js';
+import {
+  ListFilterToolbar,
+  PaginationControls,
+  StatusBadge,
+  statusLabel,
+} from './merchandising/AdminUi.js';
 import { formText } from './form.js';
 
 type S = components['schemas'];
@@ -243,36 +248,41 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
         </div>
       </div>
       {error && <p role="alert">{error}</p>}
-      <form
-        className="search-toolbar"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void loadList(undefined, 1, [], query.trim(), status).catch((failure) =>
-            setError(errorText(failure)),
-          );
+      <ListFilterToolbar
+        hasActiveFilters={Boolean(appliedQuery || appliedStatus)}
+        onApply={() => loadList(undefined, 1, [], query.trim(), status)}
+        onClear={async () => {
+          setQuery('');
+          setStatus('');
+          await loadList(undefined, 1, [], '', '');
         }}
       >
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={canPii ? 'نام، موبایل یا ایمیل' : 'نام مشتری'}
-        />
-        <select
-          value={status}
-          onChange={(event) =>
-            setStatus(
-              event.target.value === 'active' || event.target.value === 'blocked'
-                ? event.target.value
-                : '',
-            )
-          }
-        >
-          <option value="">همه وضعیت‌ها</option>
-          <option value="active">{statusLabel('active')}</option>
-          <option value="blocked">{statusLabel('blocked')}</option>
-        </select>
-        <button type="submit">جستجو</button>
-      </form>
+        <label>
+          جستجو
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={canPii ? 'نام، موبایل یا ایمیل' : 'نام مشتری'}
+          />
+        </label>
+        <label>
+          وضعیت مشتری
+          <select
+            value={status}
+            onChange={(event) =>
+              setStatus(
+                event.target.value === 'active' || event.target.value === 'blocked'
+                  ? event.target.value
+                  : '',
+              )
+            }
+          >
+            <option value="">همه وضعیت‌ها</option>
+            <option value="active">{statusLabel('active')}</option>
+            <option value="blocked">{statusLabel('blocked')}</option>
+          </select>
+        </label>
+      </ListFilterToolbar>
 
       <div className="data-table-wrap">
         <table className="data-table">

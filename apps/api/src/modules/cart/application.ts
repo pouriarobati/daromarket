@@ -8,6 +8,8 @@ import * as pricing from '../pricing/application.js';
 import * as inventory from '../inventory/application.js';
 import { effectivePromotions } from '../promotion/application.js';
 import { purchaseSkuFacts } from '../catalog/reads.js';
+import { mediaRefs } from '../catalog/media.js';
+import { mediaViews } from '../media/application.js';
 import type { Schemas } from '../../foundation/records.js';
 
 type CartRow = {
@@ -187,6 +189,32 @@ export async function readCart(
     quoteFingerprint,
     issues: [...issues],
     evaluatedAt,
+  };
+}
+
+export async function withMedia(
+  tx: TransactionContext,
+  cart: Schemas['CartView'],
+  mediaOrigin: string,
+): Promise<Schemas['CartView']> {
+  if (!cart.items.length) return cart;
+  const productIds = [...new Set(cart.items.map((item) => item.productId))];
+  const refs = await mediaRefs(tx, productIds);
+  const primaryByProduct = new Map<string, (typeof refs)[number]>();
+  for (const ref of refs)
+    if (!primaryByProduct.has(ref.productId)) primaryByProduct.set(ref.productId, ref);
+  const views = await mediaViews(
+    tx,
+    [...new Set([...primaryByProduct.values()].map((ref) => ref.assetId))],
+    mediaOrigin,
+  );
+  return {
+    ...cart,
+    items: cart.items.map((item) => {
+      const ref = primaryByProduct.get(item.productId);
+      const media = ref ? views.get(ref.assetId) : undefined;
+      return { ...item, media: media && ref ? { ...media, alt: ref.alt } : null };
+    }),
   };
 }
 

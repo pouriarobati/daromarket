@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { loadStorefrontConfig } from '../src/config/server.ts';
+import { loadStorefrontFeatures } from '../src/config/server.ts';
 import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
+import '@fontsource-variable/vazirmatn';
 import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
 import '../src/ui/primitives.css';
 import '../src/shell/shell.css';
 import '../src/product-discovery/product-card.css';
 import '../src/product-discovery/discovery-sort.css';
+import '../src/product-discovery/progressive-product-grid.css';
 import '../src/product-discovery/brand-facet.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
@@ -21,7 +23,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <StorefrontFeaturesProvider value={loadStorefrontConfig().features}>
+        <StorefrontFeaturesProvider value={loadStorefrontFeatures()}>
           {children}
         </StorefrontFeaturesProvider>
       </body>

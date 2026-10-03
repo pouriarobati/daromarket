@@ -36,7 +36,14 @@ export function StorefrontDocumentClient({ path }: { path: string }) {
     const selected = searchParams.get('selectedSkuId') ?? '';
     const rawSort = searchParams.get('sort') ?? '';
     const rawBrand = searchParams.get('brandId') ?? '';
-    if (rawSort && rawSort !== 'priceAsc' && rawSort !== 'priceDesc') return null;
+    if (
+      rawSort &&
+      rawSort !== 'priceAsc' &&
+      rawSort !== 'priceDesc' &&
+      rawSort !== 'newest' &&
+      rawSort !== 'bestSelling'
+    )
+      return null;
     if (rawBrand && !uuid.test(rawBrand)) return null;
     return {
       page,

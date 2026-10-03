@@ -1,6 +1,5 @@
 import { ajv, spec, refs, proof, canonicalResponse, type JsonSchema } from './commerce-contract.js';
 import type { FastifyInstance } from 'fastify';
-import { cartPresentation } from '../workflows/cart-presentation.js';
 import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError, requireVersion } from '../foundation/domain-error.js';
@@ -1515,14 +1514,18 @@ export function registerCommerce(
                 : await writeTransaction(db, execute);
             } else if (op === 'storefront.cart.ensure') {
               const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
-              const ensured = await writeTransaction(db, (tx) =>
-                cart.ensureAnonymousCart(
+              const ensured = await writeTransaction(db, async (tx) => {
+                const value = await cart.ensureAnonymousCart(
                   tx,
                   security.key,
                   requestedToken,
                   cart.creationToken(security.key, requestedToken + ':' + idempotencyKey),
-                ),
-              );
+                );
+                return {
+                  ...value,
+                  cart: await cart.withMedia(tx, value.cart, security.mediaOrigin),
+                };
+              });
               reply.header('set-cookie', cart.cartCookie(ensured.token, security.publicOrigin));
               result = { body: ensured.cart };
             } else if (
@@ -1571,7 +1574,17 @@ export function registerCommerce(
                   'cart',
                 );
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
-                return { body: idempotentResult.value };
+                const value =
+                  op === 'storefront.cart.add' ||
+                  op === 'storefront.cart.quantity' ||
+                  op === 'storefront.cart.remove'
+                    ? await cart.withMedia(
+                        tx,
+                        idempotentResult.value as Schemas['CartView'],
+                        security.mediaOrigin,
+                      )
+                    : idempotentResult.value;
+                return { body: value };
               });
             } else if (op === 'storefront.search.event') {
               const event = request.body as Schemas['SearchEventWrite'];
@@ -1588,7 +1601,10 @@ export function registerCommerce(
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {
                   if (!cartToken) throw new DomainError('ResourceNotFound');
-                  return { body: await cart.readCart(tx, security.key, cartToken) };
+                  const value = await cart.readCart(tx, security.key, cartToken);
+                  return {
+                    body: await cart.withMedia(tx, value, security.mediaOrigin),
+                  };
                 }
                 if (op === 'storefront.checkout.get') {
                   if (!cartToken) throw new DomainError('ResourceNotFound');
@@ -1654,7 +1670,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                       query['categoryId'] as string | undefined,
                       query['minPriceIrr'] as string | undefined,
@@ -1670,7 +1687,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                     ),
                   };
@@ -1682,7 +1700,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                     ),
                   };
                 throw new DomainError('ResourceNotFound');
@@ -1728,11 +1747,6 @@ export function registerCommerce(
               if (r.replayed) reply.header('Idempotency-Replayed', 'true');
               return r.value;
             });
-          }
-          if (op.startsWith('storefront.cart.')) {
-            result.body = await readTransaction(db, (tx) =>
-              cartPresentation(tx, result.body as Schemas['CartView'], security.mediaOrigin),
-            );
           }
           const response = canonicalResponse(result.body);
           if (outputValidator && !outputValidator(response))

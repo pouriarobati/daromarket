@@ -1,0 +1,82 @@
+/* Admin access control */
+.access-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.access-editor {
+  scroll-margin-top: 92px;
+}
+.access-role-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.access-role-options .checkbox-row {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fafbfe;
+}
+.access-role-options span,
+.access-capability span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.access-role-options small,
+.access-capability small {
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+}
+.access-capability-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.access-capability-group {
+  padding: 12px;
+  box-shadow: none;
+}
+.access-capability-group legend {
+  text-transform: capitalize;
+}
+.access-capability {
+  margin: 0;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--admin-border-soft);
+}
+.access-capability:last-child {
+  border-bottom: 0;
+}
+@media (max-width: 720px) {
+  .access-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .access-capability-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-badge--dead_letter {
+  background: #fff0f1;
+  color: #b83240;
+}
+.status-badge--resolved,
+.status-badge--completed {
+  background: #eaf8f1;
+  color: #237552;
+}
+.status-badge--pending,
+.status-badge--enqueued,
+.status-badge--leased {
+  background: #f1f2ff;
+  color: #545fc2;
+}
+.job-resolution-panel {
+  scroll-margin-top: 92px;
+}

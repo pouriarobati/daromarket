@@ -1,23 +1,13 @@
 import type { ReactNode } from 'react';
 import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 import { StorefrontFooter } from './StorefrontFooter.tsx';
-import { CartBadge } from '../cart/CartBadge.tsx';
+import { HeaderCartAction } from './HeaderCartAction.tsx';
 
 function SearchIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 4 4" />
-    </svg>
-  );
-}
-
-function CartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20 8H6" />
-      <circle cx="9" cy="20" r="1.2" />
-      <circle cx="17" cy="20" r="1.2" />
     </svg>
   );
 }
@@ -54,14 +44,7 @@ function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
         <AccountIcon />
         <span>ورود / حساب</span>
       </a>
-      <a
-        href="/cart"
-        aria-current={currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined}
-      >
-        <CartIcon />
-        <CartBadge />
-        <span>سبد خرید</span>
-      </a>
+      <HeaderCartAction active={currentPath === '/cart' || currentPath === '/checkout'} />
     </nav>
   );
 }
@@ -127,7 +110,7 @@ export function StorefrontShell({
         {children}
       </main>
 
-      <StorefrontFooter currentPath={currentPath} />
+      <StorefrontFooter />
     </div>
   );
 }
