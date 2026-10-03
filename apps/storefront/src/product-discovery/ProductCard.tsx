@@ -229,7 +229,6 @@ function CardImage({
 }
 type CommercialView = {
   selling: string | null;
-  comparison: string | null;
   promotion: ReturnType<typeof promotionMeta>;
   availability: ReturnType<typeof availabilityMeta>;
 };
@@ -241,7 +240,6 @@ function readCommercialView(
 ): CommercialView {
   let selling: string | null = null;
   let sellingMinor: bigint | null = null;
-  let comparison: string | null = null;
 
   const currentOffer = offer === null ? null : isRecord(offer) ? offer : null;
   if (offer !== null && currentOffer === null)
@@ -269,10 +267,8 @@ function readCommercialView(
 
     if (selling !== null && sellingMinor !== null && currentOffer.comparison !== null) {
       try {
-        const formattedComparison = formatSellableToman(currentOffer.comparison);
         const comparisonMinor = parseIrrMoney(currentOffer.comparison);
-        if (comparisonMinor > sellingMinor) comparison = formattedComparison;
-        else if (comparisonMinor < sellingMinor)
+        if (comparisonMinor < sellingMinor)
           reportContractViolation(productId, requestId, 'comparison-below-selling');
       } catch {
         reportContractViolation(productId, requestId, 'invalid-comparison-money');
@@ -282,7 +278,6 @@ function readCommercialView(
 
   return {
     selling,
-    comparison,
     promotion: promotionMeta(currentOffer?.promotion, sellingMinor, productId, requestId),
     availability: availabilityMeta(currentOffer, productId, requestId),
   };
@@ -321,11 +316,6 @@ function AvailabilityOverlay({ availability }: { availability: CommercialView['a
 function CommercialFacts({ view }: { view: CommercialView }) {
   return (
     <div className="product-card__commercial">
-      {view.comparison && !view.promotion && (
-        <p className="product-card__comparison">
-          قیمت مقایسه‌ای: <bdi>{view.comparison}</bdi> تومان
-        </p>
-      )}
       {view.promotion && (
         <span className="ui-visually-hidden">
           {view.promotion.label}

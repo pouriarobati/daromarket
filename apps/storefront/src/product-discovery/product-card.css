@@ -125,11 +125,6 @@
   margin: 0;
 }
 
-.product-card__comparison {
-  color: var(--color-text-muted);
-  font-size: 0.74rem;
-}
-
 .product-card__price {
   display: grid;
   gap: 0.15rem;
@@ -161,8 +156,7 @@
   font-size: 0.78rem !important;
 }
 
-.product-card__price bdi,
-.product-card__comparison bdi {
+.product-card__price bdi {
   overflow-wrap: anywhere;
 }
 
