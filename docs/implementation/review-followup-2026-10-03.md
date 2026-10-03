@@ -1,6 +1,6 @@
 # Review follow-up — 2026-10-03
 
-Status: implemented and validated (PASS), 2026-10-03; publication pending.
+Status: implemented and validated (PASS), 2026-10-03. Implementation merge `05e6dea` was pushed to `origin/main`; this subsequent documentation update records publication. No production deployment was performed.
 
 ## Scope and integration
 
@@ -48,7 +48,7 @@ Completion checklist against the review (implementation, not production acceptan
 | Shipping cost and ETA before order | Existing authoritative shipping-selection flow retained and covered by commerce tests |
 | Feature flags and product experiments | Presentation kill switch implemented; experiment design documented, no live experiment or claim of full SF-BL-002 completion |
 
-Pinned Node 24.21.0 and pnpm 12.3.4; frozen-lockfile installs passed on Windows and Linux. The official Linux validation image completed `pnpm check` with exit 0: lint, typecheck, unit tests (tooling 7, client 2, API 23, Storefront 63, Admin 5), integration 11/11, migration guards, all application builds, browser E2E, format and audit (no known vulnerabilities). Repository integrity passed: 245 Markdown files, 2400 links and 147 API paths.
+Pinned Node 24.21.0 and pnpm 12.3.4; frozen-lockfile installs passed on Windows and Linux. The official Linux validation image completed `pnpm check` with exit 0: lint, typecheck, unit tests (tooling 7, client 2, API 23, Storefront 63, Admin 5), integration 11/11, migration guards, all application builds, browser E2E, format and audit (no known vulnerabilities). Repository integrity passed: 246 Markdown files, 2400 links and 147 API paths.
 
 The final integration fixture measured PDP P95 8.9 ms and PLP P95 9.7 ms, with 26 SQL statements for both 1 and 24 products. These are local fixture results, not production SLO evidence. Windows compilation/typecheck passed but standalone packaging hit OS symlink EPERM; the supported Linux production build passed without vendor or security workarounds. Migrations 0028/0029 arrived from main; formatting preserved their SQL literal bytes. OpenAPI formatting preserves main's parsed schema.
 
