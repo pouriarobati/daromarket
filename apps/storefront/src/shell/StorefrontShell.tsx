@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 import { StorefrontFooter } from './StorefrontFooter.tsx';
+import { CartBadge } from '../cart/CartBadge.tsx';
 
 function SearchIcon() {
   return (
@@ -58,6 +59,7 @@ function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
         aria-current={currentPath === '/cart' || currentPath === '/checkout' ? 'page' : undefined}
       >
         <CartIcon />
+        <CartBadge />
         <span>سبد خرید</span>
       </a>
     </nav>

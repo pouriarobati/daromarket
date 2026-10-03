@@ -27,7 +27,7 @@ function sessionId(): string {
 }
 
 function safePath(): string {
-  return window.location.pathname + window.location.search;
+  return window.location.pathname;
 }
 
 async function flush(): Promise<void> {

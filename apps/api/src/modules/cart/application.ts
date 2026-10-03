@@ -6,6 +6,7 @@ import { canonicalJson } from '../../foundation/idempotency.js';
 import { hash, opaque } from '../identity/crypto.js';
 import * as pricing from '../pricing/application.js';
 import * as inventory from '../inventory/application.js';
+import { effectivePromotions } from '../promotion/application.js';
 import { purchaseSkuFacts } from '../catalog/reads.js';
 import type { Schemas } from '../../foundation/records.js';
 
@@ -59,6 +60,7 @@ async function cartRow(
   key: Buffer,
   token: string,
   lock = false,
+  activeOnly = true,
 ): Promise<CartRow> {
   const digest = tokenDigest(key, token);
   const query = lock
@@ -67,7 +69,7 @@ async function cartRow(
     : sql<CartRow>`select id,version::text,state from cart
         where anonymous_token_hash=${digest}`;
   const row = (await query.execute(tx)).rows[0];
-  if (!row || row.state !== 'active') throw new DomainError('ResourceNotFound');
+  if (!row || (activeOnly && row.state !== 'active')) throw new DomainError('ResourceNotFound');
   return row;
 }
 
@@ -75,6 +77,7 @@ export async function ensureAnonymousCart(
   tx: TransactionContext,
   key: Buffer,
   token: string | null,
+  replacementToken: string = opaque(),
 ): Promise<{ token: string; created: boolean; cart: Schemas['CartView'] }> {
   if (token) {
     try {
@@ -83,10 +86,19 @@ export async function ensureAnonymousCart(
       if (!(error instanceof DomainError) || error.code !== 'ResourceNotFound') throw error;
     }
   }
-  const nextToken = token ?? opaque();
+  const previous = token
+    ? (
+        await sql<{
+          state: string;
+        }>`select state from cart where anonymous_token_hash=${tokenDigest(key, token)}`.execute(tx)
+      ).rows[0]
+    : undefined;
+  const nextToken = previous ? replacementToken : (token ?? replacementToken);
   const id = randomUUID();
   await sql`insert into cart(id,anonymous_token_hash)
-    values(${id},${tokenDigest(key, nextToken)})`.execute(tx);
+    values(${id},${tokenDigest(key, nextToken)}) on conflict(anonymous_token_hash) do nothing`.execute(
+    tx,
+  );
   return { token: nextToken, created: true, cart: await readCart(tx, key, nextToken) };
 }
 
@@ -115,6 +127,7 @@ export async function readCart(
     prices[0]?.evaluatedAt ??
     (await sql<{ now: Date }>`select now() as now`.execute(tx)).rows[0]!.now.toISOString();
   let subtotal = 0n;
+  const promotions = await effectivePromotions(tx, prices, evaluatedAt);
   const issues = new Set<Schemas['CartIssueCode']>();
 
   const items: Schemas['CartLineView'][] = rows.map((row) => {
@@ -127,7 +140,7 @@ export async function readCart(
     else if (!price.selling) issue = 'unpriced';
     else if (BigInt(row.quantity) > availableQuantity) issue = 'insufficient_inventory';
     if (issue) issues.add(issue);
-    const unit = price.selling?.minor ?? null;
+    const unit = promotions.get(row.sku_id)?.effectiveSelling.minor ?? price.selling?.minor ?? null;
     const lineSubtotal = unit ? (BigInt(unit) * BigInt(row.quantity)).toString() : null;
     if (lineSubtotal) subtotal += BigInt(lineSubtotal);
     return {
@@ -158,6 +171,7 @@ export async function readCart(
             priceVersion: price.version,
             priceRevisionId: price.revisionId,
             sellingIrr: price.selling?.minor ?? null,
+            promotion: promotions.get(row.sku_id) ?? null,
             availableQuantity: (available.get(row.sku_id) ?? 0n).toString(),
           };
         }),
@@ -275,7 +289,8 @@ export async function ownedCart(
   tx: TransactionContext,
   key: Buffer,
   token: string,
+  activeOnly = true,
 ): Promise<{ id: string; version: string }> {
-  const cart = await cartRow(tx, key, token);
+  const cart = await cartRow(tx, key, token, false, activeOnly);
   return { id: cart.id, version: cart.version };
 }

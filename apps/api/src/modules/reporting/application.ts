@@ -260,6 +260,7 @@ export async function marketing(tx: TransactionContext): Promise<Schemas['Market
         max(result_count)::text result_count
       from search_query_event
       where occurred_at>=now()-interval '7 days'
+      and normalized_query <> '[redacted]'
       group by normalized_query
       order by count(*) desc,normalized_query
       limit 10
@@ -271,6 +272,7 @@ export async function marketing(tx: TransactionContext): Promise<Schemas['Market
         max(result_count)::text result_count
       from search_query_event
       where query_state='no_results' and occurred_at>=now()-interval '7 days'
+      and normalized_query <> '[redacted]'
       group by normalized_query
       order by count(*) desc,normalized_query
       limit 10

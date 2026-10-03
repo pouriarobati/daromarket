@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
+import { publishCart } from './client.ts';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -70,6 +71,7 @@ export function CheckoutSummary({ id }: { id: string }) {
       if (!response.ok) throw new Error('order');
       const created = (await response.json()) as OrderResult;
       setOrder(created);
+      publishCart(null);
       trackStorefrontEvent('checkout_step', {
         properties: {
           step: 'order_created',
@@ -193,9 +195,11 @@ export function CheckoutSummary({ id }: { id: string }) {
         <p>
           جمع کالاها <strong>{toman(attempt.quote.subtotalIrr)}</strong>
         </p>
-        <p>
-          تخفیف <strong>{toman(attempt.quote.discountIrr)}</strong>
-        </p>
+        {BigInt(attempt.quote.discountIrr) > 0n && (
+          <p>
+            تخفیف اضافی <strong>{toman(attempt.quote.discountIrr)}</strong>
+          </p>
+        )}
         <p>
           ارسال <strong>{toman(attempt.quote.shippingIrr)}</strong>
         </p>

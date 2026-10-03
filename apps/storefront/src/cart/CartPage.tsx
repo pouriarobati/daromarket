@@ -83,7 +83,12 @@ export function CartPage() {
           <h1 id="cart-heading">سبد خرید</h1>
           <p>قیمت و موجودی هر بار از اطلاعات فعلی فروشگاه ارزیابی می‌شود.</p>
         </div>
-        <b>{new Intl.NumberFormat('fa-IR').format(cart.items.length)} کالا</b>
+        <b>
+          {new Intl.NumberFormat('fa-IR').format(
+            cart.items.reduce((total, item) => total + item.quantity, 0),
+          )}{' '}
+          کالا
+        </b>
       </header>
       {error && <p role="alert">{error}</p>}
       {cart.items.length ? (
@@ -91,9 +96,18 @@ export function CartPage() {
           <ul className="cart-lines">
             {cart.items.map((item) => (
               <li key={item.id} className="cart-line">
+                {item.media?.derivatives[0] && (
+                  <img
+                    className="cart-line__image"
+                    src={item.media.derivatives[0].url}
+                    alt={item.media.alt || item.title}
+                    width={88}
+                    height={88}
+                    loading="lazy"
+                  />
+                )}
                 <div>
                   <h2>{item.title}</h2>
-                  <p>کد SKU: {item.skuCode}</p>
                   {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
                 </div>
                 <div className="cart-line__actions">
@@ -104,7 +118,7 @@ export function CartPage() {
                       min={1}
                       max={999}
                       value={item.quantity}
-                      disabled={busyId === item.id}
+                      disabled={Boolean(busyId)}
                       onChange={(event) => {
                         const next = Number(event.target.value);
                         if (Number.isInteger(next) && next >= 1 && next <= 999)
@@ -115,7 +129,7 @@ export function CartPage() {
                   <strong>{toman(item.lineSubtotalIrr)}</strong>
                   <button
                     type="button"
-                    disabled={busyId === item.id}
+                    disabled={Boolean(busyId)}
                     onClick={() => void remove(item.id, item.productId, item.skuId)}
                   >
                     حذف

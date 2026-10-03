@@ -1381,11 +1381,12 @@ await test(
         assert.equal(searchNewest.items.length, 24);
         assert.ok(searchNewest.items.some((item) => item.id === product.id));
         assert.ok(searchNewest.items.some((item) => item.id === highestPricedProductId));
+        const privateSearchEventId = randomUUID();
         const searchEvent = await request(
           'POST',
           '/api/v1/storefront/search/events',
           {
-            eventId: randomUUID(),
+            eventId: privateSearchEventId,
             normalizedQuery: suffix,
             queryState: 'results',
             resultCount: 24,
@@ -1395,6 +1396,14 @@ await test(
           { origin: security.publicOrigin },
         );
         assert.equal(searchEvent.statusCode, 202);
+        const storedSearch = (
+          await sql<{ normalized_query: string; filters: unknown }>`
+          select normalized_query,filters from search_query_event where id=${privateSearchEventId}`.execute(
+            db,
+          )
+        ).rows[0]!;
+        assert.equal(storedSearch.normalized_query, '[redacted]');
+        assert.deepEqual(storedSearch.filters, {});
         assert.equal(searchEvent.json<Schemas['SearchEventAccepted']>().accepted, true);
         assert.equal(
           (await request('GET', searchSortUrl + '&minPriceIrr=20000&maxPriceIrr=10000')).statusCode,
@@ -1467,6 +1476,20 @@ await test(
         true,
         'Active + enabled SKU + price + inventory must be cart eligible',
       );
+      const campaignId = randomUUID();
+      await sql`insert into promotion_campaign(id,campaign_type,name,status,effect_type,
+        percentage_bps,starts_at,ends_at,created_by,updated_by)
+        values(${campaignId},'darotime','Checkout consistency','active','percentage',2000,
+        now()-interval '1 hour',now()+interval '1 hour',${principal},${principal})`.execute(db);
+      await sql`insert into promotion_campaign_sku(promotion_id,sku_id,assigned_by)
+        values(${campaignId},${sku.id},${principal})`.execute(db);
+      const promotedPage = await ok(
+        'ProductPage',
+        'GET',
+        '/api/v1/storefront/products/' + product.id,
+      );
+      const expectedPromotion = promotedPage.skus[0]!.offer.promotion!;
+      assert.ok(expectedPromotion);
       const ensuredCartResponse = await request(
         'POST',
         '/api/v1/storefront/cart',
@@ -1501,7 +1524,10 @@ await test(
       assert.equal(addedCartResponse.statusCode, 200);
       const addedCart = addedCartResponse.json<Schemas['CartView']>();
       assert.equal(addedCart.items[0]?.skuId, sku.id);
+      assert.ok(addedCart.items[0].media?.derivatives.length, 'Cart exposes ready product image');
       assert.equal(addedCart.issues.length, 0);
+      assert.equal(addedCart.items[0].unitSellingIrr, expectedPromotion.effectiveSelling.minor);
+      assert.equal(addedCart.subtotalIrr, expectedPromotion.effectiveSelling.minor);
       assert.equal(
         (
           await request(
@@ -1587,18 +1613,51 @@ await test(
       );
       assert.equal(readyCheckout.quote.status, 'ready');
       assert.equal(readyCheckout.quote.shippingMethodCode, 'integration-' + suffix);
+      const orderKey = randomUUID();
       const orderResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/order',
         { quoteFingerprint: readyCheckout.quote.quoteFingerprint },
         shippingSelection.attemptVersion,
-        { origin: security.publicOrigin },
+        { origin: security.publicOrigin, 'idempotency-key': orderKey },
       );
       assert.equal(orderResponse.statusCode, 201, orderResponse.body);
       const orderCreated = orderResponse.json<Schemas['CheckoutOrderResult']>();
       assert.equal(orderCreated.orderStatus, 'pending');
       assert.equal(orderCreated.paymentStatus, 'unpaid');
       assert.equal(orderCreated.totalIrr, checkoutAttempt.quote.subtotalIrr);
+      assert.equal(orderCreated.totalIrr, expectedPromotion.effectiveSelling.minor);
+      const replay = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/order',
+        { quoteFingerprint: readyCheckout.quote.quoteFingerprint },
+        shippingSelection.attemptVersion,
+        { origin: security.publicOrigin, 'idempotency-key': orderKey },
+      );
+      assert.equal(replay.statusCode, 201, replay.body);
+      assert.equal(replay.headers['idempotency-replayed'], 'true');
+      assert.deepEqual(replay.json(), orderCreated);
+      const freshCart = await ok(
+        'CartView',
+        'POST',
+        '/api/v1/storefront/cart',
+        undefined,
+        undefined,
+        { origin: security.publicOrigin },
+      );
+      assert.notEqual(freshCart.id, addedCart.id);
+      assert.equal(freshCart.state, 'active');
+      const freshAdd = await ok(
+        'CartView',
+        'POST',
+        '/api/v1/storefront/cart/items',
+        { skuId: sku.id, quantity: 1 },
+        freshCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(freshAdd.items[0]!.skuId, sku.id);
+      await sql`update promotion_campaign set status='retired',retired_at=now()
+        where id=${campaignId}`.execute(db);
       const held = (
         await sql<{ state: string; reserved: string }>`
           select r.state,a.reserved::text reserved
@@ -2032,6 +2091,28 @@ await test(
           );
         },
       );
+      for (const path of [
+        '/api/v1/admin/job-deliveries',
+        '/api/v1/admin/audit-log?from=' +
+          encodeURIComponent(new Date(Date.now() - 3600000).toISOString()) +
+          '&to=' +
+          encodeURIComponent(new Date(Date.now() + 1000).toISOString()) +
+          '&purpose=query-budget',
+      ]) {
+        const separator = path.includes('?') ? '&' : '?';
+        let before = queryCount;
+        const small = await request('GET', path + separator + 'limit=1');
+        assert.equal(small.statusCode, 200, small.body);
+        const smallCount = queryCount - before;
+        before = queryCount;
+        const large = await request('GET', path + separator + 'limit=25');
+        assert.equal(large.statusCode, 200, large.body);
+        assert.equal(
+          queryCount - before,
+          smallCount,
+          'Operations SQL budget must not grow with page size',
+        );
+      }
       const audit = await ok(
         'AuditViewPage',
         'GET',

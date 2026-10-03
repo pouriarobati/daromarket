@@ -291,8 +291,8 @@ export async function recordSearchEvent(
   await sql`insert into search_query_event(
     id,normalized_query,query_state,result_count,filters
   ) values(
-    ${input.eventId},${normalized},${input.queryState},${input.resultCount},
-    ${JSON.stringify(input.filters)}::jsonb
+    ${input.eventId},${'[redacted]'},${input.queryState},${input.resultCount},
+    ${JSON.stringify({})}::jsonb
   ) on conflict(id) do nothing`.execute(tx);
 }
 

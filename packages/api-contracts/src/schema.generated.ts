@@ -38003,6 +38003,16 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

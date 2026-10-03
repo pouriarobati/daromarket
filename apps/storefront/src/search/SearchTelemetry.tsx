@@ -18,10 +18,10 @@ export function SearchTelemetry({ normalizedQuery, queryState, resultCount, filt
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         eventId: crypto.randomUUID(),
-        normalizedQuery,
+        normalizedQuery: '[redacted]',
         queryState,
         resultCount,
-        filters,
+        filters: {},
       }),
       signal: controller.signal,
       keepalive: true,

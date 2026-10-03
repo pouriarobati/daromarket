@@ -15,6 +15,9 @@ export function loadStorefrontConfig(
     env['DARO_STOREFRONT_INDEXABLE'] ?? (environment === 'production' ? 'true' : 'false');
   if (!['true', 'false'].includes(indexing)) throw new Error('Invalid DARO_STOREFRONT_INDEXABLE');
   const indexable = environment === 'production' && indexing === 'true';
+  const cartQuantityControls = env['DARO_STOREFRONT_CART_QUANTITY_CONTROLS'] ?? 'true';
+  if (!['true', 'false'].includes(cartQuantityControls))
+    throw new Error('Invalid DARO_STOREFRONT_CART_QUANTITY_CONTROLS');
   const origin =
     env['DARO_API_ORIGIN'] ?? (environment === 'production' ? undefined : 'http://127.0.0.1:3100');
   if (!origin) throw new Error('DARO_API_ORIGIN is required');
@@ -48,5 +51,6 @@ export function loadStorefrontConfig(
     apiOrigin: url.origin,
     publicOrigin,
     mediaOrigin,
+    features: Object.freeze({ cartQuantityControls: cartQuantityControls === 'true' }),
   });
 }

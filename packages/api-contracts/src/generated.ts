@@ -4352,6 +4352,7 @@ export interface components {
             lineSubtotalIrr: string | null;
             availableQuantity: string;
             issue: components["schemas"]["CartIssueCode"] | null;
+            media?: components["schemas"]["MediaView"] | null;
         };
         CartView: {
             /** Format: uuid */

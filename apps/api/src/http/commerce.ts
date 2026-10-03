@@ -1,5 +1,6 @@
 import { ajv, spec, refs, proof, canonicalResponse, type JsonSchema } from './commerce-contract.js';
 import type { FastifyInstance } from 'fastify';
+import { cartPresentation } from '../workflows/cart-presentation.js';
 import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError, requireVersion } from '../foundation/domain-error.js';
@@ -53,7 +54,7 @@ import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
-import { createOrderFromCheckout } from '../workflows/checkout-order.js';
+import { executeCartMutation } from './cart-mutations.js';
 
 interface Result {
   body: unknown;
@@ -1515,7 +1516,12 @@ export function registerCommerce(
             } else if (op === 'storefront.cart.ensure') {
               const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
               const ensured = await writeTransaction(db, (tx) =>
-                cart.ensureAnonymousCart(tx, security.key, requestedToken),
+                cart.ensureAnonymousCart(
+                  tx,
+                  security.key,
+                  requestedToken,
+                  cart.creationToken(security.key, requestedToken + ':' + idempotencyKey),
+                ),
               );
               reply.header('set-cookie', cart.cartCookie(ensured.token, security.publicOrigin));
               result = { body: ensured.cart };
@@ -1529,7 +1535,9 @@ export function registerCommerce(
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
               result = await writeTransaction(db, async (tx) => {
-                const owner = await cart.ownedCart(tx, security.key, cartToken);
+                // Ownership survives conversion so committed results can be replayed.
+                // Each mutation still enforces active-cart eligibility inside run().
+                const owner = await cart.ownedCart(tx, security.key, cartToken, false);
                 const signedIn =
                   op === 'storefront.checkout.start'
                     ? await customerAuth.authenticateSession(
@@ -1539,60 +1547,18 @@ export function registerCommerce(
                         security.publicOrigin,
                       )
                     : null;
-                const run = async () => {
-                  if (op === 'storefront.cart.add')
-                    return cart.addItem(
-                      tx,
-                      security.key,
-                      cartToken,
-                      expectedVersion,
-                      request.body as Schemas['CartItemWrite'],
-                    );
-                  if (op === 'storefront.cart.quantity')
-                    return cart.setItemQuantity(
-                      tx,
-                      security.key,
-                      cartToken,
-                      request.params['id']!,
-                      expectedVersion,
-                      request.body as Schemas['CartQuantityWrite'],
-                    );
-                  if (op === 'storefront.cart.remove')
-                    return cart.removeItem(
-                      tx,
-                      security.key,
-                      cartToken,
-                      request.params['id']!,
-                      expectedVersion,
-                    );
-                  if (op === 'storefront.checkout.start')
-                    return checkout.startCheckout(
-                      tx,
-                      security.key,
-                      cartToken,
-                      expectedVersion,
-                      request.body as Schemas['CheckoutStartWrite'],
-                      signedIn?.customerId ?? null,
-                    );
-                  if (op === 'storefront.shipping.select')
-                    return shipping.selectOption(
-                      tx,
-                      security.key,
-                      cartToken,
-                      request.params['id']!,
-                      expectedVersion,
-                      (request.body as Schemas['ShippingSelectionWrite']).rateId,
-                      config.checkout.taxBps,
-                    );
-                  return createOrderFromCheckout(
+                const run = () =>
+                  executeCartMutation(
                     tx,
                     security.key,
                     cartToken,
-                    request.params['id']!,
+                    op,
+                    request.params['id'] ?? '',
                     expectedVersion,
-                    request.body as Schemas['CheckoutOrderCreateWrite'],
+                    request.body,
+                    signedIn?.customerId ?? null,
+                    config.checkout.taxBps,
                   );
-                };
                 const idempotentResult = await idempotent(
                   tx,
                   security.key,
@@ -1762,6 +1728,11 @@ export function registerCommerce(
               if (r.replayed) reply.header('Idempotency-Replayed', 'true');
               return r.value;
             });
+          }
+          if (op.startsWith('storefront.cart.')) {
+            result.body = await readTransaction(db, (tx) =>
+              cartPresentation(tx, result.body as Schemas['CartView'], security.mediaOrigin),
+            );
           }
           const response = canonicalResponse(result.body);
           if (outputValidator && !outputValidator(response))

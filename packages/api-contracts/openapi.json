@@ -25621,9 +25621,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "staff.read"
-        ],
+        "x-capabilities": ["staff.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -25662,10 +25660,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "active",
-                "disabled"
-              ]
+              "enum": ["active", "disabled"]
             }
           }
         ],
@@ -25791,9 +25786,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "staff.read"
-        ],
+        "x-capabilities": ["staff.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -25926,9 +25919,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "staff.manage"
-        ],
+        "x-capabilities": ["staff.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -26102,9 +26093,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "staff.roles.assign"
-        ],
+        "x-capabilities": ["staff.roles.assign"],
         "x-if-match": true,
         "parameters": [
           {
@@ -26278,9 +26267,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "staff.manage"
-        ],
+        "x-capabilities": ["staff.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -26454,9 +26441,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.read"
-        ],
+        "x-capabilities": ["role.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -26600,9 +26585,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.manage"
-        ],
+        "x-capabilities": ["role.manage"],
         "x-if-match": false,
         "parameters": [
           {
@@ -26758,9 +26741,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.read"
-        ],
+        "x-capabilities": ["role.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -26893,9 +26874,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.manage"
-        ],
+        "x-capabilities": ["role.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -27069,9 +27048,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.manage"
-        ],
+        "x-capabilities": ["role.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -27245,9 +27222,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "role.read"
-        ],
+        "x-capabilities": ["role.read"],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -36502,6 +36477,16 @@
                 "type": "null"
               }
             ]
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -38561,11 +38546,7 @@
             "maxLength": 200
           }
         },
-        "required": [
-          "id",
-          "code",
-          "name"
-        ]
+        "required": ["id", "code", "name"]
       },
       "StaffAccessView": {
         "type": "object",
@@ -38590,10 +38571,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "disabled"
-            ]
+            "enum": ["active", "disabled"]
           },
           "roles": {
             "type": "array",
@@ -38659,16 +38637,10 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "nextCursor",
-              "hasNextPage"
-            ]
+            "required": ["nextCursor", "hasNextPage"]
           }
         },
-        "required": [
-          "items",
-          "pageInfo"
-        ]
+        "required": ["items", "pageInfo"]
       },
       "StaffAccessPatch": {
         "type": "object",
@@ -38685,10 +38657,7 @@
             "maxLength": 1000
           }
         },
-        "required": [
-          "displayName",
-          "reason"
-        ]
+        "required": ["displayName", "reason"]
       },
       "StaffRoleAssignment": {
         "type": "object",
@@ -38709,10 +38678,7 @@
             "maxLength": 1000
           }
         },
-        "required": [
-          "roleIds",
-          "reason"
-        ]
+        "required": ["roleIds", "reason"]
       },
       "AdminRoleView": {
         "type": "object",
@@ -38737,10 +38703,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "retired"
-            ]
+            "enum": ["active", "retired"]
           },
           "capabilities": {
             "type": "array",
@@ -38803,16 +38766,10 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "nextCursor",
-              "hasNextPage"
-            ]
+            "required": ["nextCursor", "hasNextPage"]
           }
         },
-        "required": [
-          "items",
-          "pageInfo"
-        ]
+        "required": ["items", "pageInfo"]
       },
       "AdminRoleCreate": {
         "type": "object",
@@ -38843,12 +38800,7 @@
             "maxLength": 1000
           }
         },
-        "required": [
-          "code",
-          "name",
-          "capabilities",
-          "reason"
-        ]
+        "required": ["code", "name", "capabilities", "reason"]
       },
       "AdminRoleWrite": {
         "type": "object",
@@ -38875,11 +38827,7 @@
             "maxLength": 1000
           }
         },
-        "required": [
-          "name",
-          "capabilities",
-          "reason"
-        ]
+        "required": ["name", "capabilities", "reason"]
       },
       "PermissionCatalogItem": {
         "type": "object",
@@ -38901,11 +38849,7 @@
             "maxLength": 64
           }
         },
-        "required": [
-          "code",
-          "description",
-          "sensitivity"
-        ]
+        "required": ["code", "description", "sensitivity"]
       },
       "PermissionCatalogView": {
         "type": "object",
@@ -38919,9 +38863,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       }
     },
     "securitySchemes": {

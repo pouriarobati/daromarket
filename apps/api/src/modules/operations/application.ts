@@ -30,7 +30,8 @@ export async function jobList(
     await sql<{
       id: string;
       sort: string;
-    }>`select id,updated_at::text sort from outbox_delivery where true
+      value: Schemas['JobView'];
+    }>`select id,updated_at::text sort,jsonb_build_object('id',id,'version',version::text,'eventId',event_id,'consumerCode',consumer_code,'state',state,'attempts',attempts,'nextAttemptAt',next_attempt_at,'lastErrorCode',last_error_code) value from outbox_delivery where true
     ${query['state'] ? sql`and state=${query['state']}` : sql``} ${query['consumerCode'] ? sql`and consumer_code=${query['consumerCode']}` : sql``}
     ${position ? sql`and (updated_at,id)<(${position.sort}::timestamptz,${position.id}::uuid)` : sql``} order by updated_at desc,id desc limit ${limit + 1}`.execute(
       tx,
@@ -40,7 +41,7 @@ export async function jobList(
     selected = rows.slice(0, limit),
     last = selected.at(-1);
   return {
-    items: await Promise.all(selected.map((r) => jobView(tx, r.id))),
+    items: selected.map((r) => r.value),
     pageInfo: { hasNextPage, nextCursor: hasNextPage && last ? cursor.encode(last) : null },
   };
 }
@@ -132,7 +133,8 @@ export async function auditSearch(
     await sql<{
       id: string;
       sort: string;
-    }>`select id,recorded_at::text sort from audit_log where recorded_at>=${from} and recorded_at<=${to}
+      value: Schemas['AuditView'];
+    }>`select id,recorded_at::text sort,jsonb_build_object('id',id,'recordedAt',recorded_at,'actorId',actor_principal_id,'serviceCode',actor_service_code,'realm',realm,'actionCode',action_code,'resourceType',resource_type,'resourceId',resource_id,'changedFields',coalesce(after_diff->'fields','[]'::jsonb),'reason',reason,'requestId',request_id,'operationId',operation_id) value from audit_log where recorded_at>=${from} and recorded_at<=${to}
     ${query['resourceType'] ? sql`and resource_type=${query['resourceType']}` : sql``} ${query['resourceId'] ? sql`and resource_id=${query['resourceId']}` : sql``}
     ${query['actorId'] ? sql`and actor_principal_id=${query['actorId']}` : sql``} ${query['actionCode'] ? sql`and action_code=${query['actionCode']}` : sql``}
     ${query['requestId'] ? sql`and request_id=${query['requestId']}` : sql``} ${pos ? sql`and (recorded_at,id)<(${pos.sort}::timestamptz,${pos.id}::uuid)` : sql``}
@@ -141,7 +143,7 @@ export async function auditSearch(
   const hasNextPage = rows.length > limit,
     selected = rows.slice(0, limit),
     last = selected.at(-1);
-  const items = await Promise.all(selected.map((r) => auditView(tx, r.id)));
+  const items = selected.map((r) => r.value);
   await audit(tx, actor, 'audit.search', 'AuditQuery', randomUUID(), ['access'], purpose);
   return {
     items,

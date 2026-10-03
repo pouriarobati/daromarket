@@ -105,3 +105,22 @@
     min-inline-size: 18rem;
   }
 }
+@media (max-width: 47.999rem) {
+  .plp .brand-facet__values,
+  .search-page .brand-facet__values {
+    max-block-size: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .plp .brand-facet summary,
+  .search-page .brand-facet summary,
+  .brand-facet__option,
+  .discovery-sort__option {
+    min-block-size: 44px;
+    align-content: center;
+  }
+  .discovery-sort__options {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+  }
+}

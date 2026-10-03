@@ -337,6 +337,11 @@ try {
   );
   assert.ok(addToCartResponse, 'cart item response missing: ' + JSON.stringify(cartResponses));
   assert.equal(addToCartResponse.status, 200);
+  await page.locator('.cart-quantity').waitFor();
+  await page.getByRole('button', { name: 'افزایش تعداد', exact: true }).click();
+  await page.locator('.cart-badge').filter({ hasText: '۲' }).waitFor();
+  await page.getByRole('button', { name: 'کاهش تعداد', exact: true }).click();
+  await page.locator('.cart-badge').filter({ hasText: '۱' }).waitFor();
   await page.goto('http://localhost:3000/login');
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
@@ -348,6 +353,13 @@ try {
 
   await page.goto('http://localhost:3000/cart');
   await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();
+  await page.locator('.cart-line__image').waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+    false,
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole('link', { name: 'ادامه فرایند خرید', exact: true }).click();
   await page.getByLabel('نام و نام خانوادگی', { exact: true }).fill('مشتری تست ' + suffix);
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);

@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import type { Schemas } from '../../foundation/records.js';
 import { DomainError } from '../../foundation/domain-error.js';
 import type { TransactionContext } from '../../foundation/transaction.js';
+import { analyticsPath, analyticsProperties } from './privacy.js';
 
 const MAX_FUTURE_MS = 5 * 60 * 1000;
 const MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
@@ -31,7 +32,7 @@ export async function recordStorefrontEvents(
         id,event_type,session_id,resource_id,path,properties,occurred_at
       ) values(
         ${event.eventId},${event.eventType},${event.sessionId},${event.resourceId},
-        ${event.path},${JSON.stringify(event.properties)}::jsonb,${occurredAt}
+        ${analyticsPath(event.path)},${JSON.stringify(analyticsProperties(event.properties))}::jsonb,${occurredAt}
       )
       on conflict(id) do nothing
       returning id

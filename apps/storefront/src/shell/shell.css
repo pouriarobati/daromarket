@@ -702,3 +702,14 @@
     font-size: 1rem;
   }
 }
+.cart-badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-surface, white);
+  font-size: 0.75rem;
+}
