@@ -107,7 +107,7 @@ export function CheckoutForm() {
       <header className="checkout-form__header">
         <div>
           <h1>اطلاعات دریافت‌کننده</h1>
-          <p>برای V1 خرید مهمان فعال است و شماره موبایل الزامی است.</p>
+          <p>مشخصات تماس و آدرس تحویل را وارد کنید.</p>
         </div>
         <strong>{toman(cart.subtotalIrr)}</strong>
       </header>

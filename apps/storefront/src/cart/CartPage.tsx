@@ -5,6 +5,7 @@ import type { components } from '@daromarket/api-client';
 import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 
 type Cart = components['schemas']['CartView'];
 
@@ -91,10 +92,20 @@ export function CartPage() {
           <ul className="cart-lines">
             {cart.items.map((item) => (
               <li key={item.id} className="cart-line">
-                <div>
-                  <h2>{item.title}</h2>
-                  <p>کد SKU: {item.skuCode}</p>
-                  {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
+                <div className="cart-line__product">
+                  <div className="cart-line__media">
+                    {item.media ? (
+                      <ResponsiveMedia media={item.media} sizes="88px" />
+                    ) : (
+                      <span className="cart-line__media-placeholder" aria-hidden="true">
+                        د
+                      </span>
+                    )}
+                  </div>
+                  <div className="cart-line__identity">
+                    <h2>{item.title}</h2>
+                    {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
+                  </div>
                 </div>
                 <div className="cart-line__actions">
                   <label>

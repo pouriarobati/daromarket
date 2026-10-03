@@ -4347,6 +4347,7 @@ export interface components {
             productId: string;
             title: string;
             skuCode: string;
+            media?: components["schemas"]["MediaView"] | null;
             quantity: number;
             unitSellingIrr: string | null;
             lineSubtotalIrr: string | null;

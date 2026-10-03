@@ -1514,9 +1514,13 @@ export function registerCommerce(
                 : await writeTransaction(db, execute);
             } else if (op === 'storefront.cart.ensure') {
               const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
-              const ensured = await writeTransaction(db, (tx) =>
-                cart.ensureAnonymousCart(tx, security.key, requestedToken),
-              );
+              const ensured = await writeTransaction(db, async (tx) => {
+                const value = await cart.ensureAnonymousCart(tx, security.key, requestedToken);
+                return {
+                  ...value,
+                  cart: await cart.withMedia(tx, value.cart, security.mediaOrigin),
+                };
+              });
               reply.header('set-cookie', cart.cartCookie(ensured.token, security.publicOrigin));
               result = { body: ensured.cart };
             } else if (
@@ -1605,7 +1609,17 @@ export function registerCommerce(
                   'cart',
                 );
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
-                return { body: idempotentResult.value };
+                const value =
+                  op === 'storefront.cart.add' ||
+                  op === 'storefront.cart.quantity' ||
+                  op === 'storefront.cart.remove'
+                    ? await cart.withMedia(
+                        tx,
+                        idempotentResult.value as Schemas['CartView'],
+                        security.mediaOrigin,
+                      )
+                    : idempotentResult.value;
+                return { body: value };
               });
             } else if (op === 'storefront.search.event') {
               const event = request.body as Schemas['SearchEventWrite'];
@@ -1622,7 +1636,10 @@ export function registerCommerce(
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {
                   if (!cartToken) throw new DomainError('ResourceNotFound');
-                  return { body: await cart.readCart(tx, security.key, cartToken) };
+                  const value = await cart.readCart(tx, security.key, cartToken);
+                  return {
+                    body: await cart.withMedia(tx, value, security.mediaOrigin),
+                  };
                 }
                 if (op === 'storefront.checkout.get') {
                   if (!cartToken) throw new DomainError('ResourceNotFound');
@@ -1688,7 +1705,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                       query['categoryId'] as string | undefined,
                       query['minPriceIrr'] as string | undefined,
@@ -1704,7 +1722,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
                     ),
                   };
@@ -1716,7 +1735,8 @@ export function registerCommerce(
                       security,
                       query['page'] as number | undefined,
                       query['pageSize'] as number | undefined,
-                      query['sort'] as 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
+                      query['sort'] as
+                        'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                     ),
                   };
                 throw new DomainError('ResourceNotFound');

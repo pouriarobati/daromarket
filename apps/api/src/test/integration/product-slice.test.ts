@@ -1518,6 +1518,11 @@ await test(
       assert.equal(addedCartResponse.statusCode, 200);
       const addedCart = addedCartResponse.json<Schemas['CartView']>();
       assert.equal(addedCart.items[0]?.skuId, sku.id);
+      assert.equal(
+        addedCart.items[0]?.media?.assetId,
+        upload.assetId,
+        'Storefront cart response must expose the product primary media',
+      );
       assert.equal(addedCart.issues.length, 0);
       assert.equal(
         (
@@ -1718,9 +1723,7 @@ await test(
       const searchBestSellingAfterSale = await ok(
         'SearchPage',
         'GET',
-        '/api/v1/storefront/search/products?q=' +
-          encodeURIComponent(suffix) +
-          '&sort=bestSelling',
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent(suffix) + '&sort=bestSelling',
       );
       assert.equal(searchBestSellingAfterSale.items[0]!.id, product.id);
       const committed = (
