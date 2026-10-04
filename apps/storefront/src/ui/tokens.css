@@ -1,91 +1,113 @@
-/* Phase 06B foundations.
-   Vazirmatn Variable is self-hosted from the pinned @fontsource package.
-   IRANSansX/IRANSansXV remains a future licensed typography option, not a bundled asset. */
+/* Storefront Visual Foundation V2.
+   Exact values are current Daromarket design recommendations, not recovered pixels.
+   Vazirmatn Variable is self-hosted from the pinned @fontsource package. */
 :root {
   --font-body: Vazirmatn, system-ui, sans-serif;
+  --font-display: var(--font-body);
   --font-latin: var(--font-body);
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+
   --weight-regular: 400;
   --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-strong: 700;
-  --type-caption: 0.875rem;
-  --type-caption-line-height: 1.75;
-  --type-body: 1rem;
+
+  --type-caption: 0.8125rem;
+  --type-caption-line-height: 1.7;
+  --type-body: 0.9375rem;
   --type-body-line-height: 1.8;
-  --type-label: 1rem;
-  --type-label-line-height: 1.5;
-  --type-card-title: 1rem;
-  --type-card-title-line-height: 1.75;
+  --type-label: 0.9375rem;
+  --type-label-line-height: 1.55;
+  --type-card-title: 0.9375rem;
+  --type-card-title-line-height: 1.72;
   --type-subheading: 1.125rem;
   --type-subheading-line-height: 1.65;
-  --type-section: 1.5rem;
-  --type-section-line-height: 1.5;
+  --type-section: 1.375rem;
+  --type-section-line-height: 1.55;
   --type-page: 1.75rem;
-  --type-page-line-height: 1.5;
-  --type-hero: 2rem;
-  --type-hero-line-height: 1.4;
+  --type-page-line-height: 1.45;
+  --type-hero: 2.125rem;
+  --type-hero-line-height: 1.35;
   --type-price-card: 1.125rem;
-  --type-price-pdp: 1.5rem;
-  --type-price-line-height: 1.5;
+  --type-price-pdp: 1.625rem;
+  --type-price-line-height: 1.45;
   --type-original-price: var(--type-caption);
   --type-original-price-line-height: var(--type-caption-line-height);
 
-  --color-canvas: #f8fafc;
+  --color-canvas: #f6f8f7;
   --color-surface: #ffffff;
-  --color-surface-elevated: var(--color-surface);
-  --color-surface-subtle: #f1f5f9;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #334155;
-  --color-text-muted: #475569;
-  --color-border: #cbd5e1;
-  --color-control-border: #64748b;
-  --color-brand: #115e59;
-  --color-brand-hover: #134e4a;
-  --color-brand-active: #042f2e;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #f1f5f4;
+  --color-surface-muted: #eaf0ee;
+  --color-text-primary: #10211f;
+  --color-text-secondary: #314743;
+  --color-text-muted: #647570;
+  --color-border: #d7e1de;
+  --color-border-strong: #b8c7c3;
+  --color-control-border: #8fa19c;
+  --color-brand: #0f6f67;
+  --color-brand-hover: #0b5d57;
+  --color-brand-active: #084b47;
+  --color-brand-strong: #073f3b;
   --color-on-brand: #ffffff;
   --color-trust: var(--color-brand);
-  --color-trust-surface: #f0fdfa;
-  --color-discount: #92400e;
-  --color-discount-surface: #fffbeb;
-  --color-success: #166534;
-  --color-success-surface: #f0fdf4;
+  --color-trust-surface: #edf9f6;
+  --color-discount: #9a5a17;
+  --color-discount-surface: #fff8ec;
+  --color-success: #157347;
+  --color-success-surface: #eef9f2;
   --color-warning: var(--color-discount);
   --color-warning-surface: var(--color-discount-surface);
-  --color-danger: #991b1b;
-  --color-danger-surface: #fef2f2;
-  --color-focus: var(--color-brand);
+  --color-danger: #a33030;
+  --color-danger-surface: #fff2f2;
+  --color-focus: #0b746b;
   --color-focus-separator: var(--color-surface);
-  --color-disabled-text: var(--color-text-muted);
-  --color-disabled-surface: var(--color-surface-subtle);
+  --color-disabled-text: #7d8b87;
+  --color-disabled-surface: #edf1f0;
+  --color-overlay: rgb(16 33 31 / 48%);
 
   --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
   --radius-none: 0;
-  --radius-small: 0.375rem;
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-overlay: 1rem;
+  --radius-small: 0.5rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-overlay: 1.25rem;
   --radius-pill: 999px;
+
   --border-width: 1px;
   --selected-width: 2px;
   --focus-outer: 3px;
   --focus-separation: 2px;
+
   --shadow-none: none;
-  --shadow-raised: 0 1px 3px #0f172a14;
-  --shadow-overlay: 0 12px 32px #0f172a29;
+  --shadow-card: 0 1px 2px rgb(16 33 31 / 5%), 0 6px 18px rgb(16 33 31 / 4%);
+  --shadow-raised: 0 10px 28px rgb(16 33 31 / 8%);
+  --shadow-overlay: 0 24px 64px rgb(16 33 31 / 18%);
+
   --control-min-block-size: max(2.75rem, 44px);
   --control-padding-inline: var(--space-4);
   --control-gap: var(--space-2);
-  --motion-feedback: 120ms;
-  --motion-overlay: 180ms;
+
+  --motion-feedback: 140ms;
+  --motion-standard: 180ms;
+  --motion-overlay: 220ms;
   --motion-reduced: 0ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2);
+
   --layer-content: 0;
   --layer-sticky-header: 10;
   --layer-mobile-nav: 20;
@@ -93,49 +115,57 @@
   --layer-dialog: 40;
   --layer-toast: 50;
 
-  --layout-container: 80rem;
+  --layout-container: 90rem;
+  --layout-content: 72rem;
   --layout-prose: 65ch;
   --layout-gutter: var(--space-4);
-  --layout-section-gap: var(--space-8);
+  --layout-section-gap: var(--space-10);
   --layout-grid-gap: var(--space-3);
   --layout-card-columns: 2;
-  --layout-card-min: 9rem;
-  --layout-plp-sidebar: 15rem;
+  --layout-card-min: 9.5rem;
+  --layout-plp-sidebar: 16rem;
   --layout-plp-gap: var(--space-6);
   --layout-pdp-gap: var(--space-8);
   --layout-image-ratio: 1;
   --layout-mobile-nav-min: 4rem;
-  --layout-dialog-max: 30rem;
+  --layout-dialog-max: 32rem;
 }
 
 /* CSS custom properties cannot be used in media conditions. These are the
-   single foundation breakpoint definitions; consumers use responsive tokens. */
+   shared responsive foundation breakpoints; page composition owns only
+   exceptions that cannot be expressed through these tokens. */
 @media (min-width: 48rem) {
   :root {
+    --type-body: 1rem;
+    --type-label: 1rem;
     --layout-gutter: var(--space-6);
     --layout-section-gap: var(--space-12);
     --layout-grid-gap: var(--space-4);
     --layout-card-columns: 3;
   }
 }
+
 @media (min-width: 64rem) {
   :root {
     --layout-gutter: var(--space-8);
     --layout-section-gap: var(--space-16);
-    --layout-grid-gap: var(--space-6);
+    --layout-grid-gap: var(--space-5);
     --layout-card-columns: 4;
     --type-page: 2rem;
-    --type-hero: 2.5rem;
+    --type-hero: 2.625rem;
   }
 }
-@media (min-width: 80rem) {
+
+@media (min-width: 90rem) {
   :root {
     --layout-card-columns: 5;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-feedback: var(--motion-reduced);
+    --motion-standard: var(--motion-reduced);
     --motion-overlay: var(--motion-reduced);
   }
 }

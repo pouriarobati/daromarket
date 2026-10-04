@@ -9,12 +9,11 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 ### Current implementation status
 
 - **Implemented in main:** SF-BL-001, SF-BL-002, SF-BL-003, SF-BL-005, SF-BL-006, SF-BL-009, SF-BL-010, SF-BL-011 and SF-BL-012. Relevant delivery includes ProductCard comparison-price removal, first-party Feature Flags with deterministic assignment/targeting/exposure tracking and Admin management, responsive PLP/product-discovery work, Cart presentation, shared Cart quantity state, Cart/Checkout UX/AX hardening, and Footer modernization.
-- **Ongoing bounded epic:** SF-BL-004. The latest delivered slice improves Cart/Checkout feedback, accessible quantity controls, purchase-progress semantics and shared touch-target behavior. Storefront UI/UX/AX remains intentionally continuous and should be delivered as reviewed slices rather than treated as one atomic completion flag.
+- **Ongoing bounded epic:** SF-BL-004. The latest delivered slices improve Cart/Checkout feedback, accessible quantity controls, purchase-progress semantics and shared touch-target behavior. SF-BL-014 now establishes the Storefront Visual Foundation V2 (tokens, foundations and reusable primitives) as the base for the page/component redesign sequence. Storefront UI/UX/AX remains intentionally continuous and should be delivered as reviewed slices rather than treated as one atomic completion flag.
 - **Implemented:** SF-BL-002 now provides first-party boolean Feature Flags with kill switch, environment/route/surface/auth-state scoping, Customer/Session/Anonymous allow/deny targeting, deterministic percentage rollout, stable server-owned subject cookies, development/test overrides that fail closed in production, versioned assignment, idempotent exposure recording, RBAC-protected Admin CRUD and SSR/server evaluation helpers. No production experiment is activated merely by this implementation.
 - **Framework and Admin console implemented; formula input pending:** SF-BL-007 now has versioned Category ranking revisions/scores, server-side pre-pagination ordering, deterministic fallback/tie-breaking, ranking-version traceability, capability-gated Admin APIs, preview/history, CSV/text import of exact `productId,score` formula output, Draft Revision creation and explicit activation. The exact Product/Business formula, signals and weights remain intentionally undefined; Admin never invents score weights and activation requires authoritative formula output.
 - **Migration tooling implemented; data application/source evidence pending:** SF-BL-008 now has review/sales target tables, an idempotent importer, provenance-preserving normalization, snapshot/reconciliation output and 3 captured public-approved legacy reviews. Live review application still requires the project migration DB to be available. Historical sales remains source-gated because the public WooCommerce Store API does not expose authoritative units-sold/total-sales data; an authenticated authoritative export is still required and no sales values are fabricated.
 - **Performance follow-up completed:** the newest sort path is backed by dedicated active-product and brand/created-at indexes via migration 0029_storefront_newest_sort_indexes.js.
-
 
 ## SF-BL-001 — Remove comparison price from ProductCard and re-optimize cards
 
@@ -232,6 +231,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-014 — Storefront Visual Foundation V2
 
+- **Status:** Implemented; see [Storefront Visual Foundation V2](../implementation/storefront-visual-foundation-v2.md).
 - **Priority:** P1 / First implementation slice.
 - **Requirement:** finalize typography scale, color roles, surfaces, borders, radii, elevation, spacing rhythm, grid/container widths, breakpoints, icon sizing and motion/focus states.
 - **Requirement:** strengthen Daromarket-specific visual identity without pixel-copying another retailer.

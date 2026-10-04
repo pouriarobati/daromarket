@@ -11,15 +11,18 @@
   border-radius: var(--radius-control);
   background: var(--color-brand);
   color: var(--color-on-brand);
+  box-shadow: var(--shadow-none);
   font-size: var(--type-label);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   line-height: var(--type-label-line-height);
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
   transition:
-    background-color var(--motion-feedback),
-    color var(--motion-feedback);
+    background-color var(--motion-feedback) var(--ease-standard),
+    border-color var(--motion-feedback) var(--ease-standard),
+    color var(--motion-feedback) var(--ease-standard),
+    box-shadow var(--motion-feedback) var(--ease-standard);
 }
 .ui-button--secondary,
 .ui-button--quiet {
@@ -40,6 +43,7 @@
   .ui-button:not(:disabled):hover {
     background: var(--color-brand-hover);
     border-color: var(--color-brand-hover);
+    box-shadow: var(--shadow-card);
   }
   .ui-button--secondary:not(:disabled):hover,
   .ui-button--quiet:not(:disabled):hover {
@@ -107,10 +111,19 @@
   background: var(--color-surface);
   color: var(--color-text-primary);
   line-height: var(--type-body-line-height);
+  transition:
+    border-color var(--motion-feedback) var(--ease-standard),
+    background-color var(--motion-feedback) var(--ease-standard),
+    box-shadow var(--motion-feedback) var(--ease-standard);
 }
 .ui-input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
+}
+@media (hover: hover) {
+  .ui-input:not(:disabled):not([readonly]):hover {
+    border-color: var(--color-brand);
+  }
 }
 .ui-input[readonly] {
   background: var(--color-surface-subtle);
@@ -155,9 +168,28 @@
 .ui-choice:has([aria-invalid='true']) {
   color: var(--color-danger);
 }
+.ui-panel,
+.ui-card {
+  min-inline-size: 0;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.ui-panel {
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-card);
+}
+.ui-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-none);
+}
+.ui-card--raised {
+  box-shadow: var(--shadow-raised);
+}
 .ui-alert {
   padding: var(--space-4);
-  border-inline-start: var(--selected-width) solid currentColor;
+  border: var(--border-width) solid color-mix(in srgb, currentColor 22%, var(--color-border));
+  border-inline-start-width: var(--selected-width);
   border-radius: var(--radius-small);
   color: var(--color-text-secondary);
   background: var(--color-surface-subtle);
