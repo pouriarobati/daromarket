@@ -143,26 +143,25 @@ export function CheckoutSummary({ id }: { id: string }) {
       )}
       <header>
         <div>
-          <h1 id="checkout-summary-title">خلاصه فرایند خرید</h1>
-          <p>
-            اطلاعات تماس و آدرس ثبت شده است؛ قیمت و موجودی پیش از ثبت سفارش دوباره کنترل می‌شود.
-          </p>
+          <span className="checkout-summary__eyebrow">مرحله ۳ از ۳</span>
+          <h1 id="checkout-summary-title">ارسال و مرور سفارش</h1>
+          <p>اطلاعات تحویل، روش ارسال و مبلغ سفارش را پیش از ثبت نهایی بررسی کنید.</p>
         </div>
         <span className="ui-badge">{quoteStatus(attempt.quote.status)}</span>
       </header>
 
       <div className="checkout-summary__grid">
-        <article>
+        <article className="checkout-summary__detail">
           <h2>دریافت‌کننده</h2>
-          <p>{attempt.guestName || '—'}</p>
+          <strong>{attempt.guestName || '—'}</strong>
           <p>{attempt.phone || '—'}</p>
           <p>{attempt.email || 'ایمیل ثبت نشده'}</p>
         </article>
-        <article>
-          <h2>آدرس</h2>
-          <p>
+        <article className="checkout-summary__detail">
+          <h2>آدرس تحویل</h2>
+          <strong>
             {attempt.address.province}، {attempt.address.city}
-          </p>
+          </strong>
           <p>{attempt.address.addressLine1}</p>
           {attempt.address.addressLine2 && <p>{attempt.address.addressLine2}</p>}
           {attempt.address.postalCode && <p>کد پستی: {attempt.address.postalCode}</p>}
@@ -181,10 +180,10 @@ export function CheckoutSummary({ id }: { id: string }) {
           <tbody>
             {attempt.quote.lines.map((line) => (
               <tr key={line.id}>
-                <td>{line.title}</td>
-                <td>{line.quantity}</td>
-                <td>{toman(line.unitSellingIrr)}</td>
-                <td>{toman(line.lineSubtotalIrr)}</td>
+                <td data-label="محصول">{line.title}</td>
+                <td data-label="تعداد">{line.quantity}</td>
+                <td data-label="قیمت واحد">{toman(line.unitSellingIrr)}</td>
+                <td data-label="جمع">{toman(line.lineSubtotalIrr)}</td>
               </tr>
             ))}
           </tbody>
@@ -212,14 +211,17 @@ export function CheckoutSummary({ id }: { id: string }) {
       </aside>
       {attempt.quote.status === 'delivery_unresolved' ? (
         <section className="checkout-summary__shipping">
-          <h2>روش ارسال</h2>
+          <header className="checkout-summary__shipping-heading">
+            <h2>روش ارسال</h2>
+            <p>یک روش ارسال متناسب با آدرس تحویل انتخاب کنید.</p>
+          </header>
           {options.length ? (
             <div className="checkout-summary__shipping-options">
               {options.map((option) => (
                 <button
                   key={option.rateId}
                   type="button"
-                  className="ui-button ui-button--secondary"
+                  className="ui-button ui-button--secondary checkout-summary__shipping-option"
                   disabled={busy}
                   onClick={() => {
                     setBusy(true);

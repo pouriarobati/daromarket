@@ -122,10 +122,14 @@ export function CheckoutForm() {
       <PurchaseProgress active="details" />
       <header className="checkout-form__header">
         <div>
+          <span className="checkout-form__eyebrow">مرحله ۲ از ۳</span>
           <h1>اطلاعات دریافت‌کننده</h1>
-          <p>مشخصات تماس و آدرس تحویل را وارد کنید.</p>
+          <p>مشخصات تماس و آدرس تحویل را برای ادامه سفارش وارد کنید.</p>
         </div>
-        <strong>{toman(cart.subtotalIrr)}</strong>
+        <div className="checkout-form__amount">
+          <span>جمع فعلی سبد</span>
+          <strong>{toman(cart.subtotalIrr)}</strong>
+        </div>
       </header>
 
       {cart.issues.length > 0 && (
@@ -140,61 +144,80 @@ export function CheckoutForm() {
         </Alert>
       )}
 
-      <fieldset disabled={busy || cart.issues.length > 0}>
-        <legend>مشخصات تماس</legend>
-        <div className="checkout-form__grid">
-          <label>
-            نام و نام خانوادگی
-            <input name="guestName" required maxLength={200} autoComplete="name" />
-          </label>
-          <label>
-            شماره موبایل
-            <input
-              name="phone"
-              required
-              inputMode="tel"
-              maxLength={32}
-              autoComplete="tel"
-              placeholder="09xxxxxxxxx"
-            />
-          </label>
-          <label className="checkout-form__full">
-            ایمیل (اختیاری)
-            <input name="email" type="email" maxLength={320} autoComplete="email" />
-          </label>
-        </div>
-      </fieldset>
+      <div className="checkout-form__workspace">
+        <div className="checkout-form__sections">
+          <fieldset disabled={busy || cart.issues.length > 0}>
+            <legend>مشخصات تماس</legend>
+            <p className="checkout-form__section-hint">
+              برای هماهنگی سفارش از این اطلاعات استفاده می‌شود.
+            </p>
+            <div className="checkout-form__grid">
+              <label>
+                نام و نام خانوادگی
+                <input name="guestName" required maxLength={200} autoComplete="name" />
+              </label>
+              <label>
+                شماره موبایل
+                <input
+                  name="phone"
+                  required
+                  inputMode="tel"
+                  maxLength={32}
+                  autoComplete="tel"
+                  placeholder="09xxxxxxxxx"
+                />
+              </label>
+              <label className="checkout-form__full">
+                ایمیل (اختیاری)
+                <input name="email" type="email" maxLength={320} autoComplete="email" />
+              </label>
+            </div>
+          </fieldset>
 
-      <fieldset disabled={busy || cart.issues.length > 0}>
-        <legend>آدرس تحویل</legend>
-        <div className="checkout-form__grid">
-          <label>
-            استان
-            <input name="province" required maxLength={120} autoComplete="address-level1" />
-          </label>
-          <label>
-            شهر
-            <input name="city" required maxLength={120} autoComplete="address-level2" />
-          </label>
-          <label className="checkout-form__full">
-            آدرس
-            <textarea name="addressLine1" required maxLength={500} rows={3} />
-          </label>
-          <label>
-            ادامه آدرس (اختیاری)
-            <input name="addressLine2" maxLength={500} />
-          </label>
-          <label>
-            کد پستی (اختیاری)
-            <input
-              name="postalCode"
-              maxLength={32}
-              inputMode="numeric"
-              autoComplete="postal-code"
-            />
-          </label>
+          <fieldset disabled={busy || cart.issues.length > 0}>
+            <legend>آدرس تحویل</legend>
+            <p className="checkout-form__section-hint">
+              روش‌های ارسال متناسب با این آدرس در مرحله بعد نمایش داده می‌شوند.
+            </p>
+            <div className="checkout-form__grid">
+              <label>
+                استان
+                <input name="province" required maxLength={120} autoComplete="address-level1" />
+              </label>
+              <label>
+                شهر
+                <input name="city" required maxLength={120} autoComplete="address-level2" />
+              </label>
+              <label className="checkout-form__full">
+                آدرس
+                <textarea name="addressLine1" required maxLength={500} rows={3} />
+              </label>
+              <label>
+                ادامه آدرس (اختیاری)
+                <input name="addressLine2" maxLength={500} />
+              </label>
+              <label>
+                کد پستی (اختیاری)
+                <input
+                  name="postalCode"
+                  maxLength={32}
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                />
+              </label>
+            </div>
+          </fieldset>
         </div>
-      </fieldset>
+
+        <aside className="checkout-form__side">
+          <h2>مرحله بعد</h2>
+          <p>روش ارسال، هزینه ارسال و مرور نهایی سفارش را انتخاب و بررسی می‌کنید.</p>
+          <div>
+            <span>جمع کالاها</span>
+            <strong>{toman(cart.subtotalIrr)}</strong>
+          </div>
+        </aside>
+      </div>
 
       <div className="checkout-form__actions">
         <a className="ui-button ui-button--secondary" href="/cart">

@@ -290,6 +290,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-021 — Checkout compact UX redesign V2
 
+- **Status:** Implemented; see [Storefront Checkout Compact UX V2](../implementation/storefront-checkout-v2.md).
 - **Priority:** P1.
 - **Requirement:** reduce oversized form surfaces/whitespace, strengthen step hierarchy and keep recipient/shipping/review/payment decisions compact and explicit.
 - **Requirement:** preserve validation, pricing and order semantics.
