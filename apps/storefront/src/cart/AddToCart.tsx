@@ -95,6 +95,7 @@ export function AddToCart({
           className="cart-action__primary"
           type="button"
           disabled={disabled || busy}
+          aria-busy={busy || undefined}
           onClick={() => void mutate('increment')}
         >
           {busy ? 'در حال افزودن…' : compact ? compactLabel : 'افزودن به سبد خرید'}
@@ -106,7 +107,7 @@ export function AddToCart({
         </a>
       )}
       {message && (
-        <p className="cart-action__message" role="status" aria-live="polite">
+        <p className="cart-action__message" role="alert" aria-live="assertive">
           {message}
         </p>
       )}

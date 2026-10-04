@@ -69,7 +69,7 @@
 
 .cart-action--compact .cart-action__primary {
   position: relative;
-  min-block-size: 2.55rem;
+  min-block-size: var(--control-min-block-size);
   border-color: transparent;
   background: var(--color-trust-surface);
   color: var(--color-brand);
@@ -393,7 +393,7 @@
   }
 
   .cart-action--compact .cart-action__primary {
-    min-block-size: 2.55rem;
+    min-block-size: var(--control-min-block-size);
   }
 
   .pdp__identity {

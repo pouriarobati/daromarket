@@ -22,7 +22,7 @@ export function PurchaseProgress({ active }: { active: Step }) {
             <span className="purchase-progress__number" aria-hidden="true">
               {index + 1}
             </span>
-            <span>{step.label}</span>
+            <span className="purchase-progress__label">{step.label}</span>
           </li>
         ))}
       </ol>

@@ -421,7 +421,11 @@ body {
 .cart-action__message {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--color-text-secondary);
+  padding: 0.45rem 0.6rem;
+  border-inline-start: var(--selected-width) solid var(--color-danger);
+  border-radius: var(--radius-small);
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
   font-size: var(--type-caption);
 }
 
@@ -432,7 +436,7 @@ body {
 
 .cart-action--compact .cart-action__primary {
   inline-size: 100%;
-  min-block-size: 2.65rem;
+  min-block-size: var(--control-min-block-size);
   border-radius: 0.7rem;
   font-size: 0.8rem;
 }
@@ -684,18 +688,9 @@ body {
   color: var(--color-text-muted);
 }
 
-.cart-line__actions input {
-  inline-size: 5rem;
-  min-block-size: 2.75rem;
-  margin-inline-start: 0.45rem;
-  border: 1px solid var(--color-control-border);
-  border-radius: 0.65rem;
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.cart-line__actions button {
-  min-block-size: 2.5rem;
+.cart-line__remove {
+  min-block-size: var(--control-min-block-size);
+  min-inline-size: var(--control-min-block-size);
   padding-inline: 0.8rem;
   border: 0;
   border-radius: 0.65rem;
