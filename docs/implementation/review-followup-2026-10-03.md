@@ -60,6 +60,8 @@ No production credentials, real payment capture, destructive data reset, or prod
 
 ## Completion recheck ? 2026-10-04
 
+Published to `origin/main` as `2251605`; this documentation update follows the successful push.
+
 Remote main was verified at `44c2d0c`, matching the clean local checkout. A remaining recovery gap was found in shared SKU quantity mutations: a committed mutation with a lost response left the visible cart stale. All mutation failures now trigger an authoritative read, without replaying the mutation. An existing pending read is drained first so recovery does not reuse a pre-mutation request. Recovery failure preserves the last confirmed cart and original error.
 
 Pinned Node 24.21.0 and pnpm 12.3.4 were verified. Storefront tests passed 65/65, including lost-response reconciliation and unavailable-recovery regressions; Storefront lint, typecheck, changed-code formatting and repository integrity passed. The sandbox initially denied Node test-worker spawning (EPERM); the unchanged test command passed with approved execution outside that sandbox. No database/API contract changed. The previous complete Linux gate remains dated 2026-10-03; this bounded follow-up does not claim a new full-system gate.

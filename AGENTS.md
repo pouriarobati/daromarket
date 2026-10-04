@@ -6,7 +6,7 @@ This is a production-grade commerce platform, not a prototype. Inspect existing 
 
 ## Current phase
 
-Rechecked: 2026-10-04. Shared SKU mutations now reconcile from the server after any failed response without automatically replaying a potentially committed mutation. Preserve the last confirmed cart if recovery also fails. See the dated completion recheck in the review report; full experiment assignment/exposure remains incomplete.
+Rechecked: 2026-10-04. Recovery fix `2251605` is published to `origin/main`; this update records its completed push. Shared SKU mutations now reconcile from the server after any failed response without automatically replaying a potentially committed mutation. Preserve the last confirmed cart if recovery also fails. See the dated completion recheck in the review report; full experiment assignment/exposure remains incomplete.
 
 Updated: 2026-10-03. The active follow-up is [review correctness, privacy and performance hardening](docs/implementation/review-followup-2026-10-03.md), reconciled with main's newer Cart/PLP/Admin work. Implementation merge `05e6dea` was pushed to `origin/main`; this instruction update follows publication. The complete Linux `pnpm check` passed on 2026-10-03, including pinned Chromium E2E; preserve its scope and platform limitations. Read its validation status and [current product backlog](docs/product/storefront-backlog.md); the Phase 45 paragraph below is historical context, not the latest repository boundary.
 
