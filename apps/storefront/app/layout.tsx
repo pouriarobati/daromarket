@@ -9,7 +9,6 @@ import '../src/shell/shell.css';
 import '../src/product-discovery/discovery-sort.css';
 import '../src/product-discovery/progressive-product-grid.css';
 import '../src/product-discovery/brand-facet.css';
-import '../src/home/homepage.css';
 import '../src/search/search.css';
 import '../src/cart/cart.css';
 import '../src/account/account.css';
@@ -18,6 +17,7 @@ import '../src/ui/storefront-polish.css';
 import '../src/product-discovery/product-card.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
+import '../src/home/homepage.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

@@ -30,8 +30,8 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
               primary={primary && index === 0}
               sizes={
                 single
-                  ? '(min-width: 80rem) 78rem, calc(100vw - 2rem)'
-                  : '(min-width: 80rem) 38rem, calc(50vw - 1.5rem)'
+                  ? '(min-width: 90rem) 86rem, calc(100vw - 2rem)'
+                  : '(min-width: 90rem) 42rem, calc(50vw - 1.5rem)'
               }
             />
           );
@@ -104,7 +104,7 @@ function ProductCollectionSection({
           <li className="home-products__lead">
             <ResponsiveMedia
               media={visual.leadMedia}
-              sizes="(min-width: 64rem) 20rem, 50vw"
+              sizes="(min-width: 64rem) 18rem, 50vw"
               primary={primary}
             />
           </li>
@@ -134,7 +134,7 @@ function LandingSection({ section }: { section: HomeSection }) {
             <li key={landing.id}>
               <a className="home-landing-card" href={landing.targetPath}>
                 {landing.media && (
-                  <ResponsiveMedia media={landing.media} sizes="(min-width: 64rem) 25vw, 50vw" />
+                  <ResponsiveMedia media={landing.media} sizes="(min-width: 64rem) 22vw, 50vw" />
                 )}
                 <span>
                   <b>{landing.title}</b>

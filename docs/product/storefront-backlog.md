@@ -258,6 +258,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-017 — Homepage merchandising presentation V2
 
+- **Status:** Implemented; see [Storefront Homepage Merchandising V2](../implementation/storefront-home-v2.md).
 - **Priority:** P1.
 - **Requirement:** preserve Admin-controlled Home section ordering while introducing coherent editorial rhythm, section spacing, backgrounds, headings and collection/banner treatments.
 - **Requirement:** avoid a page that visually reads as a flat stack of unrelated components.
