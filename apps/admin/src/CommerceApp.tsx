@@ -39,6 +39,11 @@ const PromotionsAdmin = lazy(() =>
     default: module.PromotionsAdmin,
   })),
 );
+const FeatureFlagsAdmin = lazy(() =>
+  import('./marketing/FeatureFlagsAdmin.js').then((module) => ({
+    default: module.FeatureFlagsAdmin,
+  })),
+);
 const OrdersAdmin = lazy(() =>
   import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
 );
@@ -239,6 +244,12 @@ export function CommerceApp() {
       <PromotionsAdmin capabilities={session.capabilities} create />
     ) : location.pathname.startsWith('/marketing/promotions/') && id ? (
       <PromotionsAdmin id={id} capabilities={session.capabilities} />
+    ) : location.pathname === '/marketing/feature-flags' ? (
+      <FeatureFlagsAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/marketing/feature-flags/new' ? (
+      <FeatureFlagsAdmin capabilities={session.capabilities} create />
+    ) : location.pathname.startsWith('/marketing/feature-flags/') && id ? (
+      <FeatureFlagsAdmin id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/home-template' ? (
       <HomeTemplateEditor capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/collections' ? (

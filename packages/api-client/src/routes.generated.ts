@@ -711,5 +711,25 @@ export const operationRoutes = {
   "admin.permission.list": {
     "method": "GET",
     "path": "/api/v1/admin/permissions"
+  },
+  "admin.feature-flag.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/feature-flags"
+  },
+  "admin.feature-flag.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/feature-flags"
+  },
+  "admin.feature-flag.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/feature-flags/{id}"
+  },
+  "admin.feature-flag.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/feature-flags/{id}"
+  },
+  "storefront.feature-flags.evaluate": {
+    "method": "GET",
+    "path": "/api/v1/storefront/feature-flags"
   }
 } as const;

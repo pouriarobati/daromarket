@@ -150,6 +150,11 @@ const quickRoutes: QuickRoute[] = [
     ],
   },
   { to: '/marketing/promotions', label: 'داروتایم', capabilities: ['promotion.read'] },
+  {
+    to: '/marketing/feature-flags',
+    label: 'Feature Flags & Experiments',
+    capabilities: ['feature_flag.read'],
+  },
   { to: '/orders', label: 'سفارش‌ها', capabilities: ['order.read'] },
   { to: '/customers', label: 'مشتریان', capabilities: ['customer.read'] },
   { to: '/payments', label: 'پرداخت‌ها', capabilities: ['payment.read'] },
@@ -414,6 +419,15 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             )}
             {can('staff.read') && (
               <MenuLink item={{ to: '/access', label: 'کاربران و نقش‌ها', icon: 'settings' }} />
+            )}
+            {can('feature_flag.read') && (
+              <MenuLink
+                item={{
+                  to: '/marketing/feature-flags',
+                  label: 'Feature Flags & Experiments',
+                  icon: 'settings',
+                }}
+              />
             )}
             {can('audit.read') && (
               <MenuLink

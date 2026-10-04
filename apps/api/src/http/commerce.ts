@@ -51,6 +51,7 @@ import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
+import * as featureFlags from '../modules/feature-flags/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
@@ -108,6 +109,22 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.feature-flag.list':
+        return { body: await featureFlags.listFlags(tx) };
+      case 'admin.feature-flag.get':
+        return { body: await featureFlags.getFlag(tx, id) };
+      case 'admin.feature-flag.create':
+        return { body: await featureFlags.createFlag(tx, actor, input('FeatureFlagCreate')) };
+      case 'admin.feature-flag.update':
+        return {
+          body: await featureFlags.updateFlag(
+            tx,
+            actor,
+            id,
+            expected,
+            input('FeatureFlagUpdate'),
+          ),
+        };
       case 'admin.payment.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const codec = cursorCodec(
@@ -1354,8 +1371,37 @@ export function registerCommerce(
 
             if (op.startsWith('storefront.customer.') || op === 'storefront.customer.session')
               reply.header('Cache-Control', 'no-store');
+            if (op === 'storefront.feature-flags.evaluate')
+              reply.header('Cache-Control', 'private,no-store');
 
-            if (op === 'storefront.customer.otp.request') {
+            if (op === 'storefront.feature-flags.evaluate') {
+              const subject = featureFlags.ensureFeatureSubject(
+                browserProof.cookie,
+                security.publicOrigin,
+              );
+              if (subject.cookies.length) reply.header('set-cookie', subject.cookies);
+              result = await writeTransaction(db, async (tx) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                );
+                return {
+                  body: await featureFlags.evaluateFlags(
+                    tx,
+                    config.environment,
+                    security.key,
+                    {
+                      sessionId: subject.sessionId,
+                      anonymousId: subject.anonymousId,
+                      customerId: account?.customerId ?? null,
+                    },
+                    query,
+                  ),
+                };
+              });
+            } else if (op === 'storefront.customer.otp.request') {
               const mobile = customerAuth.normalizeIranMobile(
                 (request.body as Schemas['CustomerOtpRequest']).mobile,
               );

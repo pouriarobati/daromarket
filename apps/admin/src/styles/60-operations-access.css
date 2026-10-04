@@ -80,3 +80,51 @@
 .job-resolution-panel {
   scroll-margin-top: 92px;
 }
+
+.feature-flag-editor {
+  gap: 18px;
+}
+.feature-flag-wide {
+  grid-column: 1 / -1;
+}
+.feature-flag-toggle-group {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+}
+.feature-flag-toggle-group legend {
+  padding-inline: 6px;
+  font-weight: 700;
+}
+.feature-flag-checkbox,
+.feature-flag-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.feature-flag-checkbox input,
+.feature-flag-switch input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+}
+.feature-flag-switch {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+}
+.feature-flag-switch small {
+  flex-basis: 100%;
+  color: var(--admin-muted);
+}
+.feature-flag-target-grid textarea {
+  min-block-size: 120px;
+}
+@media (max-width: 720px) {
+  .feature-flag-wide {
+    grid-column: auto;
+  }
+}

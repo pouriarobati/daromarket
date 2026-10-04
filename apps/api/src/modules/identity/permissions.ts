@@ -41,6 +41,8 @@ export const permissions = [
   'audit.read',
   'operations.jobs.read',
   'operations.jobs.manage',
+  'feature_flag.read',
+  'feature_flag.manage',
 ] as const;
 export type Capability = (typeof permissions)[number];
 export const roleTemplates: Record<string, readonly Capability[]> = {
@@ -91,5 +93,7 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
     'staff.roles.assign',
     'audit.read',
     'operations.jobs.read',
+    'feature_flag.read',
+    'feature_flag.manage',
   ],
 };
