@@ -16,7 +16,7 @@ Observed source facts:
 - all three returned records are public/approved product reviews;
 - source fields available include review ID, product ID, public reviewer display name, review HTML, rating, verified flag and creation timestamps;
 - private email, IP address and user-agent are not required or persisted;
-- the three source product IDs are present in the local legacy-product inventory.
+- the three source product IDs are present in the operator evidence file `.local/db-legacy-ids.txt`, captured from the imported legacy SKU population. The small `.local/legacy-product-crosswalk.json` is not the authority for this importer; runtime mapping is resolved from the target database by the stable `LEGACY-WC-<sourceProductId>` SKU code.
 
 A source snapshot and reconciliation report are written to the operator-only `.local` directory and are not committed.
 
