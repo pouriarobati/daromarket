@@ -24,9 +24,9 @@ type ViolationCode =
   | 'comparison-below-selling'
   | 'invalid-promotion';
 
-// Min-width ordering matches the grid transitions; the wide cap reflects the 80rem container.
+// Min-width ordering matches the V2 grid transitions and 90rem container cap.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(min-width: 80rem) 12.5rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33.333vw, (min-width: 21rem) calc(50vw - 3rem - 2px), calc(100vw - 3.5rem - 2px)';
+  '(min-width: 90rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, (min-width: 21rem) calc(50vw - 2.5rem), calc(100vw - 2rem)';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';
