@@ -1,25 +1,8 @@
 import type { ReactNode } from 'react';
+import { Search, UserRound } from 'lucide-react';
 import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 import { StorefrontFooter } from './StorefrontFooter.tsx';
 import { HeaderCartAction } from './HeaderCartAction.tsx';
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m16 16 4 4" />
-    </svg>
-  );
-}
-
-function AccountIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6" />
-    </svg>
-  );
-}
 
 function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
   return (
@@ -41,7 +24,7 @@ function HeaderActions({ currentPath }: { currentPath?: string | undefined }) {
         href="/account"
         aria-current={currentPath === '/account' || currentPath === '/login' ? 'page' : undefined}
       >
-        <AccountIcon />
+        <UserRound aria-hidden="true" />
         <span>ورود / حساب</span>
       </a>
       <HeaderCartAction active={currentPath === '/cart' || currentPath === '/checkout'} />
@@ -81,7 +64,7 @@ export function StorefrontShell({
               جستجوی محصولات
             </label>
             <span className="shell-search__icon" aria-hidden="true">
-              <SearchIcon />
+              <Search aria-hidden="true" />
             </span>
             <input
               id="storefront-search"
