@@ -17,8 +17,7 @@ await test('purchase progress keeps every step name available to assistive techn
 
 await test('commerce controls preserve the shared 44px minimum touch-target token', () => {
   const cart = readFileSync('src/cart/cart.css', 'utf8');
-  const theme = readFileSync('src/ui/storefront-theme.css', 'utf8');
-  const polish = readFileSync('src/ui/storefront-polish.css', 'utf8');
+  const cartAction = readFileSync('src/cart/cart-action.css', 'utf8');
 
   assert.match(
     cart,
@@ -29,12 +28,8 @@ await test('commerce controls preserve the shared 44px minimum touch-target toke
     /\.cart-line__remove[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,
   );
   assert.match(
-    theme,
+    cartAction,
     /\.cart-action--compact \.cart-action__primary[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,
   );
-  assert.match(
-    polish,
-    /\.cart-action--compact \.cart-action__primary[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,
-  );
-  assert.doesNotMatch(theme, /\.cart-line__actions button\s*\{/);
+  assert.doesNotMatch(cartAction, /\.cart-line__actions button\s*\{/);
 });

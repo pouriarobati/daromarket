@@ -12,7 +12,7 @@ import '../src/product-discovery/brand-facet.css';
 import '../src/search/search.css';
 import '../src/account/account.css';
 import '../src/ui/storefront-theme.css';
-import '../src/ui/storefront-polish.css';
+import '../src/cart/cart-action.css';
 import '../src/product-discovery/product-card.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';

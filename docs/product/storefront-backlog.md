@@ -306,6 +306,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-023 — Storefront styling architecture consolidation
 
+- **Status:** Implemented; see [Storefront Styling Architecture Consolidation](../implementation/storefront-styling-consolidation.md).
 - **Priority:** P1 / Technical Debt.
 - **Target layering:** tokens → primitives → commerce components → page compositions → bounded responsive overrides.
 - **Requirement:** progressively remove superseded polish/theme/page-specific overrides as V2 components replace them.
