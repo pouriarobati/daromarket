@@ -338,6 +338,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-027 — Search autocomplete and suggestions
 
+- **Status:** Implemented; see [Storefront Search Autocomplete and Suggestions](../implementation/storefront-search-autocomplete.md).
 - **Priority:** P1.
 - **Requirement:** bounded suggestions for Products/Categories/Brands from first-party search data.
 - **Requirement:** keyboard navigation, loading/empty/error states and privacy-safe analytics.

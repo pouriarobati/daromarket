@@ -288,6 +288,123 @@ export async function searchProductIds(
   };
 }
 
+export async function searchSuggestions(
+  tx: TransactionContext,
+  input: string,
+  limitPerKind = 4,
+): Promise<{
+  normalizedQuery: string;
+  products: Array<{ id: string; label: string; path: string }>;
+  categories: Array<{ id: string; label: string; path: string }>;
+  brands: Array<{ id: string; label: string; path: string }>;
+}> {
+  if (
+    [...input].length > 200 ||
+    !Number.isInteger(limitPerKind) ||
+    limitPerKind < 1 ||
+    limitPerKind > 5
+  )
+    throw new DomainError('ValidationError');
+
+  const normalized = normalizePersian(input);
+  if (!normalized.primary) return { normalizedQuery: '', products: [], categories: [], brands: [] };
+
+  const control = (
+    await sql<{ active_generation_id: string; normalization_version: string; state: string }>`
+      select sc.active_generation_id,sg.normalization_version,sg.state
+      from search_control sc
+      join search_generation sg on sg.id=sc.active_generation_id
+      where sc.scope_code='public'
+    `.execute(tx)
+  ).rows[0];
+  if (
+    !control ||
+    control.state !== 'active' ||
+    control.normalization_version !== SEARCH_NORMALIZATION_VERSION
+  )
+    throw new DomainError('ServiceUnavailable');
+
+  const prefix = prefixPattern(normalized.primary);
+  const fuzzyEnabled = [...normalized.primary].length >= 3;
+  const productRows = (
+    await sql<{ id: string; label: string; path: string }>`
+      select p.id,p.title label,r.original_path path
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+        and r.status='active' and r.kind='product'
+      where sd.generation_id=${control.active_generation_id}
+        and sd.resource_kind='product'
+        and sd.visible
+        and p.active
+        and (
+          sd.title_normalized=${normalized.primary}
+          or sd.title_normalized like ${prefix} escape '!'
+          or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
+          or (${fuzzyEnabled} and similarity(sd.title_normalized,${normalized.primary})>=0.22)
+        )
+      order by
+        case
+          when sd.title_normalized=${normalized.primary} then 0
+          when sd.title_normalized like ${prefix} escape '!' then 1
+          when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+          else 3
+        end,
+        greatest(
+          ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
+          similarity(sd.title_normalized,${normalized.primary})::double precision
+        ) desc,
+        p.id
+      limit ${limitPerKind}
+    `.execute(tx)
+  ).rows;
+
+  const plainPrefix = normalized.primary.replace(/[\\%_]/g, (value) => '\\' + value) + '%';
+  const entityMatch = (column: ReturnType<typeof sql.ref>) => sql`
+    (
+      ${column} ilike ${plainPrefix} escape '\\'
+      or (${fuzzyEnabled} and similarity(${column},${normalized.primary})>=0.3)
+    )
+  `;
+  const categories = (
+    await sql<{ id: string; label: string; path: string }>`
+      select c.id,c.name label,r.original_path path
+      from category c
+      join route_claim r on r.category_id=c.id
+        and r.status='active' and r.kind='category'
+      where c.status='active' and ${entityMatch(sql.ref('c.name'))}
+      order by
+        case when c.name ilike ${plainPrefix} escape '\\' then 0 else 1 end,
+        similarity(c.name,${normalized.primary}) desc,
+        c.position,
+        c.id
+      limit ${limitPerKind}
+    `.execute(tx)
+  ).rows;
+  const brands = (
+    await sql<{ id: string; label: string; path: string }>`
+      select b.id,b.name label,r.original_path path
+      from brand b
+      join route_claim r on r.brand_id=b.id
+        and r.status='active' and r.kind='brand'
+      where b.status='active' and ${entityMatch(sql.ref('b.name'))}
+      order by
+        case when b.name ilike ${plainPrefix} escape '\\' then 0 else 1 end,
+        similarity(b.name,${normalized.primary}) desc,
+        b.name,
+        b.id
+      limit ${limitPerKind}
+    `.execute(tx)
+  ).rows;
+
+  return {
+    normalizedQuery: normalized.primary,
+    products: productRows,
+    categories,
+    brands,
+  };
+}
+
 export async function recordSearchEvent(
   tx: TransactionContext,
   input: {

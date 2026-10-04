@@ -88,6 +88,34 @@ const api = createServer((req, res) => {
   if (url.pathname.endsWith('/storefront/home')) {
     status = homeFails ? 503 : 200;
     body = emptyNavigation ? { ...homePage, sections: [] } : homePage;
+  } else if (url.pathname.endsWith('/storefront/search/suggestions')) {
+    const q = url.searchParams.get('q') ?? '';
+    body = q.trim()
+      ? {
+          normalizedQuery: q.trim(),
+          products: [
+            {
+              id: '00000000-0000-4000-8000-000000000201',
+              label: 'محصول پیشنهادی',
+              path: '/product/',
+            },
+          ],
+          categories: [
+            {
+              id: '00000000-0000-4000-8000-000000000202',
+              label: 'دسته پیشنهادی',
+              path: '/category/',
+            },
+          ],
+          brands: [
+            {
+              id: '00000000-0000-4000-8000-000000000203',
+              label: 'برند پیشنهادی',
+              path: '/brand/',
+            },
+          ],
+        }
+      : { normalizedQuery: '', products: [], categories: [], brands: [] };
   } else if (url.pathname.endsWith('/navigation')) {
     status = navigationFails ? 503 : 200;
     body = homepageNavigation;
@@ -390,6 +418,45 @@ try {
     if (path === '/foundation/')
       assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   }
+
+  await gotoPage(origin + '/');
+  const autocompleteRequestOffset = requests.length;
+  const searchInput = page.getByRole('combobox', { name: 'جستجوی محصولات' });
+  await searchInput.fill('مح');
+  const suggestionList = page.getByRole('listbox', { name: 'پیشنهادهای جستجو' });
+  await suggestionList.waitFor();
+  await page.getByRole('option', { name: 'محصول پیشنهادی' }).waitFor();
+  assert.equal(await searchInput.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.getByRole('option').count(), 3);
+  assert.match(await suggestionList.innerText(), /محصولات.*دسته‌بندی‌ها.*برندها/s);
+  assert.doesNotMatch(await suggestionList.innerText(), /تومان|ریال|موجود/);
+  assert.ok(
+    requests
+      .slice(autocompleteRequestOffset)
+      .some((value) => value.includes('/storefront/search/suggestions?q=')),
+  );
+  assert.equal(
+    requests
+      .slice(autocompleteRequestOffset)
+      .some((value) => value.includes('/storefront/search/event')),
+    false,
+  );
+  await searchInput.press('ArrowDown');
+  const activeSuggestionId = await searchInput.getAttribute('aria-activedescendant');
+  assert.ok(activeSuggestionId);
+  assert.equal(await page.locator('#' + activeSuggestionId).getAttribute('aria-selected'), 'true');
+  await searchInput.press('Enter');
+  await page.waitForURL(origin + '/product/');
+  assert.match(await page.locator('main').innerText(), /محصول آزمایشی/);
+
+  await gotoPage(origin + '/');
+  await page.getByRole('combobox', { name: 'جستجوی محصولات' }).fill('مح');
+  await page.getByRole('listbox', { name: 'پیشنهادهای جستجو' }).waitFor();
+  await page.getByRole('combobox', { name: 'جستجوی محصولات' }).press('Escape');
+  assert.equal(await page.getByRole('listbox', { name: 'پیشنهادهای جستجو' }).count(), 0);
+  evidence.checks.push(
+    'Header search autocomplete: debounced first-party Product/Category/Brand suggestions, canonical anchors, keyboard active-descendant/Enter selection, Escape dismissal, no price/stock authority and no raw-query analytics event',
+  );
 
   await gotoPage(origin + '/');
   assert.equal(

@@ -1772,6 +1772,14 @@ export function registerCommerce(
                       query['pageSize'] as number | undefined,
                     ),
                   };
+                if (op === 'storefront.search.suggestions')
+                  return {
+                    body: await search.searchSuggestions(
+                      tx,
+                      typeof query['q'] === 'string' ? query['q'] : '',
+                      query['limitPerKind'] as number | undefined,
+                    ),
+                  };
                 if (op === 'storefront.search.products')
                   return {
                     body: await storefront.searchPage(

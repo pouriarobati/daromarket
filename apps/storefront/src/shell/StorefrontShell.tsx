@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Search, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 import { StorefrontFooter } from './StorefrontFooter.tsx';
 import { HeaderCartAction } from './HeaderCartAction.tsx';
+import { HeaderSearch } from './HeaderSearch.tsx';
 
 function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
   return (
@@ -59,26 +60,7 @@ export function StorefrontShell({
             </span>
           </a>
 
-          <form className="shell-search" role="search" action="/search" method="get">
-            <label className="ui-visually-hidden" htmlFor="storefront-search">
-              جستجوی محصولات
-            </label>
-            <span className="shell-search__icon" aria-hidden="true">
-              <Search aria-hidden="true" />
-            </span>
-            <input
-              id="storefront-search"
-              name="q"
-              type="search"
-              maxLength={200}
-              defaultValue={searchQuery}
-              placeholder="محصول، برند یا دسته‌بندی را جستجو کنید"
-            />
-            <button type="submit" aria-label="جستجو">
-              <Search aria-hidden="true" />
-              <span>جستجو</span>
-            </button>
-          </form>
+          <HeaderSearch initialQuery={searchQuery} />
 
           <div className="shell-header__actions">
             <HeaderActions currentPath={currentPath} />

@@ -763,5 +763,9 @@ export const operationRoutes = {
   "admin.review.reply.create": {
     "method": "POST",
     "path": "/api/v1/admin/reviews/{id}/replies"
+  },
+  "storefront.search.suggestions": {
+    "method": "GET",
+    "path": "/api/v1/storefront/search/suggestions"
   }
 } as const;
