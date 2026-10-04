@@ -43,47 +43,61 @@ function OfferFacts({ offer }: { offer: Offer }) {
   const comparison = validComparison(offer);
   const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
   return (
-    <section className="pdp__offer" aria-labelledby="pdp-offer-heading">
-      <h2 id="pdp-offer-heading">وضعیت خرید</h2>
-      {promotion ? (
-        <>
-          <p className="pdp__promotion-badge">
-            {offer.promotion?.label}
-            {offer.promotion?.percentageBps
-              ? ' · ' + offer.promotion.percentageBps / 100 + '٪'
-              : ''}
-          </p>
+    <section
+      className="pdp__offer"
+      aria-labelledby="pdp-offer-heading"
+      data-availability={offer.availability}
+    >
+      <div className="pdp__offer-heading">
+        <h2 id="pdp-offer-heading">قیمت و موجودی</h2>
+        <p className="pdp__availability">{availabilityLabel(offer.availability)}</p>
+      </div>
+
+      <div className="pdp__pricing">
+        {promotion ? (
+          <>
+            <p className="pdp__promotion-badge">
+              {offer.promotion?.label}
+              {offer.promotion?.percentageBps
+                ? ' · ' + offer.promotion.percentageBps / 100 + '٪'
+                : ''}
+            </p>
+            <p className="pdp__price">
+              <span>قیمت داروتایم</span>
+              <strong>
+                <bdi>{promotion}</bdi> <small>تومان</small>
+              </strong>
+            </p>
+            {selling && (
+              <p className="pdp__base-price">
+                قیمت پایه:{' '}
+                <del>
+                  <bdi>{selling}</bdi> تومان
+                </del>
+              </p>
+            )}
+          </>
+        ) : selling ? (
           <p className="pdp__price">
-            قیمت داروتایم:{' '}
+            <span>قیمت پایه</span>
             <strong>
-              <bdi>{promotion}</bdi> تومان
+              <bdi>{selling}</bdi> <small>تومان</small>
             </strong>
           </p>
-          {selling && (
-            <p className="pdp__base-price">
-              قیمت پایه:{' '}
-              <del>
-                <bdi>{selling}</bdi> تومان
-              </del>
-            </p>
-          )}
-        </>
-      ) : selling ? (
-        <p className="pdp__price">
-          قیمت پایه:{' '}
-          <strong>
-            <bdi>{selling}</bdi> تومان
-          </strong>
-        </p>
-      ) : (
-        <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>
-      )}
-      {comparison && (
-        <p className="pdp__comparison">
-          قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
-        </p>
-      )}
-      <p className="pdp__availability">{availabilityLabel(offer.availability)}</p>
+        ) : (
+          <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>
+        )}
+        {comparison && (
+          <p className="pdp__comparison">
+            قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
+          </p>
+        )}
+      </div>
+
+      <div className="pdp__delivery-note">
+        <strong>ارسال سفارش</strong>
+        <span>جزئیات زمان و هزینه ارسال در مرحله ارسال و مرور سفارش نمایش داده می‌شود.</span>
+      </div>
     </section>
   );
 }
@@ -277,24 +291,26 @@ export function ProductDetail({ data }: { data: ProductPage }) {
 
           <div className="pdp__purchase">
             <OfferFacts offer={offer} />
-            <AddToCart
-              skuId={data.skus[0]!.id}
-              productId={data.product.id}
-              disabled={
-                offer.cartEligible !== true ||
-                offer.availability !== 'available' ||
-                validPrice(offer.selling) === null
-              }
-            />
-            {offer.cartEligible !== true && (
-              <p className="pdp__purchase-status" role="status">
-                {offer.availability !== 'available'
-                  ? 'این محصول در حال حاضر موجود نیست.'
-                  : validPrice(offer.selling) === null
-                    ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
-                    : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
-              </p>
-            )}
+            <div className="pdp__purchase-action">
+              <AddToCart
+                skuId={data.skus[0]!.id}
+                productId={data.product.id}
+                disabled={
+                  offer.cartEligible !== true ||
+                  offer.availability !== 'available' ||
+                  validPrice(offer.selling) === null
+                }
+              />
+              {offer.cartEligible !== true && (
+                <p className="pdp__purchase-status" role="status">
+                  {offer.availability !== 'available'
+                    ? 'این محصول در حال حاضر موجود نیست.'
+                    : validPrice(offer.selling) === null
+                      ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
+                      : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

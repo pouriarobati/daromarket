@@ -273,6 +273,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-019 — PDP visual redesign V2
 
+- **Status:** Implemented; see [Storefront PDP Visual Redesign V2](../implementation/storefront-pdp-v2.md).
 - **Priority:** P1.
 - **Requirement:** redesign desktop/mobile composition around gallery, identity, commercial summary, availability/cart action, delivery information and structured content.
 - **Requirement:** prevent product description/metadata from competing visually with purchase actions.
