@@ -743,5 +743,25 @@ export const operationRoutes = {
   "admin.category-ranking.activate": {
     "method": "POST",
     "path": "/api/v1/admin/category-rankings/{id}/activate"
+  },
+  "storefront.product.reviews": {
+    "method": "GET",
+    "path": "/api/v1/storefront/products/{id}/reviews"
+  },
+  "admin.review.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/reviews"
+  },
+  "admin.review.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/reviews/{id}"
+  },
+  "admin.review.moderate": {
+    "method": "POST",
+    "path": "/api/v1/admin/reviews/{id}/moderate"
+  },
+  "admin.review.reply.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/reviews/{id}/replies"
   }
 } as const;

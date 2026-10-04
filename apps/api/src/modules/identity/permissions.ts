@@ -79,6 +79,7 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
   content_seo_manager: [
     'content.read',
     'content.edit',
+    'content.review',
     'seo.read',
     'seo.manage',
     'catalog.product.read',

@@ -53,6 +53,7 @@ import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
+import * as reviews from '../modules/reviews/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
@@ -110,16 +111,55 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.review.list': {
+        const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
+        const reviewStatus = typeof query['status'] === 'string' ? query['status'] : '';
+        const productId = typeof query['productId'] === 'string' ? query['productId'] : '';
+        const rating = typeof query['rating'] === 'number' ? query['rating'] : 0;
+        const codec = cursorCodec(
+          security.key,
+          context.principalId +
+            ':admin.review.list:' +
+            reviewStatus +
+            ':' +
+            productId +
+            ':' +
+            rating +
+            ':' +
+            limit,
+        );
+        const listed = await reviews.listReviews(tx, query, codec.decode(query['cursor']));
+        return {
+          body: {
+            items: listed.items,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
+        };
+      }
+      case 'admin.review.get':
+        return { body: await reviews.getReview(tx, id) };
+      case 'admin.review.moderate':
+        return {
+          body: await reviews.moderateReview(
+            tx,
+            actor,
+            id,
+            expected,
+            input('AdminReviewModeration'),
+          ),
+        };
+      case 'admin.review.reply.create':
+        return {
+          body: await reviews.createStaffReply(tx, actor, id, input('AdminReviewReplyCreate')),
+        };
       case 'admin.category-ranking.status':
         return { body: await categoryRanking.status(tx, id) };
       case 'admin.category-ranking.create':
         return {
-          body: await categoryRanking.createRevision(
-            tx,
-            actor,
-            id,
-            input('CategoryRankingCreate'),
-          ),
+          body: await categoryRanking.createRevision(tx, actor, id, input('CategoryRankingCreate')),
         };
       case 'admin.category-ranking.activate':
         return {
@@ -138,13 +178,7 @@ export function registerCommerce(
         return { body: await featureFlags.createFlag(tx, actor, input('FeatureFlagCreate')) };
       case 'admin.feature-flag.update':
         return {
-          body: await featureFlags.updateFlag(
-            tx,
-            actor,
-            id,
-            expected,
-            input('FeatureFlagUpdate'),
-          ),
+          body: await featureFlags.updateFlag(tx, actor, id, expected, input('FeatureFlagUpdate')),
         };
       case 'admin.payment.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
@@ -1285,7 +1319,7 @@ export function registerCommerce(
       const queryValidator = ajv.compile({
         type: 'object',
         additionalProperties: false,
-        properties: Object.fromEntries(queryParams.map((p) => [p.name, p.schema])),
+        properties: Object.fromEntries(queryParams.map((p) => [p.name, refs(p.schema)])),
       });
       instance.route<{ Params: Record<string, string>; Querystring: Record<string, unknown> }>({
         method: method.toUpperCase(),
@@ -1727,6 +1761,15 @@ export function registerCommerce(
                       request.params['id']!,
                       security,
                       query['selectedSkuId'] as string | undefined,
+                    ),
+                  };
+                if (op === 'storefront.product.reviews')
+                  return {
+                    body: await reviews.publicReviews(
+                      tx,
+                      request.params['id']!,
+                      query['page'] as number | undefined,
+                      query['pageSize'] as number | undefined,
                     ),
                   };
                 if (op === 'storefront.search.products')

@@ -322,6 +322,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-025 — Reviews & Ratings domain
 
+- **Status:** Implemented for domain/moderation/public-read scope; see [Reviews & Ratings Domain](../implementation/storefront-reviews-ratings-domain.md).
 - **Priority:** P1.
 - **Requirement:** define Review, Rating, moderation state, verified-purchase evidence, replies, aggregates and audit/provenance ownership before live legacy review application.
 - **Requirement:** provide Admin moderation workflow and safe public read models.

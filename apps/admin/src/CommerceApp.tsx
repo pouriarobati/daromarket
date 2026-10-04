@@ -49,6 +49,11 @@ const CategoryRankingAdmin = lazy(() =>
     default: module.CategoryRankingAdmin,
   })),
 );
+const ReviewsAdmin = lazy(() =>
+  import('./content/ReviewsAdmin.js').then((module) => ({
+    default: module.ReviewsAdmin,
+  })),
+);
 const OrdersAdmin = lazy(() =>
   import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
 );
@@ -229,6 +234,10 @@ export function CommerceApp() {
       <MarketingDashboard />
     ) : location.pathname === '/notifications' ? (
       <NotificationCenter />
+    ) : location.pathname === '/content/reviews' ? (
+      <ReviewsAdmin capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/content/reviews/') && id ? (
+      <ReviewsAdmin id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/customers' ? (
       <Customer360 capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/customers/') && id ? (

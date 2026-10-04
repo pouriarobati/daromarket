@@ -26,6 +26,7 @@ import { effectivePromotions } from '../modules/promotion/application.js';
 import { availability } from '../modules/inventory/application.js';
 import { searchProductIds } from '../modules/search/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
+import * as reviews from '../modules/reviews/application.js';
 import {
   findRoute,
   ownerRoute,
@@ -606,7 +607,8 @@ export async function productPage(
   if (selectedSku && !skus.some((s) => s.id === selectedSku))
     throw new DomainError('ValidationError');
   const seo = await seoView(tx, route, p.title, p.shortDescription, true),
-    crumbs = await breadcrumb(tx, p.primaryCategoryId);
+    crumbs = await breadcrumb(tx, p.primaryCategoryId),
+    reviewPage = await reviews.publicReviews(tx, id, 1, 5);
   const structuredData: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -615,6 +617,15 @@ export async function productPage(
       url: config.publicOrigin + seo.canonicalPath,
       ...(media.length ? { image: media.map((m) => m.derivatives[0]!.url) } : {}),
       ...(brand ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
+      ...(reviewPage.summary.reviewCount > 0
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: reviewPage.summary.averageRating,
+              reviewCount: reviewPage.summary.reviewCount,
+            },
+          }
+        : {}),
     },
   ];
   if (crumbs.length)
@@ -641,6 +652,7 @@ export async function productPage(
     skus,
     media,
     breadcrumb: crumbs,
+    reviews: reviewPage,
     seo,
     structuredData,
     evaluatedAt: await now(tx),

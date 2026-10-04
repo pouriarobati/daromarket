@@ -227,6 +227,107 @@ function BodyContent({ body }: { body: ProductPage['product']['body'] }) {
   );
 }
 
+function formatFaNumber(value: number, maximumFractionDigits = 0): string {
+  return new Intl.NumberFormat('fa-IR', { maximumFractionDigits }).format(value);
+}
+
+function Reviews({ reviews }: { reviews: ProductPage['reviews'] }) {
+  const { summary, items } = reviews;
+  return (
+    <section className="pdp-reviews" id="reviews" aria-labelledby="pdp-reviews-heading">
+      <header className="pdp-reviews__heading">
+        <div>
+          <span className="pdp-reviews__eyebrow">تجربه خریداران</span>
+          <h2 id="pdp-reviews-heading">امتیازها و نظرات</h2>
+        </div>
+        {summary.reviewCount > 0 && (
+          <div
+            className="pdp-reviews__summary"
+            aria-label={`میانگین ${formatFaNumber(summary.averageRating, 2)} از ۵، ${formatFaNumber(summary.reviewCount)} نظر`}
+          >
+            <strong>{formatFaNumber(summary.averageRating, 2)}</strong>
+            <span aria-hidden="true">★</span>
+            <small>{formatFaNumber(summary.reviewCount)} نظر</small>
+          </div>
+        )}
+      </header>
+
+      {summary.reviewCount === 0 ? (
+        <p className="pdp-reviews__empty">هنوز نظری برای این محصول ثبت نشده است.</p>
+      ) : (
+        <>
+          <div className="pdp-reviews__distribution" aria-label="توزیع امتیازها">
+            {[5, 4, 3, 2, 1].map((rating) => {
+              const count =
+                rating === 5
+                  ? summary.fiveStar
+                  : rating === 4
+                    ? summary.fourStar
+                    : rating === 3
+                      ? summary.threeStar
+                      : rating === 2
+                        ? summary.twoStar
+                        : summary.oneStar;
+              const percentage = summary.reviewCount ? (count / summary.reviewCount) * 100 : 0;
+              return (
+                <div key={rating} className="pdp-reviews__distribution-row">
+                  <span>{formatFaNumber(rating)} ستاره</span>
+                  <progress max={100} value={percentage}>
+                    {Math.round(percentage)}%
+                  </progress>
+                  <small>{formatFaNumber(count)}</small>
+                </div>
+              );
+            })}
+          </div>
+
+          <ol className="pdp-reviews__list">
+            {items.map((review) => (
+              <li key={review.id}>
+                <article className="pdp-review">
+                  <header className="pdp-review__header">
+                    <div>
+                      <strong>{review.reviewerDisplayName}</strong>
+                      {review.verifiedPurchase && (
+                        <span className="pdp-review__verified">خرید تأییدشده</span>
+                      )}
+                    </div>
+                    <span
+                      className="pdp-review__rating"
+                      aria-label={`امتیاز ${formatFaNumber(review.rating)} از ۵`}
+                    >
+                      <span aria-hidden="true">
+                        {'★'.repeat(review.rating)}
+                        {'☆'.repeat(5 - review.rating)}
+                      </span>
+                    </span>
+                  </header>
+                  {nonblank(review.text) && <p className="pdp-review__text">{review.text}</p>}
+                  <time dateTime={review.createdAt}>
+                    {new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(
+                      new Date(review.createdAt),
+                    )}
+                  </time>
+                  {review.replies.length > 0 && (
+                    <div className="pdp-review__replies">
+                      {review.replies.map((reply) => (
+                        <article key={reply.id} className="pdp-review__reply">
+                          <strong>{reply.authorDisplayName}</strong>
+                          <p>{reply.text}</p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
+  );
+}
+
 function currentOffer(data: ProductPage): Offer | null {
   if (data.skus.length !== 1) return null;
   return data.skus[0]?.offer ?? null;
@@ -316,6 +417,7 @@ export function ProductDetail({ data }: { data: ProductPage }) {
       </div>
 
       <BodyContent body={data.product.body} />
+      <Reviews reviews={data.reviews} />
 
       <MobilePurchaseAction offer={offer} skuId={data.skus[0]!.id} productId={data.product.id} />
     </article>

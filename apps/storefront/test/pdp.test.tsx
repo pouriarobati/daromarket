@@ -145,6 +145,57 @@ await test('PDP preserves optional Brand and governed existing body semantics', 
   assert.doesNotMatch(html, /داروساز|تایید پزشکی|گواهی/);
 });
 
+await test('PDP renders only public review data, derived summary and verified-purchase evidence', () => {
+  const html = render({
+    ...baseProduct,
+    reviews: {
+      summary: {
+        reviewCount: 2,
+        averageRating: 4.5,
+        oneStar: 0,
+        twoStar: 0,
+        threeStar: 0,
+        fourStar: 1,
+        fiveStar: 1,
+      },
+      items: [
+        {
+          id: 'review-1',
+          reviewerDisplayName: 'خریدار آزمایشی',
+          rating: 5,
+          verifiedPurchase: true,
+          text: 'از محصول راضی بودم.',
+          createdAt: '2026-10-01T10:00:00Z',
+          replies: [
+            {
+              id: 'reply-1',
+              authorDisplayName: 'پشتیبانی دارومارکت',
+              text: 'از ثبت تجربه شما ممنونیم.',
+              createdAt: '2026-10-02T10:00:00Z',
+            },
+          ],
+        },
+      ],
+      pageInfo: { page: 1, pageSize: 5, total: 2, pageCount: 1 },
+    },
+  });
+  assert.match(html, /امتیازها و نظرات/);
+  assert.match(html, /۴٫۵/);
+  assert.match(html, /۲ نظر/);
+  assert.match(html, /خریدار آزمایشی/);
+  assert.match(html, /خرید تأییدشده/);
+  assert.match(html, /از محصول راضی بودم/);
+  assert.match(html, /پشتیبانی دارومارکت/);
+  assert.match(html, /از ثبت تجربه شما ممنونیم/);
+  assert.doesNotMatch(html, /sourceReviewId|sourceProductId|customerId|moderatedBy/);
+});
+
+await test('PDP has an explicit empty reviews state without fabricated aggregate rating', () => {
+  const html = render(baseProduct);
+  assert.match(html, /هنوز نظری برای این محصول ثبت نشده است/);
+  assert.doesNotMatch(html, /میانگین .* از ۵/);
+});
+
 await test('PDP rejects malformed essential identity and unsupported SKU shape', () => {
   assert.throws(
     () =>

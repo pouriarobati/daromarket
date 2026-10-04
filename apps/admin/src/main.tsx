@@ -39,6 +39,8 @@ const commerceRoutes = [
   '/payments/:id',
   '/orders',
   '/orders/:id',
+  '/content/reviews',
+  '/content/reviews/:id',
   '/analytics',
   '/marketing',
   '/marketing/promotions',

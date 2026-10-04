@@ -23,7 +23,8 @@ type IconName =
   | 'template'
   | 'collection'
   | 'banner'
-  | 'landing';
+  | 'landing'
+  | 'review';
 
 type NavItem = { to: string; label: string; capability?: string; icon?: IconName };
 type QuickRoute = { to: string; label: string; capabilities?: string[] };
@@ -108,6 +109,12 @@ function NavIcon({ name }: { name: IconName }) {
         <path d="M4 4h16v16H4zM7 8h10M7 12h6M7 16h8" />
       </>
     ),
+    review: (
+      <>
+        <path d="M4 5h16v12H9l-5 4z" />
+        <path d="m12 8 .9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" />
+      </>
+    ),
   };
   return (
     <svg
@@ -134,6 +141,7 @@ const quickRoutes: QuickRoute[] = [
   { to: '/merchandising/collections', label: 'پروداکت کالکشن‌ها', capabilities: ['content.read'] },
   { to: '/merchandising/banners', label: 'مدیریت بنرها', capabilities: ['content.read'] },
   { to: '/merchandising/landings', label: 'مدیریت لندینگ‌ها', capabilities: ['content.read'] },
+  { to: '/content/reviews', label: 'نظرات و امتیازها', capabilities: ['content.review'] },
   {
     to: '/analytics',
     label: 'داشبورد آنالیتیکس',
@@ -248,6 +256,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
   const canAnalytics = analyticsCaps.every((code) => capabilities.includes(code));
   const canMarketing = marketingCaps.every((code) => capabilities.includes(code));
   const canContent = capabilities.includes('content.read');
+  const canReview = capabilities.includes('content.review');
   const catalogOpen =
     location.pathname.startsWith('/catalog/') || location.pathname.startsWith('/products/');
   const reportsOpen = location.pathname === '/analytics' || location.pathname === '/marketing';
@@ -346,6 +355,16 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 }}
               />
             </>
+          )}
+
+          {canReview && (
+            <MenuLink
+              item={{
+                to: '/content/reviews',
+                label: 'نظرات و امتیازها',
+                icon: 'review',
+              }}
+            />
           )}
 
           {(canAnalytics || canMarketing) && (

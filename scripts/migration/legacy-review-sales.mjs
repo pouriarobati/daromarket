@@ -192,19 +192,52 @@ async function applyData(reviews, salesRows, databaseUrl) {
       await client.query(
         `insert into product_review(
            id,product_id,source_kind,source_review_id,source_product_id,publication_status,
-           reviewer_display_name,rating,verified_purchase,review_text,source_body_html,
-           source_parent_review_id,source_created_at
-         ) values($1,$2,$3,$4,$5,'published',$6,$7,$8,$9,$10,$11,$12)
+           reviewer_display_name,rating,verified_purchase,verified_purchase_evidence,
+           review_text,source_body_html,source_parent_review_id,source_created_at,created_at
+         ) values(
+           $1,$2,$3,$4,$5,'published',$6,$7,$8,
+           case when $8 then 'legacy_source' else null end,
+           $9,$10,$11,$12,$12
+         )
          on conflict(source_kind,source_review_id) do update set
            product_id=excluded.product_id,
            source_product_id=excluded.source_product_id,
            reviewer_display_name=excluded.reviewer_display_name,
            rating=excluded.rating,
            verified_purchase=excluded.verified_purchase,
+           verified_purchase_evidence=excluded.verified_purchase_evidence,
            review_text=excluded.review_text,
            source_body_html=excluded.source_body_html,
            source_parent_review_id=excluded.source_parent_review_id,
-           source_created_at=excluded.source_created_at`,
+           source_created_at=excluded.source_created_at,
+           created_at=excluded.created_at,
+           version=product_review.version+1,
+           updated_at=now()
+         where (
+           product_review.product_id,
+           product_review.source_product_id,
+           product_review.reviewer_display_name,
+           product_review.rating,
+           product_review.verified_purchase,
+           product_review.verified_purchase_evidence,
+           product_review.review_text,
+           product_review.source_body_html,
+           product_review.source_parent_review_id,
+           product_review.source_created_at,
+           product_review.created_at
+         ) is distinct from (
+           excluded.product_id,
+           excluded.source_product_id,
+           excluded.reviewer_display_name,
+           excluded.rating,
+           excluded.verified_purchase,
+           excluded.verified_purchase_evidence,
+           excluded.review_text,
+           excluded.source_body_html,
+           excluded.source_parent_review_id,
+           excluded.source_created_at,
+           excluded.created_at
+         )`,
         [
           id,
           productId,
@@ -241,14 +274,7 @@ async function applyData(reviews, salesRows, databaseUrl) {
            product_id=excluded.product_id,
            units_sold=excluded.units_sold,
            source_evidence=excluded.source_evidence`,
-        [
-          id,
-          productId,
-          SOURCE_KIND,
-          sale.sourceProductId,
-          sale.unitsSold,
-          sale.sourceCutoffAt,
-        ],
+        [id, productId, SOURCE_KIND, sale.sourceProductId, sale.unitsSold, sale.sourceCutoffAt],
       );
       report.sales.imported += 1;
     }
@@ -264,12 +290,8 @@ async function applyData(reviews, salesRows, databaseUrl) {
 
 export async function run() {
   const reviewsUrl = arg('--reviews-url', DEFAULT_REVIEWS_URL);
-  const snapshotOutput = resolve(
-    arg('--snapshot-output', '.local/legacy-reviews-public.json'),
-  );
-  const reportOutput = resolve(
-    arg('--report', '.local/legacy-review-sales-reconciliation.json'),
-  );
+  const snapshotOutput = resolve(arg('--snapshot-output', '.local/legacy-reviews-public.json'));
+  const reportOutput = resolve(arg('--report', '.local/legacy-review-sales-reconciliation.json'));
   const reviews = await fetchPublicReviews(reviewsUrl);
   await fs.mkdir(resolve(snapshotOutput, '..'), { recursive: true }).catch(() => {});
   await fs.writeFile(
@@ -293,15 +315,17 @@ export async function run() {
   if (salesFile) {
     const cutoff = arg('--sales-cutoff');
     if (!cutoff) throw new Error('--sales-cutoff is required with --sales-file.');
-    salesRows = normalizeSalesRows(JSON.parse(await fs.readFile(resolve(salesFile), 'utf8')), cutoff);
+    salesRows = normalizeSalesRows(
+      JSON.parse(await fs.readFile(resolve(salesFile), 'utf8')),
+      cutoff,
+    );
   }
 
   let result = {
     mode: 'snapshot-only',
     reviews: { source: reviews.length, imported: 0 },
     sales: { source: salesRows.length, imported: 0 },
-    note:
-      'No database mutation. Public Store API does not provide authoritative historical sales totals.',
+    note: 'No database mutation. Public Store API does not provide authoritative historical sales totals.',
   };
   if (flag('--apply')) {
     const databaseUrl = process.env.DARO_MIGRATION_DB_URL;

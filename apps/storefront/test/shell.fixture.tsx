@@ -34,6 +34,19 @@ export const product: S['ProductPage'] = {
   skus: [{ id: 'sku', options: [], offer }],
   media: [],
   breadcrumb: [{ label: navigation.categories[0]!.name, path: '/category/' }],
+  reviews: {
+    summary: {
+      reviewCount: 0,
+      averageRating: 0,
+      oneStar: 0,
+      twoStar: 0,
+      threeStar: 0,
+      fourStar: 0,
+      fiveStar: 0,
+    },
+    items: [],
+    pageInfo: { page: 1, pageSize: 5, total: 0, pageCount: 0 },
+  },
   seo: {
     routeId: 'product-route',
     path: '/product/',
