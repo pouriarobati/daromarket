@@ -1,6 +1,6 @@
 # Storefront Product Backlog
 
-Updated: 2026-10-03.
+Updated: 2026-10-04.
 
 This backlog records approved product/UX work requests only. It does **not** authorize implementation, deployment, domain-policy changes, or production rollout. Items move to implementation only through a separately authorized task/branch.
 
@@ -8,9 +8,9 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ### Current implementation status
 
-- **Implemented in main:** SF-BL-001, SF-BL-003, SF-BL-005, SF-BL-006, SF-BL-009, SF-BL-010, SF-BL-011 and SF-BL-012. Relevant delivery includes ProductCard comparison-price removal, responsive PLP/product-discovery work, Cart presentation, shared Cart quantity state, and Footer modernization.
+- **Implemented in main:** SF-BL-001, SF-BL-002, SF-BL-003, SF-BL-005, SF-BL-006, SF-BL-009, SF-BL-010, SF-BL-011 and SF-BL-012. Relevant delivery includes ProductCard comparison-price removal, first-party Feature Flags with deterministic assignment/targeting/exposure tracking and Admin management, responsive PLP/product-discovery work, Cart presentation, shared Cart quantity state, and Footer modernization.
 - **Ongoing bounded epic:** SF-BL-004. Storefront UI/UX/AX is intentionally continuous and should be delivered as reviewed slices rather than treated as one atomic completion flag.
-- **Partial foundation:** SF-BL-002 has a server-validated Cart quantity-control presentation toggle in the [review follow-up](../implementation/review-followup-2026-10-03.md). Cohort assignment, exposure tracking and the full experiment framework remain unimplemented; no experiment is active.
+- **Implemented:** SF-BL-002 now provides first-party boolean Feature Flags with kill switch, environment/route/surface/auth-state scoping, Customer/Session/Anonymous allow/deny targeting, deterministic percentage rollout, stable server-owned subject cookies, development/test overrides that fail closed in production, versioned assignment, idempotent exposure recording, RBAC-protected Admin CRUD and SSR/server evaluation helpers. No production experiment is activated merely by this implementation.
 - **Blocked on Product/Business input:** SF-BL-007 Category ranking engine. Existing newest and bestSelling user sorts are implemented; the separate default ranking formula remains intentionally undefined until its signals/weights are supplied.
 - **Blocked on authoritative legacy source access / target contract:** SF-BL-008 reviews/comments and historical sales migration. No migration should fabricate or infer missing historical records.
 - **Performance follow-up completed:** the newest sort path is backed by dedicated active-product and brand/created-at indexes via migration 0029_storefront_newest_sort_indexes.js.
