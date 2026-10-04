@@ -265,6 +265,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-018 — PLP composition V2
 
+- **Status:** Implemented; see [Storefront PLP Composition V2](../implementation/storefront-plp-v2.md).
 - **Priority:** P1.
 - **Requirement:** refine title/result-count/filter/sort/grid hierarchy beyond the already implemented responsive mechanics.
 - **Requirement:** optimize mobile action density, active-filter visibility, card/grid rhythm and recovery states.
