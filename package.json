@@ -42,6 +42,7 @@
     "staging:smoke": "node scripts/foundation/run.mjs staging:smoke",
     "production:smoke": "node scripts/foundation/production-smoke.mjs",
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
+    "migration:legacy-review-sales": "node scripts/migration/legacy-review-sales.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
