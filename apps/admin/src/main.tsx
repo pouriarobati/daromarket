@@ -53,6 +53,7 @@ const commerceRoutes = [
   '/catalog/categories',
   '/catalog/categories/new',
   '/catalog/categories/:id',
+  '/catalog/categories/:id/ranking',
   '/catalog/subcategories/new',
   '/catalog/brands/new',
   '/catalog/brands/:id',

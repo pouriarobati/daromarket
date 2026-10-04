@@ -44,6 +44,11 @@ const FeatureFlagsAdmin = lazy(() =>
     default: module.FeatureFlagsAdmin,
   })),
 );
+const CategoryRankingAdmin = lazy(() =>
+  import('./catalog/CategoryRankingAdmin.js').then((module) => ({
+    default: module.CategoryRankingAdmin,
+  })),
+);
 const OrdersAdmin = lazy(() =>
   import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
 );
@@ -282,6 +287,8 @@ export function CommerceApp() {
       <CategoryCreate capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/subcategories/new' ? (
       <SubcategoryCreate capabilities={session.capabilities} />
+    ) : /^\/catalog\/categories\/[^/]+\/ranking$/.test(location.pathname) && id ? (
+      <CategoryRankingAdmin categoryId={id} capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/catalog/categories/') && id ? (
       <CategoryEditor id={id} capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/brands/new' ? (
@@ -680,6 +687,7 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
   const [value, setValue] = useState<S['CategoryAdmin']>();
   const [error, setError] = useState('');
   const canManage = caps.includes('catalog.category.manage');
+  const canReadRanking = caps.includes('catalog.ranking.read');
   useEffect(() => {
     void api
       .call('admin.category.get', { params: { id } })
@@ -696,6 +704,11 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
           <h1>{value.name}</h1>
           <StatusBadge status={value.status} />
         </div>
+        {canReadRanking && value.status === 'active' && (
+          <Link className="button" to={'/catalog/categories/' + id + '/ranking'}>
+            Ranking محصولات
+          </Link>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       {canManage && value.status !== 'archived' && (
