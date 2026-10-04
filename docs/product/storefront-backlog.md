@@ -346,6 +346,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-028 — Persian typo-tolerant search
 
+- **Status:** Implemented; see [Storefront Persian Typo-Tolerant Search](../implementation/storefront-persian-typo-search.md).
 - **Priority:** P1.
 - **Requirement:** improve handling of Persian/Arabic character variants, spacing/half-space, common misspellings and controlled fuzzy matching.
 - **Requirement:** version relevance behavior and protect precision with measurable evaluation cases.

@@ -8,7 +8,11 @@ import { createDatabase } from '../../foundation/database.js';
 import { createLogger } from '../../foundation/logging.js';
 import { readTransaction } from '../../foundation/transaction.js';
 import { provisionReferences } from '../../workflows/provision.js';
-import { normalizePersian, searchSuggestions } from '../../modules/search/application.js';
+import {
+  normalizePersian,
+  searchProductIds,
+  searchSuggestions,
+} from '../../modules/search/application.js';
 
 await test(
   'search autocomplete returns bounded public Product/Category/Brand destinations only',
@@ -124,6 +128,20 @@ await test(
         assert.deepEqual(Object.keys(item).sort(), ['id', 'label', 'path']);
         assert.match(item.path, /^\/autocomplete-/);
       }
+
+      const typoQuery = 'آزماییش محصول ' + suffix;
+      const typoSuggestions = await readTransaction(db, (tx) =>
+        searchSuggestions(tx, typoQuery, 5),
+      );
+      assert.ok(typoSuggestions.products.some((item) => item.id === productId));
+
+      const typoSearch = await readTransaction(db, (tx) => searchProductIds(tx, typoQuery, 1, 20));
+      assert.ok(typoSearch.ids.includes(productId));
+
+      const unrelated = await readTransaction(db, (tx) =>
+        searchProductIds(tx, 'کاملا نامرتبط ' + randomUUID().slice(0, 8), 1, 20),
+      );
+      assert.equal(unrelated.ids.includes(productId), false);
     } finally {
       await sql`delete from search_document where resource_id=${productId}`.execute(db);
       await sql`

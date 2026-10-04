@@ -4,9 +4,23 @@ import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requiredRow } from '../../foundation/domain-error.js';
 
 export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
+export const SEARCH_RELEVANCE_VERSION = 'fa-relevance-v2' as const;
 
 function prefixPattern(value: string): string {
   return value.replace(/[!%_]/g, (character) => '!' + character) + '%';
+}
+
+export function typoToleranceProfile(value: string): {
+  enabled: boolean;
+  wordSimilarity: number;
+  wholeSimilarity: number;
+} {
+  const length = [...value.replace(/\s+/gu, '')].length;
+  if (length < 5) return { enabled: false, wordSimilarity: 1, wholeSimilarity: 1 };
+  if (length === 5) return { enabled: true, wordSimilarity: 0.68, wholeSimilarity: 0.24 };
+  if (length <= 7) return { enabled: true, wordSimilarity: 0.5, wholeSimilarity: 0.16 };
+  if (length <= 10) return { enabled: true, wordSimilarity: 0.46, wholeSimilarity: 0.14 };
+  return { enabled: true, wordSimilarity: 0.42, wholeSimilarity: 0.12 };
 }
 
 export function normalizePersian(input: string): { primary: string; alternate: string } {
@@ -127,7 +141,18 @@ export async function searchProductIds(
     throw new DomainError('ServiceUnavailable');
 
   const titlePrefix = prefixPattern(normalized.primary);
-  const fuzzyEnabled = [...normalized.primary].length >= 3;
+  const typo = typoToleranceProfile(normalized.primary);
+  const typoWordScore = sql`greatest(
+    word_similarity(${normalized.primary},sd.title_normalized),
+    word_similarity(${normalized.alternate},sd.terms_normalized)
+  )`;
+  const typoWholeScore = sql`greatest(
+    similarity(sd.title_normalized,${normalized.primary}),
+    similarity(sd.terms_normalized,${normalized.alternate})
+  )`;
+  const typoPredicate = typo.enabled
+    ? sql`${typoWordScore}>=${typo.wordSimilarity} and ${typoWholeScore}>=${typo.wholeSimilarity}`
+    : sql`false`;
   const basePredicate = sql`sd.generation_id=${control.active_generation_id}
     and sd.resource_kind='product' and sd.visible
     and p.active and r.status='active' and r.kind='product' and r.product_id=p.id
@@ -135,7 +160,7 @@ export async function searchProductIds(
       sd.title_normalized=${normalized.primary}
       or sd.title_normalized like ${titlePrefix} escape '!'
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
-      or (${fuzzyEnabled} and similarity(sd.title_normalized,${normalized.primary})>=0.22)
+      or (${typoPredicate})
     )`;
   const priceExpr = sql`(
     select min(pp.selling_minor)
@@ -264,7 +289,8 @@ export async function searchProductIds(
             end,
             greatest(
               ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
-              similarity(sd.title_normalized,${normalized.primary})::double precision
+              ${typoWordScore}::double precision,
+              ${typoWholeScore}::double precision
             ) desc,
             sd.resource_id`;
   const ids = (
@@ -325,7 +351,18 @@ export async function searchSuggestions(
     throw new DomainError('ServiceUnavailable');
 
   const prefix = prefixPattern(normalized.primary);
-  const fuzzyEnabled = [...normalized.primary].length >= 3;
+  const typo = typoToleranceProfile(normalized.primary);
+  const productTypoWordScore = sql`greatest(
+    word_similarity(${normalized.primary},sd.title_normalized),
+    word_similarity(${normalized.alternate},sd.terms_normalized)
+  )`;
+  const productTypoWholeScore = sql`greatest(
+    similarity(sd.title_normalized,${normalized.primary}),
+    similarity(sd.terms_normalized,${normalized.alternate})
+  )`;
+  const productTypoPredicate = typo.enabled
+    ? sql`${productTypoWordScore}>=${typo.wordSimilarity} and ${productTypoWholeScore}>=${typo.wholeSimilarity}`
+    : sql`false`;
   const productRows = (
     await sql<{ id: string; label: string; path: string }>`
       select p.id,p.title label,r.original_path path
@@ -341,7 +378,7 @@ export async function searchSuggestions(
           sd.title_normalized=${normalized.primary}
           or sd.title_normalized like ${prefix} escape '!'
           or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
-          or (${fuzzyEnabled} and similarity(sd.title_normalized,${normalized.primary})>=0.22)
+          or (${productTypoPredicate})
         )
       order by
         case
@@ -352,7 +389,8 @@ export async function searchSuggestions(
         end,
         greatest(
           ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
-          similarity(sd.title_normalized,${normalized.primary})::double precision
+          ${productTypoWordScore}::double precision,
+          ${productTypoWholeScore}::double precision
         ) desc,
         p.id
       limit ${limitPerKind}
@@ -360,12 +398,17 @@ export async function searchSuggestions(
   ).rows;
 
   const plainPrefix = normalized.primary.replace(/[\\%_]/g, (value) => '\\' + value) + '%';
-  const entityMatch = (column: ReturnType<typeof sql.ref>) => sql`
-    (
+  const entityMatch = (column: ReturnType<typeof sql.ref>) => {
+    const wordScore = sql`word_similarity(${normalized.primary},${column})`;
+    const wholeScore = sql`similarity(${column},${normalized.primary})`;
+    const typoMatch = typo.enabled
+      ? sql`${wordScore}>=${typo.wordSimilarity} and ${wholeScore}>=${typo.wholeSimilarity}`
+      : sql`false`;
+    return sql`(
       ${column} ilike ${plainPrefix} escape '\\'
-      or (${fuzzyEnabled} and similarity(${column},${normalized.primary})>=0.3)
-    )
-  `;
+      or (${typoMatch})
+    )`;
+  };
   const categories = (
     await sql<{ id: string; label: string; path: string }>`
       select c.id,c.name label,r.original_path path

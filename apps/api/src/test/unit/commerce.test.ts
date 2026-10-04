@@ -17,7 +17,7 @@ import {
   encrypt,
   decrypt,
 } from '../../modules/identity/crypto.js';
-import { normalizePersian } from '../../modules/search/application.js';
+import { normalizePersian, typoToleranceProfile } from '../../modules/search/application.js';
 import { normalizeRoute, productSlugFromTitle } from '../../modules/seo/application.js';
 import { detectImage } from '../../modules/media/application.js';
 import { cartCookie, cartCookieName, tokenFromCookie } from '../../modules/cart/application.js';
@@ -155,6 +155,26 @@ await test('Persian normalization, canonical path rejection and MIME spoofing', 
   assert.equal(normalizePersian('  ويتامين   ١٢۳  ').primary, 'ویتامین 123');
   assert.equal(normalizePersian('می\u200cشود').alternate, 'می شود');
   assert.equal(normalizePersian('می رود').alternate, 'می رود');
+  assert.deepEqual(typoToleranceProfile('کرم'), {
+    enabled: false,
+    wordSimilarity: 1,
+    wholeSimilarity: 1,
+  });
+  assert.deepEqual(typoToleranceProfile('سینره'), {
+    enabled: true,
+    wordSimilarity: 0.68,
+    wholeSimilarity: 0.24,
+  });
+  assert.deepEqual(typoToleranceProfile('پروتیین'), {
+    enabled: true,
+    wordSimilarity: 0.5,
+    wholeSimilarity: 0.16,
+  });
+  assert.deepEqual(typoToleranceProfile('مرطوب کننده'), {
+    enabled: true,
+    wordSimilarity: 0.46,
+    wholeSimilarity: 0.14,
+  });
   assert.equal(normalizePersian('ا\u0653').primary, 'آ');
   assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
   assert.throws(() => normalizePersian('bad\u202etest'), /ValidationError/);
