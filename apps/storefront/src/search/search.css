@@ -376,3 +376,76 @@
     display: grid;
   }
 }
+
+@media (max-width: 21rem) {
+  .search-page,
+  .search-page__workspace,
+  .search-page__sidebar,
+  .search-page__results,
+  .search-filter-panel,
+  .search-filter-panel .search-filters,
+  .search-filters,
+  .brand-facet,
+  .brand-facet nav,
+  .brand-facet__values,
+  .brand-facet__values > li,
+  .search-price-filter,
+  .search-price-filter label,
+  .search-price-filter input,
+  .search-price-filter button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .search-page__workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .search-filter-panel,
+  .search-page__workspace .discovery-sort-mobile {
+    grid-column: 1;
+    inline-size: 100%;
+  }
+
+  .search-filter-panel > summary {
+    padding-inline: 12px;
+  }
+
+  .search-filter-panel .search-filters {
+    padding-inline: 12px;
+  }
+
+  .brand-facet {
+    inline-size: 100%;
+  }
+
+  .brand-facet > summary,
+  .brand-facet nav {
+    inline-size: 100%;
+  }
+
+  .brand-facet nav {
+    padding-inline: 12px;
+  }
+
+  .brand-facet__option {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    justify-content: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .search-price-filter {
+    inline-size: 100%;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .search-price-filter input,
+  .search-price-filter button {
+    inline-size: 100%;
+    box-sizing: border-box;
+  }
+}

@@ -26,7 +26,7 @@ type ViolationCode =
 
 // Min-width ordering matches the V2 grid transitions and 90rem container cap.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(min-width: 90rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, (min-width: 21rem) calc(50vw - 2.5rem), calc(100vw - 2rem)';
+  '(min-width: 90rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, (min-width: 21.75rem) calc(50vw - 2.5rem), calc(100vw - 2rem)';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';

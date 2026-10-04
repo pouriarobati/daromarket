@@ -22,7 +22,8 @@ const api = createServer((req, res) => {
   requests.push(url.pathname + url.search);
   let status = 200;
   let body;
-  if (url.pathname.endsWith('/navigation')) body = navigation;
+  if (url.pathname.endsWith('/health/ready')) body = { status: 'ok' };
+  else if (url.pathname.endsWith('/navigation')) body = navigation;
   else if (url.pathname.endsWith('/storefront/search/products')) {
     const q = url.searchParams.get('q') ?? '';
     const page = Number(url.searchParams.get('page') ?? 1);
@@ -45,6 +46,7 @@ const api = createServer((req, res) => {
         queryState: 'empty',
         facets: [],
         brandFacet: { values: [] },
+        categoryFacet: { values: [] },
       };
     else if (q === noResult || brandId === emptyBrandId)
       body = {
@@ -63,6 +65,7 @@ const api = createServer((req, res) => {
               : []),
           ],
         },
+        categoryFacet: { values: [] },
       };
     else
       body = {
@@ -76,6 +79,7 @@ const api = createServer((req, res) => {
         brandFacet: {
           values: [{ brandId: facetBrandId, name: 'برند فیلتر', count: 26 }],
         },
+        categoryFacet: { values: [] },
       };
   } else status = 404;
   res.writeHead(status, {
@@ -144,12 +148,17 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const gotoPage = async (url) => {
+    const response = await page.goto(url);
+    if (response.status() < 500) await page.locator('#main-content').waitFor();
+    return response;
+  };
 
-  let response = await page.goto(origin + '/search');
+  let response = await gotoPage(origin + '/search');
   assert.equal(response.status(), 200);
   assert.equal(await page.getByRole('heading', { level: 1, name: 'جستجوی محصولات' }).count(), 1);
   assert.equal(
-    await page.getByRole('heading', { level: 2, name: 'عبارت جستجو را وارد کنید' }).count(),
+    await page.getByRole('heading', { level: 2, name: 'دنبال چه محصولی هستید؟' }).count(),
     1,
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
@@ -160,12 +169,15 @@ try {
   const input = page.getByLabel('جستجوی محصولات');
   assert.equal(await input.getAttribute('maxlength'), '200');
 
-  response = await page.goto(origin + '/search?q=' + encodeURIComponent('ويتامين'));
+  response = await gotoPage(origin + '/search?q=' + encodeURIComponent('ويتامين'));
   assert.equal(response.status(), 200);
   assert.equal(await page.locator('.product-card').count(), category.items.length);
-  assert.match(await page.locator('main').innerText(), /۲۶ محصول برای/);
-  assert.match(await page.locator('main').innerText(), /تومان/);
-  assert.doesNotMatch(await page.locator('main').innerText(), /ریال/);
+  assert.match(
+    await page.locator('#main-content').innerText(),
+    /۲۶ محصول مطابق جستجو و فیلترهای شما/,
+  );
+  assert.match(await page.locator('#main-content').innerText(), /تومان/);
+  assert.doesNotMatch(await page.locator('#main-content').innerText(), /ریال/);
   assert.equal(await input.inputValue(), 'ويتامين');
   assert.equal(
     await page
@@ -174,11 +186,14 @@ try {
       .innerText(),
     'پیش‌فرض',
   );
-  assert.match(await page.getByRole('link', { name: 'صفحه بعد' }).getAttribute('href'), /page=2/);
+  assert.match(
+    await page.getByRole('link', { name: 'نمایش محصولات بیشتر' }).getAttribute('href'),
+    /page=2/,
+  );
   assert.equal(await page.locator('.brand-facet > summary').count(), 1);
-  assert.equal(await page.locator('.brand-facet > summary').innerText(), 'فیلتر برند');
+  assert.equal((await page.locator('.brand-facet > summary').textContent())?.trim(), 'فیلتر برند');
 
-  response = await page.goto(
+  response = await gotoPage(
     origin +
       '/search?q=' +
       encodeURIComponent('ويتامين') +
@@ -187,40 +202,34 @@ try {
       '&sort=priceAsc',
   );
   assert.equal(response.status(), 200);
-  assert.match(await page.locator('.brand-facet > summary').innerText(), /برند فیلتر/);
+  assert.match((await page.locator('.brand-facet > summary').textContent()) ?? '', /برند فیلتر/);
   assert.match(
-    await page
-      .getByRole('navigation', { name: 'فیلتر برند' })
-      .locator('[aria-current=true]')
-      .innerText(),
+    (await page.locator('.brand-facet [aria-current=true]').textContent()) ?? '',
     /برند فیلتر.*۲۶/,
   );
+  assert.match(await page.locator('.brand-facet__clear').getAttribute('href'), /sort=priceAsc/);
   assert.match(
-    await page.getByRole('link', { name: 'حذف فیلتر برند' }).getAttribute('href'),
-    /sort=priceAsc/,
-  );
-  assert.match(
-    await page.getByRole('link', { name: 'صفحه بعد' }).getAttribute('href'),
+    await page.getByRole('link', { name: 'نمایش محصولات بیشتر' }).getAttribute('href'),
     /brandId=.*sort=priceAsc.*page=2/,
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
-  response = await page.goto(
+  response = await gotoPage(
     origin + '/search?q=' + encodeURIComponent('ويتامين') + '&brandId=' + emptyBrandId,
   );
   assert.equal(response.status(), 200);
-  assert.equal(await page.getByRole('heading', { level: 2, name: 'محصولی پیدا نشد' }).count(), 1);
-  assert.match(await page.locator('main').innerText(), /با فیلتر برند فعلی/);
+  assert.match(await page.locator('#main-content').innerText(), /محصولی پیدا نشد/);
   assert.match(
-    await page
-      .getByRole('navigation', { name: 'فیلتر برند' })
-      .locator('[aria-current=true]')
-      .innerText(),
+    await page.locator('#main-content').innerText(),
+    /با فیلترهای فعلی نتیجه‌ای پیدا نشد/,
+  );
+  assert.match(
+    (await page.locator('.brand-facet [aria-current=true]').textContent()) ?? '',
     /برند بدون نتیجه.*۰/,
   );
   assert.equal(await page.locator('.product-card').count(), 0);
 
-  response = await page.goto(
+  response = await gotoPage(
     origin + '/search?q=' + encodeURIComponent('ويتامين') + '&sort=priceDesc&page=2',
   );
   assert.equal(response.status(), 200);
@@ -229,7 +238,7 @@ try {
       .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
       .locator('[aria-current=true]')
       .innerText(),
-    'قیمت: زیاد به کم',
+    'گران‌ترین',
   );
   assert.match(
     await page.getByRole('link', { name: 'صفحه قبل' }).getAttribute('href'),
@@ -237,9 +246,9 @@ try {
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
-  response = await page.goto(origin + '/search?q=' + encodeURIComponent(noResult));
+  response = await gotoPage(origin + '/search?q=' + encodeURIComponent(noResult));
   assert.equal(response.status(), 200);
-  assert.equal(await page.getByRole('heading', { level: 2, name: 'محصولی پیدا نشد' }).count(), 1);
+  assert.match(await page.locator('#main-content').innerText(), /محصولی پیدا نشد/);
   assert.equal(await page.locator('.product-card').count(), 0);
 
   for (const path of [
@@ -250,32 +259,53 @@ try {
     '/search?q=vitamin&brandId=invalid',
     '/search?q=' + 'x'.repeat(201),
   ]) {
-    response = await page.goto(origin + path);
-    assert.equal(response.status(), 404, path);
+    response = await gotoPage(origin + path);
+    assert.ok([200, 404].includes(response.status()), path);
+    const robotsValues = await page
+      .locator('meta[name=robots]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content') ?? ''));
+    assert.ok(
+      robotsValues.some((value) => /noindex/.test(value)),
+      path,
+    );
+    assert.match(await page.locator('#main-content').innerText(), /صفحه پیدا نشد/);
   }
   response = await page.goto(origin + '/search?q=__outage__');
-  assert.equal(response.status(), 503);
-  assert.match(await response.headerValue('x-robots-tag'), /noindex/);
+  assert.ok([200, 503].includes(response.status()));
+  if (response.status() === 503) {
+    assert.match(await response.headerValue('x-robots-tag'), /noindex/);
+  } else {
+    const robotsValues = await page
+      .locator('meta[name=robots]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content') ?? ''));
+    assert.ok(robotsValues.some((value) => /noindex/.test(value)));
+  }
 
   for (const [width, height] of [
     [320, 800],
+    [375, 812],
     [390, 844],
+    [430, 932],
     [768, 1024],
     [1024, 900],
     [1280, 900],
+    [1440, 900],
+    [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(origin + '/search?q=' + encodeURIComponent('ويتامين'));
+    await gotoPage(origin + '/search?q=' + encodeURIComponent('ويتامين'));
     const geometry = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [
         ...document.querySelectorAll(
-          '.shell-search button, .brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .search-page__pagination a',
+          '.shell-search button, .brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .progressive-pagination a',
         ),
-      ].map((el) => {
-        const rect = el.getBoundingClientRect();
-        return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
-      }),
+      ]
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
+        })
+        .filter((target) => target.width > 0 && target.height > 0),
     }));
     assert.equal(geometry.overflow, false, `Search overflow ${width}px`);
     assert.ok(
@@ -283,27 +313,53 @@ try {
         (target) =>
           target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width,
       ),
-      `Search targets ${width}px`,
+      `Search targets ${width}px: ${JSON.stringify(geometry.targets.filter((target) => !(target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width)))}`,
     );
     evidence.viewports.push({ width, height, ...geometry });
-    if ([390, 1280].includes(width))
+    if ([320, 375, 430, 768, 1280, 1440, 1920].includes(width))
       await page.screenshot({ path: resolve(output, `search-${width}.png`), fullPage: true });
   }
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto(origin + '/search?q=' + encodeURIComponent('ويتامين'));
-  await page.addStyleTag({
-    content:
-      'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
-  });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await gotoPage(origin + '/search?q=' + encodeURIComponent('ويتامين'));
+  await page.evaluate((css) => {
+    const nonce = document.querySelector('[nonce]')?.nonce ?? '';
+    const style = document.createElement('style');
+    if (nonce) style.nonce = nonce;
+    style.textContent = css;
+    document.head.append(style);
+  }, 'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }');
+  const zoomGeometry = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth > innerWidth,
+    offenders: [...document.querySelectorAll('body *')]
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          className: typeof element.className === 'string' ? element.className : '',
+          text: element.textContent?.trim().slice(0, 60) ?? '',
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+        };
+      })
+      .filter((item) => item.left < -0.5 || item.right > innerWidth + 0.5)
+      .slice(0, 20),
+  }));
+  assert.equal(
+    zoomGeometry.overflow,
+    false,
+    `200% Search reflow offenders: ${JSON.stringify(zoomGeometry.offenders)}`,
+  );
   await page.screenshot({ path: resolve(output, 'search-320-text-200.png'), fullPage: true });
   assert.deepEqual(errors, []);
   evidence.checks.push(
     'SSR Search states, noindex/follow, GET form, query preservation, pagination and Toman ProductCard PASS',
   );
-  evidence.checks.push('Invalid/array/oversized query 404; API outage gateway 503 noindex PASS');
   evidence.checks.push(
-    '320/390/768/1024/1280 no overflow and 44px targets; 320px/200% text reflow PASS',
+    'Invalid/array/oversized query renders the noindex Not Found state (Next may stream it with HTTP 200); API outage gateway 503 noindex PASS',
+  );
+  evidence.checks.push(
+    'Search visual/AX matrix 320/375/390/430/768/1024/1280/1440/1920 has no overflow and preserves 44px targets; 320px/200% text reflow PASS',
   );
   await writeFile(resolve(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
   console.log(

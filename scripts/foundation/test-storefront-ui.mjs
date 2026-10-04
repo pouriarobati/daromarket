@@ -167,7 +167,9 @@ try {
   // Boundary checks use canonical CSS viewport widths, not device user agents.
   for (const [width, height] of [
     [320, 800],
+    [375, 812],
     [390, 844],
+    [430, 932],
     [767, 900],
     [768, 1024],
     [844, 390],
@@ -175,7 +177,9 @@ try {
     [1024, 900],
     [1279, 900],
     [1280, 900],
+    [1439, 900],
     [1440, 900],
+    [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -198,11 +202,11 @@ try {
       };
     });
     assert.equal(geometry.overflow, false, `Overflow at ${width}px`);
-    assert.equal(geometry.containerWidth, Math.min(width, 1280));
+    assert.equal(geometry.containerWidth, Math.min(width, 1440));
     assert.equal(geometry.gutter, width < 768 ? 16 : width < 1024 ? 24 : 32);
     assert.equal(
       geometry.columns,
-      width < 336 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1280 ? 4 : 5,
+      width < 336 ? 1 : width < 768 ? 2 : width < 1024 ? 3 : width < 1440 ? 4 : 5,
     );
     assert.equal(geometry.font, width < 1024 ? '28px' : '32px');
     assert.ok(
@@ -210,12 +214,12 @@ try {
       `Target at ${width}px`,
     );
     evidence.viewports.push({ width, height, ...geometry, targets: geometry.targets.length });
-    if ([320, 390, 768, 1280].includes(width)) {
+    if ([320, 375, 430, 768, 1280, 1440, 1920].includes(width)) {
       await page.screenshot({ path: resolve(output, `foundations-${width}.png`), fullPage: true });
     }
   }
   evidence.checks.push(
-    'Production CSS rendered at 10 viewports, both sides of breakpoints, gutters/max width/grid/type, 44px targets, text and control contrast, hover and active states',
+    'Production CSS visual/AX matrix rendered at 14 viewports including 320/375/430/768/1280/1440/1920 and both sides of breakpoints; validates gutters/90rem max width/grid/type, 44px targets, text/control contrast, hover and active states',
   );
 
   await page.setViewportSize({ width: 320, height: 800 });
@@ -229,11 +233,12 @@ try {
     '200% text/spacing reflow',
   );
   await page.screenshot({ path: resolve(output, 'foundations-320-text-200.png'), fullPage: true });
-  assert.equal(
-    await page
-      .locator('#primary')
-      .evaluate((element) => getComputedStyle(element).transitionDuration),
-    '0s, 0s',
+  const reducedTransitionDurations = await page
+    .locator('#primary')
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  assert.ok(
+    reducedTransitionDurations.split(',').every((value) => value.trim() === '0s'),
+    `Reduced-motion transition duration: ${reducedTransitionDurations}`,
   );
   assert.equal(
     await page

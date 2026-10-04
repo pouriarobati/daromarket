@@ -296,3 +296,14 @@
     gap: 0.5rem;
   }
 }
+
+@media (max-width: 21rem) {
+  .plp__workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plp__filters > .brand-facet,
+  .plp__results .discovery-sort-mobile {
+    grid-column: 1;
+  }
+}

@@ -160,12 +160,13 @@
 }
 
 .product-card__price strong {
+  min-inline-size: 0;
+  max-inline-size: 100%;
   color: var(--color-text-primary);
   font-size: var(--type-price-card);
   font-weight: var(--weight-strong);
   line-height: var(--type-price-line-height);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .product-card__price strong small {
@@ -254,9 +255,12 @@
   padding-inline: 0.75rem;
   border-radius: var(--radius-pill);
   translate: -50% 0;
+  overflow: hidden;
   font-size: 0.74rem;
   font-weight: var(--weight-semibold);
-  white-space: nowrap;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
   box-shadow: 0 6px 18px rgb(16 33 31 / 13%);
 }
 

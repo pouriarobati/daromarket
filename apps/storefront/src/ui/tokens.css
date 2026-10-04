@@ -41,10 +41,10 @@
   --color-surface-muted: #eaf0ee;
   --color-text-primary: #10211f;
   --color-text-secondary: #314743;
-  --color-text-muted: #647570;
+  --color-text-muted: #60716c;
   --color-border: #d7e1de;
   --color-border-strong: #b8c7c3;
-  --color-control-border: #8fa19c;
+  --color-control-border: #7f918c;
   --color-brand: #0f6f67;
   --color-brand-hover: #0b5d57;
   --color-brand-active: #084b47;
@@ -62,7 +62,7 @@
   --color-danger-surface: #fff2f2;
   --color-focus: #0b746b;
   --color-focus-separator: var(--color-surface);
-  --color-disabled-text: #7d8b87;
+  --color-disabled-text: #5b6c67;
   --color-disabled-surface: #edf1f0;
   --color-overlay: rgb(16 33 31 / 48%);
 

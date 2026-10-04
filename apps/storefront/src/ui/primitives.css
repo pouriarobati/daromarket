@@ -137,6 +137,10 @@
 .ui-input[aria-invalid='true'] {
   border-color: var(--color-danger);
 }
+.ui-button:focus-visible,
+.ui-input:focus-visible {
+  box-shadow: 0 0 0 var(--focus-separation) var(--color-focus-separator);
+}
 .ui-field-help,
 .ui-field-error {
   margin: 0;

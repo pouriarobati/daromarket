@@ -74,7 +74,10 @@ export function StorefrontShell({
               defaultValue={searchQuery}
               placeholder="محصول، برند یا دسته‌بندی را جستجو کنید"
             />
-            <button type="submit">جستجو</button>
+            <button type="submit" aria-label="جستجو">
+              <Search aria-hidden="true" />
+              <span>جستجو</span>
+            </button>
           </form>
 
           <div className="shell-header__actions">

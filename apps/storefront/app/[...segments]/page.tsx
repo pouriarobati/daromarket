@@ -111,13 +111,24 @@ async function data(props: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   if (loadStorefrontConfig().renderMode === 'client')
     return { title: 'Daromarket local CSR', robots: { index: false, follow: false } };
-  const { value } = await data(props);
-  return {
-    title: value.seo.title,
-    description: value.seo.description,
-    robots: { index: loadStorefrontConfig().indexable && value.seo.indexable, follow: true },
-    alternates: { canonical: loadStorefrontConfig().publicOrigin + value.seo.canonicalPath },
-  };
+  try {
+    const { value } = await data(props);
+    return {
+      title: value.seo.title,
+      description: value.seo.description,
+      robots: { index: loadStorefrontConfig().indexable && value.seo.indexable, follow: true },
+      alternates: { canonical: loadStorefrontConfig().publicOrigin + value.seo.canonicalPath },
+    };
+  } catch (error) {
+    // A route whose authoritative commerce read failed must never retain the root layout's
+    // indexable metadata while Next streams the error boundary.
+    if (error instanceof CommerceError && error.status >= 500)
+      return {
+        title: 'دارومارکت — خطای موقت',
+        robots: { index: false, follow: false },
+      };
+    throw error;
+  }
 }
 export default async function Page(props: Props) {
   if (loadStorefrontConfig().renderMode === 'client') {

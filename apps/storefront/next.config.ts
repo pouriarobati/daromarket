@@ -4,7 +4,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   htmlLimitedBots: /.*/,
   trailingSlash: true,
-  output: 'standalone',
+  // The browser evidence harness uses `next start` on Windows when standalone symlink packaging
+  // is unavailable. Production/development keep the standalone deployment artifact.
+  ...(process.env.DARO_ENV === 'test' ? {} : { output: 'standalone' as const }),
   outputFileTracingRoot: resolve(import.meta.dirname, '../..'),
   turbopack: { root: resolve(import.meta.dirname, '../..') },
   headers() {

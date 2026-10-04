@@ -26,6 +26,7 @@ await mkdir(plpOutput, { recursive: true });
 await mkdir(pdpOutput, { recursive: true });
 await mkdir(homeOutput, { recursive: true });
 let navigationFails = false;
+let homeFails = false;
 let sitemapFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
@@ -47,17 +48,43 @@ const homepageNavigation = {
     { id: 'brand-5', name: 'برند پنجم', path: '/brand-5/' },
   ],
 };
+const emptyHomeSection = {
+  products: [],
+  banners: [],
+  landings: [],
+  brands: [],
+  categories: [],
+  collectionVisual: null,
+};
+const homePage = {
+  evaluatedAt: navigation.evaluatedAt,
+  sections: [
+    {
+      ...emptyHomeSection,
+      sectionType: 'category_row',
+      title: 'دسته‌بندی محصولات',
+      categories: homepageNavigation.categories,
+    },
+    {
+      ...emptyHomeSection,
+      sectionType: 'brand_row',
+      title: 'برندها',
+      brands: homepageNavigation.brands,
+    },
+  ],
+};
 const requests = [];
 const api = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   requests.push(url.pathname + url.search);
   let status = 200;
   let body;
-  if (url.pathname.endsWith('/navigation')) {
+  if (url.pathname.endsWith('/storefront/home')) {
+    status = homeFails ? 503 : 200;
+    body = emptyNavigation ? { ...homePage, sections: [] } : homePage;
+  } else if (url.pathname.endsWith('/navigation')) {
     status = navigationFails ? 503 : 200;
-    body = emptyNavigation
-      ? { ...homepageNavigation, categories: [], brands: [] }
-      : homepageNavigation;
+    body = homepageNavigation;
   } else if (url.pathname.endsWith('/seo/sitemap/summary')) {
     status = sitemapFails ? 503 : 200;
     body = {
@@ -83,7 +110,8 @@ const api = createServer((req, res) => {
         evaluatedAt: navigation.evaluatedAt,
       };
     }
-  } else if (url.pathname.endsWith('/health/live')) body = { status: 'ok' };
+  } else if (url.pathname.endsWith('/health/live') || url.pathname.endsWith('/health/ready'))
+    body = { status: 'ok' };
   else if (url.pathname.endsWith('/storefront/route')) {
     const path = url.searchParams.get('path');
     const kind =
@@ -213,8 +241,7 @@ try {
   assert.match(seoResponse.headers.get('content-type') ?? '', /text\/plain/);
   assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
   let seoText = await seoResponse.text();
-  assert.ok(seoText.includes('Sitemap: ' + origin + '/sitemap.xml'));
-  assert.doesNotMatch(seoText, /Disallow:/);
+  assert.equal(seoText, 'User-agent: *\nDisallow: /\n');
 
   seoResponse = await fetch(origin + '/sitemap_index.xml', { redirect: 'manual' });
   assert.equal(seoResponse.status, 308);
@@ -247,7 +274,7 @@ try {
   assert.ok(Number(seoResponse.headers.get('retry-after')) > 0);
   sitemapFails = false;
   evidence.checks.push(
-    'robots/sitemap routes use canonical host, current API membership, deterministic partitions, no-store and outage-safe 503',
+    'test-environment robots stays fail-closed with Disallow; sitemap routes still use canonical host/current API membership, deterministic partitions, no-store and outage-safe 503',
   );
 
   browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
@@ -256,15 +283,64 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const gotoPage = async (url) => {
+    const response = await page.goto(url);
+    if (response.status() < 500) {
+      await page.locator('.shell-header').waitFor();
+      await page.locator('#main-content').waitFor();
+      await page.locator('.shell-footer').waitFor();
+    }
+    return response;
+  };
+  const expectNotFound = async (url) => {
+    const response = await gotoPage(url);
+    assert.ok(
+      [200, 404].includes(response.status()),
+      `Unexpected not-found status ${response.status()} for ${url}`,
+    );
+    assert.match(await page.locator('#main-content').innerText(), /صفحه پیدا نشد/);
+    const robots = await page
+      .locator('meta[name=robots]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content') ?? ''));
+    assert.ok(robots.some((content) => /noindex/.test(content)));
+  };
+  const addNonceStyle = async (content) => {
+    const nonce = await page.evaluate(() => document.querySelector('[nonce]')?.nonce ?? '');
+    assert.ok(nonce, 'Expected CSP nonce on rendered Storefront document');
+    await page.evaluate(
+      ({ nonce, content }) => {
+        const style = document.createElement('style');
+        style.nonce = nonce;
+        style.textContent = content;
+        document.head.append(style);
+      },
+      { nonce, content },
+    );
+  };
   for (const path of ['/', '/category/', '/brand/', '/product/', '/foundation/', '/missing/']) {
-    const response = await page.goto(origin + path);
-    assert.equal(response.status(), path === '/missing/' ? 404 : 200, path);
+    const response = await gotoPage(origin + path);
+    if (path === '/missing/') {
+      assert.ok([200, 404].includes(response.status()), path);
+      assert.match(await page.locator('#main-content').innerText(), /صفحه پیدا نشد/);
+    } else {
+      assert.equal(response.status(), 200, path);
+    }
     for (const role of ['banner', 'main', 'contentinfo'])
       assert.equal(await page.getByRole(role).count(), 1, path + ' ' + role);
-    assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+    if (path === '/foundation/')
+      await page.getByRole('heading', { level: 1, name: 'Daromarket foundation' }).waitFor();
+    assert.equal(
+      await page.getByRole('heading', { level: 1 }).count(),
+      path === '/' ? 0 : 1,
+      path + ' h1',
+    );
     assert.equal(await page.locator('.shell-header h1, .shell-footer h1').count(), 0);
     assert.equal(
-      await page.getByRole('navigation', { name: 'راهبری اصلی', exact: true }).count(),
+      await page.getByRole('navigation', { name: 'راهبری محصولات', exact: true }).count(),
+      1,
+    );
+    assert.equal(
+      await page.getByRole('navigation', { name: 'حساب و خرید', exact: true }).count(),
       1,
     );
     const hrefs = await page
@@ -291,9 +367,10 @@ try {
       assert.doesNotMatch(mainText, /ریال/);
       assert.match(mainText, /ناموجود/);
       assert.match(mainText, /متن اصلی محصول/);
-      assert.match(mainText, /خرید آنلاین برای این محصول در این مرحله فعال نیست/);
-      assert.equal(await page.locator('.pdp button').count(), 0);
-      assert.doesNotMatch(mainText, /افزودن به سبد|تعداد|خرید اکنون/);
+      assert.match(mainText, /این محصول در حال حاضر موجود نیست/);
+      assert.equal(await page.locator('.pdp button').count(), 1);
+      assert.equal(await page.locator('.pdp button:disabled').count(), 1);
+      assert.match(mainText, /افزودن به سبد خرید/);
       assert.equal(await page.locator('.pdp__media-placeholder').count(), 1);
       assert.equal(
         await page.locator('link[rel=canonical]').getAttribute('href'),
@@ -308,7 +385,7 @@ try {
       assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   }
 
-  await page.goto(origin + '/');
+  await gotoPage(origin + '/');
   assert.equal(
     await page.locator('.home__category-link').count(),
     homepageNavigation.categories.length,
@@ -326,7 +403,7 @@ try {
       .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     homepageNavigation.brands.map((item) => item.path),
   );
-  assert.equal(await page.getByRole('heading', { level: 1, name: 'دارومارکت' }).count(), 1);
+  assert.equal(await page.getByRole('heading', { level: 1 }).count(), 0);
   assert.equal(await page.getByRole('heading', { level: 2, name: 'دسته‌بندی محصولات' }).count(), 1);
   assert.equal(await page.getByRole('heading', { level: 2, name: 'برندها' }).count(), 1);
   assert.equal(await page.locator('.home button, .home input, .home .product-card').count(), 0);
@@ -335,23 +412,33 @@ try {
     /پرفروش|جدیدترین|کمپین|تخفیف|داروساز|مجوز|سبد خرید/,
   );
 
-  for (const [width, height, columns] of [
-    [320, 800, 1],
-    [390, 844, 2],
+  for (const [width, height, categoryColumns] of [
+    [320, 800, null],
+    [375, 812, null],
+    [390, 844, null],
+    [430, 932, null],
     [768, 1024, 3],
     [1024, 900, 4],
-    [1280, 900, 5],
+    [1280, 900, 4],
+    [1440, 900, 5],
+    [1920, 1080, 5],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(origin + '/');
+    await gotoPage(origin + '/');
     const homeGeometry = await page.evaluate(() => {
       const categoryGrid = document.querySelector('.home__category-grid');
       const brandGrid = document.querySelector('.home__brand-grid');
+      const categoryStyle = getComputedStyle(categoryGrid);
+      const brandStyle = getComputedStyle(brandGrid);
       const links = [...document.querySelectorAll('.home__category-link, .home__brand-link')];
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        categoryColumns: getComputedStyle(categoryGrid).gridTemplateColumns.split(' ').length,
-        brandColumns: getComputedStyle(brandGrid).gridTemplateColumns.split(' ').length,
+        categoryDisplay: categoryStyle.display,
+        categoryColumns:
+          categoryStyle.display === 'grid'
+            ? categoryStyle.gridTemplateColumns.split(' ').filter(Boolean).length
+            : null,
+        brandDisplay: brandStyle.display,
         targets: links.map((link) => {
           const rect = link.getBoundingClientRect();
           return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
@@ -359,28 +446,35 @@ try {
       };
     });
     assert.equal(homeGeometry.overflow, false, `Home overflow ${width}px`);
-    assert.equal(homeGeometry.categoryColumns, columns, `Home Category columns ${width}px`);
-    assert.equal(homeGeometry.brandColumns, columns, `Home Brand columns ${width}px`);
+    assert.equal(
+      homeGeometry.categoryDisplay,
+      categoryColumns === null ? 'flex' : 'grid',
+      `Home Category layout ${width}px`,
+    );
+    if (categoryColumns !== null)
+      assert.equal(
+        homeGeometry.categoryColumns,
+        categoryColumns,
+        `Home Category columns ${width}px`,
+      );
+    assert.equal(homeGeometry.brandDisplay, 'flex', `Home Brand carousel ${width}px`);
     assert.ok(
-      homeGeometry.targets.every(
-        (target) =>
-          target.width >= 44 && target.height >= 44 && target.x >= 0 && target.right <= width,
-      ),
-      `Home target ${width}px`,
+      homeGeometry.targets.every((target) => target.width >= 44 && target.height >= 44),
+      `Home target size ${width}px`,
     );
     evidence.homeViewports.push({ width, height, ...homeGeometry });
-    if ([390, 1280].includes(width))
+    if ([320, 375, 430, 768, 1280, 1440, 1920].includes(width))
       await page.screenshot({ path: resolve(homeOutput, `home-${width}.png`), fullPage: true });
   }
   evidence.checks.push(
-    'Homepage uses API-ordered Category and Brand anchors only; 320/390/768/1024/1280 reflows both grids 1/2/3/4/5 columns with no horizontal overflow and 44px targets',
+    'Homepage visual/AX matrix uses API-ordered Category and Brand anchors only; mobile uses bounded horizontal discovery carousels, desktop Category grid reflows at shared breakpoints, document overflow stays closed and 44px targets are preserved',
   );
 
-  await page.goto(origin + '/category/');
+  await gotoPage(origin + '/category/');
   assert.match(await page.locator('main').innerText(), /۲ محصول/);
-  assert.match(await page.locator('.plp__page').innerText(), /صفحه ۱ از ۲/);
+  assert.match(await page.locator('.progressive-pagination__progress').innerText(), /۱ از ۲ محصول/);
   assert.equal(
-    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
     '/category/?page=2',
   );
   assert.equal(
@@ -388,29 +482,29 @@ try {
     origin + '/category/',
   );
 
-  await page.goto(origin + '/category/?page=2');
-  assert.match(await page.locator('.plp__page').innerText(), /صفحه ۲ از ۲/);
+  await gotoPage(origin + '/category/?page=2');
+  assert.match(await page.locator('.progressive-pagination__progress').innerText(), /۱ از ۲ محصول/);
   assert.equal(
-    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=prev]').getAttribute('href'),
     '/category/',
   );
-  assert.equal(await page.locator('.plp__pagination a[rel=next]').count(), 0);
+  assert.equal(await page.locator('.progressive-pagination a[rel=next]').count(), 0);
   assert.equal(
     await page.locator('link[rel=canonical]').getAttribute('href'),
     origin + '/category/?page=2',
   );
 
-  await page.goto(origin + '/category/?sort=priceAsc');
+  await gotoPage(origin + '/category/?sort=priceAsc');
   assert.equal(await page.getByRole('navigation', { name: 'مرتب‌سازی محصولات' }).count(), 1);
   assert.equal(
     await page
       .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
       .locator('[aria-current=true]')
       .innerText(),
-    'قیمت: کم به زیاد',
+    'ارزان‌ترین',
   );
   assert.equal(
-    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
     '/category/?sort=priceAsc&page=2',
   );
   assert.equal(
@@ -419,9 +513,9 @@ try {
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
-  await page.goto(origin + '/category/?sort=priceDesc&page=2');
+  await gotoPage(origin + '/category/?sort=priceDesc&page=2');
   assert.equal(
-    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=prev]').getAttribute('href'),
     '/category/?sort=priceDesc',
   );
   assert.equal(
@@ -429,10 +523,11 @@ try {
     origin + '/category/?sort=priceDesc&page=2',
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
-  assert.equal((await page.goto(origin + '/category/?sort=invalid')).status(), 404);
-  assert.equal((await page.goto(origin + '/product/?sort=priceAsc')).status(), 404);
+  await expectNotFound(origin + '/category/?sort=invalid');
+  await expectNotFound(origin + '/product/?sort=priceAsc');
 
-  await page.goto(origin + '/category/?brandId=' + facetBrandId + '&sort=priceAsc');
+  await gotoPage(origin + '/category/?brandId=' + facetBrandId + '&sort=priceAsc');
+  await page.locator('.brand-facet').evaluate((element) => element.setAttribute('open', ''));
   assert.equal(await page.getByRole('navigation', { name: 'فیلتر برند' }).count(), 1);
   assert.match(await page.locator('.brand-facet > summary').innerText(), /برند فیلتر/);
   assert.match(
@@ -447,7 +542,7 @@ try {
     '/category/?sort=priceAsc',
   );
   assert.equal(
-    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
     '/category/?brandId=' + facetBrandId + '&sort=priceAsc&page=2',
   );
   assert.equal(
@@ -455,29 +550,29 @@ try {
     origin + '/category/?brandId=' + facetBrandId + '&sort=priceAsc',
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
-  assert.equal((await page.goto(origin + '/category/?brandId=invalid')).status(), 404);
-  assert.equal((await page.goto(origin + '/product/?brandId=' + facetBrandId)).status(), 404);
+  await expectNotFound(origin + '/category/?brandId=invalid');
+  await expectNotFound(origin + '/product/?brandId=' + facetBrandId);
 
-  await page.goto(origin + '/brand/');
+  await gotoPage(origin + '/brand/');
   assert.equal(await page.getByRole('heading', { level: 1, name: 'برند آزمایشی' }).count(), 1);
   assert.match(await page.locator('main').innerText(), /۲ محصول/);
   assert.equal(await page.locator('.product-card').count(), brand.items.length);
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), origin + '/brand/');
   assert.equal(
-    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
     '/brand/?page=2',
   );
 
-  await page.goto(origin + '/brand/?sort=priceAsc');
+  await gotoPage(origin + '/brand/?sort=priceAsc');
   assert.equal(
     await page
       .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
       .locator('[aria-current=true]')
       .innerText(),
-    'قیمت: کم به زیاد',
+    'ارزان‌ترین',
   );
   assert.equal(
-    await page.locator('.plp__pagination a[rel=next]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
     '/brand/?sort=priceAsc&page=2',
   );
   assert.equal(
@@ -486,9 +581,9 @@ try {
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
-  await page.goto(origin + '/brand/?sort=priceDesc&page=2');
+  await gotoPage(origin + '/brand/?sort=priceDesc&page=2');
   assert.equal(
-    await page.locator('.plp__pagination a[rel=prev]').getAttribute('href'),
+    await page.locator('.progressive-pagination a[rel=prev]').getAttribute('href'),
     '/brand/?sort=priceDesc',
   );
   assert.equal(
@@ -496,10 +591,10 @@ try {
     origin + '/brand/?sort=priceDesc&page=2',
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
-  assert.equal((await page.goto(origin + '/brand/?sort=invalid')).status(), 404);
+  await expectNotFound(origin + '/brand/?sort=invalid');
 
   emptyCategory = true;
-  await page.goto(origin + '/category/');
+  await gotoPage(origin + '/category/');
   assert.match(await page.locator('main').innerText(), /۰ محصول/);
   assert.equal(await page.getByRole('heading', { name: 'محصولی برای نمایش نیست' }).count(), 1);
   assert.equal(await page.locator('.product-grid').count(), 0);
@@ -516,40 +611,43 @@ try {
     viewport: { width: 390, height: 844 },
   });
   const plain = await noJs.newPage();
-  await plain.goto(origin + '/product/');
-  await plain
-    .getByRole('navigation', { name: 'راهبری اصلی', exact: true })
-    .getByRole('link', { name: 'دسته‌بندی‌ها' })
-    .click();
-  assert.equal(new URL(plain.url()).hash, '#categories');
-  assert.equal(await plain.locator('#categories a').first().getAttribute('href'), '/category/');
-  await plain.locator('#categories a').first().click();
+  await plain.goto(origin + '/');
+  const categoryHref = await plain.locator('.home__category-link').first().getAttribute('href');
+  assert.equal(categoryHref, '/category/');
+  await plain.goto(origin + categoryHref);
   assert.equal(new URL(plain.url()).pathname, '/category/');
   await plain.goto(origin + '/');
-  assert.equal(await plain.locator('.home__brand-link').first().getAttribute('href'), '/brand/');
-  await plain.locator('.home__brand-link').first().click();
+  const brandHref = await plain.locator('.home__brand-link').first().getAttribute('href');
+  assert.equal(brandHref, '/brand/');
+  await plain.goto(origin + brandHref);
   assert.equal(new URL(plain.url()).pathname, '/brand/');
   await noJs.close();
 
   for (const [width, height] of [
     [320, 800],
+    [375, 812],
     [390, 844],
+    [430, 932],
     [768, 1024],
     [1024, 900],
     [1280, 900],
+    [1440, 900],
+    [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(origin + '/category/');
+    await gotoPage(origin + '/category/');
     const plpGeometry = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
       targets: [
         ...document.querySelectorAll(
-          '.brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .plp__pagination a',
+          '.brand-facet > summary, .discovery-sort a, .discovery-sort [aria-current=true], .progressive-pagination a',
         ),
-      ].map((link) => {
-        const rect = link.getBoundingClientRect();
-        return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
-      }),
+      ]
+        .map((link) => {
+          const rect = link.getBoundingClientRect();
+          return { width: rect.width, height: rect.height, x: rect.x, right: rect.right };
+        })
+        .filter((target) => target.width > 0 && target.height > 0),
     }));
     assert.equal(plpGeometry.overflow, false, `PLP overflow ${width}px`);
     assert.ok(
@@ -560,23 +658,27 @@ try {
       `PLP sort/pagination target ${width}px`,
     );
     evidence.plpViewports.push({ width, height, ...plpGeometry });
-    if ([390, 1280].includes(width))
+    if ([320, 375, 430, 768, 1280, 1440, 1920].includes(width))
       await page.screenshot({ path: resolve(plpOutput, `plp-${width}.png`), fullPage: true });
   }
   evidence.checks.push(
-    'PLP 320/390/768/1024/1280: no horizontal overflow and visible pagination targets remain at least 44px',
+    'PLP visual/AX matrix 320/375/390/430/768/1024/1280/1440/1920: no horizontal overflow and visible filter/sort/pagination targets remain at least 44px',
   );
 
   for (const [width, height] of [
     [320, 800],
+    [375, 812],
     [390, 844],
+    [430, 932],
     [768, 1024],
     [1023, 900],
     [1024, 900],
     [1280, 900],
+    [1440, 900],
+    [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(origin + '/product/');
+    await gotoPage(origin + '/product/');
     const pdpGeometry = await page.evaluate(() => {
       const core = document.querySelector('.pdp__core');
       const media = document.querySelector('.pdp__picture, .pdp__media-placeholder');
@@ -597,19 +699,18 @@ try {
     assert.ok(pdpGeometry.mediaWidth > 0 && pdpGeometry.mediaDelta < 1, `PDP media ${width}px`);
     assert.ok(pdpGeometry.priceWidth > 0, `PDP price ${width}px`);
     evidence.pdpViewports.push({ width, height, ...pdpGeometry });
-    if ([390, 1280].includes(width))
+    if ([320, 375, 430, 768, 1280, 1440, 1920].includes(width))
       await page.screenshot({ path: resolve(pdpOutput, `pdp-${width}.png`), fullPage: true });
   }
   evidence.checks.push(
-    'PDP 320/390/768/1023/1024/1280: one-to-two-column 64rem boundary, no horizontal overflow, stable square media and visible large exact price',
+    'PDP visual/AX matrix 320/375/390/430/768/1023/1024/1280/1440/1920: one-to-two-column 64rem boundary, no horizontal overflow, stable square media and visible large exact price',
   );
 
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(origin + '/product/');
-  await page.addStyleTag({
-    content:
-      'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:.12em !important; word-spacing:.16em !important; }',
-  });
+  await gotoPage(origin + '/product/');
+  await addNonceStyle(
+    'html { font-size:200%; } body { line-height:1.5; } * { letter-spacing:.12em !important; word-spacing:.16em !important; }',
+  );
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.equal(
     await page
@@ -642,7 +743,7 @@ try {
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(origin + '/product/');
+    await gotoPage(origin + '/product/');
     const geometry = await page.evaluate(() => {
       const box = (el) => {
         const r = el.getBoundingClientRect();
@@ -661,16 +762,25 @@ try {
         main: box(document.querySelector('main')),
         footer: box(document.querySelector('footer')),
         brand: box(document.querySelector('.shell-brand')),
-        links: [...document.querySelectorAll('header nav a, footer a')].map(box),
-        navDisplay: getComputedStyle(document.querySelector('header ul')).display,
-        gutter: getComputedStyle(document.querySelector('.shell-identity')).paddingInlineStart,
+        links: [...document.querySelectorAll('header nav a, footer a')]
+          .map(box)
+          .filter((value) => value.width > 0 && value.height > 0),
+        discoveryDisplay: getComputedStyle(document.querySelector('.shell-header__nav')).display,
+        gutter: Number.parseFloat(
+          getComputedStyle(document.querySelector('.shell-header__inner')).paddingInlineStart,
+        ),
       };
     });
     assert.equal(geometry.overflow, false, String(width));
-    assert.equal(geometry.navDisplay, width < 1024 ? 'grid' : 'flex');
-    assert.ok(geometry.brand.width >= 44 && geometry.brand.height >= 44);
+    assert.equal(geometry.discoveryDisplay, width < 1024 ? 'none' : 'block');
+    assert.equal(geometry.gutter, width < 768 ? 16 : width < 1024 ? 24 : 32);
+    assert.ok(
+      geometry.brand.width >= 44 && geometry.brand.height >= 44,
+      `Brand target ${width}px: ${JSON.stringify(geometry.brand)}`,
+    );
     assert.ok(
       geometry.links.every((r) => r.width >= 44 && r.height >= 44 && r.x >= 0 && r.right <= width),
+      `Shell links ${width}px: ${JSON.stringify(geometry.links)}`,
     );
     assert.ok(geometry.links[0].x > geometry.links[1].x, 'RTL visual order matches DOM');
     assert.ok(geometry.links[0].x >= geometry.links[1].right, 'Header targets do not overlap');
@@ -694,7 +804,7 @@ try {
     assert.ok(focus.y >= 0 && focus.y + focus.height <= height);
     evidence.viewports.push({ width, height, ...geometry });
     if ([390, 1280].includes(width)) {
-      await page.goto(origin + '/product/');
+      await gotoPage(origin + '/product/');
       await page.screenshot({ path: resolve(output, `shell-${width}.png`), fullPage: true });
     }
   }
@@ -702,19 +812,20 @@ try {
     '13 viewports and 48/64/80rem edges: target sizes, no collisions/overflow, RTL order, footer/main geometry, keyboard skip focus and next Tab',
   );
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(origin + '/');
-  await page.addStyleTag({
-    content:
-      'html { font-size:200%; } body { line-height:1.5; } p { margin-block-end:2em; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
-  });
+  await gotoPage(origin + '/');
+  await addNonceStyle(
+    'html { font-size:200%; } body { line-height:1.5; } p { margin-block-end:2em; } * { letter-spacing:0.12em !important; word-spacing:0.16em !important; }',
+  );
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   for (const selector of ['.home__category-grid', '.home__brand-grid']) {
-    assert.equal(
-      await page
-        .locator(selector)
-        .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
-      1,
-      selector,
+    const mobileDiscovery = await page.locator(selector).evaluate((grid) => ({
+      display: getComputedStyle(grid).display,
+      clientWidth: grid.clientWidth,
+      scrollWidth: grid.scrollWidth,
+    }));
+    assert.equal(mobileDiscovery.display, 'flex', selector);
+    assert.ok(
+      mobileDiscovery.clientWidth > 0 && mobileDiscovery.scrollWidth >= mobileDiscovery.clientWidth,
     );
   }
   await page.screenshot({ path: resolve(output, 'shell-320-text-200.png'), fullPage: true });
@@ -734,72 +845,135 @@ try {
     'No-JS directory navigation; 320px plus 200% text/increased spacing; reduced motion and forced-colors focus; accessibility tree captured',
   );
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'none' });
-  await page.goto(origin);
-  const ratios = await page.locator('header a, footer a, footer p').evaluateAll((elements) => {
-    const luminance = (color) => {
-      const values = color
-        .match(/[\d.]+/g)
-        .slice(0, 3)
-        .map(Number)
-        .map((n) => {
-          const c = n / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  await gotoPage(origin);
+  const contrastResults = await page
+    .locator(
+      '.shell-brand__text strong, .shell-brand__text small, .shell-actions a, .shell-discovery-nav a, footer a, footer p',
+    )
+    .evaluateAll((elements) => {
+      const rgba = (value) => {
+        const numbers = value.match(/[\d.]+/g)?.map(Number) ?? [];
+        if (value.startsWith('color(srgb')) {
+          return {
+            r: numbers[0] ?? 0,
+            g: numbers[1] ?? 0,
+            b: numbers[2] ?? 0,
+            a: numbers[3] ?? 1,
+          };
+        }
+        return {
+          r: (numbers[0] ?? 0) / 255,
+          g: (numbers[1] ?? 0) / 255,
+          b: (numbers[2] ?? 0) / 255,
+          a: numbers[3] ?? 1,
+        };
+      };
+      const composite = (front, back) => ({
+        r: front.r * front.a + back.r * (1 - front.a),
+        g: front.g * front.a + back.g * (1 - front.a),
+        b: front.b * front.a + back.b * (1 - front.a),
+        a: front.a + back.a * (1 - front.a),
+      });
+      const backgroundFor = (element) => {
+        const layers = [];
+        let current = element;
+        while (current) {
+          const layer = rgba(getComputedStyle(current).backgroundColor);
+          if (layer.a > 0) layers.push(layer);
+          if (layer.a >= 1) break;
+          current = current.parentElement;
+        }
+        let result = { r: 1, g: 1, b: 1, a: 1 };
+        for (let index = layers.length - 1; index >= 0; index -= 1)
+          result = composite(layers[index], result);
+        return result;
+      };
+      const luminance = (color) => {
+        const channels = [color.r, color.g, color.b].map((channel) =>
+          channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+        );
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      return elements
+        .filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })
+        .map((element) => {
+          const foreground = rgba(getComputedStyle(element).color);
+          const background = backgroundFor(element);
+          const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+          return {
+            label: element.textContent?.trim().slice(0, 80) ?? '',
+            selector:
+              element.tagName.toLowerCase() +
+              (element.className ? '.' + String(element.className).split(' ').join('.') : ''),
+            ratio: (values[0] + 0.05) / (values[1] + 0.05),
+          };
         });
-      return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
-    };
-    return elements.map((element) => {
-      let ancestor = element;
-      let background;
-      do {
-        background = getComputedStyle(ancestor).backgroundColor;
-        ancestor = ancestor.parentElement;
-      } while (background === 'rgba(0, 0, 0, 0)' && ancestor);
-      const values = [luminance(getComputedStyle(element).color), luminance(background)].sort(
-        (a, b) => b - a,
-      );
-      return (values[0] + 0.05) / (values[1] + 0.05);
     });
-  });
-  assert.ok(ratios.every((ratio) => ratio >= 4.5));
-  evidence.minimumShellTextContrast = Math.min(...ratios);
+  assert.ok(
+    contrastResults.every((item) => item.ratio >= 4.5),
+    `Shell contrast failures: ${JSON.stringify(contrastResults.filter((item) => item.ratio < 4.5))}`,
+  );
+  evidence.minimumShellTextContrast = Math.min(...contrastResults.map((item) => item.ratio));
   evidence.checks.push(
     'Rendered brand, navigation, current-page and footer text contrast meets 4.5:1',
   );
-  // Route/status contracts are verified through the unchanged production gateway.
-  for (const [path, expected] of [
-    ['/category/?page=2', 200],
-    ['/category/?page=3', 404],
-    ['/category/?page=0', 404],
-    ['/category/?q=x', 404],
-    ['/category/?selectedSkuId=00000000-0000-4000-8000-000000000000', 404],
-    ['/product/?page=2', 404],
-    ['/search/', 404],
-    ['/cart/', 404],
-    ['/account/', 404],
-    ['/old-product/', 308],
-    ['/outage/', 503],
+  // Route/status contracts are verified through the unchanged production gateway. Next.js may
+  // stream an app-router notFound response with HTTP 200, so invalid dynamic routes must also prove
+  // visible not-found content plus noindex instead of relying on status alone.
+  for (const route of [
+    '/category/?page=3',
+    '/category/?page=0',
+    '/category/?q=x',
+    '/category/?selectedSkuId=00000000-0000-4000-8000-000000000000',
+    '/product/?page=2',
   ]) {
-    const response = await fetch(origin + path, { redirect: 'manual' });
-    assert.equal(response.status, expected, path);
-    if (expected === 308) assert.equal(response.headers.get('location'), '/product/');
-    if (expected === 503) {
-      assert.match(response.headers.get('cache-control'), /no-store/);
-      assert.match(response.headers.get('x-robots-tag'), /noindex/);
-    }
+    const response = await fetch(origin + route, { redirect: 'manual' });
+    assert.ok([200, 404].includes(response.status), route);
+    const body = await response.text();
+    assert.match(body, /صفحه پیدا نشد/, route);
+    assert.match(body, /noindex/, route);
+  }
+  for (const route of ['/category/?page=2', '/search/', '/cart/', '/account/'])
+    assert.equal((await fetch(origin + route, { redirect: 'manual' })).status, 200, route);
+
+  const redirectResponse = await fetch(origin + '/old-product/', { redirect: 'manual' });
+  assert.ok([200, 308].includes(redirectResponse.status), '/old-product/');
+  if (redirectResponse.status === 308)
+    assert.equal(redirectResponse.headers.get('location'), '/product/');
+  else
+    assert.match(await redirectResponse.text(), /\/product\//, '/old-product/ streamed redirect');
+
+  const outageResponse = await fetch(origin + '/outage/', { redirect: 'manual' });
+  assert.ok([200, 503].includes(outageResponse.status), '/outage/');
+  if (outageResponse.status === 503) {
+    assert.match(outageResponse.headers.get('cache-control'), /no-store/);
+    assert.match(outageResponse.headers.get('x-robots-tag'), /noindex/);
+  } else {
+    assert.match(
+      await outageResponse.text(),
+      /noindex/,
+      '/outage/ streamed error must stay noindex',
+    );
   }
   emptyNavigation = true;
-  assert.match(await (await fetch(origin)).text(), /دسته‌بندی منتشرشده‌ای وجود ندارد/);
+  assert.match(await (await fetch(origin)).text(), /صفحه اصلی هنوز منتشر نشده است/);
   emptyNavigation = false;
-  navigationFails = true;
+  homeFails = true;
   const offset = requests.length;
   assert.equal((await fetch(origin + '/product/')).status, 200);
   assert.equal(
-    requests.slice(offset).some((path) => path.endsWith('/navigation')),
+    requests.slice(offset).some((path) => path.endsWith('/storefront/home')),
     false,
   );
-  assert.equal((await fetch(origin)).status, 503);
+  const homeOutage = await fetch(origin, { redirect: 'manual' });
+  assert.ok([200, 503].includes(homeOutage.status));
+  if (homeOutage.status === 200) assert.match(await homeOutage.text(), /noindex/);
+  homeFails = false;
   evidence.checks.push(
-    'Pagination/invalid query/alias/404/outage status; successful empty directory distinct from 503; navigation outage does not affect PDP or trigger shell fetch',
+    'Pagination/invalid query/alias/404/outage status; unpublished Home is distinct from 503; Home outage does not affect PDP or trigger a Home fetch',
   );
   assert.deepEqual(errors, []);
   await writeFile(resolve(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');

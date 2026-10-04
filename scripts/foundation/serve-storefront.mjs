@@ -1,4 +1,7 @@
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { spawnCommand, completion, root } from './process.mjs';
 import { createNetworkResolver } from './proxy-network.mjs';
 import { singleFlight } from './single-flight.mjs';
@@ -15,11 +18,30 @@ if (
   port === internalPort
 )
   throw new Error('Invalid Storefront ports');
-const child = spawnCommand(
-  process.execPath,
-  ['apps/storefront/.next/standalone/apps/storefront/server.js'],
-  { cwd: root, env: { ...process.env, PORT: String(internalPort), HOSTNAME: '127.0.0.1' } },
+const standaloneServer = resolve(
+  root,
+  'apps/storefront/.next/standalone/apps/storefront/server.js',
 );
+const rendererArgs =
+  process.env.DARO_ENV === 'test'
+    ? [
+        createRequire(resolve(root, 'apps/storefront/package.json')).resolve('next/dist/bin/next'),
+        'start',
+        'apps/storefront',
+        '--port',
+        String(internalPort),
+        '--hostname',
+        '127.0.0.1',
+      ]
+    : existsSync(standaloneServer)
+      ? [standaloneServer]
+      : (() => {
+          throw new Error('Storefront standalone renderer is missing');
+        })();
+const child = spawnCommand(process.execPath, rendererArgs, {
+  cwd: root,
+  env: { ...process.env, PORT: String(internalPort), HOSTNAME: '127.0.0.1' },
+});
 const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS']);
 const apiOrigin = process.env.DARO_API_ORIGIN ?? 'http://127.0.0.1:3100';
 function requiresBackend(path) {

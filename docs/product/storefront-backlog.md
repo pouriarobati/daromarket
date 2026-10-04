@@ -1,6 +1,6 @@
 # Storefront Product Backlog
 
-Updated: 2026-10-04.
+Updated: 2026-10-05.
 
 This backlog records approved product/UX work requests only. It does **not** authorize implementation, deployment, domain-policy changes, or production rollout. Items move to implementation only through a separately authorized task/branch.
 
@@ -9,7 +9,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 ### Current implementation status
 
 - **Implemented in main:** SF-BL-001, SF-BL-002, SF-BL-003, SF-BL-005, SF-BL-006, SF-BL-009, SF-BL-010, SF-BL-011 and SF-BL-012. Relevant delivery includes ProductCard comparison-price removal, first-party Feature Flags with deterministic assignment/targeting/exposure tracking and Admin management, responsive PLP/product-discovery work, Cart presentation, shared Cart quantity state, Cart/Checkout UX/AX hardening, and Footer modernization.
-- **Ongoing bounded epic:** SF-BL-004. The latest delivered slices improve Cart/Checkout feedback, accessible quantity controls, purchase-progress semantics and shared touch-target behavior. SF-BL-014 establishes the Storefront Visual Foundation V2 (tokens, foundations and reusable primitives), SF-BL-015 applies it to a canonical ProductCard V2 with consolidated styling ownership and stable mobile/desktop commerce hierarchy, and SF-BL-016 now applies the same system to the shared Header/Search shell. Storefront UI/UX/AX remains intentionally continuous and should be delivered as reviewed slices rather than treated as one atomic completion flag.
+- **Ongoing bounded epic:** SF-BL-004. The Storefront Visual Redesign V2 sequence SF-BL-014 through SF-BL-024 is now implemented: shared visual foundations, ProductCard, Header/Search, PLP, PDP, Homepage merchandising, Cart, Checkout, feedback/micro-interactions, styling consolidation and the responsive Visual/AX matrix closure. SF-BL-004 remains intentionally continuous for future reviewed UX/AX slices rather than being treated as a permanent atomic completion flag.
 - **Implemented:** SF-BL-002 now provides first-party boolean Feature Flags with kill switch, environment/route/surface/auth-state scoping, Customer/Session/Anonymous allow/deny targeting, deterministic percentage rollout, stable server-owned subject cookies, development/test overrides that fail closed in production, versioned assignment, idempotent exposure recording, RBAC-protected Admin CRUD and SSR/server evaluation helpers. No production experiment is activated merely by this implementation.
 - **Framework and Admin console implemented; formula input pending:** SF-BL-007 now has versioned Category ranking revisions/scores, server-side pre-pagination ordering, deterministic fallback/tie-breaking, ranking-version traceability, capability-gated Admin APIs, preview/history, CSV/text import of exact `productId,score` formula output, Draft Revision creation and explicit activation. The exact Product/Business formula, signals and weights remain intentionally undefined; Admin never invents score weights and activation requires authoritative formula output.
 - **Migration tooling implemented; data application/source evidence pending:** SF-BL-008 now has review/sales target tables, an idempotent importer, provenance-preserving normalization, snapshot/reconciliation output and 3 captured public-approved legacy reviews. Live review application still requires the project migration DB to be available. Historical sales remains source-gated because the public WooCommerce Store API does not expose authoritative units-sold/total-sales data; an authenticated authoritative export is still required and no sales values are fabricated.
@@ -314,6 +314,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-024 — Storefront visual/AX QA matrix
 
+- **Status:** Implemented; see [Storefront Visual / AX Matrix Closure](../implementation/storefront-visual-ax-matrix.md).
 - **Priority:** P1.
 - **Coverage:** 320, 375, 430, tablet, 1280, 1440, 1920; keyboard/focus; RTL; 200% zoom/reflow; long Persian text; missing image; unpriced; unavailable; loading; empty; error.
 - **Requirement:** visual-regression baselines only after human acceptance of the redesigned surface.
