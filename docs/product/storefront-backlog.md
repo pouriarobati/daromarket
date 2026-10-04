@@ -210,14 +210,291 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 - **Dependencies:** Canonical Storefront tokens/components and approved Footer content/links.
 - **Open decision:** final content groups and any removable legacy Footer block should be confirmed during the redesign review; absence of verified content should result in omission, not placeholder copy.
 
-## Suggested delivery order
+## 2026-10-04 approved improvement backlog expansion
 
-1. SF-BL-006 + SF-BL-005 together as one cart-state UX slice.
-2. SF-BL-001 ProductCard simplification on top of the new cart control.
-3. SF-BL-003 PLP mobile structure.
-4. SF-BL-004 Storefront-wide bounded polish slices.
-5. SF-BL-002 Feature Flag framework before experiments/staged rollouts that depend on it.
-6. SF-BL-008 can run as an independent legacy-data migration stream once authoritative source access and the target data contract are confirmed.
-7. SF-BL-007 remains blocked until the Category ranking formula/signals are explicitly provided; if its formula uses historical sales, complete/reconcile SF-BL-008 first.
+The user explicitly approved adding all previously proposed improvement ideas to the backlog and proceeding **one item at a time**. Sequential implementation is authorized for items that are not blocked by external business/provider/data inputs. Each item still requires its own focused branch/change set, relevant validation and merge before starting the next item.
 
-This ordering is a recommendation, not implementation authorization.
+### Existing backlog items that already cover prior recommendations
+
+- **Feature Flag framework + Admin management:** covered by SF-BL-002 and implemented in main.
+- **Category Ranking engine + Admin preview/import/activation:** covered by SF-BL-007; framework/console implemented, exact Product/Business formula still pending.
+- **Legacy Review/Sales migration tooling:** covered by SF-BL-008; tooling implemented, live application/source evidence still pending.
+- **Footer redesign:** covered by SF-BL-012 and implemented in main.
+- **Storefront UI/UX/AX continuous work:** parent epic remains SF-BL-004.
+
+## SF-BL-013 — Storefront Visual Redesign V2 epic
+
+- **Priority:** P1 / Must Have.
+- **Goal:** move Storefront from incremental polish to a coherent, branded, production-grade visual system.
+- **Scope:** Visual Foundation, ProductCard, Header/Search, Home, PLP, Search, PDP, Cart, Checkout, shared feedback states and responsive behavior.
+- **Rule:** preserve backend/API/SEO/business semantics unless a child item explicitly requires a contract change.
+- **Acceptance:** page-level visual changes are composed from shared tokens/primitives/components rather than another layer of page-specific patches.
+
+## SF-BL-014 — Storefront Visual Foundation V2
+
+- **Priority:** P1 / First implementation slice.
+- **Requirement:** finalize typography scale, color roles, surfaces, borders, radii, elevation, spacing rhythm, grid/container widths, breakpoints, icon sizing and motion/focus states.
+- **Requirement:** strengthen Daromarket-specific visual identity without pixel-copying another retailer.
+- **Requirement:** retain Persian/RTL-first behavior and current accessibility constraints.
+- **Acceptance:** core tokens cover mobile/desktop density and remove the need for ad-hoc page constants for common spacing/type/surface decisions.
+
+## SF-BL-015 — ProductCard V2 redesign
+
+- **Priority:** P1.
+- **Requirement:** rebuild information hierarchy around image → brand/title → price → availability → cart action/stepper.
+- **Requirement:** reduce dead space and technical labels; keep long Persian titles, missing media, unpriced and unavailable states stable.
+- **Requirement:** reuse authoritative shared Cart quantity state.
+- **Acceptance:** compact mobile and desktop cards retain clear action hierarchy with no overflow, duplicate commercial semantics or layout jump.
+
+## SF-BL-016 — Header and Search shell V2
+
+- **Priority:** P1.
+- **Requirement:** redesign brand/search/account/cart hierarchy, responsive density and sticky behavior.
+- **Requirement:** search must be visually dominant enough for product discovery without crowding commerce actions.
+- **Requirement:** preserve crawlable/navigation semantics and no-bottom-nav decision unless future evidence changes it.
+- **Acceptance:** 320px through desktop layouts remain clear, touch-friendly and keyboard/focus correct.
+
+## SF-BL-017 — Homepage merchandising presentation V2
+
+- **Priority:** P1.
+- **Requirement:** preserve Admin-controlled Home section ordering while introducing coherent editorial rhythm, section spacing, backgrounds, headings and collection/banner treatments.
+- **Requirement:** avoid a page that visually reads as a flat stack of unrelated components.
+- **Acceptance:** Home remains data-driven from the published template but feels intentionally composed across mobile and desktop.
+
+## SF-BL-018 — PLP composition V2
+
+- **Priority:** P1.
+- **Requirement:** refine title/result-count/filter/sort/grid hierarchy beyond the already implemented responsive mechanics.
+- **Requirement:** optimize mobile action density, active-filter visibility, card/grid rhythm and recovery states.
+- **Acceptance:** category/brand/search listing surfaces share one coherent discovery language while preserving URL/SEO/filter state.
+
+## SF-BL-019 — PDP visual redesign V2
+
+- **Priority:** P1.
+- **Requirement:** redesign desktop/mobile composition around gallery, identity, commercial summary, availability/cart action, delivery information and structured content.
+- **Requirement:** prevent product description/metadata from competing visually with purchase actions.
+- **Acceptance:** primary purchase decision information is visible and understandable without excessive scrolling on common viewports.
+
+## SF-BL-020 — Cart visual redesign V2
+
+- **Priority:** P1.
+- **Requirement:** refine Cart line density, imagery, quantity/remove actions, summary hierarchy and empty/error/loading states.
+- **Requirement:** keep Cart semantics and shared quantity state unchanged.
+- **Acceptance:** Cart is fast to scan and manipulate on mobile and desktop with totals/actions clearly separated.
+
+## SF-BL-021 — Checkout compact UX redesign V2
+
+- **Priority:** P1.
+- **Requirement:** reduce oversized form surfaces/whitespace, strengthen step hierarchy and keep recipient/shipping/review/payment decisions compact and explicit.
+- **Requirement:** preserve validation, pricing and order semantics.
+- **Acceptance:** the flow communicates progress, errors and next action without internal implementation wording or unnecessary vertical cost.
+
+## SF-BL-022 — Storefront micro-interactions and feedback system
+
+- **Priority:** P2.
+- **Requirement:** define restrained loading, success, error, add-to-cart, quantity and transition feedback using shared motion/feedback primitives.
+- **Requirement:** respect reduced-motion and avoid decorative animation that delays commerce actions.
+- **Acceptance:** asynchronous actions always have perceivable state without layout instability.
+
+## SF-BL-023 — Storefront styling architecture consolidation
+
+- **Priority:** P1 / Technical Debt.
+- **Target layering:** tokens → primitives → commerce components → page compositions → bounded responsive overrides.
+- **Requirement:** progressively remove superseded polish/theme/page-specific overrides as V2 components replace them.
+- **Acceptance:** no duplicated global selector wars, predictable ownership and smaller exception surface.
+
+## SF-BL-024 — Storefront visual/AX QA matrix
+
+- **Priority:** P1.
+- **Coverage:** 320, 375, 430, tablet, 1280, 1440, 1920; keyboard/focus; RTL; 200% zoom/reflow; long Persian text; missing image; unpriced; unavailable; loading; empty; error.
+- **Requirement:** visual-regression baselines only after human acceptance of the redesigned surface.
+- **Acceptance:** each V2 page/component slice closes its relevant matrix before merge.
+
+## SF-BL-025 — Reviews & Ratings domain
+
+- **Priority:** P1.
+- **Requirement:** define Review, Rating, moderation state, verified-purchase evidence, replies, aggregates and audit/provenance ownership before live legacy review application.
+- **Requirement:** provide Admin moderation workflow and safe public read models.
+- **Acceptance:** rating/review summaries are derived from approved records; no fabricated aggregate values.
+
+## SF-BL-026 — Hybrid Load More PLP navigation
+
+- **Priority:** P2.
+- **Recommendation:** progressive/load-more UX with durable page URLs/history instead of pure opaque infinite scroll.
+- **Requirement:** preserve SEO pagination, back-navigation restoration and accessibility.
+- **Acceptance:** users can progressively reveal results without losing canonical/page semantics.
+
+## SF-BL-027 — Search autocomplete and suggestions
+
+- **Priority:** P1.
+- **Requirement:** bounded suggestions for Products/Categories/Brands from first-party search data.
+- **Requirement:** keyboard navigation, loading/empty/error states and privacy-safe analytics.
+- **Acceptance:** suggestions never become an authoritative price/stock source; selected result routes remain canonical.
+
+## SF-BL-028 — Persian typo-tolerant search
+
+- **Priority:** P1.
+- **Requirement:** improve handling of Persian/Arabic character variants, spacing/half-space, common misspellings and controlled fuzzy matching.
+- **Requirement:** version relevance behavior and protect precision with measurable evaluation cases.
+- **Acceptance:** typo tolerance improves recall without silently replacing authoritative catalog filtering.
+
+## SF-BL-029 — Discovery facet expansion
+
+- **Priority:** P1.
+- **Scope:** availability, price ranges and other evidence-backed attributes in addition to current Brand filtering.
+- **Requirement:** server-authoritative counts, URL state, deterministic composition and explicit SEO/noindex rules.
+- **Acceptance:** filters remain performant and do not create uncontrolled crawlable facet combinations.
+
+## SF-BL-030 — Product recommendations
+
+- **Priority:** P2.
+- **Scope candidates:** related/similar products first; frequently-bought-together only after trustworthy order/sales signals.
+- **Requirement:** recommendation provenance, fallback behavior and no fabricated popularity.
+- **Acceptance:** recommendations never override authoritative price/stock/purchasability facts.
+
+## SF-BL-031 — Wishlist
+
+- **Priority:** P2.
+- **Requirement:** customer/anonymous save semantics, merge policy on login, removal and account presentation.
+- **Acceptance:** wishlist state is distinct from Cart and does not reserve inventory.
+
+## SF-BL-032 — Back-in-stock notifications
+
+- **Priority:** P2.
+- **Requirement:** explicit opt-in, verified contact ownership, notification dedupe/cooldown and unsubscribe controls.
+- **Acceptance:** no notification claim is sent until authoritative inventory transition criteria are met.
+
+## SF-BL-033 — Pricing operations UX V2
+
+- **Priority:** P2.
+- **Scope:** improve Price History/Scheduled Pricing preview, effective-time clarity, comparison/selling semantics and validation feedback.
+- **Acceptance:** Admin can understand current/future timeline state before committing a change.
+
+## SF-BL-034 — Merchandising rules engine
+
+- **Priority:** P2.
+- **Requirement:** unify manual pins/boosts, collection/category merchandising and future campaign/ranking overrides with explicit precedence/versioning.
+- **Rule:** do not blend this with the Product/Business ranking formula without an ownership contract.
+- **Acceptance:** every ordering override is auditable and previewable.
+
+## SF-BL-035 — Product Quality Score
+
+- **Priority:** P1.
+- **Requirement:** evidence-based completeness score for media, Brand, taxonomy, description/content, pricing, inventory, SEO and other approved product-readiness facts.
+- **Requirement:** score is operational guidance, not a public quality/medical claim.
+- **Acceptance:** Admin can identify incomplete products and see which checks caused the score.
+
+## SF-BL-036 — Catalog Data Quality & Migration Control Center
+
+- **Priority:** P1.
+- **Scope:** missing/unmapped media, Brand/Category gaps, pricing/inventory anomalies, duplicate legacy identities, unmapped reviews/sales and migration reconciliation.
+- **Requirement:** no destructive auto-fix without explicit workflow/permission.
+- **Acceptance:** operators can drill from aggregate issue counts to affected entities and provenance.
+
+## SF-BL-037 — SEO Health Dashboard
+
+- **Priority:** P1.
+- **Scope:** missing/invalid metadata, canonical/indexability mismatch, orphan routes, redirect chains, sitemap inconsistencies and migration exceptions.
+- **Requirement:** use authoritative SEO/route data; do not fabricate external ranking/traffic metrics.
+- **Acceptance:** actionable issues link to the owning Admin/SEO workflow.
+
+## SF-BL-038 — Real User Monitoring (RUM)
+
+- **Priority:** P1.
+- **Scope:** LCP, INP, CLS, navigation timing and bounded route/device context.
+- **Privacy:** no sensitive query text, PII or health/product-intent leakage.
+- **Acceptance:** production performance can be segmented by route class/device and tied to release monitoring.
+
+## SF-BL-039 — Checkout funnel analytics
+
+- **Priority:** P1.
+- **Scope:** Cart → recipient → shipping → review → payment initiation → order outcome.
+- **Requirement:** stable event semantics, dedupe and privacy-safe identifiers.
+- **Acceptance:** conversion/drop-off can be measured without reconstructing user-entered form content.
+
+## SF-BL-040 — Experiment exposure analytics
+
+- **Priority:** P1.
+- **Dependency:** SF-BL-002.
+- **Requirement:** durable exposure denominator, assignment version, eligible population and outcome join rules before reporting uplift.
+- **Acceptance:** no A/B uplift is reported without a valid exposure denominator and predeclared experiment contract.
+
+## SF-BL-041 — Payment/Order/Inventory reconciliation dashboard
+
+- **Priority:** P1.
+- **Requirement:** surface state divergence, reconciliation exceptions, stale reservations and provider/order mismatches without mutating state implicitly.
+- **Acceptance:** operations can trace each exception to authoritative records/audit and launch an explicit repair/reconcile action where permitted.
+
+## SF-BL-042 — Operational feature kill switches
+
+- **Priority:** P1.
+- **Dependency:** SF-BL-002.
+- **Scope candidates:** risky Storefront experiment, Promotion presentation, nonessential recommendation/search enhancements and other explicitly safe-to-disable capabilities.
+- **Rule:** never use flags to bypass payment/security/legal validation.
+- **Acceptance:** approved features can be disabled server-side without deploy and with audit trail.
+
+## SF-BL-043 — Accessibility regression automation
+
+- **Priority:** P1.
+- **Scope:** automated accessibility checks plus keyboard/focus smoke coverage for critical Storefront flows.
+- **Requirement:** automation supplements rather than replaces manual assistive-technology/device review.
+- **Acceptance:** regressions in labels, focusability, obvious contrast/semantic issues fail the relevant CI gate.
+
+## SF-BL-044 — Storefront image delivery optimization
+
+- **Priority:** P2.
+- **Scope:** responsive dimensions/srcset, modern formats where supported, sizing/aspect reservation, lazy/eager policy and CDN/cache validation.
+- **Acceptance:** image work improves LCP/bandwidth without changing canonical media ownership or causing CLS.
+
+## SF-BL-045 — PDP functional enrichment
+
+- **Priority:** P1.
+- **Scope:** approved Reviews/Ratings, related products, delivery estimate and structured product information after owning contracts exist.
+- **Requirement:** health/trust/commercial claims require authoritative source/ownership.
+- **Acceptance:** enrichment is progressively available and does not block core PDP purchase functionality.
+
+## SF-BL-046 — Order tracking UX V2
+
+- **Priority:** P1.
+- **Requirement:** clear order/shipment timeline, current status, expected delivery information where authoritative, support/recovery actions and empty/error states.
+- **Acceptance:** customer-facing status language maps deterministically from authoritative Order/Shipment states.
+
+## SF-BL-047 — Customer Account UX completion
+
+- **Priority:** P1.
+- **Scope:** profile, addresses, orders, sessions/security and coherent navigation/state handling.
+- **Acceptance:** account surfaces share Storefront V2 visual system and do not expose internal IDs/status codes.
+
+## SF-BL-048 — Reorder / Buy Again
+
+- **Priority:** P2.
+- **Dependency:** customer order history and current authoritative price/stock/purchasability.
+- **Requirement:** rebuild a new Cart from currently eligible items; never replay historical price/stock.
+- **Acceptance:** unavailable/ineligible changed products are explained and skipped or require explicit user handling.
+
+## Suggested sequential delivery order
+
+The implementation order is now intentionally **one branch at a time**:
+
+1. **SF-BL-014 — Visual Foundation V2**
+2. **SF-BL-015 — ProductCard V2**
+3. **SF-BL-016 — Header/Search V2**
+4. **SF-BL-018 — PLP composition V2**
+5. **SF-BL-019 — PDP visual redesign V2**
+6. **SF-BL-017 — Homepage merchandising V2**
+7. **SF-BL-020 — Cart visual redesign V2**
+8. **SF-BL-021 — Checkout compact V2**
+9. **SF-BL-022 + SF-BL-023 — feedback/motion and styling consolidation**
+10. **SF-BL-024 — visual/AX matrix closure for the redesigned Storefront**
+11. **SF-BL-025 — Reviews & Ratings domain**, then apply SF-BL-008 review migration when the migration DB is available.
+12. **SF-BL-036 + SF-BL-035 — Data Quality / Product Quality operations**
+13. **SF-BL-027 + SF-BL-028 + SF-BL-029 — Search/discovery improvements**
+14. **SF-BL-039 + SF-BL-040 + SF-BL-038 — funnel/experiment/RUM measurement**
+15. **SF-BL-037 + SF-BL-041 + SF-BL-042 + SF-BL-043 — SEO/operations/safety/AX controls**
+16. **SF-BL-045 + SF-BL-030 — PDP enrichment and recommendations**
+17. **SF-BL-046 + SF-BL-047 + SF-BL-048 — post-purchase/account/reorder**
+18. **SF-BL-026 + SF-BL-031 + SF-BL-032 + SF-BL-033 + SF-BL-034 + SF-BL-044 — lower-priority experience/operations enhancements**
+
+Category ranking formula work under SF-BL-007 remains externally blocked until the Product/Business formula is supplied. Historical sales application under SF-BL-008 remains source-gated until an authenticated authoritative export is available.
+
+This ordering does not override the eight production-launch Class-D blockers; it is the approved product-improvement execution queue.
