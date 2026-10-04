@@ -7,6 +7,7 @@ import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
+import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 
 type S = components['schemas'];
 
@@ -94,13 +95,26 @@ export function CheckoutForm() {
     }
   }
 
-  if (!cart) return <p role="status">{error || 'در حال بررسی سبد خرید…'}</p>;
+  if (!cart)
+    return error ? (
+      <Alert tone="danger" announcement="assertive">
+        {error}
+      </Alert>
+    ) : (
+      <LoadingIndicator label="در حال بررسی سبد خرید…" />
+    );
   if (!cart.items.length)
     return (
-      <div className="empty-state">
-        <h2>سبد خرید خالی است</h2>
-        <a href="/search">مشاهده محصولات</a>
-      </div>
+      <EmptyState
+        title="سبد خرید خالی است"
+        action={
+          <a className="ui-button" href="/search">
+            مشاهده محصولات
+          </a>
+        }
+      >
+        <p>قبل از شروع پرداخت، محصول موردنظر را به سبد خرید اضافه کنید.</p>
+      </EmptyState>
     );
 
   return (
@@ -115,9 +129,16 @@ export function CheckoutForm() {
       </header>
 
       {cart.issues.length > 0 && (
-        <p role="alert">سبد خرید نیاز به اصلاح دارد. ابتدا به سبد خرید برگردید.</p>
+        <Alert tone="warning">
+          <span>سبد خرید نیاز به اصلاح دارد.</span>{' '}
+          <a href="/cart">بازگشت به سبد خرید و بررسی خطاها</a>
+        </Alert>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Alert tone="danger" announcement="assertive">
+          {error}
+        </Alert>
+      )}
 
       <fieldset disabled={busy || cart.issues.length > 0}>
         <legend>مشخصات تماس</legend>

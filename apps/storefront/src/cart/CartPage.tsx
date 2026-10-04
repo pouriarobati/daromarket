@@ -7,6 +7,7 @@ import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { publishCart, totalCartQuantity } from './state.ts';
+import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 
 type Cart = components['schemas']['CartView'];
 
@@ -83,10 +84,21 @@ export function CartPage() {
     }
   }
 
-  if (!cart) return <p role="status">{error || 'در حال دریافت سبد خرید…'}</p>;
+  if (!cart)
+    return error ? (
+      <Alert tone="danger" announcement="assertive">
+        {error}
+      </Alert>
+    ) : (
+      <LoadingIndicator label="در حال دریافت سبد خرید…" />
+    );
 
   return (
-    <section className="cart-page" aria-labelledby="cart-heading">
+    <section
+      className="cart-page"
+      aria-labelledby="cart-heading"
+      aria-busy={Boolean(busyId) || undefined}
+    >
       <PurchaseProgress active="cart" />
       <header className="cart-page__header">
         <div>
@@ -95,7 +107,11 @@ export function CartPage() {
         </div>
         <b>{new Intl.NumberFormat('fa-IR').format(totalCartQuantity(cart))} کالا</b>
       </header>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Alert tone="danger" announcement="assertive">
+          {error}
+        </Alert>
+      )}
       {cart.items.length ? (
         <div className="cart-page__layout">
           <ul className="cart-lines">
@@ -116,30 +132,48 @@ export function CartPage() {
                     {item.issue && <p className="cart-line__issue">{issueLabel(item.issue)}</p>}
                   </div>
                 </div>
-                <div className="cart-line__actions">
-                  <label>
-                    تعداد
-                    <input
-                      type="number"
-                      min={1}
-                      max={999}
-                      value={item.quantity}
-                      disabled={Boolean(busyId)}
-                      onChange={(event) => {
-                        const next = Number(event.target.value);
-                        if (Number.isInteger(next) && next >= 1 && next <= 999)
-                          void quantity(item.id, next);
-                      }}
-                    />
-                  </label>
+                <div className="cart-line__actions" aria-busy={busyId === item.id}>
+                  <div className="cart-quantity" role="group" aria-label={`تعداد ${item.title}`}>
+                    <button
+                      type="button"
+                      className="cart-quantity__button"
+                      disabled={Boolean(busyId) || item.quantity <= 1}
+                      aria-label={`کم کردن تعداد ${item.title}`}
+                      onClick={() => void quantity(item.id, item.quantity - 1)}
+                    >
+                      −
+                    </button>
+                    <output
+                      className="cart-quantity__value"
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
+                      {new Intl.NumberFormat('fa-IR').format(item.quantity)}
+                    </output>
+                    <button
+                      type="button"
+                      className="cart-quantity__button"
+                      disabled={Boolean(busyId) || item.quantity >= 999}
+                      aria-label={`اضافه کردن تعداد ${item.title}`}
+                      onClick={() => void quantity(item.id, item.quantity + 1)}
+                    >
+                      +
+                    </button>
+                  </div>
                   <strong>{toman(item.lineSubtotalIrr)}</strong>
                   <button
                     type="button"
+                    className="cart-line__remove"
                     disabled={Boolean(busyId)}
                     onClick={() => void remove(item.id, item.productId, item.skuId)}
                   >
                     حذف
                   </button>
+                  {busyId === item.id && (
+                    <span className="cart-line__busy" role="status">
+                      در حال به‌روزرسانی…
+                    </span>
+                  )}
                 </div>
               </li>
             ))}
@@ -159,10 +193,16 @@ export function CartPage() {
           </aside>
         </div>
       ) : (
-        <div className="empty-state">
-          <h2>سبد خرید خالی است</h2>
-          <a href="/search">مشاهده محصولات</a>
-        </div>
+        <EmptyState
+          title="سبد خرید خالی است"
+          action={
+            <a className="ui-button" href="/search">
+              مشاهده محصولات
+            </a>
+          }
+        >
+          <p>برای ادامه خرید، یک محصول به سبد اضافه کنید.</p>
+        </EmptyState>
       )}
     </section>
   );

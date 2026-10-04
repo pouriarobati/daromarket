@@ -85,7 +85,65 @@
   gap: 0.5rem;
 }
 .cart-line__issue {
-  color: #a33;
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.cart-quantity {
+  display: inline-grid;
+  grid-template-columns:
+    var(--control-min-block-size) minmax(var(--control-min-block-size), auto)
+    var(--control-min-block-size);
+  min-block-size: var(--control-min-block-size);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.cart-quantity__button {
+  display: grid;
+  min-inline-size: var(--control-min-block-size);
+  min-block-size: var(--control-min-block-size);
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 1.2rem;
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+.cart-quantity__button:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+.cart-quantity__button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.cart-quantity__value {
+  display: grid;
+  min-inline-size: 2.75rem;
+  place-items: center;
+  border-inline: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-strong);
+}
+.cart-line__remove {
+  min-block-size: var(--control-min-block-size);
+  padding-inline: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  cursor: pointer;
+}
+.cart-line__remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.cart-line__busy {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
 }
 .cart-summary {
   display: grid;
@@ -115,7 +173,7 @@
 .checkout-form input,
 .checkout-form textarea {
   width: 100%;
-  min-height: 44px;
+  min-block-size: var(--control-min-block-size);
 }
 .checkout-form__actions {
   display: flex;
@@ -215,8 +273,13 @@
     justify-content: center;
     text-align: center;
   }
-  .purchase-progress li > span:last-child {
-    display: none;
+  .purchase-progress__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .checkout-form__actions .ui-button,
   .cart-summary .ui-button {
