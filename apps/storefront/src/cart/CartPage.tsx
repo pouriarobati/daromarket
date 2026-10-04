@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import type { components } from '@daromarket/api-client';
 import { readCart, removeItem, setQuantity, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
@@ -19,7 +20,7 @@ function toman(irr: string | null): string {
 function issueLabel(issue: components['schemas']['CartIssueCode'] | null): string {
   if (issue === 'insufficient_inventory') return 'موجودی کافی نیست';
   if (issue === 'unpriced') return 'قیمت در دسترس نیست';
-  if (issue === 'sku_unavailable') return 'SKU در دسترس نیست';
+  if (issue === 'sku_unavailable') return 'گزینه این محصول در دسترس نیست';
   if (issue === 'product_inactive') return 'محصول در دسترس نیست';
   return '';
 }
@@ -141,13 +142,9 @@ export function CartPage() {
                       aria-label={`کم کردن تعداد ${item.title}`}
                       onClick={() => void quantity(item.id, item.quantity - 1)}
                     >
-                      −
+                      <Minus aria-hidden="true" />
                     </button>
-                    <output
-                      className="cart-quantity__value"
-                      aria-live="polite"
-                      aria-atomic="true"
-                    >
+                    <output className="cart-quantity__value" aria-live="polite" aria-atomic="true">
                       {new Intl.NumberFormat('fa-IR').format(item.quantity)}
                     </output>
                     <button
@@ -157,7 +154,7 @@ export function CartPage() {
                       aria-label={`اضافه کردن تعداد ${item.title}`}
                       onClick={() => void quantity(item.id, item.quantity + 1)}
                     >
-                      +
+                      <Plus aria-hidden="true" />
                     </button>
                   </div>
                   <strong>{toman(item.lineSubtotalIrr)}</strong>
@@ -167,7 +164,8 @@ export function CartPage() {
                     disabled={Boolean(busyId)}
                     onClick={() => void remove(item.id, item.productId, item.skuId)}
                   >
-                    حذف
+                    <Trash2 aria-hidden="true" />
+                    <span>حذف</span>
                   </button>
                   {busyId === item.id && (
                     <span className="cart-line__busy" role="status">
@@ -179,10 +177,15 @@ export function CartPage() {
             ))}
           </ul>
           <aside className="cart-summary">
-            <h2>خلاصه سفارش</h2>
-            <p>
-              جمع کالاها <strong>{toman(cart.subtotalIrr)}</strong>
-            </p>
+            <div className="cart-summary__heading">
+              <h2>خلاصه سفارش</h2>
+              <span>{new Intl.NumberFormat('fa-IR').format(totalCartQuantity(cart))} کالا</span>
+            </div>
+            <div className="cart-summary__total">
+              <span>جمع کالاها</span>
+              <strong>{toman(cart.subtotalIrr)}</strong>
+            </div>
+            <p className="cart-summary__shipping">هزینه و زمان ارسال در مرحله بعد مشخص می‌شود.</p>
             {cart.issues.length ? (
               <p className="cart-line__issue">برای ادامه، خطاهای سبد خرید را برطرف کنید.</p>
             ) : (

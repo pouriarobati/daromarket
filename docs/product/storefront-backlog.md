@@ -282,6 +282,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-020 — Cart visual redesign V2
 
+- **Status:** Implemented; see [Storefront Cart Visual Redesign V2](../implementation/storefront-cart-v2.md).
 - **Priority:** P1.
 - **Requirement:** refine Cart line density, imagery, quantity/remove actions, summary hierarchy and empty/error/loading states.
 - **Requirement:** keep Cart semantics and shared quantity state unchanged.
