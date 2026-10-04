@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useStorefrontFeatures } from '../config/FeatureFlags.tsx';
 import { StorefrontCommerceError } from './client.ts';
 import { hydrateCartState, mutateSkuQuantity, skuQuantity, useCartState } from './state.ts';
@@ -75,7 +76,7 @@ export function AddToCart({
             aria-label={quantity === 1 ? 'حذف از سبد خرید' : 'کاهش تعداد'}
             onClick={() => void mutate('decrement')}
           >
-            {quantity === 1 ? '×' : '−'}
+            {quantity === 1 ? <Trash2 aria-hidden="true" /> : <Minus aria-hidden="true" />}
           </button>
           <output className="cart-action__quantity" aria-live="polite" aria-atomic="true">
             {new Intl.NumberFormat('fa-IR').format(quantity)}
@@ -87,7 +88,7 @@ export function AddToCart({
             aria-label="افزایش تعداد"
             onClick={() => void mutate('increment')}
           >
-            +
+            <Plus aria-hidden="true" />
           </button>
         </div>
       ) : (

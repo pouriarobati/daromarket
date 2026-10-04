@@ -207,18 +207,104 @@
   background: var(--color-success-surface);
 }
 .ui-loading {
+  display: inline-flex;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text-secondary);
+  font-size: var(--type-caption);
+}
+.ui-loading__spinner {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex: none;
+  border: 2px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
+  border-block-start-color: var(--color-brand);
+  border-radius: 50%;
+  animation: ui-spin 700ms linear infinite;
 }
 .ui-skeleton {
+  position: relative;
   display: block;
   max-inline-size: 100%;
+  overflow: hidden;
   border-radius: var(--radius-small);
   background: var(--color-surface-subtle);
-  /* Static by design: stable geometry, no shimmer or essential animation. */
+}
+.ui-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  translate: 110% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface) 76%, transparent),
+    transparent
+  );
+  animation: ui-skeleton-sweep 1.25s var(--ease-standard) infinite;
+}
+.ui-empty-state {
+  max-inline-size: 42rem;
+  justify-items: center;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-overlay);
+  background: var(--color-surface);
+  text-align: center;
+}
+.ui-empty-state > h2,
+.ui-empty-state > h3,
+.ui-empty-state__body > * {
+  margin-block: 0;
+}
+.ui-empty-state__body {
+  color: var(--color-text-muted);
+  line-height: 1.9;
+}
+.ui-empty-state__action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.ui-alert,
+.ui-loading,
+.ui-empty-state {
+  animation: ui-feedback-in var(--motion-standard) var(--ease-standard) both;
+}
+@keyframes ui-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes ui-skeleton-sweep {
+  to {
+    translate: -110% 0;
+  }
+}
+@keyframes ui-feedback-in {
+  from {
+    opacity: 0;
+    translate: 0 0.2rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-button {
+  .ui-button,
+  .ui-input {
     transition: none;
+  }
+  .ui-loading__spinner,
+  .ui-skeleton::after,
+  .ui-alert,
+  .ui-loading,
+  .ui-empty-state {
+    animation: none;
   }
 }

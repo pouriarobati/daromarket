@@ -21,8 +21,9 @@ export function Alert({
 
 export function LoadingIndicator({ label }: { label: string }) {
   return (
-    <span role="status" className="ui-loading">
-      {label}
+    <span role="status" className="ui-loading" aria-live="polite">
+      <span className="ui-loading__spinner" aria-hidden="true" />
+      <span>{label}</span>
     </span>
   );
 }
@@ -45,10 +46,10 @@ type StateProps = {
 export function EmptyState({ title, children, action, headingLevel = 2 }: StateProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <div className="ui-stack">
+    <div className="ui-stack ui-empty-state">
       <Heading>{title}</Heading>
-      <div>{children}</div>
-      {action}
+      <div className="ui-empty-state__body">{children}</div>
+      {action && <div className="ui-empty-state__action">{action}</div>}
     </div>
   );
 }

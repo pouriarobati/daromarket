@@ -298,6 +298,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-022 — Storefront micro-interactions and feedback system
 
+- **Status:** Implemented; see [Storefront Micro-interactions and Feedback V2](../implementation/storefront-feedback-v2.md).
 - **Priority:** P2.
 - **Requirement:** define restrained loading, success, error, add-to-cart, quantity and transition feedback using shared motion/feedback primitives.
 - **Requirement:** respect reduced-motion and avoid decorative animation that delays commerce actions.

@@ -208,8 +208,10 @@ body {
 }
 
 .cart-action__stepper-button {
+  display: grid;
   min-inline-size: 2.75rem;
   min-block-size: var(--control-min-block-size);
+  place-items: center;
   border: 0;
   background: var(--color-trust-surface);
   color: var(--color-brand);
@@ -217,6 +219,15 @@ body {
   font: inherit;
   font-size: 1.15rem;
   font-weight: var(--weight-strong);
+  transition:
+    background-color var(--motion-feedback) var(--ease-standard),
+    color var(--motion-feedback) var(--ease-standard);
+}
+
+.cart-action__stepper-button svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  stroke-width: 2;
 }
 
 .cart-action__stepper-button:hover:not(:disabled) {
