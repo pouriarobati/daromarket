@@ -2,13 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { components } from '@daromarket/api-client';
-import {
-  addSku,
-  readCartIfPresent,
-  removeItem,
-  setQuantity,
-  StorefrontCommerceError,
-} from './client.ts';
+import { addSku, readCartIfPresent, removeItem, setQuantity } from './client.ts';
 
 type Cart = components['schemas']['CartView'];
 
@@ -113,9 +107,10 @@ export function mutateSkuQuantity(
       publishCart(next);
       return next;
     } catch (error) {
-      if (error instanceof StorefrontCommerceError && error.code === 'PreconditionFailed') {
-        await refreshCartState().catch(() => null);
-      }
+      // A lost response can hide a committed mutation. Re-read without replaying it.
+      // An already pending read may predate that mutation, so wait for a fresh read.
+      await refreshPromise?.catch(() => null);
+      await refreshCartState().catch(() => null);
       throw error;
     }
   });

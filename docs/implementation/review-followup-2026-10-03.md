@@ -57,3 +57,11 @@ The E2E harness was reconciled with main's visible accordion controls, current a
 Added regression coverage: PDP/Cart/Order promotion consistency; campaign retirement invalidating a quote; successful order replay with ownership enforcement; starting the next cart; redacted search storage; constant Job/Audit query count across page sizes; stale read versus cart mutation; feature toggle validation. Browser coverage extends the existing real-commerce flow with quantity/badge synchronization and mobile Cart media/overflow checks.
 
 No production credentials, real payment capture, destructive data reset, or production migration is performed. The final browser run used pinned Linux Playwright Chromium 153.0.8010.12. Cross-engine, real-device, assistive-technology and human pixel approval are not established.
+
+## Completion recheck ? 2026-10-04
+
+Remote main was verified at `44c2d0c`, matching the clean local checkout. A remaining recovery gap was found in shared SKU quantity mutations: a committed mutation with a lost response left the visible cart stale. All mutation failures now trigger an authoritative read, without replaying the mutation. An existing pending read is drained first so recovery does not reuse a pre-mutation request. Recovery failure preserves the last confirmed cart and original error.
+
+Pinned Node 24.21.0 and pnpm 12.3.4 were verified. Storefront tests passed 65/65, including lost-response reconciliation and unavailable-recovery regressions; Storefront lint, typecheck, changed-code formatting and repository integrity passed. The sandbox initially denied Node test-worker spawning (EPERM); the unchanged test command passed with approved execution outside that sandbox. No database/API contract changed. The previous complete Linux gate remains dated 2026-10-03; this bounded follow-up does not claim a new full-system gate.
+
+The original correctness/privacy/query fixes and their publication were confirmed. The full SF-BL-002 assignment/exposure framework is still a separate incomplete backlog item; no active experiment, historical-data purge, ranking formula or production deployment is claimed by this recheck.

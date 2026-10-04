@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 2026-10-03.
+Updated: 2026-10-04.
 
 ## Current Phase
+
+Completion recheck (2026-10-04): prior main publication verified; shared SKU mutation recovery now reconciles lost responses without replay. Storefront regression tests pass 65/65. See the dated [review follow-up](implementation/review-followup-2026-10-03.md#completion-recheck--2026-10-04); incomplete experiment and production gates remain explicit.
 
 Current follow-up: [2026-10-03 review implementation](implementation/review-followup-2026-10-03.md). Checkout pricing/retry/cart lifecycle, search analytics minimization and operations query batching are implemented, with the complete Linux `pnpm check` passing on 2026-10-03. Implementation merge `05e6dea` is published on `origin/main`; this status update follows the push. Main's Cart presentation/quantity synchronization, responsive discovery and newer Admin work are retained. Feature Flags have a bounded server-configured quantity-control toggle; no A/B experiment or production rollout is active. The Phase 45 account below is preserved historical context.
 
