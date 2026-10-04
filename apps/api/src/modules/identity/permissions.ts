@@ -43,6 +43,8 @@ export const permissions = [
   'operations.jobs.manage',
   'feature_flag.read',
   'feature_flag.manage',
+  'catalog.ranking.read',
+  'catalog.ranking.manage',
 ] as const;
 export type Capability = (typeof permissions)[number];
 export const roleTemplates: Record<string, readonly Capability[]> = {
@@ -58,6 +60,8 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
       'catalog.brand.manage',
       'catalog.attribute.read',
       'catalog.attribute.manage',
+      'catalog.ranking.read',
+      'catalog.ranking.manage',
       'media.read',
       'media.upload',
       'media.manage',

@@ -60,6 +60,7 @@ export const category: S['CategoryPage'] = {
     values: [{ brandId: navigation.brands[0]!.id, name: navigation.brands[0]!.name, count: 2 }],
   },
   evaluatedAt,
+  rankingVersion: null,
   pageInfo: { page: 1, pageSize: 24, total: 2, pageCount: 2 },
   seo: {
     routeId: 'category-route',

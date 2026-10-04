@@ -90,6 +90,7 @@ export async function brandProductIds(
 
 export async function categoryProductIds(
   tx: TransactionContext,
+  rankingCategoryId: string,
   categoryIds: string[],
   page: number,
   pageSize: number,
@@ -99,8 +100,10 @@ export async function categoryProductIds(
   total: number;
   ids: string[];
   brandCounts: Array<{ brandId: string; count: number }>;
+  rankingVersion: string | null;
 }> {
-  if (!categoryIds.length) return { total: 0, ids: [], brandCounts: [] };
+  if (!categoryIds.length)
+    return { total: 0, ids: [], brandCounts: [], rankingVersion: null };
   const baseWhere = sql`p.active and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
   const where = brandId ? sql`${baseWhere} and p.brand_id=${brandId}` : baseWhere;
   const total = (
@@ -116,6 +119,21 @@ export async function categoryProductIds(
       group by p.brand_id order by p.brand_id limit 101`.execute(tx)
   ).rows;
   if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
+  const ranking =
+    sort === undefined
+      ? (
+          await sql<{ id: string; version: string }>`
+            select id,version::text
+            from category_ranking_revision
+            where category_id=${rankingCategoryId} and state='active'
+            limit 1
+          `.execute(tx)
+        ).rows[0]
+      : undefined;
+  const rankingJoin = ranking
+    ? sql`left join category_ranking_score category_rank
+        on category_rank.revision_id=${ranking.id} and category_rank.product_id=p.id`
+    : sql``;
   const priceJoin =
     sort === 'priceAsc' || sort === 'priceDesc'
       ? sql`left join lateral (
@@ -146,11 +164,13 @@ export async function categoryProductIds(
           ? sql`p.created_at desc,p.id desc`
           : sort === 'bestSelling'
             ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
-            : sql`p.updated_at desc,p.id desc`;
+            : ranking
+              ? sql`category_rank.rank asc nulls last,p.updated_at desc,p.id desc`
+              : sql`p.updated_at desc,p.id desc`;
   const ids = (
     await sql<{
       id: string;
-    }>`select p.id from product p ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
+    }>`select p.id from product p ${rankingJoin} ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
       tx,
     )
   ).rows.map((r) => r.id);
@@ -158,6 +178,7 @@ export async function categoryProductIds(
     total,
     ids,
     brandCounts: brandRows.map((row) => ({ brandId: row.brand_id, count: row.count })),
+    rankingVersion: ranking?.version ?? null,
   };
 }
 export async function affectedProducts(

@@ -52,6 +52,7 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
     ],
   },
   evaluatedAt,
+  rankingVersion: null,
   pageInfo: { page: 1, pageSize: 24, total: 5, pageCount: 2 },
   seo: {
     routeId: 'category-route',

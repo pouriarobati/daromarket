@@ -660,8 +660,9 @@ export async function categoryPage(
   const route = await ownerRoute(tx, 'category', id);
   if (!route) throw new DomainError('ResourceNotFound');
   const selected = await selectedBrand(tx, brandId);
-  const { total, ids, brandCounts } = await catalog.categoryProductIds(
+  const { total, ids, brandCounts, rankingVersion } = await catalog.categoryProductIds(
       tx,
+      id,
       await descendants(tx, id),
       page,
       pageSize,
@@ -684,6 +685,7 @@ export async function categoryPage(
     items,
     pageInfo: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) },
     evaluatedAt: await now(tx),
+    rankingVersion,
     category: { id, name: category.name },
     breadcrumb: await breadcrumb(tx, id),
     facets: [],

@@ -52,6 +52,7 @@ import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
+import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
@@ -109,6 +110,26 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.category-ranking.status':
+        return { body: await categoryRanking.status(tx, id) };
+      case 'admin.category-ranking.create':
+        return {
+          body: await categoryRanking.createRevision(
+            tx,
+            actor,
+            id,
+            input('CategoryRankingCreate'),
+          ),
+        };
+      case 'admin.category-ranking.activate':
+        return {
+          body: await categoryRanking.activateRevision(
+            tx,
+            actor,
+            id,
+            input('CategoryRankingActivate'),
+          ),
+        };
       case 'admin.feature-flag.list':
         return { body: await featureFlags.listFlags(tx) };
       case 'admin.feature-flag.get':

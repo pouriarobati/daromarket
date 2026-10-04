@@ -731,5 +731,17 @@ export const operationRoutes = {
   "storefront.feature-flags.evaluate": {
     "method": "GET",
     "path": "/api/v1/storefront/feature-flags"
+  },
+  "admin.category-ranking.status": {
+    "method": "GET",
+    "path": "/api/v1/admin/categories/{id}/ranking"
+  },
+  "admin.category-ranking.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/categories/{id}/ranking"
+  },
+  "admin.category-ranking.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/category-rankings/{id}/activate"
   }
 } as const;
