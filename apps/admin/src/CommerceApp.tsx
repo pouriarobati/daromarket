@@ -678,13 +678,20 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
 function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: string[] }) {
   const navigate = useNavigate();
   const [value, setValue] = useState<S['CategoryAdmin']>();
+  const [ranking, setRanking] = useState<S['CategoryRankingStatus']>();
   const [error, setError] = useState('');
+  const [rankingError, setRankingError] = useState('');
   const canManage = caps.includes('catalog.category.manage');
+  const canReadRanking = caps.includes('catalog.ranking.read');
   useEffect(() => {
     void api
       .call('admin.category.get', { params: { id } })
       .then(setValue, () => setError('دریافت کتگوری انجام نشد.'));
-  }, [id]);
+    if (canReadRanking)
+      void api
+        .call('admin.category-ranking.status', { params: { id } })
+        .then(setRanking, () => setRankingError('دریافت وضعیت رتبه‌بندی انجام نشد.'));
+  }, [id, canReadRanking]);
   if (!value) return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت…'}</p>;
   return (
     <>
@@ -769,6 +776,78 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
             </p>
           </ActionForm>
         </>
+      )}
+
+      {canReadRanking && (
+        <section className="panel-card" aria-labelledby="category-ranking-heading">
+          <div className="panel-card__heading">
+            <div>
+              <h2 id="category-ranking-heading">پیش‌نمایش رتبه‌بندی محصولات</h2>
+              <p>
+                این بخش فقط خروجی نسخه فعال رتبه‌بندی را نمایش می‌دهد. وزن‌ها و فرمول در پنل حدس زده
+                نمی‌شوند و تا زمانی که فرمول مصوب تولید نشده باشد، ترتیب پیش‌فرض فروشگاه بدون ranking
+                فعال باقی می‌ماند.
+              </p>
+            </div>
+          </div>
+          {rankingError && <p role="alert">{rankingError}</p>}
+          {!ranking && !rankingError ? (
+            <p role="status">در حال دریافت وضعیت رتبه‌بندی…</p>
+          ) : ranking?.activeRevision ? (
+            <>
+              <div className="metric-grid">
+                <article className="metric-card">
+                  <p>نسخه فعال</p>
+                  <strong>{ranking.activeRevision.version}</strong>
+                  <small>{ranking.activeRevision.formulaVersion}</small>
+                </article>
+                <article className="metric-card">
+                  <p>تعداد امتیازها</p>
+                  <strong>{new Intl.NumberFormat('fa-IR').format(ranking.activeRevision.scoreCount)}</strong>
+                  <small>
+                    Snapshot:{' '}
+                    {new Intl.DateTimeFormat('fa-IR', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }).format(new Date(ranking.activeRevision.sourceSnapshotAt))}
+                  </small>
+                </article>
+              </div>
+              <div className="data-table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>رتبه</th>
+                      <th>محصول</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ranking.preview.map((item) => (
+                      <tr key={item.productId}>
+                        <td>{new Intl.NumberFormat('fa-IR').format(item.rank)}</td>
+                        <td>{item.title}</td>
+                        <td dir="ltr">{item.score}</td>
+                      </tr>
+                    ))}
+                    {!ranking.preview.length && (
+                      <tr>
+                        <td colSpan={3} className="table-empty">
+                          نسخه فعال امتیاز قابل نمایش ندارد.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <div className="empty-state">
+              هنوز نسخه فعال رتبه‌بندی برای این کتگوری وجود ندارد. تا زمان دریافت فرمول مصوب، ترتیب
+              fallback فعلی استفاده می‌شود.
+            </div>
+          )}
+        </section>
       )}
     </>
   );
