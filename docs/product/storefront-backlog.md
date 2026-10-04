@@ -330,6 +330,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-026 — Hybrid Load More PLP navigation
 
+- **Status:** Implemented; see [Storefront Hybrid Load More Navigation](../implementation/storefront-hybrid-load-more.md).
 - **Priority:** P2.
 - **Recommendation:** progressive/load-more UX with durable page URLs/history instead of pure opaque infinite scroll.
 - **Requirement:** preserve SEO pagination, back-navigation restoration and accessibility.

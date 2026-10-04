@@ -31,6 +31,12 @@ let sitemapFails = false;
 let emptyNavigation = false;
 let emptyCategory = false;
 const facetBrandId = '00000000-0000-4000-8000-000000000099';
+const categoryPageTwoProduct = {
+  ...category.items[0],
+  id: 'product-2',
+  title: 'محصول آزمایشی صفحه دوم',
+  path: '/product-2/',
+};
 const homepageNavigation = {
   ...navigation,
   categories: [
@@ -146,7 +152,7 @@ const api = createServer((req, res) => {
         brandFacet: {
           values: [{ brandId: facetBrandId, name: 'برند فیلتر', count: 2 }],
         },
-        items: emptyCategory ? [] : category.items,
+        items: emptyCategory ? [] : page === 1 ? category.items : [categoryPageTwoProduct],
         pageInfo: emptyCategory
           ? { ...category.pageInfo, page: 1, total: 0, pageCount: 0 }
           : { ...category.pageInfo, page },
@@ -480,6 +486,44 @@ try {
   assert.equal(
     await page.locator('link[rel=canonical]').getAttribute('href'),
     origin + '/category/',
+  );
+
+  await page.locator('.progressive-pagination a[rel=next]').click();
+  await page.locator('.product-card').nth(1).waitFor();
+  assert.equal(new URL(page.url()).pathname, '/category/');
+  assert.equal(new URL(page.url()).search, '?page=2');
+  assert.equal(await page.locator('.product-card').count(), 2);
+  assert.match(await page.locator('.progressive-pagination__progress').innerText(), /۲ از ۲ محصول/);
+  assert.equal(await page.locator('.progressive-pagination a[rel=next]').count(), 0);
+  assert.equal(
+    await page.locator('.progressive-pagination a[rel=prev]').getAttribute('href'),
+    '/category/',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?page=2',
+  );
+  assert.match(await page.getByRole('status').last().innerText(), /صفحه ۲ بارگذاری شد/);
+
+  await page.goBack();
+  await page.waitForURL(origin + '/category/');
+  assert.equal(await page.locator('.product-card').count(), 1);
+  assert.equal(
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
+    '/category/?page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/',
+  );
+
+  await page.goForward();
+  await page.waitForURL(origin + '/category/?page=2');
+  await page.locator('.product-card').nth(1).waitFor();
+  assert.equal(await page.locator('.product-card').count(), 2);
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/category/?page=2',
   );
 
   await gotoPage(origin + '/category/?page=2');

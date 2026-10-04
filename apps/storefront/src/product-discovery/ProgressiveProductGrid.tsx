@@ -54,6 +54,15 @@ type Entry = {
   position: number;
 };
 
+type ProgressiveHistory = {
+  key: string;
+  basePage: number;
+  page: number;
+  scrollY: number;
+};
+
+const progressiveHistoryKey = '__daromarketProgressive';
+
 function hrefForPage(baseHref: string, page: number): string {
   const url = new URL(baseHref, 'https://daromarket.local');
   if (page <= 1) url.searchParams.delete('page');
@@ -88,6 +97,57 @@ function initialEntries(
     position: offset + index,
   }));
 }
+
+function currentHistoryState(): Record<string, unknown> {
+  const state: unknown = window.history.state;
+  return state && typeof state === 'object' ? (state as Record<string, unknown>) : {};
+}
+
+function readProgressiveHistory(state: unknown): ProgressiveHistory | null {
+  if (!state || typeof state !== 'object') return null;
+  const value = (state as Record<string, unknown>)[progressiveHistoryKey];
+  if (!value || typeof value !== 'object') return null;
+  const candidate = value as Record<string, unknown>;
+  return typeof candidate['key'] === 'string' &&
+    Number.isInteger(candidate['basePage']) &&
+    Number.isInteger(candidate['page']) &&
+    typeof candidate['scrollY'] === 'number'
+    ? {
+        key: candidate['key'],
+        basePage: candidate['basePage'] as number,
+        page: candidate['page'] as number,
+        scrollY: candidate['scrollY'],
+      }
+    : null;
+}
+
+function updateCanonical(href: string): void {
+  const absolute = new URL(href, window.location.origin).href;
+  for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'))
+    link.href = absolute;
+}
+
+function flattenPages(
+  pages: Map<number, Entry[]>,
+  basePage: number,
+  targetPage: number,
+): Entry[] | null {
+  const result: Entry[] = [];
+  const seen = new Set<string>();
+  for (let page = basePage; page <= targetPage; page += 1) {
+    const entries = pages.get(page);
+    if (!entries) return null;
+    for (let index = 0; index < entries.length; index += 1) {
+      const entry = entries[index]!;
+      const key = productKey(entry.product, `page-${page}-product-${index}`);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(entry);
+    }
+  }
+  return result;
+}
+
 async function fetchPage(source: Source, page: number, signal: AbortSignal) {
   const client = browserCommerceClient();
 
@@ -157,17 +217,75 @@ export function ProgressiveProductGrid({
   const [resolvedTotal, setResolvedTotal] = useState(total);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [announcement, setAnnouncement] = useState('');
   const controllerRef = useRef<AbortController | null>(null);
+  const pageEntriesRef = useRef<Map<number, Entry[]>>(new Map());
+  const historyKey = useMemo(() => hrefForPage(pageHref, 1), [pageHref]);
 
   useEffect(() => {
     controllerRef.current?.abort();
-    setEntries(initialEntries(initialItems, initialRequestId, initialPage, pageSize));
+    const initial = initialEntries(initialItems, initialRequestId, initialPage, pageSize);
+    pageEntriesRef.current = new Map([[initialPage, initial]]);
+    setEntries(initial);
     setCurrentPage(initialPage);
     setResolvedPageCount(pageCount);
     setResolvedTotal(total);
     setLoading(false);
     setError('');
+    setAnnouncement('');
   }, [initialItems, initialRequestId, initialPage, pageCount, pageSize, pageHref, total]);
+
+  useEffect(() => {
+    const writeCurrentState = (page: number, scrollY: number, mode: 'replace' | 'push') => {
+      const state = {
+        ...currentHistoryState(),
+        [progressiveHistoryKey]: {
+          key: historyKey,
+          basePage: initialPage,
+          page,
+          scrollY,
+        } satisfies ProgressiveHistory,
+      };
+      const href = hrefForPage(pageHref, page);
+      if (mode === 'push') window.history.pushState(state, '', href);
+      else window.history.replaceState(state, '', window.location.href);
+    };
+
+    writeCurrentState(currentPage, window.scrollY, 'replace');
+
+    const saveScroll = () => {
+      const marker = readProgressiveHistory(window.history.state);
+      if (!marker || marker.key !== historyKey) return;
+      writeCurrentState(marker.page, window.scrollY, 'replace');
+    };
+    const restore = (event: PopStateEvent) => {
+      const marker = readProgressiveHistory(event.state);
+      if (!marker || marker.key !== historyKey || marker.basePage !== initialPage) {
+        window.location.reload();
+        return;
+      }
+      const restored = flattenPages(pageEntriesRef.current, marker.basePage, marker.page);
+      if (!restored) {
+        window.location.reload();
+        return;
+      }
+      controllerRef.current?.abort();
+      setEntries(restored);
+      setCurrentPage(marker.page);
+      setLoading(false);
+      setError('');
+      setAnnouncement('');
+      updateCanonical(hrefForPage(pageHref, marker.page));
+      requestAnimationFrame(() => window.scrollTo({ top: marker.scrollY, behavior: 'auto' }));
+    };
+
+    window.addEventListener('pagehide', saveScroll);
+    window.addEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener('pagehide', saveScroll);
+      window.removeEventListener('popstate', restore);
+    };
+  }, [currentPage, historyKey, initialPage, pageHref]);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -183,7 +301,28 @@ export function ProgressiveProductGrid({
   const nextPage = currentPage + 1;
   const hasNext = nextPage <= resolvedPageCount;
   const nextHref = hasNext ? hrefForPage(pageHref, nextPage) : '';
-  const previousHref = initialPage > 1 ? hrefForPage(pageHref, Math.max(1, initialPage - 1)) : '';
+  const previousHref =
+    currentPage > initialPage
+      ? hrefForPage(pageHref, currentPage - 1)
+      : initialPage > 1
+        ? hrefForPage(pageHref, initialPage - 1)
+        : '';
+
+  function saveCurrentScroll(): void {
+    const marker = readProgressiveHistory(window.history.state);
+    if (!marker || marker.key !== historyKey) return;
+    window.history.replaceState(
+      {
+        ...currentHistoryState(),
+        [progressiveHistoryKey]: {
+          ...marker,
+          scrollY: window.scrollY,
+        } satisfies ProgressiveHistory,
+      },
+      '',
+      window.location.href,
+    );
+  }
 
   async function loadMore(event: MouseEvent<HTMLAnchorElement>) {
     if (modifierClick(event) || !hasNext || loading) return;
@@ -202,18 +341,35 @@ export function ProgressiveProductGrid({
         requestId,
         position: offset + index,
       }));
-      setEntries((current) => {
-        const seen = new Set(
-          current.map((entry, index) => productKey(entry.product, 'current-' + index)),
-        );
-        const unique = incoming.filter(
-          (entry, index) => !seen.has(productKey(entry.product, 'incoming-' + index)),
-        );
-        return [...current, ...unique];
-      });
-      setCurrentPage(response.body.pageInfo.page);
+      const loadedPage = response.body.pageInfo.page;
+      pageEntriesRef.current.set(loadedPage, incoming);
+      const flattened = flattenPages(pageEntriesRef.current, initialPage, loadedPage);
+      if (!flattened) throw new Error('Progressive page cache is incomplete');
+
+      saveCurrentScroll();
+      const href = hrefForPage(pageHref, loadedPage);
+      window.history.pushState(
+        {
+          ...currentHistoryState(),
+          [progressiveHistoryKey]: {
+            key: historyKey,
+            basePage: initialPage,
+            page: loadedPage,
+            scrollY: window.scrollY,
+          } satisfies ProgressiveHistory,
+        },
+        '',
+        href,
+      );
+      updateCanonical(href);
+
+      setEntries(flattened);
+      setCurrentPage(loadedPage);
       setResolvedPageCount(response.body.pageInfo.pageCount);
       setResolvedTotal(response.body.pageInfo.total);
+      setAnnouncement(
+        `صفحه ${new Intl.NumberFormat('fa-IR').format(loadedPage)} بارگذاری شد؛ ${new Intl.NumberFormat('fa-IR').format(flattened.length)} محصول نمایش داده می‌شود.`,
+      );
     } catch (reason) {
       if (controller.signal.aborted) return;
       setError(
@@ -229,7 +385,13 @@ export function ProgressiveProductGrid({
 
   return (
     <>
-      <ul className="product-grid" role="list">
+      <ul
+        className="product-grid"
+        role="list"
+        onClickCapture={(event) => {
+          if ((event.target as Element).closest('a[href]')) saveCurrentScroll();
+        }}
+      >
         {entries.map((entry, index) => (
           <li key={productKey(entry.product, 'product-' + index)}>
             <ProductCard
@@ -272,6 +434,9 @@ export function ProgressiveProductGrid({
               {error}
             </p>
           )}
+          <p className="ui-visually-hidden" role="status" aria-live="polite">
+            {announcement}
+          </p>
         </nav>
       )}
     </>
