@@ -2815,6 +2815,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/operations/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.operations.reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/operations/reconciliation/reservations/{id}/expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.operations.reconciliation.expireReservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5904,6 +5936,49 @@ export interface components {
         };
         BackInStockSubscriptionPage: {
             items: components["schemas"]["BackInStockSubscriptionView"][];
+        };
+        /** @enum {string} */
+        ReconciliationIssueCode: "stale_held_reservation" | "order_reservation_mismatch" | "paid_reservation_not_committed" | "unpaid_committed_reservation" | "payment_order_state_mismatch" | "payment_amount_mismatch" | "captured_attempt_payment_mismatch" | "inventory_reserved_balance_mismatch";
+        /** @enum {string} */
+        ReconciliationSeverity: "warning" | "error" | "critical";
+        /** @enum {string} */
+        ReconciliationRepairAction: "expire_reservation";
+        ReconciliationIssue: {
+            code: components["schemas"]["ReconciliationIssueCode"];
+            severity: components["schemas"]["ReconciliationSeverity"];
+            orderId: string | null;
+            orderNumber: string | null;
+            paymentId: string | null;
+            reservationId: string | null;
+            inventoryAccountId: string | null;
+            orderPaymentStatus: ("unpaid" | "authorized" | "paid" | "refund_pending" | "refunded" | "failed") | null;
+            paymentState: ("pending" | "authorized" | "captured" | "failed" | "refund_pending" | "refunded") | null;
+            reservationState: ("held" | "committed" | "released" | "expired" | "restored") | null;
+            orderTotalIrr: string | null;
+            paymentAmountIrr: string | null;
+            reservedQuantity: string | null;
+            expectedReservedQuantity: string | null;
+            repairAction: components["schemas"]["ReconciliationRepairAction"] | null;
+            /** Format: date-time */
+            detectedAt: string;
+        };
+        ReconciliationIssueCount: {
+            code: components["schemas"]["ReconciliationIssueCode"];
+            count: number;
+        };
+        ReconciliationReport: {
+            total: number;
+            critical: number;
+            error: number;
+            warning: number;
+            counts: components["schemas"]["ReconciliationIssueCount"][];
+            items: components["schemas"]["ReconciliationIssue"][];
+        };
+        ReconciliationRepairResult: {
+            /** Format: uuid */
+            reservationId: string;
+            /** @enum {string} */
+            state: "expired";
         };
     };
     responses: never;
@@ -29883,6 +29958,138 @@ export interface operations {
             };
             /** @description Safe Problem Details */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.operations.reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationReport"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.operations.reconciliation.expireReservation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconciliationRepairResult"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

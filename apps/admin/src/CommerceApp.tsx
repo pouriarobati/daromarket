@@ -86,6 +86,11 @@ const CatalogDataQualityCenter = lazy(() =>
     default: module.CatalogDataQualityCenter,
   })),
 );
+const ReconciliationDashboard = lazy(() =>
+  import('./operations/ReconciliationDashboard.js').then((module) => ({
+    default: module.ReconciliationDashboard,
+  })),
+);
 const SeoControlCenter = lazy(() =>
   import('./seo/SeoControlCenter.js').then((module) => ({
     default: module.SeoControlCenter,
@@ -228,6 +233,8 @@ export function CommerceApp() {
       <ImportExportCenter capabilities={session.capabilities} />
     ) : location.pathname === '/operations/data-quality' ? (
       <CatalogDataQualityCenter />
+    ) : location.pathname === '/operations/reconciliation' ? (
+      <ReconciliationDashboard capabilities={session.capabilities} />
     ) : location.pathname === '/seo' ? (
       <SeoControlCenter capabilities={session.capabilities} />
     ) : location.pathname === '/inventory/ledger' ? (

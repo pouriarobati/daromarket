@@ -843,5 +843,13 @@ export const operationRoutes = {
   "admin.feature-flag.experiment.report": {
     "method": "GET",
     "path": "/api/v1/admin/feature-flags/{id}/experiment/report"
+  },
+  "admin.operations.reconciliation": {
+    "method": "GET",
+    "path": "/api/v1/admin/operations/reconciliation"
+  },
+  "admin.operations.reconciliation.expireReservation": {
+    "method": "POST",
+    "path": "/api/v1/admin/operations/reconciliation/reservations/{id}/expire"
   }
 } as const;

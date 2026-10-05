@@ -32372,6 +32372,172 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/admin/operations/reconciliation": {
+      "get": {
+        "operationId": "admin.operations.reconciliation",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "order.read",
+          "payment.read",
+          "inventory.read"
+        ],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/operations/reconciliation/reservations/{id}/expire": {
+      "post": {
+        "operationId": "admin.operations.reconciliation.expireReservation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationRepairResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "order.read",
+          "inventory.adjust"
+        ],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -48516,6 +48682,312 @@ export const document = {
         },
         "required": [
           "items"
+        ]
+      },
+      "ReconciliationIssueCode": {
+        "type": "string",
+        "enum": [
+          "stale_held_reservation",
+          "order_reservation_mismatch",
+          "paid_reservation_not_committed",
+          "unpaid_committed_reservation",
+          "payment_order_state_mismatch",
+          "payment_amount_mismatch",
+          "captured_attempt_payment_mismatch",
+          "inventory_reserved_balance_mismatch"
+        ]
+      },
+      "ReconciliationSeverity": {
+        "type": "string",
+        "enum": [
+          "warning",
+          "error",
+          "critical"
+        ]
+      },
+      "ReconciliationRepairAction": {
+        "type": "string",
+        "enum": [
+          "expire_reservation"
+        ]
+      },
+      "ReconciliationIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReconciliationIssueCode"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/ReconciliationSeverity"
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventoryAccountId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderPaymentStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unpaid",
+                  "authorized",
+                  "paid",
+                  "refund_pending",
+                  "refunded",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "authorized",
+                  "captured",
+                  "failed",
+                  "refund_pending",
+                  "refunded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservationState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "held",
+                  "committed",
+                  "released",
+                  "expired",
+                  "restored"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderTotalIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentAmountIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservedQuantity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedReservedQuantity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repairAction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReconciliationRepairAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detectedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "orderId",
+          "orderNumber",
+          "paymentId",
+          "reservationId",
+          "inventoryAccountId",
+          "orderPaymentStatus",
+          "paymentState",
+          "reservationState",
+          "orderTotalIrr",
+          "paymentAmountIrr",
+          "reservedQuantity",
+          "expectedReservedQuantity",
+          "repairAction",
+          "detectedAt"
+        ]
+      },
+      "ReconciliationIssueCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReconciliationIssueCode"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ]
+      },
+      "ReconciliationReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "critical": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warning": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationIssueCount"
+            }
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationIssue"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "critical",
+          "error",
+          "warning",
+          "counts",
+          "items"
+        ]
+      },
+      "ReconciliationRepairResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "reservationId",
+          "state"
         ]
       }
     },

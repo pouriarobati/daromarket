@@ -447,6 +447,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-041 — Payment/Order/Inventory reconciliation dashboard
 
+- **Status:** Implemented; see [Payment / Order / Inventory Reconciliation](../implementation/payment-order-inventory-reconciliation.md).
 - **Priority:** P1.
 - **Requirement:** surface state divergence, reconciliation exceptions, stale reservations and provider/order mismatches without mutating state implicitly.
 - **Acceptance:** operations can trace each exception to authoritative records/audit and launch an explicit repair/reconcile action where permitted.

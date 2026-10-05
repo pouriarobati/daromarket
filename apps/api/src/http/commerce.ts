@@ -40,6 +40,7 @@ import {
 import { lockDiscovery, publicProductChanged, refreshProduct } from '../workflows/publication.js';
 import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
+import * as reconciliation from '../modules/operations/reconciliation.js';
 import * as adminAccess from '../modules/identity/admin-access.js';
 import * as reporting from '../modules/reporting/application.js';
 import * as checkoutFunnelReporting from '../modules/reporting/checkout-funnel.js';
@@ -386,6 +387,10 @@ export function registerCommerce(
         };
       case 'admin.order.note':
         return { body: await order.addOrderNote(tx, actor, id, input('OrderNoteWrite')) };
+      case 'admin.operations.reconciliation':
+        return { body: await reconciliation.reconciliationReport(tx) };
+      case 'admin.operations.reconciliation.expireReservation':
+        return { body: await reconciliation.expireReservationRepair(tx, actor, id) };
       case 'admin.dataExchange.productExport':
         return { body: await dataExchange.exportProducts(tx) };
       case 'admin.dataExchange.productImportPreview':

@@ -221,6 +221,24 @@ export async function releaseHeldReservation(
   await releaseReservation(tx, reservationId, 'released');
 }
 
+export async function expireHeldReservation(
+  tx: TransactionContext,
+  reservationId: string,
+): Promise<void> {
+  const reservation = (
+    await sql<{ state: string; expires_at: Date }>`
+      select state,expires_at from inventory_reservation
+      where id=${reservationId} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!reservation) throw new DomainError('ResourceNotFound');
+  if (reservation.state !== 'held' || reservation.expires_at.getTime() > Date.now())
+    throw new DomainError('InvalidStateTransition', {
+      reasonCode: 'ReservationNotExpiredHeld',
+    });
+  await releaseReservation(tx, reservationId, 'expired');
+}
+
 export async function commitHeldReservation(
   tx: TransactionContext,
   reservationId: string,

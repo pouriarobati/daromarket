@@ -27,6 +27,7 @@ function FoundationRoute() {
 const commerceRoutes = [
   '/',
   '/operations/import-export',
+  '/operations/reconciliation',
   '/operations/audit',
   '/seo',
   '/inventory/ledger',

@@ -225,12 +225,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "catalog.product.read",
-          "pricing.read",
-          "inventory.read",
-          "seo.read"
-        ],
+        "x-capabilities": ["catalog.product.read", "pricing.read", "inventory.read", "seo.read"],
         "x-if-match": false,
         "security": [
           {
@@ -244,11 +239,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "enum": [
-                1,
-                7,
-                30
-              ],
+              "enum": [1, 7, 30],
               "default": 7
             }
           },
@@ -282,12 +273,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "all",
-                "mobile",
-                "tablet",
-                "desktop"
-              ],
+              "enum": ["all", "mobile", "tablet", "desktop"],
               "default": "all"
             }
           },
@@ -19172,13 +19158,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "all",
-                "product",
-                "category",
-                "brand",
-                "redirect"
-              ]
+              "enum": ["all", "product", "category", "brand", "redirect"]
             }
           },
           {
@@ -19335,9 +19315,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "seo.read"
-        ],
+        "x-capabilities": ["seo.read"],
         "x-if-match": false,
         "security": [
           {
@@ -31258,12 +31236,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "catalog.product.read",
-          "pricing.read",
-          "inventory.read",
-          "seo.read"
-        ],
+        "x-capabilities": ["catalog.product.read", "pricing.read", "inventory.read", "seo.read"],
         "x-if-match": false,
         "security": [
           {
@@ -31277,11 +31250,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "enum": [
-                1,
-                7,
-                30
-              ],
+              "enum": [1, 7, 30],
               "default": 7
             }
           }
@@ -31291,9 +31260,7 @@
     "/api/v1/admin/feature-flags/{id}/experiment": {
       "get": {
         "operationId": "admin.feature-flag.experiment.get",
-        "x-capabilities": [
-          "feature_flag.read"
-        ],
+        "x-capabilities": ["feature_flag.read"],
         "parameters": [
           {
             "name": "id",
@@ -31425,9 +31392,7 @@
       },
       "post": {
         "operationId": "admin.feature-flag.experiment.create",
-        "x-capabilities": [
-          "feature_flag.manage"
-        ],
+        "x-capabilities": ["feature_flag.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -31572,9 +31537,7 @@
     "/api/v1/admin/feature-flags/{id}/experiment/activate": {
       "post": {
         "operationId": "admin.feature-flag.experiment.activate",
-        "x-capabilities": [
-          "feature_flag.manage"
-        ],
+        "x-capabilities": ["feature_flag.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -31709,9 +31672,7 @@
     "/api/v1/admin/feature-flags/{id}/experiment/close": {
       "post": {
         "operationId": "admin.feature-flag.experiment.close",
-        "x-capabilities": [
-          "feature_flag.manage"
-        ],
+        "x-capabilities": ["feature_flag.manage"],
         "x-if-match": true,
         "parameters": [
           {
@@ -31846,9 +31807,7 @@
     "/api/v1/admin/feature-flags/{id}/experiment/report": {
       "get": {
         "operationId": "admin.feature-flag.experiment.report",
-        "x-capabilities": [
-          "feature_flag.read"
-        ],
+        "x-capabilities": ["feature_flag.read"],
         "parameters": [
           {
             "name": "id",
@@ -31972,6 +31931,165 @@
             }
           }
         },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/operations/reconciliation": {
+      "get": {
+        "operationId": "admin.operations.reconciliation",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["order.read", "payment.read", "inventory.read"],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/operations/reconciliation/reservations/{id}/expire": {
+      "post": {
+        "operationId": "admin.operations.reconciliation.expireReservation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationRepairResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["order.read", "inventory.adjust"],
+        "x-if-match": false,
         "security": [
           {
             "staffCookie": []
@@ -43217,14 +43335,7 @@
       },
       "StorefrontRumMetric": {
         "type": "string",
-        "enum": [
-          "lcp",
-          "inp",
-          "cls",
-          "nav_ttfb",
-          "nav_dom_interactive",
-          "nav_load_complete"
-        ]
+        "enum": ["lcp", "inp", "cls", "nav_ttfb", "nav_dom_interactive", "nav_load_complete"]
       },
       "StorefrontRumRouteClass": {
         "type": "string",
@@ -43245,30 +43356,15 @@
       },
       "StorefrontRumDeviceClass": {
         "type": "string",
-        "enum": [
-          "mobile",
-          "tablet",
-          "desktop"
-        ]
+        "enum": ["mobile", "tablet", "desktop"]
       },
       "StorefrontRumNavigationType": {
         "type": "string",
-        "enum": [
-          "navigate",
-          "reload",
-          "back_forward",
-          "prerender",
-          "restore",
-          "unknown"
-        ]
+        "enum": ["navigate", "reload", "back_forward", "prerender", "restore", "unknown"]
       },
       "StorefrontRumRating": {
         "type": "string",
-        "enum": [
-          "good",
-          "needs_improvement",
-          "poor"
-        ]
+        "enum": ["good", "needs_improvement", "poor"]
       },
       "StorefrontRumSample": {
         "type": "object",
@@ -43344,9 +43440,7 @@
             }
           }
         },
-        "required": [
-          "samples"
-        ]
+        "required": ["samples"]
       },
       "StorefrontRumAccepted": {
         "type": "object",
@@ -43358,9 +43452,7 @@
             "maximum": 25
           }
         },
-        "required": [
-          "accepted"
-        ]
+        "required": ["accepted"]
       },
       "RumMetricSummary": {
         "type": "object",
@@ -43397,12 +43489,7 @@
             ]
           }
         },
-        "required": [
-          "metric",
-          "sampleCount",
-          "p75",
-          "goodRatePct"
-        ]
+        "required": ["metric", "sampleCount", "p75", "goodRatePct"]
       },
       "RumBreakdownRow": {
         "type": "object",
@@ -43472,11 +43559,7 @@
         "properties": {
           "windowDays": {
             "type": "integer",
-            "enum": [
-              1,
-              7,
-              30
-            ]
+            "enum": [1, 7, 30]
           },
           "releases": {
             "type": "array",
@@ -43502,12 +43585,7 @@
             }
           }
         },
-        "required": [
-          "windowDays",
-          "releases",
-          "metrics",
-          "breakdown"
-        ]
+        "required": ["windowDays", "releases", "metrics", "breakdown"]
       },
       "StorefrontAnalyticsEvent": {
         "type": "object",
@@ -43721,11 +43799,7 @@
         "properties": {
           "windowDays": {
             "type": "integer",
-            "enum": [
-              1,
-              7,
-              30
-            ]
+            "enum": [1, 7, 30]
           },
           "stages": {
             "type": "array",
@@ -43739,28 +43813,15 @@
             "$ref": "#/components/schemas/CheckoutFunnelOutcomes"
           }
         },
-        "required": [
-          "windowDays",
-          "stages",
-          "outcomes"
-        ]
+        "required": ["windowDays", "stages", "outcomes"]
       },
       "FeatureFlagExperimentStatus": {
         "type": "string",
-        "enum": [
-          "draft",
-          "active",
-          "closed"
-        ]
+        "enum": ["draft", "active", "closed"]
       },
       "FeatureFlagExperimentOutcome": {
         "type": "string",
-        "enum": [
-          "add_to_cart",
-          "checkout_start",
-          "order_created",
-          "paid"
-        ]
+        "enum": ["add_to_cart", "checkout_start", "order_created", "paid"]
       },
       "FeatureFlagExperimentView": {
         "type": "object",
@@ -43860,9 +43921,7 @@
             ]
           }
         },
-        "required": [
-          "experiment"
-        ]
+        "required": ["experiment"]
       },
       "FeatureFlagExperimentCreate": {
         "type": "object",
@@ -43882,11 +43941,7 @@
             "maximum": 720
           }
         },
-        "required": [
-          "hypothesis",
-          "primaryOutcome",
-          "attributionHours"
-        ]
+        "required": ["hypothesis", "primaryOutcome", "attributionHours"]
       },
       "FeatureFlagExperimentArm": {
         "type": "object",
@@ -43906,20 +43961,11 @@
             "maximum": 100
           }
         },
-        "required": [
-          "exposures",
-          "outcomes",
-          "conversionRatePct"
-        ]
+        "required": ["exposures", "outcomes", "conversionRatePct"]
       },
       "FeatureFlagExperimentReportReason": {
         "type": "string",
-        "enum": [
-          "ok",
-          "contract_not_active",
-          "assignment_version_changed",
-          "missing_denominator"
-        ]
+        "enum": ["ok", "contract_not_active", "assignment_version_changed", "missing_denominator"]
       },
       "FeatureFlagExperimentReport": {
         "type": "object",
@@ -46268,12 +46314,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "product",
-              "category",
-              "brand",
-              "redirect"
-            ]
+            "enum": ["product", "category", "brand", "redirect"]
           },
           "ownerId": {
             "anyOf": [
@@ -46299,10 +46340,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "retired"
-            ]
+            "enum": ["active", "retired"]
           },
           "indexable": {
             "anyOf": [
@@ -46328,12 +46366,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "product",
-                  "category",
-                  "brand",
-                  "redirect"
-                ]
+                "enum": ["product", "category", "brand", "redirect"]
               },
               {
                 "type": "null"
@@ -46344,10 +46377,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "active",
-                  "retired"
-                ]
+                "enum": ["active", "retired"]
               },
               {
                 "type": "null"
@@ -46479,17 +46509,10 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "nextCursor",
-              "hasNextPage"
-            ]
+            "required": ["nextCursor", "hasNextPage"]
           }
         },
-        "required": [
-          "summary",
-          "items",
-          "pageInfo"
-        ]
+        "required": ["summary", "items", "pageInfo"]
       },
       "BackInStockSubscriptionPage": {
         "type": "object",
@@ -46504,6 +46527,278 @@
           }
         },
         "required": ["items"]
+      },
+      "ReconciliationIssueCode": {
+        "type": "string",
+        "enum": [
+          "stale_held_reservation",
+          "order_reservation_mismatch",
+          "paid_reservation_not_committed",
+          "unpaid_committed_reservation",
+          "payment_order_state_mismatch",
+          "payment_amount_mismatch",
+          "captured_attempt_payment_mismatch",
+          "inventory_reserved_balance_mismatch"
+        ]
+      },
+      "ReconciliationSeverity": {
+        "type": "string",
+        "enum": ["warning", "error", "critical"]
+      },
+      "ReconciliationRepairAction": {
+        "type": "string",
+        "enum": ["expire_reservation"]
+      },
+      "ReconciliationIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReconciliationIssueCode"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/ReconciliationSeverity"
+          },
+          "orderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderNumber": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventoryAccountId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderPaymentStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["unpaid", "authorized", "paid", "refund_pending", "refunded", "failed"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "authorized",
+                  "captured",
+                  "failed",
+                  "refund_pending",
+                  "refunded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservationState": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["held", "committed", "released", "expired", "restored"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderTotalIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paymentAmountIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservedQuantity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedReservedQuantity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repairAction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReconciliationRepairAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detectedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "orderId",
+          "orderNumber",
+          "paymentId",
+          "reservationId",
+          "inventoryAccountId",
+          "orderPaymentStatus",
+          "paymentState",
+          "reservationState",
+          "orderTotalIrr",
+          "paymentAmountIrr",
+          "reservedQuantity",
+          "expectedReservedQuantity",
+          "repairAction",
+          "detectedAt"
+        ]
+      },
+      "ReconciliationIssueCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReconciliationIssueCode"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["code", "count"]
+      },
+      "ReconciliationReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "critical": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warning": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationIssueCount"
+            }
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationIssue"
+            }
+          }
+        },
+        "required": ["total", "critical", "error", "warning", "counts", "items"]
+      },
+      "ReconciliationRepairResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["expired"]
+          }
+        },
+        "required": ["reservationId", "state"]
       }
     },
     "securitySchemes": {

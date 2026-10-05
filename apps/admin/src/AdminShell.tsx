@@ -184,6 +184,11 @@ const quickRoutes: QuickRoute[] = [
     label: 'Catalog Data Quality',
     capabilities: ['catalog.product.read'],
   },
+  {
+    to: '/operations/reconciliation',
+    label: 'Reconciliation',
+    capabilities: ['order.read', 'payment.read', 'inventory.read'],
+  },
   { to: '/seo', label: 'SEO Control Center', capabilities: ['seo.read'] },
   { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
   { to: '/operations/jobs', label: 'Job Operations', capabilities: ['operations.jobs.read'] },
