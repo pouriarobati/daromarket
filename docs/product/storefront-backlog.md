@@ -439,6 +439,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-040 — Experiment exposure analytics
 
+- **Status:** Implemented; see [Experiment Exposure Analytics](../implementation/experiment-exposure-analytics.md).
 - **Priority:** P1.
 - **Dependency:** SF-BL-002.
 - **Requirement:** durable exposure denominator, assignment version, eligible population and outcome join rules before reporting uplift.

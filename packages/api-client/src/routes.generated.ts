@@ -823,5 +823,25 @@ export const operationRoutes = {
   "admin.reporting.checkoutFunnel": {
     "method": "GET",
     "path": "/api/v1/admin/reporting/checkout-funnel"
+  },
+  "admin.feature-flag.experiment.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/feature-flags/{id}/experiment"
+  },
+  "admin.feature-flag.experiment.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/feature-flags/{id}/experiment"
+  },
+  "admin.feature-flag.experiment.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/feature-flags/{id}/experiment/activate"
+  },
+  "admin.feature-flag.experiment.close": {
+    "method": "POST",
+    "path": "/api/v1/admin/feature-flags/{id}/experiment/close"
+  },
+  "admin.feature-flag.experiment.report": {
+    "method": "GET",
+    "path": "/api/v1/admin/feature-flags/{id}/experiment/report"
   }
 } as const;

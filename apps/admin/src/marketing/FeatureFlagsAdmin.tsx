@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 import { errorMessage, fieldText, StatusBadge } from '../merchandising/AdminUi.js';
+import { ExperimentAnalyticsPanel } from './ExperimentAnalyticsPanel.js';
 
 type S = components['schemas'];
 type Flag = S['FeatureFlagAdminView'];
@@ -189,8 +190,8 @@ export function FeatureFlagsAdmin({
             <p className="breadcrumb">مارکتینگ / Feature Flags</p>
             <h1>Feature Flags & Experiments</h1>
             <p>
-              فعال‌سازی کنترل‌شده، kill switch و rollout قطعی بر اساس Customer، Session یا
-              Anonymous ID. Flagها مجوز امنیتی نیستند و برای Authorization استفاده نمی‌شوند.
+              فعال‌سازی کنترل‌شده، kill switch و rollout قطعی بر اساس Customer، Session یا Anonymous
+              ID. Flagها مجوز امنیتی نیستند و برای Authorization استفاده نمی‌شوند.
             </p>
           </div>
           {canManage && (
@@ -220,7 +221,10 @@ export function FeatureFlagsAdmin({
               <h2>Flagها</h2>
               <p>Rollout با basis point ذخیره می‌شود و assignment تا تغییر Version پایدار است.</p>
             </div>
-            <button type="button" onClick={() => void refresh().catch((reason) => setError(errorMessage(reason)))}>
+            <button
+              type="button"
+              onClick={() => void refresh().catch((reason) => setError(errorMessage(reason)))}
+            >
               تازه‌سازی
             </button>
           </div>
@@ -306,7 +310,9 @@ export function FeatureFlagsAdmin({
             <div className="editor-section__heading">
               <div>
                 <h2>هویت و Kill Switch</h2>
-                <p>Key پس از ایجاد ثابت است؛ غیرفعال‌کردن Flag همیشه بر هر Target و Rollout مقدم است.</p>
+                <p>
+                  Key پس از ایجاد ثابت است؛ غیرفعال‌کردن Flag همیشه بر هر Target و Rollout مقدم است.
+                </p>
               </div>
             </div>
             <div className="form-grid">
@@ -374,7 +380,10 @@ export function FeatureFlagsAdmin({
             <ToggleGroup
               name="environments"
               label="Environment"
-              options={Object.entries(environmentLabels).map(([value, label]) => ({ value, label }))}
+              options={Object.entries(environmentLabels).map(([value, label]) => ({
+                value,
+                label,
+              }))}
               defaults={current?.environments ?? ['development', 'test', 'production']}
             />
             <ToggleGroup
@@ -464,40 +473,71 @@ export function FeatureFlagsAdmin({
               <div>
                 <h2>Targeting</h2>
                 <p>
-                  ترتیب اجرا: Deny → Customer target → Session target → Anonymous target → Percentage
-                  rollout. برای کاربر لاگین‌شده، rollout بر اساس Customer ID است و Anonymous assignment
-                  قبلی ادامه پیدا نمی‌کند.
+                  ترتیب اجرا: Deny → Customer target → Session target → Anonymous target →
+                  Percentage rollout. برای کاربر لاگین‌شده، rollout بر اساس Customer ID است و
+                  Anonymous assignment قبلی ادامه پیدا نمی‌کند.
                 </p>
               </div>
             </div>
             <div className="form-grid feature-flag-target-grid">
               <label>
                 Customer Allow
-                <textarea name="targetCustomerIds" dir="ltr" rows={5} defaultValue={current?.targetCustomerIds.join('\n') ?? ''} />
+                <textarea
+                  name="targetCustomerIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.targetCustomerIds.join('\n') ?? ''}
+                />
               </label>
               <label>
                 Customer Deny
-                <textarea name="denyCustomerIds" dir="ltr" rows={5} defaultValue={current?.denyCustomerIds.join('\n') ?? ''} />
+                <textarea
+                  name="denyCustomerIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.denyCustomerIds.join('\n') ?? ''}
+                />
               </label>
               <label>
                 Session Allow
-                <textarea name="targetSessionIds" dir="ltr" rows={5} defaultValue={current?.targetSessionIds.join('\n') ?? ''} />
+                <textarea
+                  name="targetSessionIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.targetSessionIds.join('\n') ?? ''}
+                />
               </label>
               <label>
                 Session Deny
-                <textarea name="denySessionIds" dir="ltr" rows={5} defaultValue={current?.denySessionIds.join('\n') ?? ''} />
+                <textarea
+                  name="denySessionIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.denySessionIds.join('\n') ?? ''}
+                />
               </label>
               <label>
                 Anonymous Allow
-                <textarea name="targetAnonymousIds" dir="ltr" rows={5} defaultValue={current?.targetAnonymousIds.join('\n') ?? ''} />
+                <textarea
+                  name="targetAnonymousIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.targetAnonymousIds.join('\n') ?? ''}
+                />
               </label>
               <label>
                 Anonymous Deny
-                <textarea name="denyAnonymousIds" dir="ltr" rows={5} defaultValue={current?.denyAnonymousIds.join('\n') ?? ''} />
+                <textarea
+                  name="denyAnonymousIds"
+                  dir="ltr"
+                  rows={5}
+                  defaultValue={current?.denyAnonymousIds.join('\n') ?? ''}
+                />
               </label>
             </div>
             <small>
-              فقط UUIDهای opaque وارد کنید؛ PII، داده پزشکی یا attribute حساس نباید وارد Targeting شود.
+              فقط UUIDهای opaque وارد کنید؛ PII، داده پزشکی یا attribute حساس نباید وارد Targeting
+              شود.
             </small>
           </section>
 
@@ -511,6 +551,7 @@ export function FeatureFlagsAdmin({
           </div>
         </form>
       )}
+      {current && <ExperimentAnalyticsPanel flag={current} capabilities={capabilities} />}
     </>
   );
 }

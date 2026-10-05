@@ -57,6 +57,7 @@ import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
+import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as reviews from '../modules/reviews/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
@@ -210,6 +211,28 @@ export function registerCommerce(
         return {
           body: await featureFlags.updateFlag(tx, actor, id, expected, input('FeatureFlagUpdate')),
         };
+      case 'admin.feature-flag.experiment.get':
+        return { body: await featureFlagExperiment.experimentState(tx, id) };
+      case 'admin.feature-flag.experiment.create':
+        return {
+          body: await featureFlagExperiment.createExperiment(
+            tx,
+            actor,
+            id,
+            expected,
+            input('FeatureFlagExperimentCreate'),
+          ),
+        };
+      case 'admin.feature-flag.experiment.activate':
+        return {
+          body: await featureFlagExperiment.activateExperiment(tx, actor, id, expected),
+        };
+      case 'admin.feature-flag.experiment.close':
+        return {
+          body: await featureFlagExperiment.closeExperiment(tx, actor, id, expected),
+        };
+      case 'admin.feature-flag.experiment.report':
+        return { body: await featureFlagExperiment.experimentReport(tx, id) };
       case 'admin.payment.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const codec = cursorCodec(
