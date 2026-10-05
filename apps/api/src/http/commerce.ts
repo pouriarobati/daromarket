@@ -1808,6 +1808,9 @@ export function registerCommerce(
                       query['sort'] as
                         'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
                       query['brandId'] as string | undefined,
+                      query['minPriceIrr'] as string | undefined,
+                      query['maxPriceIrr'] as string | undefined,
+                      query['availability'] === 'inStock',
                     ),
                   };
                 if (op === 'storefront.brand')
@@ -1820,6 +1823,9 @@ export function registerCommerce(
                       query['pageSize'] as number | undefined,
                       query['sort'] as
                         'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' | undefined,
+                      query['minPriceIrr'] as string | undefined,
+                      query['maxPriceIrr'] as string | undefined,
+                      query['availability'] === 'inStock',
                     ),
                   };
                 throw new DomainError('ResourceNotFound');

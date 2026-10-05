@@ -1,0 +1,196 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
+import { createDatabase } from '../../foundation/database.js';
+import { createLogger } from '../../foundation/logging.js';
+import { readTransaction } from '../../foundation/transaction.js';
+import { categoryProductIds, brandProductIds } from '../../modules/catalog/reads.js';
+
+await test(
+  'category and brand discovery facets apply price/availability before pagination with authoritative counts',
+  { timeout: 30000 },
+  async () => {
+    const config = loadBackendConfig();
+    assertTestDatabase(config.database, config.environment);
+    const database = createDatabase(
+      config.database,
+      createLogger(config, 'tooling', () => {}),
+    );
+    const db = database.db;
+    const suffix = randomUUID().slice(0, 8);
+    const brandId = randomUUID();
+    const categoryId = randomUUID();
+    const productA = randomUUID();
+    const productB = randomUUID();
+    const skuA = randomUUID();
+    const skuB = randomUUID();
+    const timelineA = randomUUID();
+    const timelineB = randomUUID();
+    const revisionA = randomUUID();
+    const revisionB = randomUUID();
+    const periodA = randomUUID();
+    const periodB = randomUUID();
+    const accountA = randomUUID();
+    const accountB = randomUUID();
+
+    try {
+      const principalId = (
+        await sql<{
+          id: string;
+        }>`select id from identity_principal order by created_at limit 1`.execute(db)
+      ).rows[0]?.id;
+      const moneyUnitId = (
+        await sql<{ id: string }>`select id from money_unit order by recorded_at limit 1`.execute(
+          db,
+        )
+      ).rows[0]?.id;
+      const locationId = (
+        await sql<{
+          id: string;
+        }>`select id from stock_location where status='active' limit 1`.execute(db)
+      ).rows[0]?.id;
+      assert.ok(principalId);
+      assert.ok(moneyUnitId);
+      assert.ok(locationId);
+
+      await sql`
+        insert into brand(id,name,status,created_by_service_code,updated_by_service_code)
+        values(${brandId},${'Facet Brand ' + suffix},'active','integration','integration')
+      `.execute(db);
+      await sql`
+        insert into category(id,parent_id,name,position,status,created_by_service_code,updated_by_service_code)
+        values(${categoryId},null,${'Facet Category ' + suffix},910000,'active','integration','integration')
+      `.execute(db);
+      for (const [productId, title] of [
+        [productA, 'Facet Product A ' + suffix],
+        [productB, 'Facet Product B ' + suffix],
+      ] as const) {
+        await sql`
+          insert into product(
+            id,title,brand_id,status,sale_eligibility_status,active,
+            created_by_service_code,updated_by_service_code
+          ) values(
+            ${productId},${title},${brandId},'published','approved',true,'integration','integration'
+          )
+        `.execute(db);
+        await sql`insert into product_category(product_id,category_id) values(${productId},${categoryId})`.execute(
+          db,
+        );
+      }
+
+      for (const [skuId, productId, code] of [
+        [skuA, productA, 'FACET-A-' + suffix],
+        [skuB, productB, 'FACET-B-' + suffix],
+      ] as const)
+        await sql`
+          insert into sku(
+            id,product_id,option_signature,code,status,
+            created_by_service_code,updated_by_service_code
+          ) values(${skuId},${productId},'',${code},'enabled','integration','integration')
+        `.execute(db);
+
+      for (const [timelineId, skuId] of [
+        [timelineA, skuA],
+        [timelineB, skuB],
+      ] as const)
+        await sql`
+          insert into price_timeline(id,sku_id,money_unit_id,created_by,updated_by)
+          values(${timelineId},${skuId},${moneyUnitId},${principalId},${principalId})
+        `.execute(db);
+
+      for (const [revisionId, timelineId] of [
+        [revisionA, timelineA],
+        [revisionB, timelineB],
+      ] as const)
+        await sql`
+          insert into price_revision(
+            id,timeline_id,revision_number,reason,finance_policy_version,
+            actor_principal_id,operation_id,request_id
+          ) values(
+            ${revisionId},${timelineId},1,'integration facet','consumer-price-v1',
+            ${principalId},${randomUUID()},${randomUUID()}
+          )
+        `.execute(db);
+
+      await sql`update price_timeline set selected_revision_id=${revisionA} where id=${timelineA}`.execute(
+        db,
+      );
+      await sql`update price_timeline set selected_revision_id=${revisionB} where id=${timelineB}`.execute(
+        db,
+      );
+      await sql`
+        insert into price_period(
+          id,revision_id,valid_from,valid_to,selling_minor,comparison_minor,
+          input_selling_text,input_selling_unit,input_comparison_text,input_comparison_unit,
+          rounding_policy_version
+        ) values(
+          ${periodA},${revisionA},now()-interval '1 day',null,100000,null,
+          '10000','toman',null,null,'consumer-price-v1'
+        )
+      `.execute(db);
+      await sql`
+        insert into price_period(
+          id,revision_id,valid_from,valid_to,selling_minor,comparison_minor,
+          input_selling_text,input_selling_unit,input_comparison_text,input_comparison_unit,
+          rounding_policy_version
+        ) values(
+          ${periodB},${revisionB},now()-interval '1 day',null,300000,null,
+          '30000','toman',null,null,'consumer-price-v1'
+        )
+      `.execute(db);
+
+      await sql`
+        insert into inventory_account(id,sku_id,stock_location_id,on_hand,reserved)
+        values(${accountA},${skuA},${locationId},5,0),(${accountB},${skuB},${locationId},0,0)
+      `.execute(db);
+
+      const category = await readTransaction(db, (tx) =>
+        categoryProductIds(
+          tx,
+          categoryId,
+          [categoryId],
+          1,
+          24,
+          undefined,
+          undefined,
+          '50000',
+          '150000',
+          true,
+        ),
+      );
+      assert.deepEqual(category.ids, [productA]);
+      assert.equal(category.total, 1);
+      assert.equal(category.filters.minPriceIrr, '100000');
+      assert.equal(category.filters.maxPriceIrr, '100000');
+      assert.equal(category.filters.inStockCount, 1);
+      assert.equal(category.brandCounts.find((item) => item.brandId === brandId)?.count, 1);
+
+      const brand = await readTransaction(db, (tx) =>
+        brandProductIds(tx, brandId, 1, 24, 'priceDesc', undefined, undefined, false),
+      );
+      assert.equal(brand.total, 2);
+      assert.deepEqual(brand.ids, [productB, productA]);
+      assert.equal(brand.filters.minPriceIrr, '100000');
+      assert.equal(brand.filters.maxPriceIrr, '300000');
+      assert.equal(brand.filters.inStockCount, 1);
+    } finally {
+      await sql`delete from inventory_account where id in (${accountA},${accountB})`.execute(db);
+      await sql`delete from price_period where id in (${periodA},${periodB})`.execute(db);
+      await sql`update price_timeline set selected_revision_id=null where id in (${timelineA},${timelineB})`.execute(
+        db,
+      );
+      await sql`delete from price_revision where id in (${revisionA},${revisionB})`.execute(db);
+      await sql`delete from price_timeline where id in (${timelineA},${timelineB})`.execute(db);
+      await sql`delete from sku where id in (${skuA},${skuB})`.execute(db);
+      await sql`delete from product_category where product_id in (${productA},${productB})`.execute(
+        db,
+      );
+      await sql`delete from product where id in (${productA},${productB})`.execute(db);
+      await sql`delete from category where id=${categoryId}`.execute(db);
+      await sql`delete from brand where id=${brandId}`.execute(db);
+      await database.close();
+    }
+  },
+);

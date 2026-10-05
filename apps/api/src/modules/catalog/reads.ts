@@ -33,30 +33,96 @@ export async function skus(
 }
 export type StorefrontDiscoverySort = 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling';
 
+function currentPriceExpr() {
+  return sql`(
+    select min(pp.selling_minor)
+    from sku s
+    join price_timeline pt on pt.sku_id=s.id
+    join price_period pp on pp.revision_id=pt.selected_revision_id
+      and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+    where s.product_id=p.id and s.status='enabled'
+  )`;
+}
+
+function inStockPredicate() {
+  return sql`exists(
+    select 1 from sku s
+    join inventory_account ia on ia.sku_id=s.id
+    join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
+    where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
+  )`;
+}
+
+function validateDiscoveryPriceRange(minPriceIrr?: string, maxPriceIrr?: string): void {
+  for (const value of [minPriceIrr, maxPriceIrr])
+    if (value !== undefined && !/^[0-9]{1,38}$/.test(value))
+      throw new DomainError('ValidationError');
+  if (
+    minPriceIrr !== undefined &&
+    maxPriceIrr !== undefined &&
+    BigInt(minPriceIrr) > BigInt(maxPriceIrr)
+  )
+    throw new DomainError('ValidationError');
+}
+
+function pricePredicate(price: ReturnType<typeof currentPriceExpr>, min?: string, max?: string) {
+  return min !== undefined && max !== undefined
+    ? sql`${price} between ${min} and ${max}`
+    : min !== undefined
+      ? sql`${price}>=${min}`
+      : max !== undefined
+        ? sql`${price}<=${max}`
+        : sql`true`;
+}
+
+type DiscoveryFilterSummary = {
+  minPriceIrr: string | null;
+  maxPriceIrr: string | null;
+  inStockCount: number;
+};
+
 export async function brandProductIds(
   tx: TransactionContext,
   brandId: string,
   page: number,
   pageSize: number,
   sort?: StorefrontDiscoverySort,
-): Promise<{ total: number; ids: string[] }> {
-  const where = sql`p.active and p.brand_id=${brandId}`;
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
+): Promise<{ total: number; ids: string[]; filters: DiscoveryFilterSummary }> {
+  validateDiscoveryPriceRange(minPriceIrr, maxPriceIrr);
+  const price = currentPriceExpr();
+  const baseWhere = sql`p.active and p.brand_id=${brandId}`;
+  const selectedPrice = pricePredicate(price, minPriceIrr, maxPriceIrr);
+  const selectedStock = inStockOnly ? inStockPredicate() : sql`true`;
+  const where = sql`${baseWhere} and ${selectedPrice} and ${selectedStock}`;
+
   const total = (
     await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
       tx,
     )
   ).rows[0]!.total;
   if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
+
+  const range = (
+    await sql<{ min_price: string | null; max_price: string | null }>`
+      select min(${price})::text min_price,max(${price})::text max_price
+      from product p
+      where ${baseWhere} and ${selectedStock}
+    `.execute(tx)
+  ).rows[0]!;
+  const inStockCount = (
+    await sql<{ count: number }>`
+      select count(*)::int count
+      from product p
+      where ${baseWhere} and ${selectedPrice} and ${inStockPredicate()}
+    `.execute(tx)
+  ).rows[0]!.count;
+
   const priceJoin =
     sort === 'priceAsc' || sort === 'priceDesc'
-      ? sql`left join lateral (
-          select min(pp.selling_minor) sort_price
-          from sku s
-          join price_timeline pt on pt.sku_id=s.id
-          join price_period pp on pp.revision_id=pt.selected_revision_id
-            and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-          where s.product_id=p.id and s.status='enabled'
-        ) current_price on true`
+      ? sql`left join lateral (select ${price} sort_price) current_price on true`
       : sql``;
   const salesJoin =
     sort === 'bestSelling'
@@ -79,13 +145,26 @@ export async function brandProductIds(
             ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
             : sql`p.updated_at desc,p.id desc`;
   const ids = (
-    await sql<{
-      id: string;
-    }>`select p.id from product p ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
-      tx,
-    )
-  ).rows.map((r) => r.id);
-  return { total, ids };
+    await sql<{ id: string }>`
+      select p.id
+      from product p
+      ${priceJoin}
+      ${salesJoin}
+      where ${where}
+      order by ${order}
+      limit ${pageSize} offset ${(page - 1) * pageSize}
+    `.execute(tx)
+  ).rows.map((row) => row.id);
+
+  return {
+    total,
+    ids,
+    filters: {
+      minPriceIrr: range.min_price,
+      maxPriceIrr: range.max_price,
+      inStockCount,
+    },
+  };
 }
 
 export async function categoryProductIds(
@@ -96,29 +175,71 @@ export async function categoryProductIds(
   pageSize: number,
   sort?: StorefrontDiscoverySort,
   brandId?: string,
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
 ): Promise<{
   total: number;
   ids: string[];
   brandCounts: Array<{ brandId: string; count: number }>;
   rankingVersion: string | null;
+  filters: DiscoveryFilterSummary;
 }> {
+  validateDiscoveryPriceRange(minPriceIrr, maxPriceIrr);
   if (!categoryIds.length)
-    return { total: 0, ids: [], brandCounts: [], rankingVersion: null };
-  const baseWhere = sql`p.active and exists(select 1 from product_category pc where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)}))`;
-  const where = brandId ? sql`${baseWhere} and p.brand_id=${brandId}` : baseWhere;
+    return {
+      total: 0,
+      ids: [],
+      brandCounts: [],
+      rankingVersion: null,
+      filters: { minPriceIrr: null, maxPriceIrr: null, inStockCount: 0 },
+    };
+
+  const price = currentPriceExpr();
+  const baseWhere = sql`p.active and exists(
+    select 1 from product_category pc
+    where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)})
+  )`;
+  const selectedBrand = brandId ? sql`p.brand_id=${brandId}` : sql`true`;
+  const selectedPrice = pricePredicate(price, minPriceIrr, maxPriceIrr);
+  const selectedStock = inStockOnly ? inStockPredicate() : sql`true`;
+  const where = sql`${baseWhere} and ${selectedBrand} and ${selectedPrice} and ${selectedStock}`;
+
   const total = (
     await sql<{ total: number }>`select count(*)::int total from product p where ${where}`.execute(
       tx,
     )
   ).rows[0]!.total;
   if (page > Math.max(1, Math.ceil(total / pageSize))) throw new DomainError('ResourceNotFound');
+
   const brandRows = (
-    await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
-      from product p join brand b on b.id=p.brand_id and b.status='active'
-      where ${baseWhere} and p.brand_id is not null
-      group by p.brand_id order by p.brand_id limit 101`.execute(tx)
+    await sql<{ brand_id: string; count: number }>`
+      select p.brand_id,count(*)::int count
+      from product p
+      join brand b on b.id=p.brand_id and b.status='active'
+      where ${baseWhere} and ${selectedPrice} and ${selectedStock} and p.brand_id is not null
+      group by p.brand_id
+      order by p.brand_id
+      limit 101
+    `.execute(tx)
   ).rows;
   if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
+
+  const range = (
+    await sql<{ min_price: string | null; max_price: string | null }>`
+      select min(${price})::text min_price,max(${price})::text max_price
+      from product p
+      where ${baseWhere} and ${selectedBrand} and ${selectedStock}
+    `.execute(tx)
+  ).rows[0]!;
+  const inStockCount = (
+    await sql<{ count: number }>`
+      select count(*)::int count
+      from product p
+      where ${baseWhere} and ${selectedBrand} and ${selectedPrice} and ${inStockPredicate()}
+    `.execute(tx)
+  ).rows[0]!.count;
+
   const ranking =
     sort === undefined
       ? (
@@ -136,14 +257,7 @@ export async function categoryProductIds(
     : sql``;
   const priceJoin =
     sort === 'priceAsc' || sort === 'priceDesc'
-      ? sql`left join lateral (
-          select min(pp.selling_minor) sort_price
-          from sku s
-          join price_timeline pt on pt.sku_id=s.id
-          join price_period pp on pp.revision_id=pt.selected_revision_id
-            and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-          where s.product_id=p.id and s.status='enabled'
-        ) current_price on true`
+      ? sql`left join lateral (select ${price} sort_price) current_price on true`
       : sql``;
   const salesJoin =
     sort === 'bestSelling'
@@ -168,17 +282,28 @@ export async function categoryProductIds(
               ? sql`category_rank.rank asc nulls last,p.updated_at desc,p.id desc`
               : sql`p.updated_at desc,p.id desc`;
   const ids = (
-    await sql<{
-      id: string;
-    }>`select p.id from product p ${rankingJoin} ${priceJoin} ${salesJoin} where ${where} order by ${order} limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(
-      tx,
-    )
-  ).rows.map((r) => r.id);
+    await sql<{ id: string }>`
+      select p.id
+      from product p
+      ${rankingJoin}
+      ${priceJoin}
+      ${salesJoin}
+      where ${where}
+      order by ${order}
+      limit ${pageSize} offset ${(page - 1) * pageSize}
+    `.execute(tx)
+  ).rows.map((row) => row.id);
+
   return {
     total,
     ids,
     brandCounts: brandRows.map((row) => ({ brandId: row.brand_id, count: row.count })),
     rankingVersion: ranking?.version ?? null,
+    filters: {
+      minPriceIrr: range.min_price,
+      maxPriceIrr: range.max_price,
+      inStockCount,
+    },
   };
 }
 export async function affectedProducts(

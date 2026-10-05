@@ -666,13 +666,16 @@ export async function categoryPage(
   pageSize = 24,
   sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
   brandId?: string,
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
 ): Promise<Schemas['CategoryPage']> {
   const category = await getCategory(tx, id);
   if (category.status !== 'active') throw new DomainError('ResourceNotFound');
   const route = await ownerRoute(tx, 'category', id);
   if (!route) throw new DomainError('ResourceNotFound');
   const selected = await selectedBrand(tx, brandId);
-  const { total, ids, brandCounts, rankingVersion } = await catalog.categoryProductIds(
+  const { total, ids, brandCounts, rankingVersion, filters } = await catalog.categoryProductIds(
       tx,
       id,
       await descendants(tx, id),
@@ -680,14 +683,22 @@ export async function categoryPage(
       pageSize,
       sort,
       selected?.id,
+      minPriceIrr,
+      maxPriceIrr,
+      inStockOnly,
     ),
     f = await facts(tx, ids, config),
     items = productCards(ids, f);
   const seo = await seoView(tx, route, category.name, category.description, true);
   const queryParts: string[] = [];
   if (selected) queryParts.push('brandId=' + selected.id);
+  if (minPriceIrr && BigInt(minPriceIrr) % 10n === 0n)
+    queryParts.push('minPriceToman=' + BigInt(minPriceIrr) / 10n);
+  if (maxPriceIrr && BigInt(maxPriceIrr) % 10n === 0n)
+    queryParts.push('maxPriceToman=' + BigInt(maxPriceIrr) / 10n);
+  if (inStockOnly) queryParts.push('availability=inStock');
   if (sort) queryParts.push('sort=' + sort);
-  if (selected || sort) seo.indexable = false;
+  if (selected || minPriceIrr || maxPriceIrr || inStockOnly || sort) seo.indexable = false;
   if (page > 1) {
     queryParts.push('page=' + page);
     seo.title += ' — ' + page;
@@ -702,6 +713,8 @@ export async function categoryPage(
     breadcrumb: await breadcrumb(tx, id),
     facets: [],
     brandFacet: await brandFacet(tx, brandCounts, selected),
+    priceFacet: { minIrr: filters.minPriceIrr, maxIrr: filters.maxPriceIrr },
+    availabilityFacet: { inStockCount: filters.inStockCount },
     seo,
   };
 }
@@ -713,28 +726,47 @@ export async function brandPage(
   page = 1,
   pageSize = 24,
   sort?: 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling',
+  minPriceIrr?: string,
+  maxPriceIrr?: string,
+  inStockOnly = false,
 ): Promise<Schemas['BrandPage']> {
   const brand = await getBrand(tx, id);
   if (brand.status !== 'active') throw new DomainError('ResourceNotFound');
   const route = await ownerRoute(tx, 'brand', id);
   if (!route) throw new DomainError('ResourceNotFound');
-  const { total, ids } = await catalog.brandProductIds(tx, id, page, pageSize, sort);
+  const { total, ids, filters } = await catalog.brandProductIds(
+    tx,
+    id,
+    page,
+    pageSize,
+    sort,
+    minPriceIrr,
+    maxPriceIrr,
+    inStockOnly,
+  );
   const items = productCards(ids, await facts(tx, ids, config));
   const seo = await seoView(tx, route, brand.name, brand.description, true);
-  if (sort) {
-    seo.indexable = false;
-    seo.canonicalPath += '?sort=' + sort;
-  }
+  const queryParts: string[] = [];
+  if (minPriceIrr && BigInt(minPriceIrr) % 10n === 0n)
+    queryParts.push('minPriceToman=' + BigInt(minPriceIrr) / 10n);
+  if (maxPriceIrr && BigInt(maxPriceIrr) % 10n === 0n)
+    queryParts.push('maxPriceToman=' + BigInt(maxPriceIrr) / 10n);
+  if (inStockOnly) queryParts.push('availability=inStock');
+  if (sort) queryParts.push('sort=' + sort);
+  if (minPriceIrr || maxPriceIrr || inStockOnly || sort) seo.indexable = false;
   if (page > 1) {
-    seo.canonicalPath += (sort ? '&' : '?') + 'page=' + page;
+    queryParts.push('page=' + page);
     seo.title += ' — ' + page;
   }
+  if (queryParts.length) seo.canonicalPath += '?' + queryParts.join('&');
   return {
     items,
     pageInfo: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) },
     evaluatedAt: await now(tx),
     brand: { id, name: brand.name },
     facets: [],
+    priceFacet: { minIrr: filters.minPriceIrr, maxIrr: filters.maxPriceIrr },
+    availabilityFacet: { inStockCount: filters.inStockCount },
     seo,
   };
 }
@@ -784,6 +816,8 @@ export async function searchPage(
     facets: [],
     brandFacet: await brandFacet(tx, result.brandCounts, selectedBrandValue),
     categoryFacet: await categoryFacet(tx, result.categoryCounts, selectedCategoryValue),
+    priceFacet: { minIrr: result.filters.minPriceIrr, maxIrr: result.filters.maxPriceIrr },
+    availabilityFacet: { inStockCount: result.filters.inStockCount },
   };
 }
 

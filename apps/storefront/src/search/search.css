@@ -449,3 +449,20 @@
     box-sizing: border-box;
   }
 }
+
+.search-price-filter__range {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  line-height: 1.8;
+}
+
+.search-price-filter__stock {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+}
+
+.search-price-filter__stock small {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}

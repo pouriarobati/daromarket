@@ -1,9 +1,12 @@
 import type { components } from '@daromarket/api-client';
 import { DiscoverySort, type DiscoveryPriceSort } from './product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from './product-discovery/BrandFacet.tsx';
+import { CommerceFacetFilter } from './product-discovery/CommerceFacetFilter.tsx';
 import { ProgressiveProductGrid } from './product-discovery/ProgressiveProductGrid.tsx';
 import { ProductDetail } from './pdp/PdpPresentation.tsx';
+
 type S = components['schemas'];
+
 function Breadcrumb({ items }: { items: S['ProductPage']['breadcrumb'] }) {
   return (
     <nav className="storefront-breadcrumb" aria-label="مسیر صفحه">
@@ -17,6 +20,7 @@ function Breadcrumb({ items }: { items: S['ProductPage']['breadcrumb'] }) {
     </nav>
   );
 }
+
 export function ProductContent({ data }: { data: S['ProductPage'] }) {
   return (
     <>
@@ -25,20 +29,75 @@ export function ProductContent({ data }: { data: S['ProductPage'] }) {
     </>
   );
 }
+
+interface ListingState {
+  brandId: string;
+  sort: DiscoveryPriceSort;
+  minPriceToman: string;
+  maxPriceToman: string;
+  inStockOnly: boolean;
+  page: number;
+}
+
+function listingStateHref(path: string, state: ListingState): string {
+  const params = new URLSearchParams();
+  if (state.brandId) params.set('brandId', state.brandId);
+  if (state.minPriceToman) params.set('minPriceToman', state.minPriceToman);
+  if (state.maxPriceToman) params.set('maxPriceToman', state.maxPriceToman);
+  if (state.inStockOnly) params.set('availability', 'inStock');
+  if (state.sort) params.set('sort', state.sort);
+  if (state.page > 1) params.set('page', String(state.page));
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
+
+function commerceHidden(state: ListingState, includeBrand: boolean): Record<string, string> {
+  return {
+    ...(includeBrand && state.brandId ? { brandId: state.brandId } : {}),
+    ...(state.sort ? { sort: state.sort } : {}),
+  };
+}
+
 export function CategoryContent({
   data,
   requestId,
   sort = '',
   brandId = '',
+  minPriceToman = '',
+  maxPriceToman = '',
+  inStockOnly = false,
 }: {
   data: S['CategoryPage'];
   requestId: string;
   sort?: DiscoveryPriceSort;
   brandId?: string;
+  minPriceToman?: string;
+  maxPriceToman?: string;
+  inStockOnly?: boolean;
 }) {
   const { page, pageCount, total } = data.pageInfo;
+  const base: ListingState = {
+    brandId,
+    sort,
+    minPriceToman,
+    maxPriceToman,
+    inStockOnly,
+    page: 1,
+  };
+  const href = (patch: Partial<ListingState>) =>
+    listingStateHref(data.seo.path, { ...base, ...patch });
   const activeBrand = data.brandFacet.values.find((value) => value.brandId === brandId);
-  const clearBrandHref = listingStateHref(data.seo.path, '', sort, 1);
+  const activeFilterCount =
+    Number(Boolean(brandId)) +
+    Number(Boolean(minPriceToman)) +
+    Number(Boolean(maxPriceToman)) +
+    Number(inStockOnly);
+  const clearAllHref = href({
+    brandId: '',
+    minPriceToman: '',
+    maxPriceToman: '',
+    inStockOnly: false,
+  });
 
   return (
     <div className="plp">
@@ -54,25 +113,44 @@ export function CategoryContent({
         </span>
       </header>
 
-      {activeBrand && (
+      {activeFilterCount > 0 && (
         <nav className="plp__active-filters" aria-label="فیلترهای فعال">
-          <span>فیلتر فعال</span>
-          <a href={clearBrandHref}>برند: {activeBrand.name} ×</a>
+          <span>فیلترهای فعال</span>
+          {activeBrand && <a href={href({ brandId: '' })}>برند: {activeBrand.name} ×</a>}
+          {minPriceToman && <a href={href({ minPriceToman: '' })}>حداقل قیمت ×</a>}
+          {maxPriceToman && <a href={href({ maxPriceToman: '' })}>حداکثر قیمت ×</a>}
+          {inStockOnly && <a href={href({ inStockOnly: false })}>فقط موجود ×</a>}
+          <a className="plp__clear-filters" href={clearAllHref}>
+            پاک کردن همه
+          </a>
         </nav>
       )}
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <div className="plp__filters-heading">
-            <strong>فیلترها</strong>
-            {activeBrand && <small>۱ فعال</small>}
-          </div>
-          <BrandFacet
-            facet={data.brandFacet}
-            activeBrandId={brandId}
-            allHref={clearBrandHref}
-            brandHref={(nextBrandId) => listingStateHref(data.seo.path, nextBrandId, sort, 1)}
-          />
+          <details className="plp-filter-panel">
+            <summary>
+              <span>فیلترها</span>
+              <small>{formatFaInteger(activeFilterCount)} فعال</small>
+            </summary>
+            <div className="plp-filter-panel__body">
+              <BrandFacet
+                facet={data.brandFacet}
+                activeBrandId={brandId}
+                allHref={href({ brandId: '' })}
+                brandHref={(nextBrandId) => href({ brandId: nextBrandId })}
+              />
+              <CommerceFacetFilter
+                action={data.seo.path}
+                hidden={commerceHidden(base, true)}
+                minPriceToman={minPriceToman}
+                maxPriceToman={maxPriceToman}
+                inStockOnly={inStockOnly}
+                priceFacet={data.priceFacet}
+                availabilityFacet={data.availabilityFacet}
+              />
+            </div>
+          </details>
         </aside>
 
         <section className="plp__results" aria-label={`محصولات ${data.category.name}`}>
@@ -80,11 +158,11 @@ export function CategoryContent({
             <div className="plp__toolbar">
               <DiscoverySort
                 active={sort}
-                defaultHref={listingStateHref(data.seo.path, brandId, '', 1)}
-                ascendingHref={listingStateHref(data.seo.path, brandId, 'priceAsc', 1)}
-                descendingHref={listingStateHref(data.seo.path, brandId, 'priceDesc', 1)}
-                newestHref={listingStateHref(data.seo.path, brandId, 'newest', 1)}
-                bestSellingHref={listingStateHref(data.seo.path, brandId, 'bestSelling', 1)}
+                defaultHref={href({ sort: '' })}
+                ascendingHref={href({ sort: 'priceAsc' })}
+                descendingHref={href({ sort: 'priceDesc' })}
+                newestHref={href({ sort: 'newest' })}
+                bestSellingHref={href({ sort: 'bestSelling' })}
               />
             </div>
           )}
@@ -97,25 +175,28 @@ export function CategoryContent({
               pageCount={pageCount}
               total={total}
               pageSize={data.pageInfo.pageSize}
-              pageHref={listingStateHref(data.seo.path, brandId, sort, page)}
+              pageHref={href({ page })}
               source={{
                 kind: 'category',
                 resourceId: data.category.id,
                 sort,
                 brandId,
+                minPriceToman,
+                maxPriceToman,
+                inStockOnly,
               }}
             />
           ) : (
             <section className="plp__empty" aria-labelledby="plp-empty-heading">
               <h2 id="plp-empty-heading">محصولی برای نمایش نیست</h2>
               <p>
-                {brandId
-                  ? 'محصولی با این برند در دسته‌بندی پیدا نشد. فیلتر برند را تغییر دهید یا حذف کنید.'
+                {activeFilterCount
+                  ? 'محصولی با فیلترهای فعلی در این کتگوری پیدا نشد. فیلترها را تغییر دهید یا حذف کنید.'
                   : 'هنوز محصول فعالی در این کتگوری وجود ندارد.'}
               </p>
-              {brandId && (
-                <a className="plp__recovery" href={clearBrandHref}>
-                  حذف فیلتر برند
+              {activeFilterCount > 0 && (
+                <a className="plp__recovery" href={clearAllHref}>
+                  حذف همه فیلترها
                 </a>
               )}
             </section>
@@ -130,12 +211,32 @@ export function BrandContent({
   data,
   requestId,
   sort = '',
+  minPriceToman = '',
+  maxPriceToman = '',
+  inStockOnly = false,
 }: {
   data: S['BrandPage'];
   requestId: string;
   sort?: DiscoveryPriceSort;
+  minPriceToman?: string;
+  maxPriceToman?: string;
+  inStockOnly?: boolean;
 }) {
   const { page, pageCount, total } = data.pageInfo;
+  const base: ListingState = {
+    brandId: '',
+    sort,
+    minPriceToman,
+    maxPriceToman,
+    inStockOnly,
+    page: 1,
+  };
+  const href = (patch: Partial<ListingState>) =>
+    listingStateHref(data.seo.path, { ...base, ...patch });
+  const activeFilterCount =
+    Number(Boolean(minPriceToman)) + Number(Boolean(maxPriceToman)) + Number(inStockOnly);
+  const clearAllHref = href({ minPriceToman: '', maxPriceToman: '', inStockOnly: false });
+
   return (
     <div className="plp plp--brand">
       <header className="plp__header">
@@ -149,60 +250,89 @@ export function BrandContent({
         </span>
       </header>
 
-      <section
-        className="plp__results plp__results--wide"
-        aria-label={`محصولات ${data.brand.name}`}
-      >
-        {total > 0 && (
-          <div className="plp__toolbar">
-            <DiscoverySort
-              active={sort}
-              defaultHref={listingStateHref(data.seo.path, '', '', 1)}
-              ascendingHref={listingStateHref(data.seo.path, '', 'priceAsc', 1)}
-              descendingHref={listingStateHref(data.seo.path, '', 'priceDesc', 1)}
-              newestHref={listingStateHref(data.seo.path, '', 'newest', 1)}
-              bestSellingHref={listingStateHref(data.seo.path, '', 'bestSelling', 1)}
+      {activeFilterCount > 0 && (
+        <nav className="plp__active-filters" aria-label="فیلترهای فعال">
+          <span>فیلترهای فعال</span>
+          {minPriceToman && <a href={href({ minPriceToman: '' })}>حداقل قیمت ×</a>}
+          {maxPriceToman && <a href={href({ maxPriceToman: '' })}>حداکثر قیمت ×</a>}
+          {inStockOnly && <a href={href({ inStockOnly: false })}>فقط موجود ×</a>}
+          <a className="plp__clear-filters" href={clearAllHref}>
+            پاک کردن همه
+          </a>
+        </nav>
+      )}
+
+      <div className="plp__workspace">
+        <aside className="plp__filters" aria-label="فیلترهای محصولات">
+          <details className="plp-filter-panel">
+            <summary>
+              <span>فیلترها</span>
+              <small>{formatFaInteger(activeFilterCount)} فعال</small>
+            </summary>
+            <div className="plp-filter-panel__body">
+              <CommerceFacetFilter
+                action={data.seo.path}
+                hidden={commerceHidden(base, false)}
+                minPriceToman={minPriceToman}
+                maxPriceToman={maxPriceToman}
+                inStockOnly={inStockOnly}
+                priceFacet={data.priceFacet}
+                availabilityFacet={data.availabilityFacet}
+              />
+            </div>
+          </details>
+        </aside>
+
+        <section className="plp__results" aria-label={`محصولات ${data.brand.name}`}>
+          {total > 0 && (
+            <div className="plp__toolbar">
+              <DiscoverySort
+                active={sort}
+                defaultHref={href({ sort: '' })}
+                ascendingHref={href({ sort: 'priceAsc' })}
+                descendingHref={href({ sort: 'priceDesc' })}
+                newestHref={href({ sort: 'newest' })}
+                bestSellingHref={href({ sort: 'bestSelling' })}
+              />
+            </div>
+          )}
+          {data.items.length ? (
+            <ProgressiveProductGrid
+              initialItems={data.items}
+              initialRequestId={requestId}
+              initialPage={page}
+              pageCount={pageCount}
+              total={total}
+              pageSize={data.pageInfo.pageSize}
+              pageHref={href({ page })}
+              source={{
+                kind: 'brand',
+                resourceId: data.brand.id,
+                sort,
+                minPriceToman,
+                maxPriceToman,
+                inStockOnly,
+              }}
             />
-          </div>
-        )}
-        {data.items.length ? (
-          <ProgressiveProductGrid
-            initialItems={data.items}
-            initialRequestId={requestId}
-            initialPage={page}
-            pageCount={pageCount}
-            total={total}
-            pageSize={data.pageInfo.pageSize}
-            pageHref={listingStateHref(data.seo.path, '', sort, page)}
-            source={{
-              kind: 'brand',
-              resourceId: data.brand.id,
-              sort,
-            }}
-          />
-        ) : (
-          <section className="plp__empty" aria-labelledby="brand-empty-heading">
-            <h2 id="brand-empty-heading">محصولی برای نمایش نیست</h2>
-            <p>هنوز محصول فعالی برای این برند وجود ندارد.</p>
-          </section>
-        )}
-      </section>
+          ) : (
+            <section className="plp__empty" aria-labelledby="brand-empty-heading">
+              <h2 id="brand-empty-heading">محصولی برای نمایش نیست</h2>
+              <p>
+                {activeFilterCount
+                  ? 'محصولی با فیلترهای فعلی برای این برند پیدا نشد.'
+                  : 'هنوز محصول فعالی برای این برند وجود ندارد.'}
+              </p>
+              {activeFilterCount > 0 && (
+                <a className="plp__recovery" href={clearAllHref}>
+                  حذف همه فیلترها
+                </a>
+              )}
+            </section>
+          )}
+        </section>
+      </div>
     </div>
   );
-}
-
-function listingStateHref(
-  path: string,
-  brandId: string,
-  sort: DiscoveryPriceSort,
-  page: number,
-): string {
-  const params = new URLSearchParams();
-  if (brandId) params.set('brandId', brandId);
-  if (sort) params.set('sort', sort);
-  if (page > 1) params.set('page', String(page));
-  const query = params.toString();
-  return query ? `${path}?${query}` : path;
 }
 
 function formatFaInteger(value: number): string {

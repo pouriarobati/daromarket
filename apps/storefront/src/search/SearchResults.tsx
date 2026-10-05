@@ -22,6 +22,13 @@ function formatFaInteger(value: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
 }
 
+function formatTomanFromIrr(value: string | null): string {
+  if (!value) return '—';
+  return (
+    new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(BigInt(value) / 10n) + ' تومان'
+  );
+}
+
 function searchStateHref(state: SearchState): string {
   const params = new URLSearchParams();
   if (state.query) params.set('q', state.query);
@@ -93,6 +100,10 @@ export function SearchResults({
       />
       <form className="search-price-filter" method="get" action="/search">
         <input type="hidden" name="q" value={data.query} />
+        <p className="search-price-filter__range">
+          بازه نتایج: {formatTomanFromIrr(data.priceFacet.minIrr)} تا{' '}
+          {formatTomanFromIrr(data.priceFacet.maxIrr)}
+        </p>
         {brandId && <input type="hidden" name="brandId" value={brandId} />}
         {categoryId && <input type="hidden" name="categoryId" value={categoryId} />}
         {sort && <input type="hidden" name="sort" value={sort} />}
@@ -116,7 +127,8 @@ export function SearchResults({
         </label>
         <label className="search-price-filter__stock">
           <input type="checkbox" name="availability" value="inStock" defaultChecked={inStockOnly} />
-          فقط کالاهای موجود
+          <span>فقط کالاهای موجود</span>
+          <small>{formatFaInteger(data.availabilityFacet.inStockCount)} محصول</small>
         </label>
         <button type="submit">اعمال فیلتر</button>
       </form>

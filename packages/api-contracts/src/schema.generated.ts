@@ -9520,6 +9520,35 @@ export const document = {
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "in": "query",
+            "name": "minPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "availability",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inStock"
+              ]
+            }
           }
         ]
       }
@@ -10813,6 +10842,35 @@ export const document = {
                 "priceDesc",
                 "newest",
                 "bestSelling"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "minPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxPriceIrr",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "availability",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inStock"
               ]
             }
           }
@@ -33818,6 +33876,12 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "priceFacet": {
+            "$ref": "#/components/schemas/DiscoveryPriceFacet"
+          },
+          "availabilityFacet": {
+            "$ref": "#/components/schemas/DiscoveryAvailabilityFacet"
           }
         },
         "required": [
@@ -33829,7 +33893,9 @@ export const document = {
           "breadcrumb",
           "facets",
           "seo",
-          "brandFacet"
+          "brandFacet",
+          "priceFacet",
+          "availabilityFacet"
         ]
       },
       "SearchPage": {
@@ -33944,6 +34010,12 @@ export const document = {
           },
           "categoryFacet": {
             "$ref": "#/components/schemas/CategoryFacet"
+          },
+          "priceFacet": {
+            "$ref": "#/components/schemas/DiscoveryPriceFacet"
+          },
+          "availabilityFacet": {
+            "$ref": "#/components/schemas/DiscoveryAvailabilityFacet"
           }
         },
         "required": [
@@ -33955,7 +34027,9 @@ export const document = {
           "queryState",
           "facets",
           "brandFacet",
-          "categoryFacet"
+          "categoryFacet",
+          "priceFacet",
+          "availabilityFacet"
         ]
       },
       "RouteView": {
@@ -35009,6 +35083,12 @@ export const document = {
               "id",
               "name"
             ]
+          },
+          "priceFacet": {
+            "$ref": "#/components/schemas/DiscoveryPriceFacet"
+          },
+          "availabilityFacet": {
+            "$ref": "#/components/schemas/DiscoveryAvailabilityFacet"
           }
         },
         "required": [
@@ -35017,7 +35097,9 @@ export const document = {
           "evaluatedAt",
           "facets",
           "brand",
-          "seo"
+          "seo",
+          "priceFacet",
+          "availabilityFacet"
         ]
       },
       "SitemapSummary": {
@@ -44156,6 +44238,51 @@ export const document = {
           "products",
           "categories",
           "brands"
+        ]
+      },
+      "DiscoveryPriceFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxIrr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,38}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "minIrr",
+          "maxIrr"
+        ]
+      },
+      "DiscoveryAvailabilityFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inStockCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "inStockCount"
         ]
       }
     },

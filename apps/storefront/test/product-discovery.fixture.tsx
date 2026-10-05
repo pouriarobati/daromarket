@@ -51,6 +51,8 @@ export const productDiscoveryCategory: S['CategoryPage'] = {
       { brandId: 'brand-2', name: 'برند دوم', count: 1 },
     ],
   },
+  priceFacet: { minIrr: '12350', maxIrr: '9999990' },
+  availabilityFacet: { inStockCount: 3 },
   evaluatedAt,
   rankingVersion: null,
   pageInfo: { page: 1, pageSize: 24, total: 5, pageCount: 2 },

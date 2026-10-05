@@ -164,15 +164,26 @@ const api = createServer((req, res) => {
     const page = Number(url.searchParams.get('page') ?? 1);
     const sort = url.searchParams.get('sort') ?? '';
     const brandId = url.searchParams.get('brandId') ?? '';
+    const minPriceIrr = url.searchParams.get('minPriceIrr') ?? '';
+    const maxPriceIrr = url.searchParams.get('maxPriceIrr') ?? '';
+    const availability = url.searchParams.get('availability') ?? '';
     if (
       page > 2 ||
       (sort && !['priceAsc', 'priceDesc'].includes(sort)) ||
-      (brandId && brandId !== facetBrandId)
+      (brandId && brandId !== facetBrandId) ||
+      (minPriceIrr && !/^[0-9]+$/.test(minPriceIrr)) ||
+      (maxPriceIrr && !/^[0-9]+$/.test(maxPriceIrr)) ||
+      (availability && availability !== 'inStock')
     )
       status = 404;
     else {
       const query = new URLSearchParams();
       if (brandId) query.set('brandId', brandId);
+      if (minPriceIrr && BigInt(minPriceIrr) % 10n === 0n)
+        query.set('minPriceToman', String(BigInt(minPriceIrr) / 10n));
+      if (maxPriceIrr && BigInt(maxPriceIrr) % 10n === 0n)
+        query.set('maxPriceToman', String(BigInt(maxPriceIrr) / 10n));
+      if (availability) query.set('availability', availability);
       if (sort) query.set('sort', sort);
       if (page > 1) query.set('page', String(page));
       body = {
@@ -187,16 +198,34 @@ const api = createServer((req, res) => {
         seo: {
           ...category.seo,
           canonicalPath: '/category/' + (query.size ? '?' + query.toString() : ''),
-          indexable: brandId || sort ? false : category.seo.indexable,
+          indexable:
+            brandId || minPriceIrr || maxPriceIrr || availability || sort
+              ? false
+              : category.seo.indexable,
         },
       };
     }
   } else if (url.pathname.endsWith('/brands/brand/page')) {
     const page = Number(url.searchParams.get('page') ?? 1);
     const sort = url.searchParams.get('sort') ?? '';
-    if (page > 2 || (sort && !['priceAsc', 'priceDesc'].includes(sort))) status = 404;
+    const minPriceIrr = url.searchParams.get('minPriceIrr') ?? '';
+    const maxPriceIrr = url.searchParams.get('maxPriceIrr') ?? '';
+    const availability = url.searchParams.get('availability') ?? '';
+    if (
+      page > 2 ||
+      (sort && !['priceAsc', 'priceDesc'].includes(sort)) ||
+      (minPriceIrr && !/^[0-9]+$/.test(minPriceIrr)) ||
+      (maxPriceIrr && !/^[0-9]+$/.test(maxPriceIrr)) ||
+      (availability && availability !== 'inStock')
+    )
+      status = 404;
     else {
       const query = new URLSearchParams();
+      if (minPriceIrr && BigInt(minPriceIrr) % 10n === 0n)
+        query.set('minPriceToman', String(BigInt(minPriceIrr) / 10n));
+      if (maxPriceIrr && BigInt(maxPriceIrr) % 10n === 0n)
+        query.set('maxPriceToman', String(BigInt(maxPriceIrr) / 10n));
+      if (availability) query.set('availability', availability);
       if (sort) query.set('sort', sort);
       if (page > 1) query.set('page', String(page));
       body = {
@@ -205,7 +234,8 @@ const api = createServer((req, res) => {
         seo: {
           ...brand.seo,
           canonicalPath: '/brand/' + (query.size ? '?' + query.toString() : ''),
-          indexable: sort ? false : brand.seo.indexable,
+          indexable:
+            minPriceIrr || maxPriceIrr || availability || sort ? false : brand.seo.indexable,
         },
       };
     }
@@ -664,6 +694,36 @@ try {
   await expectNotFound(origin + '/category/?brandId=invalid');
   await expectNotFound(origin + '/product/?brandId=' + facetBrandId);
 
+  await gotoPage(
+    origin +
+      '/category/?minPriceToman=10000&maxPriceToman=200000&availability=inStock&sort=priceAsc',
+  );
+  await page.locator('.plp-filter-panel').evaluate((element) => element.setAttribute('open', ''));
+  assert.equal(await page.locator('input[name=minPriceToman]').inputValue(), '10000');
+  assert.equal(await page.locator('input[name=maxPriceToman]').inputValue(), '200000');
+  assert.equal(await page.locator('input[name=availability]').isChecked(), true);
+  assert.equal(
+    await page.locator('.progressive-pagination a[rel=next]').getAttribute('href'),
+    '/category/?minPriceToman=10000&maxPriceToman=200000&availability=inStock&sort=priceAsc&page=2',
+  );
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin +
+      '/category/?minPriceToman=10000&maxPriceToman=200000&availability=inStock&sort=priceAsc',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+  assert.ok(
+    requests.some(
+      (request) =>
+        request.includes('/categories/category/page') &&
+        request.includes('minPriceIrr=100000') &&
+        request.includes('maxPriceIrr=2000000') &&
+        request.includes('availability=inStock'),
+    ),
+  );
+  await expectNotFound(origin + '/category/?availability=invalid');
+  await expectNotFound(origin + '/product/?minPriceToman=10000');
+
   await gotoPage(origin + '/brand/');
   assert.equal(await page.getByRole('heading', { level: 1, name: 'برند آزمایشی' }).count(), 1);
   assert.match(await page.locator('main').innerText(), /۲ محصول/);
@@ -703,6 +763,16 @@ try {
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   await expectNotFound(origin + '/brand/?sort=invalid');
+
+  await gotoPage(origin + '/brand/?minPriceToman=10000&availability=inStock');
+  await page.locator('.plp-filter-panel').evaluate((element) => element.setAttribute('open', ''));
+  assert.equal(await page.locator('input[name=minPriceToman]').inputValue(), '10000');
+  assert.equal(await page.locator('input[name=availability]').isChecked(), true);
+  assert.equal(
+    await page.locator('link[rel=canonical]').getAttribute('href'),
+    origin + '/brand/?minPriceToman=10000&availability=inStock',
+  );
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
   emptyCategory = true;
   await gotoPage(origin + '/category/');

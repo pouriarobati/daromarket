@@ -72,6 +72,8 @@ export const category: S['CategoryPage'] = {
   brandFacet: {
     values: [{ brandId: navigation.brands[0]!.id, name: navigation.brands[0]!.name, count: 2 }],
   },
+  priceFacet: { minIrr: '900000', maxIrr: '1200000' },
+  availabilityFacet: { inStockCount: 1 },
   evaluatedAt,
   rankingVersion: null,
   pageInfo: { page: 1, pageSize: 24, total: 2, pageCount: 2 },
@@ -98,6 +100,8 @@ export const category: S['CategoryPage'] = {
 export const brand: S['BrandPage'] = {
   brand: { id: 'brand', name: navigation.brands[0]!.name },
   facets: [],
+  priceFacet: category.priceFacet,
+  availabilityFacet: category.availabilityFacet,
   evaluatedAt,
   pageInfo: { page: 1, pageSize: 24, total: 2, pageCount: 2 },
   seo: {

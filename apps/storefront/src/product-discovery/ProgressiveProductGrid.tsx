@@ -14,12 +14,18 @@ type CategorySource = {
   resourceId: string;
   sort: DiscoveryPriceSort;
   brandId: string;
+  minPriceToman: string;
+  maxPriceToman: string;
+  inStockOnly: boolean;
 };
 
 type BrandSource = {
   kind: 'brand';
   resourceId: string;
   sort: DiscoveryPriceSort;
+  minPriceToman: string;
+  maxPriceToman: string;
+  inStockOnly: boolean;
 };
 
 type SearchSource = {
@@ -158,6 +164,13 @@ async function fetchPage(source: Source, page: number, signal: AbortSignal) {
         page,
         ...(source.sort ? { sort: source.sort } : {}),
         ...(source.brandId ? { brandId: source.brandId } : {}),
+        ...(source.minPriceToman
+          ? { minPriceIrr: (BigInt(source.minPriceToman) * 10n).toString() }
+          : {}),
+        ...(source.maxPriceToman
+          ? { maxPriceIrr: (BigInt(source.maxPriceToman) * 10n).toString() }
+          : {}),
+        ...(source.inStockOnly ? { availability: 'inStock' as const } : {}),
       },
       signal,
     });
@@ -169,6 +182,13 @@ async function fetchPage(source: Source, page: number, signal: AbortSignal) {
       query: {
         page,
         ...(source.sort ? { sort: source.sort } : {}),
+        ...(source.minPriceToman
+          ? { minPriceIrr: (BigInt(source.minPriceToman) * 10n).toString() }
+          : {}),
+        ...(source.maxPriceToman
+          ? { maxPriceIrr: (BigInt(source.maxPriceToman) * 10n).toString() }
+          : {}),
+        ...(source.inStockOnly ? { availability: 'inStock' as const } : {}),
       },
       signal,
     });

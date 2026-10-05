@@ -28,6 +28,8 @@ const base: SearchPage = {
       { categoryId: 'category-2', name: 'مراقبت پوست', count: 8 },
     ],
   },
+  priceFacet: { minIrr: '10000', maxIrr: '9000000' },
+  availabilityFacet: { inStockCount: 19 },
 };
 
 const render = (
@@ -145,4 +147,10 @@ await test('Search filtered no-results keeps Brand recovery control', () => {
   assert.match(html, /با فیلترهای فعلی/);
   assert.match(html, /حذف همه فیلترها/);
   assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
+});
+
+await test('Search commerce facets expose authoritative price range and in-stock count', () => {
+  const html = render(base);
+  assert.match(html, /بازه نتایج: ۱٬۰۰۰ تومان تا ۹۰۰٬۰۰۰ تومان/);
+  assert.match(html, /۱۹ محصول/);
 });

@@ -209,10 +209,6 @@
   .plp__results > .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .plp--brand .plp__results > .product-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 90rem) {
@@ -305,5 +301,171 @@
   .plp__filters > .brand-facet,
   .plp__results .discovery-sort-mobile {
     grid-column: 1;
+  }
+}
+
+.commerce-facet-filter {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.commerce-facet-filter fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.commerce-facet-filter legend {
+  margin-block-end: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+}
+
+.commerce-facet-filter__range {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  line-height: 1.8;
+}
+
+.commerce-facet-filter label:not(.commerce-facet-filter__stock) {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}
+
+.commerce-facet-filter input[type='text'],
+.commerce-facet-filter input:not([type]) {
+  min-block-size: var(--control-min-block-size);
+}
+
+.commerce-facet-filter input[name='minPriceToman'],
+.commerce-facet-filter input[name='maxPriceToman'] {
+  inline-size: 100%;
+  min-block-size: var(--control-min-block-size);
+  box-sizing: border-box;
+}
+
+.commerce-facet-filter__stock {
+  display: grid;
+  min-block-size: var(--control-min-block-size);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--type-caption);
+}
+
+.commerce-facet-filter__stock small {
+  color: var(--color-text-muted);
+}
+
+.commerce-facet-filter button {
+  min-block-size: var(--control-min-block-size);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-brand);
+  color: white;
+  font-weight: var(--weight-semibold);
+}
+
+.plp__clear-filters {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--color-danger) !important;
+}
+
+.plp-filter-panel {
+  overflow: clip;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.plp-filter-panel > summary {
+  display: flex;
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  cursor: pointer;
+  list-style: none;
+  color: var(--color-text-primary);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+}
+
+.plp-filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plp-filter-panel > summary small {
+  color: var(--color-brand);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-regular);
+}
+
+.plp-filter-panel__body {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+@media (min-width: 64rem) {
+  .plp-filter-panel > summary {
+    cursor: default;
+  }
+
+  .plp-filter-panel:not([open]) > .plp-filter-panel__body {
+    display: grid;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .plp__filters > .plp-filter-panel {
+    grid-column: 1;
+    min-inline-size: 0;
+  }
+
+  .plp-filter-panel[open] {
+    position: fixed;
+    z-index: var(--layer-dialog);
+    right: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    left: 0.75rem;
+    max-block-size: min(78vh, 40rem);
+    overflow-y: auto;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+
+@media (max-width: 21rem) {
+  .plp__filters > .plp-filter-panel,
+  .commerce-facet-filter,
+  .commerce-facet-filter fieldset,
+  .commerce-facet-filter label,
+  .commerce-facet-filter input,
+  .commerce-facet-filter button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .plp__filters > .plp-filter-panel {
+    grid-column: 1;
+    inline-size: 100%;
   }
 }

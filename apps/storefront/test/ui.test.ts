@@ -75,6 +75,8 @@ await test('existing category SSR presents exact Toman, current zero-stock facts
     breadcrumb: [],
     facets: [],
     brandFacet: { values: [] },
+    priceFacet: { minIrr: '900000', maxIrr: '900000' },
+    availabilityFacet: { inStockCount: 0 },
     pageInfo: { page: 1, pageSize: 24, pageCount: 2, total: 2 },
     evaluatedAt: '2026-09-15T00:00:00Z',
     rankingVersion: null,

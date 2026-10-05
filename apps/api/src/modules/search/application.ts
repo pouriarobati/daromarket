@@ -102,6 +102,11 @@ export async function searchProductIds(
   brandCounts: Array<{ brandId: string; count: number }>;
   categoryCounts: Array<{ categoryId: string; count: number }>;
   queryState: 'results' | 'no_results' | 'empty';
+  filters: {
+    minPriceIrr: string | null;
+    maxPriceIrr: string | null;
+    inStockCount: number;
+  };
 }> {
   if ([...input].length > 200) throw new DomainError('ValidationError');
   for (const value of [minPriceIrr, maxPriceIrr])
@@ -124,6 +129,7 @@ export async function searchProductIds(
       brandCounts: [],
       categoryCounts: [],
       queryState: 'empty',
+      filters: { minPriceIrr: null, maxPriceIrr: null, inStockCount: 0 },
     };
   }
 
@@ -196,6 +202,31 @@ export async function searchProductIds(
   const brandPredicate = brandId ? sql`p.brand_id=${brandId}` : sql`true`;
   const common = sql`${basePredicate} and ${pricePredicate} and ${stockPredicate}`;
   const predicate = sql`${common} and ${brandPredicate} and ${categoryPredicate}`;
+  const range = (
+    await sql<{ min_price: string | null; max_price: string | null }>`
+      select min(${priceExpr})::text min_price,max(${priceExpr})::text max_price
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      where ${basePredicate} and ${brandPredicate} and ${categoryPredicate} and ${stockPredicate}
+    `.execute(tx)
+  ).rows[0]!;
+  const inStockCount = (
+    await sql<{ count: number }>`
+      select count(*)::int count
+      from search_document sd
+      join product p on p.id=sd.resource_id
+      join route_claim r on r.id=sd.route_id
+      where ${basePredicate} and ${brandPredicate} and ${categoryPredicate}
+        and ${pricePredicate}
+        and ${sql`exists(
+          select 1 from sku s
+          join inventory_account ia on ia.sku_id=s.id
+          join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
+          where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
+        )`}
+    `.execute(tx)
+  ).rows[0]!.count;
 
   const brandRows = (
     await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
@@ -256,6 +287,11 @@ export async function searchProductIds(
       brandCounts,
       categoryCounts,
       queryState: 'no_results',
+      filters: {
+        minPriceIrr: range.min_price,
+        maxPriceIrr: range.max_price,
+        inStockCount,
+      },
     };
 
   const priceJoin =
@@ -311,6 +347,11 @@ export async function searchProductIds(
     brandCounts,
     categoryCounts,
     queryState: 'results',
+    filters: {
+      minPriceIrr: range.min_price,
+      maxPriceIrr: range.max_price,
+      inStockCount,
+    },
   };
 }
 

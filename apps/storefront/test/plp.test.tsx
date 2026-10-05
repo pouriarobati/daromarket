@@ -9,6 +9,9 @@ const render = (
   data: typeof productDiscoveryCategory,
   sort: '' | 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling' = '',
   brandId = '',
+  minPriceToman = '',
+  maxPriceToman = '',
+  inStockOnly = false,
 ) =>
   renderToStaticMarkup(
     createElement(CategoryContent, {
@@ -16,6 +19,9 @@ const render = (
       requestId: 'req-plp-test',
       sort,
       brandId,
+      minPriceToman,
+      maxPriceToman,
+      inStockOnly,
     }),
   );
 
@@ -100,7 +106,22 @@ await test('PLP filtered zero state keeps Brand recovery controls', () => {
     '',
     'brand',
   );
-  assert.match(html, /محصولی با این برند در دسته‌بندی پیدا نشد/);
+  assert.match(html, /محصولی با فیلترهای فعلی در این کتگوری پیدا نشد/);
   assert.match(html, /حذف فیلتر برند/);
   assert.match(html, /aria-current="true">Example Brand \(۱\)/);
+});
+
+await test('PLP commerce facets preserve deterministic URL state and expose authoritative counts', () => {
+  const html = render(productDiscoveryCategory, 'newest', 'brand', '1000', '500000', true);
+  assert.match(html, /بازه نتایج:/);
+  assert.match(html, /۳ محصول/);
+  assert.match(html, /name="minPriceToman"[^>]*value="1000"/);
+  assert.match(html, /name="maxPriceToman"[^>]*value="500000"/);
+  assert.match(html, /name="availability"[^>]*checked=""[^>]*value="inStock"/);
+  assert.match(html, /brandId=brand/);
+  assert.match(html, /minPriceToman=1000/);
+  assert.match(html, /maxPriceToman=500000/);
+  assert.match(html, /availability=inStock/);
+  assert.match(html, /sort=newest/);
+  assert.match(html, /پاک کردن همه/);
 });

@@ -354,6 +354,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-029 — Discovery facet expansion
 
+- **Status:** Implemented; see [Storefront Discovery Facet Expansion](../implementation/storefront-discovery-facets.md).
 - **Priority:** P1.
 - **Scope:** availability, price ranges and other evidence-backed attributes in addition to current Brand filtering.
 - **Requirement:** server-authoritative counts, URL state, deterministic composition and explicit SEO/noindex rules.

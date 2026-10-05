@@ -3409,6 +3409,8 @@ export interface components {
             };
             brandFacet: components["schemas"]["BrandFacet"];
             rankingVersion: string | null;
+            priceFacet: components["schemas"]["DiscoveryPriceFacet"];
+            availabilityFacet: components["schemas"]["DiscoveryAvailabilityFacet"];
         };
         SearchPage: {
             items: components["schemas"]["ProductCard"][];
@@ -3436,6 +3438,8 @@ export interface components {
             }[];
             brandFacet: components["schemas"]["BrandFacet"];
             categoryFacet: components["schemas"]["CategoryFacet"];
+            priceFacet: components["schemas"]["DiscoveryPriceFacet"];
+            availabilityFacet: components["schemas"]["DiscoveryAvailabilityFacet"];
         };
         RouteView: {
             /** @enum {string} */
@@ -3637,6 +3641,8 @@ export interface components {
                 id: string;
                 name: string;
             };
+            priceFacet: components["schemas"]["DiscoveryPriceFacet"];
+            availabilityFacet: components["schemas"]["DiscoveryAvailabilityFacet"];
         };
         SitemapSummary: {
             counts: {
@@ -5295,6 +5301,13 @@ export interface components {
             products: components["schemas"]["SearchSuggestion"][];
             categories: components["schemas"]["SearchSuggestion"][];
             brands: components["schemas"]["SearchSuggestion"][];
+        };
+        DiscoveryPriceFacet: {
+            minIrr: string | null;
+            maxIrr: string | null;
+        };
+        DiscoveryAvailabilityFacet: {
+            inStockCount: number;
         };
     };
     responses: never;
@@ -12151,6 +12164,9 @@ export interface operations {
                 pageSize?: number;
                 sort?: "priceAsc" | "priceDesc" | "newest" | "bestSelling";
                 brandId?: string;
+                minPriceIrr?: string;
+                maxPriceIrr?: string;
+                availability?: "inStock";
             };
             header?: never;
             path: {
@@ -12997,6 +13013,9 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
                 sort?: "priceAsc" | "priceDesc" | "newest" | "bestSelling";
+                minPriceIrr?: string;
+                maxPriceIrr?: string;
+                availability?: "inStock";
             };
             header?: never;
             path: {

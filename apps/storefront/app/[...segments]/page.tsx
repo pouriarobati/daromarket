@@ -31,10 +31,16 @@ const load = cache(
     selected: string,
     sort: DiscoveryPriceSort,
     brandId: string,
+    minPriceToman: string,
+    maxPriceToman: string,
+    inStockOnly: boolean,
     hasPage: boolean,
     hasSelected: boolean,
     hasSort: boolean,
     hasBrand: boolean,
+    hasMinPrice: boolean,
+    hasMaxPrice: boolean,
+    hasAvailability: boolean,
   ) => {
     const client = await serverCommerceClient();
     try {
@@ -43,7 +49,7 @@ const load = cache(
       if (!route.resourceId) notFound();
       const response =
         route.kind === 'product'
-          ? hasPage || hasSort || hasBrand
+          ? hasPage || hasSort || hasBrand || hasMinPrice || hasMaxPrice || hasAvailability
             ? notFound()
             : await client.request('storefront.product', {
                 params: { id: route.resourceId },
@@ -59,12 +65,27 @@ const load = cache(
                     page: Number(page),
                     ...(sort ? { sort } : {}),
                     ...(route.kind === 'category' && brandId ? { brandId } : {}),
+                    ...(minPriceToman
+                      ? { minPriceIrr: (BigInt(minPriceToman) * 10n).toString() }
+                      : {}),
+                    ...(maxPriceToman
+                      ? { maxPriceIrr: (BigInt(maxPriceToman) * 10n).toString() }
+                      : {}),
+                    ...(inStockOnly ? { availability: 'inStock' as const } : {}),
                   },
                 },
               );
       const value = response.body;
       if (value.seo.path !== path) permanentRedirect(value.seo.path);
-      return { value, requestId: response.headers.get('x-request-id') ?? '', sort, brandId };
+      return {
+        value,
+        requestId: response.headers.get('x-request-id') ?? '',
+        sort,
+        brandId,
+        minPriceToman,
+        maxPriceToman,
+        inStockOnly,
+      };
     } catch (error) {
       if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
       throw error;
@@ -75,7 +96,18 @@ async function data(props: Props) {
   const { segments } = await props.params,
     query = await props.searchParams;
   if (
-    Object.keys(query).some((key) => !['page', 'selectedSkuId', 'sort', 'brandId'].includes(key)) ||
+    Object.keys(query).some(
+      (key) =>
+        ![
+          'page',
+          'selectedSkuId',
+          'sort',
+          'brandId',
+          'minPriceToman',
+          'maxPriceToman',
+          'availability',
+        ].includes(key),
+    ) ||
     Object.values(query).some(Array.isArray)
   )
     notFound();
@@ -94,6 +126,16 @@ async function data(props: Props) {
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawBrandId)
   )
     notFound();
+  const minPriceToman = typeof query['minPriceToman'] === 'string' ? query['minPriceToman'] : '';
+  const maxPriceToman = typeof query['maxPriceToman'] === 'string' ? query['maxPriceToman'] : '';
+  const availability = typeof query['availability'] === 'string' ? query['availability'] : '';
+  if (
+    (minPriceToman && !/^[0-9]{1,37}$/.test(minPriceToman)) ||
+    (maxPriceToman && !/^[0-9]{1,37}$/.test(maxPriceToman)) ||
+    (minPriceToman && maxPriceToman && BigInt(minPriceToman) > BigInt(maxPriceToman)) ||
+    !['', 'inStock'].includes(availability)
+  )
+    notFound();
   const sort = rawSort as DiscoveryPriceSort;
   const brandId = rawBrandId.toLowerCase();
   return load(
@@ -102,10 +144,16 @@ async function data(props: Props) {
     typeof query['selectedSkuId'] === 'string' ? query['selectedSkuId'] : '',
     sort,
     brandId,
+    minPriceToman,
+    maxPriceToman,
+    availability === 'inStock',
     query['page'] !== undefined,
     query['selectedSkuId'] !== undefined,
     query['sort'] !== undefined,
     query['brandId'] !== undefined,
+    query['minPriceToman'] !== undefined,
+    query['maxPriceToman'] !== undefined,
+    query['availability'] !== undefined,
   );
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -140,7 +188,8 @@ export default async function Page(props: Props) {
       </StorefrontShell>
     );
   }
-  const { value, requestId, sort, brandId } = await data(props);
+  const { value, requestId, sort, brandId, minPriceToman, maxPriceToman, inStockOnly } =
+    await data(props);
   return (
     <StorefrontShell currentPath={value.seo.path}>
       {'product' in value ? (
@@ -160,9 +209,24 @@ export default async function Page(props: Props) {
           ))}
         </>
       ) : 'category' in value ? (
-        <CategoryContent data={value} requestId={requestId} sort={sort} brandId={brandId} />
+        <CategoryContent
+          data={value}
+          requestId={requestId}
+          sort={sort}
+          brandId={brandId}
+          minPriceToman={minPriceToman}
+          maxPriceToman={maxPriceToman}
+          inStockOnly={inStockOnly}
+        />
       ) : (
-        <BrandContent data={value} requestId={requestId} sort={sort} />
+        <BrandContent
+          data={value}
+          requestId={requestId}
+          sort={sort}
+          minPriceToman={minPriceToman}
+          maxPriceToman={maxPriceToman}
+          inStockOnly={inStockOnly}
+        />
       )}
     </StorefrontShell>
   );
