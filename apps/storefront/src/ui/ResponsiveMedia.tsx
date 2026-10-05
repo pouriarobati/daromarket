@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { imageSrcSet, responsiveImageManifest } from './responsive-media.ts';
 
 type Media = components['schemas']['MediaView'];
 
@@ -6,33 +7,34 @@ export function ResponsiveMedia({
   media,
   sizes,
   primary = false,
+  alt,
+  pictureClassName,
+  imageClassName,
 }: {
   media: Media;
   sizes: string;
   primary?: boolean;
+  alt?: string;
+  pictureClassName?: string;
+  imageClassName?: string;
 }) {
-  const derivatives = media.derivatives.filter((item) => item.width > 0 && item.height > 0);
-  const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
-  const fallback = derivatives.filter((item) => item.mimeType !== 'image/webp');
-  const candidates = (fallback.length ? fallback : webp).sort((a, b) => a.width - b.width);
-  const source = candidates[0];
-  if (!source) return null;
-  const srcSet = (items: typeof derivatives) =>
-    [...new Map(items.map((item) => [item.width, item])).values()]
-      .map((item) => `${item.url} ${item.width}w`)
-      .join(', ');
+  const manifest = responsiveImageManifest(media);
+  if (!manifest) return null;
+  const webpSrcSet = manifest.fallbackMime === 'image/webp' ? '' : imageSrcSet(manifest.webp);
   return (
-    <picture>
-      {webp.length > 0 && <source type="image/webp" srcSet={srcSet(webp)} sizes={sizes} />}
+    <picture className={pictureClassName}>
+      {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />}
       <img
-        src={source.url}
-        srcSet={srcSet(candidates)}
+        className={imageClassName}
+        src={manifest.source.url}
+        srcSet={imageSrcSet(manifest.fallback)}
         sizes={sizes}
-        width={source.width}
-        height={source.height}
-        alt={media.alt}
+        width={manifest.source.width}
+        height={manifest.source.height}
+        alt={alt ?? media.alt}
         loading={primary ? 'eager' : 'lazy'}
         fetchPriority={primary ? 'high' : 'auto'}
+        decoding="async"
       />
     </picture>
   );

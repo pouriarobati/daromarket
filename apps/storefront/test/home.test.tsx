@@ -94,3 +94,52 @@ await test('Homepage does not inject fallback content when no template is publis
   assert.match(html, /صفحه اصلی هنوز منتشر نشده است/);
   assert.doesNotMatch(html, /home__category-link|home__brand-link|product-card|home-banner/);
 });
+
+await test('responsive media deduplicates and orders candidates while keeping lazy decoding explicit', () => {
+  const html = renderToStaticMarkup(
+    createElement(ResponsiveMedia, {
+      sizes: '(min-width: 64rem) 50vw, 100vw',
+      media: {
+        assetId: 'asset-ordered',
+        manifestVersion: '2',
+        alt: 'تصویر پاسخگو',
+        derivatives: [
+          {
+            profile: 'jpeg-1280',
+            width: 1280,
+            height: 640,
+            mimeType: 'image/jpeg',
+            url: 'https://media.example.test/1280.jpg',
+          },
+          {
+            profile: 'webp-640',
+            width: 640,
+            height: 320,
+            mimeType: 'image/webp',
+            url: 'https://media.example.test/640.webp',
+          },
+          {
+            profile: 'jpeg-320',
+            width: 320,
+            height: 160,
+            mimeType: 'image/jpeg',
+            url: 'https://media.example.test/320.jpg',
+          },
+          {
+            profile: 'jpeg-320-duplicate',
+            width: 320,
+            height: 160,
+            mimeType: 'image/jpeg',
+            url: 'https://media.example.test/320-duplicate.jpg',
+          },
+        ],
+      },
+    }),
+  );
+  assert.match(html, /320\.jpg 320w, https:\/\/media\.example\.test\/1280\.jpg 1280w/);
+  assert.doesNotMatch(html, /320-duplicate\.jpg/);
+  assert.match(html, /640\.webp 640w/);
+  assert.match(html, /decoding="async"/);
+  assert.match(html, /loading="lazy"/);
+  assert.match(html, /width="320" height="160"/);
+});

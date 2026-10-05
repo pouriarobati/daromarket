@@ -2,6 +2,8 @@ import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from './money.ts';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { responsiveImageManifest } from '../ui/responsive-media.ts';
 
 type S = components['schemas'];
 type Props = {
@@ -63,64 +65,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-type MediaDerivative = S['MediaView']['derivatives'][number];
-
-function isAbsoluteHttpUrl(value: unknown): value is string {
-  if (
-    typeof value !== 'string' ||
-    value.length === 0 ||
-    value !== value.trim() ||
-    /[\s\u0000-\u001f\u007f,]/u.test(value)
-  )
-    return false;
-  try {
-    const parsed = new URL(value);
-    return (
-      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
-      parsed.username === '' &&
-      parsed.password === ''
-    );
-  } catch {
-    return false;
-  }
-}
-
-function isMediaDerivative(value: unknown): value is MediaDerivative {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.profile === 'string' &&
-    value.profile.length > 0 &&
-    isAbsoluteHttpUrl(value.url) &&
-    typeof value.width === 'number' &&
-    Number.isFinite(value.width) &&
-    Number.isSafeInteger(value.width) &&
-    value.width > 0 &&
-    value.width <= 10_000 &&
-    typeof value.height === 'number' &&
-    Number.isFinite(value.height) &&
-    Number.isSafeInteger(value.height) &&
-    value.height > 0 &&
-    value.height <= 10_000 &&
-    (value.mimeType === 'image/png' ||
-      value.mimeType === 'image/jpeg' ||
-      value.mimeType === 'image/webp')
-  );
-}
-
-function isMediaView(value: unknown): value is S['MediaView'] {
-  if (
-    !isRecord(value) ||
-    typeof value.assetId !== 'string' ||
-    value.assetId.length === 0 ||
-    typeof value.manifestVersion !== 'string' ||
-    value.manifestVersion.length === 0 ||
-    typeof value.alt !== 'string' ||
-    !Array.isArray(value.derivatives)
-  )
-    return false;
-  return value.derivatives.every(isMediaDerivative);
-}
-
 function promotionMeta(
   value: unknown,
   sellingMinor: bigint | null,
@@ -180,52 +124,18 @@ function CardImage({
     reportContractViolation(productId, requestId, 'missing-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
   }
-  if (!isMediaView(media)) {
-    reportContractViolation(productId, requestId, 'invalid-media');
-    return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
-  }
-  const hasInvalidDimensions = media.derivatives.some(
-    (item) => item.width <= 0 || item.height <= 0,
-  );
-  if (hasInvalidDimensions) {
-    reportContractViolation(productId, requestId, 'invalid-media');
-    return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
-  }
-  const derivatives = media.derivatives;
-  const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
-  const nonWebp = derivatives.filter((item) => item.mimeType !== 'image/webp');
-  const fallback = nonWebp[0] ?? webp[0];
-  const fallbackSrcSet =
-    fallback && fallback.mimeType !== 'image/webp'
-      ? nonWebp
-          .filter((item) => item.mimeType === fallback.mimeType)
-          .map((item) => `${item.url} ${item.width}w`)
-          .join(', ')
-      : '';
-  if (!fallback) {
+  if (!responsiveImageManifest(media)) {
     reportContractViolation(productId, requestId, 'invalid-media');
     return <span className="product-card__image-placeholder">تصویر در دسترس نیست</span>;
   }
   return (
-    <picture className="product-card__picture">
-      {webp.length > 0 && (
-        <source
-          type="image/webp"
-          srcSet={webp.map((item) => `${item.url} ${item.width}w`).join(', ')}
-          sizes={PRODUCT_CARD_IMAGE_SIZES}
-        />
-      )}{' '}
-      <img
-        src={fallback.url}
-        srcSet={fallbackSrcSet || undefined}
-        sizes={fallbackSrcSet ? PRODUCT_CARD_IMAGE_SIZES : undefined}
-        width={fallback.width}
-        height={fallback.height}
-        alt=""
-        loading={primary ? 'eager' : 'lazy'}
-        fetchPriority={primary ? 'high' : 'auto'}
-      />
-    </picture>
+    <ResponsiveMedia
+      media={media}
+      sizes={PRODUCT_CARD_IMAGE_SIZES}
+      primary={primary}
+      alt=""
+      pictureClassName="product-card__picture"
+    />
   );
 }
 type CommercialView = {

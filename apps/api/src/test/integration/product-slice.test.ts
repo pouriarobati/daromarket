@@ -901,7 +901,13 @@ await test(
           ' ms.',
       );
       const derivative = asset.manifest!.derivatives[0]!;
-      assert.equal((await request('GET', new URL(derivative.url).pathname)).statusCode, 200);
+      const deliveredDerivative = await request('GET', new URL(derivative.url).pathname);
+      assert.equal(deliveredDerivative.statusCode, 200);
+      assert.equal(
+        deliveredDerivative.headers['cache-control'],
+        'public,max-age=31536000,immutable',
+        'Versioned derivative delivery is CDN/browser-cacheable without revalidation',
+      );
       product = await ok('ProductAdmin', 'GET', ppath);
       const usage = await ok(
         'MediaUsage',

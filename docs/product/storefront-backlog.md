@@ -471,6 +471,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-044 — Storefront image delivery optimization
 
+- **Status:** Implemented; see [Storefront Image Delivery Optimization](../implementation/storefront-image-delivery.md).
 - **Priority:** P2.
 - **Scope:** responsive dimensions/srcset, modern formats where supported, sizing/aspect reservation, lazy/eager policy and CDN/cache validation.
 - **Acceptance:** image work improves LCP/bandwidth without changing canonical media ownership or causing CLS.

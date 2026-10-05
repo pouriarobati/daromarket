@@ -4,6 +4,8 @@ import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { BackInStockButton } from '../back-in-stock/BackInStock.tsx';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { responsiveImageManifest } from '../ui/responsive-media.ts';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -104,71 +106,15 @@ function OfferFacts({ offer }: { offer: Offer }) {
     </section>
   );
 }
-function safeUrl(value: string): boolean {
-  if (!value || /[\s\u0000-\u001f\u007f,]/u.test(value)) return false;
-  try {
-    const parsed = new URL(value);
-    return (
-      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
-      parsed.username === '' &&
-      parsed.password === ''
-    );
-  } catch {
-    return false;
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function safeDerivative(value: unknown): value is Media['derivatives'][number] {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.width === 'number' &&
-    Number.isSafeInteger(value.width) &&
-    value.width > 0 &&
-    value.width <= 10_000 &&
-    typeof value.height === 'number' &&
-    Number.isSafeInteger(value.height) &&
-    value.height > 0 &&
-    value.height <= 10_000 &&
-    typeof value.url === 'string' &&
-    safeUrl(value.url) &&
-    ['image/png', 'image/jpeg', 'image/webp'].includes(String(value.mimeType))
-  );
-}
-
-function imageManifest(media: Media) {
-  const derivatives = (media as unknown as { derivatives?: unknown }).derivatives;
-  if (!Array.isArray(derivatives) || !derivatives.length) return null;
-  if (!derivatives.every(safeDerivative)) return null;
-  const webp = derivatives.filter((item) => item.mimeType === 'image/webp');
-  const fallback = derivatives.filter((item) => item.mimeType !== 'image/webp');
-  const fallbackList = fallback.length ? fallback : webp;
-  if (!fallbackList.length) return null;
-  const source = fallbackList.reduce((best, item) => (item.width < best.width ? item : best));
-  return { webp, fallback: fallbackList, source };
-}
 function ProductPicture({ media, primary }: { media: Media; primary: boolean }) {
-  const manifest = imageManifest(media);
-  if (!manifest) return <MediaPlaceholder />;
-  const webpSrcSet = manifest.webp.map((item) => `${item.url} ${item.width}w`).join(', ');
-  const fallbackSrcSet = manifest.fallback.map((item) => `${item.url} ${item.width}w`).join(', ');
+  if (!responsiveImageManifest(media)) return <MediaPlaceholder />;
   return (
-    <picture className="pdp__picture">
-      {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={imageSizes} />}
-      <img
-        src={manifest.source.url}
-        srcSet={fallbackSrcSet || undefined}
-        sizes={imageSizes}
-        width={manifest.source.width}
-        height={manifest.source.height}
-        alt={media.alt}
-        loading={primary ? 'eager' : 'lazy'}
-        fetchPriority={primary ? 'high' : 'auto'}
-      />
-    </picture>
+    <ResponsiveMedia
+      media={media}
+      sizes={imageSizes}
+      primary={primary}
+      pictureClassName="pdp__picture"
+    />
   );
 }
 
