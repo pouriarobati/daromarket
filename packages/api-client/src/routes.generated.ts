@@ -855,5 +855,13 @@ export const operationRoutes = {
   "admin.feature-flag.kill-switch": {
     "method": "PUT",
     "path": "/api/v1/admin/feature-flags/kill-switches/{id}"
+  },
+  "storefront.customer.session.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/account/sessions"
+  },
+  "storefront.customer.session.revoke": {
+    "method": "DELETE",
+    "path": "/api/v1/storefront/account/sessions/{id}"
   }
 } as const;

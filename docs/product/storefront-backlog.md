@@ -494,6 +494,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-047 — Customer Account UX completion
 
+- **Status:** Implemented; see [Customer Account UX V2](../implementation/customer-account-ux-v2.md).
 - **Priority:** P1.
 - **Scope:** profile, addresses, orders, sessions/security and coherent navigation/state handling.
 - **Acceptance:** account surfaces share Storefront V2 visual system and do not expose internal IDs/status codes.

@@ -213,6 +213,7 @@ export function AccountPage() {
   const [account, setAccount] = useState<S['CustomerAccountView']>();
   const [addresses, setAddresses] = useState<S['CustomerAddressView'][]>([]);
   const [orders, setOrders] = useState<S['CustomerAccountOrder'][]>([]);
+  const [sessions, setSessions] = useState<S['CustomerSessionView'][]>([]);
   const { wishlist } = useWishlistState();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -223,16 +224,18 @@ export function AccountPage() {
       router.replace('/login');
       return;
     }
-    const [profile, addressPage, orderPage] = await Promise.all([
+    const [profile, addressPage, orderPage, sessionPage] = await Promise.all([
       json<S['CustomerAccountView']>(session),
       fetch('/api/account/addresses/', { cache: 'no-store' }).then(json<S['CustomerAddressPage']>),
       fetch('/api/account/orders/', { cache: 'no-store' }).then(
         json<S['CustomerAccountOrderPage']>,
       ),
+      fetch('/api/account/sessions/', { cache: 'no-store' }).then(json<S['CustomerSessionPage']>),
     ]);
     setAccount(profile);
     setAddresses(addressPage.items);
     setOrders(orderPage.items);
+    setSessions(sessionPage.items);
   }
 
   useEffect(() => {
@@ -263,6 +266,15 @@ export function AccountPage() {
           خروج
         </button>
       </header>
+
+      <nav className="account-nav" aria-label="بخش‌های حساب کاربری">
+        <a href="#profile">پروفایل</a>
+        <a href="#addresses">آدرس‌ها</a>
+        <a href="#wishlist">علاقه‌مندی‌ها</a>
+        <a href="#orders">سفارش‌ها</a>
+        <a href="#security">امنیت</a>
+      </nav>
+
       {error && (
         <p role="alert" className="account-error">
           {error}
@@ -274,7 +286,7 @@ export function AccountPage() {
         </p>
       )}
 
-      <section className="account-panel">
+      <section className="account-panel" id="profile">
         <h2>پروفایل</h2>
         <form
           className="account-grid"
@@ -318,7 +330,7 @@ export function AccountPage() {
         </form>
       </section>
 
-      <section className="account-panel">
+      <section className="account-panel" id="addresses">
         <h2>آدرس‌ها</h2>
         <div className="account-addresses">
           {addresses.map((address) => (
@@ -459,6 +471,55 @@ export function AccountPage() {
             <OrderTrackingCard key={order.id} order={order} />
           ))}
           {!orders.length && <p>هنوز سفارشی با این حساب ثبت نشده است.</p>}
+        </div>
+      </section>
+
+      <section className="account-panel" id="security">
+        <div className="account-security-heading">
+          <div>
+            <h2>امنیت و نشست‌ها</h2>
+            <p>نشست‌های فعال این حساب را بررسی کنید و نشست‌های قدیمی را از راه دور خارج کنید.</p>
+          </div>
+        </div>
+        <div className="account-sessions">
+          {sessions.map((session) => (
+            <article className="account-session" key={session.id}>
+              <div className="account-session__body">
+                <div className="account-session__title">
+                  <strong>{session.current ? 'این دستگاه' : 'نشست فعال'}</strong>
+                  {session.current && <span className="account-session__badge">نشست فعلی</span>}
+                </div>
+                <span>آخرین فعالیت: {dateTime(session.lastSeenAt)}</span>
+                <span>شروع نشست: {dateTime(session.issuedAt)}</span>
+                <span>انقضای نشست: {dateTime(session.idleExpiresAt)}</span>
+              </div>
+              {session.current ? (
+                <small>برای پایان این نشست از دکمه خروج بالای صفحه استفاده کنید.</small>
+              ) : (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  onClick={() => {
+                    setError('');
+                    setMessage('');
+                    void fetch('/api/account/sessions/' + session.id + '/', {
+                      method: 'DELETE',
+                      headers: mutationHeaders(),
+                    })
+                      .then(json<S['CustomerMutationAck']>)
+                      .then(async () => {
+                        await load();
+                        setMessage('نشست انتخاب‌شده با موفقیت بسته شد.');
+                      })
+                      .catch(() => setError('بستن نشست انتخاب‌شده انجام نشد.'));
+                  }}
+                >
+                  خروج این نشست
+                </button>
+              )}
+            </article>
+          ))}
+          {!sessions.length && <p>نشست فعال دیگری برای این حساب ثبت نشده است.</p>}
         </div>
       </section>
     </div>

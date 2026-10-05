@@ -1632,7 +1632,9 @@ export function registerCommerce(
               op === 'storefront.customer.address.create' ||
               op === 'storefront.customer.address.update' ||
               op === 'storefront.customer.address.delete' ||
-              op === 'storefront.customer.order.list'
+              op === 'storefront.customer.order.list' ||
+              op === 'storefront.customer.session.list' ||
+              op === 'storefront.customer.session.revoke'
             ) {
               const execute = async (tx: TransactionContext) => {
                 const account = await customerAuth.authenticateSession(
@@ -1679,6 +1681,27 @@ export function registerCommerce(
                       account.customerId,
                       request.params['id']!,
                       expectedVersion,
+                    ),
+                  };
+                if (op === 'storefront.customer.session.list')
+                  return {
+                    body: await customerAuth.listSessions(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                      security.publicOrigin,
+                      account.customerId,
+                    ),
+                  };
+                if (op === 'storefront.customer.session.revoke')
+                  return {
+                    body: await customerAuth.revokeSession(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                      security.publicOrigin,
+                      account.customerId,
+                      request.params['id']!,
                     ),
                   };
                 return {

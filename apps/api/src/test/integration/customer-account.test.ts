@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomInt } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { DomainError } from '../../foundation/domain-error.js';
 import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
@@ -20,6 +20,8 @@ import {
   listAddresses,
   archiveAddress,
   accountOrders,
+  listSessions,
+  revokeSession,
 } from '../../modules/customer-auth/application.js';
 
 await test('customer OTP session, profile and addresses', { timeout: 20000 }, async () => {
@@ -67,6 +69,51 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       authenticateSession(tx, security.key, cookie, security.publicOrigin),
     );
     assert.equal(authenticated?.phone, mobile);
+
+    const initialSessions = await writeTransaction(db.db, (tx) =>
+      listSessions(tx, security.key, cookie, security.publicOrigin, verified.account.customerId),
+    );
+    assert.equal(initialSessions.items.length, 1);
+    assert.equal(initialSessions.items[0]?.current, true);
+
+    const otherSessionId = randomUUID();
+    await sql`
+      insert into customer_session(
+        id,principal_id,token_hash,issued_at,absolute_expires_at,idle_expires_at,last_seen_at
+      ) values(
+        ${otherSessionId},${verified.account.customerId},${randomBytes(32)},
+        now()-interval '5 minutes',now()+interval '30 days',
+        now()+interval '7 days',now()-interval '1 minute'
+      )
+    `.execute(db.db);
+    const sessions = await writeTransaction(db.db, (tx) =>
+      listSessions(tx, security.key, cookie, security.publicOrigin, verified.account.customerId),
+    );
+    assert.equal(sessions.items.length, 2);
+    assert.equal(sessions.items.filter((item) => item.current).length, 1);
+    assert.equal(
+      sessions.items.some((item) => item.id === otherSessionId && !item.current),
+      true,
+    );
+
+    assert.deepEqual(
+      await writeTransaction(db.db, (tx) =>
+        revokeSession(
+          tx,
+          security.key,
+          cookie,
+          security.publicOrigin,
+          verified.account.customerId,
+          otherSessionId,
+        ),
+      ),
+      { ok: true },
+    );
+    const afterRevoke = await writeTransaction(db.db, (tx) =>
+      listSessions(tx, security.key, cookie, security.publicOrigin, verified.account.customerId),
+    );
+    assert.equal(afterRevoke.items.length, 1);
+    assert.equal(afterRevoke.items[0]?.current, true);
 
     const profile = await writeTransaction(db.db, (tx) =>
       updateAccount(tx, verified.account.customerId, {

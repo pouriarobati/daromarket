@@ -322,6 +322,76 @@ export async function logoutSession(
   `.execute(tx);
 }
 
+export async function listSessions(
+  tx: TransactionContext,
+  key: Buffer,
+  cookie: string,
+  publicOrigin: string,
+  customerId: string,
+): Promise<Schemas['CustomerSessionPage']> {
+  const token = sessionTokenFromCookie(cookie, publicOrigin);
+  if (!token) throw new DomainError('AuthenticationRequired');
+  const currentHash = hash(key, 'customer-session-v1', token);
+  const rows = (
+    await sql<{
+      id: string;
+      token_hash: Buffer;
+      issued_at: Date;
+      last_seen_at: Date;
+      absolute_expires_at: Date;
+      idle_expires_at: Date;
+    }>`
+      select id,token_hash,issued_at,last_seen_at,absolute_expires_at,idle_expires_at
+      from customer_session
+      where principal_id=${customerId}
+        and revoked_at is null
+        and absolute_expires_at>now()
+        and idle_expires_at>now()
+      order by last_seen_at desc,id desc
+      limit 100
+    `.execute(tx)
+  ).rows;
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      current: same(row.token_hash, currentHash),
+      issuedAt: row.issued_at.toISOString(),
+      lastSeenAt: row.last_seen_at.toISOString(),
+      absoluteExpiresAt: row.absolute_expires_at.toISOString(),
+      idleExpiresAt: row.idle_expires_at.toISOString(),
+    })),
+  };
+}
+
+export async function revokeSession(
+  tx: TransactionContext,
+  key: Buffer,
+  cookie: string,
+  publicOrigin: string,
+  customerId: string,
+  id: string,
+): Promise<Schemas['CustomerMutationAck']> {
+  const token = sessionTokenFromCookie(cookie, publicOrigin);
+  if (!token) throw new DomainError('AuthenticationRequired');
+  const currentHash = hash(key, 'customer-session-v1', token);
+  const row = (
+    await sql<{ token_hash: Buffer; revoked_at: Date | null }>`
+      select token_hash,revoked_at from customer_session
+      where id=${id} and principal_id=${customerId}
+      for update
+    `.execute(tx)
+  ).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  if (same(row.token_hash, currentHash))
+    throw new DomainError('Conflict', { reasonCode: 'CurrentSessionUseLogout' });
+  if (row.revoked_at === null)
+    await sql`
+      update customer_session set revoked_at=now()
+      where id=${id} and principal_id=${customerId} and revoked_at is null
+    `.execute(tx);
+  return { ok: true };
+}
+
 export async function updateAccount(
   tx: TransactionContext,
   customerId: string,
