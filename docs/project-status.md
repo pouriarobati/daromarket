@@ -4,6 +4,8 @@ Updated: 2026-10-05.
 
 ## Current Phase
 
+**Canonical backlog reconciliation (2026-10-05):** [Daromarket Backlog Reconciliation](product/backlog-reconciliation-2026-10-05.md) reconciles the current `main`, Storefront backlog, branch/worktree state, recent reported UI/runtime issues and production gates into Done / Partial / Blocked / Not Started / Obsolete. Use it for current remaining-work decisions; older phase-level “gated” statements below remain historical evidence where later implementation has superseded them.
+
 Completion recheck (2026-10-04): prior main publication verified; shared SKU mutation recovery now reconciles lost responses without replay. Storefront regression tests pass 65/65. See the dated [review follow-up](implementation/review-followup-2026-10-03.md#completion-recheck--2026-10-04); incomplete experiment and production gates remain explicit.
 
 Current follow-up: [2026-10-03 review implementation](implementation/review-followup-2026-10-03.md). Checkout pricing/retry/cart lifecycle, search analytics minimization and operations query batching are implemented, with the complete Linux `pnpm check` passing on 2026-10-03. Implementation merge `05e6dea` is published on `origin/main`; this status update follows the push. Main's Cart presentation/quantity synchronization, responsive discovery and newer Admin work are retained. First-party Feature Flags are now implemented as a deterministic server-side targeting/rollout framework with Admin management and exposure tracking; no experiment or production rollout is activated merely by that implementation. The Phase 45 account below is preserved historical context.
