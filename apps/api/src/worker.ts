@@ -12,6 +12,7 @@ import { startOutbox } from './foundation/outbox.js';
 import { mediaApplication } from './modules/media/application.js';
 import { processDueHomeTemplatePublications } from './modules/merchandising/application.js';
 import { processExpiredReservations } from './modules/inventory/reservations.js';
+import { processBackInStockSubscriptions } from './modules/back-in-stock/application.js';
 import { createNotification } from './modules/notification/application.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
 
@@ -114,6 +115,33 @@ export async function startWorker(
   const reservationTimer = setInterval(triggerReservationExpiry, 15000);
   reservationTimer.unref();
 
+  let backInStockRun: Promise<void> | null = null;
+  const triggerBackInStock = () => {
+    if (backInStockRun) return;
+    backInStockRun = processBackInStockSubscriptions(database.db)
+      .then((completed) => {
+        if (completed)
+          logger('info', 'RequestCompleted', {
+            route: 'back-in-stock-readiness',
+            status: 200,
+            code: 'completed-' + completed,
+          });
+      })
+      .catch(async () => {
+        logger('error', 'RequestFailed', {
+          route: 'back-in-stock-readiness',
+          code: 'WorkerSweepFailed',
+        });
+        await notifyWorkerFailure(database.db, 'back-in-stock-readiness', 'inventory.read');
+      })
+      .finally(() => {
+        backInStockRun = null;
+      });
+  };
+  triggerBackInStock();
+  const backInStockTimer = setInterval(triggerBackInStock, 15000);
+  backInStockTimer.unref();
+
   const server = createServer((request, response) => {
     const requestId = randomUUID();
     response.setHeader('X-Request-Id', requestId);
@@ -187,11 +215,13 @@ export async function startWorker(
       closing = true;
       clearInterval(publicationTimer);
       clearInterval(reservationTimer);
+      clearInterval(backInStockTimer);
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
       if (publicationRun) await publicationRun;
       if (reservationRun) await reservationRun;
+      if (backInStockRun) await backInStockRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
       media.close();

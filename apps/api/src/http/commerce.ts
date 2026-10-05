@@ -57,6 +57,7 @@ import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as reviews from '../modules/reviews/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import * as wishlist from '../modules/wishlist/application.js';
+import * as backInStock from '../modules/back-in-stock/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
 
@@ -1435,7 +1436,8 @@ export function registerCommerce(
             if (
               op.startsWith('storefront.customer.') ||
               op === 'storefront.customer.session' ||
-              op.startsWith('storefront.wishlist.')
+              op.startsWith('storefront.wishlist.') ||
+              op.startsWith('storefront.back-in-stock.')
             )
               reply.header('Cache-Control', 'no-store');
             if (op === 'storefront.feature-flags.evaluate')
@@ -1634,6 +1636,68 @@ export function registerCommerce(
                     );
                     if (r.replayed) reply.header('Idempotency-Replayed', 'true');
                     return r.value;
+                  })
+                : await writeTransaction(db, execute);
+            } else if (op.startsWith('storefront.back-in-stock.')) {
+              const execute = async (tx: TransactionContext) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                );
+                if (!account) throw new DomainError('AuthenticationRequired');
+
+                if (op === 'storefront.back-in-stock.list')
+                  return {
+                    body: await backInStock.listSubscriptions(tx, account.customerId),
+                  };
+
+                if (op === 'storefront.back-in-stock.subscribe')
+                  return {
+                    body: await backInStock.subscribe(
+                      tx,
+                      account.customerId,
+                      request.body as Schemas['BackInStockSubscriptionWrite'],
+                    ),
+                  };
+
+                if (op === 'storefront.back-in-stock.cancel') {
+                  await backInStock.cancelSubscription(
+                    tx,
+                    account.customerId,
+                    request.params['id']!,
+                  );
+                  return {
+                    body: await backInStock.listSubscriptions(tx, account.customerId),
+                  };
+                }
+
+                throw new DomainError('ResourceNotFound');
+              };
+
+              result = unsafe
+                ? await writeTransaction(db, async (tx) => {
+                    const account = await customerAuth.authenticateSession(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                      security.publicOrigin,
+                    );
+                    if (!account) throw new DomainError('AuthenticationRequired');
+                    const mutation = await idempotent(
+                      tx,
+                      security.key,
+                      account.customerId,
+                      op,
+                      idempotencyKey,
+                      { params: request.params, body: request.body },
+                      () => execute(tx),
+                      status,
+                      'customer',
+                    );
+                    if (mutation.replayed) reply.header('Idempotency-Replayed', 'true');
+                    return mutation.value;
                   })
                 : await writeTransaction(db, execute);
             } else if (op.startsWith('storefront.wishlist.')) {

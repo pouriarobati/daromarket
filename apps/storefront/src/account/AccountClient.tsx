@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
+import { BackInStockAccountList } from '../back-in-stock/BackInStock.tsx';
 
 type S = components['schemas'];
 
@@ -386,6 +387,8 @@ export function AccountPage() {
           <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>
         )}
       </section>
+
+      <BackInStockAccountList />
 
       <section className="account-panel" id="orders">
         <h2>سفارش‌های من</h2>

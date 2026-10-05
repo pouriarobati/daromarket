@@ -783,5 +783,17 @@ export const operationRoutes = {
   "storefront.wishlist.remove": {
     "method": "DELETE",
     "path": "/api/v1/storefront/wishlist/items/{id}"
+  },
+  "storefront.back-in-stock.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/back-in-stock"
+  },
+  "storefront.back-in-stock.subscribe": {
+    "method": "POST",
+    "path": "/api/v1/storefront/back-in-stock/subscriptions"
+  },
+  "storefront.back-in-stock.cancel": {
+    "method": "DELETE",
+    "path": "/api/v1/storefront/back-in-stock/subscriptions/{id}"
   }
 } as const;

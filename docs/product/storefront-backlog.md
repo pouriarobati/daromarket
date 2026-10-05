@@ -377,6 +377,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-032 — Back-in-stock notifications
 
+- **Status:** Provider-neutral subscription/readiness boundary implemented; external SMS delivery remains provider-gated. See [Storefront Back-in-stock Subscriptions](../implementation/storefront-back-in-stock.md).
 - **Priority:** P2.
 - **Requirement:** explicit opt-in, verified contact ownership, notification dedupe/cooldown and unsubscribe controls.
 - **Acceptance:** no notification claim is sent until authoritative inventory transition criteria are met.

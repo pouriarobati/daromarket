@@ -3,6 +3,7 @@ import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.t
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
+import { BackInStockButton } from '../back-in-stock/BackInStock.tsx';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -446,6 +447,9 @@ export function ProductDetail({ data }: { data: ProductPage }) {
                       ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
                       : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
                 </p>
+              )}
+              {offer.availability === 'unavailable' && (
+                <BackInStockButton productId={data.product.id} skuId={data.skus[0]!.id} />
               )}
             </div>
           </div>
