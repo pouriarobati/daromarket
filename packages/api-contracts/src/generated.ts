@@ -5530,7 +5530,15 @@ export interface components {
             active: boolean;
             /** Format: date-time */
             updatedAt: string;
-            issues: ("missing_brand" | "missing_category" | "missing_primary_media" | "primary_media_not_ready" | "missing_enabled_sku" | "missing_current_price" | "missing_inventory_account" | "missing_seo_route" | "legacy_review_identity_conflict" | "legacy_sales_identity_conflict")[];
+            issues: ("missing_brand" | "missing_category" | "missing_description" | "missing_primary_media" | "primary_media_not_ready" | "missing_enabled_sku" | "missing_current_price" | "missing_inventory_account" | "missing_seo_route" | "legacy_review_identity_conflict" | "legacy_sales_identity_conflict")[];
+            qualityScore: number;
+            /** @enum {string} */
+            scoreVersion: "product-readiness-v1";
+            scoreChecks: {
+                /** @enum {string} */
+                key: "brand" | "taxonomy" | "description" | "primary_media" | "sellable_sku" | "current_price" | "inventory" | "seo_route";
+                passed: boolean;
+            }[];
         };
         CatalogQualitySummary: {
             totalProducts: number;
@@ -5545,6 +5553,12 @@ export interface components {
             missingSeoRoute: number;
             legacyReviewIdentityConflict: number;
             legacySalesIdentityConflict: number;
+            averageQualityScore: number;
+            readyProducts: number;
+            criticalQualityProducts: number;
+            needsAttentionProducts: number;
+            nearlyReadyProducts: number;
+            missingDescription: number;
         };
         CatalogQualityPage: {
             summary: components["schemas"]["CatalogQualitySummary"];
@@ -27899,7 +27913,8 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                issue?: "all" | "missing_brand" | "missing_category" | "missing_primary_media" | "primary_media_not_ready" | "missing_enabled_sku" | "missing_current_price" | "missing_inventory_account" | "missing_seo_route" | "legacy_review_identity_conflict" | "legacy_sales_identity_conflict";
+                issue?: "all" | "missing_brand" | "missing_category" | "missing_description" | "missing_primary_media" | "primary_media_not_ready" | "missing_enabled_sku" | "missing_current_price" | "missing_inventory_account" | "missing_seo_route" | "legacy_review_identity_conflict" | "legacy_sales_identity_conflict";
+                maxScore?: number;
                 limit?: number;
                 cursor?: string;
             };

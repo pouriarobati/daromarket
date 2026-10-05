@@ -46,12 +46,19 @@ await test(
     assert.deepEqual(page.items[0]?.issues.sort(), [
       'missing_brand',
       'missing_category',
+      'missing_description',
       'missing_enabled_sku',
       'missing_primary_media',
       'missing_seo_route',
     ]);
+    assert.equal(page.items[0]?.qualityScore, 0);
+    assert.equal(page.items[0]?.scoreVersion, 'product-readiness-v1');
+    assert.equal(page.items[0]?.scoreChecks.length, 8);
+    assert.ok(page.items[0]?.scoreChecks.every((check) => !check.passed));
     assert.ok(page.summary.productsWithIssues >= 1);
     assert.ok(page.summary.missingBrand >= 1);
+    assert.ok(page.summary.missingDescription >= 1);
+    assert.ok(page.summary.averageQualityScore >= 0 && page.summary.averageQualityScore <= 100);
     assert.equal(page.pageInfo.hasNextPage, false);
 
     const skuFiltered = await readTransaction(database.db, (tx) =>

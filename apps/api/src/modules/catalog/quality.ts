@@ -7,6 +7,7 @@ import { DomainError } from '../../foundation/domain-error.js';
 export const catalogQualityIssueKinds = [
   'missing_brand',
   'missing_category',
+  'missing_description',
   'missing_primary_media',
   'primary_media_not_ready',
   'missing_enabled_sku',
@@ -17,15 +18,30 @@ export const catalogQualityIssueKinds = [
   'legacy_sales_identity_conflict',
 ] as const;
 
+export const productQualityScoreVersion = 'product-readiness-v1' as const;
+export const productQualityScoreCheckKeys = [
+  'brand',
+  'taxonomy',
+  'description',
+  'primary_media',
+  'sellable_sku',
+  'current_price',
+  'inventory',
+  'seo_route',
+] as const;
+
 type QualityIssueKind = (typeof catalogQualityIssueKinds)[number];
+type ProductQualityScoreCheckKey = (typeof productQualityScoreCheckKeys)[number];
 
 type QualityRow = {
   product_id: string;
   title: string;
   active: boolean;
   updated_at: Date;
+  quality_score: number;
   missing_brand: boolean;
   missing_category: boolean;
+  missing_description: boolean;
   missing_primary_media: boolean;
   primary_media_not_ready: boolean;
   missing_enabled_sku: boolean;
@@ -41,6 +57,10 @@ function qualityProjection() {
     select p.id product_id,p.title,p.active,p.updated_at,
       (p.brand_id is null) missing_brand,
       not exists(select 1 from product_category pc where pc.product_id=p.id) missing_category,
+      (
+        nullif(btrim(coalesce(p.short_description,'')),'') is null
+        and p.body_document is null
+      ) missing_description,
       not exists(select 1 from product_media pm where pm.product_id=p.id and pm.is_primary) missing_primary_media,
       exists(
         select 1 from product_media pm
@@ -102,12 +122,33 @@ function qualityProjection() {
   `;
 }
 
+function scoredQualityProjection() {
+  return sql`
+    select q0.*,
+      round(
+        100.0 * (
+          (not q0.missing_brand)::int
+          + (not q0.missing_category)::int
+          + (not q0.missing_description)::int
+          + (not q0.missing_primary_media and not q0.primary_media_not_ready)::int
+          + (not q0.missing_enabled_sku)::int
+          + (not q0.missing_enabled_sku and not q0.missing_current_price)::int
+          + (not q0.missing_enabled_sku and not q0.missing_inventory_account)::int
+          + (not q0.missing_seo_route)::int
+        ) / ${productQualityScoreCheckKeys.length}
+      )::int quality_score
+    from (${qualityProjection()}) q0
+  `;
+}
+
 function issuePredicate(kind: QualityIssueKind | 'all') {
   switch (kind) {
     case 'missing_brand':
       return sql`q.missing_brand`;
     case 'missing_category':
       return sql`q.missing_category`;
+    case 'missing_description':
+      return sql`q.missing_description`;
     case 'missing_primary_media':
       return sql`q.missing_primary_media`;
     case 'primary_media_not_ready':
@@ -126,7 +167,7 @@ function issuePredicate(kind: QualityIssueKind | 'all') {
       return sql`q.legacy_sales_identity_conflict`;
     case 'all':
       return sql`(
-        q.missing_brand or q.missing_category or q.missing_primary_media
+        q.missing_brand or q.missing_category or q.missing_description or q.missing_primary_media
         or q.primary_media_not_ready or q.missing_enabled_sku or q.missing_current_price
         or q.missing_inventory_account or q.missing_seo_route
         or q.legacy_review_identity_conflict or q.legacy_sales_identity_conflict
@@ -136,6 +177,30 @@ function issuePredicate(kind: QualityIssueKind | 'all') {
 
 function issues(row: QualityRow): QualityIssueKind[] {
   return catalogQualityIssueKinds.filter((kind) => row[kind]);
+}
+
+function scoreChecks(
+  row: QualityRow,
+): Array<{ key: ProductQualityScoreCheckKey; passed: boolean }> {
+  return [
+    { key: 'brand', passed: !row.missing_brand },
+    { key: 'taxonomy', passed: !row.missing_category },
+    { key: 'description', passed: !row.missing_description },
+    {
+      key: 'primary_media',
+      passed: !row.missing_primary_media && !row.primary_media_not_ready,
+    },
+    { key: 'sellable_sku', passed: !row.missing_enabled_sku },
+    {
+      key: 'current_price',
+      passed: !row.missing_enabled_sku && !row.missing_current_price,
+    },
+    {
+      key: 'inventory',
+      passed: !row.missing_enabled_sku && !row.missing_inventory_account,
+    },
+    { key: 'seo_route', passed: !row.missing_seo_route },
+  ];
 }
 
 export async function catalogQualityPage(
@@ -149,14 +214,21 @@ export async function catalogQualityPage(
   if (issueInput !== 'all' && !catalogQualityIssueKinds.includes(issueInput as QualityIssueKind))
     throw new DomainError('ValidationError');
   const issue = issueInput as QualityIssueKind | 'all';
+  const maxScore =
+    typeof query['maxScore'] === 'number' && Number.isInteger(query['maxScore'])
+      ? query['maxScore']
+      : undefined;
+  if (maxScore !== undefined && (maxScore < 0 || maxScore > 100))
+    throw new DomainError('ValidationError');
   const position = cursor.decode(query['cursor']);
 
   const rows = (
     await sql<QualityRow>`
-      with q as (${qualityProjection()})
+      with q as (${scoredQualityProjection()})
       select * from q
       where ${issuePredicate(issue)}
         and (${q}='' or q.title ilike '%' || ${q} || '%')
+        and (${maxScore ?? null}::int is null or q.quality_score<=${maxScore ?? null}::int)
         ${
           position
             ? sql`and (q.updated_at,q.product_id)<(${position.sort}::timestamptz,${position.id}::uuid)`
@@ -173,8 +245,14 @@ export async function catalogQualityPage(
     await sql<{
       total_products: number;
       products_with_issues: number;
+      average_quality_score: number;
+      ready_products: number;
+      critical_quality_products: number;
+      needs_attention_products: number;
+      nearly_ready_products: number;
       missing_brand: number;
       missing_category: number;
+      missing_description: number;
       missing_primary_media: number;
       primary_media_not_ready: number;
       missing_enabled_sku: number;
@@ -184,11 +262,17 @@ export async function catalogQualityPage(
       legacy_review_identity_conflict: number;
       legacy_sales_identity_conflict: number;
     }>`
-      with q as (${qualityProjection()})
+      with q as (${scoredQualityProjection()})
       select count(*)::int total_products,
         count(*) filter (where ${issuePredicate('all')})::int products_with_issues,
+        coalesce(round(avg(q.quality_score)),0)::int average_quality_score,
+        count(*) filter (where q.quality_score=100)::int ready_products,
+        count(*) filter (where q.quality_score<50)::int critical_quality_products,
+        count(*) filter (where q.quality_score between 50 and 74)::int needs_attention_products,
+        count(*) filter (where q.quality_score between 75 and 99)::int nearly_ready_products,
         count(*) filter (where q.missing_brand)::int missing_brand,
         count(*) filter (where q.missing_category)::int missing_category,
+        count(*) filter (where q.missing_description)::int missing_description,
         count(*) filter (where q.missing_primary_media)::int missing_primary_media,
         count(*) filter (where q.primary_media_not_ready)::int primary_media_not_ready,
         count(*) filter (where q.missing_enabled_sku)::int missing_enabled_sku,
@@ -205,8 +289,14 @@ export async function catalogQualityPage(
     summary: {
       totalProducts: summary.total_products,
       productsWithIssues: summary.products_with_issues,
+      averageQualityScore: summary.average_quality_score,
+      readyProducts: summary.ready_products,
+      criticalQualityProducts: summary.critical_quality_products,
+      needsAttentionProducts: summary.needs_attention_products,
+      nearlyReadyProducts: summary.nearly_ready_products,
       missingBrand: summary.missing_brand,
       missingCategory: summary.missing_category,
+      missingDescription: summary.missing_description,
       missingPrimaryMedia: summary.missing_primary_media,
       primaryMediaNotReady: summary.primary_media_not_ready,
       missingEnabledSku: summary.missing_enabled_sku,
@@ -221,6 +311,9 @@ export async function catalogQualityPage(
       title: row.title,
       active: row.active,
       updatedAt: row.updated_at.toISOString(),
+      qualityScore: row.quality_score,
+      scoreVersion: productQualityScoreVersion,
+      scoreChecks: scoreChecks(row),
       issues: issues(row),
     })),
     pageInfo: {

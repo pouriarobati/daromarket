@@ -399,6 +399,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-035 — Product Quality Score
 
+- **Status:** Implemented; see [Product Quality Score](../implementation/product-quality-score.md).
 - **Priority:** P1.
 - **Requirement:** evidence-based completeness score for media, Brand, taxonomy, description/content, pricing, inventory, SEO and other approved product-readiness facts.
 - **Requirement:** score is operational guidance, not a public quality/medical claim.

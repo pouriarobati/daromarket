@@ -23,6 +23,7 @@ await test('catalog data-quality schema exposes only bounded operational issue c
   assert.deepEqual(issueSchema.enum, [
     'missing_brand',
     'missing_category',
+    'missing_description',
     'missing_primary_media',
     'primary_media_not_ready',
     'missing_enabled_sku',
@@ -35,4 +36,9 @@ await test('catalog data-quality schema exposes only bounded operational issue c
   assert.equal('email' in schema.properties, false);
   assert.equal('reviewText' in schema.properties, false);
   assert.equal('sourceProductId' in schema.properties, false);
+  assert.equal(schema.properties.qualityScore.minimum, 0);
+  assert.equal(schema.properties.qualityScore.maximum, 100);
+  assert.deepEqual(schema.properties.scoreVersion.enum, ['product-readiness-v1']);
+  assert.equal(schema.properties.scoreChecks.minItems, 8);
+  assert.equal(schema.properties.scoreChecks.maxItems, 8);
 });

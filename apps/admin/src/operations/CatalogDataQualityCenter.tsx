@@ -5,11 +5,13 @@ import { api } from '../api.js';
 
 type S = components['schemas'];
 type Issue = S['CatalogQualityItem']['issues'][number];
+type ScoreCheck = S['CatalogQualityItem']['scoreChecks'][number];
 
 const issueOptions: Array<{ value: 'all' | Issue; label: string }> = [
   { value: 'all', label: 'همه مشکلات' },
   { value: 'missing_brand', label: 'برند ثبت نشده' },
   { value: 'missing_category', label: 'کتگوری ثبت نشده' },
+  { value: 'missing_description', label: 'توضیحات محصول ثبت نشده' },
   { value: 'missing_primary_media', label: 'تصویر اصلی ثبت نشده' },
   { value: 'primary_media_not_ready', label: 'تصویر اصلی آماده نیست' },
   { value: 'missing_enabled_sku', label: 'SKU فعال ندارد' },
@@ -24,6 +26,17 @@ const issueLabels = Object.fromEntries(
   issueOptions.filter((item) => item.value !== 'all').map((item) => [item.value, item.label]),
 ) as Record<Issue, string>;
 
+const scoreCheckLabels: Record<ScoreCheck['key'], string> = {
+  brand: 'برند',
+  taxonomy: 'کتگوری',
+  description: 'توضیحات',
+  primary_media: 'تصویر اصلی آماده',
+  sellable_sku: 'SKU قابل فروش',
+  current_price: 'قیمت جاری',
+  inventory: 'حساب موجودی',
+  seo_route: 'Route سئو',
+};
+
 function errorText(error: unknown): string {
   return error instanceof CommerceError
     ? 'دریافت گزارش انجام نشد. شناسه پیگیری: ' + error.requestId
@@ -35,6 +48,7 @@ export function CatalogDataQualityCenter() {
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
   const [issue, setIssue] = useState<'all' | Issue>('all');
+  const [maxScore, setMaxScore] = useState<number | undefined>();
   const [cursor, setCursor] = useState<string | undefined>();
   const [history, setHistory] = useState<Array<string | undefined>>([]);
   const [busy, setBusy] = useState(false);
@@ -45,6 +59,7 @@ export function CatalogDataQualityCenter() {
     nextHistory: Array<string | undefined>,
     q = appliedQuery,
     nextIssue = issue,
+    nextMaxScore = maxScore,
   ) {
     setBusy(true);
     setError('');
@@ -54,6 +69,7 @@ export function CatalogDataQualityCenter() {
           limit: 25,
           q,
           issue: nextIssue,
+          ...(nextMaxScore === undefined ? {} : { maxScore: nextMaxScore }),
           ...(nextCursor ? { cursor: nextCursor } : {}),
         },
       });
@@ -62,6 +78,7 @@ export function CatalogDataQualityCenter() {
       setHistory(nextHistory);
       setAppliedQuery(q);
       setIssue(nextIssue);
+      setMaxScore(nextMaxScore);
     } catch (cause) {
       setError(errorText(cause));
     } finally {
@@ -78,8 +95,14 @@ export function CatalogDataQualityCenter() {
     ? [
         ['محصولات بررسی‌شده', summary.totalProducts],
         ['محصولات دارای مشکل', summary.productsWithIssues],
+        ['میانگین امتیاز آمادگی', summary.averageQualityScore],
+        ['آماده ۱۰۰٪', summary.readyProducts],
+        ['بحرانی (<۵۰)', summary.criticalQualityProducts],
+        ['نیازمند توجه (۵۰–۷۴)', summary.needsAttentionProducts],
+        ['نزدیک به آماده (۷۵–۹۹)', summary.nearlyReadyProducts],
         ['بدون برند', summary.missingBrand],
         ['بدون کتگوری', summary.missingCategory],
+        ['بدون توضیحات', summary.missingDescription],
         ['بدون تصویر اصلی', summary.missingPrimaryMedia],
         ['Media آماده نیست', summary.primaryMediaNotReady],
         ['بدون SKU فعال', summary.missingEnabledSku],
@@ -144,7 +167,7 @@ export function CatalogDataQualityCenter() {
               value={issue}
               onChange={(event) => {
                 const nextIssue = event.target.value as 'all' | Issue;
-                void load(undefined, [], appliedQuery, nextIssue);
+                void load(undefined, [], appliedQuery, nextIssue, maxScore);
               }}
             >
               {issueOptions.map((option) => (
@@ -152,6 +175,22 @@ export function CatalogDataQualityCenter() {
                   {option.label}
                 </option>
               ))}
+            </select>
+          </label>
+          <label>
+            سقف امتیاز آمادگی
+            <select
+              value={maxScore ?? ''}
+              onChange={(event) => {
+                const value = event.target.value;
+                const nextMaxScore = value === '' ? undefined : Number(value);
+                void load(undefined, [], appliedQuery, issue, nextMaxScore);
+              }}
+            >
+              <option value="">همه امتیازها</option>
+              <option value="49">کمتر از ۵۰</option>
+              <option value="74">تا ۷۴</option>
+              <option value="99">کمتر از ۱۰۰</option>
             </select>
           </label>
           <button type="submit" disabled={busy}>
@@ -170,6 +209,8 @@ export function CatalogDataQualityCenter() {
                 <tr>
                   <th>محصول</th>
                   <th>وضعیت</th>
+                  <th>امتیاز آمادگی</th>
+                  <th>چک‌های امتیاز</th>
                   <th>مشکلات</th>
                   <th>آخرین تغییر</th>
                   <th>اقدام</th>
@@ -180,6 +221,19 @@ export function CatalogDataQualityCenter() {
                   <tr key={item.productId}>
                     <td>{item.title}</td>
                     <td>{item.active ? 'فعال' : 'غیرفعال'}</td>
+                    <td>
+                      <strong>{item.qualityScore.toLocaleString('fa-IR')}٪</strong>
+                      <small className="muted"> {item.scoreVersion}</small>
+                    </td>
+                    <td>
+                      <ul className="compact-list">
+                        {item.scoreChecks.map((check) => (
+                          <li key={check.key}>
+                            {check.passed ? '✓' : '✕'} {scoreCheckLabels[check.key]}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
                     <td>
                       <ul className="compact-list">
                         {item.issues.map((value) => (

@@ -30171,6 +30171,7 @@ export const document = {
                 "all",
                 "missing_brand",
                 "missing_category",
+                "missing_description",
                 "missing_primary_media",
                 "primary_media_not_ready",
                 "missing_enabled_sku",
@@ -30181,6 +30182,16 @@ export const document = {
                 "legacy_sales_identity_conflict"
               ],
               "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "maxScore",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
             }
           },
           {
@@ -45976,13 +45987,14 @@ export const document = {
           "issues": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 10,
+            "maxItems": 11,
             "uniqueItems": true,
             "items": {
               "type": "string",
               "enum": [
                 "missing_brand",
                 "missing_category",
+                "missing_description",
                 "missing_primary_media",
                 "primary_media_not_ready",
                 "missing_enabled_sku",
@@ -45993,6 +46005,48 @@ export const document = {
                 "legacy_sales_identity_conflict"
               ]
             }
+          },
+          "qualityScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "scoreVersion": {
+            "type": "string",
+            "enum": [
+              "product-readiness-v1"
+            ]
+          },
+          "scoreChecks": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "brand",
+                    "taxonomy",
+                    "description",
+                    "primary_media",
+                    "sellable_sku",
+                    "current_price",
+                    "inventory",
+                    "seo_route"
+                  ]
+                },
+                "passed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "passed"
+              ]
+            }
           }
         },
         "required": [
@@ -46000,7 +46054,10 @@ export const document = {
           "title",
           "active",
           "updatedAt",
-          "issues"
+          "issues",
+          "qualityScore",
+          "scoreVersion",
+          "scoreChecks"
         ]
       },
       "CatalogQualitySummary": {
@@ -46054,6 +46111,31 @@ export const document = {
           "legacySalesIdentityConflict": {
             "type": "integer",
             "minimum": 0
+          },
+          "averageQualityScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "readyProducts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "criticalQualityProducts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "needsAttentionProducts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nearlyReadyProducts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingDescription": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -46068,7 +46150,13 @@ export const document = {
           "missingInventoryAccount",
           "missingSeoRoute",
           "legacyReviewIdentityConflict",
-          "legacySalesIdentityConflict"
+          "legacySalesIdentityConflict",
+          "averageQualityScore",
+          "readyProducts",
+          "criticalQualityProducts",
+          "needsAttentionProducts",
+          "nearlyReadyProducts",
+          "missingDescription"
         ]
       },
       "CatalogQualityPage": {
