@@ -489,6 +489,39 @@
   background: var(--color-surface);
 }
 
+.pdp__recommendations {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+
+.pdp__recommendations-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pdp__recommendations-heading p,
+.pdp__recommendations-heading h2 {
+  margin: 0;
+}
+
+.pdp__recommendations-heading p {
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+}
+
+.pdp__recommendations-heading h2 {
+  color: var(--color-text-primary);
+  font-size: var(--type-section-title);
+}
+
+.pdp__recommendation-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr));
+}
+
 .pdp-mobile-purchase {
   display: none;
 }

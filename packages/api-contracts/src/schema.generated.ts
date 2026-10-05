@@ -33856,6 +33856,9 @@ export const document = {
           },
           "reviews": {
             "$ref": "#/components/schemas/ProductReviewPage"
+          },
+          "recommendations": {
+            "$ref": "#/components/schemas/RelatedProductRecommendations"
           }
         },
         "required": [
@@ -44627,6 +44630,39 @@ export const document = {
           "summary",
           "items",
           "pageInfo"
+        ]
+      },
+      "RelatedProductRecommendations": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "strategyVersion": {
+            "type": "string",
+            "enum": [
+              "related-v1"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "category",
+              "brand",
+              "category_and_brand",
+              "none"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "strategyVersion",
+          "basis",
+          "items"
         ]
       }
     },

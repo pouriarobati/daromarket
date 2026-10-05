@@ -919,6 +919,17 @@ await test(
       const page = await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
       assert.equal(page.skus[0]!.offer.availability, 'unavailable');
       assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
+      assert.equal(page.recommendations?.strategyVersion, 'related-v1');
+      assert.ok(
+        ['category', 'brand', 'category_and_brand', 'none'].includes(
+          page.recommendations?.basis ?? 'none',
+        ),
+      );
+      assert.equal(
+        page.recommendations?.items.some((item) => item.id === product.id) ?? false,
+        false,
+        'recommendations must never contain the current Product',
+      );
       assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
       assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
       const normalizedSearchQuery = 'آزمايشی ' + suffix;

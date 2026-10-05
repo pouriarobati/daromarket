@@ -3384,6 +3384,7 @@ export interface components {
             /** Format: date-time */
             evaluatedAt: string;
             reviews: components["schemas"]["ProductReviewPage"];
+            recommendations?: components["schemas"]["RelatedProductRecommendations"];
         };
         CategoryPage: {
             items: components["schemas"]["ProductCard"][];
@@ -5355,6 +5356,13 @@ export interface components {
                 nextCursor: string | null;
                 hasNextPage: boolean;
             };
+        };
+        RelatedProductRecommendations: {
+            /** @enum {string} */
+            strategyVersion: "related-v1";
+            /** @enum {string} */
+            basis: "category" | "brand" | "category_and_brand" | "none";
+            items: components["schemas"]["ProductCard"][];
         };
     };
     responses: never;

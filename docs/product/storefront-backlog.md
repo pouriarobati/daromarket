@@ -362,6 +362,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-030 — Product recommendations
 
+- **Status:** Implemented for related/similar-product scope; see [Storefront Product Recommendations](../implementation/storefront-product-recommendations.md).
 - **Priority:** P2.
 - **Scope candidates:** related/similar products first; frequently-bought-together only after trustworthy order/sales signals.
 - **Requirement:** recommendation provenance, fallback behavior and no fabricated popularity.

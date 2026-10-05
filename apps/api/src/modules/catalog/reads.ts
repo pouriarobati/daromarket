@@ -31,6 +31,68 @@ export async function skus(
     )
   ).rows.map((r) => r.value);
 }
+export type RelatedProductBasis = 'category' | 'brand' | 'category_and_brand' | 'none';
+
+export async function relatedProductIds(
+  tx: TransactionContext,
+  productId: string,
+  primaryCategoryId: string | null,
+  brandId: string | null,
+  limit = 8,
+): Promise<{ ids: string[]; basis: RelatedProductBasis }> {
+  const boundedLimit = Math.min(Math.max(Math.trunc(limit), 1), 12);
+  const categoryIds = primaryCategoryId
+    ? (
+        await sql<{ id: string }>`
+          select p.id
+          from product p
+          join route_claim route
+            on route.product_id=p.id and route.kind='product' and route.status='active'
+          where p.active
+            and p.id<>${productId}
+            and exists (
+              select 1
+              from product_category pc
+              where pc.product_id=p.id and pc.category_id=${primaryCategoryId}
+            )
+          order by p.updated_at desc,p.id desc
+          limit ${boundedLimit}
+        `.execute(tx)
+      ).rows.map((row) => row.id)
+    : [];
+
+  const remaining = boundedLimit - categoryIds.length;
+  const excluded = [productId, ...categoryIds];
+  const brandIds =
+    remaining > 0 && brandId
+      ? (
+          await sql<{ id: string }>`
+            select p.id
+            from product p
+            join route_claim route
+              on route.product_id=p.id and route.kind='product' and route.status='active'
+            where p.active
+              and p.brand_id=${brandId}
+              and p.id not in (${sql.join(excluded)})
+            order by p.updated_at desc,p.id desc
+            limit ${remaining}
+          `.execute(tx)
+        ).rows.map((row) => row.id)
+      : [];
+
+  return {
+    ids: [...categoryIds, ...brandIds],
+    basis:
+      categoryIds.length > 0 && brandIds.length > 0
+        ? 'category_and_brand'
+        : categoryIds.length > 0
+          ? 'category'
+          : brandIds.length > 0
+            ? 'brand'
+            : 'none',
+  };
+}
+
 export type StorefrontDiscoverySort = 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling';
 
 function currentPriceExpr() {

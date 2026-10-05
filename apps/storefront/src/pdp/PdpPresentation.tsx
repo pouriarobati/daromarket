@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.ts';
+import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
 
 type S = components['schemas'];
@@ -333,6 +334,37 @@ function currentOffer(data: ProductPage): Offer | null {
   return data.skus[0]?.offer ?? null;
 }
 
+function RelatedProducts({ recommendations }: { recommendations: ProductPage['recommendations'] }) {
+  if (!recommendations || recommendations.items.length === 0) return null;
+  return (
+    <section
+      className="pdp__recommendations"
+      aria-labelledby="pdp-related-heading"
+      data-recommendation-strategy={recommendations.strategyVersion}
+      data-recommendation-basis={recommendations.basis}
+    >
+      <header className="pdp__recommendations-heading">
+        <div>
+          <p>پیشنهاد مرتبط</p>
+          <h2 id="pdp-related-heading">محصولات مرتبط</h2>
+        </div>
+      </header>
+      <ul className="product-grid pdp__recommendation-grid" role="list">
+        {recommendations.items.map((product, index) => (
+          <li key={product.id}>
+            <ProductCard
+              product={product}
+              requestId="pdp-related"
+              analyticsContext="pdp_related"
+              analyticsPosition={index + 1}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function MobilePurchaseAction({
   offer,
   skuId,
@@ -418,6 +450,7 @@ export function ProductDetail({ data }: { data: ProductPage }) {
 
       <BodyContent body={data.product.body} />
       <Reviews reviews={data.reviews} />
+      <RelatedProducts recommendations={data.recommendations} />
 
       <MobilePurchaseAction offer={offer} skuId={data.skus[0]!.id} productId={data.product.id} />
     </article>

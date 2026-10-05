@@ -196,6 +196,34 @@ await test('PDP has an explicit empty reviews state without fabricated aggregate
   assert.doesNotMatch(html, /میانگین .* از ۵/);
 });
 
+await test('PDP renders provenance-backed related products without popularity claims', () => {
+  const related: ProductPage = {
+    ...baseProduct,
+    recommendations: {
+      strategyVersion: 'related-v1',
+      basis: 'category_and_brand',
+      items: [
+        {
+          id: 'related-product',
+          title: 'محصول مرتبط آزمایشی',
+          path: '/related-product/',
+          media: null,
+          brand: { id: 'brand', name: 'برند مرتبط' },
+          offer: baseProduct.skus[0]!.offer,
+        },
+      ],
+    },
+  };
+
+  const html = render(related);
+  assert.match(html, /محصولات مرتبط/);
+  assert.match(html, /data-recommendation-strategy="related-v1"/);
+  assert.match(html, /data-recommendation-basis="category_and_brand"/);
+  assert.match(html, /محصول مرتبط آزمایشی/);
+  assert.match(html, /href="\/related-product\/"/);
+  assert.doesNotMatch(html, /پرفروش|محبوب‌ترین|خریداران دیگر/);
+});
+
 await test('PDP rejects malformed essential identity and unsupported SKU shape', () => {
   assert.throws(
     () =>
