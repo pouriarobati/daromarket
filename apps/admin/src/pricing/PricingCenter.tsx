@@ -12,6 +12,27 @@ function tomanFromRial(value: string | null): string {
   return (BigInt(value) / 10n).toLocaleString('fa-IR') + ' تومان';
 }
 
+function tomanInputFromRial(value: string | null): string {
+  if (!value) return '';
+  return (BigInt(value) / 10n).toString();
+}
+
+function tomanFromInput(value: string): string {
+  return /^[1-9][0-9]*$/.test(value)
+    ? BigInt(value).toLocaleString('fa-IR') + ' تومان'
+    : 'قیمت معتبر وارد کنید';
+}
+
+function faDateTime(value: string | null): string {
+  return value
+    ? new Intl.DateTimeFormat('fa-IR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Tehran',
+      }).format(new Date(value))
+    : 'بدون زمان‌بندی';
+}
+
 function errorText(error: unknown): string {
   return error instanceof CommerceError
     ? 'عملیات انجام نشد. شناسه پیگیری: ' + error.requestId
@@ -37,6 +58,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
   const [historyNextCursor, setHistoryNextCursor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [draftStartsAt, setDraftStartsAt] = useState('');
+  const [draftSellingToman, setDraftSellingToman] = useState('');
+  const [draftComparisonToman, setDraftComparisonToman] = useState('');
 
   async function loadControl(
     nextStart: string | undefined = undefined,
@@ -120,9 +144,31 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
     else setHistory([]);
   }
 
+  function selectTimeline(item: S['PricingControlItem']) {
+    setSelected(item);
+    setMessage('');
+    void loadHistory(item, undefined, 1, []).catch((error) => setMessage(errorText(error)));
+  }
+
   useEffect(() => {
     void loadControl(undefined, 1, [], '', false).catch((error) => setMessage(errorText(error)));
   }, []);
+
+  useEffect(() => {
+    if (!selected) {
+      setDraftStartsAt('');
+      setDraftSellingToman('');
+      setDraftComparisonToman('');
+      return;
+    }
+    setDraftStartsAt(selected.scheduledAt ?? new Date(Date.now() + 60 * 60 * 1000).toISOString());
+    setDraftSellingToman(
+      tomanInputFromRial(selected.scheduledSellingRial ?? selected.currentSellingRial),
+    );
+    setDraftComparisonToman(
+      tomanInputFromRial(selected.scheduledComparisonRial ?? selected.currentComparisonRial),
+    );
+  }, [selected]);
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,6 +181,18 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
   }
 
   const items = data?.items ?? [];
+  const draftSellingValid = /^[1-9][0-9]*$/.test(draftSellingToman);
+  const draftComparisonValid = !draftComparisonToman || /^[1-9][0-9]*$/.test(draftComparisonToman);
+  const draftComparisonHigher =
+    !draftComparisonToman ||
+    !draftSellingValid ||
+    BigInt(draftComparisonToman) > BigInt(draftSellingToman);
+  const draftStartsInFuture =
+    Boolean(draftStartsAt) &&
+    Number.isFinite(Date.parse(draftStartsAt)) &&
+    Date.parse(draftStartsAt) > Date.now();
+  const draftReady =
+    draftSellingValid && draftComparisonValid && draftComparisonHigher && draftStartsInFuture;
 
   return (
     <div className="admin-center">
@@ -195,19 +253,17 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr
-                  key={item.timelineId}
-                  onClick={() => {
-                    setSelected(item);
-                    setMessage('');
-                    void loadHistory(item, undefined, 1, []).catch((error) =>
-                      setMessage(errorText(error)),
-                    );
-                  }}
-                >
+                <tr key={item.timelineId} aria-selected={selected?.timelineId === item.timelineId}>
                   <td>
-                    <b>{item.productTitle}</b>
-                    <small>{item.skuCode}</small>
+                    <button
+                      type="button"
+                      className="pricing-row-select"
+                      aria-label={`باز کردن Timeline قیمت ${item.productTitle}، SKU ${item.skuCode}`}
+                      onClick={() => selectTimeline(item)}
+                    >
+                      <b>{item.productTitle}</b>
+                      <small>{item.skuCode}</small>
+                    </button>
                   </td>
                   <td>{tomanFromRial(item.currentSellingRial)}</td>
                   <td>{tomanFromRial(item.scheduledSellingRial)}</td>
@@ -231,16 +287,56 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
 
       {selected && (
         <>
-          <section className="editor-section">
-            <h2>
-              Timeline: {selected.productTitle} / {selected.skuCode}
-            </h2>
+          <section className="editor-section pricing-workspace">
+            <div className="pricing-workspace__heading">
+              <div>
+                <span className="pricing-workspace__eyebrow">Timeline قیمت</span>
+                <h2>{selected.productTitle}</h2>
+                <p>SKU: {selected.skuCode}</p>
+              </div>
+              <span
+                className={
+                  selected.scheduledAt ? 'status-badge status-badge--draft' : 'status-badge'
+                }
+              >
+                {selected.scheduledAt ? 'دارای تغییر آینده' : 'فقط قیمت فعلی'}
+              </span>
+            </div>
+
+            <div className="pricing-state-grid" aria-label="وضعیت Timeline قیمت">
+              <article>
+                <span>قیمت فروش فعلی</span>
+                <strong>{tomanFromRial(selected.currentSellingRial)}</strong>
+                <small>
+                  {selected.currentComparisonRial
+                    ? 'مقایسه‌ای: ' + tomanFromRial(selected.currentComparisonRial)
+                    : 'بدون قیمت مقایسه‌ای'}
+                </small>
+              </article>
+              <article>
+                <span>تغییر زمان‌بندی‌شده</span>
+                <strong>{tomanFromRial(selected.scheduledSellingRial)}</strong>
+                <small>{faDateTime(selected.scheduledAt)}</small>
+              </article>
+              <article>
+                <span>پایان اعتبار قیمت فعلی</span>
+                <strong>
+                  {selected.currentValidTo ? faDateTime(selected.currentValidTo) : 'باز'}
+                </strong>
+                <small>Revision فعلی: {selected.version}</small>
+              </article>
+            </div>
+
             {canChange && selected.currentSellingRial ? (
               <form
+                className="pricing-schedule-form"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (!draftReady) {
+                    setMessage('اطلاعات پیش‌نمایش معتبر نیست؛ قیمت‌ها و زمان اعمال را بررسی کنید.');
+                    return;
+                  }
                   const form = new FormData(event.currentTarget);
-                  const comparison = formText(form, 'comparisonToman');
                   setBusy(true);
                   setMessage('');
                   void api
@@ -249,9 +345,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                       version: selected.version,
                       body: {
                         skuId: selected.skuId,
-                        startsAt: formText(form, 'startsAt'),
-                        sellingToman: formText(form, 'sellingToman'),
-                        comparisonToman: comparison || null,
+                        startsAt: draftStartsAt,
+                        sellingToman: draftSellingToman,
+                        comparisonToman: draftComparisonToman || null,
                         reason: formText(form, 'reason'),
                       },
                     })
@@ -265,21 +361,24 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                     .finally(() => setBusy(false));
                 }}
               >
-                <div className="form-grid">
+                <div className="pricing-schedule-form__fields">
                   <JalaliDateTimeField
                     name="startsAt"
                     label="زمان اعمال قیمت جدید"
-                    defaultValue={new Date(Date.now() + 60 * 60 * 1000).toISOString()}
+                    defaultValue={draftStartsAt}
                     disabled={busy}
+                    onValueChange={setDraftStartsAt}
                   />
                   <label>
-                    قیمت جدید (تومان)
+                    قیمت فروش جدید (تومان)
                     <input
                       name="sellingToman"
                       inputMode="numeric"
                       pattern="[1-9][0-9]*"
                       required
                       disabled={busy}
+                      value={draftSellingToman}
+                      onChange={(event) => setDraftSellingToman(event.currentTarget.value)}
                     />
                   </label>
                   <label>
@@ -289,24 +388,91 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                       inputMode="numeric"
                       pattern="[1-9][0-9]*"
                       disabled={busy}
+                      value={draftComparisonToman}
+                      onChange={(event) => setDraftComparisonToman(event.currentTarget.value)}
+                      aria-describedby="pricing-comparison-help"
                     />
+                    <small id="pricing-comparison-help">
+                      فقط برای نمایش مرجع؛ در صورت ثبت باید از قیمت فروش بیشتر باشد.
+                    </small>
                   </label>
                   <label>
                     دلیل تغییر
                     <input name="reason" required maxLength={1000} disabled={busy} />
                   </label>
                 </div>
-                <p className="muted">
-                  قیمت فعلی تا زمان انتخاب‌شده معتبر می‌ماند و قیمت جدید از همان لحظه به‌صورت خودکار
-                  مؤثر می‌شود.
-                </p>
-                <button type="submit" className="button button--primary" disabled={busy}>
-                  {busy
-                    ? 'در حال ثبت…'
-                    : selected.scheduledAt
-                      ? 'جایگزینی زمان‌بندی'
-                      : 'زمان‌بندی قیمت'}
-                </button>
+
+                <aside className="pricing-preview" aria-labelledby="pricing-preview-heading">
+                  <div className="pricing-preview__heading">
+                    <div>
+                      <span>پیش‌نمایش قبل از ثبت</span>
+                      <h3 id="pricing-preview-heading">اثر تغییر روی Timeline</h3>
+                    </div>
+                    <span
+                      className={
+                        draftReady
+                          ? 'status-badge status-badge--published'
+                          : 'status-badge status-badge--draft'
+                      }
+                    >
+                      {draftReady ? 'آماده ثبت' : 'نیازمند اصلاح'}
+                    </span>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>تا قبل از زمان اعمال</dt>
+                      <dd>{tomanFromRial(selected.currentSellingRial)}</dd>
+                    </div>
+                    <div>
+                      <dt>از زمان اعمال</dt>
+                      <dd>{tomanFromInput(draftSellingToman)}</dd>
+                    </div>
+                    <div>
+                      <dt>قیمت مقایسه‌ای جدید</dt>
+                      <dd>
+                        {draftComparisonToman
+                          ? tomanFromInput(draftComparisonToman)
+                          : 'بدون قیمت مقایسه‌ای'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>زمان مؤثر شدن</dt>
+                      <dd>{faDateTime(draftStartsAt || null)}</dd>
+                    </div>
+                  </dl>
+                  {!draftStartsInFuture && <p role="alert">زمان اعمال باید در آینده باشد.</p>}
+                  {!draftComparisonValid && (
+                    <p role="alert">قیمت مقایسه‌ای باید یک عدد صحیح مثبت باشد.</p>
+                  )}
+                  {draftComparisonValid && !draftComparisonHigher && (
+                    <p role="alert">قیمت مقایسه‌ای باید از قیمت فروش جدید بیشتر باشد.</p>
+                  )}
+                  {!draftSellingValid && <p role="alert">قیمت فروش جدید معتبر نیست.</p>}
+                  {selected.scheduledAt && (
+                    <p className="pricing-preview__replacement">
+                      ثبت این تغییر، زمان‌بندی فعلی {faDateTime(selected.scheduledAt)} را با
+                      Revision جدید جایگزین می‌کند.
+                    </p>
+                  )}
+                </aside>
+
+                <div className="pricing-schedule-form__actions">
+                  <p className="muted">
+                    مبلغ‌ها در Admin به تومان نمایش داده می‌شوند؛ مرجع ذخیره‌سازی Pricing همچنان IRR
+                    دقیق است.
+                  </p>
+                  <button
+                    type="submit"
+                    className="button button--primary"
+                    disabled={busy || !draftReady}
+                  >
+                    {busy
+                      ? 'در حال ثبت…'
+                      : selected.scheduledAt
+                        ? 'تأیید و جایگزینی زمان‌بندی'
+                        : 'تأیید و زمان‌بندی قیمت'}
+                  </button>
+                </div>
               </form>
             ) : (
               <p className="muted">برای زمان‌بندی ابتدا باید قیمت فعلی معتبر وجود داشته باشد.</p>

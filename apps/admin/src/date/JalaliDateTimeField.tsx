@@ -29,12 +29,14 @@ export function JalaliDateTimeField({
   defaultValue,
   required = true,
   disabled = false,
+  onValueChange,
 }: {
   name: string;
   label: string;
   defaultValue?: string;
   required?: boolean;
   disabled?: boolean;
+  onValueChange?: (isoValue: string) => void;
 }) {
   const id = useId();
   const [selected, setSelected] = useState<PersianDateTime>(() => initialValue(defaultValue));
@@ -60,6 +62,11 @@ export function JalaliDateTimeField({
   }, [open]);
 
   const isoValue = useMemo(() => persianDateTimeToIso(selected), [selected]);
+
+  useEffect(() => {
+    onValueChange?.(isoValue);
+  }, [isoValue, onValueChange]);
+
   const monthLength = useMemo(
     () => persianMonthLength(view.year, view.month),
     [view.year, view.month],

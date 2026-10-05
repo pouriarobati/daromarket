@@ -384,6 +384,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-033 — Pricing operations UX V2
 
+- **Status:** Implemented; see [Pricing Operations UX V2](../implementation/pricing-operations-ux-v2.md).
 - **Priority:** P2.
 - **Scope:** improve Price History/Scheduled Pricing preview, effective-time clarity, comparison/selling semantics and validation feedback.
 - **Acceptance:** Admin can understand current/future timeline state before committing a change.
