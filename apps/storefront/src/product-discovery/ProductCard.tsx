@@ -4,6 +4,7 @@ import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
+import { ProductQuickView } from './ProductQuickView.tsx';
 
 type S = components['schemas'];
 type Props = {
@@ -377,6 +378,7 @@ export function ProductCard({
       </a>
       <CommercialFacts view={commercial} />
       <div className="product-card__action-slot">
+        <ProductQuickView product={product} />
         {canAddToCart(product.offer) ? (
           <AddToCart
             skuId={product.offer.skuId}

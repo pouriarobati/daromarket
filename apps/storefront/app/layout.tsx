@@ -18,6 +18,7 @@ import '../src/cart/cart-action.css';
 import '../src/wishlist/wishlist.css';
 import '../src/back-in-stock/back-in-stock.css';
 import '../src/product-discovery/product-card.css';
+import '../src/product-discovery/product-quick-view.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';

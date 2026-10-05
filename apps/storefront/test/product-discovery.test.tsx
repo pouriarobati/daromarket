@@ -161,6 +161,8 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);
   assert.match(html, /product\.jpg 480w/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
+  assert.match(html, /product-card__quick-view-trigger/);
+  assert.doesNotMatch(html, /<dialog\b/);
   assert.match(html, /aria-label="افزودن به علاقه‌مندی‌ها"/);
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /<h2[^>]*>محصول آزمایشی/);
