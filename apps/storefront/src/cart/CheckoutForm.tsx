@@ -32,6 +32,7 @@ export function CheckoutForm() {
         setCart(value);
         publishCart(value);
         trackStorefrontEvent('checkout_start', {
+          dedupeKey: 'funnel:recipient',
           properties: { itemCount: value.items.length, subtotalIrr: value.subtotalIrr },
         });
       },
@@ -79,7 +80,9 @@ export function CheckoutForm() {
       }
       const attempt = payload as S['CheckoutAttemptView'];
       trackStorefrontEvent('checkout_step', {
-        properties: { step: 'details_completed', checkoutId: attempt.id },
+        resourceId: attempt.id,
+        dedupeKey: 'funnel:' + attempt.id + ':details_completed',
+        properties: { step: 'details_completed' },
       });
       router.push('/checkout/' + attempt.id);
     } catch (failure) {

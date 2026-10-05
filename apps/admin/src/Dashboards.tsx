@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { RumDashboard } from './RumDashboard.js';
+import { CheckoutFunnelDashboard } from './CheckoutFunnelDashboard.js';
 
 type S = components['schemas'];
 const formatNumber = new Intl.NumberFormat('fa-IR');
@@ -252,6 +253,7 @@ export function AnalyticsDashboard() {
         />
         <Metric label="AOV سی‌روزه" value={toman(data.aov30dIrr)} />
       </div>
+      <CheckoutFunnelDashboard />
       <RumDashboard />
       <div className="dashboard-columns">
         <section className="panel-card">

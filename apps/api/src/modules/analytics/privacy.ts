@@ -29,7 +29,13 @@ export function analyticsProperties(input: Record<string, string | number | bool
     if (
       key === 'step' &&
       typeof value === 'string' &&
-      ['started', 'shipping_selected', 'order_created'].includes(value)
+      [
+        'started',
+        'details_completed',
+        'shipping_selected',
+        'review_ready',
+        'order_created',
+      ].includes(value)
     )
       result[key] = value;
   }

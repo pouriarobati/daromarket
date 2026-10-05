@@ -13,12 +13,12 @@ export async function recordStorefrontEvents(
     const occurredAt = analyticsOccurredAt(event.occurredAt);
     const result = await sql<{ id: string }>`
       insert into storefront_analytics_event(
-        id,event_type,session_id,resource_id,path,properties,occurred_at
+        id,event_type,session_id,resource_id,dedupe_key,path,properties,occurred_at
       ) values(
-        ${event.eventId},${event.eventType},${event.sessionId},${event.resourceId},
+        ${event.eventId},${event.eventType},${event.sessionId},${event.resourceId},${event.dedupeKey ?? null},
         ${analyticsPath(event.path)},${JSON.stringify(analyticsProperties(event.properties))}::jsonb,${occurredAt}
       )
-      on conflict(id) do nothing
+      on conflict do nothing
       returning id
     `.execute(tx);
     accepted += result.rows.length;

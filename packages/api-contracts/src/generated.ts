@@ -2735,6 +2735,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reporting/checkout-funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.reporting.checkoutFunnel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5233,6 +5249,7 @@ export interface components {
             /** @enum {string} */
             eventType: "page_view" | "product_impression" | "product_click" | "product_view" | "add_to_cart" | "remove_from_cart" | "cart_view" | "checkout_start" | "checkout_step" | "purchase" | "promotion_impression" | "promotion_click" | "collection_impression" | "collection_click" | "search_result_click";
             resourceId: string | null;
+            dedupeKey?: string | null;
             path: string;
             properties: {
                 [key: string]: string | number | boolean;
@@ -5245,6 +5262,29 @@ export interface components {
         };
         StorefrontAnalyticsAccepted: {
             accepted: number;
+        };
+        /** @enum {string} */
+        CheckoutFunnelStageName: "cart" | "recipient" | "shipping" | "review" | "order_created" | "payment_initiated" | "paid";
+        CheckoutFunnelStage: {
+            stage: components["schemas"]["CheckoutFunnelStageName"];
+            sessions: number;
+            conversionFromPreviousPct: number;
+            conversionFromStartPct: number;
+            dropoffFromPrevious: number;
+        };
+        CheckoutFunnelOutcomes: {
+            orderCreatedSessions: number;
+            paymentInitiatedSessions: number;
+            paidSessions: number;
+            failedSessions: number;
+            cancelledSessions: number;
+            openSessions: number;
+        };
+        CheckoutFunnelReport: {
+            /** @enum {integer} */
+            windowDays: 1 | 7 | 30;
+            stages: components["schemas"]["CheckoutFunnelStage"][];
+            outcomes: components["schemas"]["CheckoutFunnelOutcomes"];
         };
         StaffRoleRef: {
             /** Format: uuid */
@@ -29111,6 +29151,64 @@ export interface operations {
             };
             /** @description Safe Problem Details */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.reporting.checkoutFunnel": {
+        parameters: {
+            query?: {
+                days?: 1 | 7 | 30;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutFunnelReport"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -42,6 +42,7 @@ import * as storefront from '../workflows/storefront.js';
 import * as operations from '../modules/operations/application.js';
 import * as adminAccess from '../modules/identity/admin-access.js';
 import * as reporting from '../modules/reporting/application.js';
+import * as checkoutFunnelReporting from '../modules/reporting/checkout-funnel.js';
 import * as merchandising from '../modules/merchandising/application.js';
 import * as merchandisingRules from '../modules/merchandising/rules.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
@@ -376,6 +377,8 @@ export function registerCommerce(
       }
       case 'admin.reporting.analytics':
         return { body: await reporting.analytics(tx) };
+      case 'admin.reporting.checkoutFunnel':
+        return { body: await checkoutFunnelReporting.checkoutFunnel(tx, query) };
       case 'admin.reporting.rum':
         return { body: await analyticsRum.rumReport(tx, query) };
       case 'admin.reporting.marketing':

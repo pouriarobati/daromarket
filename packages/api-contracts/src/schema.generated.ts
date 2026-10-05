@@ -31596,6 +31596,91 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/admin/reporting/checkout-funnel": {
+      "get": {
+        "operationId": "admin.reporting.checkoutFunnel",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutFunnelReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "catalog.product.read",
+          "pricing.read",
+          "inventory.read",
+          "seo.read"
+        ],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                7,
+                30
+              ],
+              "default": 7
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -44543,6 +44628,19 @@ export const document = {
               }
             ]
           },
+          "dedupeKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9:._-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "path": {
             "type": "string",
             "minLength": 1,
@@ -44611,6 +44709,120 @@ export const document = {
         },
         "required": [
           "accepted"
+        ]
+      },
+      "CheckoutFunnelStageName": {
+        "type": "string",
+        "enum": [
+          "cart",
+          "recipient",
+          "shipping",
+          "review",
+          "order_created",
+          "payment_initiated",
+          "paid"
+        ]
+      },
+      "CheckoutFunnelStage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/CheckoutFunnelStageName"
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conversionFromPreviousPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "conversionFromStartPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "dropoffFromPrevious": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "stage",
+          "sessions",
+          "conversionFromPreviousPct",
+          "conversionFromStartPct",
+          "dropoffFromPrevious"
+        ]
+      },
+      "CheckoutFunnelOutcomes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderCreatedSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paymentInitiatedSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failedSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancelledSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "openSessions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "orderCreatedSessions",
+          "paymentInitiatedSessions",
+          "paidSessions",
+          "failedSessions",
+          "cancelledSessions",
+          "openSessions"
+        ]
+      },
+      "CheckoutFunnelReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "windowDays": {
+            "type": "integer",
+            "enum": [
+              1,
+              7,
+              30
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "$ref": "#/components/schemas/CheckoutFunnelStage"
+            }
+          },
+          "outcomes": {
+            "$ref": "#/components/schemas/CheckoutFunnelOutcomes"
+          }
+        },
+        "required": [
+          "windowDays",
+          "stages",
+          "outcomes"
         ]
       },
       "StaffRoleRef": {

@@ -431,6 +431,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-039 — Checkout funnel analytics
 
+- **Status:** Implemented; see [Checkout Funnel Analytics](../implementation/checkout-funnel-analytics.md).
 - **Priority:** P1.
 - **Scope:** Cart → recipient → shipping → review → payment initiation → order outcome.
 - **Requirement:** stable event semantics, dedupe and privacy-safe identifiers.

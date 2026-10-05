@@ -38,6 +38,16 @@ export function CheckoutSummary({ id }: { id: string }) {
     if (!checkoutResponse.ok) throw new Error('checkout');
     const next = (await checkoutResponse.json()) as Attempt;
     setAttempt(next);
+    if (next.quote.status === 'ready') {
+      trackStorefrontEvent('checkout_step', {
+        resourceId: id,
+        dedupeKey: 'funnel:' + id + ':review_ready',
+        properties: {
+          step: 'review_ready',
+          ...(next.quote.totalIrr ? { totalIrr: next.quote.totalIrr } : {}),
+        },
+      });
+    }
     if (next.quote.status === 'delivery_unresolved') {
       const optionResponse = await fetch(
         '/api/checkout/' + encodeURIComponent(id) + '/shipping-options/',
@@ -73,9 +83,10 @@ export function CheckoutSummary({ id }: { id: string }) {
       setOrder(created);
       publishCart(null);
       trackStorefrontEvent('checkout_step', {
+        resourceId: created.orderId,
+        dedupeKey: 'funnel:' + created.orderId + ':order_created',
         properties: {
           step: 'order_created',
-          orderId: created.orderId,
           totalIrr: created.totalIrr,
         },
       });
@@ -238,6 +249,8 @@ export function CheckoutSummary({ id }: { id: string }) {
                       .then(async (response) => {
                         if (!response.ok) throw new Error('shipping');
                         trackStorefrontEvent('checkout_step', {
+                          resourceId: id,
+                          dedupeKey: 'funnel:' + id + ':shipping_selected',
                           properties: { step: 'shipping_selected', rateId: option.rateId },
                         });
                         await load();

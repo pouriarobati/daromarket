@@ -12,8 +12,9 @@ await test('analytics drops query/fragment and unapproved free-text properties',
       itemCount: 2,
       quantity: -1,
       totalIrr: '12000',
-      step: 'order_created',
+      step: 'details_completed',
+      note: 'private checkout note',
     }),
-    { itemCount: 2, totalIrr: '12000', step: 'order_created' },
+    { itemCount: 2, totalIrr: '12000', step: 'details_completed' },
   );
 });

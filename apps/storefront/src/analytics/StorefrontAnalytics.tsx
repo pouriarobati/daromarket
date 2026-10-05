@@ -44,6 +44,7 @@ export function trackStorefrontEvent(
   eventType: EventType,
   options: {
     resourceId?: string | null;
+    dedupeKey?: string | null;
     properties?: Record<string, PropertyValue>;
     path?: string;
   } = {},
@@ -53,6 +54,7 @@ export function trackStorefrontEvent(
     sessionId: analyticsSessionId(),
     eventType,
     resourceId: options.resourceId ?? null,
+    dedupeKey: options.dedupeKey ?? null,
     path: options.path ?? safePath(),
     properties: options.properties ?? {},
     occurredAt: new Date().toISOString(),

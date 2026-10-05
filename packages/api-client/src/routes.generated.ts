@@ -819,5 +819,9 @@ export const operationRoutes = {
   "storefront.back-in-stock.cancel": {
     "method": "DELETE",
     "path": "/api/v1/storefront/back-in-stock/subscriptions/{id}"
+  },
+  "admin.reporting.checkoutFunnel": {
+    "method": "GET",
+    "path": "/api/v1/admin/reporting/checkout-funnel"
   }
 } as const;
