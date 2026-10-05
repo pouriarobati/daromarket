@@ -6,6 +6,7 @@ import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
 import { BackInStockAccountList } from '../back-in-stock/BackInStock.tsx';
+import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
 
 type S = components['schemas'];
 
@@ -21,20 +22,6 @@ function text(form: FormData, key: string) {
 function toman(irr: string) {
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
 }
-function orderStatus(value: string) {
-  return (
-    (
-      {
-        pending: 'در انتظار تأیید',
-        confirmed: 'تأییدشده',
-        processing: 'در حال آماده‌سازی',
-        shipped: 'ارسال‌شده',
-        delivered: 'تحویل‌شده',
-        cancelled: 'لغوشده',
-      } as Record<string, string>
-    )[value] ?? value
-  );
-}
 function paymentStatus(value: string) {
   return (
     (
@@ -42,6 +29,7 @@ function paymentStatus(value: string) {
         unpaid: 'پرداخت‌نشده',
         authorized: 'تأیید پرداخت',
         paid: 'پرداخت‌شده',
+        refund_pending: 'در انتظار بازپرداخت',
         refunded: 'بازپرداخت‌شده',
         failed: 'ناموفق',
       } as Record<string, string>
@@ -54,6 +42,64 @@ function mutationHeaders(extra: HeadersInit = {}) {
     'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
     ...extra,
   };
+}
+
+function dateTime(value: string) {
+  return new Intl.DateTimeFormat('fa-IR', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value));
+}
+
+function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
+  const steps = orderTrackingSteps(order);
+  const eta = shippingEtaText(order);
+  const needsAttention = order.shipmentStatus === 'failed';
+  return (
+    <article className="account-order">
+      <header className="account-order__header">
+        <div>
+          <b>سفارش {order.orderNumber}</b>
+          <span>{new Date(order.createdAt).toLocaleDateString('fa-IR')}</span>
+        </div>
+        <strong>{toman(order.totalIrr)}</strong>
+      </header>
+
+      <div className="account-order__summary">
+        <span className="account-order__status">{orderTrackingStatus(order)}</span>
+        <span>{paymentStatus(order.paymentStatus)}</span>
+        {order.shippingMethodName && <span>{order.shippingMethodName}</span>}
+      </div>
+
+      <ol className="order-timeline" aria-label={'روند سفارش ' + order.orderNumber}>
+        {steps.map((step) => (
+          <li key={step.key} data-state={step.state}>
+            <span className="order-timeline__dot" aria-hidden="true" />
+            <span>{step.label}</span>
+            {step.state === 'current' && <small>وضعیت فعلی</small>}
+          </li>
+        ))}
+      </ol>
+
+      <div className="account-order__facts">
+        {eta && <span>{eta}</span>}
+        {order.shippedAt && <span>زمان ارسال: {dateTime(order.shippedAt)}</span>}
+        {order.deliveredAt && <span>زمان تحویل: {dateTime(order.deliveredAt)}</span>}
+        {order.trackingCode && (
+          <span>
+            کد رهگیری: <bdi>{order.trackingCode}</bdi>
+          </span>
+        )}
+      </div>
+
+      {needsAttention && (
+        <p className="account-order__attention" role="status">
+          وضعیت ارسال این سفارش نیاز به پیگیری دارد. با «به‌روزرسانی وضعیت» آخرین اطلاعات ثبت‌شده را
+          دوباره دریافت کنید.
+        </p>
+      )}
+    </article>
+  );
 }
 
 export function LoginForm() {
@@ -391,19 +437,26 @@ export function AccountPage() {
       <BackInStockAccountList />
 
       <section className="account-panel" id="orders">
-        <h2>سفارش‌های من</h2>
+        <div className="account-orders-heading">
+          <div>
+            <h2>سفارش‌های من</h2>
+            <p>وضعیت سفارش و ارسال از آخرین اطلاعات ثبت‌شده در سیستم نمایش داده می‌شود.</p>
+          </div>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() =>
+              void load()
+                .then(() => setMessage('وضعیت سفارش‌ها به‌روزرسانی شد.'))
+                .catch(() => setError('به‌روزرسانی وضعیت سفارش‌ها انجام نشد.'))
+            }
+          >
+            به‌روزرسانی وضعیت
+          </button>
+        </div>
         <div className="account-orders">
           {orders.map((order) => (
-            <article key={order.id} className="account-order">
-              <div>
-                <b>{order.orderNumber}</b>
-                <span>{new Date(order.createdAt).toLocaleDateString('fa-IR')}</span>
-              </div>
-              <span>
-                {orderStatus(order.status)} · {paymentStatus(order.paymentStatus)}
-              </span>
-              <strong>{toman(order.totalIrr)}</strong>
-            </article>
+            <OrderTrackingCard key={order.id} order={order} />
           ))}
           {!orders.length && <p>هنوز سفارشی با این حساب ثبت نشده است.</p>}
         </div>

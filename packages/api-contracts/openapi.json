@@ -42765,9 +42765,102 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "shipmentStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["pending", "ready", "shipped", "delivered", "failed", "cancelled"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingMethodName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trackingCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEtaMinDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEtaMaxDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deliveredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["id", "orderNumber", "status", "paymentStatus", "totalIrr", "createdAt"]
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentStatus",
+          "totalIrr",
+          "createdAt",
+          "shipmentStatus",
+          "shippingMethodName",
+          "trackingCode",
+          "shippingEtaMinDays",
+          "shippingEtaMaxDays",
+          "shippedAt",
+          "deliveredAt"
+        ]
       },
       "CustomerAccountOrderPage": {
         "type": "object",

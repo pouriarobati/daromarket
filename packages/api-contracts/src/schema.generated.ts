@@ -44481,6 +44481,92 @@ export const document = {
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "shipmentStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "ready",
+                  "shipped",
+                  "delivered",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingMethodName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trackingCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEtaMinDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippingEtaMaxDays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 90
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shippedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deliveredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -44489,7 +44575,14 @@ export const document = {
           "status",
           "paymentStatus",
           "totalIrr",
-          "createdAt"
+          "createdAt",
+          "shipmentStatus",
+          "shippingMethodName",
+          "trackingCode",
+          "shippingEtaMinDays",
+          "shippingEtaMaxDays",
+          "shippedAt",
+          "deliveredAt"
         ]
       },
       "CustomerAccountOrderPage": {

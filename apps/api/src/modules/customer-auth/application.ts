@@ -481,10 +481,21 @@ export async function accountOrders(
       payment_status: Schemas['CustomerAccountOrder']['paymentStatus'];
       total_irr: string;
       created_at: Date;
+      shipment_status: Schemas['CustomerAccountOrder']['shipmentStatus'];
+      shipping_method_name: string | null;
+      tracking_code: string | null;
+      shipping_eta_min_days: number | null;
+      shipping_eta_max_days: number | null;
+      shipped_at: Date | null;
+      delivered_at: Date | null;
     }>`
-      select id,order_number,status,payment_status,total_irr::text,created_at
-      from commerce_order where customer_id=${customerId}
-      order by created_at desc,id desc limit 100
+      select o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
+        s.status shipment_status,o.shipping_method_name,s.tracking_code,
+        o.shipping_eta_min_days,o.shipping_eta_max_days,s.shipped_at,s.delivered_at
+      from commerce_order o
+      left join shipment s on s.order_id=o.id
+      where o.customer_id=${customerId}
+      order by o.created_at desc,o.id desc limit 100
     `.execute(tx)
   ).rows;
   return {
@@ -495,6 +506,13 @@ export async function accountOrders(
       paymentStatus: row.payment_status,
       totalIrr: String(row.total_irr),
       createdAt: row.created_at.toISOString(),
+      shipmentStatus: row.shipment_status,
+      shippingMethodName: row.shipping_method_name,
+      trackingCode: row.tracking_code,
+      shippingEtaMinDays: row.shipping_eta_min_days,
+      shippingEtaMaxDays: row.shipping_eta_max_days,
+      shippedAt: row.shipped_at?.toISOString() ?? null,
+      deliveredAt: row.delivered_at?.toISOString() ?? null,
     })),
   };
 }

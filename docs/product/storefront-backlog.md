@@ -487,6 +487,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-046 — Order tracking UX V2
 
+- **Status:** Implemented; see [Order Tracking UX V2](../implementation/order-tracking-ux-v2.md).
 - **Priority:** P1.
 - **Requirement:** clear order/shipment timeline, current status, expected delivery information where authoritative, support/recovery actions and empty/error states.
 - **Acceptance:** customer-facing status language maps deterministically from authoritative Order/Shipment states.

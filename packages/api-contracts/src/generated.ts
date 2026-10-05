@@ -5131,6 +5131,13 @@ export interface components {
             totalIrr: string;
             /** Format: date-time */
             createdAt: string;
+            shipmentStatus: ("pending" | "ready" | "shipped" | "delivered" | "failed" | "cancelled") | null;
+            shippingMethodName: string | null;
+            trackingCode: string | null;
+            shippingEtaMinDays: number | null;
+            shippingEtaMaxDays: number | null;
+            shippedAt: string | null;
+            deliveredAt: string | null;
         };
         CustomerAccountOrderPage: {
             items: components["schemas"]["CustomerAccountOrder"][];
