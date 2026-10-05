@@ -478,10 +478,12 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-045 — PDP functional enrichment
 
+- **Status:** Partially implemented / source-gated; see [PDP Functional Enrichment](../implementation/pdp-functional-enrichment.md).
 - **Priority:** P1.
 - **Scope:** approved Reviews/Ratings, related products, delivery estimate and structured product information after owning contracts exist.
 - **Requirement:** health/trust/commercial claims require authoritative source/ownership.
 - **Acceptance:** enrichment is progressively available and does not block core PDP purchase functionality.
+- **Current gate:** Reviews/Ratings, related products, Brand/content and existing Product/Breadcrumb structured data are implemented. PDP delivery ETA remains address-dependent on authoritative Shipping zone/rate resolution, and richer Product specification rows remain gated until Catalog exposes authoritative attribute assignments with public labels/units.
 
 ## SF-BL-046 — Order tracking UX V2
 
