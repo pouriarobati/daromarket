@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { components } from '@daromarket/api-client';
-import { ChevronLeft, Eye, X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { formatSellableToman } from './money.ts';
@@ -69,7 +69,23 @@ function QuickViewImage({ media, title }: { media: S['MediaView'] | null; title:
   );
 }
 
-export function ProductQuickView({ product }: { product: ProductCard }) {
+type Props = {
+  product: ProductCard;
+  children: ReactNode;
+  ariaLabel: string;
+  analyticsContext: string;
+  analyticsPosition?: number | undefined;
+  secondaryClickEvent?: 'search_result_click' | undefined;
+};
+
+export function ProductQuickView({
+  product,
+  children,
+  ariaLabel,
+  analyticsContext,
+  analyticsPosition,
+  secondaryClickEvent,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const [open, setOpen] = useState(false);
@@ -123,18 +139,40 @@ export function ProductQuickView({ product }: { product: ProductCard }) {
     dialogRef.current?.close();
   }
 
-  if (!open) {
-    return (
-      <button
-        className="product-card__quick-view-trigger"
-        type="button"
-        aria-label={`مشاهده سریع ${product.title}`}
-        onClick={openQuickView}
-      >
-        <Eye aria-hidden="true" />
-      </button>
-    );
+  function handleProductClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !window.matchMedia('(max-width: 39.99rem)').matches
+    ) {
+      return;
+    }
+    event.preventDefault();
+    openQuickView();
   }
+
+  const productLink = (
+    <a
+      className="product-card__link product-card__quick-view-link"
+      href={product.path}
+      aria-label={ariaLabel}
+      aria-haspopup="dialog"
+      data-analytics-click="product_click"
+      data-analytics-click-secondary={secondaryClickEvent}
+      data-analytics-resource-id={product.id}
+      data-analytics-context={analyticsContext}
+      data-analytics-position={analyticsPosition}
+      onClick={handleProductClick}
+    >
+      {children}
+    </a>
+  );
+
+  if (!open) return productLink;
 
   const sku = detail?.skus.length === 1 ? detail.skus[0] : null;
   const offer = sku?.offer ?? product.offer;
@@ -150,14 +188,7 @@ export function ProductQuickView({ product }: { product: ProductCard }) {
 
   return (
     <>
-      <button
-        className="product-card__quick-view-trigger"
-        type="button"
-        aria-label={`مشاهده سریع ${product.title}`}
-        onClick={openQuickView}
-      >
-        <Eye aria-hidden="true" />
-      </button>
+      {productLink}
 
       <dialog
         ref={dialogRef}
@@ -243,14 +274,8 @@ export function ProductQuickView({ product }: { product: ProductCard }) {
               <span className="product-quick-view__availability">{availabilityLabel(offer)}</span>
             )}
 
-            <a
-              className="product-quick-view__details-link"
-              href={product.path}
-              data-analytics-click="product_click"
-              data-analytics-resource-id={product.id}
-              data-analytics-context="mobile_quick_view"
-            >
-              مشاهده صفحه محصول
+            <a className="product-quick-view__details-link" href={product.path}>
+              مشاهده جزئیات بیشتر
               <ChevronLeft aria-hidden="true" />
             </a>
           </footer>

@@ -351,15 +351,12 @@ export function ProductCard({
       <div className="product-card__wishlist">
         <WishlistButton productId={product.id} compact />
       </div>
-      <a
-        className="product-card__link"
-        href={product.path}
-        aria-label={product.title}
-        data-analytics-click="product_click"
-        data-analytics-click-secondary={secondaryClickEvent}
-        data-analytics-resource-id={product.id}
-        data-analytics-context={analyticsSource}
-        data-analytics-position={analyticsPosition}
+      <ProductQuickView
+        product={product}
+        ariaLabel={product.title}
+        analyticsContext={analyticsSource}
+        analyticsPosition={analyticsPosition}
+        secondaryClickEvent={secondaryClickEvent}
       >
         <span className="product-card__media">
           <CardImage
@@ -375,10 +372,9 @@ export function ProductCard({
           {brandName && <span className="product-card__brand">{brandName}</span>}
           <h2 className="product-card__title">{product.title}</h2>
         </span>
-      </a>
-      <CommercialFacts view={commercial} />
+        <CommercialFacts view={commercial} />
+      </ProductQuickView>
       <div className="product-card__action-slot">
-        <ProductQuickView product={product} />
         {canAddToCart(product.offer) ? (
           <AddToCart
             skuId={product.offer.skuId}

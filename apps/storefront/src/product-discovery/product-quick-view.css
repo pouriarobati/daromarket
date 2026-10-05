@@ -1,7 +1,7 @@
-/* Mobile Product Quick View — explicit secondary action; canonical ProductCard links remain direct. */
+/* Mobile Product Quick View — the ProductCard content opens a sheet on small screens and stays a canonical link elsewhere. */
 
-.product-card__quick-view-trigger {
-  display: none;
+.product-card__quick-view-link {
+  flex: 1 1 auto;
 }
 
 .product-quick-view {
@@ -263,35 +263,8 @@
 }
 
 @media (max-width: 39.99rem) {
-  .product-card__action-slot {
-    grid-template-columns: var(--control-min-block-size) minmax(0, 1fr);
-    gap: 0.45rem;
-  }
-
-  .product-card__quick-view-trigger {
-    display: inline-grid;
-    inline-size: var(--control-min-block-size);
-    min-inline-size: var(--control-min-block-size);
-    block-size: var(--control-min-block-size);
-    place-items: center;
-    padding: 0;
-    border: var(--border-width) solid
-      color-mix(in srgb, var(--color-brand) 22%, var(--color-border));
-    border-radius: var(--radius-control);
-    background: var(--color-surface);
-    color: var(--color-brand);
+  .product-card__quick-view-link {
     cursor: pointer;
-  }
-
-  .product-card__quick-view-trigger svg {
-    inline-size: 1.05rem;
-    block-size: 1.05rem;
-  }
-
-  .product-card__action-slot > .cart-action,
-  .product-card__action-slot > .product-card__disabled-action {
-    grid-column: 2;
-    grid-row: 1;
   }
 }
 
@@ -314,7 +287,6 @@
 }
 
 @media (forced-colors: active) {
-  .product-card__quick-view-trigger,
   .product-quick-view__sheet,
   .product-quick-view__availability,
   .product-quick-view__details-link {
