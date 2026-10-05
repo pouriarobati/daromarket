@@ -851,5 +851,9 @@ export const operationRoutes = {
   "admin.operations.reconciliation.expireReservation": {
     "method": "POST",
     "path": "/api/v1/admin/operations/reconciliation/reservations/{id}/expire"
+  },
+  "admin.feature-flag.kill-switch": {
+    "method": "PUT",
+    "path": "/api/v1/admin/feature-flags/kill-switches/{id}"
   }
 } as const;

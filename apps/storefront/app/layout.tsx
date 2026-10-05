@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { loadStorefrontFeatures, loadStorefrontRelease } from '../src/config/server.ts';
 import { StorefrontRum } from '../src/analytics/StorefrontRum.tsx';
 import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
+import { operationalKillActive } from '../src/feature-flags/server.ts';
 import '@fontsource-variable/vazirmatn';
 import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
@@ -22,15 +23,21 @@ import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';
 import '../src/cart/cart.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
-export default function Layout({ children }: { children: ReactNode }) {
+export default async function Layout({ children }: { children: ReactNode }) {
   const release = loadStorefrontRelease();
+  const configuredFeatures = loadStorefrontFeatures();
+  const quantityControlsKilled = await operationalKillActive(
+    'ops.kill.storefront.cart_quantity_controls',
+  );
+  const features = {
+    ...configuredFeatures,
+    cartQuantityControls: configuredFeatures.cartQuantityControls && !quantityControlsKilled,
+  };
   return (
     <html lang="fa" dir="rtl">
       <body>
         <StorefrontRum release={release} />
-        <StorefrontFeaturesProvider value={loadStorefrontFeatures()}>
-          {children}
-        </StorefrontFeaturesProvider>
+        <StorefrontFeaturesProvider value={features}>{children}</StorefrontFeaturesProvider>
       </body>
     </html>
   );

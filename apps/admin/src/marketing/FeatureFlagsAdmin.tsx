@@ -9,6 +9,18 @@ import { ExperimentAnalyticsPanel } from './ExperimentAnalyticsPanel.js';
 
 type S = components['schemas'];
 type Flag = S['FeatureFlagAdminView'];
+type OperationalKillKey =
+  | 'ops.kill.storefront.recommendations'
+  | 'ops.kill.storefront.search_autocomplete'
+  | 'ops.kill.storefront.cart_quantity_controls';
+
+function operationalKillKey(value: string): value is OperationalKillKey {
+  return (
+    value === 'ops.kill.storefront.recommendations' ||
+    value === 'ops.kill.storefront.search_autocomplete' ||
+    value === 'ops.kill.storefront.cart_quantity_controls'
+  );
+}
 
 const environmentLabels = {
   development: 'Development',
@@ -182,6 +194,23 @@ export function FeatureFlagsAdmin({
     await navigate('/marketing/feature-flags/' + created.id);
   }
 
+  async function setKillSwitch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!flag || !operationalKillKey(flag.key)) return;
+    setError('');
+    const data = new FormData(event.currentTarget);
+    const reason = fieldText(data, 'reason');
+    if (!reason) throw new Error('دلیل تغییر Kill Switch اجباری است.');
+    setFlag(
+      await api.call('admin.feature-flag.kill-switch', {
+        params: { id: flag.key },
+        version: flag.version,
+        body: { active: !flag.enabled, reason },
+      }),
+    );
+    event.currentTarget.reset();
+  }
+
   if (!id && !create)
     return (
       <>
@@ -281,6 +310,64 @@ export function FeatureFlagsAdmin({
 
   if (id && !flag) return <p>{error || 'در حال بارگذاری…'}</p>;
   const current = flag;
+
+  if (current && operationalKillKey(current.key))
+    return (
+      <>
+        <div className="page-header">
+          <div>
+            <p className="breadcrumb">
+              <Link to="/marketing/feature-flags">Feature Flags</Link> / Operational Kill Switch
+            </p>
+            <h1>{current.key}</h1>
+            <p>
+              این Switch فقط capability غیرضروری مشخص‌شده را خاموش می‌کند و هیچ Payment، Security یا
+              Legal validation را bypass نمی‌کند.
+            </p>
+          </div>
+          <StatusBadge status={current.enabled ? 'active' : 'inactive'} />
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <section className="panel-card">
+          <div className="panel-card__heading">
+            <div>
+              <h2>{current.enabled ? 'Kill Switch فعال است' : 'Capability در حالت عادی است'}</h2>
+              <p>
+                Version {current.version} · آخرین تغییر {formatPersianDateTime(current.updatedAt)}
+              </p>
+            </div>
+          </div>
+          {!canManage ? (
+            <p className="empty-state">
+              برای تغییر Kill Switch دسترسی feature_flag.manage لازم است.
+            </p>
+          ) : (
+            <form
+              className="editor-form"
+              onSubmit={(event) =>
+                void setKillSwitch(event).catch((reason) => setError(errorMessage(reason)))
+              }
+            >
+              <label>
+                دلیل عملیاتی تغییر
+                <textarea name="reason" required maxLength={1000} rows={3} />
+              </label>
+              <div className="inline-actions">
+                <button
+                  type="submit"
+                  className={current.enabled ? 'button' : 'button button--danger'}
+                >
+                  {current.enabled ? 'غیرفعال‌کردن Kill Switch' : 'فعال‌کردن Kill Switch'}
+                </button>
+                <Link className="button" to="/marketing/feature-flags">
+                  بازگشت
+                </Link>
+              </div>
+            </form>
+          )}
+        </section>
+      </>
+    );
 
   return (
     <>

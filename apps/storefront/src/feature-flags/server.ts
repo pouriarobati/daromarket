@@ -39,3 +39,16 @@ export async function featureEnabled(
 ): Promise<boolean> {
   return (await evaluateFeatureFlags([key], context)).get(key)?.value ?? false;
 }
+
+export async function operationalKillActive(
+  key:
+    | 'ops.kill.storefront.recommendations'
+    | 'ops.kill.storefront.search_autocomplete'
+    | 'ops.kill.storefront.cart_quantity_controls',
+): Promise<boolean> {
+  try {
+    return await featureEnabled(key, { surface: 'shell', path: '/' });
+  } catch {
+    return false;
+  }
+}

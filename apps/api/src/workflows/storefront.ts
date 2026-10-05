@@ -27,6 +27,7 @@ import { availability } from '../modules/inventory/application.js';
 import { searchProductIds } from '../modules/search/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
 import * as reviews from '../modules/reviews/application.js';
+import { operationalKillSwitchActive } from '../modules/feature-flags/application.js';
 import {
   findRoute,
   ownerRoute,
@@ -611,9 +612,15 @@ export async function productPage(
   config: SecurityConfig,
   selectedSku?: string,
 ): Promise<Schemas['ProductPage']> {
-  const seed = await getProduct(tx, id),
-    related = await catalog.relatedProductIds(tx, id, seed.primaryCategoryId, seed.brandId, 8),
-    f = await facts(tx, [id, ...related.ids], config),
+  const seed = await getProduct(tx, id);
+  const recommendationsDisabled = await operationalKillSwitchActive(
+    tx,
+    'ops.kill.storefront.recommendations',
+  );
+  const related = recommendationsDisabled
+    ? { basis: 'none' as const, ids: [] }
+    : await catalog.relatedProductIds(tx, id, seed.primaryCategoryId, seed.brandId, 8);
+  const f = await facts(tx, [id, ...related.ids], config),
     p = requiredRow(f.products.find((product) => product.id === id)),
     route = requiredRow(f.routes.get(id)),
     skus = f.offers.get(id) ?? [],

@@ -212,6 +212,16 @@ export function registerCommerce(
         return {
           body: await featureFlags.updateFlag(tx, actor, id, expected, input('FeatureFlagUpdate')),
         };
+      case 'admin.feature-flag.kill-switch':
+        return {
+          body: await featureFlags.setOperationalKillSwitch(
+            tx,
+            actor,
+            id,
+            expected,
+            input('OperationalKillSwitchWrite'),
+          ),
+        };
       case 'admin.feature-flag.experiment.get':
         return { body: await featureFlagExperiment.experimentState(tx, id) };
       case 'admin.feature-flag.experiment.create':
@@ -2007,14 +2017,21 @@ export function registerCommerce(
                       query['pageSize'] as number | undefined,
                     ),
                   };
-                if (op === 'storefront.search.suggestions')
+                if (op === 'storefront.search.suggestions') {
+                  const disabled = await featureFlags.operationalKillSwitchActive(
+                    tx,
+                    'ops.kill.storefront.search_autocomplete',
+                  );
                   return {
-                    body: await search.searchSuggestions(
-                      tx,
-                      typeof query['q'] === 'string' ? query['q'] : '',
-                      query['limitPerKind'] as number | undefined,
-                    ),
+                    body: disabled
+                      ? { normalizedQuery: '', products: [], categories: [], brands: [] }
+                      : await search.searchSuggestions(
+                          tx,
+                          typeof query['q'] === 'string' ? query['q'] : '',
+                          query['limitPerKind'] as number | undefined,
+                        ),
                   };
+                }
                 if (op === 'storefront.search.products')
                   return {
                     body: await storefront.searchPage(

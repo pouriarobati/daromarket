@@ -5,8 +5,7 @@ import { DomainError, requireVersion, requiredRow } from '../../foundation/domai
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const FLAG_KEY = /^[a-z][a-z0-9._-]{2,63}$/;
 const SURFACE = /^[a-z][a-z0-9._-]{0,63}$/;
 const FEATURE_SESSION_COOKIE = 'daro_ff_session';
@@ -14,6 +13,17 @@ const FEATURE_ANONYMOUS_COOKIE = 'daro_ff_anon';
 const SECURE_FEATURE_SESSION_COOKIE = '__Host-daromarket_ff_session';
 const SECURE_FEATURE_ANONYMOUS_COOKIE = '__Host-daromarket_ff_anon';
 const ANONYMOUS_TTL_SECONDS = 180 * 24 * 60 * 60;
+
+export const OPERATIONAL_KILL_SWITCHES = [
+  'ops.kill.storefront.recommendations',
+  'ops.kill.storefront.search_autocomplete',
+  'ops.kill.storefront.cart_quantity_controls',
+] as const;
+export type OperationalKillSwitchKey = (typeof OPERATIONAL_KILL_SWITCHES)[number];
+
+function isOperationalKillSwitch(key: string): key is OperationalKillSwitchKey {
+  return (OPERATIONAL_KILL_SWITCHES as readonly string[]).includes(key);
+}
 
 type FeatureFlagRow = {
   id: string;
@@ -249,9 +259,7 @@ export async function getFlag(
   return view(row);
 }
 
-export async function listFlags(
-  tx: TransactionContext,
-): Promise<Schemas['FeatureFlagAdminList']> {
+export async function listFlags(tx: TransactionContext): Promise<Schemas['FeatureFlagAdminList']> {
   const rows = (
     await sql<FeatureFlagRow>`${selectFlag} order by flag_key asc limit 500`.execute(tx)
   ).rows;
@@ -266,6 +274,8 @@ export async function createFlag(
   const key = input.key.trim();
   if (!FLAG_KEY.test(key))
     throw new DomainError('ValidationError', { reasonCode: 'FeatureFlagKeyInvalid' });
+  if (isOperationalKillSwitch(key))
+    throw new DomainError('Conflict', { reasonCode: 'OperationalKillSwitchReserved' });
   const value = normalizedWrite(input);
   const id = randomUUID();
   const inserted = await sql<{ id: string }>`
@@ -287,8 +297,7 @@ export async function createFlag(
     on conflict(flag_key) do nothing
     returning id
   `.execute(tx);
-  if (!inserted.rows[0])
-    throw new DomainError('Conflict', { reasonCode: 'FeatureFlagKeyExists' });
+  if (!inserted.rows[0]) throw new DomainError('Conflict', { reasonCode: 'FeatureFlagKeyExists' });
   await audit(tx, actor, 'feature_flag.create', 'FeatureFlag', id, ['configuration'], value.reason);
   return getFlag(tx, id);
 }
@@ -302,12 +311,14 @@ export async function updateFlag(
 ): Promise<Schemas['FeatureFlagAdminView']> {
   const current = requiredRow(
     (
-      await sql<{ version: string }>`
-        select version::text from feature_flag where id=${id} for update
+      await sql<{ version: string; flag_key: string }>`
+        select version::text,flag_key from feature_flag where id=${id} for update
       `.execute(tx)
     ).rows[0],
   );
   requireVersion(current.version, expected);
+  if (isOperationalKillSwitch(current.flag_key))
+    throw new DomainError('Conflict', { reasonCode: 'OperationalKillSwitchManagedSeparately' });
   const value = normalizedWrite(input);
   await sql`
     update feature_flag set
@@ -328,6 +339,56 @@ export async function updateFlag(
   `.execute(tx);
   await audit(tx, actor, 'feature_flag.update', 'FeatureFlag', id, ['configuration'], value.reason);
   return getFlag(tx, id);
+}
+
+export async function operationalKillSwitchActive(
+  tx: TransactionContext,
+  key: OperationalKillSwitchKey,
+): Promise<boolean> {
+  const row = (
+    await sql<{ enabled: boolean }>`
+      select enabled from feature_flag where flag_key=${key}
+    `.execute(tx)
+  ).rows[0];
+  return row?.enabled ?? false;
+}
+
+export async function setOperationalKillSwitch(
+  tx: TransactionContext,
+  actor: Actor,
+  key: string,
+  expected: string | undefined,
+  input: Schemas['OperationalKillSwitchWrite'],
+): Promise<Schemas['FeatureFlagAdminView']> {
+  if (!isOperationalKillSwitch(key))
+    throw new DomainError('ValidationError', { reasonCode: 'OperationalKillSwitchInvalid' });
+  const reason = input.reason.trim();
+  if (!reason || reason.length > 1000)
+    throw new DomainError('ValidationError', { reasonCode: 'FeatureFlagMetadataInvalid' });
+  const current = requiredRow(
+    (
+      await sql<{ id: string; version: string }>`
+        select id,version::text from feature_flag where flag_key=${key} for update
+      `.execute(tx)
+    ).rows[0],
+  );
+  requireVersion(current.version, expected);
+  await sql`
+    update feature_flag set
+      enabled=${input.active},reason=${reason},version=version+1,updated_at=now(),
+      updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
+    where id=${current.id}
+  `.execute(tx);
+  await audit(
+    tx,
+    actor,
+    input.active ? 'feature_flag.kill_switch.activate' : 'feature_flag.kill_switch.deactivate',
+    'FeatureFlag',
+    current.id,
+    ['enabled'],
+    reason,
+  );
+  return getFlag(tx, current.id);
 }
 
 function pathMatches(path: string, prefixes: readonly string[]): boolean {
@@ -351,7 +412,10 @@ function bucket(
 
 function deterministicEventId(key: Buffer, value: string): string {
   const bytes = Buffer.from(
-    createHmac('sha256', key).update('feature-flag-exposure-v1\0' + value).digest().subarray(0, 16),
+    createHmac('sha256', key)
+      .update('feature-flag-exposure-v1\0' + value)
+      .digest()
+      .subarray(0, 16),
   );
   bytes[6] = (bytes[6]! & 0x0f) | 0x50;
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
@@ -538,7 +602,7 @@ export async function evaluateFlags(
       now,
     );
     flags.push({ key, value: evaluation.value, version: row.version, reason: evaluation.reason });
-    if (evaluation.expose)
+    if (evaluation.expose && !isOperationalKillSwitch(row.flag_key))
       await recordExposure(tx, securityKey, row, subject, evaluation, pathRaw, surfaceRaw);
   }
   return { flags };

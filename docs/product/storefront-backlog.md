@@ -454,6 +454,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-042 — Operational feature kill switches
 
+- **Status:** Implemented; see [Operational Feature Kill Switches](../implementation/operational-feature-kill-switches.md).
 - **Priority:** P1.
 - **Dependency:** SF-BL-002.
 - **Scope candidates:** risky Storefront experiment, Promotion presentation, nonessential recommendation/search enhancements and other explicitly safe-to-disable capabilities.

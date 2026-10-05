@@ -75,3 +75,28 @@ await test('feature flag API contracts enforce staff capabilities and keep publi
   assert.equal(publicParameters.includes('sessionId'), false);
   assert.equal(publicParameters.includes('anonymousId'), false);
 });
+
+await test('operational kill switch contract is fixed to approved nonessential capabilities', () => {
+  const path = document.paths[
+    '/api/v1/admin/feature-flags/kill-switches/{id}'
+  ] as unknown as Record<string, unknown>;
+  const operation = path['put'] as
+    | {
+        operationId?: string;
+        'x-capabilities'?: readonly string[];
+        'x-if-match'?: boolean;
+        parameters?: readonly { name?: string; schema?: { enum?: readonly string[] } }[];
+      }
+    | undefined;
+  assert.ok(operation);
+  assert.equal(operation.operationId, 'admin.feature-flag.kill-switch');
+  assert.deepEqual(operation['x-capabilities'], ['feature_flag.manage']);
+  assert.equal(operation['x-if-match'], true);
+  assert.deepEqual(operation.parameters?.[0]?.schema?.enum, [
+    'ops.kill.storefront.recommendations',
+    'ops.kill.storefront.search_autocomplete',
+    'ops.kill.storefront.cart_quantity_controls',
+  ]);
+  assert.equal(path['post'], undefined);
+  assert.equal(path['delete'], undefined);
+});
