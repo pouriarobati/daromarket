@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
+import { publishCart } from '../cart/state.ts';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
 import { BackInStockAccountList } from '../back-in-stock/BackInStock.tsx';
 import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
@@ -51,10 +52,46 @@ function dateTime(value: string) {
   }).format(new Date(value));
 }
 
+function reorderReason(value: S['ReorderSkipReason']): string {
+  return (
+    (
+      {
+        product_unavailable: 'محصول دیگر فعال نیست',
+        sku_unavailable: 'این گزینه محصول دیگر قابل خرید نیست',
+        unpriced: 'قیمت فعلی برای محصول موجود نیست',
+        insufficient_inventory: 'موجودی فعلی برای تعداد قبلی کافی نیست',
+        quantity_limit: 'تعداد سفارش قبلی خارج از محدودیت فعلی است',
+      } as Record<S['ReorderSkipReason'], string>
+    )[value] ?? 'در حال حاضر قابل افزودن نیست'
+  );
+}
+
 function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
+  const router = useRouter();
   const steps = orderTrackingSteps(order);
   const eta = shippingEtaText(order);
   const needsAttention = order.shipmentStatus === 'failed';
+  const [reorder, setReorder] = useState<S['ReorderResult']>();
+  const [reorderBusy, setReorderBusy] = useState(false);
+  const [reorderError, setReorderError] = useState('');
+
+  async function buyAgain() {
+    setReorderBusy(true);
+    setReorderError('');
+    try {
+      const result = await fetch('/api/account/orders/' + order.id + '/reorder/', {
+        method: 'POST',
+        headers: mutationHeaders(),
+      }).then(json<S['ReorderResult']>);
+      setReorder(result);
+      if (result.cart) publishCart(result.cart);
+    } catch {
+      setReorderError('ساخت سبد خرید جدید از این سفارش انجام نشد.');
+    } finally {
+      setReorderBusy(false);
+    }
+  }
+
   return (
     <article className="account-order">
       <header className="account-order__header">
@@ -97,6 +134,56 @@ function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
           وضعیت ارسال این سفارش نیاز به پیگیری دارد. با «به‌روزرسانی وضعیت» آخرین اطلاعات ثبت‌شده را
           دوباره دریافت کنید.
         </p>
+      )}
+
+      <div className="account-order__reorder">
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={reorderBusy}
+          onClick={() => void buyAgain()}
+        >
+          {reorderBusy ? 'در حال بررسی محصولات…' : 'خرید مجدد در سبد جدید'}
+        </button>
+        <small>قیمت و موجودی هر محصول با شرایط فعلی دوباره بررسی می‌شود.</small>
+      </div>
+
+      {reorderError && (
+        <p className="account-error" role="alert">
+          {reorderError}
+        </p>
+      )}
+      {reorder && (
+        <div className="account-reorder-result" role="status">
+          {reorder.cart ? (
+            <p>
+              {new Intl.NumberFormat('fa-IR').format(reorder.addedUnitCount)} عدد از{' '}
+              {new Intl.NumberFormat('fa-IR').format(reorder.addedLineCount)} محصول به سبد جدید
+              اضافه شد.
+            </p>
+          ) : (
+            <p>
+              هیچ‌کدام از محصولات این سفارش در حال حاضر قابل افزودن نبود؛ سبد فعلی شما تغییر نکرد.
+            </p>
+          )}
+          {reorder.skipped.length > 0 && (
+            <>
+              <strong>موارد اضافه‌نشده</strong>
+              <ul>
+                {reorder.skipped.map((item, index) => (
+                  <li key={item.title + ':' + index}>
+                    {item.title} — {reorderReason(item.reason)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {reorder.cart && (
+            <button type="button" onClick={() => router.push('/cart')}>
+              مشاهده سبد خرید جدید
+            </button>
+          )}
+        </div>
       )}
     </article>
   );

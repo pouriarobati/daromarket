@@ -299,3 +299,40 @@
     width: 100%;
   }
 }
+
+.account-order__reorder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.account-order__reorder small {
+  color: var(--color-text-muted);
+}
+.account-reorder-result {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--ui-surface-muted);
+}
+.account-reorder-result p,
+.account-reorder-result ul {
+  margin: 0;
+}
+.account-reorder-result ul {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+}
+@media (max-width: 700px) {
+  .account-order__reorder {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .account-order__reorder > button,
+  .account-reorder-result > button {
+    width: 100%;
+  }
+}

@@ -1626,6 +1626,58 @@ export function registerCommerce(
               reply.header('set-cookie', customerAuth.clearedSessionCookie(security.publicOrigin));
               reply.status(204);
               result = { body: null };
+            } else if (op === 'storefront.customer.order.reorder') {
+              const reordered = await writeTransaction(db, async (tx) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                );
+                if (!account) throw new DomainError('AuthenticationRequired');
+                const orderId = request.params['id']!;
+                const nextCartToken = cart.creationToken(
+                  security.key,
+                  'reorder:' + account.customerId + ':' + orderId + ':' + idempotencyKey,
+                );
+                const run = async () => {
+                  const lines = await customerAuth.orderReorderLines(
+                    tx,
+                    account.customerId,
+                    orderId,
+                  );
+                  const value = await cart.rebuildCartFromOrder(
+                    tx,
+                    security.key,
+                    nextCartToken,
+                    lines,
+                  );
+                  return {
+                    body: value.cart
+                      ? {
+                          ...value,
+                          cart: await cart.withMedia(tx, value.cart, security.mediaOrigin),
+                        }
+                      : value,
+                  };
+                };
+                const idempotentResult = await idempotent(
+                  tx,
+                  security.key,
+                  account.customerId,
+                  op,
+                  idempotencyKey,
+                  { params: request.params },
+                  run,
+                  status,
+                  'customer',
+                );
+                if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
+                return { value: idempotentResult.value, token: nextCartToken };
+              });
+              if (reordered.value.body.cart)
+                reply.header('set-cookie', cart.cartCookie(reordered.token, security.publicOrigin));
+              result = reordered.value;
             } else if (
               op === 'storefront.customer.profile' ||
               op === 'storefront.customer.address.list' ||

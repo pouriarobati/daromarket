@@ -539,6 +539,38 @@ export async function archiveAddress(
   return { ok: true };
 }
 
+export type CustomerOrderReorderLine = {
+  skuId: string;
+  title: string;
+  quantity: number;
+};
+
+export async function orderReorderLines(
+  tx: TransactionContext,
+  customerId: string,
+  orderId: string,
+): Promise<CustomerOrderReorderLine[]> {
+  const owned = (
+    await sql<{ id: string }>`
+      select id from commerce_order where id=${orderId} and customer_id=${customerId}
+    `.execute(tx)
+  ).rows[0];
+  if (!owned) throw new DomainError('ResourceNotFound');
+  const rows = (
+    await sql<{ sku_id: string; title: string; quantity: number }>`
+      select sku_id,title,quantity
+      from commerce_order_line
+      where order_id=${orderId}
+      order by position asc,id asc
+    `.execute(tx)
+  ).rows;
+  return rows.map((row) => {
+    if (!Number.isSafeInteger(row.quantity) || row.quantity < 1 || row.quantity > 999)
+      throw new Error('Unsafe historical order quantity');
+    return { skuId: row.sku_id, title: row.title, quantity: row.quantity };
+  });
+}
+
 export async function accountOrders(
   tx: TransactionContext,
   customerId: string,

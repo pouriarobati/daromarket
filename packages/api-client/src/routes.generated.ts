@@ -863,5 +863,9 @@ export const operationRoutes = {
   "storefront.customer.session.revoke": {
     "method": "DELETE",
     "path": "/api/v1/storefront/account/sessions/{id}"
+  },
+  "storefront.customer.order.reorder": {
+    "method": "POST",
+    "path": "/api/v1/storefront/account/orders/{id}/reorder"
   }
 } as const;

@@ -7,7 +7,7 @@ import { hash, opaque } from '../identity/crypto.js';
 import * as pricing from '../pricing/application.js';
 import * as inventory from '../inventory/application.js';
 import { effectivePromotions } from '../promotion/application.js';
-import { purchaseSkuFacts } from '../catalog/reads.js';
+import { purchaseSkuFacts, type PurchaseSkuFact } from '../catalog/reads.js';
 import { mediaRefs } from '../catalog/media.js';
 import { mediaViews } from '../media/application.js';
 import type { Schemas } from '../../foundation/records.js';
@@ -265,6 +265,86 @@ export async function addItem(
       values(${randomUUID()},${cart.id},${input.skuId},${input.quantity})`.execute(tx);
   await bump(tx, cart.id);
   return readCart(tx, key, token);
+}
+
+export type ReorderSourceLine = {
+  skuId: string;
+  title: string;
+  quantity: number;
+};
+
+export function reorderSkipReason(input: {
+  quantity: number;
+  productActive: boolean | null;
+  skuStatus: PurchaseSkuFact['skuStatus'] | null;
+  priced: boolean;
+  availableQuantity: bigint;
+}): Schemas['ReorderSkipReason'] | null {
+  if (!Number.isSafeInteger(input.quantity) || input.quantity < 1 || input.quantity > 999)
+    return 'quantity_limit';
+  if (input.productActive !== true) return 'product_unavailable';
+  if (input.skuStatus !== 'enabled') return 'sku_unavailable';
+  if (!input.priced) return 'unpriced';
+  if (input.availableQuantity < BigInt(input.quantity)) return 'insufficient_inventory';
+  return null;
+}
+
+export async function rebuildCartFromOrder(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  lines: ReorderSourceLine[],
+): Promise<Schemas['ReorderResult']> {
+  if (lines.length > 100)
+    throw new DomainError('Conflict', { reasonCode: 'ReorderLineLimitExceeded' });
+
+  const grouped = new Map<string, ReorderSourceLine>();
+  for (const line of lines) {
+    const current = grouped.get(line.skuId);
+    grouped.set(line.skuId, {
+      skuId: line.skuId,
+      title: current?.title ?? line.title,
+      quantity: (current?.quantity ?? 0) + line.quantity,
+    });
+  }
+  const source = [...grouped.values()];
+  const skuIds = source.map((line) => line.skuId);
+  const [facts, prices, available] = await Promise.all([
+    purchaseSkuFacts(tx, skuIds),
+    pricing.currentPrices(tx, skuIds),
+    inventory.availableQuantities(tx, skuIds),
+  ]);
+  const pricesBySku = new Map(prices.map((price) => [price.skuId, price]));
+  const skipped: Schemas['ReorderSkippedLine'][] = [];
+  const eligible: ReorderSourceLine[] = [];
+
+  for (const line of source) {
+    const fact = facts.get(line.skuId);
+    const reason = reorderSkipReason({
+      quantity: line.quantity,
+      productActive: fact?.productActive ?? null,
+      skuStatus: fact?.skuStatus ?? null,
+      priced: Boolean(pricesBySku.get(line.skuId)?.selling),
+      availableQuantity: available.get(line.skuId) ?? 0n,
+    });
+    if (reason) skipped.push({ title: line.title, quantity: line.quantity, reason });
+    else eligible.push(line);
+  }
+
+  if (!eligible.length) return { cart: null, addedLineCount: 0, addedUnitCount: 0, skipped };
+
+  const ensured = await ensureAnonymousCart(tx, key, null, token);
+  for (const line of eligible)
+    await sql`insert into cart_item(id,cart_id,sku_id,quantity)
+      values(${randomUUID()},${ensured.cart.id},${line.skuId},${line.quantity})`.execute(tx);
+  await bump(tx, ensured.cart.id);
+  const rebuilt = await readCart(tx, key, token);
+  return {
+    cart: rebuilt,
+    addedLineCount: eligible.length,
+    addedUnitCount: eligible.reduce((sum, line) => sum + line.quantity, 0),
+    skipped,
+  };
 }
 
 export async function setItemQuantity(

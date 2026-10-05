@@ -501,6 +501,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-048 — Reorder / Buy Again
 
+- **Status:** Implemented; see [Reorder / Buy Again](../implementation/reorder-buy-again.md).
 - **Priority:** P2.
 - **Dependency:** customer order history and current authoritative price/stock/purchasability.
 - **Requirement:** rebuild a new Cart from currently eligible items; never replay historical price/stock.
