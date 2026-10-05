@@ -35539,7 +35539,7 @@
               "minLength": 0,
               "maxLength": 64
             },
-            "maxItems": 42
+            "maxItems": 128
           }
         },
         "required": ["principalId", "realm", "expiresAt", "proofStrength", "capabilities"]
@@ -44722,7 +44722,7 @@
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "updatedAt": {
@@ -44847,7 +44847,7 @@
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "assignedStaffCount": {
@@ -44926,7 +44926,7 @@
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "reason": {
@@ -44953,7 +44953,7 @@
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "reason": {

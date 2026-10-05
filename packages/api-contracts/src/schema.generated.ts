@@ -36321,7 +36321,7 @@ export const document = {
               "minLength": 0,
               "maxLength": 64
             },
-            "maxItems": 42
+            "maxItems": 128
           }
         },
         "required": [
@@ -46623,7 +46623,7 @@ export const document = {
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "updatedAt": {
@@ -46763,7 +46763,7 @@ export const document = {
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "assignedStaffCount": {
@@ -46848,7 +46848,7 @@ export const document = {
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "reason": {
@@ -46880,7 +46880,7 @@ export const document = {
               "minLength": 1,
               "maxLength": 64
             },
-            "maxItems": 42,
+            "maxItems": 128,
             "uniqueItems": true
           },
           "reason": {
