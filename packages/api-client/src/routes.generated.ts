@@ -492,6 +492,10 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/admin/seo/control"
   },
+  "admin.seo.health": {
+    "method": "GET",
+    "path": "/api/v1/admin/seo/health"
+  },
   "admin.inventory.ledger": {
     "method": "GET",
     "path": "/api/v1/admin/inventory/ledger"

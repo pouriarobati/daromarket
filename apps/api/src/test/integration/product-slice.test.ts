@@ -668,6 +668,30 @@ await test(
         (await request('GET', '/api/v1/admin/seo/control?cursor=invalid')).statusCode,
         400,
       );
+      const seoHealth = await ok(
+        'SeoHealthPage',
+        'GET',
+        '/api/v1/admin/seo/health?q=' +
+          encodeURIComponent('test-' + suffix) +
+          '&kind=product&issue=missing_title&limit=25',
+      );
+      assert.ok(seoHealth.summary.totalRoutes >= 1);
+      assert.ok(seoHealth.summary.routesWithIssues >= 1);
+      assert.ok(seoHealth.summary.missingTitle >= 1);
+      const healthItem = seoHealth.items.find((item) => item.routeId === route.id);
+      assert.ok(healthItem);
+      assert.ok(healthItem.issues.includes('missing_title'));
+      assert.ok(healthItem.issues.includes('missing_description'));
+      assert.equal(healthItem.ownerActive, true);
+      assert.equal(typeof seoHealth.pageInfo.hasNextPage, 'boolean');
+      assert.equal(
+        (await request('GET', '/api/v1/admin/seo/health?issue=not-a-real-issue')).statusCode,
+        400,
+      );
+      assert.equal(
+        (await request('GET', '/api/v1/admin/seo/health?cursor=invalid')).statusCode,
+        400,
+      );
       assert.equal(product.active, true, 'New products are active by default');
       assert.equal(
         (await request('GET', ppath + '/publish-readiness')).statusCode,

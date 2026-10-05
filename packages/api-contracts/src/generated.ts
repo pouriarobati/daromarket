@@ -1615,6 +1615,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/seo/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.seo.health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/inventory/ledger": {
         parameters: {
             query?: never;
@@ -5609,6 +5625,47 @@ export interface components {
             readyAt: string | null;
             productTitle: string;
             productPath: string;
+        };
+        /** @enum {string} */
+        SeoHealthIssue: "missing_metadata" | "missing_title" | "missing_description" | "indexability_visibility_mismatch" | "orphan_owner_route" | "redirect_chain" | "redirect_target_inactive" | "sitemap_excluded_indexable" | "migration_path_mismatch";
+        SeoHealthItem: {
+            /** Format: uuid */
+            routeId: string;
+            path: string;
+            /** @enum {string} */
+            kind: "product" | "category" | "brand" | "redirect";
+            ownerId: string | null;
+            targetRouteId: string | null;
+            /** @enum {string} */
+            status: "active" | "retired";
+            indexable: boolean | null;
+            ownerActive: boolean | null;
+            targetKind: ("product" | "category" | "brand" | "redirect") | null;
+            targetStatus: ("active" | "retired") | null;
+            issues: components["schemas"]["SeoHealthIssue"][];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SeoHealthSummary: {
+            totalRoutes: number;
+            routesWithIssues: number;
+            missingMetadata: number;
+            missingTitle: number;
+            missingDescription: number;
+            indexabilityMismatches: number;
+            orphanOwnerRoutes: number;
+            redirectChains: number;
+            redirectTargetInactive: number;
+            sitemapInconsistencies: number;
+            migrationExceptions: number;
+        };
+        SeoHealthPage: {
+            summary: components["schemas"]["SeoHealthSummary"];
+            items: components["schemas"]["SeoHealthItem"][];
+            pageInfo: {
+                nextCursor: string | null;
+                hasNextPage: boolean;
+            };
         };
         BackInStockSubscriptionPage: {
             items: components["schemas"]["BackInStockSubscriptionView"][];
@@ -19507,6 +19564,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeoControlPage"];
+                };
+            };
+            /** @description Safe Problem Details */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.seo.health": {
+        parameters: {
+            query?: {
+                q?: string;
+                kind?: "all" | "product" | "category" | "brand" | "redirect";
+                issue?: "all" | "missing_metadata" | "missing_title" | "missing_description" | "indexability_visibility_mismatch" | "orphan_owner_route" | "redirect_chain" | "redirect_target_inactive" | "sitemap_excluded_indexable" | "migration_path_mismatch";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoHealthPage"];
                 };
             };
             /** @description Safe Problem Details */

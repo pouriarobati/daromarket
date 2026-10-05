@@ -26,6 +26,7 @@ import * as pricing from '../modules/pricing/application.js';
 import * as promotion from '../modules/promotion/application.js';
 import * as inventory from '../modules/inventory/application.js';
 import * as seo from '../modules/seo/application.js';
+import * as seoHealth from '../modules/seo/health.js';
 import * as productMedia from '../modules/catalog/media.js';
 import {
   mediaApplication,
@@ -1221,6 +1222,8 @@ export function registerCommerce(
         return { body: await inventory.movements(tx, id, query, cursor()) };
       case 'admin.seo.control':
         return { body: await seo.controlCenter(tx, query, cursor()) };
+      case 'admin.seo.health':
+        return { body: await seoHealth.seoHealthPage(tx, query, cursor()) };
       case 'admin.seo.namespaces':
         return { body: await seo.namespaces(tx) };
       case 'admin.seo.owner': {

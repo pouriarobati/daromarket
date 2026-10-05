@@ -415,6 +415,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-037 — SEO Health Dashboard
 
+- **Status:** Implemented; see [SEO Health Dashboard](../implementation/seo-health-dashboard.md).
 - **Priority:** P1.
 - **Scope:** missing/invalid metadata, canonical/indexability mismatch, orphan routes, redirect chains, sitemap inconsistencies and migration exceptions.
 - **Requirement:** use authoritative SEO/route data; do not fabricate external ranking/traffic metrics.

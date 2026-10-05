@@ -3,6 +3,7 @@ import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { PaginationControls, StatusBadge } from '../merchandising/AdminUi.js';
+import { SeoHealthDashboard } from './SeoHealthDashboard.js';
 
 type S = components['schemas'];
 
@@ -101,6 +102,18 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
           <p>کنترل URL، Indexability، Metadata و Redirectها از یک نمای مرکزی.</p>
         </div>
       </div>
+      <SeoHealthDashboard
+        onInspectRoute={(path, routeKind) => {
+          setQuery(path);
+          setKind(routeKind);
+          setSelected(undefined);
+          setMetadata(undefined);
+          setMessage('');
+          void load(undefined, 1, [], path, routeKind).catch((error) =>
+            setMessage(errorText(error)),
+          );
+        }}
+      />
       {data && (
         <div className="metric-grid">
           <article>
