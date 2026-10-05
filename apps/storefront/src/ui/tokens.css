@@ -1,8 +1,8 @@
 /* Storefront Visual Foundation V2.
    Exact values are current Daromarket design recommendations, not recovered pixels.
-   Vazirmatn Variable is self-hosted from the pinned @fontsource package. */
+   Estedad Variable is self-hosted from the pinned @fontsource package. */
 :root {
-  --font-body: Vazirmatn, system-ui, sans-serif;
+  --font-body: Estedad, system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;

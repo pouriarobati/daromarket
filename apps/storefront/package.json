@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@daromarket/api-client": "workspace:*",
-    "@fontsource-variable/vazirmatn": "5.3.0",
+    "@fontsource-variable/estedad": "5.3.0",
     "lucide-react": "1.49.0",
     "next": "16.3.6",
     "react": "19.3.0",
