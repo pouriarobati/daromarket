@@ -14,6 +14,11 @@ const CollectionsAdmin = lazy(() =>
     default: module.CollectionsAdmin,
   })),
 );
+const MerchandisingRulesAdmin = lazy(() =>
+  import('./merchandising/MerchandisingRulesAdmin.js').then((module) => ({
+    default: module.MerchandisingRulesAdmin,
+  })),
+);
 const BannerAdmin = lazy(() =>
   import('./merchandising/ContentResources.js').then((module) => ({
     default: module.BannerAdmin,
@@ -275,6 +280,8 @@ export function CommerceApp() {
       <HomeTemplateEditor capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/collections' ? (
       <CollectionsAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/merchandising/rules' ? (
+      <MerchandisingRulesAdmin capabilities={session.capabilities} />
     ) : location.pathname === '/merchandising/collections/new' ? (
       <CollectionsAdmin capabilities={session.capabilities} create />
     ) : location.pathname.startsWith('/merchandising/collections/') && id ? (

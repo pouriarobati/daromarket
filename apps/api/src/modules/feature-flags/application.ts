@@ -103,7 +103,7 @@ function unique<T extends string>(values: readonly T[], limit: number): T[] {
   const normalized = [...new Set(values)];
   if (normalized.length !== values.length || normalized.length > limit)
     throw new DomainError('ValidationError', { reasonCode: 'FeatureFlagTargetInvalid' });
-  return normalized.sort() as T[];
+  return normalized.sort();
 }
 
 function instant(value: string | null): Date | null {

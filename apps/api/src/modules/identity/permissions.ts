@@ -45,6 +45,8 @@ export const permissions = [
   'feature_flag.manage',
   'catalog.ranking.read',
   'catalog.ranking.manage',
+  'merchandising.rules.read',
+  'merchandising.rules.manage',
 ] as const;
 export type Capability = (typeof permissions)[number];
 export const roleTemplates: Record<string, readonly Capability[]> = {

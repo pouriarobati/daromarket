@@ -61,6 +61,7 @@ const commerceRoutes = [
   '/catalog/brands/:id',
   '/merchandising/home-template',
   '/merchandising/collections',
+  '/merchandising/rules',
   '/merchandising/collections/new',
   '/merchandising/collections/:id',
   '/merchandising/banners',

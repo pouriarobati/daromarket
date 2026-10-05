@@ -391,6 +391,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-034 — Merchandising rules engine
 
+- **Status:** Implemented; see [Merchandising Rules Engine](../implementation/merchandising-rules-engine.md).
 - **Priority:** P2.
 - **Requirement:** unify manual pins/boosts, collection/category merchandising and future campaign/ranking overrides with explicit precedence/versioning.
 - **Rule:** do not blend this with the Product/Business ranking formula without an ownership contract.

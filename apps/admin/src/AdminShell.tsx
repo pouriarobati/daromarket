@@ -139,6 +139,11 @@ const quickRoutes: QuickRoute[] = [
   { to: '/catalog/categories', label: 'کتگوری‌ها', capabilities: ['catalog.category.read'] },
   { to: '/merchandising/home-template', label: 'مدیریت صفحه اصلی', capabilities: ['content.read'] },
   { to: '/merchandising/collections', label: 'پروداکت کالکشن‌ها', capabilities: ['content.read'] },
+  {
+    to: '/merchandising/rules',
+    label: 'Merchandising Rules',
+    capabilities: ['merchandising.rules.read'],
+  },
   { to: '/merchandising/banners', label: 'مدیریت بنرها', capabilities: ['content.read'] },
   { to: '/merchandising/landings', label: 'مدیریت لندینگ‌ها', capabilities: ['content.read'] },
   { to: '/content/reviews', label: 'نظرات و امتیازها', capabilities: ['content.review'] },
@@ -261,6 +266,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
   const canAnalytics = analyticsCaps.every((code) => capabilities.includes(code));
   const canMarketing = marketingCaps.every((code) => capabilities.includes(code));
   const canContent = capabilities.includes('content.read');
+  const canMerchandisingRules = capabilities.includes('merchandising.rules.read');
   const canReview = capabilities.includes('content.review');
   const catalogOpen =
     location.pathname.startsWith('/catalog/') || location.pathname.startsWith('/products/');
@@ -360,6 +366,16 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 }}
               />
             </>
+          )}
+
+          {canMerchandisingRules && (
+            <MenuLink
+              item={{
+                to: '/merchandising/rules',
+                label: 'Merchandising Rules',
+                icon: 'collection',
+              }}
+            />
           )}
 
           {canReview && (

@@ -723,7 +723,15 @@ async function resolveCollectionProductIdsInternal(
 
   const min = collection.min_discount_percent;
   const max = collection.max_discount_percent;
-  const order =
+  const merchandisingRevision = (
+    await sql<{ id: string }>`
+      select id
+      from merchandising_rule_revision
+      where scope_type='product_collection' and scope_id=${id} and state='active'
+      limit 1
+    `.execute(tx)
+  ).rows[0];
+  const underlyingOrder =
     collection.sort_mode === 'manual'
       ? sql`explicit_position asc nulls last,p.updated_at desc,p.id desc`
       : collection.sort_mode === 'price_asc'
@@ -735,6 +743,15 @@ async function resolveCollectionProductIdsInternal(
             : collection.sort_mode === 'name_asc'
               ? sql`lower(p.title) asc,p.id asc`
               : sql`p.updated_at desc,p.id desc`;
+  const order = merchandisingRevision
+    ? sql`
+        case when merchandising_rule.action='pin' then 0
+          when merchandising_rule.action='boost' then 1 else 2 end asc,
+        case when merchandising_rule.action='pin' then merchandising_rule.position end asc nulls last,
+        case when merchandising_rule.action='boost' then merchandising_rule.priority end desc nulls last,
+        ${underlyingOrder}
+      `
+    : underlyingOrder;
 
   const rows = (
     await sql<{ id: string }>`
@@ -781,6 +798,13 @@ async function resolveCollectionProductIdsInternal(
       select p.id
       from candidates c
       join product p on p.id=c.id
+      ${
+        merchandisingRevision
+          ? sql`left join merchandising_rule_entry merchandising_rule
+              on merchandising_rule.revision_id=${merchandisingRevision.id}
+              and merchandising_rule.product_id=p.id`
+          : sql``
+      }
       left join lateral (
         select pp.selling_minor,
           pp.comparison_minor,

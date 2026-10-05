@@ -744,6 +744,18 @@ export const operationRoutes = {
     "method": "POST",
     "path": "/api/v1/admin/category-rankings/{id}/activate"
   },
+  "admin.merchandising-rules.status": {
+    "method": "GET",
+    "path": "/api/v1/admin/merchandising-rules/{id}"
+  },
+  "admin.merchandising-rules.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising-rules"
+  },
+  "admin.merchandising-rules.activate": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising-rule-revisions/{id}/activate"
+  },
   "storefront.product.reviews": {
     "method": "GET",
     "path": "/api/v1/storefront/products/{id}/reviews"

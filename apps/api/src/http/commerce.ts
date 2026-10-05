@@ -42,6 +42,7 @@ import * as operations from '../modules/operations/application.js';
 import * as adminAccess from '../modules/identity/admin-access.js';
 import * as reporting from '../modules/reporting/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
+import * as merchandisingRules from '../modules/merchandising/rules.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
@@ -171,6 +172,29 @@ export function registerCommerce(
             actor,
             id,
             input('CategoryRankingActivate'),
+          ),
+        };
+      case 'admin.merchandising-rules.status': {
+        const scopeType = query['scopeType'];
+        if (scopeType !== 'category' && scopeType !== 'product_collection')
+          throw new DomainError('ValidationError');
+        return { body: await merchandisingRules.status(tx, scopeType, id) };
+      }
+      case 'admin.merchandising-rules.create':
+        return {
+          body: await merchandisingRules.createRevision(
+            tx,
+            actor,
+            input('MerchandisingRuleCreate'),
+          ),
+        };
+      case 'admin.merchandising-rules.activate':
+        return {
+          body: await merchandisingRules.activateRevision(
+            tx,
+            actor,
+            id,
+            input('MerchandisingRuleActivate'),
           ),
         };
       case 'admin.feature-flag.list':

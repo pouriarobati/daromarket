@@ -317,6 +317,22 @@ export async function categoryProductIds(
     ? sql`left join category_ranking_score category_rank
         on category_rank.revision_id=${ranking.id} and category_rank.product_id=p.id`
     : sql``;
+  const merchandising =
+    sort === undefined
+      ? (
+          await sql<{ id: string; version: string }>`
+            select id,version::text
+            from merchandising_rule_revision
+            where scope_type='category' and scope_id=${rankingCategoryId} and state='active'
+            limit 1
+          `.execute(tx)
+        ).rows[0]
+      : undefined;
+  const merchandisingJoin = merchandising
+    ? sql`left join merchandising_rule_entry merchandising_rule
+        on merchandising_rule.revision_id=${merchandising.id}
+        and merchandising_rule.product_id=p.id`
+    : sql``;
   const priceJoin =
     sort === 'priceAsc' || sort === 'priceDesc'
       ? sql`left join lateral (select ${price} sort_price) current_price on true`
@@ -340,14 +356,24 @@ export async function categoryProductIds(
           ? sql`p.created_at desc,p.id desc`
           : sort === 'bestSelling'
             ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
-            : ranking
-              ? sql`category_rank.rank asc nulls last,p.updated_at desc,p.id desc`
-              : sql`p.updated_at desc,p.id desc`;
+            : merchandising
+              ? sql`
+                  case when merchandising_rule.action='pin' then 0
+                    when merchandising_rule.action='boost' then 1 else 2 end asc,
+                  case when merchandising_rule.action='pin' then merchandising_rule.position end asc nulls last,
+                  case when merchandising_rule.action='boost' then merchandising_rule.priority end desc nulls last,
+                  ${ranking ? sql`category_rank.rank asc nulls last,` : sql``}
+                  p.updated_at desc,p.id desc
+                `
+              : ranking
+                ? sql`category_rank.rank asc nulls last,p.updated_at desc,p.id desc`
+                : sql`p.updated_at desc,p.id desc`;
   const ids = (
     await sql<{ id: string }>`
       select p.id
       from product p
       ${rankingJoin}
+      ${merchandisingJoin}
       ${priceJoin}
       ${salesJoin}
       where ${where}
