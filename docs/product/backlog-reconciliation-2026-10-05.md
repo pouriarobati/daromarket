@@ -4,6 +4,8 @@ This document is the current reconciliation layer over the repository, Product b
 
 Final committed baseline used for this reconciliation: `main` / `origin/main` at `281cd27` (`feat(storefront): use Daromarket and Enamad brand assets`). During reconciliation, `main` advanced through `4e958f8`, `11a8700`, `51aa79d` and `281cd27`; the status below incorporates all four.
 
+Subsequent review intake (2026-10-05): the user requested recording the architecture/product recommendations after this reconciliation. The [current backlog](storefront-backlog.md#2026-10-05-architecture-and-product-review-follow-ups) now includes 13 open follow-ups, SF-BL-054 through SF-BL-066, rechecked against local `main` at `32c5e5d`. The 53-item counts and zero-remaining-item statements below are preserved as the earlier reconciliation snapshot, not the current queue. There are now 66 numbered entries; no earlier implementation is erased or new fix/production approval claimed by this documentation-only intake.
+
 ## Status semantics
 
 - **Done:** implemented in committed `main` for the currently approved scope with repository evidence.
