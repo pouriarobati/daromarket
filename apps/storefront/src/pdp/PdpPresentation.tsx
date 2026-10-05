@@ -362,7 +362,9 @@ export function ProductDetail({ data }: { data: ProductPage }) {
         <div className="pdp__facts">
           <header className="pdp__identity">
             {data.product.brand && nonblank(data.product.brand.name) && (
-              <p className="pdp__brand">برند: {data.product.brand.name}</p>
+              <p className="pdp__brand">
+                برند: <a href={data.product.brand.path}>{data.product.brand.name}</a>
+              </p>
             )}
             <h1>{data.product.title}</h1>
             <div className="pdp__identity-actions">

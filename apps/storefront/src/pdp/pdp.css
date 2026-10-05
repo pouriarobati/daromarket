@@ -126,6 +126,15 @@
   font-weight: var(--weight-semibold);
 }
 
+.pdp__brand a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.pdp__brand a:hover {
+  color: var(--color-brand-hover);
+}
+
 .pdp__summary {
   max-inline-size: 52rem;
   color: var(--color-text-secondary);

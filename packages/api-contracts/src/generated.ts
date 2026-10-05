@@ -3696,6 +3696,7 @@ export interface components {
                     /** Format: uuid */
                     id: string;
                     name: string;
+                    path: string;
                 } | null;
             };
             options: {

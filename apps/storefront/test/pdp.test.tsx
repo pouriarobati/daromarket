@@ -130,7 +130,7 @@ await test('PDP preserves optional Brand and governed existing body semantics', 
     ...baseProduct,
     product: {
       ...baseProduct.product,
-      brand: { id: 'brand', name: 'برند آزمایشی' },
+      brand: { id: 'brand', name: 'برند آزمایشی', path: '/brand/test/' },
       body: {
         schemaVersion: 1,
         blocks: [
@@ -140,7 +140,7 @@ await test('PDP preserves optional Brand and governed existing body semantics', 
       },
     },
   });
-  assert.match(html, /برند: برند آزمایشی/);
+  assert.match(html, /برند: <a href="\/brand\/test\/">برند آزمایشی<\/a>/);
   assert.match(html, /<h3>جزئیات بیشتر<\/h3>/);
   assert.match(html, /<li>مورد اول<\/li>/);
   assert.doesNotMatch(html, /داروساز|تایید پزشکی|گواهی/);

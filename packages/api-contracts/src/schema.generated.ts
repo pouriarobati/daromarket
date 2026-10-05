@@ -36779,11 +36779,17 @@ export const document = {
                         "type": "string",
                         "minLength": 0,
                         "maxLength": 300
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2048
                       }
                     },
                     "required": [
                       "id",
-                      "name"
+                      "name",
+                      "path"
                     ]
                   },
                   {

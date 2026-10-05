@@ -625,7 +625,17 @@ export async function productPage(
     route = requiredRow(f.routes.get(id)),
     skus = f.offers.get(id) ?? [],
     media = f.media.get(id) ?? [],
-    brand = p.brandId ? (f.brands.get(p.brandId) ?? null) : null;
+    brand = p.brandId ? (f.brands.get(p.brandId) ?? null) : null,
+    brandRoute = brand ? await ownerRoute(tx, 'brand', brand.id) : null,
+    brandView = brand
+      ? {
+          ...brand,
+          path:
+            brandRoute?.status === 'active' && brandRoute.kind === 'brand'
+              ? brandRoute.normalized_path
+              : '/search?brandId=' + encodeURIComponent(brand.id),
+        }
+      : null;
   if (selectedSku && !skus.some((s) => s.id === selectedSku))
     throw new DomainError('ValidationError');
   const seo = await seoView(tx, route, p.title, p.shortDescription, true),
@@ -668,7 +678,7 @@ export async function productPage(
       shortDescription: p.shortDescription,
       body: p.body,
       attributes: p.attributes,
-      brand,
+      brand: brandView,
     },
     options: [],
     skus,
