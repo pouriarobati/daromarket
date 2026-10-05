@@ -170,6 +170,139 @@
         ]
       }
     },
+    "/api/v1/admin/reporting/rum": {
+      "get": {
+        "operationId": "admin.reporting.rum",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RumReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "catalog.product.read",
+          "pricing.read",
+          "inventory.read",
+          "seo.read"
+        ],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                7,
+                30
+              ],
+              "default": 7
+            }
+          },
+          {
+            "in": "query",
+            "name": "routeClass",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "home",
+                "category",
+                "brand",
+                "product",
+                "search",
+                "collection",
+                "cart",
+                "checkout",
+                "account",
+                "login",
+                "content",
+                "other"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deviceClass",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "mobile",
+                "tablet",
+                "desktop"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,64}$"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/admin/reporting/marketing": {
       "get": {
         "operationId": "admin.reporting.marketing",
@@ -25623,6 +25756,136 @@
         ]
       }
     },
+    "/api/v1/storefront/rum/events": {
+      "post": {
+        "operationId": "storefront.rum.events",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontRumAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontRumBatch"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/storefront/analytics/events": {
       "post": {
         "operationId": "storefront.analytics.events",
@@ -42175,6 +42438,300 @@
           }
         },
         "required": ["query", "count", "resultCount"]
+      },
+      "StorefrontRumMetric": {
+        "type": "string",
+        "enum": [
+          "lcp",
+          "inp",
+          "cls",
+          "nav_ttfb",
+          "nav_dom_interactive",
+          "nav_load_complete"
+        ]
+      },
+      "StorefrontRumRouteClass": {
+        "type": "string",
+        "enum": [
+          "home",
+          "category",
+          "brand",
+          "product",
+          "search",
+          "collection",
+          "cart",
+          "checkout",
+          "account",
+          "login",
+          "content",
+          "other"
+        ]
+      },
+      "StorefrontRumDeviceClass": {
+        "type": "string",
+        "enum": [
+          "mobile",
+          "tablet",
+          "desktop"
+        ]
+      },
+      "StorefrontRumNavigationType": {
+        "type": "string",
+        "enum": [
+          "navigate",
+          "reload",
+          "back_forward",
+          "prerender",
+          "restore",
+          "unknown"
+        ]
+      },
+      "StorefrontRumRating": {
+        "type": "string",
+        "enum": [
+          "good",
+          "needs_improvement",
+          "poor"
+        ]
+      },
+      "StorefrontRumSample": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sampleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/StorefrontRumMetric"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontRumRating"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routeClass": {
+            "$ref": "#/components/schemas/StorefrontRumRouteClass"
+          },
+          "deviceClass": {
+            "$ref": "#/components/schemas/StorefrontRumDeviceClass"
+          },
+          "navigationType": {
+            "$ref": "#/components/schemas/StorefrontRumNavigationType"
+          },
+          "release": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sampleId",
+          "sessionId",
+          "metric",
+          "value",
+          "rating",
+          "routeClass",
+          "deviceClass",
+          "navigationType",
+          "release",
+          "occurredAt"
+        ]
+      },
+      "StorefrontRumBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "$ref": "#/components/schemas/StorefrontRumSample"
+            }
+          }
+        },
+        "required": [
+          "samples"
+        ]
+      },
+      "StorefrontRumAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "RumMetricSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/StorefrontRumMetric"
+          },
+          "sampleCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goodRatePct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "metric",
+          "sampleCount",
+          "p75",
+          "goodRatePct"
+        ]
+      },
+      "RumBreakdownRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "routeClass": {
+            "$ref": "#/components/schemas/StorefrontRumRouteClass"
+          },
+          "deviceClass": {
+            "$ref": "#/components/schemas/StorefrontRumDeviceClass"
+          },
+          "release": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "lcpSamples": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lcpP75": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inpP75": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clsP75": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "routeClass",
+          "deviceClass",
+          "release",
+          "lcpSamples",
+          "lcpP75",
+          "inpP75",
+          "clsP75"
+        ]
+      },
+      "RumReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "windowDays": {
+            "type": "integer",
+            "enum": [
+              1,
+              7,
+              30
+            ]
+          },
+          "releases": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{1,64}$"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/RumMetricSummary"
+            }
+          },
+          "breakdown": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/RumBreakdownRow"
+            }
+          }
+        },
+        "required": [
+          "windowDays",
+          "releases",
+          "metrics",
+          "breakdown"
+        ]
       },
       "StorefrontAnalyticsEvent": {
         "type": "object",

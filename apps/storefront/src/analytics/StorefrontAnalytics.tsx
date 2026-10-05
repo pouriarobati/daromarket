@@ -3,28 +3,16 @@
 import { useEffect } from 'react';
 import type { components } from '@daromarket/api-client';
 import { browserCommerceClient } from '../commerce/browser.ts';
+import { analyticsSessionId } from './session.ts';
 
 type Event = components['schemas']['StorefrontAnalyticsEvent'];
 type EventType = Event['eventType'];
 type PropertyValue = string | number | boolean;
 
-const SESSION_KEY = 'daromarket.analytics.session';
 const impressionSeen = new Set<string>();
 let queue: Event[] = [];
 let flushTimer: number | undefined;
 let flushing = false;
-
-function sessionId(): string {
-  const current = sessionStorage.getItem(SESSION_KEY);
-  if (
-    current &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(current)
-  )
-    return current;
-  const value = crypto.randomUUID();
-  sessionStorage.setItem(SESSION_KEY, value);
-  return value;
-}
 
 function safePath(): string {
   return window.location.pathname;
@@ -62,7 +50,7 @@ export function trackStorefrontEvent(
 ): void {
   queue.push({
     eventId: crypto.randomUUID(),
-    sessionId: sessionId(),
+    sessionId: analyticsSessionId(),
     eventType,
     resourceId: options.resourceId ?? null,
     path: options.path ?? safePath(),

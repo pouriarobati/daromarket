@@ -1,3 +1,11 @@
+export function loadStorefrontRelease(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string {
+  const release = env['DARO_RELEASE'] ?? 'local';
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(release)) throw new Error('Invalid DARO_RELEASE');
+  return release;
+}
+
 export function loadStorefrontFeatures(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ) {
@@ -25,6 +33,7 @@ export function loadStorefrontConfig(
   if (!['true', 'false'].includes(indexing)) throw new Error('Invalid DARO_STOREFRONT_INDEXABLE');
   const indexable = environment === 'production' && indexing === 'true';
   const features = loadStorefrontFeatures(env);
+  const release = loadStorefrontRelease(env);
   const origin =
     env['DARO_API_ORIGIN'] ?? (environment === 'production' ? undefined : 'http://127.0.0.1:3100');
   if (!origin) throw new Error('DARO_API_ORIGIN is required');
@@ -53,6 +62,7 @@ export function loadStorefrontConfig(
     throw new Error('Invalid DARO_MEDIA_ORIGIN');
   return Object.freeze({
     environment,
+    release,
     renderMode,
     indexable,
     apiOrigin: url.origin,

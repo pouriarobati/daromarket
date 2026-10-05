@@ -423,6 +423,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-038 — Real User Monitoring (RUM)
 
+- **Status:** Implemented; see [Storefront RUM](../implementation/storefront-rum.md).
 - **Priority:** P1.
 - **Scope:** LCP, INP, CLS, navigation timing and bounded route/device context.
 - **Privacy:** no sensitive query text, PII or health/product-intent leakage.

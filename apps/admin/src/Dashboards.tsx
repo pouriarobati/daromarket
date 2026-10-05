@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { RumDashboard } from './RumDashboard.js';
 
 type S = components['schemas'];
 const formatNumber = new Intl.NumberFormat('fa-IR');
@@ -251,6 +252,7 @@ export function AnalyticsDashboard() {
         />
         <Metric label="AOV سی‌روزه" value={toman(data.aov30dIrr)} />
       </div>
+      <RumDashboard />
       <div className="dashboard-columns">
         <section className="panel-card">
           <div className="panel-card__heading">

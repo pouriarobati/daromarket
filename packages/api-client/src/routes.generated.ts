@@ -12,6 +12,10 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/admin/reporting/analytics"
   },
+  "admin.reporting.rum": {
+    "method": "GET",
+    "path": "/api/v1/admin/reporting/rum"
+  },
   "admin.reporting.marketing": {
     "method": "GET",
     "path": "/api/v1/admin/reporting/marketing"
@@ -667,6 +671,10 @@ export const operationRoutes = {
   "admin.brand.restore": {
     "method": "POST",
     "path": "/api/v1/admin/brands/{id}/restore"
+  },
+  "storefront.rum.events": {
+    "method": "POST",
+    "path": "/api/v1/storefront/rum/events"
   },
   "storefront.analytics.events": {
     "method": "POST",

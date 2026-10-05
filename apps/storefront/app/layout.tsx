@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { loadStorefrontFeatures } from '../src/config/server.ts';
+import { loadStorefrontFeatures, loadStorefrontRelease } from '../src/config/server.ts';
+import { StorefrontRum } from '../src/analytics/StorefrontRum.tsx';
 import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
 import '@fontsource-variable/vazirmatn';
 import '../src/ui/tokens.css';
@@ -22,9 +23,11 @@ import '../src/home/homepage.css';
 import '../src/cart/cart.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default function Layout({ children }: { children: ReactNode }) {
+  const release = loadStorefrontRelease();
   return (
     <html lang="fa" dir="rtl">
       <body>
+        <StorefrontRum release={release} />
         <StorefrontFeaturesProvider value={loadStorefrontFeatures()}>
           {children}
         </StorefrontFeaturesProvider>

@@ -54,6 +54,7 @@ import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
 import * as analytics from '../modules/analytics/application.js';
+import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as reviews from '../modules/reviews/application.js';
@@ -375,6 +376,8 @@ export function registerCommerce(
       }
       case 'admin.reporting.analytics':
         return { body: await reporting.analytics(tx) };
+      case 'admin.reporting.rum':
+        return { body: await analyticsRum.rumReport(tx, query) };
       case 'admin.reporting.marketing':
         return { body: await reporting.marketing(tx) };
       case 'admin.staff.list':
@@ -1893,6 +1896,11 @@ export function registerCommerce(
               const events = request.body as Schemas['StorefrontAnalyticsEventBatch'];
               result = await writeTransaction(db, async (tx) => ({
                 body: await analytics.recordStorefrontEvents(tx, events),
+              }));
+            } else if (op === 'storefront.rum.events') {
+              const samples = request.body as Schemas['StorefrontRumBatch'];
+              result = await writeTransaction(db, async (tx) => ({
+                body: await analyticsRum.recordRumSamples(tx, samples),
               }));
             } else
               result = await readTransaction(db, async (tx) => {
