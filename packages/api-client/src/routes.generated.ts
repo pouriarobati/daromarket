@@ -771,5 +771,17 @@ export const operationRoutes = {
   "admin.catalog.quality": {
     "method": "GET",
     "path": "/api/v1/admin/catalog/quality"
+  },
+  "storefront.wishlist.get": {
+    "method": "GET",
+    "path": "/api/v1/storefront/wishlist"
+  },
+  "storefront.wishlist.add": {
+    "method": "POST",
+    "path": "/api/v1/storefront/wishlist/items"
+  },
+  "storefront.wishlist.remove": {
+    "method": "DELETE",
+    "path": "/api/v1/storefront/wishlist/items/{id}"
   }
 } as const;

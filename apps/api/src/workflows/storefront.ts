@@ -575,6 +575,19 @@ export async function homePage(
   return { sections: resolved, evaluatedAt: await now(tx) };
 }
 
+export async function wishlistView(
+  tx: TransactionContext,
+  version: string,
+  ids: string[],
+  config: SecurityConfig,
+): Promise<Schemas['WishlistView']> {
+  return {
+    version,
+    items: ids.length ? productCards(ids, await facts(tx, ids, config)) : [],
+    evaluatedAt: await now(tx),
+  };
+}
+
 export async function collectionPage(
   tx: TransactionContext,
   id: string,

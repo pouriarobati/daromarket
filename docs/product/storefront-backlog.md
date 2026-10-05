@@ -370,6 +370,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-031 — Wishlist
 
+- **Status:** Implemented; see [Storefront Wishlist](../implementation/storefront-wishlist.md).
 - **Priority:** P2.
 - **Requirement:** customer/anonymous save semantics, merge policy on login, removal and account presentation.
 - **Acceptance:** wishlist state is distinct from Cart and does not reserve inventory.

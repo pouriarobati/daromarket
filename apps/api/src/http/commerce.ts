@@ -56,6 +56,7 @@ import * as featureFlags from '../modules/feature-flags/application.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as reviews from '../modules/reviews/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
+import * as wishlist from '../modules/wishlist/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
 
@@ -1416,6 +1417,10 @@ export function registerCommerce(
           } else if (path.startsWith('/api/v1/storefront/')) {
             await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
             const cartToken = cart.tokenFromCookie(browserProof.cookie, security.publicOrigin);
+            const wishlistToken = wishlist.tokenFromCookie(
+              browserProof.cookie,
+              security.publicOrigin,
+            );
             const idempotencyKey = header('idempotency-key');
             const expectedVersion = match ? match.slice(2, -1) : undefined;
             if (unsafe && browserProof.origin !== security.publicOrigin)
@@ -1427,7 +1432,11 @@ export function registerCommerce(
             )
               reply.header('Cache-Control', 'no-store');
 
-            if (op.startsWith('storefront.customer.') || op === 'storefront.customer.session')
+            if (
+              op.startsWith('storefront.customer.') ||
+              op === 'storefront.customer.session' ||
+              op.startsWith('storefront.wishlist.')
+            )
               reply.header('Cache-Control', 'no-store');
             if (op === 'storefront.feature-flags.evaluate')
               reply.header('Cache-Control', 'private,no-store');
@@ -1496,20 +1505,31 @@ export function registerCommerce(
                 browserProof.network,
                 60,
               );
-              const verified = await writeTransaction(db, (tx) =>
-                customerAuth.verifyOtpChallenge(
+              const verified = await writeTransaction(db, async (tx) => {
+                const outcome = await customerAuth.verifyOtpChallenge(
                   tx,
                   security.key,
                   (request.body as Schemas['CustomerOtpVerify']).challengeId,
                   (request.body as Schemas['CustomerOtpVerify']).code,
-                ),
-              );
-              if (!verified.ok) throw new DomainError('AuthenticationRequired');
-              reply.header(
-                'set-cookie',
-                customerAuth.sessionCookie(verified.token, security.publicOrigin),
-              );
-              result = { body: verified.account };
+                );
+                const merged =
+                  outcome.ok &&
+                  (await wishlist.mergeAnonymousIntoCustomer(
+                    tx,
+                    security.key,
+                    wishlistToken,
+                    outcome.account.customerId,
+                  ));
+                return { outcome, merged };
+              });
+              if (!verified.outcome.ok) throw new DomainError('AuthenticationRequired');
+              const sessionCookies = [
+                customerAuth.sessionCookie(verified.outcome.token, security.publicOrigin),
+              ];
+              if (verified.merged)
+                sessionCookies.push(wishlist.clearedWishlistCookie(security.publicOrigin));
+              reply.header('set-cookie', sessionCookies);
+              result = { body: verified.outcome.account };
             } else if (op === 'storefront.customer.session') {
               result = await writeTransaction(db, async (tx) => {
                 const account = await customerAuth.authenticateSession(
@@ -1616,6 +1636,88 @@ export function registerCommerce(
                     return r.value;
                   })
                 : await writeTransaction(db, execute);
+            } else if (op.startsWith('storefront.wishlist.')) {
+              const wishlistResult = await writeTransaction(db, async (tx) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                );
+                let clearAnonymousCookie = false;
+                if (account && wishlistToken)
+                  clearAnonymousCookie = await wishlist.mergeAnonymousIntoCustomer(
+                    tx,
+                    security.key,
+                    wishlistToken,
+                    account.customerId,
+                  );
+
+                if (op === 'storefront.wishlist.add') {
+                  const saved = await wishlist.addProduct(
+                    tx,
+                    security.key,
+                    account ? null : wishlistToken,
+                    account?.customerId ?? null,
+                    (request.body as Schemas['WishlistItemWrite']).productId,
+                  );
+                  return {
+                    view: await storefront.wishlistView(
+                      tx,
+                      saved.version,
+                      saved.productIds,
+                      security,
+                    ),
+                    setCookie:
+                      !account && saved.created && saved.token
+                        ? wishlist.wishlistCookie(saved.token, security.publicOrigin)
+                        : clearAnonymousCookie
+                          ? wishlist.clearedWishlistCookie(security.publicOrigin)
+                          : null,
+                  };
+                }
+
+                if (op === 'storefront.wishlist.remove') {
+                  const saved = await wishlist.removeProduct(
+                    tx,
+                    security.key,
+                    account ? null : wishlistToken,
+                    account?.customerId ?? null,
+                    request.params['id']!,
+                  );
+                  return {
+                    view: await storefront.wishlistView(
+                      tx,
+                      saved.version,
+                      saved.productIds,
+                      security,
+                    ),
+                    setCookie: clearAnonymousCookie
+                      ? wishlist.clearedWishlistCookie(security.publicOrigin)
+                      : null,
+                  };
+                }
+
+                const saved = await wishlist.readWishlist(
+                  tx,
+                  security.key,
+                  account ? null : wishlistToken,
+                  account?.customerId ?? null,
+                );
+                return {
+                  view: await storefront.wishlistView(
+                    tx,
+                    saved.version,
+                    saved.productIds,
+                    security,
+                  ),
+                  setCookie: clearAnonymousCookie
+                    ? wishlist.clearedWishlistCookie(security.publicOrigin)
+                    : null,
+                };
+              });
+              if (wishlistResult.setCookie) reply.header('set-cookie', wishlistResult.setCookie);
+              result = { body: wishlistResult.view };
             } else if (op === 'storefront.cart.ensure') {
               const requestedToken = cartToken ?? cart.creationToken(security.key, idempotencyKey);
               const ensured = await writeTransaction(db, async (tx) => {

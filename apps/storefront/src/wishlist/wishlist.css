@@ -1,0 +1,41 @@
+.wishlist-button {
+  display: inline-flex;
+  min-inline-size: var(--control-min-block-size);
+  min-block-size: var(--control-min-block-size);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wishlist-button svg {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.wishlist-button[data-saved='true'] {
+  border-color: color-mix(in srgb, var(--color-brand) 38%, var(--color-border));
+  color: var(--color-brand);
+}
+
+.wishlist-button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.wishlist-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.wishlist-button--compact {
+  inline-size: var(--control-min-block-size);
+  padding: 0;
+  border-radius: 999px;
+}

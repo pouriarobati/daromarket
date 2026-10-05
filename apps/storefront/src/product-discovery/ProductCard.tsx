@@ -1,6 +1,7 @@
 import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from './money.ts';
 import { AddToCart } from '../cart/AddToCart.tsx';
+import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 
 type S = components['schemas'];
 type Props = {
@@ -436,6 +437,9 @@ export function ProductCard({
       data-analytics-context={analyticsSource}
       data-analytics-position={analyticsPosition}
     >
+      <div className="product-card__wishlist">
+        <WishlistButton productId={product.id} compact />
+      </div>
       <a
         className="product-card__link"
         href={product.path}

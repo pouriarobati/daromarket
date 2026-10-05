@@ -161,6 +161,8 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);
   assert.match(html, /product\.jpg 480w/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
+  assert.match(html, /aria-label="افزودن به علاقه‌مندی‌ها"/);
+  assert.match(html, /aria-pressed="false"/);
   assert.match(html, /<h2[^>]*>محصول آزمایشی/);
 });
 
@@ -361,7 +363,8 @@ await test('zero-stock Product stays discoverable and moves ناموجود to th
   assert.doesNotMatch(html, /قیمت پایه|قیمت داروتایم/);
   assert.match(html, /href="\/product\/"/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>ناموجود<\/button>/);
-  assert.doesNotMatch(html, /افزودن به سبد|خرید اکنون|علاقه|مقایسه|نمایش سریع/);
+  assert.doesNotMatch(html, /افزودن به سبد|خرید اکنون|مقایسه|نمایش سریع/);
+  assert.match(html, /افزودن به علاقه‌مندی‌ها/);
 });
 await test('ProductCard only surfaces unavailable or unknown inventory states on media', () => {
   for (const [availability, expectedClass] of [

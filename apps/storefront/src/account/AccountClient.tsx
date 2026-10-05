@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
+import { ProductCard } from '../product-discovery/ProductCard.tsx';
+import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
 
 type S = components['schemas'];
 
@@ -164,6 +166,7 @@ export function AccountPage() {
   const [account, setAccount] = useState<S['CustomerAccountView']>();
   const [addresses, setAddresses] = useState<S['CustomerAddressView'][]>([]);
   const [orders, setOrders] = useState<S['CustomerAccountOrder'][]>([]);
+  const { wishlist } = useWishlistState();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -187,6 +190,7 @@ export function AccountPage() {
 
   useEffect(() => {
     void load().catch(() => setError('دریافت اطلاعات حساب انجام نشد.'));
+    void hydrateWishlistState();
   }, []);
 
   if (!account) return <p role="status">{error || 'در حال دریافت حساب…'}</p>;
@@ -361,6 +365,26 @@ export function AccountPage() {
           </label>
           <button type="submit">افزودن آدرس</button>
         </form>
+      </section>
+
+      <section className="account-panel" id="wishlist">
+        <h2>علاقه‌مندی‌های من</h2>
+        {wishlist?.items.length ? (
+          <ul className="product-grid account-wishlist" role="list">
+            {wishlist.items.map((product, index) => (
+              <li key={product.id}>
+                <ProductCard
+                  product={product}
+                  requestId="account-wishlist"
+                  analyticsContext="account_wishlist"
+                  analyticsPosition={index + 1}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>
+        )}
       </section>
 
       <section className="account-panel" id="orders">

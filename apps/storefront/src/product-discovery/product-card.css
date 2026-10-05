@@ -38,6 +38,19 @@
   }
 }
 
+.product-card__wishlist {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.product-card__wishlist .wishlist-button {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: var(--shadow-control);
+  backdrop-filter: blur(0.35rem);
+}
+
 .product-card__link {
   display: flex;
   min-block-size: var(--control-min-block-size);

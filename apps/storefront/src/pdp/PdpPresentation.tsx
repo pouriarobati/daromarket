@@ -2,6 +2,7 @@ import type { components } from '@daromarket/api-client';
 import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.ts';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
+import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -416,6 +417,9 @@ export function ProductDetail({ data }: { data: ProductPage }) {
               <p className="pdp__brand">برند: {data.product.brand.name}</p>
             )}
             <h1>{data.product.title}</h1>
+            <div className="pdp__identity-actions">
+              <WishlistButton productId={data.product.id} />
+            </div>
           </header>
 
           {nonblank(data.product.shortDescription) && (
