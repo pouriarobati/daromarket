@@ -76,6 +76,11 @@ const ImportExportCenter = lazy(() =>
     default: module.ImportExportCenter,
   })),
 );
+const CatalogDataQualityCenter = lazy(() =>
+  import('./operations/CatalogDataQualityCenter.js').then((module) => ({
+    default: module.CatalogDataQualityCenter,
+  })),
+);
 const SeoControlCenter = lazy(() =>
   import('./seo/SeoControlCenter.js').then((module) => ({
     default: module.SeoControlCenter,
@@ -216,6 +221,8 @@ export function CommerceApp() {
   const page =
     location.pathname === '/operations/import-export' ? (
       <ImportExportCenter capabilities={session.capabilities} />
+    ) : location.pathname === '/operations/data-quality' ? (
+      <CatalogDataQualityCenter />
     ) : location.pathname === '/seo' ? (
       <SeoControlCenter capabilities={session.capabilities} />
     ) : location.pathname === '/inventory/ledger' ? (

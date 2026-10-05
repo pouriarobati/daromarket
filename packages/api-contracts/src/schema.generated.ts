@@ -29722,6 +29722,186 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/admin/catalog/quality": {
+      "get": {
+        "operationId": "admin.catalog.quality",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "missing_brand",
+                "missing_category",
+                "missing_primary_media",
+                "primary_media_not_ready",
+                "missing_enabled_sku",
+                "missing_current_price",
+                "missing_inventory_account",
+                "missing_seo_route",
+                "legacy_review_identity_conflict",
+                "legacy_sales_identity_conflict"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogQualityPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "catalog.product.read"
+        ],
+        "x-if-match": false,
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -44283,6 +44463,170 @@ export const document = {
         },
         "required": [
           "inStockCount"
+        ]
+      },
+      "CatalogQualityItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issues": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "missing_brand",
+                "missing_category",
+                "missing_primary_media",
+                "primary_media_not_ready",
+                "missing_enabled_sku",
+                "missing_current_price",
+                "missing_inventory_account",
+                "missing_seo_route",
+                "legacy_review_identity_conflict",
+                "legacy_sales_identity_conflict"
+              ]
+            }
+          }
+        },
+        "required": [
+          "productId",
+          "title",
+          "active",
+          "updatedAt",
+          "issues"
+        ]
+      },
+      "CatalogQualitySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "totalProducts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "productsWithIssues": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingBrand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingCategory": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingPrimaryMedia": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "primaryMediaNotReady": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingEnabledSku": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingCurrentPrice": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingInventoryAccount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missingSeoRoute": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "legacyReviewIdentityConflict": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "legacySalesIdentityConflict": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "totalProducts",
+          "productsWithIssues",
+          "missingBrand",
+          "missingCategory",
+          "missingPrimaryMedia",
+          "primaryMediaNotReady",
+          "missingEnabledSku",
+          "missingCurrentPrice",
+          "missingInventoryAccount",
+          "missingSeoRoute",
+          "legacyReviewIdentityConflict",
+          "legacySalesIdentityConflict"
+        ]
+      },
+      "CatalogQualityPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/CatalogQualitySummary"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/CatalogQualityItem"
+            }
+          },
+          "pageInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nextCursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nextCursor",
+              "hasNextPage"
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "items",
+          "pageInfo"
         ]
       }
     },

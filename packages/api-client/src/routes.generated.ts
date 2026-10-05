@@ -767,5 +767,9 @@ export const operationRoutes = {
   "storefront.search.suggestions": {
     "method": "GET",
     "path": "/api/v1/storefront/search/suggestions"
+  },
+  "admin.catalog.quality": {
+    "method": "GET",
+    "path": "/api/v1/admin/catalog/quality"
   }
 } as const;

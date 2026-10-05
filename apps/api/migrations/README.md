@@ -8,4 +8,4 @@ Migration 0018 adds atomic Order creation and expiring Inventory reservations. R
 
 Migration 0019 adds the provider-agnostic Payment/Attempt/Event state machine. Migration 0020 adds full-refund workflow state, refund event deduplication, and idempotent committed-inventory restoration.
 
-Migration 0024 adds bounded public search-query analytics for result and zero-result monitoring. Search filtering and ranking continue to read Catalog, Pricing and Inventory as source-of-truth domains; the analytics table owns only query-event facts.
+Migration 0024 adds bounded public search-query analytics for result and zero-result monitoring. Search filtering and ranking continue to read Catalog, Pricing and Inventory as source-of-truth domains; the analytics table owns only query-event facts. Migration 0035 adds the legacy-review source-product lookup index used by the read-only Catalog Data Quality control center; it changes no review or catalog semantics.

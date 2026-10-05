@@ -174,6 +174,11 @@ const quickRoutes: QuickRoute[] = [
     label: 'Import / Export Center',
     capabilities: ['catalog.product.read'],
   },
+  {
+    to: '/operations/data-quality',
+    label: 'Catalog Data Quality',
+    capabilities: ['catalog.product.read'],
+  },
   { to: '/seo', label: 'SEO Control Center', capabilities: ['seo.read'] },
   { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
   { to: '/operations/jobs', label: 'Job Operations', capabilities: ['operations.jobs.read'] },
@@ -425,13 +430,22 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
 
           <NavSection label="سیستم و دسترسی" icon="settings">
             {can('catalog.product.read') && (
-              <MenuLink
-                item={{
-                  to: '/operations/import-export',
-                  label: 'Import / Export Center',
-                  icon: 'catalog',
-                }}
-              />
+              <>
+                <MenuLink
+                  item={{
+                    to: '/operations/import-export',
+                    label: 'Import / Export Center',
+                    icon: 'catalog',
+                  }}
+                />
+                <MenuLink
+                  item={{
+                    to: '/operations/data-quality',
+                    label: 'Catalog Data Quality',
+                    icon: 'catalog',
+                  }}
+                />
+              </>
             )}
             {can('seo.read') && (
               <MenuLink item={{ to: '/seo', label: 'SEO Control Center', icon: 'analytics' }} />

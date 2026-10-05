@@ -401,6 +401,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-036 — Catalog Data Quality & Migration Control Center
 
+- **Status:** Implemented; see [Catalog Data Quality & Migration Control Center](../implementation/catalog-data-quality-control-center.md).
 - **Priority:** P1.
 - **Scope:** missing/unmapped media, Brand/Category gaps, pricing/inventory anomalies, duplicate legacy identities, unmapped reviews/sales and migration reconciliation.
 - **Requirement:** no destructive auto-fix without explicit workflow/permission.

@@ -19,6 +19,7 @@ import {
   type StaffContext,
 } from '../modules/identity/application.js';
 import * as catalog from '../modules/catalog/application.js';
+import * as catalogQuality from '../modules/catalog/quality.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
 import * as taxonomy from '../modules/taxonomy/application.js';
 import * as pricing from '../modules/pricing/application.js';
@@ -1240,6 +1241,8 @@ export function registerCommerce(
           body: await seo.metadataAdmin(tx, route, facts.title, facts.description, facts.visible),
         };
       }
+      case 'admin.catalog.quality':
+        return { body: await catalogQuality.catalogQualityPage(tx, query, cursor()) };
       case 'admin.product.list':
       case 'admin.brand.list':
       case 'admin.category.list': {
