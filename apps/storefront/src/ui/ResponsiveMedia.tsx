@@ -10,6 +10,7 @@ export function ResponsiveMedia({
   alt,
   pictureClassName,
   imageClassName,
+  preferLargestSource = false,
 }: {
   media: Media;
   sizes: string;
@@ -17,20 +18,24 @@ export function ResponsiveMedia({
   alt?: string;
   pictureClassName?: string;
   imageClassName?: string;
+  preferLargestSource?: boolean;
 }) {
   const manifest = responsiveImageManifest(media);
   if (!manifest) return null;
+  const source = preferLargestSource
+    ? (manifest.fallback[manifest.fallback.length - 1] ?? manifest.source)
+    : manifest.source;
   const webpSrcSet = manifest.fallbackMime === 'image/webp' ? '' : imageSrcSet(manifest.webp);
   return (
     <picture className={pictureClassName}>
       {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />}
       <img
         className={imageClassName}
-        src={manifest.source.url}
+        src={source.url}
         srcSet={imageSrcSet(manifest.fallback)}
         sizes={sizes}
-        width={manifest.source.width}
-        height={manifest.source.height}
+        width={source.width}
+        height={source.height}
         alt={alt ?? media.alt}
         loading={primary ? 'eager' : 'lazy'}
         fetchPriority={primary ? 'high' : 'auto'}

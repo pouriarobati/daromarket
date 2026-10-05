@@ -45,8 +45,8 @@ export async function readCart(): Promise<{ cart: S['CartView']; version: string
   return { cart, version: response.headers.get('etag')?.replace(/^"v|"$/g, '') ?? cart.version };
 }
 
-export async function addSku(skuId: string): Promise<S['CartView']> {
-  const { version } = await ensureCart();
+export async function addSku(skuId: string, currentVersion?: string): Promise<S['CartView']> {
+  const version = currentVersion ?? (await ensureCart()).version;
   const response = await fetch('/api/cart/items/', {
     method: 'POST',
     headers: {

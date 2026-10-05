@@ -138,11 +138,23 @@ export function CartPage() {
                     <button
                       type="button"
                       className="cart-quantity__button"
-                      disabled={Boolean(busyId) || item.quantity <= 1}
-                      aria-label={`کم کردن تعداد ${item.title}`}
-                      onClick={() => void quantity(item.id, item.quantity - 1)}
+                      disabled={Boolean(busyId)}
+                      aria-label={
+                        item.quantity === 1
+                          ? `حذف ${item.title} از سبد خرید`
+                          : `کم کردن تعداد ${item.title}`
+                      }
+                      onClick={() =>
+                        item.quantity === 1
+                          ? void remove(item.id, item.productId, item.skuId)
+                          : void quantity(item.id, item.quantity - 1)
+                      }
                     >
-                      <Minus aria-hidden="true" />
+                      {item.quantity === 1 ? (
+                        <Trash2 aria-hidden="true" />
+                      ) : (
+                        <Minus aria-hidden="true" />
+                      )}
                     </button>
                     <output className="cart-quantity__value" aria-live="polite" aria-atomic="true">
                       {new Intl.NumberFormat('fa-IR').format(item.quantity)}

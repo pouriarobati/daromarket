@@ -113,6 +113,7 @@ function ProductPicture({ media, primary }: { media: Media; primary: boolean }) 
       media={media}
       sizes={imageSizes}
       primary={primary}
+      preferLargestSource
       pictureClassName="pdp__picture"
     />
   );

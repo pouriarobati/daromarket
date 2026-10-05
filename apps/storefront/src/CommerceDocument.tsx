@@ -108,9 +108,6 @@ export function CategoryContent({
           <h1>{data.category.name}</h1>
           <p className="plp__count">{formatFaInteger(total)} محصول</p>
         </div>
-        <span className="plp__result-badge" aria-hidden="true">
-          {formatFaInteger(total)} نتیجه
-        </span>
       </header>
 
       {activeFilterCount > 0 && (
@@ -131,7 +128,11 @@ export function CategoryContent({
           <details className="plp-filter-panel">
             <summary>
               <span>فیلترها</span>
-              <small>{formatFaInteger(activeFilterCount)} فعال</small>
+              {activeFilterCount > 0 && (
+                <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
+                  {formatFaInteger(activeFilterCount)}
+                </small>
+              )}
             </summary>
             <div className="plp-filter-panel__body">
               <BrandFacet
@@ -245,9 +246,6 @@ export function BrandContent({
           <h1>{data.brand.name}</h1>
           <p className="plp__count">{formatFaInteger(total)} محصول</p>
         </div>
-        <span className="plp__result-badge" aria-hidden="true">
-          {formatFaInteger(total)} نتیجه
-        </span>
       </header>
 
       {activeFilterCount > 0 && (
@@ -267,7 +265,11 @@ export function BrandContent({
           <details className="plp-filter-panel">
             <summary>
               <span>فیلترها</span>
-              <small>{formatFaInteger(activeFilterCount)} فعال</small>
+              {activeFilterCount > 0 && (
+                <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
+                  {formatFaInteger(activeFilterCount)}
+                </small>
+              )}
             </summary>
             <div className="plp-filter-panel__body">
               <CommerceFacetFilter

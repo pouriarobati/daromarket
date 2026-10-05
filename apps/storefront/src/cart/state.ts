@@ -95,7 +95,7 @@ export function mutateSkuQuantity(
     try {
       let next: Cart | null;
       if (direction === 'increment' && !line) {
-        next = await addSku(skuId);
+        next = await addSku(skuId, current?.version);
       } else if (!line || !current) {
         return current;
       } else if (direction === 'decrement' && line.quantity <= 1) {
