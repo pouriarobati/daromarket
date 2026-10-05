@@ -14,9 +14,11 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 - **Framework and Admin console implemented; formula input pending:** SF-BL-007 now has versioned Category ranking revisions/scores, server-side pre-pagination ordering, deterministic fallback/tie-breaking, ranking-version traceability, capability-gated Admin APIs, preview/history, CSV/text import of exact `productId,score` formula output, Draft Revision creation and explicit activation. The exact Product/Business formula, signals and weights remain intentionally undefined; Admin never invents score weights and activation requires authoritative formula output.
 - **Migration tooling implemented; data application/source evidence pending:** SF-BL-008 now has review/sales target tables, an idempotent importer, provenance-preserving normalization, snapshot/reconciliation output and 3 captured public-approved legacy reviews. Live review application still requires the project migration DB to be available. Historical sales remains source-gated because the public WooCommerce Store API does not expose authoritative units-sold/total-sales data; an authenticated authoritative export is still required and no sales values are fabricated.
 - **Performance follow-up completed:** the newest sort path is backed by dedicated active-product and brand/created-at indexes via migration 0029_storefront_newest_sort_indexes.js.
+- **2026-10-05 reconciliation:** see [Backlog Reconciliation](backlog-reconciliation-2026-10-05.md). Concurrent main fixes `4e958f8`, `11a8700`, `51aa79d` and `281cd27` closed the reported ProductCard/filter/request-count, local Admin TOTP usability, Persian typography, Daromarket logo and ENAMAD visual items during reconciliation. The numbered owner-independent Storefront queue is now closed; SF-BL-007/008/032/045 retain external source/provider/business gates.
 
 ## SF-BL-001 — Remove comparison price from ProductCard and re-optimize cards
 
+- **Status:** Implemented in main.
 - **Priority:** P1 / Must Have for next Storefront polish cycle.
 - **Context:** ProductCard currently exposes the neutral `offer.comparison` amount. The user-facing card should no longer show comparison price.
 - **Requirement:** Remove comparison-price presentation from ProductCard on Home/PLP/Search/collection surfaces that reuse the canonical card.
@@ -31,6 +33,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-002 — First-party Feature Flag / Experiment framework
 
+- **Status:** Implemented in main.
 - **Priority:** P1 / Should Have before broader experiments and staged UX rollout.
 - **Context:** Storefront needs controlled activation, safe rollout and experiment targeting without shipping ad-hoc conditionals.
 - **Supported subjects:** authenticated `customerId`, `sessionId`, stable anonymous assignment ID/cookie, and deterministic percentage rollout.
@@ -50,6 +53,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-003 — PLP structure and mobile UX optimization
 
+- **Status:** Implemented in main; additional reported PLP polish is tracked separately below.
 - **Priority:** P1 / Must Have.
 - **Context:** Category/Brand/Search listing pages need a more compact and discoverable mobile structure without sacrificing desktop information density.
 - **Requirement:** Rework information hierarchy for breadcrumb, H1/title, result count, sort, active filters, product grid and pagination/loading state.
@@ -65,6 +69,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-004 — Storefront UI / UX / AX improvement epic
 
+- **Status:** Partial / continuous epic. Major V2 slices are implemented; newly reported visual/UX issues remain bounded follow-ups.
 - **Priority:** P1 / Continuous epic, delivered as bounded slices.
 - **Scope:** Header/navigation, Home, PLP, Search, PDP, ProductCard, Cart, Checkout, Footer and shared feedback/loading/error states.
 - **UX goals:** lower cognitive load, stronger action hierarchy, clearer commerce state, better product discovery and consistent mobile/desktop behavior.
@@ -78,6 +83,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-005 — Cart quantity badge
 
+- **Status:** Implemented in main.
 - **Priority:** P0 / Must Have.
 - **Context:** The Storefront cart entry point should visibly communicate how many units are currently in the cart.
 - **Recommendation:** badge value represents the **sum of line-item quantities**, not the number of distinct SKUs; this can be changed by product decision before implementation.
@@ -91,6 +97,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-006 — Inline ProductCard quantity controls and cart synchronization
 
+- **Status:** Implemented in main; request-count optimization is tracked separately below.
 - **Priority:** P0 / Must Have.
 - **Context:** After adding a product, the current ProductCard button remains in its default `افزودن به سبد` state, hiding the quantity already in Cart.
 - **Requirement:** Before add, render the normal add-to-cart action. After quantity becomes > 0, replace it with an inline quantity stepper showing the current cart quantity plus increment/decrement controls.
@@ -108,6 +115,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-007 — Category product ranking / sorting engine (formula pending)
 
+- **Status:** Partial / blocked on authoritative Product/Business formula output. Framework and Admin console are implemented.
 - **Priority:** P1 / Planned, blocked on product formula.
 - **Context:** Category PLPs need a first-party default product ordering capability whose ranking formula will be supplied later.
 - **Scope:** Ordering of products **inside a Category/Subcategory result set**. This is distinct from user-selected sort modes such as price/newest/bestseller.
@@ -127,6 +135,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-008 — Migrate legacy Daromarket product reviews/comments and sales data
 
+- **Status:** Partial / source-gated. Import tooling and review provenance are implemented; authoritative historical sales export and production application remain pending.
 - **Priority:** P1 / Must Have before final legacy-data cutover if the source data is available and valid.
 - **Domains:** Migration, Catalog, Reviews, Analytics/Commerce history; not a Storefront-only task.
 - **Context:** Product content/media/pricing have already been migrated from the legacy Daromarket/WooCommerce source, but historical product reviews/comments and product sales signals also need extraction, mapping and import.
@@ -151,6 +160,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-009 — Show product image in Cart
 
+- **Status:** Implemented in main.
 - **Priority:** P1 / Must Have.
 - **Context:** Cart lines currently lack a product image, reducing recognition and making the cart harder to scan.
 - **Requirement:** Show the authoritative primary product image for each cart line.
@@ -164,6 +174,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-010 — Hide raw SKU code from Cart UI
 
+- **Status:** Implemented in main.
 - **Priority:** P2 / UX Cleanup.
 - **Context:** Raw identifiers such as `SKU: LEGACY-WC-6893` are implementation details and add visual noise for shoppers.
 - **Requirement:** Remove SKU code from customer-facing Cart presentation.
@@ -175,6 +186,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-011 — Remove V1 guest-checkout explanatory copy
 
+- **Status:** Implemented in main.
 - **Priority:** P2 / UX Cleanup.
 - **Context:** The Checkout recipient-information step currently shows the sentence `برای V1 خرید مهمان فعال است و شماره موبایل الزامی است.` under the `اطلاعات دریافت‌کننده` heading.
 - **Requirement:** Remove this sentence from customer-facing Checkout UI.
@@ -188,6 +200,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-012 — Footer UI/UX redesign and responsive cleanup
 
+- **Status:** Implemented in main; ENAMAD image treatment remains a separate follow-up.
 - **Priority:** P1 / Must Have.
 - **Parent epic:** SF-BL-004 — Storefront UI / UX / AX improvement.
 - **Context:** The Storefront Footer needs a dedicated redesign rather than incremental CSS fixes so its content hierarchy, responsiveness and visual quality are coherent with the rest of the Storefront.
@@ -223,6 +236,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-013 — Storefront Visual Redesign V2 epic
 
+- **Status:** Implemented for the approved SF-BL-014 through SF-BL-024 sequence.
 - **Priority:** P1 / Must Have.
 - **Goal:** move Storefront from incremental polish to a coherent, branded, production-grade visual system.
 - **Scope:** Visual Foundation, ProductCard, Header/Search, Home, PLP, Search, PDP, Cart, Checkout, shared feedback states and responsive behavior.
@@ -377,7 +391,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-032 — Back-in-stock notifications
 
-- **Status:** Provider-neutral subscription/readiness boundary implemented; external SMS delivery remains provider-gated. See [Storefront Back-in-stock Subscriptions](../implementation/storefront-back-in-stock.md).
+- **Status:** Partial / provider-gated. Provider-neutral subscription/readiness boundary is implemented; external SMS delivery remains provider-gated. See [Storefront Back-in-stock Subscriptions](../implementation/storefront-back-in-stock.md).
 - **Priority:** P2.
 - **Requirement:** explicit opt-in, verified contact ownership, notification dedupe/cooldown and unsubscribe controls.
 - **Acceptance:** no notification claim is sent until authoritative inventory transition criteria are met.
@@ -507,29 +521,59 @@ The user explicitly approved adding all previously proposed improvement ideas to
 - **Requirement:** rebuild a new Cart from currently eligible items; never replay historical price/stock.
 - **Acceptance:** unavailable/ineligible changed products are explained and skipped or require explicit user handling.
 
+## SF-BL-049 — Typography and Persian numeral quality review
+
+- **Status:** Implemented in main by `51aa79d`.
+- **Priority:** P1.
+- **Resolved:** Storefront now self-hosts Estedad Variable as the primary Persian body/display/commerce face instead of Vazirmatn, while preserving the existing font-token boundary and pinned package delivery.
+- **Requirement:** compare approved Persian-first candidates using real ProductCard, PLP, PDP, Cart, Checkout and Admin numeric samples before changing the global token.
+- **Requirement:** preserve self-hosting/licensing, Core Web Vitals, font-display behavior, Persian/Latin digit legibility and fallback stability.
+- **Acceptance:** typography/numerals are visually approved across mobile/desktop and do not regress CLS/LCP or control sizing.
+
+## SF-BL-050 — ProductCard purchase-control and availability visual fixes
+
+- **Status:** Implemented in main by `4e958f8`.
+- **Priority:** P0.
+- **Scope:** desktop Add-to-Cart hover/icon treatment, Plus icon optical centering, unavailable overlay responsiveness and compact control alignment.
+- **Resolved:** compact Add-to-Cart now retains a centered Plus affordance with inline-flex alignment across resting/hover states, and unavailable overlay text is constrained against wrapping regressions.
+- **Requirement:** keep the existing authoritative Cart/availability behavior and fix presentation only unless validation exposes a semantic defect.
+- **Acceptance:** desktop hover never loses required visual affordance, Plus/Minus/Trash icons are optically centered, and unavailable treatment remains readable without overflow at supported widths.
+
+## SF-BL-051 — PLP active-filter zero-state/count UX
+
+- **Status:** Implemented in main by `4e958f8`.
+- **Priority:** P1.
+- **Resolved:** active-filter chips and the compact filter summary now omit the zero-active affordance and show the bounded count only when filters are active.
+- **Requirement:** avoid presenting an empty “active filters” affordance as if it contains content; keep the actual count when one or more filters are active.
+- **Acceptance:** zero-filter and filtered states are visually unambiguous on mobile/desktop and preserve existing URL/SEO semantics.
+
+## SF-BL-052 — Cart first-add request consolidation
+
+- **Status:** Implemented in main by `4e958f8` for the redundant existing-Cart ensure path.
+- **Priority:** P1 / Performance and correctness.
+- **Resolved:** `addSku` now reuses the authoritative hydrated Cart version when present instead of issuing a redundant ensure request. First-ever anonymous Cart creation still requires Cart creation plus item mutation, and analytics delivery remains a separate semantic request when flushed.
+- **Requirement:** remove redundant Cart network work without weakening version checks, idempotency, lost-response reconciliation, analytics semantics or anonymous-cart ownership.
+- **Acceptance:** the minimum necessary requests are issued for first/subsequent adds, with tests locking race/retry behavior and no stale Cart state.
+
+## SF-BL-053 — ENAMAD visual trust-mark integration
+
+- **Status:** Implemented in main by `281cd27`.
+- **Priority:** P1.
+- **Resolved:** Header/Footer use the Daromarket logo asset, Footer uses the official `trustseal.enamad.ir` image endpoint for the existing ENAMAD identity, and Storefront CSP/test coverage permits that authoritative image source.
+- **Requirement:** retain the official verification/image source, responsive sizing, CSP allowance and secure external-link behavior; do not replace it with an unverifiable certification asset.
+- **Acceptance:** Footer displays the approved trust-mark visual responsively and the verification destination remains authoritative.
+
 ## Suggested sequential delivery order
 
-The implementation order is now intentionally **one branch at a time**:
+All numbered owner-independent Storefront implementation work through SF-BL-053 is now merged into `main` or explicitly source/provider-gated. During this reconciliation, `4e958f8` closed SF-BL-050/051/052, `51aa79d` closed SF-BL-049 and `281cd27` closed SF-BL-053.
 
-1. **SF-BL-014 — Visual Foundation V2**
-2. **SF-BL-015 — ProductCard V2**
-3. **SF-BL-016 — Header/Search V2**
-4. **SF-BL-018 — PLP composition V2**
-5. **SF-BL-019 — PDP visual redesign V2**
-6. **SF-BL-017 — Homepage merchandising V2**
-7. **SF-BL-020 — Cart visual redesign V2**
-8. **SF-BL-021 — Checkout compact V2**
-9. **SF-BL-022 + SF-BL-023 — feedback/motion and styling consolidation**
-10. **SF-BL-024 — visual/AX matrix closure for the redesigned Storefront**
-11. **SF-BL-025 — Reviews & Ratings domain**, then apply SF-BL-008 review migration when the migration DB is available.
-12. **SF-BL-036 + SF-BL-035 — Data Quality / Product Quality operations**
-13. **SF-BL-027 + SF-BL-028 + SF-BL-029 — Search/discovery improvements**
-14. **SF-BL-039 + SF-BL-040 + SF-BL-038 — funnel/experiment/RUM measurement**
-15. **SF-BL-037 + SF-BL-041 + SF-BL-042 + SF-BL-043 — SEO/operations/safety/AX controls**
-16. **SF-BL-045 + SF-BL-030 — PDP enrichment and recommendations**
-17. **SF-BL-046 + SF-BL-047 + SF-BL-048 — post-purchase/account/reorder**
-18. **SF-BL-026 + SF-BL-031 + SF-BL-032 + SF-BL-033 + SF-BL-034 + SF-BL-044 — lower-priority experience/operations enhancements**
+There is no remaining owner-independent numbered Storefront implementation item at this reconciliation point. Dependency-maintenance review, manual acceptance and repository/worktree cleanup are tracked in the reconciliation document rather than as Storefront product items.
 
-Category ranking formula work under SF-BL-007 remains externally blocked until the Product/Business formula is supplied. Historical sales application under SF-BL-008 remains source-gated until an authenticated authoritative export is available.
+The following work stays gated rather than receiving invented implementation:
 
-This ordering does not override the eight production-launch Class-D blockers; it is the approved product-improvement execution queue.
+- **SF-BL-007:** authoritative Category Ranking formula/signals/weights.
+- **SF-BL-008:** authoritative historical sales export and production migration application.
+- **SF-BL-032:** external SMS provider/delivery activation.
+- **SF-BL-045:** address-aware PDP ETA contract and authoritative public Product specification assignments.
+
+This ordering does not override the eight production-launch Class-D blockers.
