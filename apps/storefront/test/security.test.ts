@@ -5,7 +5,10 @@ import { buildStorefrontCsp } from '../src/security/csp.js';
 await test('storefront CSP is nonce-bound and production hardened', () => {
   const csp = buildStorefrontCsp('YWJjZA==', 'production', 'https://media.example.test');
   assert.match(csp, /script-src 'self' 'nonce-YWJjZA==' 'strict-dynamic'/);
-  assert.match(csp, /img-src 'self' blob: data: https:\/\/media\.example\.test/);
+  assert.match(
+    csp,
+    /img-src 'self' blob: data: https:\/\/media\.example\.test https:\/\/trustseal\.enamad\.ir/,
+  );
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /upgrade-insecure-requests/);

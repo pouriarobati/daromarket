@@ -53,6 +53,13 @@
   text-decoration: none;
 }
 
+.shell-brand__logo {
+  display: block;
+  inline-size: clamp(7.25rem, 22vw, 9.75rem);
+  block-size: auto;
+  object-fit: contain;
+}
+
 .shell-brand__mark {
   display: grid;
   inline-size: 2.7rem;
@@ -549,6 +556,20 @@
   border-color: var(--color-brand);
   color: var(--color-brand);
   text-decoration: none;
+}
+
+.shell-footer__logo {
+  display: block;
+  inline-size: min(10rem, 100%);
+  block-size: auto;
+  object-fit: contain;
+}
+
+.shell-footer__enamad-image {
+  display: block;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+  object-fit: contain;
 }
 
 .shell-footer__trust-seal small {

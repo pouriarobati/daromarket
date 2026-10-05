@@ -31,6 +31,7 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/account',
       '/account#orders',
       '/search',
+      '/brand/daromarket-logo.png',
       'mailto:info@daromarket.com',
       'tel:+985143344359',
       'tel:+989337735451',

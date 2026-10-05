@@ -16,7 +16,7 @@ export function buildStorefrontCsp(
     `script-src ${script}`,
     `style-src 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
-    `img-src 'self' blob: data: ${media}`,
+    `img-src 'self' blob: data: ${media} https://trustseal.enamad.ir`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

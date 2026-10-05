@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BadgeCheck, Mail, MapPin, Phone, ReceiptText } from 'lucide-react';
+import { Mail, MapPin, Phone, ReceiptText } from 'lucide-react';
 
 function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -17,13 +17,14 @@ export function StorefrontFooter() {
         <div className="shell-footer__main">
           <section className="shell-footer__identity">
             <div className="shell-footer__brand">
-              <span className="shell-brand__mark" aria-hidden="true">
-                د
-              </span>
-              <div>
-                <p>دارومارکت</p>
-                <small>DAROMARKET</small>
-              </div>
+              <img
+                className="shell-footer__logo"
+                src="/brand/daromarket-logo.png"
+                width={219}
+                height={72}
+                alt="دارومارکت"
+                loading="lazy"
+              />
             </div>
             <p className="shell-footer__summary">
               همراه شما برای دسترسی ساده‌تر به محصولات سلامت، مکمل و مراقبت شخصی.
@@ -89,8 +90,17 @@ export function StorefrontFooter() {
             href="https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"
             target="_blank"
             rel="noopener noreferrer"
+            referrerPolicy="origin"
           >
-            <BadgeCheck aria-hidden="true" />
+            <img
+              className="shell-footer__enamad-image"
+              src="https://trustseal.enamad.ir/logo.aspx?id=57633&Code=jBvEnopWwjrbhAHStPfd"
+              width={100}
+              height={100}
+              alt="نماد اعتماد الکترونیکی دارومارکت"
+              loading="lazy"
+              referrerPolicy="origin"
+            />
             <strong>نماد اعتماد الکترونیکی</strong>
             <small>مشاهده اعتبار در اینماد</small>
           </a>
