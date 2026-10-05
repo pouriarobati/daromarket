@@ -8,6 +8,7 @@ import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
 import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
+import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
 
 type S = components['schemas'];
 
@@ -51,8 +52,8 @@ export function CheckoutForm() {
       guestName: formText(form, 'guestName'),
       phone: formText(form, 'phone'),
       email: formText(form, 'email') || null,
-      province: formText(form, 'province'),
-      city: formText(form, 'city'),
+      provinceId: formText(form, 'provinceId'),
+      cityId: formText(form, 'cityId'),
       addressLine1: formText(form, 'addressLine1'),
       addressLine2: formText(form, 'addressLine2') || null,
       postalCode: formText(form, 'postalCode') || null,
@@ -183,14 +184,7 @@ export function CheckoutForm() {
               روش‌های ارسال متناسب با این آدرس در مرحله بعد نمایش داده می‌شوند.
             </p>
             <div className="checkout-form__grid">
-              <label>
-                استان
-                <input name="province" required maxLength={120} autoComplete="address-level1" />
-              </label>
-              <label>
-                شهر
-                <input name="city" required maxLength={120} autoComplete="address-level2" />
-              </label>
+              <GeoLocationFields disabled={busy || cart.issues.length > 0} />
               <label className="checkout-form__full">
                 آدرس
                 <textarea name="addressLine1" required maxLength={500} rows={3} />

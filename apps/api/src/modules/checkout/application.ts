@@ -6,6 +6,7 @@ import { canonicalJson } from '../../foundation/idempotency.js';
 import type { Schemas } from '../../foundation/records.js';
 import * as cart from '../cart/application.js';
 import * as pricing from '../pricing/application.js';
+import * as geo from '../geo/application.js';
 
 const quoteTtlMinutes = 10;
 
@@ -200,9 +201,12 @@ export async function startCheckout(
   const guestPhone = mobile(input.phone);
   const guestEmail = email(input.email);
 
+  const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
   const address = {
-    province: requiredText(input.province, 120),
-    city: requiredText(input.city, 120),
+    provinceId: location.provinceId,
+    cityId: location.cityId,
+    province: location.provinceName,
+    city: location.cityName,
     addressLine1: requiredText(input.addressLine1, 500),
     addressLine2: optionalText(input.addressLine2, 500),
     postalCode: optionalText(input.postalCode, 32),
@@ -221,10 +225,10 @@ export async function startCheckout(
   ).toISOString();
   await sql`insert into checkout_attempt(
     id,cart_id,cart_version,customer_id,guest_name,guest_phone,guest_email,
-    province,city,address_line1,address_line2,postal_code,quote_id
+    province,city,province_id,city_id,address_line1,address_line2,postal_code,quote_id
   ) values(
     ${attemptId},${locked.id},${locked.version},${customerId},${guestName},${guestPhone},${guestEmail},
-    ${address.province},${address.city},${address.addressLine1},${address.addressLine2},
+    ${address.province},${address.city},${address.provinceId},${address.cityId},${address.addressLine1},${address.addressLine2},
     ${address.postalCode},${quoteId}
   )`.execute(tx);
 

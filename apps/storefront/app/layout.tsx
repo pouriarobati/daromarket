@@ -13,6 +13,7 @@ import '../src/product-discovery/progressive-product-grid.css';
 import '../src/product-discovery/brand-facet.css';
 import '../src/search/search.css';
 import '../src/account/account.css';
+import '../src/geo/geo.css';
 import '../src/ui/storefront-theme.css';
 import '../src/cart/cart-action.css';
 import '../src/wishlist/wishlist.css';

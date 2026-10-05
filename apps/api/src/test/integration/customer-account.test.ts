@@ -130,8 +130,8 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
         label: 'خانه',
         recipientName: 'مشتری تست',
         recipientPhone: mobile,
-        province: 'تهران',
-        city: 'تهران',
+        provinceId: '123',
+        cityId: '1230001001576',
         addressLine1: 'خیابان تست',
         addressLine2: null,
         postalCode: '1234567890',
@@ -139,10 +139,14 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       }),
     );
     assert.equal(created.isDefault, true);
+    assert.equal(created.province, 'تهران');
+    assert.equal(created.city, 'تهران');
 
     const updated = await writeTransaction(db.db, (tx) =>
       updateAddress(tx, verified.account.customerId, created.id, created.version, {
         ...created,
+        provinceId: '123',
+        cityId: '1230001001576',
         label: 'آدرس اصلی',
       }),
     );

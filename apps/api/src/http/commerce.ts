@@ -64,6 +64,7 @@ import * as reviews from '../modules/reviews/application.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import * as wishlist from '../modules/wishlist/application.js';
 import * as backInStock from '../modules/back-in-stock/application.js';
+import * as geo from '../modules/geo/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
 
@@ -2047,6 +2048,22 @@ export function registerCommerce(
                       cartToken,
                       request.params['id']!,
                     ),
+                  };
+                }
+                if (op === 'storefront.geo.provinces') {
+                  reply.header(
+                    'cache-control',
+                    'public, max-age=86400, stale-while-revalidate=604800',
+                  );
+                  return { body: await geo.listProvinces(tx) };
+                }
+                if (op === 'storefront.geo.cities') {
+                  reply.header(
+                    'cache-control',
+                    'public, max-age=86400, stale-while-revalidate=604800',
+                  );
+                  return {
+                    body: await geo.listCities(tx, request.params['provinceId']!),
                   };
                 }
                 if (op === 'storefront.route') {

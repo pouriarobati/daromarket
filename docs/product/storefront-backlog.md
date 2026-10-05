@@ -633,12 +633,12 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-061 — Authoritative location selection for shipping
 
-- **Status:** Not Started / observed free-text matching risk; location-source decision required.
+- **Status:** Implemented; see [Iran Province / City Delivery Address](../implementation/iran-geo-delivery-address.md).
 - **Priority / owners:** P1 / Shipping, Customer Addresses, Checkout.
-- **Evidence:** [CheckoutForm](../../apps/storefront/src/cart/CheckoutForm.tsx) accepts free-text province/city; [Shipping](../../apps/api/src/modules/shipping/application.ts) matches exact text.
-- **Requirement:** agree an authoritative location source and stable identifiers for supported locations, with accessible selection, safe normalization and clear unsupported-location handling. Any schema/API change requires a reviewed migration and backward-compatible handling of existing saved addresses/rules; preserve historical order address snapshots.
-- **Acceptance:** common Persian/Arabic character and spacing variants resolve consistently to the intended shipping zone. Unsupported locations show an actionable message; cost/ETA remain server-owned and existing addresses remain usable.
-- **Related:** SF-BL-045/047; no fabricated location dataset or delivery promise.
+- **Evidence:** Checkout and Customer Address writes now submit canonical `provinceId` / `cityId`; migration 0043 provides the pinned 1404 Iran reference projection and preserves legacy text/order snapshots.
+- **Requirement:** maintain the authoritative location source and stable identifiers with accessible cascading selection, safe search normalization and clear unsupported-location handling. Future dataset updates require a reviewed migration; Shipping cost/ETA remain server-owned.
+- **Acceptance:** Province/City mismatch is rejected server-side, selector search normalizes common Persian/Arabic character/spacing variants without submitting free text, and existing saved/order address text remains readable.
+- **Related:** SF-BL-045/047 and Q-FUL-01; this feature establishes location identity but does not invent delivery coverage, fee or ETA.
 
 ## SF-BL-062 — Retention and safe expiry for analytics and transient records
 

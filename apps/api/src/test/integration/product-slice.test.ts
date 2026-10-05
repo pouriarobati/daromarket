@@ -1603,6 +1603,40 @@ await test(
         ).statusCode,
         412,
       );
+      const provincePage = await ok('GeoProvincePage', 'GET', '/api/v1/storefront/geo/provinces');
+      assert.equal(provincePage.items.length, 31);
+      assert.equal(
+        provincePage.items.some((province) => province.id === '123' && province.name === 'تهران'),
+        true,
+      );
+      const tehranCities = await ok(
+        'GeoCityPage',
+        'GET',
+        '/api/v1/storefront/geo/provinces/123/cities',
+      );
+      assert.equal(
+        tehranCities.items.some((city) => city.id === '1230001001576' && city.name === 'تهران'),
+        true,
+      );
+      const invalidLocation = await request(
+        'POST',
+        '/api/v1/storefront/checkout',
+        {
+          cartQuoteFingerprint: addedCart.quoteFingerprint,
+          guestName: 'Integration Guest',
+          phone: '09121234567',
+          email: 'guest@example.test',
+          provinceId: '123',
+          cityId: '1000001001101',
+          addressLine1: 'خیابان تست، پلاک ۱',
+          addressLine2: null,
+          postalCode: '1234567890',
+        },
+        addedCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(invalidLocation.statusCode, 400, invalidLocation.body);
+
       const checkoutResponse = await request(
         'POST',
         '/api/v1/storefront/checkout',
@@ -1611,8 +1645,8 @@ await test(
           guestName: 'Integration Guest',
           phone: '09121234567',
           email: 'guest@example.test',
-          province: 'تهران',
-          city: 'تهران',
+          provinceId: '123',
+          cityId: '1230001001576',
           addressLine1: 'خیابان تست، پلاک ۱',
           addressLine2: null,
           postalCode: '1234567890',

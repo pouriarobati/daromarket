@@ -867,5 +867,13 @@ export const operationRoutes = {
   "storefront.customer.order.reorder": {
     "method": "POST",
     "path": "/api/v1/storefront/account/orders/{id}/reorder"
+  },
+  "storefront.geo.provinces": {
+    "method": "GET",
+    "path": "/api/v1/storefront/geo/provinces"
+  },
+  "storefront.geo.cities": {
+    "method": "GET",
+    "path": "/api/v1/storefront/geo/provinces/{provinceId}/cities"
   }
 } as const;

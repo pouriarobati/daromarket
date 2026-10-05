@@ -8,6 +8,7 @@ import { publishCart } from '../cart/state.ts';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
 import { BackInStockAccountList } from '../back-in-stock/BackInStock.tsx';
 import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
+import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
 
 type S = components['schemas'];
 
@@ -457,8 +458,8 @@ export function AccountPage() {
                 label: text(form, 'label') || null,
                 recipientName: text(form, 'recipientName'),
                 recipientPhone: text(form, 'recipientPhone'),
-                province: text(form, 'province'),
-                city: text(form, 'city'),
+                provinceId: text(form, 'provinceId'),
+                cityId: text(form, 'cityId'),
                 addressLine1: text(form, 'addressLine1'),
                 addressLine2: text(form, 'addressLine2') || null,
                 postalCode: text(form, 'postalCode') || null,
@@ -486,14 +487,7 @@ export function AccountPage() {
             موبایل تحویل‌گیرنده
             <input name="recipientPhone" defaultValue={account.phone ?? ''} required />
           </label>
-          <label>
-            استان
-            <input name="province" required />
-          </label>
-          <label>
-            شهر
-            <input name="city" required />
-          </label>
+          <GeoLocationFields />
           <label className="account-grid__wide">
             آدرس
             <input name="addressLine1" required />

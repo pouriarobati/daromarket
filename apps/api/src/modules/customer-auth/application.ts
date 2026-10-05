@@ -4,6 +4,7 @@ import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import type { Schemas } from '../../foundation/records.js';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { hash, opaque, same } from '../identity/crypto.js';
+import * as geo from '../geo/application.js';
 
 const challengeTtlMinutes = 5;
 const sessionAbsoluteDays = 30;
@@ -460,6 +461,7 @@ export async function createAddress(
   input: Schemas['CustomerAddressWrite'],
 ): Promise<Schemas['CustomerAddressView']> {
   const phone = normalizeIranMobile(input.recipientPhone);
+  const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
   if (input.isDefault)
     await sql`update customer_address set is_default=false,version=version+1,updated_at=now()
       where customer_id=${customerId} and archived_at is null and is_default`.execute(tx);
@@ -467,11 +469,11 @@ export async function createAddress(
   const row = (
     await sql<AddressRow>`
       insert into customer_address(
-        id,customer_id,label,recipient_name,recipient_phone,province,city,
+        id,customer_id,label,recipient_name,recipient_phone,province,city,province_id,city_id,
         address_line1,address_line2,postal_code,is_default
       ) values(
         ${id},${customerId},${input.label ?? null},${input.recipientName.trim()},${phone},
-        ${input.province.trim()},${input.city.trim()},${input.addressLine1.trim()},
+        ${location.provinceName},${location.cityName},${location.provinceId},${location.cityId},${input.addressLine1.trim()},
         ${input.addressLine2?.trim() || null},${input.postalCode?.trim() || null},${input.isDefault}
       )
       returning id,version::text,label,recipient_name,recipient_phone,province,city,
@@ -502,11 +504,13 @@ export async function updateAddress(
       tx,
     );
   const phone = normalizeIranMobile(input.recipientPhone);
+  const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
   const row = (
     await sql<AddressRow>`
       update customer_address set label=${input.label ?? null},
         recipient_name=${input.recipientName.trim()},recipient_phone=${phone},
-        province=${input.province.trim()},city=${input.city.trim()},
+        province=${location.provinceName},city=${location.cityName},
+        province_id=${location.provinceId},city_id=${location.cityId},
         address_line1=${input.addressLine1.trim()},address_line2=${input.addressLine2?.trim() || null},
         postal_code=${input.postalCode?.trim() || null},is_default=${input.isDefault},
         version=version+1,updated_at=now()
