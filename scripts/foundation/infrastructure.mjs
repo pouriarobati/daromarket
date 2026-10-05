@@ -75,7 +75,10 @@ async function initialize() {
       GARAGE_SECRET_KEY: credentials.s3Secret,
     }),
   );
-  await save('api.env', env({ ...common, DARO_DB_URL: runtime }));
+  await save(
+    'api.env',
+    env({ ...common, DARO_DB_URL: runtime, DARO_DEV_DISABLE_STAFF_TOTP: 'true' }),
+  );
   await save('worker.env', env({ ...common, DARO_DB_URL: runtime }));
   await save(
     'test.env',
