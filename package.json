@@ -19,6 +19,7 @@
     "test": "node scripts/foundation/run.mjs test",
     "test:integration": "node scripts/foundation/run.mjs test:integration",
     "test:e2e": "node scripts/foundation/run.mjs test:e2e",
+    "accessibility:check": "node scripts/foundation/run.mjs accessibility:check",
     "format": "node scripts/foundation/run.mjs format",
     "format:check": "node scripts/foundation/run.mjs format:check",
     "clean": "node scripts/foundation/run.mjs clean",

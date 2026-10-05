@@ -17,6 +17,97 @@ const { provisionReferences } = await import('../../apps/api/dist/workflows/prov
 const { provisionStaff } = await import('../../apps/api/dist/modules/identity/application.js');
 const { totp } = await import('../../apps/api/dist/modules/identity/crypto.js');
 const { permissions } = await import('../../apps/api/dist/modules/identity/permissions.js');
+
+async function assertAccessibleCriticalPage(page, label) {
+  const problems = await page.evaluate(() => {
+    const visible = (element) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return (
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        rect.width > 0 &&
+        rect.height > 0
+      );
+    };
+    const hasName = (element) => {
+      const aria = element.getAttribute('aria-label')?.trim();
+      if (aria) return true;
+      const labelledBy = element.getAttribute('aria-labelledby')?.trim();
+      if (labelledBy)
+        return labelledBy
+          .split(/\s+/)
+          .every((id) => document.getElementById(id)?.textContent?.trim());
+      if (element instanceof HTMLInputElement && element.type === 'hidden') return true;
+      if (
+        element instanceof HTMLInputElement ||
+        element instanceof HTMLSelectElement ||
+        element instanceof HTMLTextAreaElement
+      ) {
+        if (element.labels && element.labels.length > 0) return true;
+        if (element.getAttribute('title')?.trim()) return true;
+      }
+      return Boolean(element.textContent?.trim() || element.getAttribute('title')?.trim());
+    };
+
+    const interactive = [
+      ...document.querySelectorAll(
+        'a[href],button,input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="radio"],[role="switch"],[role="combobox"]',
+      ),
+    ].filter(visible);
+    const unnamed = interactive
+      .filter((element) => !hasName(element))
+      .map((element) => ({
+        tag: element.tagName,
+        role: element.getAttribute('role'),
+        id: element.id,
+        className: typeof element.className === 'string' ? element.className : '',
+      }))
+      .slice(0, 20);
+
+    const duplicateIds = [...document.querySelectorAll('[id]')]
+      .map((element) => element.id)
+      .filter((id, index, all) => id && all.indexOf(id) !== index)
+      .filter((id, index, all) => all.indexOf(id) === index);
+
+    const imagesWithoutAlt = [...document.querySelectorAll('img')]
+      .filter((image) => !image.hasAttribute('alt'))
+      .map((image) => image.getAttribute('src') ?? '')
+      .slice(0, 20);
+
+    return {
+      unnamed,
+      duplicateIds,
+      imagesWithoutAlt,
+      mainCount: document.querySelectorAll('main').length,
+      h1Count: document.querySelectorAll('h1').length,
+    };
+  });
+  assert.deepEqual(problems.unnamed, [], label + ': unnamed interactive controls');
+  assert.deepEqual(problems.duplicateIds, [], label + ': duplicate ids');
+  assert.deepEqual(problems.imagesWithoutAlt, [], label + ': image alt attributes');
+  assert.equal(problems.mainCount, 1, label + ': exactly one main landmark');
+  assert.equal(problems.h1Count, 1, label + ': exactly one h1');
+
+  const candidates = page.locator(
+    'main a[href], main button:not(:disabled), main input:not([type="hidden"]):not(:disabled), main select:not(:disabled), main textarea:not(:disabled)',
+  );
+  if ((await candidates.count()) > 0) {
+    const candidate = candidates.first();
+    await candidate.focus();
+    assert.equal(await candidate.evaluate((element) => document.activeElement === element), true);
+    const outline = await candidate.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        style: style.outlineStyle,
+        width: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    assert.notEqual(outline.style, 'none', label + ': focused control has visible outline');
+    assert.ok(outline.width >= 2, label + ': focused control outline is at least 2px');
+  }
+}
+
 const fixtureConfig = loadBackendConfig(testEnvironment);
 assertTestDatabase(fixtureConfig.database, fixtureConfig.environment);
 const security = loadSecurityConfig(testEnvironment),
@@ -95,9 +186,14 @@ try {
   // Default CI behavior remains Playwright's pinned Chromium. A system browser is opt-in
   // for constrained local environments where the Playwright CDN is unavailable.
   const executablePath = process.env.E2E_BROWSER_EXECUTABLE?.trim();
+  const channel = process.argv.find((value) => value.startsWith('--channel='))?.slice(10);
+  if (channel && !['chrome', 'msedge'].includes(channel))
+    throw new Error('Unsupported browser channel');
+  if (channel && executablePath)
+    throw new Error('Choose either --channel or E2E_BROWSER_EXECUTABLE');
   browser = await chromium.launch({
     headless: true,
-    ...(executablePath ? { executablePath } : {}),
+    ...(channel ? { channel } : executablePath ? { executablePath } : {}),
   });
   const page = await browser.newPage();
   const errors = [];
@@ -229,6 +325,7 @@ try {
   await noJs.close();
   await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
+  await assertAccessibleCriticalPage(page, 'PDP');
   const primaryProductImage = page.locator('.pdp__gallery img').first();
   await primaryProductImage.waitFor({ state: 'visible' });
   assert.equal(
@@ -378,6 +475,7 @@ try {
   await page.goto('http://localhost:3000/cart');
   await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();
   await page.locator('.cart-line__media img').waitFor();
+  await assertAccessibleCriticalPage(page, 'Cart');
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
@@ -392,8 +490,10 @@ try {
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
+  await assertAccessibleCriticalPage(page, 'Checkout shipping');
   await page.getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) }).click();
   await page.getByText('آماده ثبت سفارش', { exact: true }).waitFor();
+  await assertAccessibleCriticalPage(page, 'Checkout review');
 
   // The server commits, but the first response is lost before the browser receives it.
   let lostOrder;

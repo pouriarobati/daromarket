@@ -84,7 +84,15 @@ async function main() {
     return;
   }
   if (task === 'test:e2e') {
-    await runNode(['scripts/foundation/e2e.mjs']);
+    await runNode(['scripts/foundation/e2e.mjs', ...process.argv.slice(3)]);
+    return;
+  }
+  if (task === 'accessibility:check') {
+    const browserArgs = process.argv
+      .slice(3)
+      .filter((arg) => arg === '--' || arg.startsWith('--channel='))
+      .filter((arg) => arg !== '--');
+    await runNode(['scripts/foundation/test-storefront-ui.mjs', ...browserArgs]);
     return;
   }
   if (task === 'dev' || task?.startsWith('start:')) {
@@ -145,6 +153,7 @@ async function main() {
       'test:integration',
       'build',
       'test:e2e',
+      'accessibility:check',
       'format:check',
       'audit',
     ])

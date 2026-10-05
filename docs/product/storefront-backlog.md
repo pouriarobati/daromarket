@@ -463,6 +463,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-043 — Accessibility regression automation
 
+- **Status:** Implemented; see [Accessibility Regression Automation](../implementation/accessibility-regression-automation.md).
 - **Priority:** P1.
 - **Scope:** automated accessibility checks plus keyboard/focus smoke coverage for critical Storefront flows.
 - **Requirement:** automation supplements rather than replaces manual assistive-technology/device review.
