@@ -72,6 +72,14 @@ async function main() {
     await runNode(['apps/api/dist/cli.js', task], { env: await localEnvironment('migration') });
     return;
   }
+  if (task === 'media:normalize-products') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['apps/api/dist/media-reprocess-cli.js', ...process.argv.slice(3)], {
+      env: await localEnvironment('api'),
+    });
+    return;
+  }
   if (task === 'test:integration') {
     await shared();
     await runWorkspace('apps/api', 'build');
