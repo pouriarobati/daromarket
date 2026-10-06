@@ -913,6 +913,17 @@ await test(
         await delay(250);
       } while (Date.now() < deadline);
       assert.equal(asset.state, 'ready', 'Worker installs sanitized derivatives');
+      assert.ok(
+        asset.manifest!.derivatives.every(
+          (item) => item.width === item.height && [320, 640, 960, 1280].includes(item.width),
+        ),
+        'Product image derivatives use the normalized square media canvas',
+      );
+      assert.deepEqual(
+        [...new Set(asset.manifest!.derivatives.map((item) => item.width))],
+        [320, 640, 960, 1280],
+        'Every responsive normalized width is present',
+      );
       t.diagnostic(
         'Upload finalize to ready derivatives: ' +
           (performance.now() - mediaStarted).toFixed(1) +
