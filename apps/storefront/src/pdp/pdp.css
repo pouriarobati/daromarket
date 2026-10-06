@@ -219,6 +219,8 @@
 }
 
 .pdp__price strong {
+  font-family: var(--font-numeric);
+  font-feature-settings: 'tnum' 1;
   color: var(--color-text-primary);
   font-size: var(--type-price-pdp);
   font-weight: var(--weight-strong);
@@ -240,6 +242,8 @@
 
 .pdp__base-price,
 .pdp__comparison {
+  font-family: var(--font-numeric);
+  font-feature-settings: 'tnum' 1;
   color: var(--color-text-muted);
   font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;

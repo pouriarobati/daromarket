@@ -998,6 +998,7 @@ await test(
           ' ms.',
       );
       const derivative = asset.manifest!.derivatives[0]!;
+      assert.equal(derivative.width, derivative.height, 'Product derivatives use a square canvas');
       const deliveredDerivative = await request('GET', new URL(derivative.url).pathname);
       assert.equal(deliveredDerivative.statusCode, 200);
       assert.equal(
@@ -1010,9 +1011,10 @@ await test(
         'MediaUsage',
         'POST',
         ppath + '/media',
-        { assetId: upload.assetId, alt: 'تصویر محصول' },
+        { assetId: upload.assetId, alt: 'تصویر محصول', presentationPreset: 'tall' },
         product.version,
       );
+      assert.equal(usage.presentationPreset, 'tall');
       product = await ok('ProductAdmin', 'GET', ppath);
       await ok('Command', 'POST', ppath + '/media/' + usage.id + '/primary', {}, product.version);
       const meta = await ok(

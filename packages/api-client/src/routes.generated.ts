@@ -887,5 +887,9 @@ export const operationRoutes = {
   "admin.catalog-presentation.update": {
     "method": "PATCH",
     "path": "/api/v1/admin/product-presentation-definitions/{id}"
+  },
+  "admin.media.reprocess": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/{id}/reprocess"
   }
 } as const;

@@ -33824,6 +33824,182 @@ export const document = {
           }
         ]
       }
+    },
+    "/api/v1/admin/media/{id}/reprocess": {
+      "post": {
+        "operationId": "admin.media.reprocess",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [
+          "media.manage"
+        ],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -35654,6 +35830,9 @@ export const document = {
             "type": "string",
             "minLength": 0,
             "maxLength": 1000
+          },
+          "presentationPreset": {
+            "$ref": "#/components/schemas/MediaPresentationPreset"
           }
         },
         "required": [
@@ -35669,6 +35848,9 @@ export const document = {
             "type": "string",
             "minLength": 0,
             "maxLength": 1000
+          },
+          "presentationPreset": {
+            "$ref": "#/components/schemas/MediaPresentationPreset"
           }
         },
         "required": [
@@ -35791,6 +35973,9 @@ export const document = {
               "alt",
               "derivatives"
             ]
+          },
+          "presentationPreset": {
+            "$ref": "#/components/schemas/MediaPresentationPreset"
           }
         },
         "required": [
@@ -35801,6 +35986,7 @@ export const document = {
           "position",
           "isPrimary",
           "alt",
+          "presentationPreset",
           "media"
         ]
       },
@@ -37374,6 +37560,9 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "mediaPreset": {
+            "$ref": "#/components/schemas/MediaPresentationPreset"
           }
         },
         "required": [
@@ -51096,6 +51285,18 @@ export const document = {
           "label",
           "iconKey",
           "value"
+        ]
+      },
+      "MediaPresentationPreset": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "tall",
+          "jar",
+          "tube",
+          "spray",
+          "box",
+          "wide"
         ]
       }
     },

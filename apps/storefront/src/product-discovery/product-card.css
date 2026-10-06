@@ -88,13 +88,35 @@
 .product-card__picture img {
   inline-size: 100%;
   block-size: 100%;
-  padding: clamp(0.8rem, 6.5%, 1.15rem);
+  padding: var(--product-media-padding, clamp(0.8rem, 6.5%, 1.15rem));
   object-fit: contain;
   object-position: center;
   transition:
     transform var(--motion-standard) var(--ease-standard),
     opacity var(--motion-standard) var(--ease-standard),
     filter var(--motion-standard) var(--ease-standard);
+}
+
+.product-card__media[data-media-preset='tall'],
+.product-card__media[data-media-preset='tube'],
+.product-card__media[data-media-preset='spray'] {
+  --product-media-padding: clamp(0.55rem, 4.5%, 0.85rem);
+}
+
+.product-card__media[data-media-preset='jar'],
+.product-card__media[data-media-preset='wide'] {
+  --product-media-padding: clamp(1rem, 10%, 1.65rem);
+}
+
+.product-card__media[data-media-preset='box'] {
+  --product-media-padding: clamp(0.85rem, 7.5%, 1.3rem);
+}
+
+.product-card__price,
+.product-card__base-price {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

@@ -160,6 +160,8 @@
 
 .cart-action__quantity {
   display: grid;
+  font-family: var(--font-numeric);
+  font-feature-settings: 'tnum' 1;
   min-inline-size: 2.5rem;
   place-items: center;
   padding-inline: 0.35rem;

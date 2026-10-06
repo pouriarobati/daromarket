@@ -358,7 +358,7 @@ export function ProductCard({
         analyticsPosition={analyticsPosition}
         secondaryClickEvent={secondaryClickEvent}
       >
-        <span className="product-card__media">
+        <span className="product-card__media" data-media-preset={product.mediaPreset ?? 'auto'}>
           <CardImage
             media={product.media}
             primary={primary}

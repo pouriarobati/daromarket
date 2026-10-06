@@ -1670,7 +1670,12 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     [presentationDefinitions, setPresentationDefinitions] = useState<
       S['ProductPresentationDefinitionView'][]
     >([]),
-    [pending, setPending] = useState<{ id: string; alt: string; state: string } | null>(null);
+    [pending, setPending] = useState<{
+      id: string;
+      alt: string;
+      presentationPreset: S['MediaPresentationPreset'];
+      state: string;
+    } | null>(null);
   const can = (c: string) => caps.includes(c),
     params = { id };
   async function refresh() {
@@ -1918,12 +1923,31 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             <small>رسانه، ترتیب، تصویر اصلی و Alt text</small>
           </span>
         </summary>
+        {media.length > 0 && can('media.manage') && (
+          <ActionForm
+            label="نرمال‌سازی همه تصاویر محصول"
+            action={async () => {
+              for (const item of media) {
+                const asset = await api.call('admin.media.get', { params: { id: item.assetId } });
+                await api.call('admin.media.reprocess', {
+                  params: { id: item.assetId },
+                  version: asset.version,
+                  body: { reason: 'Normalize legacy product media' },
+                });
+              }
+              await refresh();
+            }}
+          >
+            <span>همه تصاویر قدیمی این محصول را برای پروفایل استاندارد جدید صف‌بندی می‌کند.</span>
+          </ActionForm>
+        )}
         <ul>
           {media.map((m) => (
             <li key={m.id}>
               {m.media.derivatives[0] && (
                 <img
                   className="media-preview"
+                  data-media-preset={m.presentationPreset}
                   src={new URL(m.media.derivatives[0].url).pathname}
                   width={m.media.derivatives[0].width}
                   height={m.media.derivatives[0].height}
@@ -1939,12 +1963,58 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                       await api.call('admin.product.media.update', {
                         params: { id, usageId: m.id },
                         version: product.version,
-                        body: { alt: text(d, 'alt') },
+                        body: {
+                          alt: text(d, 'alt'),
+                          presentationPreset: text(
+                            d,
+                            'presentationPreset',
+                          ) as S['MediaPresentationPreset'],
+                        },
                       });
                       await refresh();
                     }}
                   >
                     <Field name="alt" label="متن جایگزین" value={m.alt} />
+                    <label>
+                      قالب نمایش تصویر
+                      <select name="presentationPreset" defaultValue={m.presentationPreset}>
+                        <option value="auto">خودکار</option>
+                        <option value="tall">بطری بلند</option>
+                        <option value="jar">کاسه / جار</option>
+                        <option value="tube">تیوب</option>
+                        <option value="spray">اسپری</option>
+                        <option value="box">جعبه</option>
+                        <option value="wide">محصول عریض</option>
+                      </select>
+                    </label>
+                  </ActionForm>
+                  <ActionForm
+                    label="بازپردازش و نرمال‌سازی تصویر"
+                    action={async () => {
+                      const asset = await api.call('admin.media.get', {
+                        params: { id: m.assetId },
+                      });
+                      await api.call('admin.media.reprocess', {
+                        params: { id: m.assetId },
+                        version: asset.version,
+                        body: { reason: 'Normalize product media presentation' },
+                      });
+                      const deadline = Date.now() + 60000;
+                      let current = await api.call('admin.media.get', {
+                        params: { id: m.assetId },
+                      });
+                      while (current.state !== 'ready' && Date.now() < deadline) {
+                        if (current.state === 'failed') throw new Error('Processing failed');
+                        await new Promise((resolve) => setTimeout(resolve, 500));
+                        current = await api.call('admin.media.get', { params: { id: m.assetId } });
+                      }
+                      if (current.state !== 'ready') throw new Error('Processing pending');
+                      await refresh();
+                    }}
+                  >
+                    <span>
+                      حذف حاشیه‌ی یکنواخت، زمینه سفید و کادر مربعی استاندارد را دوباره تولید می‌کند.
+                    </span>
                   </ActionForm>
                   {m.position > 0 && (
                     <ActionForm
@@ -2013,7 +2083,16 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                   sizeBytes: file.size,
                 },
               });
-              setPending({ id: upload.assetId, alt: text(d, 'alt'), state: 'upload_pending' });
+              const presentationPreset = text(
+                d,
+                'presentationPreset',
+              ) as S['MediaPresentationPreset'];
+              setPending({
+                id: upload.assetId,
+                alt: text(d, 'alt'),
+                presentationPreset,
+                state: 'upload_pending',
+              });
               const receipt = await api.upload(upload.uploadUrl, file);
               await api.call('admin.media.finalize', {
                 params: { id: upload.assetId },
@@ -2023,7 +2102,12 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               let asset: S['MediaAdmin'];
               do {
                 asset = await api.call('admin.media.get', { params: { id: upload.assetId } });
-                setPending({ id: upload.assetId, alt: text(d, 'alt'), state: asset.state });
+                setPending({
+                  id: upload.assetId,
+                  alt: text(d, 'alt'),
+                  presentationPreset,
+                  state: asset.state,
+                });
                 if (asset.state === 'failed') throw new Error('Processing failed');
                 if (asset.state === 'ready') break;
                 await new Promise((r) => setTimeout(r, 500));
@@ -2033,7 +2117,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               await api.call('admin.product.media.attach', {
                 params,
                 version: current.version,
-                body: { assetId: asset.id, alt: text(d, 'alt') },
+                body: { assetId: asset.id, alt: text(d, 'alt'), presentationPreset },
               });
               await refresh();
               setPending(null);
@@ -2046,6 +2130,18 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               required
             />
             <Field name="alt" label="متن جایگزین تصویر" />
+            <label>
+              قالب نمایش تصویر
+              <select name="presentationPreset" defaultValue="auto">
+                <option value="auto">خودکار</option>
+                <option value="tall">بطری بلند</option>
+                <option value="jar">کاسه / جار</option>
+                <option value="tube">تیوب</option>
+                <option value="spray">اسپری</option>
+                <option value="box">جعبه</option>
+                <option value="wide">محصول عریض</option>
+              </select>
+            </label>
           </ActionForm>
         )}
         {pending && (
@@ -2072,7 +2168,11 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 await api.call('admin.product.media.attach', {
                   params,
                   version: current.version,
-                  body: { assetId: asset.id, alt: pending.alt },
+                  body: {
+                    assetId: asset.id,
+                    alt: pending.alt,
+                    presentationPreset: pending.presentationPreset,
+                  },
                 });
                 await refresh();
                 setPending(null);

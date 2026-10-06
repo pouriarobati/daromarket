@@ -46,9 +46,29 @@
 }
 .media-preview {
   display: block;
-  max-width: 12rem;
-  height: auto;
-  border-radius: 4px;
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  padding: var(--admin-media-preview-padding, 0.8rem);
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+  object-position: center;
+}
+
+.media-preview[data-media-preset='tall'],
+.media-preview[data-media-preset='tube'],
+.media-preview[data-media-preset='spray'] {
+  --admin-media-preview-padding: 0.5rem;
+}
+
+.media-preview[data-media-preset='jar'],
+.media-preview[data-media-preset='wide'] {
+  --admin-media-preview-padding: 1.2rem;
+}
+
+.media-preview[data-media-preset='box'] {
+  --admin-media-preview-padding: 0.9rem;
 }
 
 /* Homepage builder */

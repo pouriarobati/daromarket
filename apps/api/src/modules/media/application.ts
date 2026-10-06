@@ -20,7 +20,7 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 
-export const mediaProfile = 'product-image-v1';
+export const mediaProfile = 'product-image-v2';
 const maximumBytes = 10485760;
 export function detectImage(bytes: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' {
   if (bytes.length > maximumBytes || bytes.length < 12) throw new DomainError('ValidationError');
@@ -126,6 +126,60 @@ export async function getMedia(
   );
   return { ...row, manifest: row.state === 'ready' ? await mediaView(tx, id, origin) : null };
 }
+export async function requestReprocess(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+): Promise<Schemas['Pending']> {
+  const row = requiredRow(
+    (
+      await sql<{
+        version: string;
+        state: string;
+        source_version: string | null;
+      }>`select version,state,source_version from media_asset where id=${id} for update`.execute(tx)
+    ).rows[0],
+  );
+  requireVersion(row.version, expected);
+  if (row.state !== 'ready' || !row.source_version) throw new DomainError('InvalidStateTransition');
+
+  const current = (
+    await sql<{ state: string }>`select state from media_processing_attempt
+      where asset_id=${id} and source_version=${row.source_version} and profile_version=${mediaProfile}`.execute(
+      tx,
+    )
+  ).rows[0];
+  if (current?.state === 'completed')
+    return {
+      operationId: actor.operationId,
+      resourceId: id,
+      state: 'ready',
+      statusUrl: '/api/v1/admin/media/' + id,
+    };
+  if (current) throw new DomainError('RequestInProgress');
+
+  const version = (BigInt(row.version) + 1n).toString();
+  await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
+    values(${randomUUID()},${id},${row.source_version},${mediaProfile},'pending',0)`.execute(tx);
+  await sql`update media_asset set state='quarantined',version=${version},updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+    tx,
+  );
+  await appendEvent(tx, actor, 'media.processing.requested.v1', 'MediaAsset', id, version, {
+    assetId: id,
+    assetVersion: version,
+    pinnedSourceVersion: row.source_version,
+    profileVersion: mediaProfile,
+  });
+  await audit(tx, actor, 'media.reprocess', 'MediaAsset', id, ['profile_version', 'state']);
+  return {
+    operationId: actor.operationId,
+    resourceId: id,
+    state: 'quarantined',
+    statusUrl: '/api/v1/admin/media/' + id,
+  };
+}
+
 export async function requireReady(tx: TransactionContext, id: string): Promise<void> {
   const row = requiredRow(
     (
@@ -376,16 +430,28 @@ export function mediaApplication(
         height: number;
         mime: string;
       }> = [];
-      const widths = [...new Set([320, 640, 960, 1280].map((w) => Math.min(w, meta.width)))];
+      const widths = [320, 640, 960, 1280];
       for (const width of widths)
-        for (const format of [
-          'webp',
-          row.expected_type === 'image/jpeg' ? 'jpeg' : 'png',
-        ] as const) {
+        for (const format of ['webp', 'jpeg'] as const) {
+          const inner = Math.round(width * 0.84);
           const result = await sharp(bytes, { limitInputPixels: 40000000, failOn: 'warning' })
             .rotate()
-            .resize({ width, withoutEnlargement: true })
-            .toFormat(format)
+            .trim({ threshold: 14 })
+            .resize({
+              width: inner,
+              height: inner,
+              fit: 'contain',
+              background: '#ffffff',
+            })
+            .extend({
+              top: Math.floor((width - inner) / 2),
+              bottom: Math.ceil((width - inner) / 2),
+              left: Math.floor((width - inner) / 2),
+              right: Math.ceil((width - inner) / 2),
+              background: '#ffffff',
+            })
+            .flatten({ background: '#ffffff' })
+            .toFormat(format, format === 'jpeg' ? { quality: 90 } : { quality: 88 })
             .timeout({ seconds: 10 })
             .toBuffer({ resolveWithObject: true })
             .catch(() => {

@@ -208,6 +208,8 @@
 
 .cart-quantity__value {
   display: grid;
+  font-family: var(--font-numeric);
+  font-feature-settings: 'tnum' 1;
   min-inline-size: 2.75rem;
   place-items: center;
   border-inline: var(--border-width) solid var(--color-border);
@@ -619,6 +621,8 @@
 }
 
 .checkout-form__amount strong {
+  font-family: var(--font-numeric);
+  font-feature-settings: 'tnum' 1;
   color: var(--color-brand-strong);
   font-size: var(--type-label);
   font-variant-numeric: tabular-nums;

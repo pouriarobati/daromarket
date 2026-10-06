@@ -9,6 +9,7 @@
   --font-body: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
+  --font-numeric: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --weight-regular: 400;

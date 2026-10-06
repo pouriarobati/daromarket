@@ -36,6 +36,7 @@ import {
   mediaViews,
   retireMedia,
   lockAsset,
+  requestReprocess,
   requireReady,
 } from '../modules/media/application.js';
 import { lockDiscovery, publicProductChanged, refreshProduct } from '../workflows/publication.js';
@@ -1185,6 +1186,8 @@ export function registerCommerce(
         await productMedia.assertNoMediaReferences(tx, id);
         return { body: await retireMedia(tx, actor, id, expected, input('Reason').reason) };
       }
+      case 'admin.media.reprocess':
+        return { body: await requestReprocess(tx, actor, id, expected) };
       case 'admin.media.retry': {
         const asset = await getMedia(tx, id, security.mediaOrigin);
         requireVersion(asset.version, expected);
@@ -1230,6 +1233,7 @@ export function registerCommerce(
           : op.endsWith('primary')
             ? 'primary'
             : 'detach';
+        const patch = action === 'alt' ? input('MediaUsagePatch') : null;
         const result = await productMedia.changeUsage(
           tx,
           actor,
@@ -1237,8 +1241,9 @@ export function registerCommerce(
           usageId,
           expected,
           action,
-          action === 'alt' ? input('MediaUsagePatch').alt : '',
+          patch?.alt ?? '',
           security.mediaOrigin,
+          patch?.presentationPreset,
         );
         await changed(id, ['media']);
         return result;

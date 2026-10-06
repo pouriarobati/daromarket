@@ -20,7 +20,8 @@ export async function usage(
         position: number;
         is_primary: boolean;
         alt_text: string;
-      }>`select id,version,product_id,media_asset_id,position,is_primary,alt_text from product_media where id=${id}`.execute(
+        presentation_preset: Schemas['MediaPresentationPreset'];
+      }>`select id,version,product_id,media_asset_id,position,is_primary,alt_text,presentation_preset from product_media where id=${id}`.execute(
         tx,
       )
     ).rows[0],
@@ -33,6 +34,7 @@ export async function usage(
     position: r.position,
     isPrimary: r.is_primary,
     alt: r.alt_text,
+    presentationPreset: r.presentation_preset,
     media: await mediaView(tx, r.media_asset_id, origin, r.alt_text),
   };
 }
@@ -72,7 +74,7 @@ export async function attach(
     )
   ).rows[0]!.n;
   if (position >= 100) throw new DomainError('Conflict');
-  await sql`insert into product_media(id,product_id,media_asset_id,position,is_primary,alt_text,attached_by) values(${usageId},${id},${input.assetId},${position},false,${input.alt},${actor.principalId})`.execute(
+  await sql`insert into product_media(id,product_id,media_asset_id,position,is_primary,alt_text,presentation_preset,attached_by) values(${usageId},${id},${input.assetId},${position},false,${input.alt},${input.presentationPreset ?? 'auto'},${actor.principalId})`.execute(
     tx,
   );
   const ownerVersion = await bumpProduct(tx, actor, id);
@@ -88,6 +90,7 @@ export async function changeUsage(
   action: 'primary' | 'detach' | 'alt',
   alt: string,
   origin: string,
+  presentationPreset?: Schemas['MediaPresentationPreset'],
 ): Promise<{ body: Schemas['MediaUsage'] | Schemas['Command']; ownerVersion: string }> {
   const product = await lockProduct(tx, id);
   requireVersion(product.version, expected);
@@ -100,7 +103,7 @@ export async function changeUsage(
       tx,
     );
   } else if (action === 'alt')
-    await sql`update product_media set alt_text=${alt},version=version+1,updated_at=now() where id=${usageId}`.execute(
+    await sql`update product_media set alt_text=${alt},presentation_preset=${presentationPreset ?? before.presentationPreset},version=version+1,updated_at=now() where id=${usageId}`.execute(
       tx,
     );
   else {
@@ -167,7 +170,14 @@ export async function mediaRefs(
   tx: TransactionContext,
   productIds: string[],
 ): Promise<
-  Array<{ productId: string; assetId: string; alt: string; isPrimary: boolean; position: number }>
+  Array<{
+    productId: string;
+    assetId: string;
+    alt: string;
+    isPrimary: boolean;
+    position: number;
+    presentationPreset: Schemas['MediaPresentationPreset'];
+  }>
 > {
   return productIds.length
     ? (
@@ -177,7 +187,8 @@ export async function mediaRefs(
           alt: string;
           isPrimary: boolean;
           position: number;
-        }>`select product_id as "productId",media_asset_id as "assetId",alt_text as alt,is_primary as "isPrimary",position
+          presentationPreset: Schemas['MediaPresentationPreset'];
+        }>`select product_id as "productId",media_asset_id as "assetId",alt_text as alt,is_primary as "isPrimary",position,presentation_preset as "presentationPreset"
     from product_media where product_id in (${sql.join(productIds)}) order by is_primary desc,position,id`.execute(
           tx,
         )
