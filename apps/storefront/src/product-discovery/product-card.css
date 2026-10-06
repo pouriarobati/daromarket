@@ -71,7 +71,7 @@
   min-inline-size: 0;
   overflow: hidden;
   border-radius: calc(var(--radius-card) - 0.25rem);
-  background: var(--color-surface);
+  background: var(--color-product-media-canvas);
 }
 
 .product-card__picture,
@@ -82,13 +82,13 @@
   margin: 0;
   place-items: center;
   overflow: hidden;
-  background: var(--color-surface);
+  background: var(--color-product-media-canvas);
 }
 
 .product-card__picture img {
   inline-size: 100%;
   block-size: 100%;
-  padding: clamp(0.8rem, 6.5%, 1.15rem);
+  padding: 0.25rem;
   object-fit: contain;
   object-position: center;
   transition:
@@ -170,10 +170,12 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   color: var(--color-text-primary);
+  font-family: var(--font-numeric);
   font-size: var(--type-price-card);
   font-weight: var(--weight-strong);
   line-height: var(--type-price-line-height);
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
 }
 
 .product-card__price strong small {
@@ -198,8 +200,10 @@
 .product-card__base-price {
   inline-size: fit-content;
   color: var(--color-text-muted);
+  font-family: var(--font-numeric);
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
   line-height: 1.6;
   text-decoration-thickness: 1px;
 }
@@ -244,8 +248,10 @@
 .product-card__promotion-overlay strong {
   padding-inline-start: 0.3rem;
   border-inline-start: 1px solid rgb(255 255 255 / 38%);
+  font-family: var(--font-numeric);
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
   white-space: nowrap;
 }
 
