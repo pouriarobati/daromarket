@@ -16,6 +16,11 @@ function toman(irr: string | null): string {
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
 }
 
+function shippingIcon(media: ShippingOption['icon']): string | null {
+  if (!media) return null;
+  return [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+}
+
 function quoteStatus(status: Attempt['quote']['status']): string {
   if (status === 'delivery_unresolved') return 'در انتظار انتخاب روش ارسال';
   if (status === 'ready') return 'آماده ثبت سفارش';
@@ -259,9 +264,23 @@ export function CheckoutSummary({ id }: { id: string }) {
                       .finally(() => setBusy(false));
                   }}
                 >
-                  <b>{option.name}</b>
-                  <span>
-                    {toman(option.amountIrr)} · {option.etaMinDays} تا {option.etaMaxDays} روز
+                  <span className="checkout-summary__shipping-icon" aria-hidden="true">
+                    {shippingIcon(option.icon) ? (
+                      <img src={shippingIcon(option.icon)!} alt="" />
+                    ) : (
+                      <span>🚚</span>
+                    )}
+                  </span>
+                  <span className="checkout-summary__shipping-content">
+                    <b>{option.name}</b>
+                    {option.description && (
+                      <span className="checkout-summary__shipping-description">
+                        {option.description}
+                      </span>
+                    )}
+                    <span className="checkout-summary__shipping-meta">
+                      {toman(option.amountIrr)} · {option.etaMinDays} تا {option.etaMaxDays} روز
+                    </span>
                   </span>
                 </button>
               ))}
@@ -275,6 +294,11 @@ export function CheckoutSummary({ id }: { id: string }) {
       ) : (
         <div className="ui-feedback ui-feedback--success">
           روش ارسال: <b>{attempt.quote.shippingMethodName}</b>
+          {attempt.quote.shippingMethodDescription && (
+            <span className="checkout-summary__selected-shipping-description">
+              {' · ' + attempt.quote.shippingMethodDescription}
+            </span>
+          )}
           {attempt.quote.shippingEtaMinDays !== null &&
             attempt.quote.shippingEtaMaxDays !== null &&
             ' · ' +

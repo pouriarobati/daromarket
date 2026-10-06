@@ -5026,6 +5026,7 @@ export interface components {
             shippingMethodName: string | null;
             shippingEtaMinDays: number | null;
             shippingEtaMaxDays: number | null;
+            shippingMethodDescription: string | null;
         };
         CheckoutStartWrite: {
             cartQuoteFingerprint: string;
@@ -5244,6 +5245,9 @@ export interface components {
             etaMaxDays: number;
             amountIrr: string;
             freeOverIrr: string | null;
+            description: string | null;
+            icon: components["schemas"]["MediaView"] | null;
+            sortOrder: number;
         };
         ShippingOptionPage: {
             items: components["schemas"]["ShippingOptionView"][];
@@ -5278,6 +5282,10 @@ export interface components {
             freeOverIrr: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
+            methodDescription: string | null;
+            methodIconMediaAssetId: string | null;
+            methodIcon: components["schemas"]["MediaView"] | null;
+            sortOrder: number;
         };
         ShippingRulePage: {
             items: components["schemas"]["ShippingRuleView"][];
@@ -5295,6 +5303,9 @@ export interface components {
             freeOverIrr: string | null;
             /** @enum {string} */
             status: "active" | "inactive";
+            methodDescription?: string | null;
+            methodIconMediaAssetId?: string | null;
+            sortOrder?: number;
         };
         ShipmentView: {
             /** Format: uuid */

@@ -52,6 +52,7 @@ export interface ShippingSelectionSnapshot {
   methodId: string;
   methodCode: string;
   methodName: string;
+  methodDescription: string | null;
   etaMinDays: number;
   etaMaxDays: number;
 }
@@ -111,7 +112,7 @@ export async function resolveCheckoutDelivery(
     insert into checkout_quote(
       id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
       shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,
-      shipping_rate_id,shipping_method_code,shipping_method_name,
+      shipping_rate_id,shipping_method_code,shipping_method_name,shipping_method_description,
       shipping_eta_min_days,shipping_eta_max_days,
       policy_version,evaluated_at,expires_at
     ) values(
@@ -119,7 +120,7 @@ export async function resolveCheckoutDelivery(
       ${subtotal.toString()},${discount.toString()},${shipping.toString()},${tax.toString()},
       ${total.toString()},${current.quote_fingerprint},${current.address_fingerprint},
       ${selection?.rateId ?? null},${selection?.methodCode ?? null},${selection?.methodName ?? null},
-      ${selection?.etaMinDays ?? null},${selection?.etaMaxDays ?? null},
+      ${selection?.methodDescription ?? null},${selection?.etaMinDays ?? null},${selection?.etaMaxDays ?? null},
       'checkout-quote-v1',${now},${expiresAt}
     )
   `.execute(tx);
@@ -290,6 +291,7 @@ export type OrderCheckoutQuote = {
   expiresAt: Date;
   shippingMethodCode: string | null;
   shippingMethodName: string | null;
+  shippingMethodDescription: string | null;
   shippingEtaMinDays: number | null;
   shippingEtaMaxDays: number | null;
 };
@@ -366,9 +368,10 @@ export async function getOrderCheckoutQuote(
       expires_at: Date;
       shipping_method_code: string | null;
       shipping_method_name: string | null;
+      shipping_method_description: string | null;
       shipping_eta_min_days: number | null;
       shipping_eta_max_days: number | null;
-    }>`select id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days from checkout_quote where id=${quoteId}`.execute(
+    }>`select id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,shipping_method_description,shipping_eta_min_days,shipping_eta_max_days from checkout_quote where id=${quoteId}`.execute(
       tx,
     )
   ).rows[0];
@@ -385,6 +388,7 @@ export async function getOrderCheckoutQuote(
     expiresAt: row.expires_at,
     shippingMethodCode: row.shipping_method_code,
     shippingMethodName: row.shipping_method_name,
+    shippingMethodDescription: row.shipping_method_description,
     shippingEtaMinDays: row.shipping_eta_min_days,
     shippingEtaMaxDays: row.shipping_eta_max_days,
   };
@@ -464,6 +468,7 @@ type QuoteRow = {
   expires_at: Date;
   shipping_method_code: string | null;
   shipping_method_name: string | null;
+  shipping_method_description: string | null;
   shipping_eta_min_days: number | null;
   shipping_eta_max_days: number | null;
 };
@@ -485,7 +490,7 @@ export async function getCheckout(
   const quote = (
     await sql<QuoteRow>`select id,status,subtotal_irr::text,discount_irr::text,
       shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,
-      evaluated_at,expires_at,shipping_method_code,shipping_method_name,
+      evaluated_at,expires_at,shipping_method_code,shipping_method_name,shipping_method_description,
       shipping_eta_min_days,shipping_eta_max_days
       from checkout_quote where id=${attempt.quote_id}`.execute(tx)
   ).rows[0];
@@ -546,6 +551,7 @@ export async function getCheckout(
       expiresAt: quote.expires_at.toISOString(),
       shippingMethodCode: quote.shipping_method_code,
       shippingMethodName: quote.shipping_method_name,
+      shippingMethodDescription: quote.shipping_method_description,
       shippingEtaMinDays: quote.shipping_eta_min_days,
       shippingEtaMaxDays: quote.shipping_eta_max_days,
       issues: quote.status === 'delivery_unresolved' ? ['delivery_unresolved'] : [],

@@ -31,6 +31,7 @@ export type CheckoutOrderWrite = {
   postalCode: string | null;
   shippingMethodCode: string;
   shippingMethodName: string;
+  shippingMethodDescription: string | null;
   shippingEtaMinDays: number;
   shippingEtaMaxDays: number;
 };
@@ -51,7 +52,7 @@ export async function createCheckoutOrder(
   input: CheckoutOrderWrite,
   lines: CheckoutOrderLineWrite[],
 ): Promise<void> {
-  await sql`insert into commerce_order(id,order_number,customer_id,customer_name,customer_phone,customer_email,status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,shipping_eta_min_days,shipping_eta_max_days) values(${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},${input.shippingMethodCode},${input.shippingMethodName},${input.shippingEtaMinDays},${input.shippingEtaMaxDays})`.execute(
+  await sql`insert into commerce_order(id,order_number,customer_id,customer_name,customer_phone,customer_email,status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,shipping_method_description,shipping_eta_min_days,shipping_eta_max_days) values(${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},${input.shippingMethodCode},${input.shippingMethodName},${input.shippingMethodDescription},${input.shippingEtaMinDays},${input.shippingEtaMaxDays})`.execute(
     tx,
   );
   for (const line of lines)

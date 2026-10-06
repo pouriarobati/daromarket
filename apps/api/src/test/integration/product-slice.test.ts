@@ -1700,8 +1700,13 @@ await test(
         values(${randomUUID()},${shippingZoneId},'تهران','تهران')
       `.execute(db);
       await sql`
-        insert into shipping_method(id,code,name,tracking_enabled,eta_min_days,eta_max_days)
-        values(${shippingMethodId},${'integration-' + suffix},'ارسال تست',true,1,2)
+        insert into shipping_method(
+          id,code,name,description,icon_media_asset_id,sort_order,
+          tracking_enabled,eta_min_days,eta_max_days
+        ) values(
+          ${shippingMethodId},${'integration-' + suffix},'ارسال تست',
+          'تحویل تستی با توضیح قابل مدیریت',${upload.assetId},7,true,1,2
+        )
       `.execute(db);
       await sql`
         insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
@@ -1712,10 +1717,13 @@ await test(
         'GET',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
       );
-      assert.ok(
-        shippingOptions.items.some((option) => option.rateId === shippingRateId),
-        'newly configured shipping rate is available',
+      const configuredShipping = shippingOptions.items.find(
+        (option) => option.rateId === shippingRateId,
       );
+      assert.ok(configuredShipping, 'newly configured shipping rate is available');
+      assert.equal(configuredShipping.description, 'تحویل تستی با توضیح قابل مدیریت');
+      assert.equal(configuredShipping.icon?.assetId, upload.assetId);
+      assert.equal(configuredShipping.sortOrder, 7);
       const selectionResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
@@ -1732,6 +1740,10 @@ await test(
       );
       assert.equal(readyCheckout.quote.status, 'ready');
       assert.equal(readyCheckout.quote.shippingMethodCode, 'integration-' + suffix);
+      assert.equal(
+        readyCheckout.quote.shippingMethodDescription,
+        'تحویل تستی با توضیح قابل مدیریت',
+      );
       await sql`update promotion_campaign set status='retired',retired_at=now() where id=${campaignId}`.execute(
         db,
       );
@@ -1764,6 +1776,14 @@ await test(
       assert.equal(orderCreated.paymentStatus, 'unpaid');
       assert.equal(orderCreated.totalIrr, checkoutAttempt.quote.subtotalIrr);
       assert.equal(orderCreated.totalIrr, expectedPromotion.effectiveSelling.minor);
+      const orderShippingSnapshot = (
+        await sql<{ description: string | null; shipping: string }>`
+          select shipping_method_description description,shipping_irr::text shipping
+          from commerce_order where id=${orderCreated.orderId}
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(orderShippingSnapshot.description, 'تحویل تستی با توضیح قابل مدیریت');
+      assert.equal(orderShippingSnapshot.shipping, configuredShipping.amountIrr);
       const replay = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/order',

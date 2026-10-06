@@ -4,6 +4,7 @@ import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import * as checkout from '../checkout/application.js';
+import { mediaViews } from '../media/application.js';
 
 type RuleRow = {
   rate_id: string;
@@ -14,6 +15,9 @@ type RuleRow = {
   method_id: string;
   method_code: string;
   method_name: string;
+  method_description: string | null;
+  method_icon_media_asset_id: string | null;
+  method_sort_order: number;
   tracking_enabled: boolean;
   eta_min_days: number;
   eta_max_days: number;
@@ -21,8 +25,7 @@ type RuleRow = {
   free_over_irr: string | null;
   status: 'active' | 'inactive';
 };
-
-function ruleView(row: RuleRow): Schemas['ShippingRuleView'] {
+function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['ShippingRuleView'] {
   return {
     rateId: row.rate_id,
     zoneId: row.zone_id,
@@ -32,6 +35,10 @@ function ruleView(row: RuleRow): Schemas['ShippingRuleView'] {
     methodId: row.method_id,
     methodCode: row.method_code,
     methodName: row.method_name,
+    methodDescription: row.method_description,
+    methodIconMediaAssetId: row.method_icon_media_asset_id,
+    methodIcon: icon,
+    sortOrder: row.method_sort_order,
     trackingEnabled: row.tracking_enabled,
     etaMinDays: row.eta_min_days,
     etaMaxDays: row.eta_max_days,
@@ -40,36 +47,85 @@ function ruleView(row: RuleRow): Schemas['ShippingRuleView'] {
     status: row.status,
   };
 }
-
-export async function listRules(tx: TransactionContext): Promise<Schemas['ShippingRulePage']> {
+async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> {
+  return (
+    await sql<{
+      ready: boolean;
+    }>`select exists(select 1 from media_asset where id=${id} and state='ready') ready`.execute(tx)
+  ).rows[0]!.ready;
+}
+async function replaceMethodIconHold(
+  tx: TransactionContext,
+  methodId: string,
+  before: string | null,
+  after: string | null,
+): Promise<void> {
+  if (before === after) return;
+  if (before)
+    await sql`delete from media_retention_hold where asset_id=${before} and owner_type='shipping_method' and owner_id=${methodId}`.execute(
+      tx,
+    );
+  if (after)
+    await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+    values(${randomUUID()},${after},'shipping_method',${methodId},'shipping.method.icon')
+    on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
+}
+export async function listRules(
+  tx: TransactionContext,
+  origin: string,
+): Promise<Schemas['ShippingRulePage']> {
   const rows = (
     await sql<RuleRow>`
-      select r.id rate_id,z.id zone_id,z.name zone_name,l.province,l.city,
-        m.id method_id,m.code method_code,m.name method_name,m.tracking_enabled,
-        m.eta_min_days,m.eta_max_days,r.amount_irr::text,r.free_over_irr::text,r.status
-      from shipping_rate r
-      join shipping_zone z on z.id=r.zone_id
-      join shipping_method m on m.id=r.method_id
+    select r.id rate_id,z.id zone_id,z.name zone_name,l.province,l.city,
+      m.id method_id,m.code method_code,m.name method_name,m.description method_description,
+      m.icon_media_asset_id method_icon_media_asset_id,m.sort_order method_sort_order,
+      m.tracking_enabled,m.eta_min_days,m.eta_max_days,r.amount_irr::text,r.free_over_irr::text,r.status
+    from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
       join shipping_zone_location l on l.zone_id=z.id
-      order by z.name,m.name,l.province,l.city nulls first
-    `.execute(tx)
+    order by m.sort_order,z.name,m.name,l.province,l.city nulls first`.execute(tx)
   ).rows;
-  return { items: rows.map(ruleView) };
+  const icons = await mediaViews(
+    tx,
+    [
+      ...new Set(
+        rows.flatMap((r) => (r.method_icon_media_asset_id ? [r.method_icon_media_asset_id] : [])),
+      ),
+    ],
+    origin,
+  );
+  return {
+    items: rows.map((r) =>
+      ruleView(
+        r,
+        r.method_icon_media_asset_id ? (icons.get(r.method_icon_media_asset_id) ?? null) : null,
+      ),
+    ),
+  };
 }
+
 export async function upsertRule(
   tx: TransactionContext,
   actor: Actor,
   input: Schemas['ShippingRuleWrite'],
+  origin: string,
 ): Promise<Schemas['ShippingRuleView']> {
-  const zoneName = input.zoneName.trim();
-  const province = input.province.trim();
-  const city = input.city?.trim() || null;
-  const methodCode = input.methodCode.trim().toLowerCase();
-  const methodName = input.methodName.trim();
+  const zoneName = input.zoneName.trim(),
+    province = input.province.trim(),
+    city = input.city?.trim() || null;
+  const methodCode = input.methodCode.trim().toLowerCase(),
+    methodName = input.methodName.trim();
+  const requestedDescription =
+    input.methodDescription === undefined ? undefined : input.methodDescription?.trim() || null;
   if (!zoneName || !province || !methodName || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(methodCode))
     throw new DomainError('ValidationError');
+  if (requestedDescription && requestedDescription.length > 1000)
+    throw new DomainError('ValidationError');
   if (input.etaMaxDays < input.etaMinDays) throw new DomainError('ValidationError');
-
+  if (
+    input.sortOrder !== undefined &&
+    (!Number.isInteger(input.sortOrder) || input.sortOrder < 0 || input.sortOrder > 10000)
+  )
+    throw new DomainError('ValidationError');
   let zoneId = (
     await sql<{
       id: string;
@@ -79,62 +135,60 @@ export async function upsertRule(
     zoneId = randomUUID();
     await sql`insert into shipping_zone(id,name) values(${zoneId},${zoneName})`.execute(tx);
   }
-  await sql`
-    insert into shipping_zone_location(id,zone_id,province,city)
-    values(${randomUUID()},${zoneId},${province},${city})
-    on conflict do nothing
-  `.execute(tx);
-  let methodId = (
+  await sql`insert into shipping_zone_location(id,zone_id,province,city) values(${randomUUID()},${zoneId},${province},${city}) on conflict do nothing`.execute(
+    tx,
+  );
+  const existing = (
     await sql<{
       id: string;
-    }>`select id from shipping_method where code=${methodCode} for update`.execute(tx)
-  ).rows[0]?.id;
+      description: string | null;
+      icon_media_asset_id: string | null;
+      sort_order: number;
+    }>`
+    select id,description,icon_media_asset_id,sort_order from shipping_method where code=${methodCode} for update`.execute(
+      tx,
+    )
+  ).rows[0];
+  let methodId = existing?.id;
+  const previousIcon = existing?.icon_media_asset_id ?? null;
+  const nextIcon =
+    input.methodIconMediaAssetId === undefined ? previousIcon : input.methodIconMediaAssetId;
+  const nextDescription =
+    requestedDescription === undefined ? (existing?.description ?? null) : requestedDescription;
+  const nextSortOrder = input.sortOrder ?? existing?.sort_order ?? 0;
+  if (nextIcon && !(await mediaReady(tx, nextIcon))) throw new DomainError('MediaNotReady');
   if (!methodId) {
     methodId = randomUUID();
-    await sql`
-      insert into shipping_method(
-        id,code,name,tracking_enabled,eta_min_days,eta_max_days
-      ) values(
-        ${methodId},${methodCode},${methodName},${input.trackingEnabled},
-        ${input.etaMinDays},${input.etaMaxDays}
-      )
-    `.execute(tx);
+    await sql`insert into shipping_method(id,code,name,description,icon_media_asset_id,sort_order,tracking_enabled,eta_min_days,eta_max_days)
+      values(${methodId},${methodCode},${methodName},${nextDescription},${nextIcon},${nextSortOrder},${input.trackingEnabled},${input.etaMinDays},${input.etaMaxDays})`.execute(
+      tx,
+    );
   } else {
-    await sql`
-      update shipping_method
-      set name=${methodName},tracking_enabled=${input.trackingEnabled},
-        eta_min_days=${input.etaMinDays},eta_max_days=${input.etaMaxDays},
-        status='active',updated_at=now()
-      where id=${methodId}
-    `.execute(tx);
+    await sql`update shipping_method set name=${methodName},description=${nextDescription},icon_media_asset_id=${nextIcon},sort_order=${nextSortOrder},
+      tracking_enabled=${input.trackingEnabled},eta_min_days=${input.etaMinDays},eta_max_days=${input.etaMaxDays},status='active',updated_at=now() where id=${methodId}`.execute(
+      tx,
+    );
   }
-
+  await replaceMethodIconHold(tx, methodId, previousIcon, nextIcon);
   const rateId = (
-    await sql<{ id: string }>`
-      insert into shipping_rate(
-        id,zone_id,method_id,amount_irr,free_over_irr,status
-      ) values(
-        ${randomUUID()},${zoneId},${methodId},${input.amountIrr},
-        ${input.freeOverIrr},${input.status}
-      )
-      on conflict(zone_id,method_id) do update
-      set amount_irr=excluded.amount_irr,free_over_irr=excluded.free_over_irr,
-        status=excluded.status,updated_at=now()
-      returning id
-    `.execute(tx)
+    await sql<{
+      id: string;
+    }>`insert into shipping_rate(id,zone_id,method_id,amount_irr,free_over_irr,status)
+    values(${randomUUID()},${zoneId},${methodId},${input.amountIrr},${input.freeOverIrr},${input.status})
+    on conflict(zone_id,method_id) do update set amount_irr=excluded.amount_irr,free_over_irr=excluded.free_over_irr,status=excluded.status,updated_at=now()
+    returning id`.execute(tx)
   ).rows[0]!.id;
-
   await audit(
     tx,
     actor,
     'shipping.rule.upsert',
     'ShippingRate',
     rateId,
-    ['rule'],
+    ['rule', 'method.presentation'],
     'Shipping config',
   );
-  const rule = (await listRules(tx)).items.find(
-    (item) => item.rateId === rateId && item.province === province && item.city === city,
+  const rule = (await listRules(tx, origin)).items.find(
+    (i) => i.rateId === rateId && i.province === province && i.city === city,
   );
   if (!rule) throw new DomainError('ResourceNotFound');
   return rule;
@@ -145,6 +199,9 @@ type OptionRow = {
   method_id: string;
   method_code: string;
   method_name: string;
+  method_description: string | null;
+  method_icon_media_asset_id: string | null;
+  method_sort_order: number;
   tracking_enabled: boolean;
   eta_min_days: number;
   eta_max_days: number;
@@ -157,34 +214,35 @@ async function optionRows(
   city: string,
 ): Promise<OptionRow[]> {
   return (
-    await sql<OptionRow>`
-      select distinct on (r.id)
-        r.id rate_id,m.id method_id,m.code method_code,m.name method_name,
-        m.tracking_enabled,m.eta_min_days,m.eta_max_days,
-        r.amount_irr::text,r.free_over_irr::text
-      from shipping_rate r
-      join shipping_zone z on z.id=r.zone_id
-      join shipping_method m on m.id=r.method_id
-      join shipping_zone_location l on l.zone_id=z.id
-      where z.status='active' and m.status='active' and r.status='active'
-        and l.province=${province}
-        and (l.city is null or l.city=${city})
-        and (r.valid_from is null or r.valid_from<=now())
-        and (r.valid_to is null or r.valid_to>now())
+    await sql<OptionRow>`select rate_id,method_id,method_code,method_name,method_description,method_icon_media_asset_id,
+    method_sort_order,tracking_enabled,eta_min_days,eta_max_days,amount_irr,free_over_irr from (
+      select distinct on (r.id) r.id rate_id,m.id method_id,m.code method_code,m.name method_name,m.description method_description,
+        m.icon_media_asset_id method_icon_media_asset_id,m.sort_order method_sort_order,m.tracking_enabled,m.eta_min_days,m.eta_max_days,
+        r.amount_irr::text amount_irr,r.free_over_irr::text free_over_irr
+      from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
+        join shipping_zone_location l on l.zone_id=z.id
+      where z.status='active' and m.status='active' and r.status='active' and l.province=${province} and (l.city is null or l.city=${city})
+        and (r.valid_from is null or r.valid_from<=now()) and (r.valid_to is null or r.valid_to>now())
       order by r.id,(l.city is not null) desc
-    `.execute(tx)
+    ) eligible order by method_sort_order,method_name,rate_id`.execute(tx)
   ).rows;
 }
-
-function optionView(row: OptionRow, subtotalIrr: string): Schemas['ShippingOptionView'] {
-  const subtotal = BigInt(subtotalIrr);
-  const freeOver = row.free_over_irr === null ? null : BigInt(row.free_over_irr);
+function optionView(
+  row: OptionRow,
+  subtotalIrr: string,
+  icon: Schemas['MediaView'] | null,
+): Schemas['ShippingOptionView'] {
+  const subtotal = BigInt(subtotalIrr),
+    freeOver = row.free_over_irr === null ? null : BigInt(row.free_over_irr);
   const amount = freeOver !== null && subtotal >= freeOver ? 0n : BigInt(row.amount_irr);
   return {
     rateId: row.rate_id,
     methodId: row.method_id,
     code: row.method_code,
     name: row.method_name,
+    description: row.method_description,
+    icon,
+    sortOrder: row.method_sort_order,
     trackingEnabled: row.tracking_enabled,
     etaMinDays: row.eta_min_days,
     etaMaxDays: row.eta_max_days,
@@ -192,18 +250,41 @@ function optionView(row: OptionRow, subtotalIrr: string): Schemas['ShippingOptio
     freeOverIrr: row.free_over_irr === null ? null : String(row.free_over_irr),
   };
 }
-
+async function optionMedia(
+  tx: TransactionContext,
+  rows: OptionRow[],
+  origin: string,
+): Promise<Map<string, Schemas['MediaView']>> {
+  return mediaViews(
+    tx,
+    [
+      ...new Set(
+        rows.flatMap((r) => (r.method_icon_media_asset_id ? [r.method_icon_media_asset_id] : [])),
+      ),
+    ],
+    origin,
+  );
+}
 export async function listOptions(
   tx: TransactionContext,
   key: Buffer,
   token: string,
   attemptId: string,
+  origin: string,
 ): Promise<Schemas['ShippingOptionPage']> {
-  const attempt = await checkout.getCheckout(tx, key, token, attemptId);
-  const rows = await optionRows(tx, attempt.address.province, attempt.address.city);
-  return { items: rows.map((row) => optionView(row, attempt.quote.subtotalIrr)) };
+  const attempt = await checkout.getCheckout(tx, key, token, attemptId),
+    rows = await optionRows(tx, attempt.address.province, attempt.address.city),
+    icons = await optionMedia(tx, rows, origin);
+  return {
+    items: rows.map((r) =>
+      optionView(
+        r,
+        attempt.quote.subtotalIrr,
+        r.method_icon_media_asset_id ? (icons.get(r.method_icon_media_asset_id) ?? null) : null,
+      ),
+    ),
+  };
 }
-
 export async function selectOption(
   tx: TransactionContext,
   key: Buffer,
@@ -212,18 +293,23 @@ export async function selectOption(
   expected: string | undefined,
   rateId: string,
   taxBps: number,
+  origin: string,
 ): Promise<Schemas['ShippingSelectionResult']> {
   const attempt = await checkout.getCheckout(tx, key, token, attemptId);
   requireVersion(attempt.version, expected);
   if (attempt.state !== 'open') throw new DomainError('Conflict', { reasonCode: 'CheckoutClosed' });
-
   const row = (await optionRows(tx, attempt.address.province, attempt.address.city)).find(
-    (item) => item.rate_id === rateId,
+    (i) => i.rate_id === rateId,
   );
   if (!row) throw new DomainError('ResourceNotFound');
-  const option = optionView(row, attempt.quote.subtotalIrr);
-  const taxable = BigInt(attempt.quote.subtotalIrr) - BigInt(attempt.quote.discountIrr);
-  const tax = ((taxable < 0n ? 0n : taxable) * BigInt(taxBps) + 5_000n) / 10_000n;
+  const icons = await optionMedia(tx, [row], origin),
+    option = optionView(
+      row,
+      attempt.quote.subtotalIrr,
+      row.method_icon_media_asset_id ? (icons.get(row.method_icon_media_asset_id) ?? null) : null,
+    );
+  const taxable = BigInt(attempt.quote.subtotalIrr) - BigInt(attempt.quote.discountIrr),
+    tax = ((taxable < 0n ? 0n : taxable) * BigInt(taxBps) + 5000n) / 10000n;
   const resolved = await checkout.resolveCheckoutDelivery(
     tx,
     attemptId,
@@ -234,6 +320,7 @@ export async function selectOption(
       methodId: row.method_id,
       methodCode: row.method_code,
       methodName: row.method_name,
+      methodDescription: row.method_description,
       etaMinDays: row.eta_min_days,
       etaMaxDays: row.eta_max_days,
     },
@@ -245,6 +332,7 @@ export async function selectOption(
     totalIrr: resolved.totalIrr,
   };
 }
+
 type ShipmentRow = {
   id: string;
   version: string;

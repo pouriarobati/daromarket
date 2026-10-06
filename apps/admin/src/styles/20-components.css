@@ -740,3 +740,73 @@ progress {
 .work-queue__item > strong.is-warning {
   color: #b96b12;
 }
+
+/* shipping-method-presentation */
+.shipping-admin__form {
+  margin-block-end: 24px;
+}
+.shipping-admin__form-heading,
+.shipping-admin__method-cell,
+.shipping-admin__media {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shipping-admin__form-heading {
+  justify-content: space-between;
+  margin-block-end: 16px;
+}
+.shipping-admin__form-heading h2,
+.shipping-admin__form-heading p {
+  margin: 0;
+}
+.shipping-admin__description {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.shipping-admin__description textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.shipping-admin__icon-preview,
+.shipping-admin__icon-shell {
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1px solid var(--color-border, #e3e6e8);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+  object-fit: contain;
+}
+.shipping-admin__icon-shell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.shipping-admin__icon-shell img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.shipping-admin__method-cell > span:last-child {
+  display: grid;
+  gap: 4px;
+}
+.shipping-admin__method-cell small,
+.shipping-admin td small {
+  display: block;
+  color: var(--color-text-muted, #687076);
+}
+.shipping-admin__media {
+  align-items: end;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+.shipping-admin__tracking,
+.shipping-admin__remove-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -351,9 +351,16 @@ export function registerCommerce(
           ),
         };
       case 'admin.shipping.rule.list':
-        return { body: await shipping.listRules(tx) };
+        return { body: await shipping.listRules(tx, security.mediaOrigin) };
       case 'admin.shipping.rule.upsert':
-        return { body: await shipping.upsertRule(tx, actor, input('ShippingRuleWrite')) };
+        return {
+          body: await shipping.upsertRule(
+            tx,
+            actor,
+            input('ShippingRuleWrite'),
+            security.mediaOrigin,
+          ),
+        };
       case 'admin.shipment.get':
         return { body: await shipping.getShipment(tx, id) };
       case 'admin.shipment.update':
@@ -1989,6 +1996,7 @@ export function registerCommerce(
                     request.body,
                     signedIn?.customerId ?? null,
                     config.checkout.taxBps,
+                    security.mediaOrigin,
                   );
                 const idempotentResult = await idempotent(
                   tx,
@@ -2058,6 +2066,7 @@ export function registerCommerce(
                       security.key,
                       cartToken,
                       request.params['id']!,
+                      security.mediaOrigin,
                     ),
                   };
                 }

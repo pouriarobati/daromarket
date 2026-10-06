@@ -44181,6 +44181,17 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "shippingMethodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -44198,6 +44209,7 @@ export const document = {
           "lines",
           "shippingMethodCode",
           "shippingMethodName",
+          "shippingMethodDescription",
           "shippingEtaMinDays",
           "shippingEtaMaxDays"
         ]
@@ -45332,6 +45344,32 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
@@ -45343,7 +45381,10 @@ export const document = {
           "etaMinDays",
           "etaMaxDays",
           "amountIrr",
-          "freeOverIrr"
+          "freeOverIrr",
+          "description",
+          "icon",
+          "sortOrder"
         ]
       },
       "ShippingOptionPage": {
@@ -45472,6 +45513,43 @@ export const document = {
               "active",
               "inactive"
             ]
+          },
+          "methodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIconMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIcon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
@@ -45488,7 +45566,11 @@ export const document = {
           "etaMaxDays",
           "amountIrr",
           "freeOverIrr",
-          "status"
+          "status",
+          "methodDescription",
+          "methodIconMediaAssetId",
+          "methodIcon",
+          "sortOrder"
         ]
       },
       "ShippingRulePage": {
@@ -45575,6 +45657,33 @@ export const document = {
               "active",
               "inactive"
             ]
+          },
+          "methodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIconMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [

@@ -81,6 +81,7 @@ export async function createOrderFromCheckout(
       postalCode: attempt.postalCode,
       shippingMethodCode: quote.shippingMethodCode,
       shippingMethodName: quote.shippingMethodName,
+      shippingMethodDescription: quote.shippingMethodDescription,
       shippingEtaMinDays: quote.shippingEtaMinDays,
       shippingEtaMaxDays: quote.shippingEtaMaxDays,
     },

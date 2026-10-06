@@ -17,6 +17,7 @@ export async function executeCartMutation(
   body: unknown,
   customerId: string | null,
   taxBps: number,
+  mediaOrigin: string,
 ) {
   if (op === 'storefront.cart.add')
     return cart.addItem(tx, key, token, expectedVersion, body as Schemas['CartItemWrite']);
@@ -48,6 +49,7 @@ export async function executeCartMutation(
       expectedVersion,
       (body as Schemas['ShippingSelectionWrite']).rateId,
       taxBps,
+      mediaOrigin,
     );
   if (op !== 'storefront.checkout.order') throw new DomainError('ValidationError');
   return createOrderFromCheckout(

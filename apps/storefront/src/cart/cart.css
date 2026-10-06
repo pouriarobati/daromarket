@@ -864,3 +864,50 @@
     border-color: CanvasText;
   }
 }
+
+/* shipping-option-presentation */
+.checkout-summary__shipping-option {
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: right;
+}
+.checkout-summary__shipping-icon {
+  inline-size: 52px;
+  block-size: 52px;
+  flex: 0 0 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-subtle, #f5f6f7);
+  font-size: 24px;
+}
+.checkout-summary__shipping-icon img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.checkout-summary__shipping-content {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.checkout-summary__shipping-description {
+  color: var(--text-muted, #667085);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+.checkout-summary__shipping-meta {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.checkout-summary__selected-shipping-description {
+  font-weight: 400;
+}

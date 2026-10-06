@@ -42555,6 +42555,17 @@
                 "type": "null"
               }
             ]
+          },
+          "shippingMethodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -42572,6 +42583,7 @@
           "lines",
           "shippingMethodCode",
           "shippingMethodName",
+          "shippingMethodDescription",
           "shippingEtaMinDays",
           "shippingEtaMaxDays"
         ]
@@ -43611,6 +43623,32 @@
                 "type": "null"
               }
             ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
@@ -43622,7 +43660,10 @@
           "etaMinDays",
           "etaMaxDays",
           "amountIrr",
-          "freeOverIrr"
+          "freeOverIrr",
+          "description",
+          "icon",
+          "sortOrder"
         ]
       },
       "ShippingOptionPage": {
@@ -43739,6 +43780,43 @@
           "status": {
             "type": "string",
             "enum": ["active", "inactive"]
+          },
+          "methodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIconMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIcon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
@@ -43755,7 +43833,11 @@
           "etaMaxDays",
           "amountIrr",
           "freeOverIrr",
-          "status"
+          "status",
+          "methodDescription",
+          "methodIconMediaAssetId",
+          "methodIcon",
+          "sortOrder"
         ]
       },
       "ShippingRulePage": {
@@ -43837,6 +43919,33 @@
           "status": {
             "type": "string",
             "enum": ["active", "inactive"]
+          },
+          "methodDescription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methodIconMediaAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
