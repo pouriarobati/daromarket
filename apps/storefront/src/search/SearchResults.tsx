@@ -25,7 +25,8 @@ function formatFaInteger(value: number): string {
 function formatTomanFromIrr(value: string | null): string {
   if (!value) return '—';
   return (
-    new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(BigInt(value) / 10n) + ' تومان'
+    new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(BigInt(value) / 10n) +
+    ' تومان'
   );
 }
 

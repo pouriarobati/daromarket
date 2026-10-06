@@ -31,9 +31,7 @@ export function CategoryRankingAdmin({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [activationReason, setActivationReason] = useState(
-    'Ranking snapshot approved in Admin',
-  );
+  const [activationReason, setActivationReason] = useState('Ranking snapshot approved in Admin');
 
   async function refresh() {
     if (!canRead) return;

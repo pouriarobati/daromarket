@@ -17,9 +17,7 @@ export function parseScores(value: string): Score[] {
     if (parts.length !== 2 || !parts[0] || !parts[1])
       throw new Error(`فرمت سطر ${index + 1} معتبر نیست؛ productId,score لازم است.`);
     if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        parts[0],
-      )
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parts[0])
     )
       throw new Error(`Product ID سطر ${index + 1} معتبر نیست.`);
     if (!/^-?[0-9]{1,20}(?:\.[0-9]{1,10})?$/.test(parts[1]))

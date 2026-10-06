@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE category_ranking_revision (
   id uuid PRIMARY KEY,
   category_id uuid NOT NULL REFERENCES category,
@@ -59,11 +61,15 @@ ON CONFLICT(admin_user_id,permission_id) DO NOTHING;
 UPDATE authorization_revision
 SET version=version+1,updated_at=now()
 WHERE scope_code='staff';
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DELETE FROM admin_grant_scope
 WHERE permission_id IN (
   SELECT id FROM permission WHERE code IN ('catalog.ranking.read','catalog.ranking.manage')
@@ -83,5 +89,7 @@ DROP TABLE IF EXISTS category_ranking_revision;
 UPDATE authorization_revision
 SET version=version+1,updated_at=now()
 WHERE scope_code='staff';
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
