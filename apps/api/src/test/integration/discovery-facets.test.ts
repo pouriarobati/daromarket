@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import {
   loadBackendConfig,
-  readDatabaseConfig,
+  readTestMigrationDatabaseConfig,
   assertTestDatabase,
 } from '../../config/environment.js';
 import { createDatabase } from '../../foundation/database.js';
@@ -20,7 +20,7 @@ await test(
     assertTestDatabase(config.database, config.environment);
     const logger = createLogger(config, 'tooling', () => {});
     const database = createDatabase(config.database, logger);
-    const fixtureConfig = readDatabaseConfig(process.env, true);
+    const fixtureConfig = readTestMigrationDatabaseConfig();
     assertTestDatabase(fixtureConfig, config.environment, true);
     const fixtureDatabase = createDatabase(fixtureConfig, logger);
     const db = database.db;
