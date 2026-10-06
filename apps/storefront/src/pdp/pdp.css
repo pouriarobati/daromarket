@@ -45,14 +45,7 @@
   overflow: hidden;
   border: var(--border-width) solid color-mix(in srgb, var(--color-border) 76%, transparent);
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(
-      circle at 50% 42%,
-      var(--color-surface) 0,
-      var(--color-surface) 36%,
-      transparent 72%
-    ),
-    var(--color-surface-subtle);
+  background: var(--color-surface);
 }
 
 .pdp__media-list > li:not(:first-child) .pdp__picture,

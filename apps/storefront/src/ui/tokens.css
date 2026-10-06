@@ -1,8 +1,8 @@
 /* Storefront Visual Foundation V2.
-   Exact values are current Daromarket design recommendations, not recovered pixels.
-   Estedad Variable is self-hosted from the pinned @fontsource package. */
+   Typography is tuned to the approved storefront visual direction.
+   Readex Pro Variable is self-hosted from the pinned @fontsource package. */
 :root {
-  --font-body: Estedad, system-ui, sans-serif;
+  --font-body: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;

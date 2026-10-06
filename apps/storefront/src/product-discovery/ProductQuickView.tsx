@@ -214,7 +214,13 @@ export function ProductQuickView({
         aria-labelledby={`quick-view-title-${product.id}`}
         onClose={() => setOpen(false)}
         onPointerDown={(event) => {
-          if (event.target === event.currentTarget) closeQuickView();
+          if (event.target === event.currentTarget) event.stopPropagation();
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeQuickView();
         }}
       >
         <section className="product-quick-view__sheet">

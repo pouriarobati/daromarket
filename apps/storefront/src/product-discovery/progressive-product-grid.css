@@ -61,3 +61,16 @@
   font-size: var(--type-caption);
   text-align: center;
 }
+
+.progressive-pagination__sentinel {
+  inline-size: 100%;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+@media (max-width: 39.99rem) {
+  .progressive-pagination {
+    min-block-size: 3rem;
+    padding-block-start: var(--space-4);
+  }
+}
