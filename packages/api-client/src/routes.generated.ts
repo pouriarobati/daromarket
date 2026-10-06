@@ -875,5 +875,17 @@ export const operationRoutes = {
   "storefront.geo.cities": {
     "method": "GET",
     "path": "/api/v1/storefront/geo/provinces/{provinceId}/cities"
+  },
+  "admin.catalog-presentation.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/product-presentation-definitions"
+  },
+  "admin.catalog-presentation.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-presentation-definitions"
+  },
+  "admin.catalog-presentation.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/product-presentation-definitions/{id}"
   }
 } as const;

@@ -203,6 +203,12 @@ const catalog: NavItem[] = [
     capability: 'catalog.product.read',
     icon: 'product',
   },
+  {
+    to: '/catalog/product-presentation',
+    label: 'تگ‌ها و لیبل‌های محصول',
+    capability: 'catalog.product.read',
+    icon: 'product',
+  },
   { to: '/catalog/brands', label: 'برندها', capability: 'catalog.brand.read', icon: 'brand' },
   {
     to: '/catalog/categories',

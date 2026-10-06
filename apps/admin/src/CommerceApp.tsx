@@ -6,7 +6,11 @@ import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { AdminShell } from './AdminShell.js';
 import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
-import { ProductQuickViewPreview } from './catalog/ProductQuickViewPreview.js';
+const ProductQuickViewPreview = lazy(() =>
+  import('./catalog/ProductQuickViewPreview.js').then((module) => ({
+    default: module.ProductQuickViewPreview,
+  })),
+);
 const BrandEditor = lazy(() =>
   import('./merchandising/BrandEditor.js').then((module) => ({ default: module.BrandEditor })),
 );
@@ -53,6 +57,16 @@ const FeatureFlagsAdmin = lazy(() =>
 const CategoryRankingAdmin = lazy(() =>
   import('./catalog/CategoryRankingAdmin.js').then((module) => ({
     default: module.CategoryRankingAdmin,
+  })),
+);
+const ProductPresentationLibrary = lazy(() =>
+  import('./catalog/ProductPresentationLibrary.js').then((module) => ({
+    default: module.ProductPresentationLibrary,
+  })),
+);
+const ProductPresentationSelector = lazy(() =>
+  import('./catalog/ProductPresentationSelector.js').then((module) => ({
+    default: module.ProductPresentationSelector,
   })),
 );
 const ReviewsAdmin = lazy(() =>
@@ -312,6 +326,8 @@ export function CommerceApp() {
       <LandingAdmin capabilities={session.capabilities} create />
     ) : location.pathname.startsWith('/merchandising/landings/') && id ? (
       <LandingAdmin capabilities={session.capabilities} id={id} />
+    ) : location.pathname === '/catalog/product-presentation' ? (
+      <ProductPresentationLibrary capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/products/new' ? (
       <ProductCreate capabilities={session.capabilities} />
     ) : location.pathname === '/catalog/categories/new' ? (
@@ -373,17 +389,76 @@ function productLines(value: FormDataEntryValue | null): string[] {
     : [];
 }
 
-function quickViewFromForm(data: FormData): S['ProductQuickViewPresentation'] {
-  const facts = [1, 2, 3, 4].flatMap((index) => {
-    const label = text(data, 'quickFactLabel' + index).trim();
-    const value = text(data, 'quickFactValue' + index).trim();
-    return label && value ? [{ label, value }] : [];
-  });
+function quickViewFromForm(
+  data: FormData,
+  definitions: S['ProductPresentationDefinitionView'][],
+): S['ProductQuickViewPresentation'] {
+  const byId = new Map(definitions.map((definition) => [definition.id, definition]));
+  let legacy: Pick<S['ProductQuickViewPresentation'], 'tags' | 'facts' | 'labels'> = {
+    tags: [],
+    facts: [],
+    labels: [],
+  };
+  const legacyRaw = text(data, 'quickLegacyPresentation');
+  if (legacyRaw)
+    try {
+      legacy = JSON.parse(legacyRaw) as typeof legacy;
+    } catch {
+      legacy = { tags: [], facts: [], labels: [] };
+    }
+
+  const selectedItems = (
+    fieldName: string,
+    valuePrefix: string,
+    kind: 'tag' | 'marketing_label',
+  ): S['ProductQuickViewItem'][] =>
+    data
+      .getAll(fieldName)
+      .filter((value): value is string => typeof value === 'string')
+      .flatMap((id) => {
+        const definition = byId.get(id);
+        if (!definition || definition.kind !== kind || definition.status !== 'active') return [];
+        const rawValue = text(data, valuePrefix + id);
+        return [
+          {
+            definitionId: definition.id,
+            label: definition.name,
+            iconKey: definition.iconKey,
+            value: definition.valueMode === 'text' ? rawValue || null : null,
+          },
+        ];
+      });
+
+  const facts = data
+    .getAll('quickFactDefinition')
+    .filter((value): value is string => typeof value === 'string')
+    .flatMap((id): S['ProductQuickViewFact'][] => {
+      const definition = byId.get(id);
+      if (!definition || definition.kind !== 'fact' || definition.status !== 'active') return [];
+      const value = text(data, 'quickFactValue:' + id);
+      return value
+        ? [
+            {
+              definitionId: definition.id,
+              label: definition.name,
+              iconKey: definition.iconKey,
+              value,
+            },
+          ]
+        : [];
+    });
+
   return {
-    tags: productLines(data.get('quickTags')).slice(0, 8),
+    tags: [...legacy.tags, ...selectedItems('quickTagDefinition', 'quickTagValue:', 'tag')].slice(
+      0,
+      8,
+    ),
+    facts: [...legacy.facts, ...facts].slice(0, 4),
     benefits: productLines(data.get('quickBenefits')).slice(0, 8),
-    labels: productLines(data.get('quickLabels')).slice(0, 4),
-    facts,
+    labels: [
+      ...legacy.labels,
+      ...selectedItems('quickMarketingDefinition', 'quickMarketingValue:', 'marketing_label'),
+    ].slice(0, 4),
   };
 }
 
@@ -397,6 +472,12 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
   const [subcategories, setSubcategories] = useState<S['CategoryAdmin'][]>([]);
   const [error, setError] = useState('');
   const [previewDraft, setPreviewDraft] = useState<Record<string, string>>({});
+  const [presentationDefinitions, setPresentationDefinitions] = useState<
+    S['ProductPresentationDefinitionView'][]
+  >([]);
+  const [presentationDraft, setPresentationDraft] = useState<
+    Pick<S['ProductQuickViewPresentation'], 'tags' | 'facts' | 'labels'>
+  >({ tags: [], facts: [], labels: [] });
   const can = (code: string) => caps.includes(code);
   const canOnboard =
     can('catalog.product.create') &&
@@ -412,10 +493,16 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
       can('catalog.category.read')
         ? api.call('admin.category.list', { query: { limit: 100 } }).then((r) => r.items)
         : Promise.resolve([] as S['CategoryAdmin'][]),
+      can('catalog.product.read')
+        ? api
+            .call('admin.catalog-presentation.list', { query: { status: 'active' } })
+            .then((r) => r.items)
+        : Promise.resolve([] as S['ProductPresentationDefinitionView'][]),
     ]).then(
-      ([brandItems, categoryItems]) => {
+      ([brandItems, categoryItems, presentationItems]) => {
         setBrands(brandItems);
         setSubcategories(categoryItems);
+        setPresentationDefinitions(presentationItems);
       },
       () => setError('دریافت اطلاعات اولیه انجام نشد.'),
     );
@@ -467,7 +554,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   priceToman: text(d, 'priceToman'),
                   initialStock: text(d, 'initialStock'),
                   description: text(d, 'description') || null,
-                  quickView: quickViewFromForm(d),
+                  quickView: quickViewFromForm(d, presentationDefinitions),
                   brandId: brandId || null,
                   subcategoryId: subcategoryId || null,
                   active: d.get('active') === 'on',
@@ -598,49 +685,10 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   </label>
                 </section>
 
-                <section className="quick-pdp-editor-block form-grid__full">
-                  <div className="quick-pdp-editor-block__heading">
-                    <b>۲. تگ‌های ویژگی</b>
-                    <small>ویژگی‌های کوتاه و قابل اسکن محصول</small>
-                  </div>
-                  <label>
-                    تگ‌های محصول
-                    <textarea
-                      name="quickTags"
-                      rows={4}
-                      maxLength={700}
-                      placeholder={'تقویت ریشه مو\nکاهش ریزش مو\nفاقد سولفات'}
-                    />
-                    <small>هر خط یک تگ؛ حداکثر ۸ مورد.</small>
-                  </label>
-                </section>
-
-                <section className="quick-pdp-editor-block form-grid__full">
-                  <div className="quick-pdp-editor-block__heading">
-                    <b>۳. مشخصات کلیدی</b>
-                    <small>مثل حجم، مناسب برای و کشور سازنده</small>
-                  </div>
-                  {[1, 2, 3, 4].map((index) => (
-                    <div className="quick-pdp-fact-row" key={index}>
-                      <label>
-                        عنوان مشخصه {index}
-                        <input
-                          name={'quickFactLabel' + index}
-                          maxLength={80}
-                          placeholder={index === 1 ? 'حجم' : ''}
-                        />
-                      </label>
-                      <label>
-                        مقدار مشخصه {index}
-                        <input
-                          name={'quickFactValue' + index}
-                          maxLength={160}
-                          placeholder={index === 1 ? '۲۵۰ میلی‌لیتر' : ''}
-                        />
-                      </label>
-                    </div>
-                  ))}
-                </section>
+                <ProductPresentationSelector
+                  definitions={presentationDefinitions}
+                  onChange={setPresentationDraft}
+                />
 
                 <section className="quick-pdp-editor-block form-grid__full">
                   <div className="quick-pdp-editor-block__heading">
@@ -662,26 +710,6 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                     </small>
                   </label>
                 </section>
-
-                <section className="quick-pdp-editor-block form-grid__full">
-                  <div className="quick-pdp-editor-block__heading">
-                    <b>۵. لیبل‌های بازاریابی</b>
-                    <small>برای پیام‌هایی مثل پرفروش و پیشنهادی</small>
-                  </div>
-                  <label>
-                    لیبل‌های محصول
-                    <textarea
-                      name="quickLabels"
-                      rows={3}
-                      maxLength={400}
-                      placeholder={'پرفروش\nپیشنهادی'}
-                    />
-                    <small>
-                      برای پیام‌های merchandising محصول. داروتایم از Promotion می‌آید و اینجا دستی
-                      تعریف نمی‌شود.
-                    </small>
-                  </label>
-                </section>
               </div>
             </section>
 
@@ -700,26 +728,14 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               brand={brands.find((item) => item.id === previewDraft.brandId)?.name ?? ''}
               priceToman={previewDraft.priceToman ?? ''}
               quickView={{
-                tags: (previewDraft.quickTags ?? '')
-                  .split(/\r?\n/)
-                  .map((item) => item.trim())
-                  .filter(Boolean)
-                  .slice(0, 8),
-                labels: (previewDraft.quickLabels ?? '')
-                  .split(/\r?\n/)
-                  .map((item) => item.trim())
-                  .filter(Boolean)
-                  .slice(0, 4),
+                tags: presentationDraft.tags,
+                facts: presentationDraft.facts,
+                labels: presentationDraft.labels,
                 benefits: (previewDraft.quickBenefits ?? '')
                   .split(/\r?\n/)
                   .map((item) => item.trim())
                   .filter(Boolean)
                   .slice(0, 8),
-                facts: [1, 2, 3, 4].flatMap((index) => {
-                  const label = previewDraft['quickFactLabel' + index]?.trim();
-                  const value = previewDraft['quickFactValue' + index]?.trim();
-                  return label && value ? [{ label, value }] : [];
-                }),
               }}
             />
           </ActionForm>
@@ -1651,6 +1667,9 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     [metadata, setMetadata] = useState<S['MetadataAdmin']>(),
     [error, setError] = useState(''),
     [categories, setCategories] = useState<S['CategoryAdmin'][]>([]),
+    [presentationDefinitions, setPresentationDefinitions] = useState<
+      S['ProductPresentationDefinitionView'][]
+    >([]),
     [pending, setPending] = useState<{ id: string; alt: string; state: string } | null>(null);
   const can = (c: string) => caps.includes(c),
     params = { id };
@@ -1658,6 +1677,10 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     setProduct(await api.call('admin.product.get', { params }));
     if (can('catalog.category.read'))
       setCategories((await api.call('admin.category.list', { query: { limit: 100 } })).items);
+    if (can('catalog.product.read'))
+      setPresentationDefinitions(
+        (await api.call('admin.catalog-presentation.list', { query: { status: 'active' } })).items,
+      );
     setSkus((await api.call('admin.sku.list', { params })).items);
     if (can('media.read')) setMedia((await api.call('admin.product.media.list', { params })).items);
     if (can('seo.read'))
@@ -1749,7 +1772,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               version: product.version,
               body: {
                 shortDescription: text(d, 'description') || null,
-                quickView: quickViewFromForm(d),
+                quickView: quickViewFromForm(d, presentationDefinitions),
               },
             });
             await refresh();
@@ -1784,52 +1807,10 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 </label>
               </section>
 
-              <section className="quick-pdp-editor-block form-grid__full">
-                <div className="quick-pdp-editor-block__heading">
-                  <b>۲. تگ‌های ویژگی</b>
-                  <small>ویژگی‌های کوتاه و قابل اسکن محصول</small>
-                </div>
-                <label>
-                  تگ‌های محصول
-                  <textarea
-                    name="quickTags"
-                    rows={4}
-                    defaultValue={quickViewTextarea(product.quickView?.tags)}
-                    maxLength={700}
-                  />
-                  <small>هر خط یک تگ؛ حداکثر ۸ مورد.</small>
-                </label>
-              </section>
-
-              <section className="quick-pdp-editor-block form-grid__full">
-                <div className="quick-pdp-editor-block__heading">
-                  <b>۳. مشخصات کلیدی</b>
-                  <small>مثل حجم، مناسب برای و کشور سازنده</small>
-                </div>
-                {[1, 2, 3, 4].map((index) => {
-                  const fact = product.quickView?.facts[index - 1];
-                  return (
-                    <div className="quick-pdp-fact-row" key={index}>
-                      <label>
-                        عنوان مشخصه {index}
-                        <input
-                          name={'quickFactLabel' + index}
-                          defaultValue={fact?.label ?? ''}
-                          maxLength={80}
-                        />
-                      </label>
-                      <label>
-                        مقدار مشخصه {index}
-                        <input
-                          name={'quickFactValue' + index}
-                          defaultValue={fact?.value ?? ''}
-                          maxLength={160}
-                        />
-                      </label>
-                    </div>
-                  );
-                })}
-              </section>
+              <ProductPresentationSelector
+                definitions={presentationDefinitions}
+                initial={product.quickView}
+              />
 
               <section className="quick-pdp-editor-block form-grid__full">
                 <div className="quick-pdp-editor-block__heading">
@@ -1845,26 +1826,6 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                     maxLength={2000}
                   />
                   <small>هر خط یک مزیت؛ حداکثر ۸ مورد.</small>
-                </label>
-              </section>
-
-              <section className="quick-pdp-editor-block form-grid__full">
-                <div className="quick-pdp-editor-block__heading">
-                  <b>۵. لیبل‌های بازاریابی</b>
-                  <small>برای پیام‌هایی مثل پرفروش و پیشنهادی</small>
-                </div>
-                <label>
-                  لیبل‌های محصول
-                  <textarea
-                    name="quickLabels"
-                    rows={3}
-                    defaultValue={quickViewTextarea(product.quickView?.labels)}
-                    maxLength={400}
-                  />
-                  <small>
-                    داروتایم در بخش Promotion مدیریت می‌شود و به‌صورت خودکار در کوییک PDP نمایش داده
-                    می‌شود.
-                  </small>
                 </label>
               </section>
             </div>

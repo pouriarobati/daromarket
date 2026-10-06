@@ -1,5 +1,9 @@
-/* Storefront Visual Foundation V2.
+﻿/* Storefront Visual Foundation V2.
+<<<<<<< HEAD
    Typography is tuned to the approved storefront visual direction.
+=======
+   Typography is tuned to the approved Quick PDP visual direction.
+>>>>>>> 4e183b7 (feat(product): add reusable presentation definitions)
    Readex Pro Variable is self-hosted from the pinned @fontsource package. */
 :root {
   --font-body: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;

@@ -8,6 +8,7 @@ import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { formatSellableToman } from './money.ts';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { ProductPresentationIcon } from './ProductPresentationIcon.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
 
 type S = components['schemas'];
@@ -269,7 +270,13 @@ export function ProductQuickView({
               {quickView.labels.length > 0 && (
                 <div className="product-quick-view__labels" aria-label="لیبل‌های محصول">
                   {quickView.labels.map((label) => (
-                    <span key={label}>{label}</span>
+                    <span key={label.definitionId ?? label.label}>
+                      <ProductPresentationIcon iconKey={label.iconKey} />
+                      <span>
+                        {label.label}
+                        {label.value && <>: {label.value}</>}
+                      </span>
+                    </span>
                   ))}
                 </div>
               )}
@@ -277,7 +284,13 @@ export function ProductQuickView({
               {quickView.tags.length > 0 && (
                 <div className="product-quick-view__tags" aria-label="تگ‌های محصول">
                   {quickView.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
+                    <span key={tag.definitionId ?? tag.label}>
+                      <ProductPresentationIcon iconKey={tag.iconKey} />
+                      <span>
+                        {tag.label}
+                        {tag.value && <>: {tag.value}</>}
+                      </span>
+                    </span>
                   ))}
                 </div>
               )}
@@ -285,8 +298,11 @@ export function ProductQuickView({
               {quickView.facts.length > 0 && (
                 <dl className="product-quick-view__facts">
                   {quickView.facts.map((fact) => (
-                    <div key={fact.label + ':' + fact.value}>
-                      <dt>{fact.label}</dt>
+                    <div key={fact.definitionId ?? fact.label}>
+                      <dt>
+                        <ProductPresentationIcon iconKey={fact.iconKey} />
+                        <span>{fact.label}</span>
+                      </dt>
                       <dd>{fact.value}</dd>
                     </div>
                   ))}

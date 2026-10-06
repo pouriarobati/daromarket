@@ -623,6 +623,49 @@ await test(
         'Invalid initial stock rolls back product, SKU and price creation',
       );
 
+      const quickTagDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'tag',
+          code: 'integration-tag-' + suffix,
+          name: 'Integration tag ' + suffix,
+          iconKey: 'waves',
+          valueMode: 'none',
+        },
+      );
+      const quickFactDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'fact',
+          code: 'integration-volume-' + suffix,
+          name: 'Integration volume ' + suffix,
+          iconKey: 'ruler',
+          valueMode: 'text',
+        },
+      );
+      const quickMarketingDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'marketing_label',
+          code: 'integration-bestseller-' + suffix,
+          name: 'Integration bestseller ' + suffix,
+          iconKey: 'flame',
+          valueMode: 'none',
+        },
+      );
+      const presentationPage = await ok(
+        'ProductPresentationDefinitionPage',
+        'GET',
+        '/api/v1/admin/product-presentation-definitions?status=active',
+      );
+      assert.ok(presentationPage.items.some((item) => item.id === quickTagDefinition.id));
+
       let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'محصول آزمایشی ' + suffix,
         brandId: brand.id,
@@ -630,23 +673,59 @@ await test(
         primaryCategoryId: category.id,
         shortDescription: 'Integration source of truth',
         quickView: {
-          tags: ['تقویت ریشه مو', 'فاقد سولفات'],
-          facts: [
-            { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
-            { label: 'مناسب برای', value: 'انواع مو' },
+          tags: [
+            {
+              definitionId: quickTagDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'circle-check',
+              value: null,
+            },
           ],
-          benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
-          labels: ['پرفروش'],
+          facts: [
+            {
+              definitionId: quickFactDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'package',
+              value: '250 ml',
+            },
+          ],
+          benefits: ['Helps reduce hair loss', 'Suitable for daily use'],
+          labels: [
+            {
+              definitionId: quickMarketingDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'badge-check',
+              value: null,
+            },
+          ],
         },
       });
       assert.deepEqual(product.quickView, {
-        tags: ['تقویت ریشه مو', 'فاقد سولفات'],
-        facts: [
-          { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
-          { label: 'مناسب برای', value: 'انواع مو' },
+        tags: [
+          {
+            definitionId: quickTagDefinition.id,
+            label: 'Integration tag ' + suffix,
+            iconKey: 'waves',
+            value: null,
+          },
         ],
-        benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
-        labels: ['پرفروش'],
+        facts: [
+          {
+            definitionId: quickFactDefinition.id,
+            label: 'Integration volume ' + suffix,
+            iconKey: 'ruler',
+            value: '250 ml',
+          },
+        ],
+        benefits: ['Helps reduce hair loss', 'Suitable for daily use'],
+        labels: [
+          {
+            definitionId: quickMarketingDefinition.id,
+            label: 'Integration bestseller ' + suffix,
+            iconKey: 'flame',
+            value: null,
+          },
+        ],
       });
       const ppath = '/api/v1/admin/products/' + product.id;
       const route = await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {

@@ -20,6 +20,7 @@ import {
 } from '../modules/identity/application.js';
 import * as catalog from '../modules/catalog/application.js';
 import * as catalogQuality from '../modules/catalog/quality.js';
+import * as catalogPresentation from '../modules/catalog/presentation.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
 import * as taxonomy from '../modules/taxonomy/application.js';
 import * as pricing from '../modules/pricing/application.js';
@@ -1087,6 +1088,26 @@ export function registerCommerce(
         }
         return { body: { action: value.action, count: items.length, items } };
       }
+      case 'admin.catalog-presentation.list':
+        return { body: await catalogPresentation.listDefinitions(tx, query) };
+      case 'admin.catalog-presentation.create':
+        return {
+          body: await catalogPresentation.createDefinition(
+            tx,
+            actor,
+            input('ProductPresentationDefinitionCreate'),
+          ),
+        };
+      case 'admin.catalog-presentation.update':
+        return {
+          body: await catalogPresentation.updateDefinition(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ProductPresentationDefinitionPatch'),
+          ),
+        };
       case 'admin.product.create':
         return { body: await catalog.createProduct(tx, actor, input('ProductCreate')) };
       case 'admin.product.get':

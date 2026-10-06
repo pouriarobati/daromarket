@@ -183,25 +183,34 @@
   gap: var(--space-2);
 }
 
-.product-quick-view__labels span,
-.product-quick-view__tags span {
+.product-quick-view__labels > span,
+.product-quick-view__tags > span {
   display: inline-flex;
   min-block-size: 2rem;
   align-items: center;
+  gap: 0.35rem;
   padding-inline: 0.7rem;
   border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: var(--weight-semibold);
 }
 
-.product-quick-view__labels span {
+.product-quick-view__labels > span {
   background: var(--color-warning-surface);
   color: var(--color-warning);
 }
 
-.product-quick-view__tags span {
+.product-quick-view__tags > span {
   background: var(--color-trust-surface);
   color: var(--color-brand);
+}
+
+.product-quick-view__labels > span > svg,
+.product-quick-view__tags > span > svg,
+.product-quick-view__facts dt > svg {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  flex: 0 0 auto;
 }
 
 .product-quick-view__facts {
@@ -224,6 +233,9 @@
 }
 
 .product-quick-view__facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   color: var(--color-text-muted);
   font-size: 0.66rem;
 }

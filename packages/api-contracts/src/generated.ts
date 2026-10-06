@@ -2943,6 +2943,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/product-presentation-definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.catalog-presentation.list"];
+        put?: never;
+        post: operations["admin.catalog-presentation.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/product-presentation-definitions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin.catalog-presentation.update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6150,13 +6182,64 @@ export interface components {
             items: components["schemas"]["GeoCityView"][];
         };
         ProductQuickViewPresentation: {
-            tags: string[];
-            facts: {
-                label: string;
-                value: string;
-            }[];
+            tags: components["schemas"]["ProductQuickViewItem"][];
+            facts: components["schemas"]["ProductQuickViewFact"][];
             benefits: string[];
-            labels: string[];
+            labels: components["schemas"]["ProductQuickViewItem"][];
+        };
+        /** @enum {string} */
+        ProductPresentationDefinitionKind: "tag" | "fact" | "marketing_label";
+        /** @enum {string} */
+        ProductPresentationValueMode: "none" | "text";
+        /** @enum {string} */
+        ProductPresentationDefinitionStatus: "active" | "inactive";
+        /** @enum {string} */
+        ProductPresentationIconKey: "package" | "scale" | "ruler" | "calendar-days" | "clock" | "map-pin" | "globe-2" | "pill" | "syringe" | "cross" | "stethoscope" | "bandage" | "thermometer" | "heart-pulse" | "activity" | "droplet" | "flask-conical" | "test-tube" | "microscope" | "leaf" | "droplets" | "sparkles" | "shield-check" | "shield" | "sun" | "moon" | "waves" | "flower-2" | "eye" | "smile" | "wind" | "baby" | "milk" | "apple" | "sprout" | "dumbbell" | "flame" | "badge-check" | "star" | "award" | "zap" | "trending-up" | "gift" | "badge-percent" | "gem" | "circle-check" | "brain" | "bone" | "ear" | "hand" | "footprints" | "person-standing" | "venus" | "mars" | "shield-plus" | "glass-water" | "cigarette-off" | "salad" | "wheat-off" | "vegan" | "dna" | "fingerprint" | "atom" | "tablet" | "pill-bottle" | "biceps-flexed" | "heart-handshake" | "accessibility" | "hospital" | "briefcase-medical" | "scan-heart" | "heart" | "test-tubes" | "shield-x" | "spray-can" | "bath" | "brush" | "hand-heart";
+        ProductPresentationDefinitionView: {
+            /** Format: uuid */
+            id: string;
+            version: string;
+            kind: components["schemas"]["ProductPresentationDefinitionKind"];
+            code: string;
+            name: string;
+            iconKey: components["schemas"]["ProductPresentationIconKey"];
+            valueMode: components["schemas"]["ProductPresentationValueMode"];
+            status: components["schemas"]["ProductPresentationDefinitionStatus"];
+            position: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProductPresentationDefinitionCreate: {
+            kind: components["schemas"]["ProductPresentationDefinitionKind"];
+            code: string;
+            name: string;
+            iconKey: components["schemas"]["ProductPresentationIconKey"];
+            valueMode: components["schemas"]["ProductPresentationValueMode"];
+            position?: number;
+        };
+        ProductPresentationDefinitionPatch: {
+            name?: string;
+            iconKey?: components["schemas"]["ProductPresentationIconKey"];
+            valueMode?: components["schemas"]["ProductPresentationValueMode"];
+            status?: components["schemas"]["ProductPresentationDefinitionStatus"];
+            position?: number;
+        };
+        ProductPresentationDefinitionPage: {
+            items: components["schemas"]["ProductPresentationDefinitionView"][];
+        };
+        ProductQuickViewItem: {
+            definitionId: string | null;
+            label: string;
+            iconKey: components["schemas"]["ProductPresentationIconKey"];
+            value: string | null;
+        };
+        ProductQuickViewFact: {
+            definitionId: string | null;
+            label: string;
+            iconKey: components["schemas"]["ProductPresentationIconKey"];
+            value: string;
         };
     };
     responses: never;
@@ -30877,6 +30960,357 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeoCityPage"];
+                };
+            };
+            /** @description Safe Problem Details */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.catalog-presentation.list": {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["ProductPresentationDefinitionKind"];
+                status?: components["schemas"]["ProductPresentationDefinitionStatus"];
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPresentationDefinitionPage"];
+                };
+            };
+            /** @description Safe Problem Details */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.catalog-presentation.create": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductPresentationDefinitionCreate"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPresentationDefinitionView"];
+                };
+            };
+            /** @description Safe Problem Details */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Safe Problem Details */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "admin.catalog-presentation.update": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductPresentationDefinitionPatch"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPresentationDefinitionView"];
                 };
             };
             /** @description Safe Problem Details */
