@@ -320,7 +320,7 @@ try {
   assert.match(pdpHtml, /rel="canonical"/);
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const noJsPage = await noJs.newPage();
-  await noJsPage.goto(productUrl);
+  await noJsPage.goto(productUrl, { waitUntil: 'domcontentloaded' });
   await noJsPage.locator('.pdp h1').waitFor();
   await noJs.close();
   await page.goto(productUrl);
