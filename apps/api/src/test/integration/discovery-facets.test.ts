@@ -20,7 +20,7 @@ await test(
     assertTestDatabase(config.database, config.environment);
     const logger = createLogger(config, 'tooling', () => {});
     const database = createDatabase(config.database, logger);
-    const fixtureConfig = readDatabaseConfig(process.env, true);
+    const fixtureConfig = readDatabaseConfig(undefined, true);
     assertTestDatabase(fixtureConfig, config.environment, true);
     const fixtureDatabase = createDatabase(fixtureConfig, logger);
     const db = database.db;
