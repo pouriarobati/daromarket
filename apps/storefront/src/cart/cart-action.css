@@ -99,7 +99,7 @@
   border-radius: 50%;
   background: var(--color-surface);
   color: var(--color-brand);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-numeric);
   font-size: 1rem;
   line-height: 1;
 }
@@ -159,6 +159,7 @@
 }
 
 .cart-action__quantity {
+  font-family: var(--font-numeric);
   display: grid;
   min-inline-size: 2.5rem;
   place-items: center;
@@ -167,6 +168,7 @@
   font-size: 0.88rem;
   font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
 }
 
 .cart-action--compact .cart-action__stepper {
