@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { root, runNode, spawnCommand, localEnvironment, completion } from './process.mjs';
+import { root, runNode, runPnpm, spawnCommand, localEnvironment, completion } from './process.mjs';
 export async function launchApplications(options = {}) {
   const children = [];
   try {
@@ -69,7 +69,16 @@ async function launch(name, options = {}) {
   return child;
 }
 export async function startApplications(task) {
+  // Runtime routes and generated contracts are loaded from built artifacts.
+  // Refresh only the server dependency chain for direct API/worker starts so
+  // local startup cannot serve a stale route table, without rebuilding Storefront/Admin.
   if (task === 'dev') await runNode(['scripts/foundation/run.mjs', 'build']);
+  else if (task === 'start:api' || task === 'start:worker') {
+    await runNode(['scripts/foundation/run.mjs', 'contracts:generate']);
+    await runPnpm(['--filter', '@daromarket/api-contracts', 'build']);
+    await runPnpm(['--filter', '@daromarket/api-client', 'build']);
+    await runPnpm(['--filter', '@daromarket/api', 'build']);
+  }
   const children =
     task === 'dev' ? (await launchApplications()).children : [await launch(task.slice(6))];
   let closing = false;
