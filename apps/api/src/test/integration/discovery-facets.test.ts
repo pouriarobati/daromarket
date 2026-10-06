@@ -10,6 +10,8 @@ import {
 import { createDatabase } from '../../foundation/database.js';
 import { createLogger } from '../../foundation/logging.js';
 import { readTransaction } from '../../foundation/transaction.js';
+import { loadSecurityConfig } from '../../config/security.js';
+import { provisionReferences } from '../../workflows/provision.js';
 import { categoryProductIds, brandProductIds } from '../../modules/catalog/reads.js';
 
 await test(
@@ -25,6 +27,8 @@ await test(
     const fixtureDatabase = createDatabase(fixtureConfig, logger);
     const db = database.db;
     const fixtureDb = fixtureDatabase.db;
+    const security = loadSecurityConfig();
+    await provisionReferences(db, security.publicOrigin);
     const suffix = randomUUID().slice(0, 8);
     const brandId = randomUUID();
     const categoryId = randomUUID();
