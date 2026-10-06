@@ -289,10 +289,15 @@ textarea:hover {
   padding: 16px 18px;
 }
 .data-table-wrap {
-  overflow: hidden auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   border-color: var(--admin-border);
   border-radius: 14px;
   box-shadow: 0 8px 26px rgb(31 40 64 / 4%);
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table th,
