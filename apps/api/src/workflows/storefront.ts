@@ -111,8 +111,18 @@ async function breadcrumb(
     return r ? [{ label: c.name, path: r.normalized_path }] : [];
   });
 }
-async function facts(tx: TransactionContext, ids: string[], config: SecurityConfig) {
-  const products = await catalog.products(tx, ids);
+async function facts(
+  tx: TransactionContext,
+  ids: string[],
+  config: SecurityConfig,
+  preloaded: Schemas['ProductAdmin'][] = [],
+) {
+  const preloadedIds = new Set(preloaded.map((product) => product.id));
+  const missingIds = ids.filter((id) => !preloadedIds.has(id));
+  const products = [
+    ...preloaded,
+    ...(missingIds.length ? await catalog.products(tx, missingIds) : []),
+  ];
   if (products.some((p) => !p.active)) throw new DomainError('ResourceNotFound');
   const skus = (await catalog.skus(tx, ids)).filter((s) => s.status === 'enabled'),
     skuIds = skus.map((s) => s.id);
@@ -620,7 +630,7 @@ export async function productPage(
   const related = recommendationsDisabled
     ? { basis: 'none' as const, ids: [] }
     : await catalog.relatedProductIds(tx, id, seed.primaryCategoryId, seed.brandId, 8);
-  const f = await facts(tx, [id, ...related.ids], config),
+  const f = await facts(tx, [id, ...related.ids], config, [seed]),
     p = requiredRow(f.products.find((product) => product.id === id)),
     route = requiredRow(f.routes.get(id)),
     skus = f.offers.get(id) ?? [],
@@ -677,6 +687,7 @@ export async function productPage(
       title: p.title,
       shortDescription: p.shortDescription,
       body: p.body,
+      quickView: p.quickView ?? { tags: [], facts: [], benefits: [], labels: [] },
       attributes: p.attributes,
       brand: brandView,
     },

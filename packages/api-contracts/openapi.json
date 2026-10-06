@@ -33302,6 +33302,9 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": ["title"]
@@ -33450,6 +33453,16 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductQuickViewPresentation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [],
@@ -33623,6 +33636,9 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": [
@@ -33638,7 +33654,8 @@
           "variantAxisIds",
           "createdAt",
           "updatedAt",
-          "active"
+          "active",
+          "quickView"
         ]
       },
       "SaleEligibilityChange": {
@@ -36195,9 +36212,20 @@
                     "type": "null"
                   }
                 ]
+              },
+              "quickView": {
+                "$ref": "#/components/schemas/ProductQuickViewPresentation"
               }
             },
-            "required": ["id", "title", "shortDescription", "body", "attributes", "brand"]
+            "required": [
+              "id",
+              "title",
+              "shortDescription",
+              "body",
+              "attributes",
+              "brand",
+              "quickView"
+            ]
           },
           "options": {
             "type": "array",
@@ -39670,6 +39698,9 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": ["title", "priceToman", "initialStock"]
@@ -47890,6 +47921,61 @@
           }
         },
         "required": ["items"]
+      },
+      "ProductQuickViewPresentation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "maxItems": 8
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "required": ["label", "value"]
+            },
+            "maxItems": 4
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "maxItems": 8
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "maxItems": 4
+          }
+        },
+        "required": ["tags", "facts", "benefits", "labels"]
       }
     },
     "securitySchemes": {

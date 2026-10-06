@@ -6,6 +6,7 @@ import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { AdminShell } from './AdminShell.js';
 import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
+import { ProductQuickViewPreview } from './catalog/ProductQuickViewPreview.js';
 const BrandEditor = lazy(() =>
   import('./merchandising/BrandEditor.js').then((module) => ({ default: module.BrandEditor })),
 );
@@ -363,11 +364,39 @@ export function CommerceApp() {
   );
 }
 
+function productLines(value: FormDataEntryValue | null): string[] {
+  return typeof value === 'string'
+    ? value
+        .split(/\r?\n/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : [];
+}
+
+function quickViewFromForm(data: FormData): S['ProductQuickViewPresentation'] {
+  const facts = [1, 2, 3, 4].flatMap((index) => {
+    const label = text(data, 'quickFactLabel' + index).trim();
+    const value = text(data, 'quickFactValue' + index).trim();
+    return label && value ? [{ label, value }] : [];
+  });
+  return {
+    tags: productLines(data.get('quickTags')).slice(0, 8),
+    benefits: productLines(data.get('quickBenefits')).slice(0, 8),
+    labels: productLines(data.get('quickLabels')).slice(0, 4),
+    facts,
+  };
+}
+
+function quickViewTextarea(items: string[] | undefined): string {
+  return (items ?? []).join('\n');
+}
+
 function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
   const navigate = useNavigate();
   const [brands, setBrands] = useState<S['BrandAdmin'][]>([]);
   const [subcategories, setSubcategories] = useState<S['CategoryAdmin'][]>([]);
   const [error, setError] = useState('');
+  const [previewDraft, setPreviewDraft] = useState<Record<string, string>>({});
   const can = (code: string) => caps.includes(code);
   const canOnboard =
     can('catalog.product.create') &&
@@ -381,11 +410,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
         ? api.call('admin.brand.list', { query: { limit: 100 } }).then((r) => r.items)
         : Promise.resolve([] as S['BrandAdmin'][]),
       can('catalog.category.read')
-        ? api
-            .call('admin.category.list', {
-              query: { limit: 100, kind: 'subcategory' },
-            })
-            .then((r) => r.items)
+        ? api.call('admin.category.list', { query: { limit: 100 } }).then((r) => r.items)
         : Promise.resolve([] as S['CategoryAdmin'][]),
     ]).then(
       ([brandItems, categoryItems]) => {
@@ -415,124 +440,290 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
       </div>
       {error && <p role="alert">{error}</p>}
       {canOnboard ? (
-        <ActionForm
-          className="editor-form"
-          label="ایجاد محصول"
-          action={async (d) => {
-            const brandId = text(d, 'brandId');
-            const subcategoryId = text(d, 'subcategoryId');
-            const created = await api.call('admin.product.onboard', {
-              body: {
-                title: text(d, 'title'),
-                priceToman: text(d, 'priceToman'),
-                initialStock: text(d, 'initialStock'),
-                description: text(d, 'description') || null,
-                brandId: brandId || null,
-                subcategoryId: subcategoryId || null,
-                active: d.get('active') === 'on',
-              },
-            });
-            await navigate('/products/' + created.product.id);
+        <div
+          className="product-create-workspace"
+          onInput={(event) => {
+            const target = event.target as
+              HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+            if (target.name)
+              setPreviewDraft((current) => ({ ...current, [target.name]: target.value }));
+          }}
+          onChange={(event) => {
+            const target = event.target as
+              HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+            if (target.name)
+              setPreviewDraft((current) => ({ ...current, [target.name]: target.value }));
           }}
         >
-          <section className="editor-section product-form-section">
-            <div className="editor-section__heading">
-              <div>
-                <h2>اطلاعات اصلی</h2>
-                <p>
-                  فقط عنوان برای هویت محصول ضروری است؛ اطلاعات تکمیلی را می‌توانید بعداً ویرایش
-                  کنید.
-                </p>
+          <ActionForm
+            className="editor-form"
+            label="ایجاد محصول"
+            action={async (d) => {
+              const brandId = text(d, 'brandId');
+              const subcategoryId = text(d, 'subcategoryId');
+              const created = await api.call('admin.product.onboard', {
+                body: {
+                  title: text(d, 'title'),
+                  priceToman: text(d, 'priceToman'),
+                  initialStock: text(d, 'initialStock'),
+                  description: text(d, 'description') || null,
+                  quickView: quickViewFromForm(d),
+                  brandId: brandId || null,
+                  subcategoryId: subcategoryId || null,
+                  active: d.get('active') === 'on',
+                },
+              });
+              await navigate('/products/' + created.product.id);
+            }}
+          >
+            <section className="editor-section product-form-section">
+              <div className="editor-section__heading">
+                <div>
+                  <h2>اطلاعات اصلی</h2>
+                  <p>
+                    فقط عنوان برای هویت محصول ضروری است؛ اطلاعات تکمیلی را می‌توانید بعداً ویرایش
+                    کنید.
+                  </p>
+                </div>
+                <span className="product-form-step">۱</span>
               </div>
-              <span className="product-form-step">۱</span>
-            </div>
-            <div className="form-grid">
-              <Field name="title" label="عنوان محصول" />
-              <label className="switch-control">
-                <input type="checkbox" name="active" defaultChecked />
-                <span>فعال در فروشگاه</span>
-              </label>
-            </div>
-          </section>
-
-          <section className="editor-section product-form-section">
-            <div className="editor-section__heading">
-              <div>
-                <h2>فروش و موجودی</h2>
-                <p>قیمت به تومان وارد می‌شود؛ Money authority در Backend همچنان ریال است.</p>
+              <div className="form-grid">
+                <Field name="title" label="عنوان محصول" />
+                <label className="switch-control">
+                  <input type="checkbox" name="active" defaultChecked />
+                  <span>فعال در فروشگاه</span>
+                </label>
               </div>
-              <span className="product-form-step">۲</span>
-            </div>
-            <div className="form-grid product-commerce-grid">
-              <label>
-                قیمت پایه (تومان)
-                <input
-                  name="priceToman"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[1-9][0-9]*"
-                  required
-                />
-                <small>اجباری</small>
-              </label>
-              <label>
-                موجودی اولیه (عدد)
-                <input
-                  name="initialStock"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="0|[1-9][0-9]*"
-                  maxLength={19}
-                  defaultValue="0"
-                  required
-                />
-                <small>صفر مجاز است؛ بعد از فروش به‌صورت خودکار به‌روزرسانی می‌شود.</small>
-              </label>
-            </div>
-          </section>
+            </section>
 
-          <details className="editor-section product-form-section product-form-optional">
-            <summary>
-              <span>
-                <b>اطلاعات تکمیلی</b>
-                <small>اختیاری — برند، ساب‌کتگوری و توضیحات</small>
-              </span>
-              <span className="product-form-step">۳</span>
-            </summary>
-            <div className="form-grid">
-              <label>
-                برند (اختیاری)
-                <select name="brandId">
-                  <option value="">بدون برند</option>
-                  {brands
-                    .filter((b) => b.status === 'active')
-                    .map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label>
-                ساب‌کتگوری (اختیاری)
-                <select name="subcategoryId">
-                  <option value="">بدون ساب‌کتگوری</option>
-                  {subcategories
-                    .filter((c) => c.status === 'active' && c.parentId)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="form-grid__full">
-                توضیحات محصول (اختیاری)
-                <textarea name="description" rows={5} maxLength={4000} />
-              </label>
-            </div>
-          </details>
-        </ActionForm>
+            <section className="editor-section product-form-section">
+              <div className="editor-section__heading">
+                <div>
+                  <h2>فروش و موجودی</h2>
+                  <p>قیمت به تومان وارد می‌شود؛ Money authority در Backend همچنان ریال است.</p>
+                </div>
+                <span className="product-form-step">۲</span>
+              </div>
+              <div className="form-grid product-commerce-grid">
+                <label>
+                  قیمت پایه (تومان)
+                  <input
+                    name="priceToman"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[1-9][0-9]*"
+                    required
+                  />
+                  <small>اجباری</small>
+                </label>
+                <label>
+                  موجودی اولیه (عدد)
+                  <input
+                    name="initialStock"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="0|[1-9][0-9]*"
+                    maxLength={19}
+                    defaultValue="0"
+                    required
+                  />
+                  <small>صفر مجاز است؛ بعد از فروش به‌صورت خودکار به‌روزرسانی می‌شود.</small>
+                </label>
+              </div>
+            </section>
+
+            <details className="editor-section product-form-section product-form-optional">
+              <summary>
+                <span>
+                  <b>اطلاعات تکمیلی</b>
+                  <small>اختیاری — برند، ساب‌کتگوری و توضیحات</small>
+                </span>
+                <span className="product-form-step">۳</span>
+              </summary>
+              <div className="form-grid">
+                <label>
+                  برند (اختیاری)
+                  <select name="brandId">
+                    <option value="">بدون برند</option>
+                    {brands
+                      .filter((b) => b.status === 'active')
+                      .map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  ساب‌کتگوری (اختیاری)
+                  <select name="subcategoryId">
+                    <option value="">بدون ساب‌کتگوری</option>
+                    {subcategories
+                      .filter((c) => c.status === 'active' && c.parentId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <section className="editor-section product-form-section">
+              <div className="editor-section__heading">
+                <div>
+                  <h2>نمایش در کوییک PDP</h2>
+                  <p>
+                    تگ‌ها، مشخصات کلیدی، مزایا و لیبل‌ها مستقل از عنوان و زیرعنوان مدیریت می‌شوند.
+                  </p>
+                </div>
+                <span className="product-form-step">۴</span>
+              </div>
+              <div className="form-grid quick-pdp-fields">
+                <section className="quick-pdp-editor-block form-grid__full">
+                  <div className="quick-pdp-editor-block__heading">
+                    <b>۱. زیرعنوان / توضیح کوتاه</b>
+                    <small>لاین زیر عنوان اصلی در کوییک PDP</small>
+                  </div>
+                  <label>
+                    متن زیرعنوان
+                    <textarea
+                      name="description"
+                      rows={3}
+                      maxLength={4000}
+                      placeholder={'مناسب موهای ضعیف و مستعد ریزش'}
+                    />
+                    <small>اگر چند خط وارد شود، هر خط جداگانه نمایش داده می‌شود.</small>
+                  </label>
+                </section>
+
+                <section className="quick-pdp-editor-block form-grid__full">
+                  <div className="quick-pdp-editor-block__heading">
+                    <b>۲. تگ‌های ویژگی</b>
+                    <small>ویژگی‌های کوتاه و قابل اسکن محصول</small>
+                  </div>
+                  <label>
+                    تگ‌های محصول
+                    <textarea
+                      name="quickTags"
+                      rows={4}
+                      maxLength={700}
+                      placeholder={'تقویت ریشه مو\nکاهش ریزش مو\nفاقد سولفات'}
+                    />
+                    <small>هر خط یک تگ؛ حداکثر ۸ مورد.</small>
+                  </label>
+                </section>
+
+                <section className="quick-pdp-editor-block form-grid__full">
+                  <div className="quick-pdp-editor-block__heading">
+                    <b>۳. مشخصات کلیدی</b>
+                    <small>مثل حجم، مناسب برای و کشور سازنده</small>
+                  </div>
+                  {[1, 2, 3, 4].map((index) => (
+                    <div className="quick-pdp-fact-row" key={index}>
+                      <label>
+                        عنوان مشخصه {index}
+                        <input
+                          name={'quickFactLabel' + index}
+                          maxLength={80}
+                          placeholder={index === 1 ? 'حجم' : ''}
+                        />
+                      </label>
+                      <label>
+                        مقدار مشخصه {index}
+                        <input
+                          name={'quickFactValue' + index}
+                          maxLength={160}
+                          placeholder={index === 1 ? '۲۵۰ میلی‌لیتر' : ''}
+                        />
+                      </label>
+                    </div>
+                  ))}
+                </section>
+
+                <section className="quick-pdp-editor-block form-grid__full">
+                  <div className="quick-pdp-editor-block__heading">
+                    <b>۴. ویژگی‌ها و مزایا</b>
+                    <small>توضیحات اسکن‌پذیر و چندخطی محصول</small>
+                  </div>
+                  <label>
+                    ویژگی‌ها و مزایا
+                    <textarea
+                      name="quickBenefits"
+                      rows={6}
+                      maxLength={2000}
+                      placeholder={
+                        'کمک به کاهش ریزش مو و تقویت فولیکول‌ها\nحاوی بیوتین، کافئین و نیاسینامید\nمناسب استفاده روزانه'
+                      }
+                    />
+                    <small>
+                      هر خط یک مزیت و در کوییک PDP روی خط مستقل نمایش داده می‌شود؛ حداکثر ۸ مورد.
+                    </small>
+                  </label>
+                </section>
+
+                <section className="quick-pdp-editor-block form-grid__full">
+                  <div className="quick-pdp-editor-block__heading">
+                    <b>۵. لیبل‌های بازاریابی</b>
+                    <small>برای پیام‌هایی مثل پرفروش و پیشنهادی</small>
+                  </div>
+                  <label>
+                    لیبل‌های محصول
+                    <textarea
+                      name="quickLabels"
+                      rows={3}
+                      maxLength={400}
+                      placeholder={'پرفروش\nپیشنهادی'}
+                    />
+                    <small>
+                      برای پیام‌های merchandising محصول. داروتایم از Promotion می‌آید و اینجا دستی
+                      تعریف نمی‌شود.
+                    </small>
+                  </label>
+                </section>
+              </div>
+            </section>
+
+            <ProductQuickViewPreview
+              title={previewDraft.title ?? ''}
+              subtitle={previewDraft.description ?? ''}
+              category={(() => {
+                const selected = subcategories.find(
+                  (item) => item.id === previewDraft.subcategoryId,
+                );
+                return subcategories.find((item) => item.id === selected?.parentId)?.name ?? '';
+              })()}
+              subcategory={
+                subcategories.find((item) => item.id === previewDraft.subcategoryId)?.name ?? ''
+              }
+              brand={brands.find((item) => item.id === previewDraft.brandId)?.name ?? ''}
+              priceToman={previewDraft.priceToman ?? ''}
+              quickView={{
+                tags: (previewDraft.quickTags ?? '')
+                  .split(/\r?\n/)
+                  .map((item) => item.trim())
+                  .filter(Boolean)
+                  .slice(0, 8),
+                labels: (previewDraft.quickLabels ?? '')
+                  .split(/\r?\n/)
+                  .map((item) => item.trim())
+                  .filter(Boolean)
+                  .slice(0, 4),
+                benefits: (previewDraft.quickBenefits ?? '')
+                  .split(/\r?\n/)
+                  .map((item) => item.trim())
+                  .filter(Boolean)
+                  .slice(0, 8),
+                facts: [1, 2, 3, 4].flatMap((index) => {
+                  const label = previewDraft['quickFactLabel' + index]?.trim();
+                  const value = previewDraft['quickFactValue' + index]?.trim();
+                  return label && value ? [{ label, value }] : [];
+                }),
+              }}
+            />
+          </ActionForm>
+        </div>
       ) : (
         <div className="empty-state">
           برای ایجاد محصول به دسترسی Product Create، SKU Manage، Pricing Change و Inventory Adjust
@@ -1506,6 +1697,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
       </div>
       <nav className="section-nav" aria-label="بخش‌های محصول">
         <a href="#overview">اطلاعات اصلی</a>
+        <a href="#quick-pdp">کوییک PDP</a>
         <a href="#skus">SKUها</a>
         <a href="#media">تصاویر</a>
         {can('seo.read') && <a href="#seo">SEO</a>}
@@ -1522,7 +1714,6 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               version: product.version,
               body: {
                 title: text(d, 'title'),
-                shortDescription: text(d, 'description'),
                 active: d.get('active') === 'on',
               },
             });
@@ -1544,14 +1735,138 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 <input type="checkbox" name="active" defaultChecked={product.active} />
                 <span>فعال در فروشگاه</span>
               </label>
-              <label className="form-grid__full">
-                توضیح کوتاه
-                <textarea
-                  name="description"
-                  defaultValue={product.shortDescription ?? ''}
-                  maxLength={4000}
-                />
-              </label>
+            </div>
+          </section>
+        </ActionForm>
+      )}
+      {can('catalog.product.update') && (
+        <ActionForm
+          className="editor-form product-editor-overview"
+          label="ذخیره نمایش کوییک PDP"
+          action={async (d) => {
+            await api.call('admin.product.update', {
+              params,
+              version: product.version,
+              body: {
+                shortDescription: text(d, 'description') || null,
+                quickView: quickViewFromForm(d),
+              },
+            });
+            await refresh();
+          }}
+        >
+          <section id="quick-pdp" className="editor-section">
+            <div className="editor-section__heading">
+              <div>
+                <h2>نمایش در کوییک PDP</h2>
+                <p>
+                  زیرعنوان، تگ‌ها، مشخصات کلیدی، مزایا و لیبل‌ها مستقل از عنوان اصلی محصول مدیریت
+                  می‌شوند.
+                </p>
+              </div>
+            </div>
+
+            <div className="form-grid quick-pdp-fields">
+              <section className="quick-pdp-editor-block form-grid__full">
+                <div className="quick-pdp-editor-block__heading">
+                  <b>۱. زیرعنوان / توضیح کوتاه</b>
+                  <small>لاین زیر عنوان اصلی در کوییک PDP</small>
+                </div>
+                <label>
+                  متن زیرعنوان
+                  <textarea
+                    name="description"
+                    rows={3}
+                    defaultValue={product.shortDescription ?? ''}
+                    maxLength={4000}
+                  />
+                  <small>هر خط در کوییک PDP به‌صورت یک خط مجزا نمایش داده می‌شود.</small>
+                </label>
+              </section>
+
+              <section className="quick-pdp-editor-block form-grid__full">
+                <div className="quick-pdp-editor-block__heading">
+                  <b>۲. تگ‌های ویژگی</b>
+                  <small>ویژگی‌های کوتاه و قابل اسکن محصول</small>
+                </div>
+                <label>
+                  تگ‌های محصول
+                  <textarea
+                    name="quickTags"
+                    rows={4}
+                    defaultValue={quickViewTextarea(product.quickView?.tags)}
+                    maxLength={700}
+                  />
+                  <small>هر خط یک تگ؛ حداکثر ۸ مورد.</small>
+                </label>
+              </section>
+
+              <section className="quick-pdp-editor-block form-grid__full">
+                <div className="quick-pdp-editor-block__heading">
+                  <b>۳. مشخصات کلیدی</b>
+                  <small>مثل حجم، مناسب برای و کشور سازنده</small>
+                </div>
+                {[1, 2, 3, 4].map((index) => {
+                  const fact = product.quickView?.facts[index - 1];
+                  return (
+                    <div className="quick-pdp-fact-row" key={index}>
+                      <label>
+                        عنوان مشخصه {index}
+                        <input
+                          name={'quickFactLabel' + index}
+                          defaultValue={fact?.label ?? ''}
+                          maxLength={80}
+                        />
+                      </label>
+                      <label>
+                        مقدار مشخصه {index}
+                        <input
+                          name={'quickFactValue' + index}
+                          defaultValue={fact?.value ?? ''}
+                          maxLength={160}
+                        />
+                      </label>
+                    </div>
+                  );
+                })}
+              </section>
+
+              <section className="quick-pdp-editor-block form-grid__full">
+                <div className="quick-pdp-editor-block__heading">
+                  <b>۴. ویژگی‌ها و مزایا</b>
+                  <small>هر مزیت در یک خط مستقل</small>
+                </div>
+                <label>
+                  ویژگی‌ها و مزایا
+                  <textarea
+                    name="quickBenefits"
+                    rows={6}
+                    defaultValue={quickViewTextarea(product.quickView?.benefits)}
+                    maxLength={2000}
+                  />
+                  <small>هر خط یک مزیت؛ حداکثر ۸ مورد.</small>
+                </label>
+              </section>
+
+              <section className="quick-pdp-editor-block form-grid__full">
+                <div className="quick-pdp-editor-block__heading">
+                  <b>۵. لیبل‌های بازاریابی</b>
+                  <small>برای پیام‌هایی مثل پرفروش و پیشنهادی</small>
+                </div>
+                <label>
+                  لیبل‌های محصول
+                  <textarea
+                    name="quickLabels"
+                    rows={3}
+                    defaultValue={quickViewTextarea(product.quickView?.labels)}
+                    maxLength={400}
+                  />
+                  <small>
+                    داروتایم در بخش Promotion مدیریت می‌شود و به‌صورت خودکار در کوییک PDP نمایش داده
+                    می‌شود.
+                  </small>
+                </label>
+              </section>
             </div>
           </section>
         </ActionForm>

@@ -28,6 +28,7 @@ export const product: S['ProductPage'] = {
     shortDescription: 'توضیح آزمایشی',
     brand: null,
     attributes: [],
+    quickView: { tags: [], facts: [], benefits: [], labels: [] },
     body: { schemaVersion: 1, blocks: [{ id: 'body', type: 'paragraph', text: 'متن اصلی محصول' }] },
   },
   options: [],

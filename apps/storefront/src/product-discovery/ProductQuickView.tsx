@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { components } from '@daromarket/api-client';
-import { ChevronLeft, X } from 'lucide-react';
+import { Check, ChevronLeft, X } from 'lucide-react';
 import { AddToCart } from '../cart/AddToCart.tsx';
+import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { formatSellableToman } from './money.ts';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
@@ -13,38 +14,42 @@ type S = components['schemas'];
 type ProductCard = S['ProductCard'];
 type ProductPage = S['ProductPage'];
 type Offer = S['OfferView'];
+type QuickView = S['ProductQuickViewPresentation'];
+
+const EMPTY_QUICK_VIEW: QuickView = {
+  tags: [],
+  facts: [],
+  benefits: [],
+  labels: [],
+};
 
 function nonblank(value: string | null | undefined): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function displayPrice(offer: Offer | null): string | null {
+function displayPrice(offer: Offer | null, effective: boolean): string | null {
   if (!offer) return null;
-  const money = offer.promotion?.effectiveSelling ?? offer.selling;
-  if (!money) return null;
+  const value = effective ? (offer.promotion?.effectiveSelling ?? offer.selling) : offer.selling;
+  if (!value) return null;
   try {
-    return formatSellableToman(money);
+    return formatSellableToman(value);
   } catch {
     return null;
   }
 }
 
-function availabilityLabel(offer: Offer | null): string {
-  if (!offer || offer.availability === 'unknown') return 'وضعیت موجودی نامشخص';
-  return offer.availability === 'available' ? 'موجود' : 'ناموجود';
+function promotionPercentage(offer: Offer | null): string | null {
+  const bps = offer?.promotion?.percentageBps;
+  if (typeof bps !== 'number' || bps <= 0) return null;
+  return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(bps / 100) + '٪';
 }
 
-function summary(data: ProductPage | null): string | null {
-  if (!data) return null;
-  if (nonblank(data.product.shortDescription)) return data.product.shortDescription;
-  for (const block of data.product.body?.blocks ?? []) {
-    if (block.type === 'paragraph' && nonblank(block.text)) return block.text;
-    if (block.type === 'list' && block.items?.length) {
-      const item = block.items.find(nonblank);
-      if (item) return item;
-    }
-  }
-  return null;
+function descriptionLines(value: string | null | undefined): string[] {
+  if (!nonblank(value)) return [];
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
 function QuickViewImage({ media, title }: { media: S['MediaView'] | null; title: string }) {
@@ -62,7 +67,7 @@ function QuickViewImage({ media, title }: { media: S['MediaView'] | null; title:
   return (
     <ResponsiveMedia
       media={media}
-      sizes="(max-width: 39.99rem) 42vw, 16rem"
+      sizes="(max-width: 39.99rem) 100vw, 40rem"
       alt={title}
       pictureClassName="product-quick-view__picture"
     />
@@ -177,19 +182,32 @@ export function ProductQuickView({
   const sku = detail?.skus.length === 1 ? detail.skus[0] : null;
   const offer = sku?.offer ?? product.offer;
   const skuId = sku?.id ?? product.offer?.skuId ?? null;
-  const price = displayPrice(offer);
+  const effectivePrice = displayPrice(offer, true);
+  const basePrice = displayPrice(offer, false);
+  const discount = promotionPercentage(offer);
   const media = detail?.media[0] ?? product.media;
-  const description = summary(detail);
+  const quickView = detail?.product.quickView ?? EMPTY_QUICK_VIEW;
+  const subtitleLines = descriptionLines(detail?.product.shortDescription);
   const canPurchase =
     skuId !== null &&
     offer?.cartEligible === true &&
     offer.availability === 'available' &&
     offer.selling !== null;
 
+  const categoryCrumbs = detail?.breadcrumb ?? [];
+  const breadcrumb = [
+    ...(categoryCrumbs.length ? [categoryCrumbs[0]!] : []),
+    ...(categoryCrumbs.length > 1 ? [categoryCrumbs[categoryCrumbs.length - 1]!] : []),
+    ...(detail?.product.brand
+      ? [{ label: detail.product.brand.name, path: detail.product.brand.path }]
+      : []),
+  ].filter(
+    (item, index, all) => all.findIndex((candidate) => candidate.path === item.path) === index,
+  );
+
   return (
     <>
       {productLink}
-
       <dialog
         ref={dialogRef}
         className="product-quick-view"
@@ -201,43 +219,100 @@ export function ProductQuickView({
       >
         <section className="product-quick-view__sheet">
           <div className="product-quick-view__handle" aria-hidden="true" />
-          <header className="product-quick-view__header">
-            <strong>مشاهده سریع</strong>
-            <button
-              className="product-quick-view__close"
-              type="button"
-              aria-label="بستن مشاهده سریع"
-              onClick={closeQuickView}
-            >
-              <X aria-hidden="true" />
-            </button>
-          </header>
 
-          <div className="product-quick-view__content">
-            <div className="product-quick-view__media">
+          <div className="product-quick-view__scroll">
+            <div className="product-quick-view__hero">
+              <div className="product-quick-view__wishlist">
+                <WishlistButton productId={product.id} compact />
+              </div>
+              <button
+                className="product-quick-view__close"
+                type="button"
+                aria-label="بستن کوییک پی‌دی‌پی"
+                onClick={closeQuickView}
+              >
+                <X aria-hidden="true" />
+              </button>
               <QuickViewImage media={media} title={product.title} />
             </div>
 
-            <div className="product-quick-view__facts">
-              {detail?.product.brand && (
-                <a className="product-quick-view__brand" href={detail.product.brand.path}>
-                  {detail.product.brand.name}
-                </a>
+            <div className="product-quick-view__body">
+              {breadcrumb.length > 0 && (
+                <nav className="product-quick-view__breadcrumb" aria-label="مسیر محصول">
+                  {breadcrumb.map((item, index) => (
+                    <span key={item.path}>
+                      {index > 0 && <ChevronLeft aria-hidden="true" />}
+                      <a href={item.path}>{item.label}</a>
+                    </span>
+                  ))}
+                </nav>
               )}
+
               <h2 id={`quick-view-title-${product.id}`}>
                 {detail?.product.title ?? product.title}
               </h2>
 
-              <div className="product-quick-view__meta">
-                <span data-state={offer?.availability ?? 'unknown'}>
-                  {availabilityLabel(offer)}
-                </span>
-                {price && (
-                  <strong>
-                    <bdi>{price}</bdi> <small>تومان</small>
-                  </strong>
-                )}
-              </div>
+              {subtitleLines.length > 0 && (
+                <div className="product-quick-view__subtitle">
+                  {subtitleLines.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </div>
+              )}
+
+              {quickView.labels.length > 0 && (
+                <div className="product-quick-view__labels" aria-label="لیبل‌های محصول">
+                  {quickView.labels.map((label) => (
+                    <span key={label}>{label}</span>
+                  ))}
+                </div>
+              )}
+
+              {quickView.tags.length > 0 && (
+                <div className="product-quick-view__tags" aria-label="تگ‌های محصول">
+                  {quickView.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              {quickView.facts.length > 0 && (
+                <dl className="product-quick-view__facts">
+                  {quickView.facts.map((fact) => (
+                    <div key={fact.label + ':' + fact.value}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {quickView.benefits.length > 0 && (
+                <section
+                  className="product-quick-view__benefits"
+                  aria-labelledby={`quick-benefits-${product.id}`}
+                >
+                  <h3 id={`quick-benefits-${product.id}`}>ویژگی‌ها و مزایا</h3>
+                  <ul>
+                    {quickView.benefits.map((benefit) => (
+                      <li key={benefit}>
+                        <Check aria-hidden="true" />
+                        <span>{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {offer?.promotion && (
+                <section className="product-quick-view__promotion" aria-label="تخفیف داروتایم">
+                  <div>
+                    <strong>{offer.promotion.label || 'داروتایم'}</strong>
+                    <small>تخفیف داروتایم</small>
+                  </div>
+                  {discount && <b>{discount}</b>}
+                </section>
+              )}
 
               {status === 'loading' && (
                 <div
@@ -247,21 +322,37 @@ export function ProductQuickView({
                 >
                   <span className="ui-skeleton" />
                   <span className="ui-skeleton" />
-                  <span className="ui-skeleton" />
                 </div>
               )}
 
-              {description && <p className="product-quick-view__summary">{description}</p>}
-
               {status === 'error' && (
                 <p className="product-quick-view__error" role="status">
-                  اطلاعات تکمیلی در حال حاضر در دسترس نیست. می‌توانید صفحه محصول را باز کنید.
+                  اطلاعات تکمیلی در حال حاضر در دسترس نیست. از «جزئیات بیشتر» وارد صفحه محصول شوید.
                 </p>
               )}
             </div>
           </div>
 
           <footer className="product-quick-view__actions">
+            <div className="product-quick-view__price">
+              {effectivePrice ? (
+                <>
+                  {offer?.promotion && basePrice && basePrice !== effectivePrice && (
+                    <del>{basePrice} تومان</del>
+                  )}
+                  <strong>
+                    <bdi>{effectivePrice}</bdi> <small>تومان</small>
+                  </strong>
+                </>
+              ) : (
+                <span>قیمت در دسترس نیست</span>
+              )}
+            </div>
+
+            <a className="product-quick-view__details-link" href={product.path}>
+              جزئیات بیشتر
+            </a>
+
             {canPurchase && skuId ? (
               <AddToCart
                 skuId={skuId}
@@ -271,13 +362,8 @@ export function ProductQuickView({
                 compactLabel="افزودن به سبد"
               />
             ) : (
-              <span className="product-quick-view__availability">{availabilityLabel(offer)}</span>
+              <span className="product-quick-view__availability">ناموجود</span>
             )}
-
-            <a className="product-quick-view__details-link" href={product.path}>
-              مشاهده جزئیات بیشتر
-              <ChevronLeft aria-hidden="true" />
-            </a>
           </footer>
         </section>
       </dialog>

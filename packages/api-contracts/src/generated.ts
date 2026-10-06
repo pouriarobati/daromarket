@@ -3061,6 +3061,7 @@ export interface components {
             }[];
             variantAxisIds?: string[];
             active?: boolean;
+            quickView?: components["schemas"]["ProductQuickViewPresentation"];
         };
         ProductPatch: {
             title?: string;
@@ -3092,6 +3093,7 @@ export interface components {
                 valueId?: string;
             }[];
             active?: boolean;
+            quickView?: components["schemas"]["ProductQuickViewPresentation"] | null;
         };
         ProductAdmin: {
             /** Format: uuid */
@@ -3131,6 +3133,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             active: boolean;
+            quickView: components["schemas"]["ProductQuickViewPresentation"];
         };
         SaleEligibilityChange: {
             /** @enum {string} */
@@ -3730,6 +3733,7 @@ export interface components {
                     name: string;
                     path: string;
                 } | null;
+                quickView: components["schemas"]["ProductQuickViewPresentation"];
             };
             options: {
                 /** Format: uuid */
@@ -4409,6 +4413,7 @@ export interface components {
             priceToman: string;
             initialStock: string;
             active?: boolean;
+            quickView?: components["schemas"]["ProductQuickViewPresentation"];
         };
         ProductOnboardingView: {
             product: components["schemas"]["ProductAdmin"];
@@ -6132,6 +6137,15 @@ export interface components {
         };
         GeoCityPage: {
             items: components["schemas"]["GeoCityView"][];
+        };
+        ProductQuickViewPresentation: {
+            tags: string[];
+            facts: {
+                label: string;
+                value: string;
+            }[];
+            benefits: string[];
+            labels: string[];
         };
     };
     responses: never;

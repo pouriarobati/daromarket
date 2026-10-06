@@ -11,7 +11,7 @@ export async function products(
     await sql<{
       value: Schemas['ProductAdmin'];
     }>`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
-    'body',body_document,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
+    'body',body_document,'quickView',quick_view,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
     'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
     from product p where id in (${sql.join(ids)})`.execute(tx)
   ).rows.map((r) => r.value);

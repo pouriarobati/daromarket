@@ -10,7 +10,7 @@ export async function getProduct(
   return value(
     tx,
     sql`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
-    'body',body_document,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
+    'body',body_document,'quickView',quick_view,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
     'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,
     'active',active,'createdAt',created_at,'updatedAt',updated_at) as value from product p where p.id=${id}`,
   );
@@ -78,6 +78,40 @@ function primary(ids: string[], id: string | null | undefined): string | null {
     throw new DomainError('ValidationError');
   return chosen;
 }
+const EMPTY_QUICK_VIEW: Schemas['ProductQuickViewPresentation'] = {
+  tags: [],
+  facts: [],
+  benefits: [],
+  labels: [],
+};
+function quickText(input: string, maxLength: number): string {
+  const text = validText(input);
+  if (text.length > maxLength) throw new DomainError('ValidationError');
+  return text;
+}
+
+function normalizeQuickView(
+  input: Schemas['ProductQuickViewPresentation'] | null | undefined,
+): Schemas['ProductQuickViewPresentation'] {
+  if (!input) return EMPTY_QUICK_VIEW;
+  if (
+    input.tags.length > 8 ||
+    input.facts.length > 4 ||
+    input.benefits.length > 8 ||
+    input.labels.length > 4
+  )
+    throw new DomainError('ValidationError');
+  const tags = input.tags.map((item) => quickText(item, 80));
+  const benefits = input.benefits.map((item) => quickText(item, 240));
+  const labels = input.labels.map((item) => quickText(item, 80));
+  const facts = input.facts.map((fact) => ({
+    label: quickText(fact.label, 80),
+    value: quickText(fact.value, 160),
+  }));
+  for (const values of [tags, benefits, labels, facts.map((fact) => fact.label)])
+    if (new Set(values).size !== values.length) throw new DomainError('ValidationError');
+  return { tags, benefits, labels, facts };
+}
 function bodyValid(body: Schemas['ContentDocument'] | null | undefined): void {
   if (!body) return;
   const seen = new Set<string>();
@@ -121,8 +155,9 @@ export async function createProduct(
   await validateReferences(tx, input.brandId ?? null, ids);
   const id = randomUUID();
   const primaryId = primary(ids, input.primaryCategoryId);
-  await sql`insert into product(id,title,short_description,body_document,body_schema_version,brand_id,status,active,primary_category_id,created_by,updated_by)
-    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${actor.principalId},${actor.principalId})`.execute(
+  const quickView = normalizeQuickView(input.quickView);
+  await sql`insert into product(id,title,short_description,body_document,body_schema_version,quick_view,brand_id,status,active,primary_category_id,created_by,updated_by)
+    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${JSON.stringify(quickView)}::jsonb,${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
   for (const category of ids)
@@ -133,6 +168,7 @@ export async function createProduct(
     'title',
     'categories',
     'brand',
+    'quickView',
     'active',
   ]);
   return getProduct(tx, id);
@@ -161,8 +197,12 @@ export async function updateProduct(
       : input.primaryCategoryId,
   );
   const body = input.body === undefined ? before.body : input.body;
+  const quickView =
+    input.quickView === undefined
+      ? normalizeQuickView(before.quickView)
+      : normalizeQuickView(input.quickView);
   await sql`update product set title=${input.title === undefined ? before.title : validText(input.title)},short_description=${input.shortDescription === undefined ? before.shortDescription : input.shortDescription},
-    body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},brand_id=${brand},primary_category_id=${primaryId},
+    body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},quick_view=${JSON.stringify(quickView)}::jsonb,brand_id=${brand},primary_category_id=${primaryId},
     active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(tx);
   if (input.categoryIds) {
     await sql`delete from product_category where product_id=${id}`.execute(tx);

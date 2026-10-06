@@ -33815,6 +33815,9 @@ export const document = {
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": [
@@ -33978,6 +33981,16 @@ export const document = {
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductQuickViewPresentation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [],
@@ -34164,6 +34177,9 @@ export const document = {
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": [
@@ -34179,7 +34195,8 @@ export const document = {
           "variantAxisIds",
           "createdAt",
           "updatedAt",
-          "active"
+          "active",
+          "quickView"
         ]
       },
       "SaleEligibilityChange": {
@@ -37046,6 +37063,9 @@ export const document = {
                     "type": "null"
                   }
                 ]
+              },
+              "quickView": {
+                "$ref": "#/components/schemas/ProductQuickViewPresentation"
               }
             },
             "required": [
@@ -37054,7 +37074,8 @@ export const document = {
               "shortDescription",
               "body",
               "attributes",
-              "brand"
+              "brand",
+              "quickView"
             ]
           },
           "options": {
@@ -40970,6 +40991,9 @@ export const document = {
           },
           "active": {
             "type": "boolean"
+          },
+          "quickView": {
+            "$ref": "#/components/schemas/ProductQuickViewPresentation"
           }
         },
         "required": [
@@ -50108,6 +50132,69 @@ export const document = {
         },
         "required": [
           "items"
+        ]
+      },
+      "ProductQuickViewPresentation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "maxItems": 8
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            },
+            "maxItems": 4
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "maxItems": 8
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "tags",
+          "facts",
+          "benefits",
+          "labels"
         ]
       }
     },

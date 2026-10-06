@@ -918,6 +918,7 @@ export function registerCommerce(
           title: i.title,
           active: i.active ?? true,
           ...(i.description ? { shortDescription: i.description } : {}),
+          ...(i.quickView ? { quickView: i.quickView } : {}),
           ...(i.brandId ? { brandId: i.brandId } : {}),
           ...(i.subcategoryId
             ? { categoryIds: [i.subcategoryId], primaryCategoryId: i.subcategoryId }

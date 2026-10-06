@@ -629,6 +629,24 @@ await test(
         categoryIds: [category.id],
         primaryCategoryId: category.id,
         shortDescription: 'Integration source of truth',
+        quickView: {
+          tags: ['تقویت ریشه مو', 'فاقد سولفات'],
+          facts: [
+            { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
+            { label: 'مناسب برای', value: 'انواع مو' },
+          ],
+          benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
+          labels: ['پرفروش'],
+        },
+      });
+      assert.deepEqual(product.quickView, {
+        tags: ['تقویت ریشه مو', 'فاقد سولفات'],
+        facts: [
+          { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
+          { label: 'مناسب برای', value: 'انواع مو' },
+        ],
+        benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
+        labels: ['پرفروش'],
       });
       const ppath = '/api/v1/admin/products/' + product.id;
       const route = await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
@@ -947,6 +965,7 @@ await test(
       product = await ok('ProductAdmin', 'PATCH', ppath, { active: true }, product.version);
       assert.equal(product.active, true);
       const page = await ok('ProductPage', 'GET', '/api/v1/storefront/products/' + product.id);
+      assert.deepEqual(page.product.quickView, product.quickView);
       assert.equal(page.skus[0]!.offer.availability, 'unavailable');
       assert.equal(page.skus[0]!.offer.selling?.minor, '12350');
       assert.equal(page.recommendations?.strategyVersion, 'related-v1');
