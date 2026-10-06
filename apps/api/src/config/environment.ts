@@ -118,6 +118,17 @@ export function readDatabaseConfig(
   if (errors.length) throw new ConfigurationError(errors);
   return Object.freeze({ url, tls: tls as DatabaseConfig['tls'], poolMax, ...(ca ? { ca } : {}) });
 }
+export function readTestMigrationDatabaseConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): DatabaseConfig {
+  const migrationUrl = env['DARO_TEST_MIGRATION_DB_URL'];
+  if (!migrationUrl) throw new ConfigurationError(['DARO_TEST_MIGRATION_DB_URL']);
+  return readDatabaseConfig(
+    { ...env, DARO_ENV: 'test', DARO_MIGRATION_DB_URL: migrationUrl },
+    true,
+  );
+}
+
 export function assertTestDatabase(
   config: DatabaseConfig,
   environment: Environment,
