@@ -1,0 +1,45 @@
+name: Temporary repository formatter
+on:
+  push:
+    branches:
+      - fix/repository-validation-gates
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.3.4
+      - run: pnpm install --frozen-lockfile
+      - name: Format only the files currently failing format:check
+        run: >
+          pnpm exec prettier --write
+          apps/admin/src/catalog/CategoryRankingAdmin.tsx
+          apps/admin/src/catalog/ranking-input.ts
+          apps/admin/test/category-ranking.test.ts
+          apps/api/migrations/0031_category_ranking_framework.js
+          apps/api/migrations/0032_legacy_review_sales.js
+          apps/api/src/modules/catalog/ranking.ts
+          apps/storefront/proxy.ts
+          apps/storefront/src/next-web-vitals.d.ts
+          apps/storefront/src/search/SearchResults.tsx
+      - name: Remove temporary workflow and commit formatter output
+        shell: bash
+        run: |
+          rm .github/workflows/tmp-repository-format.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add             apps/admin/src/catalog/CategoryRankingAdmin.tsx             apps/admin/src/catalog/ranking-input.ts             apps/admin/test/category-ranking.test.ts             apps/api/migrations/0031_category_ranking_framework.js             apps/api/migrations/0032_legacy_review_sales.js             apps/api/src/modules/catalog/ranking.ts             apps/storefront/proxy.ts             apps/storefront/src/next-web-vitals.d.ts             apps/storefront/src/search/SearchResults.tsx             .github/workflows/tmp-repository-format.yml
+          git diff --cached --quiet || git commit -m "chore: normalize repository formatting"
+          git push
