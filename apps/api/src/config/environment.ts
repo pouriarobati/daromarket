@@ -118,6 +118,11 @@ export function readDatabaseConfig(
   if (errors.length) throw new ConfigurationError(errors);
   return Object.freeze({ url, tls: tls as DatabaseConfig['tls'], poolMax, ...(ca ? { ca } : {}) });
 }
+export function loadMigrationDatabaseConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): DatabaseConfig {
+  return readDatabaseConfig(env, true);
+}
 export function assertTestDatabase(
   config: DatabaseConfig,
   environment: Environment,
