@@ -59,7 +59,7 @@
 .product-quick-view__hero {
   position: relative;
   min-block-size: 14rem;
-  background: var(--color-surface);
+  background: var(--color-product-media-canvas);
 }
 
 .product-quick-view__picture,
@@ -69,13 +69,13 @@
   block-size: clamp(14rem, 42dvh, 23rem);
   place-items: center;
   overflow: hidden;
-  background: var(--color-surface);
+  background: var(--color-product-media-canvas);
 }
 
 .product-quick-view__picture img {
   inline-size: 100%;
   block-size: 100%;
-  padding: clamp(1.5rem, 7vw, 3rem);
+  padding: clamp(0.35rem, 1.5vw, 0.75rem);
   object-fit: contain;
 }
 
@@ -297,6 +297,9 @@
 }
 
 .product-quick-view__promotion b {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
   padding: 0.35rem 0.65rem;
   border-radius: var(--radius-pill);
   background: var(--color-danger);
@@ -344,11 +347,17 @@
 }
 
 .product-quick-view__price del {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
   color: var(--color-text-muted);
   font-size: 0.62rem;
 }
 
 .product-quick-view__price strong {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--numeric-letter-spacing);
   color: var(--color-text-primary);
   font-size: 0.92rem;
   white-space: nowrap;
