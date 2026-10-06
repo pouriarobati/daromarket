@@ -22,6 +22,26 @@ await test('mobile PLP progressively loads the next page while retaining crawlab
   assert.match(source, /progressive-pagination__sentinel/);
 });
 
+await test('PLP keeps deterministic responsive product columns and a desktop filter rail', () => {
+  const css = readFileSync('src/plp/plp.css', 'utf8');
+  assert.match(
+    css,
+    /@media \(min-width: 64rem\)[\s\S]*?\.plp__workspace[\s\S]*?grid-template-columns: clamp\(14rem, 18vw, 16rem\) minmax\(0, 1fr\)/,
+  );
+  assert.match(
+    css,
+    /@media \(max-width: 63\.99rem\)[\s\S]*?\.plp__results > \.product-grid[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/,
+  );
+  assert.match(
+    css,
+    /@media \(max-width: 47\.99rem\)[\s\S]*?\.plp__results > \.product-grid[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
+  );
+  assert.match(
+    css,
+    /\.plp-filter-panel:not\(\[open\]\) > \.plp-filter-panel__body[\s\S]*?display: grid !important/,
+  );
+});
+
 await test('Quick PDP consumes the backdrop click before closing the modal', () => {
   const source = readFileSync('src/product-discovery/ProductQuickView.tsx', 'utf8');
   assert.match(source, /onClick=\{\(event\) => \{/);
