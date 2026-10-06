@@ -1,10 +1,10 @@
 # Project status
 
-Updated: 2026-10-05.
+Updated: 2026-10-06.
 
 ## Current Phase
 
-SF-BL-061 authoritative Iran location selection is implemented: migration 0043 adds a pinned 1404 Province/County/City reference projection (31 provinces, 484 counties, 1,481 filtered real cities), Checkout and Customer Address writes use canonical Province/City IDs, Storefront provides cascading searchable selectors, and the backend rejects cross-province City IDs while retaining immutable text snapshots for Orders and backward-compatible legacy address reads. Shipping coverage/fee/ETA policy remains Q-FUL-01 rather than being inferred from the reference dataset. See [implementation](implementation/iran-geo-delivery-address.md).
+SF-BL-061 authoritative Iran location selection is implemented: migration 0043 adds a pinned 1404 Province/County/City reference projection (31 provinces, 484 counties, 1,481 filtered real cities), Checkout and Customer Address writes use canonical Province/City IDs, Storefront provides cascading native Province/City selects without free-text search, and the backend rejects cross-province City IDs while retaining immutable text snapshots for Orders and backward-compatible legacy address reads. Shipping coverage/fee/ETA policy remains Q-FUL-01 rather than being inferred from the reference dataset. See [implementation](implementation/iran-geo-delivery-address.md).
 
 Review-backlog intake (2026-10-05): the user requested adding the architecture/product review recommendations to the [current backlog](product/storefront-backlog.md#2026-10-05-architecture-and-product-review-follow-ups). Thirteen open follow-ups, SF-BL-054 through SF-BL-066, now cover effective discovery pricing, durable order/guest recovery, non-blocking telemetry, experiment identity/exposure integration, sequential funnel semantics, late-payment compensation, Persian input normalization, shipping locations, retention, query/RUM budgets, worker stall detection and incremental module ownership. Intake was rechecked against local `main` at `32c5e5d`; observed code paths are distinguished from inferred impact and unmeasured performance risks. This is documentation-only tracking authorization; prior implemented scopes and dated validation remain intact. Earlier queue-closure statements describe the reconciliation snapshot through SF-BL-053. Runtime acceptance, provider/business policy and all eight Class-D production gates remain separate.
 

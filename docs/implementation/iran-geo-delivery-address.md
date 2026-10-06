@@ -6,7 +6,7 @@ Status: **Implemented** for SF-BL-061.
 
 New Customer Address and Checkout writes use canonical Iran administrative identifiers rather than free-text province/city values.
 
-The Storefront presents a cascading **Province → City** selector. Province is a native select; City adds a local search field plus select so long lists remain usable on mobile and desktop. Duplicate city names inside the same province are disambiguated with the county name.
+The Storefront presents a cascading **Province → City** selector using native selects for both fields. City options load only after Province is selected, and duplicate city names inside the same province are disambiguated with the county name. No free-text city search is exposed.
 
 County is retained as reference metadata but is not another required customer input.
 
@@ -60,8 +60,9 @@ Free-text province/city input is no longer accepted for new writes.
 ## UX and accessibility
 
 - Province must be selected before City is enabled.
-- City search normalizes Persian/Arabic Ya/Kaf, ZWNJ and repeated whitespace for filtering only.
-- The submitted value is always the canonical City ID from the select, never the search text.
+- City is selected directly from the Province-scoped native list; no free-text search/input is exposed.
+- Duplicate City names are disambiguated with County context.
+- The submitted value is always the canonical City ID from the select.
 - Native selects preserve keyboard, screen-reader and mobile-platform behavior.
 - Loading and retrieval failures have explicit customer-facing states.
 
@@ -71,7 +72,7 @@ Validated on 2026-10-05:
 
 - contract generation/check: PASS;
 - API typecheck/lint and unit tests: PASS, 59/59;
-- Storefront typecheck/lint and tests: PASS, 81/81;
+- Storefront typecheck/lint and tests: PASS, 82/82, including the native cascading selector/no-search UI contract;
 - isolated PostgreSQL migration/bootstrap coverage: PASS;
 - Geo reference integration: PASS, 31 provinces / 484 counties / 1,481 cities;
 - Tehran province/city resolution and wrong-Province City rejection: PASS;
