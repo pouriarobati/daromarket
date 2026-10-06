@@ -22,17 +22,20 @@ const standaloneServer = resolve(
   root,
   'apps/storefront/.next/standalone/apps/storefront/server.js',
 );
+const nextStartArgs = [
+  createRequire(resolve(root, 'apps/storefront/package.json')).resolve('next/dist/bin/next'),
+  'start',
+  'apps/storefront',
+  '--port',
+  String(internalPort),
+  '--hostname',
+  '127.0.0.1',
+];
 const rendererArgs =
-  process.env.DARO_ENV === 'test'
-    ? [
-        createRequire(resolve(root, 'apps/storefront/package.json')).resolve('next/dist/bin/next'),
-        'start',
-        'apps/storefront',
-        '--port',
-        String(internalPort),
-        '--hostname',
-        '127.0.0.1',
-      ]
+  process.env.DARO_ENV === 'test' || process.platform === 'win32'
+    ? existsSync(standaloneServer)
+      ? [standaloneServer]
+      : nextStartArgs
     : existsSync(standaloneServer)
       ? [standaloneServer]
       : (() => {

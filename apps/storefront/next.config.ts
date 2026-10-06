@@ -1,12 +1,16 @@
 import type { NextConfig } from 'next';
 import { resolve } from 'node:path';
+
+const standalone = process.env.DARO_ENV !== 'test' && process.platform !== 'win32';
+
 const config: NextConfig = {
   poweredByHeader: false,
   htmlLimitedBots: /.*/,
   trailingSlash: true,
-  // The browser evidence harness uses `next start` on Windows when standalone symlink packaging
-  // is unavailable. Production/development keep the standalone deployment artifact.
-  ...(process.env.DARO_ENV === 'test' ? {} : { output: 'standalone' as const }),
+  // Next standalone packaging creates symlinks that require Windows Developer Mode/admin rights.
+  // Windows builds use the supported `next start` production output and avoid symlink privileges.
+  // Linux CI/container builds still create the standalone deployment artifact.
+  ...(standalone ? { output: 'standalone' as const } : {}),
   outputFileTracingRoot: resolve(import.meta.dirname, '../..'),
   turbopack: { root: resolve(import.meta.dirname, '../..') },
   headers() {

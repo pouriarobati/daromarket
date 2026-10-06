@@ -1,5 +1,5 @@
 import { resolve, relative } from 'node:path';
-import { cp, rm } from 'node:fs/promises';
+import { access, cp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { root, assertRuntime, runNode, runTool } from './process.mjs';
 export const workspaces = [
@@ -50,11 +50,17 @@ export async function runWorkspace(workspace, task) {
   if (workspace === 'apps/storefront') {
     await rm(resolve(cwd, '.next/dev/types'), { recursive: true, force: true });
     await runTool('next', 'next', ['build'], cwd);
-    await cp(
-      resolve(cwd, '.next/static'),
-      resolve(cwd, '.next/standalone/apps/storefront/.next/static'),
-      { recursive: true },
-    );
+    const standaloneServer = resolve(cwd, '.next/standalone/apps/storefront/server.js');
+    try {
+      await access(standaloneServer);
+      await cp(
+        resolve(cwd, '.next/static'),
+        resolve(cwd, '.next/standalone/apps/storefront/.next/static'),
+        { recursive: true },
+      );
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
   } else if (workspace === 'apps/admin') {
     await runTool('typescript', 'tsc', ['-p', 'tsconfig.json'], cwd);
     await runTool('vite', 'vite', ['build'], cwd);
