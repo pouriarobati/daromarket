@@ -75,7 +75,9 @@ async function main() {
   if (task === 'test:integration') {
     await shared();
     await runWorkspace('apps/api', 'build');
-    await runNode(['--test', 'apps/api/dist/test/integration/*.test.js'], {
+    // Integration files share one hardened local test database and intentionally exercise
+    // privilege boundaries. Run files serially so fixture cleanup and privilege tests cannot race.
+    await runNode(['--test', '--test-concurrency=1', 'apps/api/dist/test/integration/*.test.js'], {
       env: await localEnvironment('test'),
     });
     await runNode(['scripts/foundation/validate-migrations.mjs'], {

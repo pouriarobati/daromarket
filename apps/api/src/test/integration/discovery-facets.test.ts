@@ -1,8 +1,12 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
-import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
+import {
+  loadBackendConfig,
+  readDatabaseConfig,
+  assertTestDatabase,
+} from '../../config/environment.js';
 import { createDatabase } from '../../foundation/database.js';
 import { createLogger } from '../../foundation/logging.js';
 import { readTransaction } from '../../foundation/transaction.js';
@@ -14,14 +18,17 @@ await test(
   async () => {
     const config = loadBackendConfig();
     assertTestDatabase(config.database, config.environment);
-    const database = createDatabase(
-      config.database,
-      createLogger(config, 'tooling', () => {}),
-    );
+    const logger = createLogger(config, 'tooling', () => {});
+    const database = createDatabase(config.database, logger);
+    const fixtureConfig = readDatabaseConfig(process.env, true);
+    assertTestDatabase(fixtureConfig, config.environment, true);
+    const fixtureDatabase = createDatabase(fixtureConfig, logger);
     const db = database.db;
+    const fixtureDb = fixtureDatabase.db;
     const suffix = randomUUID().slice(0, 8);
     const brandId = randomUUID();
     const categoryId = randomUUID();
+    const categoryPosition = 1_000_000 + (Number.parseInt(suffix, 16) % 1_000_000_000);
     const productA = randomUUID();
     const productB = randomUUID();
     const skuA = randomUUID();
@@ -39,17 +46,17 @@ await test(
       const principalId = (
         await sql<{
           id: string;
-        }>`select id from identity_principal order by created_at limit 1`.execute(db)
+        }>`select id from identity_principal order by created_at limit 1`.execute(fixtureDb)
       ).rows[0]?.id;
       const moneyUnitId = (
         await sql<{ id: string }>`select id from money_unit order by recorded_at limit 1`.execute(
-          db,
+          fixtureDb,
         )
       ).rows[0]?.id;
       const locationId = (
         await sql<{
           id: string;
-        }>`select id from stock_location where status='active' limit 1`.execute(db)
+        }>`select id from stock_location where status='active' limit 1`.execute(fixtureDb)
       ).rows[0]?.id;
       assert.ok(principalId);
       assert.ok(moneyUnitId);
@@ -58,11 +65,11 @@ await test(
       await sql`
         insert into brand(id,name,status,created_by_service_code,updated_by_service_code)
         values(${brandId},${'Facet Brand ' + suffix},'active','integration','integration')
-      `.execute(db);
+      `.execute(fixtureDb);
       await sql`
         insert into category(id,parent_id,name,position,status,created_by_service_code,updated_by_service_code)
-        values(${categoryId},null,${'Facet Category ' + suffix},910000,'active','integration','integration')
-      `.execute(db);
+        values(${categoryId},null,${'Facet Category ' + suffix},${categoryPosition},'active','integration','integration')
+      `.execute(fixtureDb);
       for (const [productId, title] of [
         [productA, 'Facet Product A ' + suffix],
         [productB, 'Facet Product B ' + suffix],
@@ -74,9 +81,9 @@ await test(
           ) values(
             ${productId},${title},${brandId},'published','approved',true,'integration','integration'
           )
-        `.execute(db);
-        await sql`insert into product_category(product_id,category_id) values(${productId},${categoryId})`.execute(
-          db,
+        `.execute(fixtureDb);
+        await sql`insert into product_category(product_id,category_id,assigned_by) values(${productId},${categoryId},${principalId})`.execute(
+          fixtureDb,
         );
       }
 
@@ -89,7 +96,7 @@ await test(
             id,product_id,option_signature,code,status,
             created_by_service_code,updated_by_service_code
           ) values(${skuId},${productId},'',${code},'enabled','integration','integration')
-        `.execute(db);
+        `.execute(fixtureDb);
 
       for (const [timelineId, skuId] of [
         [timelineA, skuA],
@@ -98,7 +105,7 @@ await test(
         await sql`
           insert into price_timeline(id,sku_id,money_unit_id,created_by,updated_by)
           values(${timelineId},${skuId},${moneyUnitId},${principalId},${principalId})
-        `.execute(db);
+        `.execute(fixtureDb);
 
       for (const [revisionId, timelineId] of [
         [revisionA, timelineA],
@@ -112,13 +119,13 @@ await test(
             ${revisionId},${timelineId},1,'integration facet','consumer-price-v1',
             ${principalId},${randomUUID()},${randomUUID()}
           )
-        `.execute(db);
+        `.execute(fixtureDb);
 
       await sql`update price_timeline set selected_revision_id=${revisionA} where id=${timelineA}`.execute(
-        db,
+        fixtureDb,
       );
       await sql`update price_timeline set selected_revision_id=${revisionB} where id=${timelineB}`.execute(
-        db,
+        fixtureDb,
       );
       await sql`
         insert into price_period(
@@ -129,7 +136,7 @@ await test(
           ${periodA},${revisionA},now()-interval '1 day',null,100000,null,
           '10000','toman',null,null,'consumer-price-v1'
         )
-      `.execute(db);
+      `.execute(fixtureDb);
       await sql`
         insert into price_period(
           id,revision_id,valid_from,valid_to,selling_minor,comparison_minor,
@@ -139,12 +146,12 @@ await test(
           ${periodB},${revisionB},now()-interval '1 day',null,300000,null,
           '30000','toman',null,null,'consumer-price-v1'
         )
-      `.execute(db);
+      `.execute(fixtureDb);
 
       await sql`
         insert into inventory_account(id,sku_id,stock_location_id,on_hand,reserved)
         values(${accountA},${skuA},${locationId},5,0),(${accountB},${skuB},${locationId},0,0)
-      `.execute(db);
+      `.execute(fixtureDb);
 
       const category = await readTransaction(db, (tx) =>
         categoryProductIds(
@@ -176,20 +183,27 @@ await test(
       assert.equal(brand.filters.maxPriceIrr, '300000');
       assert.equal(brand.filters.inStockCount, 1);
     } finally {
-      await sql`delete from inventory_account where id in (${accountA},${accountB})`.execute(db);
-      await sql`delete from price_period where id in (${periodA},${periodB})`.execute(db);
+      await sql`delete from inventory_account where id in (${accountA},${accountB})`.execute(
+        fixtureDb,
+      );
+      await sql`delete from price_period where id in (${periodA},${periodB})`.execute(fixtureDb);
       await sql`update price_timeline set selected_revision_id=null where id in (${timelineA},${timelineB})`.execute(
-        db,
+        fixtureDb,
       );
-      await sql`delete from price_revision where id in (${revisionA},${revisionB})`.execute(db);
-      await sql`delete from price_timeline where id in (${timelineA},${timelineB})`.execute(db);
-      await sql`delete from sku where id in (${skuA},${skuB})`.execute(db);
+      await sql`delete from price_revision where id in (${revisionA},${revisionB})`.execute(
+        fixtureDb,
+      );
+      await sql`delete from price_timeline where id in (${timelineA},${timelineB})`.execute(
+        fixtureDb,
+      );
+      await sql`delete from sku where id in (${skuA},${skuB})`.execute(fixtureDb);
       await sql`delete from product_category where product_id in (${productA},${productB})`.execute(
-        db,
+        fixtureDb,
       );
-      await sql`delete from product where id in (${productA},${productB})`.execute(db);
-      await sql`delete from category where id=${categoryId}`.execute(db);
-      await sql`delete from brand where id=${brandId}`.execute(db);
+      await sql`delete from product where id in (${productA},${productB})`.execute(fixtureDb);
+      await sql`delete from category where id=${categoryId}`.execute(fixtureDb);
+      await sql`delete from brand where id=${brandId}`.execute(fixtureDb);
+      await fixtureDatabase.close();
       await database.close();
     }
   },
