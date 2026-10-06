@@ -44,7 +44,8 @@
     "production:smoke": "node scripts/foundation/production-smoke.mjs",
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
     "migration:legacy-review-sales": "node scripts/migration/legacy-review-sales.mjs",
-    "check": "node scripts/foundation/run.mjs check"
+    "check": "node scripts/foundation/run.mjs check",
+    "media:normalize-products": "node scripts/foundation/run.mjs media:normalize-products"
   },
   "devDependencies": {
     "@daromarket/tooling": "workspace:*",
