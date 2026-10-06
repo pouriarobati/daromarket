@@ -365,11 +365,16 @@ textarea {
 
 /* Tables */
 .data-table-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   margin: 14px 0;
   border: 1px solid #dfe1e6;
   border-radius: 3px;
   background: #fff;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .data-table {
   width: 100%;
