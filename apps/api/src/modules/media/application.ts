@@ -20,7 +20,9 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 
-export const mediaProfile = 'product-image-v1';
+export const mediaProfile = 'product-image-v2';
+const productCanvas = { r: 247, g: 248, b: 247, alpha: 1 } as const;
+const productDerivativeWidths = [320, 640, 960, 1280] as const;
 const maximumBytes = 10485760;
 export function detectImage(bytes: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' {
   if (bytes.length > maximumBytes || bytes.length < 12) throw new DomainError('ValidationError');
@@ -367,6 +369,24 @@ export function mediaApplication(
         meta.width * meta.height > 40000000
       )
         throw new DomainError('ValidationError');
+      const trimmed = await sharp(bytes, {
+        limitInputPixels: 40000000,
+        failOn: 'warning',
+        animated: false,
+      })
+        .rotate()
+        .trim({ threshold: 14 })
+        .ensureAlpha()
+        .png()
+        .timeout({ seconds: 10 })
+        .toBuffer({ resolveWithObject: true })
+        .catch(() => {
+          throw new DomainError('ValidationError');
+        });
+      if (!trimmed.info.width || !trimmed.info.height) throw new DomainError('ValidationError');
+
+      const visualAspect = trimmed.info.width / trimmed.info.height;
+      const occupancy = visualAspect <= 0.55 ? 0.78 : visualAspect >= 1.45 ? 0.8 : 0.76;
       const outputs: Array<{
         profile: string;
         key: string;
@@ -376,15 +396,35 @@ export function mediaApplication(
         height: number;
         mime: string;
       }> = [];
-      const widths = [...new Set([320, 640, 960, 1280].map((w) => Math.min(w, meta.width)))];
-      for (const width of widths)
+
+      for (const width of productDerivativeWidths) {
+        const inner = Math.max(1, Math.round(width * occupancy));
+        const remaining = width - inner;
+        const leading = Math.floor(remaining / 2);
+        const trailing = remaining - leading;
         for (const format of [
           'webp',
           row.expected_type === 'image/jpeg' ? 'jpeg' : 'png',
         ] as const) {
-          const result = await sharp(bytes, { limitInputPixels: 40000000, failOn: 'warning' })
-            .rotate()
-            .resize({ width, withoutEnlargement: true })
+          const result = await sharp(trimmed.data, {
+            limitInputPixels: 40000000,
+            failOn: 'warning',
+            animated: false,
+          })
+            .resize({
+              width: inner,
+              height: inner,
+              fit: 'contain',
+              background: { ...productCanvas, alpha: 0 },
+            })
+            .extend({
+              top: leading,
+              bottom: trailing,
+              left: leading,
+              right: trailing,
+              background: productCanvas,
+            })
+            .flatten({ background: productCanvas })
             .toFormat(format)
             .timeout({ seconds: 10 })
             .toBuffer({ resolveWithObject: true })
@@ -408,7 +448,162 @@ export function mediaApplication(
             mime: 'image/' + format,
           });
         }
+      }
       return { width: meta.width, height: meta.height, outputs };
+    },
+    reprocessReady: async (actor: Actor, id: string) => {
+      const current = await writeTransaction(db, async (tx) =>
+        requiredRow(
+          (
+            await sql<{
+              source_key: string;
+              source_version: string;
+              expected_type: string;
+              manifest_version: string;
+              version: string;
+            }>`select a.source_key,a.source_version,i.expected_type,a.manifest_version,a.version
+              from media_asset a
+              join media_upload_intent i on i.asset_id=a.id
+              where a.id=${id} and a.state='ready' and a.source_version is not null
+                and a.manifest_version is not null
+              for update of a`.execute(tx)
+          ).rows[0],
+        ),
+      );
+      const bytes = await getBytes(current.source_key);
+      if (
+        createHash('sha256').update(bytes).digest('hex') !== current.source_version ||
+        detectImage(bytes) !== current.expected_type
+      )
+        throw new DomainError('ValidationError');
+
+      const image = sharp(bytes, {
+        limitInputPixels: 40000000,
+        failOn: 'warning',
+        animated: false,
+      });
+      const meta = await image.metadata().catch(() => {
+        throw new DomainError('ValidationError');
+      });
+      if (
+        !meta.width ||
+        !meta.height ||
+        meta.width > 10000 ||
+        meta.height > 10000 ||
+        (meta.pages ?? 1) > 1 ||
+        meta.width * meta.height > 40000000
+      )
+        throw new DomainError('ValidationError');
+
+      const trimmed = await sharp(bytes, {
+        limitInputPixels: 40000000,
+        failOn: 'warning',
+        animated: false,
+      })
+        .rotate()
+        .trim({ threshold: 14 })
+        .ensureAlpha()
+        .png()
+        .timeout({ seconds: 10 })
+        .toBuffer({ resolveWithObject: true })
+        .catch(() => {
+          throw new DomainError('ValidationError');
+        });
+      const visualAspect = trimmed.info.width / trimmed.info.height;
+      const occupancy = visualAspect <= 0.55 ? 0.78 : visualAspect >= 1.45 ? 0.8 : 0.76;
+      const outputs: Array<{
+        profile: string;
+        key: string;
+        version: string;
+        bytes: number;
+        width: number;
+        height: number;
+        mime: string;
+      }> = [];
+      for (const width of productDerivativeWidths) {
+        const inner = Math.max(1, Math.round(width * occupancy));
+        const remaining = width - inner;
+        const leading = Math.floor(remaining / 2);
+        const trailing = remaining - leading;
+        for (const format of [
+          'webp',
+          current.expected_type === 'image/jpeg' ? 'jpeg' : 'png',
+        ] as const) {
+          const result = await sharp(trimmed.data, {
+            limitInputPixels: 40000000,
+            failOn: 'warning',
+            animated: false,
+          })
+            .resize({
+              width: inner,
+              height: inner,
+              fit: 'contain',
+              background: { ...productCanvas, alpha: 0 },
+            })
+            .extend({
+              top: leading,
+              bottom: trailing,
+              left: leading,
+              right: trailing,
+              background: productCanvas,
+            })
+            .flatten({ background: productCanvas })
+            .toFormat(format)
+            .timeout({ seconds: 10 })
+            .toBuffer({ resolveWithObject: true })
+            .catch(() => {
+              throw new DomainError('ValidationError');
+            });
+          const profile = format + '-' + width;
+          const key =
+            'derivatives/' + id + '/' + current.source_version + '/' + mediaProfile + '/' + profile;
+          await sql`insert into media_staged_object(object_key,asset_id,source_version)
+            values(${key},${id},${current.source_version})
+            on conflict(object_key) do nothing`.execute(db);
+          const version = await putImmutable(key, result.data, 'image/' + format);
+          outputs.push({
+            profile,
+            key,
+            version,
+            bytes: result.data.length,
+            width: result.info.width,
+            height: result.info.height,
+            mime: 'image/' + format,
+          });
+        }
+      }
+
+      return writeTransaction(db, async (tx) => {
+        const locked = requiredRow(
+          (
+            await sql<{ source_version: string; manifest_version: string; version: string }>`
+              select source_version,manifest_version,version
+              from media_asset where id=${id} and state='ready' for update
+            `.execute(tx)
+          ).rows[0],
+        );
+        if (locked.source_version !== current.source_version)
+          throw new DomainError('InvalidStateTransition');
+        const manifest = (BigInt(locked.manifest_version) + 1n).toString();
+        for (const output of outputs)
+          await sql`insert into media_derivative(id,asset_id,manifest_version,profile_code,object_key,object_version,sha256,width_px,height_px,size_bytes,mime_type)
+            values(${randomUUID()},${id},${manifest},${output.profile},${output.key},${output.version},${Buffer.from(output.version, 'hex')},${output.width},${output.height},${output.bytes},${output.mime})`.execute(
+            tx,
+          );
+        const version = (BigInt(locked.version) + 1n).toString();
+        await sql`update media_asset
+          set manifest_version=${manifest},width_px=${meta.width},height_px=${meta.height},
+            version=${version},updated_at=now(),updated_by=${actor.principalId},
+            updated_by_service_code=${actor.serviceCode}
+          where id=${id}`.execute(tx);
+        await audit(tx, actor, 'media.reprocess', 'MediaAsset', id, ['manifest_version']);
+        await appendEvent(tx, actor, 'media.processed.v1', 'MediaAsset', id, version, {
+          assetId: id,
+          assetVersion: version,
+          manifestVersion: manifest,
+        });
+        return { assetId: id, manifestVersion: manifest };
+      });
     },
     install: async (
       tx: TransactionContext,
