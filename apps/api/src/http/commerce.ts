@@ -1392,7 +1392,16 @@ export function registerCommerce(
       const outputValidator = responseSchema
         ? ajv.compile(refs(responseSchema) as JsonSchema)
         : null;
-      const queryParams = (operation.parameters ?? []).filter((p) => p.in === 'query');
+      const parameters = operation.parameters ?? [];
+      const pathParams = parameters.filter((p) => p.in === 'path');
+      const requiredPathParams = pathParams.filter((p) => p.required).map((p) => p.name);
+      const pathValidator = ajv.compile({
+        type: 'object',
+        additionalProperties: false,
+        properties: Object.fromEntries(pathParams.map((p) => [p.name, refs(p.schema)])),
+        ...(requiredPathParams.length ? { required: requiredPathParams } : {}),
+      });
+      const queryParams = parameters.filter((p) => p.in === 'query');
       const queryValidator = ajv.compile({
         type: 'object',
         additionalProperties: false,
@@ -1412,11 +1421,12 @@ export function registerCommerce(
               /^\d+$/.test(query[param.name] as string)
             )
               query[param.name] = Number(query[param.name]);
-          if (!queryValidator(query) || (inputValidator && !inputValidator(request.body)))
+          if (
+            !pathValidator(request.params) ||
+            !queryValidator(query) ||
+            (inputValidator && !inputValidator(request.body))
+          )
             throw new DomainError('ValidationError');
-          for (const id of Object.values(request.params))
-            if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))
-              throw new DomainError('ValidationError');
           const header = (name: string) =>
             typeof request.headers[name] === 'string' ? request.headers[name] : '';
           if (unsafe && !/^[\x21-\x7e]{16,128}$/.test(header('idempotency-key')))

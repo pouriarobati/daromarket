@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'kysely';
 import { loadBackendConfig, assertTestDatabase } from '../../config/environment.js';
+import { loadSecurityConfig } from '../../config/security.js';
 import { createDatabase } from '../../foundation/database.js';
 import { DomainError } from '../../foundation/domain-error.js';
 import { createLogger } from '../../foundation/logging.js';
+import { initializeTelemetry } from '../../foundation/telemetry.js';
 import { readTransaction } from '../../foundation/transaction.js';
+import { createHttpApp } from '../../http/app.js';
 import { listCities, listProvinces, resolveLocation } from '../../modules/geo/application.js';
 
 await test('Iran geo reference data is complete and province/city ownership is enforced', async () => {
@@ -56,5 +59,55 @@ await test('Iran geo reference data is complete and province/city ownership is e
     );
   } finally {
     await database.close();
+  }
+});
+
+await test('geo HTTP routes validate path parameters from the OpenAPI contract', async () => {
+  const config = loadBackendConfig();
+  assertTestDatabase(config.database, config.environment);
+  const security = loadSecurityConfig();
+  const telemetry = initializeTelemetry(config, 'api');
+  const service = await createHttpApp({ ...config, trustedProxies: ['127.0.0.1/32'] }, telemetry, {
+    security,
+    logger: createLogger(config, 'api', () => {}),
+  });
+  try {
+    const provinces = await service.app.inject({
+      method: 'GET',
+      url: '/api/v1/storefront/geo/provinces',
+    });
+    assert.equal(provinces.statusCode, 200);
+    assert.equal(provinces.json<{ items: unknown[] }>().items.length, 31);
+
+    const cities = await service.app.inject({
+      method: 'GET',
+      url: '/api/v1/storefront/geo/provinces/123/cities',
+    });
+    assert.equal(cities.statusCode, 200, cities.body);
+    assert.equal(
+      cities
+        .json<{ items: Array<{ id: string; name: string }> }>()
+        .items.some((city) => city.id === '1230001001576' && city.name === 'تهران'),
+      true,
+    );
+
+    const invalidProvince = await service.app.inject({
+      method: 'GET',
+      url: '/api/v1/storefront/geo/provinces/not-a-number/cities',
+    });
+    assert.equal(invalidProvince.statusCode, 400);
+
+    const missingProduct = await service.app.inject({
+      method: 'GET',
+      url: '/api/v1/storefront/products/00000000-0000-4000-8000-000000000001',
+    });
+    assert.notEqual(
+      missingProduct.statusCode,
+      400,
+      'existing UUID path contracts must not regress to validation errors',
+    );
+  } finally {
+    await service.close();
+    await telemetry.shutdown();
   }
 });
