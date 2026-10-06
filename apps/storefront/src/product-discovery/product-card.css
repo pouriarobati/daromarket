@@ -71,7 +71,7 @@
   min-inline-size: 0;
   overflow: hidden;
   border-radius: calc(var(--radius-card) - 0.25rem);
-  background: var(--color-surface-subtle);
+  background: var(--color-surface);
 }
 
 .product-card__picture,
@@ -82,21 +82,15 @@
   margin: 0;
   place-items: center;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 38%,
-      var(--color-surface) 0,
-      var(--color-surface) 30%,
-      transparent 72%
-    ),
-    var(--color-surface-subtle);
+  background: var(--color-surface);
 }
 
 .product-card__picture img {
   inline-size: 100%;
   block-size: 100%;
-  padding: clamp(0.55rem, 5.5%, 0.9rem);
+  padding: clamp(0.8rem, 6.5%, 1.15rem);
   object-fit: contain;
+  object-position: center;
   transition:
     transform var(--motion-standard) var(--ease-standard),
     opacity var(--motion-standard) var(--ease-standard),

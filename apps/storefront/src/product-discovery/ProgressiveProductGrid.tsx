@@ -240,6 +240,8 @@ export function ProgressiveProductGrid({
   const [announcement, setAnnouncement] = useState('');
   const controllerRef = useRef<AbortController | null>(null);
   const pageEntriesRef = useRef<Map<number, Entry[]>>(new Map());
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadMoreLinkRef = useRef<HTMLAnchorElement>(null);
   const historyKey = useMemo(() => hrefForPage(pageHref, 1), [pageHref]);
 
   useEffect(() => {
@@ -327,6 +329,23 @@ export function ProgressiveProductGrid({
       : initialPage > 1
         ? hrefForPage(pageHref, initialPage - 1)
         : '';
+
+  useEffect(() => {
+    if (loading || error || !hasNext || !window.matchMedia('(max-width: 39.99rem)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (observations) => {
+        if (observations.some((observation) => observation.isIntersecting))
+          loadMoreLinkRef.current?.click();
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [currentPage, error, hasNext, loading]);
 
   function saveCurrentScroll(): void {
     const marker = readProgressiveHistory(window.history.state);
@@ -426,8 +445,15 @@ export function ProgressiveProductGrid({
         ))}
       </ul>
 
+      {hasNext && (
+        <div ref={sentinelRef} className="progressive-pagination__sentinel" aria-hidden="true" />
+      )}
+
       {(previousHref || hasNext) && (
-        <nav className="progressive-pagination" aria-label="بارگذاری محصولات">
+        <nav
+          className={'progressive-pagination' + (error ? ' progressive-pagination--error' : '')}
+          aria-label="بارگذاری محصولات"
+        >
           <span className="progressive-pagination__progress">{progress} محصول</span>
           <div className="progressive-pagination__actions">
             {previousHref && (
@@ -437,6 +463,7 @@ export function ProgressiveProductGrid({
             )}
             {hasNext && (
               <a
+                ref={loadMoreLinkRef}
                 className="progressive-pagination__primary"
                 rel="next"
                 href={nextHref}

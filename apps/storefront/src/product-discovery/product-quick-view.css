@@ -59,7 +59,7 @@
 .product-quick-view__hero {
   position: relative;
   min-block-size: 14rem;
-  background: var(--color-surface-subtle);
+  background: var(--color-surface);
 }
 
 .product-quick-view__picture,
@@ -69,6 +69,7 @@
   block-size: clamp(14rem, 42dvh, 23rem);
   place-items: center;
   overflow: hidden;
+  background: var(--color-surface);
 }
 
 .product-quick-view__picture img {
