@@ -55,7 +55,7 @@
   "devDependencies": {
     "@daromarket/tooling": "workspace:*",
     "typescript": "6.0.3",
-    "@types/node": "24.13.4",
+    "@types/node": "26.6.4",
     "eslint": "10.10.0",
     "typescript-eslint": "8.71.1",
     "prettier": "3.9.9",
