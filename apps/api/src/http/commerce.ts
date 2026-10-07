@@ -62,6 +62,8 @@ import * as featureFlags from '../modules/feature-flags/application.js';
 import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
 import * as reviews from '../modules/reviews/application.js';
+import * as content from '../modules/content/application.js';
+import * as contentWorkflow from '../workflows/content.js';
 import * as customerAuth from '../modules/customer-auth/application.js';
 import * as wishlist from '../modules/wishlist/application.js';
 import * as backInStock from '../modules/back-in-stock/application.js';
@@ -123,6 +125,79 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.content.article.list': {
+        const codec = cursor();
+        const listed = await content.listArticles(tx, query, codec.decode(query['cursor']));
+        return {
+          body: {
+            items: listed.items,
+            pageInfo: {
+              nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
+              hasNextPage: listed.hasNextPage,
+            },
+          },
+        };
+      }
+      case 'admin.content.article.get':
+        return { body: await content.getArticle(tx, id) };
+      case 'admin.content.article.create':
+        return { body: await content.createArticle(tx, actor, input('ArticleWrite')) };
+      case 'admin.content.article.update':
+        return {
+          body: await content.updateArticle(tx, actor, id, expected, input('ArticleWrite')),
+        };
+      case 'admin.content.article.publish':
+        return {
+          body: await content.publishArticle(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ArticlePublishCommand'),
+          ),
+        };
+      case 'admin.content.article.archive':
+        return {
+          body: await content.archiveArticle(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ArticleArchiveCommand'),
+          ),
+        };
+      case 'admin.content.category.list':
+        return { body: await content.listCategories(tx) };
+      case 'admin.content.category.create':
+        return {
+          body: await content.createCategory(tx, actor, input('ContentTaxonomyWrite')),
+        };
+      case 'admin.content.category.update':
+        return {
+          body: await content.updateCategory(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ContentTaxonomyWrite'),
+          ),
+        };
+      case 'admin.content.tag.list':
+        return { body: await content.listTags(tx) };
+      case 'admin.content.tag.create':
+        return { body: await content.createTag(tx, actor, input('ContentTaxonomyWrite')) };
+      case 'admin.content.tag.update':
+        return {
+          body: await content.updateTag(tx, actor, id, expected, input('ContentTaxonomyWrite')),
+        };
+      case 'admin.content.author.list':
+        return { body: await content.listAuthors(tx) };
+      case 'admin.content.author.create':
+        return { body: await content.createAuthor(tx, actor, input('ContentAuthorWrite')) };
+      case 'admin.content.author.update':
+        return {
+          body: await content.updateAuthor(tx, actor, id, expected, input('ContentAuthorWrite')),
+        };
       case 'admin.review.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const reviewStatus = typeof query['status'] === 'string' ? query['status'] : '';
@@ -2146,6 +2221,18 @@ export function registerCommerce(
                 }
                 if (op === 'storefront.navigation')
                   return { body: await storefront.navigation(tx) };
+                if (op === 'storefront.content.article.list')
+                  return { body: await contentWorkflow.articlePage(tx, query, security) };
+                if (op === 'storefront.content.article.get')
+                  return {
+                    body: await contentWorkflow.articleDetail(
+                      tx,
+                      request.params['slug']!,
+                      security,
+                    ),
+                  };
+                if (op === 'storefront.content.sitemap')
+                  return { body: await contentWorkflow.sitemap(tx) };
                 if (op === 'storefront.home')
                   return { body: await storefront.homePage(tx, security) };
                 if (op === 'storefront.collection')

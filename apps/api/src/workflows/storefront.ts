@@ -27,6 +27,7 @@ import { availability } from '../modules/inventory/application.js';
 import { searchProductIds } from '../modules/search/application.js';
 import * as merchandising from '../modules/merchandising/application.js';
 import * as reviews from '../modules/reviews/application.js';
+import * as contentWorkflow from './content.js';
 import { operationalKillSwitchActive } from '../modules/feature-flags/application.js';
 import {
   findRoute,
@@ -493,7 +494,9 @@ export async function homePage(
             ? section.brandIds.length
             : section.sectionType === 'category_row'
               ? section.categoryIds.length
-              : section.bannerIds.length,
+              : section.sectionType === 'readings'
+                ? section.readingArticleIds.length
+                : section.bannerIds.length,
       })),
     ),
   );
@@ -554,6 +557,7 @@ export async function homePage(
       landings: [],
       brands: [],
       categories: [],
+      articles: [],
       collectionVisual: null,
     };
 
@@ -582,6 +586,8 @@ export async function homePage(
       base.brands = await homeBrandItems(tx, section.brandIds, maxItems, homeBrands);
     } else if (section.sectionType === 'category_row') {
       base.categories = await homeCategoryItems(tx, section.categoryIds, maxItems, homeCategories);
+    } else if (section.sectionType === 'readings') {
+      base.articles = await contentWorkflow.homeArticleCards(tx, section, maxItems, config);
     }
     resolved.push(base);
   }

@@ -23,7 +23,8 @@ export function HomeContentPreview({ home }: { home: Home }) {
             section.banners.length +
             section.landings.length +
             section.brands.length +
-            section.categories.length;
+            section.categories.length +
+            section.articles.length;
           return (
             <article className="template-section-card" key={index}>
               <h3>{section.title ?? 'بخش ' + (index + 1)}</h3>
@@ -67,6 +68,13 @@ export function HomeContentPreview({ home }: { home: Home }) {
                 {section.landings.map((item) => (
                   <li key={item.id}>
                     {item.title} — {item.targetPath}
+                  </li>
+                ))}
+              </ul>
+              <ul>
+                {section.articles.map((article) => (
+                  <li key={article.id}>
+                    {article.title} — {article.path}
                   </li>
                 ))}
               </ul>

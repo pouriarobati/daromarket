@@ -1,5 +1,5 @@
 export const SITEMAP_PARTITION_SIZE = 10000;
-export const SITEMAP_KINDS = ['product', 'category', 'brand'] as const;
+export const SITEMAP_KINDS = ['product', 'category', 'brand', 'article'] as const;
 export type SitemapKind = (typeof SITEMAP_KINDS)[number];
 
 export function isSitemapKind(value: string): value is SitemapKind {

@@ -23,6 +23,7 @@ import '../src/product-discovery/product-quick-view.css';
 import '../src/plp/plp.css';
 import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';
+import '../src/content/content.css';
 import '../src/cart/cart.css';
 export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
 export default async function Layout({ children }: { children: ReactNode }) {
