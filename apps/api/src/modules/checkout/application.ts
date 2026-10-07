@@ -8,6 +8,7 @@ import * as cart from '../cart/application.js';
 import * as pricing from '../pricing/application.js';
 import * as geo from '../geo/application.js';
 import { hash, same } from '../identity/crypto.js';
+import { normalizeIranMobile } from '../../foundation/locale-input.js';
 
 const quoteTtlMinutes = 10;
 const productionRecoveryCookieName = '__Host-daromarket_checkout_recovery';
@@ -48,19 +49,6 @@ export function checkoutRecoveryCookie(
     '; Path=/; HttpOnly; SameSite=Lax' +
     secure
   );
-}
-
-function digits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (char) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(char)))
-    .replace(/[٠-٩]/g, (char) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(char)));
-}
-
-function mobile(value: string): string {
-  const compact = digits(value).replace(/[\s()-]/g, '');
-  const normalized = compact.startsWith('+98') ? '0' + compact.slice(3) : compact;
-  if (!/^09[0-9]{9}$/.test(normalized)) throw new DomainError('ValidationError');
-  return normalized;
 }
 
 function requiredText(value: string, max: number): string {
@@ -239,7 +227,7 @@ export async function startCheckout(
       currentQuoteFingerprint: view.quoteFingerprint,
     });
   const guestName = requiredText(input.guestName, 200);
-  const guestPhone = mobile(input.phone);
+  const guestPhone = normalizeIranMobile(input.phone);
   const guestEmail = email(input.email);
 
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);

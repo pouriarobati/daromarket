@@ -624,9 +624,9 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-060 — Consistent Persian/Arabic digit normalization in authentication
 
-- **Status:** Not Started / observed input inconsistency.
+- **Status:** Implemented; see [Localized Numeric Input Normalization](../implementation/localized-numeric-input-normalization.md).
 - **Priority / owners:** P1 / Customer Authentication, Checkout, Storefront.
-- **Evidence:** [Checkout](../../apps/api/src/modules/checkout/application.ts) normalizes Persian/Arabic digits; [customer authentication](../../apps/api/src/modules/customer-auth/application.ts) validates mobile/OTP using ASCII patterns without equivalent normalization.
+- **Evidence:** Auth, Checkout and Address recipient phones now share one strict normalization boundary for ASCII, Persian and Arabic-Indic digits. OTP verification normalizes supported localized digits before hashing, and the public contract accepts those six-digit forms while strict post-normalization validation remains unchanged.
 - **Requirement:** share an explicit input-normalization contract for mobile numbers, OTP and address recipient numbers while retaining strict post-normalization validation and existing retry/expiry controls. Do not treat typography changes as input normalization.
 - **Acceptance:** equivalent Persian, Arabic and ASCII digits authenticate identically; supported country-code forms remain compatible, malformed inputs still fail, and no OTP value is logged.
 - **Related:** SF-BL-047; distinct from completed SF-BL-049 typography work.

@@ -33,9 +33,13 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     createLogger(config, 'tooling', () => {}),
   );
   const mobile = '0912' + String(randomInt(1_000_000, 9_999_999));
+  const persian = (value: string) =>
+    value.replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]!);
+  const arabicIndic = (value: string) =>
+    value.replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]!);
   try {
     const issued = await writeTransaction(db.db, (tx) =>
-      createOtpChallenge(tx, security.key, mobile),
+      createOtpChallenge(tx, security.key, '+۹۸' + persian(mobile.slice(1))),
     );
     assert.equal(issued.view.developmentCode, null);
     assert.match(issued.code, /^[0-9]{6}$/);
@@ -59,7 +63,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     assert.equal(attempts, 1);
 
     const verified = await writeTransaction(db.db, (tx) =>
-      verifyOtpChallenge(tx, security.key, issued.view.challengeId, issued.code),
+      verifyOtpChallenge(tx, security.key, issued.view.challengeId, persian(issued.code)),
     );
     assert.equal(verified.ok, true);
     if (!verified.ok) throw new Error('OTP verification did not succeed');
@@ -129,7 +133,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       createAddress(tx, verified.account.customerId, {
         label: 'خانه',
         recipientName: 'مشتری تست',
-        recipientPhone: mobile,
+        recipientPhone: arabicIndic(mobile),
         provinceId: '123',
         cityId: '1230001001576',
         addressLine1: 'خیابان تست',
@@ -139,6 +143,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       }),
     );
     assert.equal(created.isDefault, true);
+    assert.equal(created.recipientPhone, mobile);
     assert.equal(created.province, 'تهران');
     assert.equal(created.city, 'تهران');
 

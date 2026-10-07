@@ -45659,7 +45659,7 @@ export const document = {
           },
           "code": {
             "type": "string",
-            "pattern": "^[0-9]{6}$"
+            "pattern": "^[0-9۰-۹٠-٩]{6}$"
           }
         },
         "required": [

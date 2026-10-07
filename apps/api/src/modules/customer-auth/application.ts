@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import type { Schemas } from '../../foundation/records.js';
 import type { TransactionContext } from '../../foundation/transaction.js';
+import { normalizeIranMobile, normalizeOtpCode } from '../../foundation/locale-input.js';
 import { hash, opaque, same } from '../identity/crypto.js';
 import * as geo from '../geo/application.js';
 
@@ -18,14 +19,7 @@ export function customerSessionCookieName(publicOrigin: string): string {
     : localCustomerSessionCookie;
 }
 
-export function normalizeIranMobile(value: string): string {
-  let input = value.trim().replace(/[\s()-]/g, '');
-  if (input.startsWith('+98')) input = '0' + input.slice(3);
-  else if (input.startsWith('0098')) input = '0' + input.slice(4);
-  else if (input.startsWith('98') && input.length === 12) input = '0' + input.slice(2);
-  if (!/^09[0-9]{9}$/.test(input)) throw new DomainError('ValidationError');
-  return input;
-}
+export { normalizeIranMobile };
 
 function cookieValue(cookie: string, name: string): string | null {
   const matches: string[] = [];
@@ -156,7 +150,7 @@ export async function verifyOtpChallenge(
   | { ok: true; account: Schemas['CustomerAccountView']; token: string }
   | { ok: false; reason: 'invalid_code' }
 > {
-  if (!/^\d{6}$/.test(code)) throw new DomainError('ValidationError');
+  const normalizedCode = normalizeOtpCode(code);
   const challenge = (
     await sql<{
       normalized_mobile: string;
@@ -174,7 +168,7 @@ export async function verifyOtpChallenge(
     throw new DomainError('AuthenticationRequired');
   if (challenge.attempts >= 5) throw new DomainError('RateLimited');
 
-  const candidate = hash(key, 'customer-otp-v1:' + challengeId, code);
+  const candidate = hash(key, 'customer-otp-v1:' + challengeId, normalizedCode);
   if (!same(candidate, challenge.code_hash)) {
     await sql`
       update customer_otp_challenge set attempts=attempts+1 where id=${challengeId}
