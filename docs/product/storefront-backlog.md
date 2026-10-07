@@ -660,7 +660,7 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-064 — RUM performance budgets and release regression gates
 
-- **Status:** Not Started / measurement and operational-policy follow-up.
+- **Status:** Release-gate mechanism implemented / production policy and field-data acceptance remain owner/environment-gated; see [RUM Release Regression Gate](../implementation/rum-release-regression-gate.md).
 - **Priority / owners:** P1 / Storefront, Performance, Operations.
 - **Requirement:** use implemented RUM by route class, device and release to establish an initial baseline, sample sufficiency, alert ownership and regression policy. Proposed good p75 targets are LCP <= 2.5 s, INP <= 200 ms and CLS <= 0.1, following [Web Vitals](https://web.dev/articles/vitals); these are recommendations, not approved production SLOs or measured results.
 - **Acceptance:** mobile/desktop results for Home, PLP, PDP, Cart and Checkout show sample counts and release comparison; low-data states do not claim PASS. Budget violations have a documented investigation/rollback process, with lab tests supplementing field measurement.

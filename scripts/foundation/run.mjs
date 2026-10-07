@@ -6,6 +6,12 @@ async function shared() {
   for (const workspace of workspaces.filter((x) => x.startsWith('packages/')))
     await runWorkspace(workspace, 'build');
 }
+async function localEnvironmentWith(profile, prefix) {
+  const environment = await localEnvironment(profile);
+  for (const [key, value] of Object.entries(process.env))
+    if (key.startsWith(prefix) && value !== undefined) environment[key] = value;
+  return environment;
+}
 async function main() {
   assertRuntime();
   const task = process.argv[2];
@@ -76,7 +82,15 @@ async function main() {
     await shared();
     await runWorkspace('apps/api', 'build');
     await runNode(['scripts/foundation/discovery-performance.mjs'], {
-      env: await localEnvironment('test'),
+      env: await localEnvironmentWith('test', 'DARO_PERF_'),
+    });
+    return;
+  }
+  if (task === 'performance:rum-gate') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['scripts/foundation/rum-release-gate.mjs'], {
+      env: await localEnvironmentWith('api', 'DARO_RUM_GATE_'),
     });
     return;
   }
