@@ -44,6 +44,7 @@ export function inspectSource(file, source, manifest = { dependencies: {}, devDe
   const test = file.includes('/test/');
   const environmentAllowed =
     tooling ||
+    test ||
     file.includes('/config/') ||
     file === 'apps/api/src/main.ts' ||
     file === 'apps/api/src/provision.ts' ||
@@ -63,6 +64,11 @@ export function inspectSource(file, source, manifest = { dependencies: {}, devDe
         .join('/');
       if (!target.startsWith(owner + '/') && !(tooling && target.startsWith('scripts/foundation/')))
         errors.push('Relative import escapes workspace: ' + spec);
+      if (
+        file.startsWith('apps/api/src/modules/') &&
+        (target.startsWith('apps/api/src/http/') || target.startsWith('apps/api/src/workflows/'))
+      )
+        errors.push('Domain modules cannot depend on HTTP/workflow coordination');
       return;
     }
     if (spec.startsWith('node:')) {
@@ -177,7 +183,9 @@ export async function checkBoundaries() {
     manifests = {},
     edges = {};
   for (const workspace of workspaces) {
-    const manifest = JSON.parse(await readFile(resolve(root, workspace, 'package.json'), 'utf8'));
+    const manifest = JSON.parse(
+      (await readFile(resolve(root, workspace, 'package.json'), 'utf8')).replace(/^\uFEFF/, ''),
+    );
     manifests[workspace] = manifest;
     edges[workspace] = [];
     if (workspace !== 'packages/tooling') {

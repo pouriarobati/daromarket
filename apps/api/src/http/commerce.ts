@@ -57,7 +57,6 @@ import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
-import * as analytics from '../modules/analytics/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
@@ -69,6 +68,7 @@ import * as backInStock from '../modules/back-in-stock/application.js';
 import * as geo from '../modules/geo/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
+import { executeStorefrontTelemetry } from './storefront-telemetry.js';
 
 interface Result {
   body: unknown;
@@ -2072,28 +2072,18 @@ export function registerCommerce(
                 await search.recordSearchEvent(tx, event);
                 return { body: { accepted: true } };
               });
-            } else if (op === 'storefront.analytics.events') {
-              const events = request.body as Schemas['StorefrontAnalyticsEventBatch'];
-              const measurementSubject = featureFlags.ensureFeatureSubject(
-                browserProof.cookie,
-                security.publicOrigin,
+            } else if (
+              op === 'storefront.analytics.events' ||
+              op === 'storefront.rum.events'
+            ) {
+              result = await executeStorefrontTelemetry(
+                op,
+                request.body,
+                reply,
+                db,
+                security,
+                browserProof,
               );
-              if (measurementSubject.cookies.length)
-                reply.header('set-cookie', measurementSubject.cookies);
-              const trustedEvents: Schemas['StorefrontAnalyticsEventBatch'] = {
-                events: events.events.map((event) => ({
-                  ...event,
-                  sessionId: measurementSubject.sessionId,
-                })),
-              };
-              result = await writeTransaction(db, async (tx) => ({
-                body: await analytics.recordStorefrontEvents(tx, trustedEvents),
-              }));
-            } else if (op === 'storefront.rum.events') {
-              const samples = request.body as Schemas['StorefrontRumBatch'];
-              result = await writeTransaction(db, async (tx) => ({
-                body: await analyticsRum.recordRumSamples(tx, samples),
-              }));
             } else
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {

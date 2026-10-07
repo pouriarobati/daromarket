@@ -677,7 +677,7 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-066 — Incremental module ownership and large-file decomposition
 
-- **Status:** Not Started / maintainability recommendation, not evidence of a runtime failure.
+- **Status:** Implemented baseline / ongoing maintenance; see [Incremental Module Ownership Baseline](../implementation/incremental-module-ownership.md).
 - **Priority / owners:** P2 / API, Admin, Architecture.
 - **Evidence:** [commerce HTTP registration](../../apps/api/src/http/commerce.ts), [Merchandising application](../../apps/api/src/modules/merchandising/application.ts) and [Admin CommerceApp](../../apps/admin/src/CommerceApp.tsx) combine substantial responsibilities. Existing [boundary checks](../../scripts/foundation/boundaries.mjs) primarily enforce workspace/dependency/configuration rules.
 - **Requirement:** identify narrow extraction seams by domain/use case and extend executable checks for approved internal ownership. Preserve routes, contracts, transaction connections, RBAC, auditing and idempotency; retain one backend artifact and first-party ownership. No wholesale rewrite, speculative services or unrelated renaming.

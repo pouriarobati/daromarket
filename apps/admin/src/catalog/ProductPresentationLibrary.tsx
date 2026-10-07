@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
-import {
-  PRODUCT_PRESENTATION_ICONS,
-  type ProductPresentationIconKey,
-} from '@daromarket/api-contracts';
+import type { ProductPresentationIconKey } from '@daromarket/api-contracts';
+import { PRODUCT_PRESENTATION_ICON_OPTIONS } from './presentation-icon-options.js';
 import { api } from '../api.js';
 import { ActionForm, errorText } from '../forms/ActionForm.js';
 import { ProductPresentationIcon } from './ProductPresentationIcon.js';
@@ -56,7 +54,7 @@ function IconPicker({
         <fieldset key={category}>
           <legend>{iconCategoryLabels[category] ?? category}</legend>
           <div className="presentation-icon-picker__grid">
-            {PRODUCT_PRESENTATION_ICONS.filter((item) => item.category === category).map((item) => (
+            {PRODUCT_PRESENTATION_ICON_OPTIONS.filter((item) => item.category === category).map((item) => (
               <label className="presentation-icon-option" key={item.key} title={item.label}>
                 <input
                   type="radio"
