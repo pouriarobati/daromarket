@@ -100,7 +100,7 @@ async function rowById(
     (
       await sql<Row>`
       select s.id,s.version::text,s.customer_id,s.product_id,s.sku_id,p.title product_title,
-        r.path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
+        r.normalized_path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
       from back_in_stock_subscription s
       join product p on p.id=s.product_id
       join route_claim r on r.product_id=p.id and r.kind='product' and r.status='active'
@@ -117,7 +117,7 @@ export async function listSubscriptions(
   const rows = (
     await sql<Row>`
       select s.id,s.version::text,s.customer_id,s.product_id,s.sku_id,p.title product_title,
-        r.path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
+        r.normalized_path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
       from back_in_stock_subscription s
       join product p on p.id=s.product_id
       join route_claim r on r.product_id=p.id and r.kind='product' and r.status='active'
@@ -140,7 +140,7 @@ export async function subscribe(
   const existing = (
     await sql<Row>`
       select s.id,s.version::text,s.customer_id,s.product_id,s.sku_id,p.title product_title,
-        r.path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
+        r.normalized_path product_path,s.channel,s.state,s.contact_hint,s.created_at,s.ready_at
       from back_in_stock_subscription s
       join product p on p.id=s.product_id
       join route_claim r on r.product_id=p.id and r.kind='product' and r.status='active'
