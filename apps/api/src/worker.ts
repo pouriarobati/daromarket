@@ -62,6 +62,10 @@ export async function startWorker(
     if (publicationRun) return;
     publicationRun = processDueHomeTemplatePublications(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'scheduled-homepage-publications',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'scheduled-homepage-publications',
@@ -70,6 +74,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'scheduled-homepage-publications',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'scheduled-homepage-publications',
           code: 'WorkerSweepFailed',
@@ -93,6 +101,10 @@ export async function startWorker(
     if (reservationRun) return;
     reservationRun = processExpiredReservations(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'inventory-reservation-expiry',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'inventory-reservation-expiry',
@@ -101,6 +113,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'inventory-reservation-expiry',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'inventory-reservation-expiry',
           code: 'WorkerSweepFailed',
@@ -120,6 +136,10 @@ export async function startWorker(
     if (backInStockRun) return;
     backInStockRun = processBackInStockSubscriptions(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'back-in-stock-readiness',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'back-in-stock-readiness',
@@ -128,6 +148,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'back-in-stock-readiness',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'back-in-stock-readiness',
           code: 'WorkerSweepFailed',

@@ -58,6 +58,12 @@ export function initializeTelemetry(
     searchOutcomes: meter.createCounter('commerce.search.responses'),
     outboxAttempts: meter.createCounter('outbox.delivery.attempts'),
     outboxAge: meter.createHistogram('outbox.delivery.age', { unit: 's' }),
+    outboxRelayHeartbeat: meter.createCounter('outbox.relay.heartbeat'),
+    outboxConsumerHeartbeat: meter.createCounter('outbox.consumer.heartbeat'),
+    outboxOldestOutstandingAge: meter.createHistogram('outbox.outstanding.oldest_age', { unit: 's' }),
+    outboxPendingCount: meter.createHistogram('outbox.delivery.pending_count', { unit: '{delivery}' }),
+    outboxDeadLetterCount: meter.createHistogram('outbox.delivery.dead_letter_count', { unit: '{delivery}' }),
+    workerSweepHeartbeat: meter.createCounter('worker.sweep.heartbeat'),
     shutdown: async () => {
       await Promise.allSettled([traces.shutdown(), metrics.shutdown()]);
     },

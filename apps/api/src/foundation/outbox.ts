@@ -23,6 +23,52 @@ export interface DeliveryJob {
   eventId: string;
   leaseToken: string;
 }
+export type OutboxBacklogSnapshot = {
+  pending: number;
+  deadLetter: number;
+  oldestOutstandingSeconds: number;
+};
+
+function safeBacklogCount(value: string | number | bigint | null | undefined): number {
+  const count = Number(value ?? 0);
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Unsafe outbox backlog count');
+  return count;
+}
+
+export async function readOutboxBacklog(db: Database): Promise<OutboxBacklogSnapshot> {
+  const row = (
+    await sql<{
+      pending: string;
+      dead_letter: string;
+      oldest_outstanding_seconds: number | null;
+    }>`
+      select
+        count(*) filter(where d.state='pending')::text pending,
+        count(*) filter(where d.state='dead_letter')::text dead_letter,
+        coalesce(
+          extract(
+            epoch from (
+              now() - min(e.recorded_at) filter(
+                where d.state in ('pending','leased','enqueued')
+              )
+            )
+          ),
+          0
+        )::float8 oldest_outstanding_seconds
+      from outbox_delivery d
+      join outbox_event e on e.id=d.event_id
+    `.execute(db)
+  ).rows[0];
+  if (!row) throw new Error('Outbox backlog snapshot missing');
+  const age = Number(row.oldest_outstanding_seconds ?? 0);
+  if (!Number.isFinite(age) || age < 0) throw new Error('Unsafe outbox backlog age');
+  return {
+    pending: safeBacklogCount(row.pending),
+    deadLetter: safeBacklogCount(row.dead_letter),
+    oldestOutstandingSeconds: age,
+  };
+}
+
 interface Envelope {
   id: string;
   consumer_code: string;
@@ -236,6 +282,7 @@ export async function startOutbox(
           )
         ).rows[0];
         if (status) {
+          telemetry?.outboxConsumerHeartbeat.add(1, { consumer: status.consumer_code });
           telemetry?.outboxAttempts.add(1, { consumer: status.consumer_code, state: status.state });
           telemetry?.outboxAge.record(status.age, {
             consumer: status.consumer_code,
@@ -258,18 +305,29 @@ export async function startOutbox(
   );
   let active: Promise<void> | null = null,
     closing = false;
-  let sweepAt = 0;
+  let sweepAt = 0,
+    backlogAt = 0;
   const tick = () => {
     if (active || closing) return;
     active = (async () => {
-      if (Date.now() > sweepAt) {
+      const now = Date.now();
+      if (now > sweepAt) {
         await sweepExpiredUploads(db);
-        sweepAt = Date.now() + 10000;
+        sweepAt = now + 10000;
+      }
+      if (now > backlogAt) {
+        const backlog = await readOutboxBacklog(db);
+        telemetry?.outboxOldestOutstandingAge.record(backlog.oldestOutstandingSeconds);
+        telemetry?.outboxPendingCount.record(backlog.pending);
+        telemetry?.outboxDeadLetterCount.record(backlog.deadLetter);
+        backlogAt = now + 10000;
       }
       const count = await relayOnce(db, boss);
+      telemetry?.outboxRelayHeartbeat.add(1, { outcome: 'success' });
       if (count) logger('info', 'RequestCompleted', { route: 'outbox.relay', status: 200 });
     })()
       .catch(() => {
+        telemetry?.outboxRelayHeartbeat.add(1, { outcome: 'failure' });
         logger('error', 'QueueError', { code: 'QueueUnavailable' });
       })
       .finally(() => {

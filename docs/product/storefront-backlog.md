@@ -668,7 +668,7 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-065 — Worker stall detection and oldest outstanding delivery monitoring
 
-- **Status:** Not Started / observed monitoring gap; failure drill required.
+- **Status:** Monitoring foundation implemented / operational alert routing and failure drill remain environment-gated; see [Worker Progress and Backlog Monitoring](../implementation/worker-progress-monitoring.md).
 - **Priority / owners:** P1 before production / Worker, Operations, Observability.
 - **Evidence:** [Outbox age](../../apps/api/src/foundation/outbox.ts) is recorded during consumer processing; [worker readiness](../../apps/api/src/worker.ts) checks database readiness. Those signals alone do not establish that work continues to progress.
 - **Requirement:** monitor oldest outstanding delivery age, pending/dead-letter counts, relay/consumer progress and successful sweep heartbeats independently of completed-job samples. Distinguish idle/no-work from stalled processing and define approved thresholds, alert routing and recovery steps.
