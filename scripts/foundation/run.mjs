@@ -94,6 +94,19 @@ async function main() {
     });
     return;
   }
+  if (task === 'retention:preview' || task === 'retention:cleanup') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    const env = await localEnvironmentWith('api', 'DARO_RETENTION_');
+    await runNode(
+      [
+        'scripts/foundation/retention-cleanup.mjs',
+        ...(task === 'retention:cleanup' ? ['--execute'] : []),
+      ],
+      { env },
+    );
+    return;
+  }
   if (task === 'test:integration') {
     await shared();
     await runWorkspace('apps/api', 'build');
