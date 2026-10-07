@@ -40,7 +40,17 @@ The project remains on the Node 24 type line to match the pinned Node 24.21.0 ru
 
 ### pg-boss 12.19.1
 
-The current compatible `pg-boss` release remains `12.19.1`. A raw grouped dependency update must not silently change queue/runtime behavior without its own compatibility review.
+The current compatible `pg-boss` release remains `12.19.1`.
+
+The fresh Dependabot candidate `12.36.0` was reviewed independently on 2026-10-07 and rejected before merge:
+
+- its official release changes the pg-boss database schema to version 44, adds instance/queue-stat fields and enables pg-boss OpenTelemetry automatically when an application SDK is already present unless explicitly disabled;
+- Daromarket already owns its queue telemetry and explicitly fixes `application_name`, while runtime workers run with `migrate: false`, so any future queue upgrade must preserve those boundaries deliberately;
+- exact installation of `12.36.0` passed the repository supply-chain lockfile policy and API lint, but API TypeScript validation failed inside pg-boss's own declarations because several declaration files import `ResolvedConstructorOptions` from `dist/types` although that symbol is not exported;
+- because the candidate does not pass the project's type-safety gate, migration/runtime testing is intentionally not used to override that failure and the candidate is not merged;
+- upstream `12.37.0` was released after `12.36.0` with schema version 45 and additional shutdown/race/scheduling fixes, so `12.36.0` should not be treated as a preferred stepping-stone.
+
+A future pg-boss upgrade requires a separately reviewed version that first passes TypeScript validation, then isolated queue-schema migration, retry/outbox/worker integration, shutdown, observability and rollback/recovery checks.
 
 ## Current validation evidence
 
