@@ -131,18 +131,22 @@ await test(
       );
       return r.json<Schemas[K]>();
     }
+    async function databaseTotpCounter() {
+      const time = (await sql<{ time: Date }>`select now() as time`.execute(db)).rows[0]!.time;
+      return BigInt(Math.floor(time.getTime() / 30000));
+    }
     async function login(caps: string[]) {
       cookies.clear();
       csrf = '';
       const seed = randomBytes(20),
         identifier = 'test-' + randomUUID().slice(0, 16);
-      const counter = BigInt(Math.floor(Date.now() / 30000));
+      const enrollmentCounter = await databaseTotpCounter();
       const principal = await provisionStaff(db, security, {
         identifier,
         displayName: 'Isolated test operator',
         password,
         totpSeed: seed,
-        enrollmentCode: totp(seed, counter - 1n),
+        enrollmentCode: totp(seed, enrollmentCounter - 1n),
         roles: [],
         additionalCapabilities: caps,
         grantScope: [],
@@ -157,7 +161,7 @@ await test(
       );
       const verified = await request('POST', '/api/v1/admin/identity/challenge-verifications', {
         challengeId: challenge.challengeId,
-        totp: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
+        totp: totp(seed, await databaseTotpCounter()),
       });
       assert.equal(verified.statusCode, 200, 'MFA verification');
       assert.match(String(verified.headers['set-cookie']), /Secure; HttpOnly; SameSite=Strict/);
@@ -166,7 +170,7 @@ await test(
         (
           await request('POST', '/api/v1/admin/identity/challenge-verifications', {
             challengeId: challenge.challengeId,
-            totp: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
+            totp: totp(seed, await databaseTotpCounter()),
           })
         ).statusCode,
         403,
