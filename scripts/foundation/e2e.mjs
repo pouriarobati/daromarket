@@ -491,6 +491,7 @@ try {
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
+  await page.getByRole('heading', { name: 'ارسال و مرور سفارش', exact: true }).waitFor();
   await assertAccessibleCriticalPage(page, 'Checkout shipping');
   await page.getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) }).click();
   await page.getByText('آماده ثبت سفارش', { exact: true }).waitFor();
