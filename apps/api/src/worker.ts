@@ -15,10 +15,7 @@ import { processExpiredReservations } from './modules/inventory/reservations.js'
 import { processBackInStockSubscriptions } from './modules/back-in-stock/application.js';
 import { createNotification } from './modules/notification/application.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
-import {
-  retentionPolicyFromEnvironment,
-  runRetentionSweep,
-} from './foundation/retention.js';
+import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 
 async function notifyWorkerFailure(
   db: Database,
@@ -46,6 +43,7 @@ export async function startWorker(
   telemetry: Telemetry,
   logger: Logger,
   security: SecurityConfig,
+  retentionPolicy: RetentionPolicy | null,
 ) {
   const database = createDatabase(config.database, logger);
   const boss = createQueueRuntime(config.database, logger);
@@ -170,7 +168,6 @@ export async function startWorker(
   const backInStockTimer = setInterval(triggerBackInStock, 15000);
   backInStockTimer.unref();
 
-  const retentionPolicy = retentionPolicyFromEnvironment(process.env);
   let retentionRun: Promise<void> | null = null;
   const triggerRetention = () => {
     if (!retentionPolicy || retentionRun) return;

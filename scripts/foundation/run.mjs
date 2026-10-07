@@ -40,6 +40,11 @@ async function main() {
   if (task === 'typecheck' || task === 'test') {
     await shared();
     for (const workspace of workspaces) await runWorkspace(workspace, task);
+    if (task === 'test')
+      await runNode([
+        '--test',
+        'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
+      ]);
     return;
   }
   if (task === 'lint') {
@@ -122,6 +127,13 @@ async function main() {
   }
   if (task === 'test:e2e') {
     await runNode(['scripts/foundation/e2e.mjs', ...process.argv.slice(3)]);
+    return;
+  }
+  if (task === 'catalog:enrich-presentation') {
+    await runNode(
+      ['apps/api/scripts/product-presentation-enrichment.mjs', ...process.argv.slice(3)],
+      { env: await localEnvironment('api') },
+    );
     return;
   }
   if (task === 'accessibility:check') {
