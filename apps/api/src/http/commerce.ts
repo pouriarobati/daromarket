@@ -2036,6 +2036,17 @@ export function registerCommerce(
                   'cart',
                 );
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
+                if (op === 'storefront.checkout.start') {
+                  const started = idempotentResult.value as Schemas['CheckoutAttemptView'];
+                  reply.header(
+                    'set-cookie',
+                    checkout.checkoutRecoveryCookie(
+                      security.key,
+                      started.id,
+                      security.publicOrigin,
+                    ),
+                  );
+                }
                 const value =
                   op === 'storefront.cart.add' ||
                   op === 'storefront.cart.quantity' ||
@@ -2071,6 +2082,17 @@ export function registerCommerce(
                   const value = await cart.readCart(tx, security.key, cartToken);
                   return {
                     body: await cart.withMedia(tx, value, security.mediaOrigin),
+                  };
+                }
+                if (op === 'storefront.checkout.result') {
+                  return {
+                    body: await checkout.getCheckoutOrderResult(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                      security.publicOrigin,
+                      request.params['id']!,
+                    ),
                   };
                 }
                 if (op === 'storefront.checkout.get') {

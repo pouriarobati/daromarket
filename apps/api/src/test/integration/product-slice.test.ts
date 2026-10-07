@@ -1758,8 +1758,26 @@ await test(
         { origin: security.publicOrigin },
       );
       assert.equal(checkoutResponse.statusCode, 201, checkoutResponse.body);
+      const recoverySetCookie = String(checkoutResponse.headers['set-cookie']);
+      assert.match(recoverySetCookie, /checkout_recovery=.*Path=\/; HttpOnly; SameSite=Lax/);
+      if (new URL(security.publicOrigin).protocol === 'https:') {
+        assert.match(recoverySetCookie, /^__Host-daromarket_checkout_recovery=.*; Secure$/);
+      } else {
+        assert.match(recoverySetCookie, /^dm_checkout_recovery=/);
+        assert.doesNotMatch(recoverySetCookie, /; Secure/);
+      }
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+          )
+        ).statusCode,
+        404,
+        'Recovery capability exists before commit but cannot fabricate an order result',
+      );
       assert.equal(checkoutAttempt.quote.lines[0]?.skuId, sku.id);
       const checkoutRead = await ok(
         'CheckoutAttemptView',
@@ -1857,6 +1875,27 @@ await test(
       assert.equal(orderCreated.paymentStatus, 'unpaid');
       assert.equal(orderCreated.totalIrr, checkoutAttempt.quote.subtotalIrr);
       assert.equal(orderCreated.totalIrr, expectedPromotion.effectiveSelling.minor);
+      const recoveredOrder = await ok(
+        'CustomerAccountOrder',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+      );
+      assert.equal(recoveredOrder.id, orderCreated.orderId);
+      assert.equal(recoveredOrder.orderNumber, orderCreated.orderNumber);
+      assert.equal(recoveredOrder.totalIrr, orderCreated.totalIrr);
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+            undefined,
+            undefined,
+            { cookie: '' },
+          )
+        ).statusCode,
+        404,
+        'Order number or attempt id without the opaque recovery capability grants no access',
+      );
       const orderShippingSnapshot = (
         await sql<{ description: string | null; shipping: string }>`
           select shipping_method_description description,shipping_irr::text shipping
@@ -1893,6 +1932,16 @@ await test(
       );
       assert.notEqual(freshCart.id, addedCart.id);
       assert.equal(freshCart.state, 'active');
+      const recoveredAfterNewCart = await ok(
+        'CustomerAccountOrder',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+      );
+      assert.equal(
+        recoveredAfterNewCart.id,
+        orderCreated.orderId,
+        'A subsequent Cart must not destroy the checkout recovery capability',
+      );
       const freshAdd = await ok(
         'CartView',
         'POST',

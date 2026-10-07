@@ -572,16 +572,16 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 - **Status:** Implemented in main; see [Effective Promotion Price in Discovery](../implementation/effective-promotion-discovery-price.md).
 - **Priority / owners:** P0 / Catalog, Search, Pricing, Promotion.
-- **Evidence:** [Catalog discovery](../../apps/api/src/modules/catalog/reads.ts) and [Search](../../apps/api/src/modules/search/application.ts) select base `selling_minor` for price filtering/sorting, while [ProductCard](../../apps/storefront/src/product-discovery/ProductCard.tsx) presents the effective promotion price.
+- **Evidence:** Catalog and Search now share the Promotion effective-price expression for range/filter/sort semantics; ProductCard continues to render the same effective Promotion price.
 - **Requirement:** use the existing Promotion effective-price policy consistently for displayed prices, price range bounds, counts, filtering and sorting before pagination. Preserve exact IRR rounding, campaign precedence and a consistent evaluation snapshot; do not invent stacking rules or sort only the current frontend page.
 - **Acceptance:** a product discounted from 200 to 150 is included in a maximum-price filter of 160 in the same unit. Category, Brand and Search regressions cover ascending/descending order, page boundaries, active/expired/retired campaigns and unchanged Cart/Checkout/Order totals.
 - **Related:** SF-BL-029; [previous correctness hardening](../implementation/review-followup-2026-10-03.md).
 
 ## SF-BL-055 — Durable order-result recovery and guest tracking
 
-- **Status:** Not Started / observed recovery gap.
+- **Status:** Implemented; see [Durable Checkout Order Recovery](../implementation/durable-checkout-order-recovery.md).
 - **Priority / owners:** P0 / Checkout, Order, Customer, Storefront.
-- **Evidence:** [CheckoutSummary](../../apps/storefront/src/cart/CheckoutSummary.tsx) retains order results and retry keys in component memory; [getCheckout](../../apps/api/src/modules/checkout/application.ts) requires an active Cart, although order creation converts it. The confirmation links guests to an account whose order list is customer-owned.
+- **Evidence:** Checkout now issues an independent HttpOnly recovery capability before commit, exposes a read-only non-PII result endpoint, and Storefront attempts recovery on reload and after an ambiguous Order POST result.
 - **Requirement:** provide a durable, owner-scoped order-result/recovery path after reload, navigation and lost responses. Define secure guest tracking and any later account association explicitly; an unverified phone match or order number alone must not grant access. Keep new Cart mutations active-cart-only and preserve successful owner-scoped replay.
 - **Acceptance:** successful commit followed by response loss and reload recovers the same order without duplicate inventory reservations. Refreshing confirmation remains useful, guests can recover their result, another Cart/customer cannot read it, and creating a subsequent Cart does not silently destroy the supported recovery path.
 - **Related:** SF-BL-046/047 and the existing lost-response recovery work; this extends those scopes rather than replacing them.
