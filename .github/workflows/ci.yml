@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
