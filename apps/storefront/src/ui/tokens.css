@@ -34,12 +34,14 @@
   --type-price-line-height: 1.45;
   --type-original-price: var(--type-caption);
   --type-original-price-line-height: var(--type-caption-line-height);
+  --numeric-letter-spacing: -0.025em;
 
   --color-canvas: #f6f8f7;
   --color-surface: #ffffff;
   --color-surface-elevated: #ffffff;
   --color-surface-subtle: #f1f5f4;
   --color-surface-muted: #eaf0ee;
+  --color-product-media-canvas: #ffffff;
   --color-text-primary: #10211f;
   --color-text-secondary: #314743;
   --color-text-muted: #60716c;

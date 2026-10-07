@@ -51,14 +51,21 @@ await test('Quick PDP consumes the backdrop click before closing the modal', () 
   assert.match(source, /closeQuickView\(\)/);
 });
 
-await test('product cards render media on one neutral square canvas', () => {
+await test('product cards render normalized media on one neutral square canvas', () => {
   const css = readFileSync('src/product-discovery/product-card.css', 'utf8');
+  const tokens = readFileSync('src/ui/tokens.css', 'utf8');
+  assert.match(tokens, /--color-product-media-canvas: #ffffff/);
   assert.match(css, /\.product-card__picture,[\s\S]*?aspect-ratio: var\(--layout-image-ratio\)/);
-  assert.match(css, /\.product-card__picture,[\s\S]*?background: var\(--color-surface\)/);
+  assert.match(
+    css,
+    /\.product-card__picture,[\s\S]*?background: var\(--color-product-media-canvas\)/,
+  );
+  assert.match(css, /\.product-card__picture img[\s\S]*?padding: 0\.25rem/);
   assert.match(
     css,
     /\.product-card__picture img[\s\S]*?object-fit: contain[\s\S]*?object-position: center/,
   );
+  assert.doesNotMatch(css, /--product-media-padding/);
 });
 
 await test('storefront typography uses the approved Readex Pro variable family', () => {
