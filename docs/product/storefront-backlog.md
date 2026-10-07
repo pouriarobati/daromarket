@@ -1,6 +1,6 @@
 # Storefront Product Backlog
 
-Updated: 2026-10-05.
+Updated: 2026-10-07.
 
 This backlog records approved product/UX work requests and requested technical, performance, security and operational follow-ups. It does **not** authorize implementation, deployment, domain-policy changes, or production rollout. Items move to implementation only through a separately authorized task/branch.
 
@@ -14,8 +14,8 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 - **Framework and Admin console implemented; formula input pending:** SF-BL-007 now has versioned Category ranking revisions/scores, server-side pre-pagination ordering, deterministic fallback/tie-breaking, ranking-version traceability, capability-gated Admin APIs, preview/history, CSV/text import of exact `productId,score` formula output, Draft Revision creation and explicit activation. The exact Product/Business formula, signals and weights remain intentionally undefined; Admin never invents score weights and activation requires authoritative formula output.
 - **Migration tooling implemented; data application/source evidence pending:** SF-BL-008 now has review/sales target tables, an idempotent importer, provenance-preserving normalization, snapshot/reconciliation output and 3 captured public-approved legacy reviews. Live review application still requires the project migration DB to be available. Historical sales remains source-gated because the public WooCommerce Store API does not expose authoritative units-sold/total-sales data; an authenticated authoritative export is still required and no sales values are fabricated.
 - **Performance follow-up completed:** the newest sort path is backed by dedicated active-product and brand/created-at indexes via migration 0029_storefront_newest_sort_indexes.js.
-- **2026-10-05 reconciliation:** see [Backlog Reconciliation](backlog-reconciliation-2026-10-05.md). Concurrent main fixes `4e958f8`, `11a8700`, `51aa79d` and `281cd27` closed the reported ProductCard/filter/request-count, local Admin TOTP usability, Persian typography, Daromarket logo and ENAMAD visual items during reconciliation. The numbered owner-independent Storefront queue is now closed; SF-BL-007/008/032/045 retain external source/provider/business gates.
-- **Subsequent 2026-10-05 review intake:** the user requested recording the architecture/product review recommendations. SF-BL-054 through SF-BL-066 are new, open follow-ups, rechecked against local `main` at `32c5e5d`. Earlier queue-closure statements apply to the reconciliation snapshot through SF-BL-053. Existing implementations retain their original scope/evidence; these entries do not certify fixes, runtime reproduction or production readiness.
+- **2026-10-07 reconciliation:** the numbered owner-independent implementation queue is closed. SF-BL-054/055/056/057/058/060/061 and SF-BL-066 are implemented; SF-BL-059/062/063/064/065 have their owner-independent foundations implemented and retain explicit provider/policy/environment acceptance gates. SF-BL-007/008/032/045 remain source/provider/business gated, while SF-BL-004 remains an intentionally continuous UX/AX epic.
+- **Current count:** 66 numbered backlog items: 56 implemented and 10 partial/continuous/gated; there are 0 owner-independent Not Started items. Production readiness still depends on the eight Class-D launch blockers and the explicit gates recorded on partial items.
 
 ## SF-BL-001 — Remove comparison price from ProductCard and re-optimize cards
 
@@ -686,18 +686,15 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## Suggested sequential delivery order
 
-At the earlier reconciliation snapshot, all numbered owner-independent Storefront implementation work through SF-BL-053 was merged into `main` or explicitly source/provider-gated. During that reconciliation, `4e958f8` closed SF-BL-050/051/052, `51aa79d` closed SF-BL-049 and `281cd27` closed SF-BL-053.
+As of the 2026-10-07 reconciliation, there is no numbered owner-independent Not Started queue. Continue only from explicit evidence/gates rather than reopening completed implementation items:
 
-The subsequent review intake adds 13 open follow-ups, SF-BL-054 through SF-BL-066. Proposed order for separately authorized, one-branch-at-a-time work:
+1. Resolve the eight Class-D production launch blockers with real business/provider/infrastructure evidence.
+2. Provide the authoritative inputs for SF-BL-007/008/032/045: Category Ranking formula, legacy sales/export data, SMS provider activation and remaining PDP source contracts.
+3. Close the production acceptance gates for SF-BL-059/062/063/064/065: PSP compensation policy/sandbox evidence, retention durations/legal holds, representative performance budgets, RUM release thresholds/field data and worker alert routing/failure drill.
+4. Continue SF-BL-004 only as bounded, reported UI/UX/AX slices with visual/regression evidence; do not treat the continuous epic as permission for unbounded redesign.
+5. Keep dependency maintenance and incremental module ownership as compatibility-gated maintenance, not scope-expansion work.
 
-1. SF-BL-054/055/056: effective discovery pricing, order recovery and non-blocking telemetry.
-2. SF-BL-057/058: trusted experiment attribution and sequential funnel semantics before using those reports for rollout decisions.
-3. SF-BL-060/061: Persian input consistency and reliable shipping-location selection, subject to the location-source decision.
-4. SF-BL-063/064: representative load measurement and RUM budgets, with operational targets agreed before acceptance.
-5. SF-BL-059/062/065: complete payment compensation, retention and worker-monitoring readiness before their relevant production activation; gather provider/policy inputs early rather than treating this list position as permission to defer launch prerequisites.
-6. SF-BL-066: incremental decomposition alongside relevant maintenance changes.
-
-Dependency-maintenance review, manual acceptance and repository/worktree cleanup remain tracked in the reconciliation document. New entries are review recommendations accepted for tracking, not approval of implementation, policy choices or deployment.
+Repository/worktree cleanup must preserve active concurrent branches and uncommitted work; stale branches alone are not evidence that their changes are missing from `main`.
 
 The following work stays gated rather than receiving invented implementation:
 
