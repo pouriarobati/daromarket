@@ -32,16 +32,13 @@ The primary checkout may show a local `.worktrees/` directory because a nested w
 
 ### Maintenance review
 
-Six remote Dependabot branches are not merged into `main` and require independent compatibility/security review rather than blind merging:
+The six dependency-maintenance items identified during reconciliation were independently reviewed on 2026-10-07; see [Dependency Maintenance Review](../maintenance/dependency-review-2026-10-07.md).
 
-- `anchore/sbom-action 0.24.3`
-- `prettier 3.9.9`
-- production-security dependency group (10 updates)
-- `@types/node 26.6.4`
-- `typescript-eslint 8.71.0`
-- `vite 8.3.2`
+- `anchore/sbom-action 0.24.3`, `prettier 3.9.9`, `typescript-eslint 8.71.0` and `vite 8.3.2` passed their relevant validation and are accepted.
+- The raw production-security Dependabot group is superseded by the already-reviewed production-security work already contained in `main`; its incompatible pg-boss bump is not reintroduced.
+- `@types/node 26.6.4` is intentionally deferred because exact installation produces a current `thread-stream` TypeScript incompatibility under the Node 24 toolchain.
 
-These are dependency-maintenance work, not missing product features.
+Dependency maintenance therefore no longer represents an unreviewed owner-independent queue; future updates remain individually compatibility-gated.
 
 ## Storefront numbered backlog
 
