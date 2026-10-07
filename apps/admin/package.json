@@ -17,7 +17,7 @@
   "dependencies": {
     "@daromarket/api-client": "workspace:*",
     "@daromarket/api-contracts": "workspace:*",
-    "lucide-react": "1.51.0",
+    "lucide-react": "1.52.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-router": "8.4.0"
