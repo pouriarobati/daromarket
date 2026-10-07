@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { components } from '@daromarket/api-client';
+import { CommerceError, type components } from '@daromarket/api-client';
 import {
   PRODUCT_PRESENTATION_ICONS,
   type ProductPresentationIconKey,
@@ -35,6 +35,12 @@ const iconCategoryLabels: Record<string, string> = {
 function field(data: FormData, name: string) {
   const value = data.get(name);
   return typeof value === 'string' ? value.trim() : '';
+}
+
+function presentationErrorText(reason: unknown) {
+  return reason instanceof CommerceError
+    ? errorText(reason)
+    : 'ارتباط برقرار نشد؛ دوباره تلاش کنید.';
 }
 
 function IconPicker({
@@ -85,7 +91,7 @@ export function ProductPresentationLibrary({ capabilities }: { capabilities: str
   }
 
   useEffect(() => {
-    void refresh().catch((reason) => setError(errorText(reason)));
+    void refresh().catch((reason: unknown) => setError(presentationErrorText(reason)));
   }, [kind]);
 
   const active = useMemo(() => items.filter((item) => item.status === 'active'), [items]);
@@ -237,7 +243,7 @@ export function ProductPresentationLibrary({ capabilities }: { capabilities: str
                           );
                           await refresh();
                         },
-                        (reason) => setError(errorText(reason)),
+                        (reason: unknown) => setError(presentationErrorText(reason)),
                       );
                   }}
                 >
