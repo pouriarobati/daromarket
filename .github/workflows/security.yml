@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   codeql:
-    if: github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled'
-    runs-on: ubuntu-24.04
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 20
     permissions:
       contents: read
@@ -36,8 +36,8 @@ jobs:
       - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
 
   dependency-review:
-    if: github.event_name == 'pull_request' && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
-    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +48,8 @@ jobs:
           fail-on-severity: moderate
 
   dependency-audit:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,7 +64,8 @@ jobs:
       - run: pnpm audit --audit-level moderate
 
   sast:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,7 +75,8 @@ jobs:
       - run: semgrep scan --config p/owasp-top-ten --error --metrics=off apps packages scripts
 
   secret-scan:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,7 +90,8 @@ jobs:
           config-path: .gitleaks.toml
 
   sbom:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
