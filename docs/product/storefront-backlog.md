@@ -588,9 +588,9 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-056 — Non-blocking analytics and bounded delivery retries
 
-- **Status:** Not Started / observed error propagation and retry behavior.
+- **Status:** Implemented; see [Bounded Non-blocking Storefront Telemetry](../implementation/bounded-nonblocking-storefront-telemetry.md).
 - **Priority / owners:** P0 / Storefront, Analytics.
-- **Evidence:** [analytics session access](../../apps/storefront/src/analytics/session.ts) is unguarded; [CheckoutForm](../../apps/storefront/src/cart/CheckoutForm.tsx) tracks after server success but before navigation. [StorefrontAnalytics](../../apps/storefront/src/analytics/StorefrontAnalytics.tsx) and [RUM](../../apps/storefront/src/analytics/StorefrontRum.tsx) reschedule failed batches at a fixed short interval.
+- **Evidence:** Analytics/RUM now share a bounded delivery primitive with capped retries/backoff/offline handling, session storage has a non-throwing in-memory fallback, and telemetry enqueue paths cannot propagate into commerce flows.
 - **Requirement:** telemetry must never throw into Cart/Checkout or turn a successful mutation into a failure message. Handle unavailable Storage with a bounded in-memory fallback or omitted measurement; bound queues/attempts, add backoff/jitter and offline handling, and handle beacon refusal without an unbounded resend loop. Never replay commerce mutations to recover analytics.
 - **Acceptance:** Storage getter/setter failures, offline mode, telemetry 429/5xx and refused beacons do not block checkout navigation or corrupt Cart state. Retry/request volume and retained queue size remain bounded; delayed retries preserve event deduplication.
 - **Related:** SF-BL-038/039; preserve existing privacy allowlists.

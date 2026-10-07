@@ -4,7 +4,8 @@ import { useCallback, useEffect } from 'react';
 import { useReportWebVitals } from 'next/web-vitals';
 import type { components } from '@daromarket/api-client';
 import { browserCommerceClient } from '../commerce/browser.ts';
-import { analyticsSessionId } from './session.ts';
+import { analyticsSessionId, telemetryId } from './session.ts';
+import { BrowserTelemetryDelivery } from './delivery.ts';
 import {
   rumDeviceClass,
   rumNavigationType,
@@ -18,9 +19,13 @@ type Metric = S['StorefrontRumMetric'];
 type Rating = S['StorefrontRumRating'];
 type WebVitalsMetric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 
-let queue: Sample[] = [];
-let flushTimer: number | undefined;
-let flushing = false;
+const delivery = new BrowserTelemetryDelivery<Sample>(
+  async (samples) => {
+    await browserCommerceClient().call('storefront.rum.events', { body: { samples } });
+  },
+  '/api/v1/storefront/rum/events',
+  (samples) => ({ samples }),
+);
 
 function rumRating(value: string | undefined): Rating | null {
   if (value === 'good') return 'good';
@@ -28,49 +33,17 @@ function rumRating(value: string | undefined): Rating | null {
   if (value === 'needs-improvement' || value === 'needs_improvement') return 'needs_improvement';
   return null;
 }
-async function flush(): Promise<void> {
-  if (flushing || !queue.length) return;
-  flushing = true;
-  const samples = queue.splice(0, 25);
-  try {
-    await browserCommerceClient().call('storefront.rum.events', { body: { samples } });
-  } catch {
-    queue = [...samples, ...queue].slice(0, 100);
-  } finally {
-    flushing = false;
-    if (queue.length) scheduleFlush();
-  }
-}
-
-function scheduleFlush(): void {
-  if (flushTimer !== undefined) return;
-  flushTimer = window.setTimeout(() => {
-    flushTimer = undefined;
-    void flush();
-  }, 350);
-}
-
-function beaconFlush(): void {
-  if (!queue.length) return;
-  const samples = queue.splice(0, 25);
-  const body = JSON.stringify({ samples });
-  const accepted = navigator.sendBeacon(
-    '/api/v1/storefront/rum/events',
-    new Blob([body], { type: 'application/json' }),
-  );
-  if (!accepted) queue = [...samples, ...queue].slice(0, 100);
-}
-
 function enqueue(sample: Omit<Sample, 'sampleId' | 'sessionId' | 'occurredAt'>): void {
-  queue.push({
-    ...sample,
-    sampleId: crypto.randomUUID(),
-    sessionId: analyticsSessionId(),
-    occurredAt: new Date().toISOString(),
-  });
-  if (document.visibilityState === 'hidden') beaconFlush();
-  else if (queue.length >= 10) void flush();
-  else scheduleFlush();
+  try {
+    delivery.enqueue({
+      ...sample,
+      sampleId: telemetryId(),
+      sessionId: analyticsSessionId(),
+      occurredAt: new Date().toISOString(),
+    });
+  } catch {
+    // RUM is best-effort and must never affect rendering or navigation.
+  }
 }
 
 function baseDimensions(release: string) {
@@ -156,16 +129,19 @@ export function StorefrontRum({ release }: { release: string }) {
     else window.addEventListener('load', reportNavigation, { once: true });
 
     const hidden = () => {
-      if (document.visibilityState === 'hidden') beaconFlush();
+      if (document.visibilityState === 'hidden') delivery.beaconFlush();
     };
-    const pageHide = () => beaconFlush();
+    const pageHide = () => delivery.beaconFlush();
+    const online = () => delivery.online();
     document.addEventListener('visibilitychange', hidden);
     window.addEventListener('pagehide', pageHide);
+    window.addEventListener('online', online);
 
     return () => {
       window.removeEventListener('load', reportNavigation);
       document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('pagehide', pageHide);
+      window.removeEventListener('online', online);
     };
   }, [release]);
 

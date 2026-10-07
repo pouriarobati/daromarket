@@ -3,41 +3,28 @@
 import { useEffect } from 'react';
 import type { components } from '@daromarket/api-client';
 import { browserCommerceClient } from '../commerce/browser.ts';
-import { analyticsSessionId } from './session.ts';
+import { analyticsSessionId, telemetryId } from './session.ts';
+import { BrowserTelemetryDelivery } from './delivery.ts';
 
 type Event = components['schemas']['StorefrontAnalyticsEvent'];
 type EventType = Event['eventType'];
 type PropertyValue = string | number | boolean;
 
 const impressionSeen = new Set<string>();
-let queue: Event[] = [];
-let flushTimer: number | undefined;
-let flushing = false;
+const delivery = new BrowserTelemetryDelivery<Event>(
+  async (events) => {
+    await browserCommerceClient().call('storefront.analytics.events', { body: { events } });
+  },
+  '/api/v1/storefront/analytics/events',
+  (events) => ({ events }),
+);
 
 function safePath(): string {
-  return window.location.pathname;
-}
-
-async function flush(): Promise<void> {
-  if (flushing || !queue.length) return;
-  flushing = true;
-  const events = queue.splice(0, 25);
   try {
-    await browserCommerceClient().call('storefront.analytics.events', { body: { events } });
+    return window.location.pathname;
   } catch {
-    queue = [...events, ...queue].slice(0, 100);
-  } finally {
-    flushing = false;
-    if (queue.length) scheduleFlush();
+    return '/';
   }
-}
-
-function scheduleFlush(): void {
-  if (flushTimer !== undefined) return;
-  flushTimer = window.setTimeout(() => {
-    flushTimer = undefined;
-    void flush();
-  }, 350);
 }
 
 export function trackStorefrontEvent(
@@ -49,18 +36,20 @@ export function trackStorefrontEvent(
     path?: string;
   } = {},
 ): void {
-  queue.push({
-    eventId: crypto.randomUUID(),
-    sessionId: analyticsSessionId(),
-    eventType,
-    resourceId: options.resourceId ?? null,
-    dedupeKey: options.dedupeKey ?? null,
-    path: options.path ?? safePath(),
-    properties: options.properties ?? {},
-    occurredAt: new Date().toISOString(),
-  });
-  if (queue.length >= 10) void flush();
-  else scheduleFlush();
+  try {
+    delivery.enqueue({
+      eventId: telemetryId(),
+      sessionId: analyticsSessionId(),
+      eventType,
+      resourceId: options.resourceId ?? null,
+      dedupeKey: options.dedupeKey ?? null,
+      path: options.path ?? safePath(),
+      properties: options.properties ?? {},
+      occurredAt: new Date().toISOString(),
+    });
+  } catch {
+    // Analytics is best-effort and must never affect a commerce interaction.
+  }
 }
 
 function metadata(element: HTMLElement): {
@@ -159,22 +148,17 @@ export function StorefrontAnalytics({ currentPath }: { currentPath?: string | un
     };
     document.addEventListener('click', click, { capture: true });
 
-    const pageHide = () => {
-      if (!queue.length) return;
-      const events = queue.splice(0, 25);
-      const body = JSON.stringify({ events });
-      navigator.sendBeacon(
-        '/api/v1/storefront/analytics/events',
-        new Blob([body], { type: 'application/json' }),
-      );
-    };
+    const pageHide = () => delivery.beaconFlush();
+    const online = () => delivery.online();
     window.addEventListener('pagehide', pageHide);
+    window.addEventListener('online', online);
 
     return () => {
       observer.disconnect();
       mutation.disconnect();
       document.removeEventListener('click', click, { capture: true });
       window.removeEventListener('pagehide', pageHide);
+      window.removeEventListener('online', online);
     };
   }, []);
 
