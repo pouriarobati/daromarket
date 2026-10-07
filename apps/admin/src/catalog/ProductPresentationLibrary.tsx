@@ -54,19 +54,21 @@ function IconPicker({
         <fieldset key={category}>
           <legend>{iconCategoryLabels[category] ?? category}</legend>
           <div className="presentation-icon-picker__grid">
-            {PRODUCT_PRESENTATION_ICON_OPTIONS.filter((item) => item.category === category).map((item) => (
-              <label className="presentation-icon-option" key={item.key} title={item.label}>
-                <input
-                  type="radio"
-                  name={name}
-                  value={item.key}
-                  defaultChecked={item.key === defaultValue}
-                  required
-                />
-                <ProductPresentationIcon iconKey={item.key} />
-                <span>{item.label}</span>
-              </label>
-            ))}
+            {PRODUCT_PRESENTATION_ICON_OPTIONS.filter((item) => item.category === category).map(
+              (item) => (
+                <label className="presentation-icon-option" key={item.key} title={item.label}>
+                  <input
+                    type="radio"
+                    name={name}
+                    value={item.key}
+                    defaultChecked={item.key === defaultValue}
+                    required
+                  />
+                  <ProductPresentationIcon iconKey={item.key} />
+                  <span>{item.label}</span>
+                </label>
+              ),
+            )}
           </div>
         </fieldset>
       ))}

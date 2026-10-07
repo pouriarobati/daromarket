@@ -141,7 +141,9 @@ export function CheckoutSummary({ id }: { id: string }) {
           </p>
           <p>
             وضعیت پرداخت:{' '}
-            <strong>{order.paymentStatus === 'paid' ? 'پرداخت‌شده' : 'در انتظار تکمیل پرداخت'}</strong>
+            <strong>
+              {order.paymentStatus === 'paid' ? 'پرداخت‌شده' : 'در انتظار تکمیل پرداخت'}
+            </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
           <button

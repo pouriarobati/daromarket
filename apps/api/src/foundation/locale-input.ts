@@ -10,7 +10,9 @@ export function normalizeDecimalDigits(value: string): string {
 }
 
 export function normalizeIranMobile(value: string): string {
-  let input = normalizeDecimalDigits(value).trim().replace(/[\s()-]/g, '');
+  let input = normalizeDecimalDigits(value)
+    .trim()
+    .replace(/[\s()-]/g, '');
   if (input.startsWith('+98')) input = '0' + input.slice(3);
   else if (input.startsWith('0098')) input = '0' + input.slice(4);
   else if (input.startsWith('98') && input.length === 12) input = '0' + input.slice(2);

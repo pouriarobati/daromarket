@@ -304,11 +304,11 @@ export async function applyProviderEvent(
       'Reservation state ' + reservation.state,
     );
     await createNotification(tx, {
-      dedupeKey: 'payment-captured-reconciliation:' + input.providerCode + ':' + input.externalEventId,
+      dedupeKey:
+        'payment-captured-reconciliation:' + input.providerCode + ':' + input.externalEventId,
       severity: 'error',
       title: 'پرداخت ثبت شد؛ سفارش نیاز به بررسی دارد',
-      body:
-        'پرداخت توسط درگاه Capture شده اما رزرو موجودی دیگر قابل Commit نیست. سفارش باید قبل از هر اقدام جبرانی به‌صورت دستی بررسی شود.',
+      body: 'پرداخت توسط درگاه Capture شده اما رزرو موجودی دیگر قابل Commit نیست. سفارش باید قبل از هر اقدام جبرانی به‌صورت دستی بررسی شود.',
       audienceCapability: 'order.transition',
       resourceType: 'Order',
       resourceId: payment.order_id,

@@ -13,7 +13,10 @@ await test(
   async (t) => {
     const config = loadBackendConfig();
     assertTestDatabase(config.database, config.environment);
-    const database = createDatabase(config.database, createLogger(config, 'tooling', () => {}));
+    const database = createDatabase(
+      config.database,
+      createLogger(config, 'tooling', () => {}),
+    );
     const db = database.db;
     const analyticsId = randomUUID();
     const principalId = randomUUID();
@@ -32,7 +35,9 @@ await test(
     const now = new Date();
 
     t.after(async () => {
-      await sql`delete from identity_session where id in (${expiredSessionId},${activeSessionId})`.execute(db);
+      await sql`delete from identity_session where id in (${expiredSessionId},${activeSessionId})`.execute(
+        db,
+      );
       await sql`delete from identity_principal where id=${principalId}`.execute(db);
       await database.close();
     });

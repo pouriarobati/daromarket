@@ -2072,10 +2072,7 @@ export function registerCommerce(
                 await search.recordSearchEvent(tx, event);
                 return { body: { accepted: true } };
               });
-            } else if (
-              op === 'storefront.analytics.events' ||
-              op === 'storefront.rum.events'
-            ) {
+            } else if (op === 'storefront.analytics.events' || op === 'storefront.rum.events') {
               result = await executeStorefrontTelemetry(
                 op,
                 request.body,

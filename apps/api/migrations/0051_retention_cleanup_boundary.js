@@ -164,13 +164,9 @@ REVOKE ALL ON FUNCTION ${schema}.retention_cleanup_batch(text,timestamptz,intege
       `GRANT EXECUTE ON FUNCTION ${schema}.retention_cleanup_batch(text,timestamptz,integer) TO ${runtime}`,
     )
     .execute(db);
+  await sql.raw(`GRANT SELECT,INSERT ON ${schema}.retention_cleanup_run TO ${runtime}`).execute(db);
   await sql
-    .raw(`GRANT SELECT,INSERT ON ${schema}.retention_cleanup_run TO ${runtime}`)
-    .execute(db);
-  await sql
-    .raw(
-      `REVOKE UPDATE,DELETE,TRUNCATE ON ${schema}.retention_cleanup_run FROM ${runtime}`,
-    )
+    .raw(`REVOKE UPDATE,DELETE,TRUNCATE ON ${schema}.retention_cleanup_run FROM ${runtime}`)
     .execute(db);
 }
 

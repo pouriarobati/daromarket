@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  retentionCutoffs,
-  retentionPolicyFromEnvironment,
-} from '../../foundation/retention.js';
+import { retentionCutoffs, retentionPolicyFromEnvironment } from '../../foundation/retention.js';
 
 void test('retention policy is disabled unless explicitly and completely configured', () => {
   assert.equal(retentionPolicyFromEnvironment({}), null);

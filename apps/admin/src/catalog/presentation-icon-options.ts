@@ -79,4 +79,8 @@ export const PRODUCT_PRESENTATION_ICON_OPTIONS = [
   { key: 'bath', label: 'حمام / مراقبت بدن', category: 'care' },
   { key: 'brush', label: 'بهداشت دهان / برس', category: 'care' },
   { key: 'hand-heart', label: 'مراقبت / حمایت', category: 'care' },
-] as const satisfies readonly { key: ProductPresentationIconKey; label: string; category: string }[];
+] as const satisfies readonly {
+  key: ProductPresentationIconKey;
+  label: string;
+  category: string;
+}[];

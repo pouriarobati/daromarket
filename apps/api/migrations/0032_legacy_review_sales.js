@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE product_review (
   id uuid PRIMARY KEY,
   product_id uuid NOT NULL REFERENCES product,
@@ -41,12 +43,18 @@ CREATE TABLE legacy_product_sales_snapshot (
 
 CREATE INDEX legacy_product_sales_product_cutoff
   ON legacy_product_sales_snapshot(product_id,source_cutoff_at DESC,id DESC);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP TABLE IF EXISTS legacy_product_sales_snapshot;
 DROP TABLE IF EXISTS product_review;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

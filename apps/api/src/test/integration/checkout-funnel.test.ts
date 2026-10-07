@@ -28,7 +28,9 @@ await test(
     t.after(async () => {
       await sql`delete from payment_attempt where payment_id=${paymentId}`.execute(database.db);
       await sql`delete from payment where id=${paymentId}`.execute(database.db);
-      await sql`delete from checkout_order_attribution where order_id=${orderId}`.execute(database.db);
+      await sql`delete from checkout_order_attribution where order_id=${orderId}`.execute(
+        database.db,
+      );
       await sql`delete from storefront_analytics_event where session_id in (${sessionCompleted},${sessionAbandoned},${sessionDirect})`.execute(
         database.db,
       );

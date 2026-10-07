@@ -27,7 +27,9 @@ export function AddToCart({
   const quantity = skuQuantity(cart, skuId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [experimentQuantityControls, setExperimentQuantityControls] = useState<boolean | null>(null);
+  const [experimentQuantityControls, setExperimentQuantityControls] = useState<boolean | null>(
+    null,
+  );
 
   useEffect(() => {
     void hydrateCartState().catch(() => undefined);

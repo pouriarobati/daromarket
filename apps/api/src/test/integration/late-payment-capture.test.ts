@@ -15,7 +15,10 @@ await test(
   async (t) => {
     const config = loadBackendConfig();
     assertTestDatabase(config.database, config.environment);
-    const database = createDatabase(config.database, createLogger(config, 'tooling', () => {}));
+    const database = createDatabase(
+      config.database,
+      createLogger(config, 'tooling', () => {}),
+    );
     const db = database.db;
 
     const cartId = randomUUID();
@@ -36,7 +39,9 @@ await test(
         await sql`delete from payment where id=${paymentId}`.execute(db);
       }
       await sql`delete from admin_notification
-        where dedupe_key=${'payment-captured-reconciliation:test_provider:' + externalEventId}`.execute(db);
+        where dedupe_key=${'payment-captured-reconciliation:test_provider:' + externalEventId}`.execute(
+        db,
+      );
       await sql`update commerce_order set reservation_id=null where id=${orderId}`.execute(db);
       await sql`delete from inventory_reservation where id=${reservationId}`.execute(db);
       await sql`delete from checkout_attempt where id=${checkoutId}`.execute(db);
@@ -73,7 +78,9 @@ await test(
         now()-interval '1 minute',now()-interval '2 minutes'
       )
     `.execute(db);
-    await sql`update commerce_order set reservation_id=${reservationId} where id=${orderId}`.execute(db);
+    await sql`update commerce_order set reservation_id=${reservationId} where id=${orderId}`.execute(
+      db,
+    );
 
     const attempt = await writeTransaction(db, (tx) =>
       createAttempt(tx, orderId, 'test_provider', 'late-capture-' + randomUUID()),

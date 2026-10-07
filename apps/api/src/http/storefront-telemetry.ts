@@ -7,9 +7,7 @@ import * as analytics from '../modules/analytics/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 
-type StorefrontTelemetryOperation =
-  | 'storefront.analytics.events'
-  | 'storefront.rum.events';
+type StorefrontTelemetryOperation = 'storefront.analytics.events' | 'storefront.rum.events';
 
 export async function executeStorefrontTelemetry(
   op: StorefrontTelemetryOperation,
@@ -25,8 +23,7 @@ export async function executeStorefrontTelemetry(
       browserProof.cookie,
       security.publicOrigin,
     );
-    if (measurementSubject.cookies.length)
-      reply.header('set-cookie', measurementSubject.cookies);
+    if (measurementSubject.cookies.length) reply.header('set-cookie', measurementSubject.cookies);
     const trustedEvents: Schemas['StorefrontAnalyticsEventBatch'] = {
       events: events.events.map((event) => ({
         ...event,

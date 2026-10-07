@@ -31,12 +31,7 @@ export type RetentionPreview = {
   protectedExpiredCompletedIdempotency: number;
 };
 
-function requiredInteger(
-  env: NodeJS.ProcessEnv,
-  key: string,
-  min: number,
-  max: number,
-): number {
+function requiredInteger(env: NodeJS.ProcessEnv, key: string, min: number, max: number): number {
   const value = env[key];
   if (!value || !/^[1-9][0-9]*$/.test(value)) throw new Error('Invalid retention policy: ' + key);
   const parsed = Number(value);

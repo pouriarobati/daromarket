@@ -3,17 +3,13 @@ import { pathToFileURL } from 'node:url';
 import { root } from './process.mjs';
 
 const api = (path) => import(pathToFileURL(resolve(root, 'apps/api/dist', path)).href);
-const [
-  { loadBackendConfig, assertTestDatabase },
-  { createDatabase },
-  { createLogger },
-  gate,
-] = await Promise.all([
-  api('config/environment.js'),
-  api('foundation/database.js'),
-  api('foundation/logging.js'),
-  api('modules/analytics/rum-gate.js'),
-]);
+const [{ loadBackendConfig, assertTestDatabase }, { createDatabase }, { createLogger }, gate] =
+  await Promise.all([
+    api('config/environment.js'),
+    api('foundation/database.js'),
+    api('foundation/logging.js'),
+    api('modules/analytics/rum-gate.js'),
+  ]);
 
 function requiredRelease(name) {
   const value = process.env[name]?.trim();
@@ -66,7 +62,10 @@ const configured =
 
 const config = loadBackendConfig();
 if (config.environment === 'test') assertTestDatabase(config.database, config.environment);
-const database = createDatabase(config.database, createLogger(config, 'tooling', () => {}));
+const database = createDatabase(
+  config.database,
+  createLogger(config, 'tooling', () => {}),
+);
 
 try {
   const releases = [currentRelease, baselineRelease];

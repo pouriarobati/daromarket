@@ -3,24 +3,23 @@ import { pathToFileURL } from 'node:url';
 import { root } from './process.mjs';
 
 const api = (path) => import(pathToFileURL(resolve(root, 'apps/api/dist', path)).href);
-const [
-  { loadBackendConfig, assertTestDatabase },
-  { createDatabase },
-  { createLogger },
-  retention,
-] = await Promise.all([
-  api('config/environment.js'),
-  api('foundation/database.js'),
-  api('foundation/logging.js'),
-  api('foundation/retention.js'),
-]);
+const [{ loadBackendConfig, assertTestDatabase }, { createDatabase }, { createLogger }, retention] =
+  await Promise.all([
+    api('config/environment.js'),
+    api('foundation/database.js'),
+    api('foundation/logging.js'),
+    api('foundation/retention.js'),
+  ]);
 
 const policy = retention.retentionPolicyFromEnvironment(process.env);
 if (!policy) throw new Error('Retention policy is not configured');
 
 const config = loadBackendConfig();
 if (config.environment === 'test') assertTestDatabase(config.database, config.environment);
-const database = createDatabase(config.database, createLogger(config, 'tooling', () => {}));
+const database = createDatabase(
+  config.database,
+  createLogger(config, 'tooling', () => {}),
+);
 
 try {
   const preview = await retention.retentionPreview(database.db, policy);

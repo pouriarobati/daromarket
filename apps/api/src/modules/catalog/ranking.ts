@@ -4,8 +4,7 @@ import { DomainError, requiredRow } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DECIMAL = /^-?[0-9]{1,20}(?:\.[0-9]{1,10})?$/;
 
 type RevisionRow = {
@@ -48,9 +47,9 @@ export async function status(
   categoryId: string,
 ): Promise<Schemas['CategoryRankingStatus']> {
   const category = (
-    await sql<{ id: string }>`select id from category where id=${categoryId} and status='active'`.execute(
-      tx,
-    )
+    await sql<{
+      id: string;
+    }>`select id from category where id=${categoryId} and status='active'`.execute(tx)
   ).rows[0];
   if (!category) throw new DomainError('ResourceNotFound');
 
@@ -113,9 +112,9 @@ export async function createRevision(
 
   const category = requiredRow(
     (
-      await sql<{ id: string }>`select id from category where id=${categoryId} and status='active' for update`.execute(
-        tx,
-      )
+      await sql<{
+        id: string;
+      }>`select id from category where id=${categoryId} and status='active' for update`.execute(tx)
     ).rows[0],
   );
 
@@ -134,7 +133,9 @@ export async function createRevision(
     `.execute(tx)
   ).rows;
   if (eligible.length !== scores.length)
-    throw new DomainError('ValidationError', { reasonCode: 'CategoryRankingProductOutsideCategory' });
+    throw new DomainError('ValidationError', {
+      reasonCode: 'CategoryRankingProductOutsideCategory',
+    });
 
   const nextVersion =
     (
@@ -179,9 +180,7 @@ export async function createRevision(
     reason,
   );
   return revisionView(
-    requiredRow(
-      (await sql<RevisionRow>`${revisionSelect} where r.id=${id}`.execute(tx)).rows[0],
-    ),
+    requiredRow((await sql<RevisionRow>`${revisionSelect} where r.id=${id}`.execute(tx)).rows[0]),
   );
 }
 
@@ -230,8 +229,6 @@ export async function activateRevision(
     reason,
   );
   return revisionView(
-    requiredRow(
-      (await sql<RevisionRow>`${revisionSelect} where r.id=${id}`.execute(tx)).rows[0],
-    ),
+    requiredRow((await sql<RevisionRow>`${revisionSelect} where r.id=${id}`.execute(tx)).rows[0]),
   );
 }

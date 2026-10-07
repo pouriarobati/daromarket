@@ -87,10 +87,7 @@ export class BrowserTelemetryDelivery<T> {
     const batch = this.queue.splice(0, TELEMETRY_BATCH_SIZE);
     try {
       const body = JSON.stringify(this.envelope(batch.map((entry) => entry.value)));
-      navigator.sendBeacon(
-        this.beaconPath,
-        new Blob([body], { type: 'application/json' }),
-      );
+      navigator.sendBeacon(this.beaconPath, new Blob([body], { type: 'application/json' }));
     } catch {
       // Lifecycle telemetry is best-effort. Do not retain an unload-time retry loop.
     }

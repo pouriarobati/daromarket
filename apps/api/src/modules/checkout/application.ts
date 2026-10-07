@@ -43,11 +43,7 @@ export function checkoutRecoveryCookie(
   const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
   const token = recoveryDigest(key, attemptId).toString('base64url');
   return (
-    recoveryCookieName(publicOrigin) +
-    '=' +
-    token +
-    '; Path=/; HttpOnly; SameSite=Lax' +
-    secure
+    recoveryCookieName(publicOrigin) + '=' + token + '; Path=/; HttpOnly; SameSite=Lax' + secure
   );
 }
 

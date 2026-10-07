@@ -528,9 +528,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
 
   useEffect(() => {
     void Promise.all([
-      can('catalog.brand.read')
-        ? allBrandReferences()
-        : Promise.resolve([] as S['BrandAdmin'][]),
+      can('catalog.brand.read') ? allBrandReferences() : Promise.resolve([] as S['BrandAdmin'][]),
       can('catalog.category.read')
         ? allCategoryReferences('subcategory')
         : Promise.resolve([] as S['CategoryAdmin'][]),
@@ -800,9 +798,8 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
 
   useEffect(() => {
     if (!can('catalog.category.read')) return;
-    void categoryStructureVersion().then(
-      setStructure,
-      () => setError('دریافت ساختار کتگوری انجام نشد.'),
+    void categoryStructureVersion().then(setStructure, () =>
+      setError('دریافت ساختار کتگوری انجام نشد.'),
     );
   }, []);
 
@@ -1225,8 +1222,7 @@ function Catalog({
   async function refresh(productQuery = search) {
     if (section === 'products') {
       const tasks: Promise<unknown>[] = [];
-      if (can('catalog.brand.read'))
-        tasks.push(allBrandReferences().then(setBrands));
+      if (can('catalog.brand.read')) tasks.push(allBrandReferences().then(setBrands));
       if (can('catalog.category.read'))
         tasks.push(
           allCategoryReferencesWithOwnerVersion().then(({ items, ownerVersion }) => {
