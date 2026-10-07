@@ -140,8 +140,8 @@ await database.db
   .values({
     id: randomUUID(),
     zone_id: shippingZoneId,
-    province: 'E2E-' + suffix,
-    city: 'E2E-' + suffix,
+    province: 'تهران',
+    city: 'تهران',
   })
   .execute();
 await database.db
@@ -485,8 +485,8 @@ try {
   await page.getByRole('link', { name: 'ادامه فرایند خرید', exact: true }).click();
   await page.getByLabel('نام و نام خانوادگی', { exact: true }).fill('مشتری تست ' + suffix);
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
-  await page.getByLabel('استان', { exact: true }).fill('E2E-' + suffix);
-  await page.getByLabel('شهر', { exact: true }).fill('E2E-' + suffix);
+  await page.getByLabel('استان', { exact: true }).selectOption('123');
+  await page.getByLabel('شهر', { exact: true }).selectOption('1230001001576');
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
