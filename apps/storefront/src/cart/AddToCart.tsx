@@ -6,6 +6,8 @@ import { useStorefrontFeatures } from '../config/FeatureFlags.tsx';
 import { StorefrontCommerceError } from './client.ts';
 import { hydrateCartState, mutateSkuQuantity, skuQuantity, useCartState } from './state.ts';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
+import { adoptAnalyticsSessionId } from '../analytics/session.ts';
+import { browserCommerceClient } from '../commerce/browser.ts';
 
 export function AddToCart({
   skuId,
@@ -25,10 +27,38 @@ export function AddToCart({
   const quantity = skuQuantity(cart, skuId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [experimentQuantityControls, setExperimentQuantityControls] = useState<boolean | null>(null);
 
   useEffect(() => {
     void hydrateCartState().catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (quantity <= 0) return;
+    let active = true;
+    void browserCommerceClient()
+      .call('storefront.feature-flags.evaluate', {
+        query: {
+          keys: 'storefront.cart.quantity_controls',
+          surface: 'cart_quantity_controls',
+          path: window.location.pathname,
+        },
+      })
+      .then((result) => {
+        if (!active) return;
+        adoptAnalyticsSessionId(result.measurementSessionId);
+        const evaluation = result.flags[0];
+        if (evaluation?.version !== null && evaluation?.version !== undefined)
+          setExperimentQuantityControls(evaluation.value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [quantity > 0]);
+
+  const quantityControlsEnabled =
+    features.cartQuantityControls && experimentQuantityControls !== false;
 
   async function mutate(direction: 'increment' | 'decrement') {
     setBusy(true);
@@ -62,7 +92,7 @@ export function AddToCart({
 
   return (
     <div className={compact ? 'cart-action cart-action--compact' : 'cart-action'}>
-      {quantity > 0 && features.cartQuantityControls ? (
+      {quantity > 0 && quantityControlsEnabled ? (
         <div
           className="cart-action__stepper"
           role="group"

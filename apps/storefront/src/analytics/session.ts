@@ -18,6 +18,17 @@ export function telemetryId(): string {
   });
 }
 
+export function adoptAnalyticsSessionId(value: string): boolean {
+  if (!UUID_V4.test(value)) return false;
+  volatileSessionId = value;
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(SESSION_KEY, value);
+  } catch {
+    // The in-memory value is sufficient when browser storage is unavailable.
+  }
+  return true;
+}
+
 export function analyticsSessionId(): string {
   if (volatileSessionId && UUID_V4.test(volatileSessionId)) return volatileSessionId;
   try {

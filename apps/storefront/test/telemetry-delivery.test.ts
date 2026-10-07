@@ -5,7 +5,7 @@ import {
   TELEMETRY_MAX_ATTEMPTS,
   telemetryRetryDelayMs,
 } from '../src/analytics/delivery.ts';
-import { analyticsSessionId } from '../src/analytics/session.ts';
+import { adoptAnalyticsSessionId, analyticsSessionId } from '../src/analytics/session.ts';
 
 type GlobalSnapshot = {
   window: PropertyDescriptor | undefined;
@@ -121,6 +121,14 @@ void test('beacon refusal is best-effort and does not re-enter the retry queue',
     restore('navigator', before.navigator);
     restore('sessionStorage', before.sessionStorage);
   }
+});
+
+void test('analytics session adopts the server measurement session id', () => {
+  const serverSessionId = '8b646836-a381-4c3b-9cf9-94f7908720ef';
+  assert.equal(adoptAnalyticsSessionId(serverSessionId), true);
+  assert.equal(analyticsSessionId(), serverSessionId);
+  assert.equal(adoptAnalyticsSessionId('not-a-uuid'), false);
+  assert.equal(analyticsSessionId(), serverSessionId);
 });
 
 void test('analytics session falls back to one in-memory UUID when storage is unavailable', () => {

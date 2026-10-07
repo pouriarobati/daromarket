@@ -48756,10 +48756,15 @@ export const document = {
             "items": {
               "$ref": "#/components/schemas/FeatureFlagEvaluation"
             }
+          },
+          "measurementSessionId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
-          "flags"
+          "flags",
+          "measurementSessionId"
         ]
       },
       "MerchandisingRuleScopeType": {

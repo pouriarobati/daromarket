@@ -46799,9 +46799,13 @@
             "items": {
               "$ref": "#/components/schemas/FeatureFlagEvaluation"
             }
+          },
+          "measurementSessionId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
-        "required": ["flags"]
+        "required": ["flags", "measurementSessionId"]
       },
       "MerchandisingRuleScopeType": {
         "type": "string",

@@ -5768,6 +5768,8 @@ export interface components {
         };
         FeatureFlagEvaluationResponse: {
             flags: components["schemas"]["FeatureFlagEvaluation"][];
+            /** Format: uuid */
+            measurementSessionId: string;
         };
         /** @enum {string} */
         MerchandisingRuleScopeType: "category" | "product_collection";
