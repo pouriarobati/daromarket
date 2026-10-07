@@ -489,6 +489,7 @@ try {
   await page.getByLabel('کد ۶ رقمی', { exact: true }).fill(developmentCode);
   await page.getByRole('button', { name: 'ورود', exact: true }).click();
   await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
+  await page.getByText('درخواستی برای اطلاع از موجود شدن محصول ندارید.', { exact: true }).waitFor();
 
   await page.goto('http://localhost:3000/cart');
   await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();
