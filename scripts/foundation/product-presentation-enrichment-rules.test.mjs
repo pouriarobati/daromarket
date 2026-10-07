@@ -193,3 +193,35 @@ await test('legacy spelling variants still map to specialist presentation tags',
   assert.ok(cleanser.tags.some((item) => item.code === 'dry-skin'));
   assert.ok(cleanser.tags.some((item) => item.code === 'sensitive-skin'));
 });
+
+await test('legacy product-name aliases avoid generic presentation fallbacks', () => {
+  const protein = classifyProduct(
+    local({ title: 'پودر ایزو وی کارن 912 گرم', category_name: 'بهداشتی' }),
+    null,
+  );
+  assert.ok(protein.tags.some((item) => item.code === 'sports-protein'));
+
+  const wound = classifyProduct(
+    local({ title: 'ژل ترمیم کننده زخم رژواسیل 10 گرمی', category_name: 'بهداشتی' }),
+    null,
+  );
+  assert.ok(wound.tags.some((item) => item.code === 'wound-care'));
+
+  const pregnancy = classifyProduct(
+    local({ title: 'سافت ژل پرگمام ویتالی تون 60 عددی', category_name: 'بهداشتی' }),
+    null,
+  );
+  assert.ok(pregnancy.tags.some((item) => item.code === 'pregnancy-lactation'));
+
+  const urinary = classifyProduct(
+    local({ title: 'قرص سیستون هیمالیا 60 عددی', category_name: 'بهداشتی' }),
+    null,
+  );
+  assert.ok(urinary.tags.some((item) => item.code === 'urinary-care'));
+
+  const hair = classifyProduct(
+    local({ title: 'محلول مو ماینوکسیدیل و کافئین لامینین', category_name: 'بهداشتی' }),
+    null,
+  );
+  assert.ok(hair.tags.some((item) => item.code === 'hair-loss-care'));
+});
