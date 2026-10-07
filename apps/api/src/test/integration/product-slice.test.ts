@@ -1878,6 +1878,19 @@ await test(
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
 
+      await sql`
+        update shipping_rate set status='inactive',updated_at=now()
+        where method_id in (select id from shipping_method where code like 'integration-%')
+          and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_method set status='inactive',updated_at=now()
+        where code like 'integration-%' and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_zone set status='inactive',updated_at=now()
+        where name like 'Integration Tehran %' and status<>'inactive'
+      `.execute(db);
       const shippingZoneId = randomUUID();
       const shippingMethodId = randomUUID();
       const shippingRateId = randomUUID();
