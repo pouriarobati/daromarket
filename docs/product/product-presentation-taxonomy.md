@@ -158,4 +158,3 @@ Status: Current recommendation and source of truth for product presentation sema
 | ویژه | `special` | `star` | `none` |
 | پریمیوم | `premium` | `gem` | `none` |
 | امتیاز بالا | `top-rated` | `star` | `none` |
-
