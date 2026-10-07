@@ -396,7 +396,8 @@ export function mediaApplication(
         await sql`update media_asset set state='processing',failure_code=null where id=${id} and state in ('quarantined','processing','failed')`.execute(
           tx,
         );
-        await sql`update media_processing_attempt set state='leased',lease_token=${leaseToken},leased_until=now()+interval '60 seconds',attempts=attempts+1 where asset_id=${id} and source_version=${sourceVersion}`.execute(
+        await sql`update media_processing_attempt set state='leased',lease_token=${leaseToken},leased_until=now()+interval '60 seconds',attempts=attempts+1
+          where asset_id=${id} and source_version=${sourceVersion} and profile_version=${mediaProfile}`.execute(
           tx,
         );
         return row;
@@ -516,7 +517,8 @@ export function mediaApplication(
       const attempt = (
         await sql<{
           id: string;
-        }>`select id from media_processing_attempt where asset_id=${id} and source_version=${sourceVersion} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
+        }>`select id from media_processing_attempt where asset_id=${id} and source_version=${sourceVersion}
+          and profile_version=${mediaProfile} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
           tx,
         )
       ).rows[0];
@@ -662,7 +664,8 @@ export async function renewMediaLease(
   assetId: string,
   token: string,
 ): Promise<void> {
-  await sql`update media_processing_attempt set leased_until=now()+interval '60 seconds' where asset_id=${assetId} and lease_token=${token} and leased_until>now()`.execute(
+  await sql`update media_processing_attempt set leased_until=now()+interval '60 seconds'
+    where asset_id=${assetId} and profile_version=${mediaProfile} and lease_token=${token} and leased_until>now()`.execute(
     tx,
   );
 }

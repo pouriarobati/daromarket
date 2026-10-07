@@ -11,6 +11,7 @@ import {
 } from './transaction.js';
 import {
   mediaFailed,
+  mediaProfile,
   sweepExpiredUploads,
   renewMediaLease,
   type mediaApplication,
@@ -222,7 +223,8 @@ export async function consumeDelivery(
           );
         } else
           await sql`update media_processing_attempt set state='failed',safe_error_code=${envelope.payload['safeFailureCode']},updated_at=now()
-          where asset_id=${assetId} and state<>'succeeded' and exists(select 1 from media_asset where id=${assetId} and state='failed' and version=${envelope.payload['assetVersion']})`.execute(
+          where asset_id=${assetId} and profile_version=${mediaProfile} and state<>'succeeded'
+            and exists(select 1 from media_asset where id=${assetId} and state='failed' and version=${envelope.payload['assetVersion']})`.execute(
             tx,
           );
         await sql`insert into consumer_receipt(id,event_id,consumer_code,effect_key,schema_version) values(${randomUUID()},${job.eventId},${envelope.consumer_code},'v1',1)`.execute(

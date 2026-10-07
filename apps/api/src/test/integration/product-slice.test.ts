@@ -19,7 +19,7 @@ import { createQueueRuntime } from '../../foundation/jobs.js';
 import { mediaApplication } from '../../modules/media/application.js';
 import { startOutbox, claimDeliveries, consumeDelivery } from '../../foundation/outbox.js';
 import { sweepExpiredUploads } from '../../modules/media/application.js';
-import { readTransaction, writeTransaction } from '../../foundation/transaction.js';
+import { readTransaction, serviceActor, writeTransaction } from '../../foundation/transaction.js';
 import { createProduct } from '../../modules/catalog/application.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
@@ -1006,6 +1006,101 @@ await test(
         deliveredDerivative.headers['cache-control'],
         'public,max-age=31536000,immutable',
         'Versioned derivative delivery is CDN/browser-cacheable without revalidation',
+      );
+      await t.test(
+        'media processing isolates the current profile attempt from historical profiles',
+        async () => {
+          const profileUpload = await ok(
+            'UploadAuthorization',
+            'POST',
+            '/api/v1/admin/media/upload-intents',
+            {
+              filename: 'profile-isolation.png',
+              contentType: 'image/png',
+              sizeBytes: bytes.length,
+            },
+          );
+          const profileUploaded = await request('PUT', profileUpload.uploadUrl, bytes, undefined, {
+            'content-type': 'image/png',
+          });
+          assert.equal(profileUploaded.statusCode, 200);
+          await ok(
+            'Pending',
+            'POST',
+            '/api/v1/admin/media/' + profileUpload.assetId + '/finalize',
+            {
+              uploadIntentId: profileUpload.uploadIntentId,
+              ...profileUploaded.json<Schemas['UploadReceipt']>(),
+            },
+          );
+          const profileDeadline = Date.now() + 30000;
+          let profileAsset: Schemas['MediaAdmin'];
+          do {
+            profileAsset = await ok(
+              'MediaAdmin',
+              'GET',
+              '/api/v1/admin/media/' + profileUpload.assetId,
+            );
+            if (profileAsset.state === 'ready') break;
+            await delay(250);
+          } while (Date.now() < profileDeadline);
+          assert.equal(profileAsset.state, 'ready');
+
+          const sourceVersion = (
+            await sql<{
+              source_version: string;
+            }>`select source_version from media_asset where id=${profileUpload.assetId}`.execute(db)
+          ).rows[0]!.source_version;
+          await sql`update media_processing_attempt set profile_version='product-image-v1'
+          where asset_id=${profileUpload.assetId} and profile_version='product-image-v2'`.execute(
+            db,
+          );
+          await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
+          values(${randomUUID()},${profileUpload.assetId},${sourceVersion},'product-image-v2','pending',0)`.execute(
+            db,
+          );
+          await sql`update media_asset set state='quarantined' where id=${profileUpload.assetId}`.execute(
+            db,
+          );
+
+          const leaseToken = randomUUID();
+          const processed = await media.processImage(
+            profileUpload.assetId,
+            sourceVersion,
+            leaseToken,
+          );
+          const leasedStates = (
+            await sql<{ profile_version: string; state: string }>`select profile_version,state
+            from media_processing_attempt where asset_id=${profileUpload.assetId} order by profile_version`.execute(
+              db,
+            )
+          ).rows;
+          assert.deepEqual(leasedStates, [
+            { profile_version: 'product-image-v1', state: 'succeeded' },
+            { profile_version: 'product-image-v2', state: 'leased' },
+          ]);
+
+          await writeTransaction(db, (tx) =>
+            media.install(
+              tx,
+              serviceActor('test.media-profile-isolation'),
+              profileUpload.assetId,
+              sourceVersion,
+              leaseToken,
+              { ...processed, outputs: [] },
+            ),
+          );
+          const installedStates = (
+            await sql<{ profile_version: string; state: string }>`select profile_version,state
+            from media_processing_attempt where asset_id=${profileUpload.assetId} order by profile_version`.execute(
+              db,
+            )
+          ).rows;
+          assert.deepEqual(installedStates, [
+            { profile_version: 'product-image-v1', state: 'succeeded' },
+            { profile_version: 'product-image-v2', state: 'succeeded' },
+          ]);
+        },
       );
       product = await ok('ProductAdmin', 'GET', ppath);
       const usage = await ok(
