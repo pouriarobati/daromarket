@@ -23,8 +23,17 @@ async function main(): Promise<void> {
       }
       service = http;
     } else {
-      const { startWorker } = await import('./worker.js');
-      service = await startWorker(config, telemetry, logger, security);
+      const [{ startWorker }, { retentionPolicyFromEnvironment }] = await Promise.all([
+        import('./worker.js'),
+        import('./foundation/retention.js'),
+      ]);
+      service = await startWorker(
+        config,
+        telemetry,
+        logger,
+        security,
+        retentionPolicyFromEnvironment(process.env),
+      );
     }
   } catch {
     await telemetry.shutdown();
