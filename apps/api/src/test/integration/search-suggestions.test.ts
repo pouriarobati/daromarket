@@ -34,7 +34,9 @@ await test(
     const fixtureDb = fixtureDatabase.db;
     await provisionReferences(db, security.publicOrigin);
 
-    const suffix = randomUUID().slice(0, 8);
+    const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
+    const uniqueTerm = 'داروتست' + suffix;
+    const typoTerm = 'داروتستت' + suffix;
     const productId = randomUUID();
     const categoryId = randomUUID();
     const categoryPosition = 1_500_000 + (Number.parseInt(suffix, 16) % 1_000_000_000);
@@ -60,12 +62,14 @@ await test(
         `.execute(fixtureDb)
       ).rows[0]?.id;
       const principalId = (
-        await sql<{ id: string }>`select id from identity_principal order by created_at limit 1`.execute(
-          db,
-        )
+        await sql<{
+          id: string;
+        }>`select id from identity_principal order by created_at limit 1`.execute(db)
       ).rows[0]?.id;
       const moneyUnitId = (
-        await sql<{ id: string }>`select id from money_unit order by recorded_at limit 1`.execute(fixtureDb)
+        await sql<{ id: string }>`select id from money_unit order by recorded_at limit 1`.execute(
+          fixtureDb,
+        )
       ).rows[0]?.id;
       assert.ok(namespaceId);
       assert.ok(generationId);
@@ -76,14 +80,14 @@ await test(
         insert into brand(
           id,name,status,created_by_service_code,updated_by_service_code
         ) values(
-          ${brandId},${'آزمایش برند ' + suffix},'active','integration','integration'
+          ${brandId},${uniqueTerm + ' برند'},'active','integration','integration'
         )
       `.execute(fixtureDb);
       await sql`
         insert into category(
           id,parent_id,name,position,status,created_by_service_code,updated_by_service_code
         ) values(
-          ${categoryId},null,${'آزمایش دسته ' + suffix},${categoryPosition},'active','integration','integration'
+          ${categoryId},null,${uniqueTerm + ' دسته'},${categoryPosition},'active','integration','integration'
         )
       `.execute(fixtureDb);
       await sql`
@@ -91,7 +95,7 @@ await test(
           id,title,brand_id,status,sale_eligibility_status,active,
           created_by_service_code,updated_by_service_code
         ) values(
-          ${productId},${'آزمایش محصول ' + suffix},${brandId},'published','approved',true,
+          ${productId},${uniqueTerm + ' محصول'},${brandId},'published','approved',true,
           'integration','integration'
         )
       `.execute(fixtureDb);
@@ -117,7 +121,9 @@ await test(
           ${principalId},${randomUUID()},${randomUUID()}
         )
       `.execute(fixtureDb);
-      await sql`update price_timeline set selected_revision_id=${revisionId} where id=${timelineId}`.execute(fixtureDb);
+      await sql`update price_timeline set selected_revision_id=${revisionId} where id=${timelineId}`.execute(
+        fixtureDb,
+      );
       await sql`
         insert into price_period(
           id,revision_id,valid_from,valid_to,selling_minor,comparison_minor,
@@ -173,7 +179,7 @@ await test(
         )
       `.execute(fixtureDb);
 
-      const normalized = normalizePersian('آزمایش محصول ' + suffix);
+      const normalized = normalizePersian(uniqueTerm + ' محصول');
       await sql`
         insert into search_document(
           generation_id,resource_kind,resource_id,source_revision_vector,
@@ -185,7 +191,7 @@ await test(
         )
       `.execute(fixtureDb);
 
-      const result = await readTransaction(db, (tx) => searchSuggestions(tx, suffix, 1));
+      const result = await readTransaction(db, (tx) => searchSuggestions(tx, uniqueTerm, 1));
       assert.equal(result.products.length, 1);
       assert.equal(result.categories.length, 1);
       assert.equal(result.brands.length, 1);
@@ -197,7 +203,7 @@ await test(
         assert.match(item.path, /^\/autocomplete-/);
       }
 
-      const typoQuery = 'آزماییش محصول ' + suffix;
+      const typoQuery = typoTerm + ' محصول';
       const typoSuggestions = await readTransaction(db, (tx) =>
         searchSuggestions(tx, typoQuery, 5),
       );
@@ -209,7 +215,7 @@ await test(
       const promotedSearch = await readTransaction(db, (tx) =>
         searchProductIds(
           tx,
-          'آزمایش محصول ' + suffix,
+          uniqueTerm + ' محصول',
           1,
           20,
           'priceAsc',
@@ -231,7 +237,9 @@ await test(
       await sql`delete from search_document where resource_id=${productId}`.execute(fixtureDb);
       await sql`delete from promotion_campaign where id=${promotionId}`.execute(fixtureDb);
       await sql`delete from price_period where id=${periodId}`.execute(fixtureDb);
-      await sql`update price_timeline set selected_revision_id=null where id=${timelineId}`.execute(fixtureDb);
+      await sql`update price_timeline set selected_revision_id=null where id=${timelineId}`.execute(
+        fixtureDb,
+      );
       await sql`delete from price_revision where id=${revisionId}`.execute(fixtureDb);
       await sql`delete from price_timeline where id=${timelineId}`.execute(fixtureDb);
       await sql`delete from sku where id=${skuId}`.execute(fixtureDb);

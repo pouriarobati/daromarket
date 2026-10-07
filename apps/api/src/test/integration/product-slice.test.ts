@@ -81,6 +81,7 @@ await test(
     const media = mediaApplication(db, config.storage, security);
     const worker = await startOutbox(db, boss, media, logger);
     const suffix = randomUUID().slice(0, 8);
+    const uniqueSearchTerm = 'داروتست' + suffix;
     const networkAddress = '2001:db8:' + suffix.slice(0, 4) + ':' + suffix.slice(4, 8) + '::1';
     const password = randomBytes(24).toString('base64url');
     const cookies = new Map<string, string>();
@@ -667,7 +668,7 @@ await test(
       assert.ok(presentationPage.items.some((item) => item.id === quickTagDefinition.id));
 
       let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
-        title: 'محصول آزمایشی ' + suffix,
+        title: uniqueSearchTerm + ' محصول آزمایشی',
         brandId: brand.id,
         categoryIds: [category.id],
         primaryCategoryId: category.id,
@@ -1062,14 +1063,14 @@ await test(
       );
       assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
       assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
-      const normalizedSearchQuery = 'آزمايشی ' + suffix;
+      const normalizedSearchQuery = uniqueSearchTerm + ' آزمايشی';
       const search = await ok(
         'SearchPage',
         'GET',
         '/api/v1/storefront/search/products?q=' + encodeURIComponent(normalizedSearchQuery),
       );
       assert.equal(search.queryState, 'results');
-      assert.equal(search.normalizedQuery, 'آزمایشی ' + suffix);
+      assert.equal(search.normalizedQuery, uniqueSearchTerm + ' آزمایشی');
       assert.ok(search.items.some((item) => item.id === product.id));
       assert.equal(
         search.items.find((item) => item.id === product.id)!.offer?.selling?.minor,
@@ -1078,8 +1079,7 @@ await test(
       const prefixSearch = await ok(
         'SearchPage',
         'GET',
-        '/api/v1/storefront/search/products?q=' +
-          encodeURIComponent('محصول آزمایشی ' + suffix.slice(0, 6)),
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent(uniqueSearchTerm.slice(0, -2)),
       );
       assert.ok(prefixSearch.items.some((item) => item.id === product.id));
       const prefixPlan = await db.transaction().execute(async (tx) => {
@@ -1769,12 +1769,8 @@ await test(
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
       assert.equal(
-        (
-          await request(
-            'GET',
-            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
-          )
-        ).statusCode,
+        (await request('GET', '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result'))
+          .statusCode,
         404,
         'Recovery capability exists before commit but cannot fabricate an order result',
       );
