@@ -5,7 +5,8 @@ type SectionType =
   | 'product_collection'
   | 'landing_row'
   | 'category_row'
-  | 'brand_row';
+  | 'brand_row'
+  | 'readings';
 
 // UX mirror only. The API publish validator is the authoritative policy.
 export const HOMEPAGE_COMPOSITION_POLICY = {
@@ -21,6 +22,7 @@ export const HOMEPAGE_COMPOSITION_POLICY = {
     landing_row: { defaultItems: 6, maxItems: 12 },
     category_row: { defaultItems: 12, maxItems: 24 },
     brand_row: { defaultItems: 12, maxItems: 24 },
+    readings: { defaultItems: 4, maxItems: 8 },
   },
 } as const;
 
@@ -49,6 +51,8 @@ export function homepageCompositionUsage(sections: readonly Section[]) {
       usage.mediaItems += limit;
     } else if (section.sectionType === 'brand_row' || section.sectionType === 'category_row') {
       usage.navigationItems += selected > 0 ? Math.min(selected, limit) : limit;
+    } else if (section.sectionType === 'readings') {
+      usage.mediaItems += limit;
     }
   }
   return usage;

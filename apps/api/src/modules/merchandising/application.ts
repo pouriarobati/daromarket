@@ -1700,6 +1700,7 @@ type HomeSectionReferences = {
   landingIds: string[];
   brandIds: string[];
   categoryIds: string[];
+  readingArticleIds: string[];
 };
 
 async function sectionReferences(
@@ -1709,7 +1710,7 @@ async function sectionReferences(
   const references = new Map<string, HomeSectionReferences>(
     sectionIds.map((id): [string, HomeSectionReferences] => [
       id,
-      { bannerIds: [], landingIds: [], brandIds: [], categoryIds: [] },
+      { bannerIds: [], landingIds: [], brandIds: [], categoryIds: [], readingArticleIds: [] },
     ]),
   );
   if (!sectionIds.length) return references;
@@ -1719,8 +1720,9 @@ async function sectionReferences(
       | 'home_section_banner'
       | 'home_section_landing'
       | 'home_section_brand'
-      | 'home_section_category',
-    column: 'banner_id' | 'landing_id' | 'brand_id' | 'category_id',
+      | 'home_section_category'
+      | 'home_section_article',
+    column: 'banner_id' | 'landing_id' | 'brand_id' | 'category_id' | 'article_id',
     key: keyof HomeSectionReferences,
   ) {
     const rows = (
@@ -1735,6 +1737,7 @@ async function sectionReferences(
   await append('home_section_landing', 'landing_id', 'landingIds');
   await append('home_section_brand', 'brand_id', 'brandIds');
   await append('home_section_category', 'category_id', 'categoryIds');
+  await append('home_section_article', 'article_id', 'readingArticleIds');
   return references;
 }
 
@@ -1752,7 +1755,11 @@ async function homeSections(
       max_items: number | null;
       product_collection_id: string | null;
       banner_list_id: string | null;
-    }>`select id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id
+      readings_source: Schemas['HomeSectionAdmin']['readingsSource'];
+      reading_category_id: string | null;
+      reading_tag_id: string | null;
+    }>`select id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+        readings_source,reading_category_id,reading_tag_id
       from home_section where revision_id=${revisionId} order by position`.execute(tx)
   ).rows;
   const references = await sectionReferences(
@@ -1768,6 +1775,9 @@ async function homeSections(
     maxItems: row.max_items,
     productCollectionId: row.product_collection_id,
     bannerListId: row.banner_list_id,
+    readingsSource: row.readings_source,
+    readingCategoryId: row.reading_category_id,
+    readingTagId: row.reading_tag_id,
     ...references.get(row.id)!,
   }));
 }
@@ -1957,12 +1967,20 @@ function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
     landings: section.landingIds.length,
     brands: section.brandIds.length,
     categories: section.categoryIds.length,
+    articles: section.readingArticleIds.length,
   };
-  const noRefs = counts.banners + counts.landings + counts.brands + counts.categories === 0;
+  const noRefs = Object.values(counts).every((value) => value === 0);
   const only = (...allowed: Array<keyof typeof counts>) =>
     Object.entries(counts).every(
       ([key, value]) => allowed.includes(key as keyof typeof counts) || value === 0,
     );
+  const hasReadingConfig =
+    section.readingsSource !== null ||
+    section.readingArticleIds.length > 0 ||
+    section.readingCategoryId !== null ||
+    section.readingTagId !== null;
+  if (section.sectionType !== 'readings' && hasReadingConfig)
+    throw new DomainError('ValidationError', { reasonCode: 'UnexpectedReadingsConfiguration' });
 
   switch (section.sectionType) {
     case 'mega_banner':
@@ -2000,6 +2018,33 @@ function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
       if (!only('categories') || section.productCollectionId || section.bannerListId)
         throw new DomainError('ValidationError');
       break;
+    case 'readings': {
+      if (!section.readingsSource || section.productCollectionId || section.bannerListId)
+        throw new DomainError('ValidationError', { reasonCode: 'ReadingsSourceRequired' });
+      if (!only('articles'))
+        throw new DomainError('ValidationError', { reasonCode: 'InvalidReadingsReferences' });
+      const source = section.readingsSource;
+      const valid =
+        (source === 'manual' &&
+          counts.articles > 0 &&
+          !section.readingCategoryId &&
+          !section.readingTagId) ||
+        (source === 'category' &&
+          counts.articles === 0 &&
+          Boolean(section.readingCategoryId) &&
+          !section.readingTagId) ||
+        (source === 'tag' &&
+          counts.articles === 0 &&
+          !section.readingCategoryId &&
+          Boolean(section.readingTagId)) ||
+        ((source === 'latest' || source === 'featured') &&
+          counts.articles === 0 &&
+          !section.readingCategoryId &&
+          !section.readingTagId);
+      if (!valid)
+        throw new DomainError('ValidationError', { reasonCode: 'InvalidReadingsSourceShape' });
+      break;
+    }
   }
 }
 
@@ -2026,6 +2071,27 @@ async function validateSectionReferences(
   }
   await requireBrands(tx, section.brandIds);
   await requireCategories(tx, section.categoryIds);
+  if (section.readingArticleIds.length) {
+    const rows = (
+      await sql<{ id: string }>`select id from content_article
+        where id in (${sql.join(section.readingArticleIds)})`.execute(tx)
+    ).rows;
+    if (rows.length !== section.readingArticleIds.length) throw new DomainError('ResourceNotFound');
+  }
+  if (section.readingCategoryId) {
+    const exists = (
+      await sql<{ id: string }>`select id from content_category
+        where id=${section.readingCategoryId} and active`.execute(tx)
+    ).rows[0];
+    if (!exists) throw new DomainError('ResourceNotFound');
+  }
+  if (section.readingTagId) {
+    const exists = (
+      await sql<{ id: string }>`select id from content_tag
+        where id=${section.readingTagId} and active`.execute(tx)
+    ).rows[0];
+    if (!exists) throw new DomainError('ResourceNotFound');
+  }
 }
 
 async function insertSectionRefs(
@@ -2045,6 +2111,9 @@ async function insertSectionRefs(
   for (const [position, categoryId] of section.categoryIds.entries())
     await sql`insert into home_section_category(section_id,category_id,position)
       values(${sectionId},${categoryId},${position})`.execute(tx);
+  for (const [position, articleId] of section.readingArticleIds.entries())
+    await sql`insert into home_section_article(section_id,article_id,position)
+      values(${sectionId},${articleId},${position})`.execute(tx);
 }
 
 export async function updateHomeTemplateDraft(
@@ -2064,11 +2133,13 @@ export async function updateHomeTemplateDraft(
   for (const [position, section] of input.sections.entries()) {
     const sectionId = randomUUID();
     await sql`insert into home_section(
-      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+      readings_source,reading_category_id,reading_tag_id
     ) values(
       ${sectionId},${draft.id},${section.sectionType},${section.title?.trim() || null},
       ${position},${section.enabled},${section.maxItems ?? null},${section.productCollectionId ?? null},
-      ${section.bannerListId ?? null}
+      ${section.bannerListId ?? null},${section.readingsSource},${section.readingCategoryId},
+      ${section.readingTagId}
     )`.execute(tx);
     await insertSectionRefs(tx, sectionId, section);
   }
@@ -2170,7 +2241,9 @@ async function validateHomePublish(tx: TransactionContext, revisionId: string): 
             ? section.brandIds.length
             : section.sectionType === 'category_row'
               ? section.categoryIds.length
-              : section.bannerIds.length,
+              : section.sectionType === 'readings'
+                ? section.readingArticleIds.length
+                : section.bannerIds.length,
       })),
     ),
   );
@@ -2190,10 +2263,12 @@ async function cloneRevisionSections(
   for (const section of source) {
     const id = randomUUID();
     await sql`insert into home_section(
-      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+      readings_source,reading_category_id,reading_tag_id
     ) values(
       ${id},${toRevision},${section.sectionType},${section.title},${section.position},
-      ${section.enabled},${section.maxItems},${section.productCollectionId},${section.bannerListId}
+      ${section.enabled},${section.maxItems},${section.productCollectionId},${section.bannerListId},
+      ${section.readingsSource},${section.readingCategoryId},${section.readingTagId}
     )`.execute(tx);
     await insertSectionRefs(tx, id, section);
   }

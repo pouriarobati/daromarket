@@ -1,6 +1,7 @@
 import type { components } from '@daromarket/api-client';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
+import { ArticleCard } from '../content/ArticleCard.tsx';
 
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
@@ -172,6 +173,23 @@ function BrandSection({ section }: { section: HomeSection }) {
   );
 }
 
+function ReadingsSection({ section }: { section: HomeSection }) {
+  if (!section.articles.length) return null;
+  return (
+    <section className="home-section home-readings" data-section-type={section.sectionType}>
+      <div className="home-readings__head">
+        <SectionHeading section={section} />
+        <a className="home-readings__all" href="/blog">مشاهده همه ←</a>
+      </div>
+      <div className="home-readings__grid">
+        {section.articles.map((article, index) => (
+          <ArticleCard key={article.id} article={article} priority={index === 0} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function CategorySection({ section }: { section: HomeSection }) {
   if (!section.categories.length) return null;
   return (
@@ -221,6 +239,8 @@ export function Homepage({ home }: { home: HomePageView }) {
           return <BrandSection key={key} section={section} />;
         if (section.sectionType === 'category_row')
           return <CategorySection key={key} section={section} />;
+        if (section.sectionType === 'readings')
+          return <ReadingsSection key={key} section={section} />;
         return null;
       })}
 

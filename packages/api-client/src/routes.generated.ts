@@ -895,5 +895,77 @@ export const operationRoutes = {
   "admin.media.reprocess": {
     "method": "POST",
     "path": "/api/v1/admin/media/{id}/reprocess"
+  },
+  "admin.content.article.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/content/articles"
+  },
+  "admin.content.article.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/articles"
+  },
+  "admin.content.article.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/content/articles/{id}"
+  },
+  "admin.content.article.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/content/articles/{id}"
+  },
+  "admin.content.article.publish": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/articles/{id}/publish"
+  },
+  "admin.content.article.archive": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/articles/{id}/archive"
+  },
+  "admin.content.category.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/content/categories"
+  },
+  "admin.content.category.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/categories"
+  },
+  "admin.content.category.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/content/categories/{id}"
+  },
+  "admin.content.tag.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/content/tags"
+  },
+  "admin.content.tag.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/tags"
+  },
+  "admin.content.tag.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/content/tags/{id}"
+  },
+  "admin.content.author.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/content/authors"
+  },
+  "admin.content.author.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/content/authors"
+  },
+  "admin.content.author.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/content/authors/{id}"
+  },
+  "storefront.content.article.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/content/articles"
+  },
+  "storefront.content.article.get": {
+    "method": "GET",
+    "path": "/api/v1/storefront/content/articles/{slug}"
+  },
+  "storefront.content.sitemap": {
+    "method": "GET",
+    "path": "/api/v1/storefront/content/sitemap"
   }
 } as const;
