@@ -490,19 +490,27 @@ export function classifyProduct(product, webProduct) {
     ['hair-loss-care', ['ضد ریزش', 'ریزش مو'], 'full'],
     ['anti-dandruff', ['ضد شوره', 'شوره سر'], 'full'],
     ['hair-strengthening', ['تقویت مو', 'تقویت کننده مو', 'تقویت‌کننده مو'], 'full'],
-    ['sun-protection', ['ضد آفتاب', 'ضدآفتاب', 'spf'], 'full'],
-    ['sensitive-skin', ['پوست حساس'], 'full'],
+    ['sun-protection', ['ضد آفتاب', 'ضدآفتاب', 'ضد افتاب', 'ضدافتاب', 'spf'], 'full'],
+    [
+      'sensitive-skin',
+      ['پوست حساس', 'پوست های حساس', 'پوست‌های حساس', 'پوستهای حساس', 'خشک و حساس'],
+      'full',
+    ],
     ['oily-skin', ['پوست چرب'], 'full'],
-    ['dry-skin', ['پوست خشک'], 'full'],
+    ['dry-skin', ['پوست خشک', 'پوست های خشک', 'پوست‌های خشک', 'پوستهای خشک'], 'full'],
     ['acne-care', ['ضد جوش', 'ضدجوش', 'آکنه', 'پوست مستعد جوش'], 'full'],
     ['brightening', ['روشن کننده', 'روشن‌کننده'], 'full'],
-    ['anti-aging', ['ضد چروک', 'ضدچروک', 'چروک پوست'], 'full'],
+    [
+      'anti-aging',
+      ['ضد چروک', 'ضدچروک', 'چروک پوست', 'چروک', 'لیفتینگ', 'لیفت کننده', 'سفت کننده پوست'],
+      'full',
+    ],
     [
       'natural',
       ['عصاره گیاهی', 'ترکیبات گیاهی', 'کاملا گیاهی', 'کاملاً گیاهی', 'منشا گیاهی', 'منشأ گیاهی'],
       'full',
     ],
-    ['baby-care', ['نوزاد', 'کودک', 'کودکان'], 'class'],
+    ['baby-care', ['نوزاد', 'کودک', 'کودکان', 'چایلد', 'پدیا', 'شیر خشک'], 'class'],
     ['women-care', ['بانوان', 'خانم ها', 'خانم‌ها'], 'class'],
     ['men-care', ['آقایان', 'مردان'], 'class'],
     ['senior-care', ['سالمند', 'سالمندان'], 'class'],
@@ -512,12 +520,58 @@ export function classifyProduct(product, webProduct) {
     ['bcaa', ['bcaa', 'بی سی ای ای'], 'class'],
     ['gainer', ['گینر', 'weight gainer'], 'class'],
     ['probiotic', ['پروبیوتیک', 'probiotic'], 'class'],
-    ['immune-support', ['تقویت سیستم ایمنی', 'حمایت از سیستم ایمنی', 'ایمنی بدن'], 'class'],
-    ['bone-joint-care', ['مفاصل', 'مفصل', 'استخوان و مفاصل', 'سلامت استخوان'], 'class'],
-    ['iron-supplement', ['مکمل آهن', 'قرص آهن', 'آهن', 'کم خونی'], 'class'],
+    [
+      'immune-support',
+      ['تقویت سیستم ایمنی', 'حمایت از سیستم ایمنی', 'ایمنی بدن', 'ایمیون', 'ایمیونیتی'],
+      'class',
+    ],
+    [
+      'bone-joint-care',
+      [
+        'مفاصل',
+        'مفصل',
+        'استخوان و مفاصل',
+        'سلامت استخوان',
+        'استئو',
+        'گلوکزامین',
+        'کندرویتین',
+        'آرترو',
+        'کارتیژن',
+        'فلکسا',
+        'فلکسوم',
+        'پریفلکس',
+        'آوودین',
+        'سلدرین',
+        'شارک کارتیلاج',
+      ],
+      'class',
+    ],
+    [
+      'iron-supplement',
+      [
+        'مکمل آهن',
+        'قرص آهن',
+        'آهن',
+        'کم خونی',
+        'هماتینیک',
+        'آیزن',
+        'آیرون',
+        'فروس',
+        'فروگلوبین',
+        'ففول',
+        'سیدرال',
+        'فرومین',
+        'نیوهم',
+      ],
+      'class',
+    ],
     ['calcium-supplement', ['مکمل کلسیم', 'کلسیم'], 'class'],
-    ['vitamin-d', ['ویتامین d', 'ویتامین دی', 'd3'], 'class'],
-    ['magnesium', ['منیزیم', 'magnesium'], 'class'],
+    [
+      'vitamin-d',
+      ['ویتامین d', 'ویتامین دی', 'ویتامین د3', 'ویتامین د 3', 'd3', 'دی ویژل'],
+      'class',
+    ],
+    ['magnesium', ['منیزیم', 'magnesium', 'مگنی', 'مگویت', 'مگنترا'], 'class'],
     ['zinc', ['زینک', 'zinc'], 'class'],
     ['omega-3', ['امگا 3', 'امگا3', 'omega 3', 'omega-3'], 'class'],
     ['multivitamin', ['مولتی ویتامین', 'مولتی‌ویتامین', 'multivitamin'], 'class'],
@@ -543,30 +597,115 @@ export function classifyProduct(product, webProduct) {
     ['appetite-support', ['اشتها آور', 'اشتهاآور', 'افزایش اشتها'], 'class'],
     ['liver-support', ['کبد', 'صفرا و کبد', 'سلامت کبد', 'لیور'], 'class'],
     ['cardiovascular-support', ['قلب و عروق', 'سلامت قلب', 'قلب و گردش خون', 'کوکیوتن'], 'class'],
-    ['prostate-support', ['پروستات', 'prostate'], 'class'],
+    ['prostate-support', ['پروستات', 'پروستا', 'prostate'], 'class'],
     ['fertility-support', ['باروری', 'تقویت باروری', 'بهبود باروری'], 'class'],
     ['pregnancy-lactation', ['بارداری و شیردهی', 'بارداری', 'شیردهی'], 'class'],
-    ['sleep-support', ['خواب', 'خواب آور', 'خواب‌آور', 'تنظیم کننده خواب'], 'class'],
+    [
+      'sleep-support',
+      ['خواب', 'خواب آور', 'خواب‌آور', 'تنظیم کننده خواب', 'اسلیپ', 'ملاتونین'],
+      'class',
+    ],
     ['respiratory-care', ['سرماخوردگی', 'سرفه', 'تنفسی', 'آلرژی'], 'class'],
-    ['memory-focus', ['حافظه', 'تمرکز', 'تقویت حافظه'], 'class'],
+    [
+      'memory-focus',
+      ['حافظه', 'تمرکز', 'تقویت حافظه', 'ممورال', 'جینکو', 'سیتی کولین', 'سیتیکولین'],
+      'class',
+    ],
     ['skin-hair-nail-support', ['پوست مو و ناخن', 'پوست و مو و ناخن', 'مو و ناخن'], 'class'],
     ['pain-inflammation', ['درد و التهاب', 'ضد درد', 'التهاب'], 'class'],
     ['blood-sugar-support', ['قند خون', 'دیابتی', 'دیابت'], 'class'],
     ['antioxidant', ['آنتی اکسیدان', 'آنتی‌اکسیدان', 'antioxidant'], 'full'],
     ['sexual-wellness', ['محصولات جنسی', 'سلامت جنسی', 'تقویت جنسی'], 'class'],
-    ['digestive-care', ['گوارش', 'یبوست', 'ضد اسهال', 'پروبیوتیک'], 'class'],
+    [
+      'digestive-care',
+      ['گوارش', 'یبوست', 'ضد اسهال', 'پروبیوتیک', 'دایجست', 'لاکتوسیم', 'بیولاکس', 'لاکسا'],
+      'class',
+    ],
     ['oral-care', ['دهان و دندان', 'خمیر دندان', 'خمیردندان', 'مسواک', 'دهانشویه'], 'class'],
     ['disinfectant', ['ضدعفونی کننده', 'ضدعفونی‌کننده', 'ضد عفونی کننده'], 'class'],
-    ['wound-care', ['مراقبت از زخم', 'پانسمان', 'زخم بستر'], 'class'],
+    ['wound-care', ['مراقبت از زخم', 'ترمیم زخم', 'بهبود زخم', 'پانسمان', 'زخم بستر'], 'class'],
     [
       'medical-device',
       ['تجهیزات پزشکی', 'فشارسنج', 'تب سنج', 'تب‌سنج', 'گلوکومتر', 'تست قند'],
       'class',
     ],
-    ['body-care', ['مراقبت بدن', 'لوسیون بدن', 'کرم بدن'], 'class'],
-    ['eye-care', ['دور چشم', 'مراقبت چشم'], 'class'],
+    ['body-care', ['مراقبت بدن', 'لوسیون بدن', 'کرم بدن', 'شامپو بدن', 'دست و بدن'], 'class'],
+    ['eye-care', ['دور چشم', 'مراقبت چشم', 'آی ویت', 'ویژن', 'لوتئین'], 'class'],
     ['intimate-care', ['واژن', 'واژینال', 'ناحیه تناسلی'], 'class'],
     ['foot-care', ['مراقبت پا', 'کرم پا', 'ترک پا'], 'class'],
+    ['personal-care', ['مراقبت شخصی'], 'class'],
+    ['skin-care', ['مراقبت پوست', 'مراقبت از پوست'], 'class'],
+    ['hair-care', ['مراقبت مو', 'مراقبت از مو'], 'class'],
+    ['hair-conditioning', ['نرم کننده مو', 'نرم‌کننده مو', 'conditioner'], 'full'],
+    ['hair-repair', ['ترمیم مو', 'بازسازی مو', 'موهای آسیب دیده', 'موهای آسیب‌دیده'], 'full'],
+    ['anti-frizz', ['ضد وز', 'وز مو', 'anti frizz', 'anti-frizz'], 'full'],
+    ['scalp-care', ['پوست سر', 'اسکالپ', 'scalp'], 'full'],
+    ['hair-color-care', ['موی رنگ شده', 'موی رنگ‌شده', 'موهای رنگ شده', 'موهای رنگ‌شده'], 'full'],
+    ['heat-protection', ['محافظت حرارتی مو', 'محافظت در برابر حرارت', 'heat protect'], 'full'],
+    [
+      'skin-cleansing',
+      [
+        'پاک کننده صورت',
+        'پاک‌کننده صورت',
+        'پاکسازی پوست',
+        'شستشوی صورت',
+        'شوینده پوست',
+        'میسلار',
+        'تونر',
+        'cleanser',
+      ],
+      'full',
+    ],
+    ['exfoliating', ['لایه بردار', 'لایه‌بردار', 'اسکراب', 'aha', 'bha', 'exfoliat'], 'full'],
+    ['soothing', ['تسکین دهنده', 'تسکین‌دهنده', 'آرامش پوست', 'کاهش التهاب'], 'full'],
+    [
+      'lip-care',
+      ['بالم لب', 'مراقبت لب', 'ترمیم کننده لب', 'ترمیم‌کننده لب', 'lip balm', 'lip care'],
+      'full',
+    ],
+    [
+      'deodorant',
+      ['ضد تعریق', 'ضدتعریق', 'دئودورانت', 'کنترل تعریق', 'antiperspirant', 'deodorant'],
+      'full',
+    ],
+    ['nasal-care', ['مراقبت بینی', 'سینوس', 'nasal', 'sinus'], 'full'],
+    [
+      'nutritional-supplement',
+      ['مکمل تغذیه ای', 'مکمل تغذیه‌ای', 'مکمل رژیمی', 'مکمل غذایی'],
+      'class',
+    ],
+    ['fiber', ['فیبر', 'fiber'], 'full'],
+    ['enteral-nutrition', ['انترامیل', 'تغذیه کامل', 'تغذیه تکمیلی', 'meal replacement'], 'full'],
+    ['vitamin-a', ['ویتامین a', 'ویتامین آ', 'vitamin a'], 'class'],
+    ['vitamin-b12', ['ویتامین b12', 'ویتامین ب12', 'b12'], 'class'],
+    ['vitamin-b6', ['ویتامین b6', 'ویتامین ب6', 'b6'], 'class'],
+    ['folic-acid', ['فولیک اسید', 'فولات', 'folic acid'], 'class'],
+    ['chromium', ['کروم', 'chromium'], 'class'],
+    ['curcumin', ['کورکومین', 'زردچوبه', 'curcumin'], 'class'],
+    ['royal-jelly', ['رویال ژل', 'ژل رویال', 'royal jelly'], 'class'],
+    ['energy-support', ['افزایش انرژی', 'کاهش خستگی', 'رفع خستگی', 'energy', 'fatigue'], 'full'],
+    [
+      'stress-support',
+      ['کاهش استرس', 'مدیریت استرس', 'کاهش اضطراب', 'آرامش ذهنی', 'stress relief'],
+      'full',
+    ],
+    [
+      'urinary-care',
+      ['مجاری ادراری', 'عفونت ادراری', 'کرنبری', 'cranberry', 'urinary tract'],
+      'full',
+    ],
+    [
+      'skin-repair',
+      [
+        'ترمیم کننده پوست',
+        'ترمیم‌کننده پوست',
+        'بازسازی پوست',
+        'بازسازی کننده پوست',
+        'بازسازی‌کننده پوست',
+        'skin repair',
+      ],
+      'full',
+    ],
   ];
 
   const tags = [];
@@ -575,6 +714,40 @@ export function classifyProduct(product, webProduct) {
     const web = scope === 'class' ? classText.web : webFull;
     const item = evidenceFor(code, local, web, phrases, webRef);
     if (item) tags.push(item);
+  }
+
+  if (!tags.length) {
+    const title = normalizeText(product.title);
+    const category = normalizeText(product.category_name);
+    const addFallback = (code, reason, confidence) =>
+      tags.push({
+        code,
+        sourceKind: 'local_catalog',
+        sourceRef: null,
+        evidenceText: reason,
+        confidence,
+      });
+
+    if (
+      /فشارسنج|تب سنج|تب‌سنج|گلوکومتر|نوار تست|لانست|ماسک پزشکی|دستگاه/.test(title) ||
+      /تجهیزات پزشکی/.test(category)
+    )
+      addFallback('medical-device', 'fallback از عنوان/دسته‌بندی تجهیزات پزشکی', 0.9);
+    else if (
+      /شامپو|تونیک مو|ماسک مو|نرم کننده مو|نرم‌کننده مو|سرم مو|اسپری مو/.test(title) ||
+      /مراقبت از مو/.test(category)
+    )
+      addFallback('hair-care', 'fallback از عنوان/دسته‌بندی مراقبت مو', 0.86);
+    else if (
+      /ضد آفتاب|ضدآفتاب|تونر|میسلار|بالم لب|سرم پوست|سرم صورت|کرم/.test(title) ||
+      /مراقبت از پوست/.test(category)
+    )
+      addFallback('skin-care', 'fallback از عنوان/دسته‌بندی مراقبت پوست', 0.84);
+    else if (/مکمل/.test(category))
+      addFallback('nutritional-supplement', 'fallback از دسته‌بندی مکمل', 0.9);
+    else if (/آرایشی/.test(category))
+      addFallback('beauty-care', 'fallback از دسته‌بندی آرایشی', 0.86);
+    else addFallback('personal-care', 'fallback عمومی برای محصول فاقد سیگنال تخصصی کافی', 0.72);
   }
 
   return { tags: tags.slice(0, 8), facts: facts.filter(Boolean).slice(0, 4) };

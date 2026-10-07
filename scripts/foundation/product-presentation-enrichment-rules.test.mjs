@@ -102,3 +102,94 @@ await test('fallback form inference handles form words anywhere in sparse produc
   );
   assert.ok(device.facts.some((item) => item.code === 'product-form' && item.value === 'دستگاه'));
 });
+
+await test('domain aliases classify sparse legacy supplement names without generic-only fallback', () => {
+  const osteoflex = classifyProduct(
+    local({
+      title: 'قرص استئوفلکس پلاس هلث اید 30 عددی',
+      short_description: 'نوع محصول : قرص\nتعداد در بسته : 30 عدد',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  assert.ok(osteoflex.tags.some((item) => item.code === 'bone-joint-care'));
+
+  const vision = classifyProduct(
+    local({
+      title: 'آی ویت پلاس هلث اید 30 عددی',
+      short_description: 'نوع محصول : کپسول\nتعداد در بسته : 30 عدد',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  assert.ok(vision.tags.some((item) => item.code === 'eye-care'));
+
+  const memory = classifyProduct(
+    local({
+      title: 'کپسول ممورال گل دارو 30 عدد',
+      short_description: 'نوع محصول : کپسول\nتعداد در بسته : 30 عدد',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  assert.ok(memory.tags.some((item) => item.code === 'memory-focus'));
+});
+
+await test('safe category fallback guarantees a bounded tag when no specialist claim is supported', () => {
+  const supplement = classifyProduct(
+    local({
+      title: 'محصول مکمل نمونه',
+      short_description: 'نوع محصول : قرص',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  assert.equal(supplement.tags.at(-1)?.code, 'nutritional-supplement');
+  assert.ok((supplement.tags.at(-1)?.confidence ?? 0) < 1);
+
+  const generic = classifyProduct(
+    local({
+      title: 'محصول عمومی نمونه',
+      short_description: '',
+      category_name: '',
+      brand_name: '',
+    }),
+    null,
+  );
+  assert.equal(generic.tags.at(-1)?.code, 'personal-care');
+  assert.ok((generic.tags.at(-1)?.confidence ?? 0) <= 0.72);
+});
+
+await test('legacy spelling variants still map to specialist presentation tags', () => {
+  const sunscreen = classifyProduct(
+    local({
+      title: 'کرم ضدافتاب فاقد چربی نمونه',
+      short_description: '',
+      category_name: 'بهداشتی',
+    }),
+    null,
+  );
+  assert.ok(sunscreen.tags.some((item) => item.code === 'sun-protection'));
+
+  const iron = classifyProduct(
+    local({
+      title: 'قرص اکتی آیرون 30 عددی',
+      short_description: '',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  assert.ok(iron.tags.some((item) => item.code === 'iron-supplement'));
+
+  const cleanser = classifyProduct(
+    local({
+      title: 'ژل شستشوی صورت مخصوص پوستهای خشک و حساس',
+      short_description: '',
+      category_name: 'بهداشتی',
+    }),
+    null,
+  );
+  assert.ok(cleanser.tags.some((item) => item.code === 'skin-cleansing'));
+  assert.ok(cleanser.tags.some((item) => item.code === 'dry-skin'));
+  assert.ok(cleanser.tags.some((item) => item.code === 'sensitive-skin'));
+});

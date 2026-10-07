@@ -7,7 +7,7 @@ import {
   normalizeText,
 } from '../../../scripts/foundation/product-presentation-enrichment-rules.mjs';
 
-const GENERATOR_VERSION = 'product-presentation-v2';
+const GENERATOR_VERSION = 'product-presentation-v3';
 const WEB_ORIGIN = 'https://daromarket.com';
 const apply = process.argv.includes('--apply');
 const noWeb = process.argv.includes('--no-web');
@@ -214,12 +214,12 @@ function externalTagAssignments(product) {
   if (title.includes('ال آرژنین') && title.includes('هلث اید'))
     return [
       {
-        code: 'cardiovascular-support',
+        code: 'sports-nutrition',
         sourceKind: 'external_web',
-        sourceRef: 'https://www.healthaid.co.uk/products/l-arginine-500mg-tablets',
+        sourceRef: 'https://www.healthaid.co.uk/collections/amino-acids',
         evidenceText:
-          'منبع رسمی HealthAid برای L-Arginine به نقش آن در سلامت سیستم قلبی‌عروقی اشاره می‌کند',
-        confidence: 0.96,
+          'HealthAid محصولات L-Arginine را در مجموعه Amino Acids با کاربرد Sports Nutrition دسته‌بندی می‌کند',
+        confidence: 0.88,
       },
     ];
 
