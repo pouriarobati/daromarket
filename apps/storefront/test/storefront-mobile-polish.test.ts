@@ -51,6 +51,25 @@ await test('Quick PDP consumes the backdrop click before closing the modal', () 
   assert.match(source, /closeQuickView\(\)/);
 });
 
+await test('Quick PDP keeps the approved target hierarchy and removes duplicated technical copy', () => {
+  const source = readFileSync('src/product-discovery/ProductQuickView.tsx', 'utf8');
+  const css = readFileSync('src/product-discovery/product-quick-view.css', 'utf8');
+
+  assert.match(source, /product-quick-view__gallery-dots/);
+  assert.match(source, /data-tone=\{labelTone\(label\.label\)\}/);
+  assert.match(source, /نوع محصول\|فرم محصول\|سایز\|حجم\|وزن\|محل مصرف\|کد بهداشتی\|جنسیت مصرف/);
+  assert.match(css, /grid-template-areas:\s*'price price'\s*'details cart'/);
+  assert.match(
+    css,
+    /\.product-quick-view__picture,[\s\S]*?block-size: clamp\(18rem, 39dvh, 25rem\)/,
+  );
+  assert.match(
+    css,
+    /\.product-quick-view__close[\s\S]*?inline-size: 3\.05rem[\s\S]*?block-size: 3\.05rem/,
+  );
+  assert.match(css, /\.product-quick-view__actions \.cart-action__primary[\s\S]*?linear-gradient/);
+});
+
 await test('product cards render normalized media on one neutral square canvas', () => {
   const css = readFileSync('src/product-discovery/product-card.css', 'utf8');
   const tokens = readFileSync('src/ui/tokens.css', 'utf8');

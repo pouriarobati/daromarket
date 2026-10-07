@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { components } from '@daromarket/api-client';
-import { Check, ChevronLeft, X } from 'lucide-react';
+import { BadgePercent, Check, ChevronLeft, X } from 'lucide-react';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { browserCommerceClient } from '../commerce/browser.ts';
@@ -50,7 +50,18 @@ function descriptionLines(value: string | null | undefined): string[] {
   return value
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter(
+      (line) =>
+        !/^(نوع محصول|فرم محصول|سایز|حجم|وزن|محل مصرف|کد بهداشتی|جنسیت مصرف)\s*:/u.test(line),
+    )
+    .slice(0, 2);
+}
+
+function labelTone(label: string): 'danger' | 'warning' | 'brand' {
+  if (/داروتایم|تخفیف/u.test(label)) return 'danger';
+  if (/پرفروش|محبوب|ویژه|پریمیوم/u.test(label)) return 'warning';
+  return 'brand';
 }
 
 function QuickViewImage({ media, title }: { media: S['MediaView'] | null; title: string }) {
@@ -97,6 +108,7 @@ export function ProductQuickView({
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<ProductPage | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -137,6 +149,7 @@ export function ProductQuickView({
   }
 
   function openQuickView() {
+    setActiveMediaIndex(0);
     setOpen(true);
     void loadDetail();
   }
@@ -186,8 +199,14 @@ export function ProductQuickView({
   const effectivePrice = displayPrice(offer, true);
   const basePrice = displayPrice(offer, false);
   const discount = promotionPercentage(offer);
-  const media = detail?.media[0] ?? product.media;
   const quickView = detail?.product.quickView ?? EMPTY_QUICK_VIEW;
+  const gallery =
+    detail?.media.length && detail.media.length > 0
+      ? detail.media
+      : product.media
+        ? [product.media]
+        : [];
+  const media = gallery[activeMediaIndex] ?? gallery[0] ?? null;
   const subtitleLines = descriptionLines(detail?.product.shortDescription);
   const canPurchase =
     skuId !== null &&
@@ -197,8 +216,7 @@ export function ProductQuickView({
 
   const categoryCrumbs = detail?.breadcrumb ?? [];
   const breadcrumb = [
-    ...(categoryCrumbs.length ? [categoryCrumbs[0]!] : []),
-    ...(categoryCrumbs.length > 1 ? [categoryCrumbs[categoryCrumbs.length - 1]!] : []),
+    ...categoryCrumbs,
     ...(detail?.product.brand
       ? [{ label: detail.product.brand.name, path: detail.product.brand.path }]
       : []),
@@ -241,6 +259,20 @@ export function ProductQuickView({
                 <X aria-hidden="true" />
               </button>
               <QuickViewImage media={media} title={product.title} />
+              {gallery.length > 1 && (
+                <div className="product-quick-view__gallery-dots" aria-label="تصاویر محصول">
+                  {gallery.map((item, index) => (
+                    <button
+                      key={item.assetId}
+                      type="button"
+                      className={index === activeMediaIndex ? 'is-active' : undefined}
+                      aria-label={`تصویر ${new Intl.NumberFormat('fa-IR').format(index + 1)} از ${new Intl.NumberFormat('fa-IR').format(gallery.length)}`}
+                      aria-current={index === activeMediaIndex ? 'true' : undefined}
+                      onClick={() => setActiveMediaIndex(index)}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="product-quick-view__body">
@@ -270,7 +302,10 @@ export function ProductQuickView({
               {quickView.labels.length > 0 && (
                 <div className="product-quick-view__labels" aria-label="لیبل‌های محصول">
                   {quickView.labels.map((label) => (
-                    <span key={label.definitionId ?? label.label}>
+                    <span
+                      key={label.definitionId ?? label.label}
+                      data-tone={labelTone(label.label)}
+                    >
                       <ProductPresentationIcon iconKey={label.iconKey} />
                       <span>
                         {label.label}
@@ -328,9 +363,14 @@ export function ProductQuickView({
 
               {offer?.promotion && (
                 <section className="product-quick-view__promotion" aria-label="تخفیف داروتایم">
-                  <div>
-                    <strong>{offer.promotion.label || 'داروتایم'}</strong>
-                    <small>تخفیف داروتایم</small>
+                  <div className="product-quick-view__promotion-copy">
+                    <span className="product-quick-view__promotion-icon" aria-hidden="true">
+                      <BadgePercent />
+                    </span>
+                    <span>
+                      <strong>{offer.promotion.label || 'داروتایم'}</strong>
+                      <small>تخفیف داروتایم</small>
+                    </span>
                   </div>
                   {discount && <b>{discount}</b>}
                 </section>

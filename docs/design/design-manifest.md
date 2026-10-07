@@ -2,7 +2,19 @@
 
 Inventory date: 2026-09-14. Phase 00 inspection below is retained as history.
 
-Current update: 2026-09-15. **Recovered canonical UX specification count: 1 (R01, two representations). Approved final PNG/Figma visual count: 0.** The historical zero-source counts below describe earlier intake only. See [source authority](source-of-truth.md) and [DDR-0001](../decisions/design/0001-canonical-recovered-specification.md).
+Current update: 2026-10-07. **Recovered canonical UX specification count: 1 (R01, two representations). Component-scoped approved conversation visual references: 1 (V01, Quick PDP).** The historical zero-source counts below describe earlier intake only. See [source authority](source-of-truth.md), [Quick PDP target](quick-pdp-target.md) and [DDR-0001](../decisions/design/0001-canonical-recovered-specification.md).
+
+## Approved component visual V01 — Quick PDP
+
+| Field | Verified record |
+| --- | --- |
+| Source | User-supplied Quick PDP concept image in the Daromarket project conversation on 2026-10-07 |
+| Approval | User explicitly designated the concept as the Visual Reference / Target Design for Quick PDP |
+| Scope | Mobile Product Quick View presentation and hierarchy only |
+| Authority | Supersedes the prior Quick PDP implementation presentation; subordinate to current domain/API/security/accessibility contracts |
+| Repository preservation | The binary conversation attachment is not copied into the repository; the approved hierarchy and constraints are preserved in [quick-pdp-target.md](quick-pdp-target.md) |
+| Key visible direction | Large hero media, floating Wishlist/Close, breadcrumb, title/subtitle, semantic chips, facts, benefit surface, DaroTime surface, sticky price/actions, primary Add-to-Cart on the right |
+| Prohibited inference | No fabricated Product claims, labels, benefits, price, discount, stock, urgency or campaign timing |
 
 ## Phase 06A.2 recovered source R01
 
