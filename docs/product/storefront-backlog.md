@@ -615,9 +615,9 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-059 — Late payment capture after reservation expiry
 
-- **Status:** Not Started / observed pre-production integration gap; PSP and compensation policy gated.
+- **Status:** Durable late-capture reconciliation implemented / PSP sandbox evidence and compensation policy remain gated; see [Late Payment Capture Reconciliation](../implementation/late-payment-capture-reconciliation.md).
 - **Priority / owners:** P0 before real payment activation / Payment, Inventory, Order, Operations.
-- **Evidence:** [payment capture](../../apps/api/src/modules/payment/application.ts) calls [commitHeldReservation](../../apps/api/src/modules/inventory/reservations.ts), which rejects expired/released reservations. The existing [reconciliation dashboard](../implementation/payment-order-inventory-reconciliation.md) is diagnostic and does not settle the compensation workflow.
+- **Evidence:** A trusted provider capture is now persisted even when the original inventory reservation is no longer committable. Payment financial truth becomes captured/paid, inventory is not force-committed, automatic Order confirmation is suppressed, Operations receives an error notification, and the existing reconciliation report exposes the critical `paid_reservation_not_committed` state. Duplicate provider events remain idempotent.
 - **Requirement:** durably record trusted provider results even when fulfillment cannot commit; define reconciliation-required state, operator alerting and an explicitly approved re-reservation/refund policy. Retain amount/reference verification, replay protection and auditable state transitions. Provider choice, credentials and real capture remain separately authorized.
 - **Acceptance:** sandbox cases cover capture after expiry, duplicate/out-of-order callbacks, timeout with unknown provider outcome and reconciliation retry. No received payment disappears through rollback, no inventory is oversold, and compensation cannot execute twice.
 - **Related:** SF-BL-041, Payment provider boundary and existing production launch gates.

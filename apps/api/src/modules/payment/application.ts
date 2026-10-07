@@ -246,7 +246,14 @@ export async function applyProviderEvent(
   ).rows[0]!;
   if (order.total_irr !== payment.amount_irr) throw new Error('Payment amount invariant violated');
 
-  await commitHeldReservation(tx, order.reservation_id);
+  const reservation = (
+    await sql<{ state: string }>`
+      select state from inventory_reservation where id=${order.reservation_id} for update
+    `.execute(tx)
+  ).rows[0];
+  if (!reservation) throw new Error('Payment reservation invariant violated');
+  const reconciliationRequired = !['held', 'committed'].includes(reservation.state);
+  if (reservation.state === 'held') await commitHeldReservation(tx, order.reservation_id);
   await sql`
     update payment_attempt
     set state='captured',provider_reference=${input.providerReference},
@@ -260,12 +267,15 @@ export async function applyProviderEvent(
   await sql`
     update commerce_order
     set payment_status='paid',
-      status=case when status='pending' then 'confirmed' else status end,
+      status=case
+        when status='pending' and ${!reconciliationRequired} then 'confirmed'
+        else status
+      end,
       version=version+1,updated_at=now()
     where id=${payment.order_id}
   `.execute(tx);
 
-  if (order.status === 'pending')
+  if (order.status === 'pending' && !reconciliationRequired)
     await sql`
       insert into order_status_history(
         id,order_id,from_status,to_status,reason,
@@ -283,6 +293,27 @@ export async function applyProviderEvent(
     attemptId: input.attemptId,
     providerCode: input.providerCode,
   });
+  if (reconciliationRequired) {
+    await audit(
+      tx,
+      actor,
+      'payment.captured.reconciliation_required',
+      'Payment',
+      payment.id,
+      ['state', 'reservation'],
+      'Reservation state ' + reservation.state,
+    );
+    await createNotification(tx, {
+      dedupeKey: 'payment-captured-reconciliation:' + input.providerCode + ':' + input.externalEventId,
+      severity: 'error',
+      title: 'پرداخت ثبت شد؛ سفارش نیاز به بررسی دارد',
+      body:
+        'پرداخت توسط درگاه Capture شده اما رزرو موجودی دیگر قابل Commit نیست. سفارش باید قبل از هر اقدام جبرانی به‌صورت دستی بررسی شود.',
+      audienceCapability: 'order.transition',
+      resourceType: 'Order',
+      resourceId: payment.order_id,
+    });
+  }
   return getPayment(tx, payment.id);
 }
 
