@@ -143,10 +143,11 @@ These should not be returned to the active backlog without a new explicit decisi
 
 ### Owner-independent work remaining outside numbered Storefront backlog
 
-1. Review the six Dependabot branches sequentially, prioritizing the production-security group.
-2. Prune obsolete merged branches/worktrees after concurrent work has settled.
-3. Run final manual visual/device/assistive-technology/cross-engine acceptance as launch readiness approaches.
-4. Continue SF-BL-004 only as bounded, evidence-backed UX/AX slices when a concrete reviewed issue is identified; do not create polish work merely to keep the queue busy.
+Dependency-maintenance review is complete on the current main baseline; the former six-branch review item is closed and must not be reintroduced as active backlog.
+
+1. Prune obsolete merged branches/worktrees only after concurrent work has settled.
+2. Run final manual visual/device/assistive-technology/cross-engine acceptance as launch readiness approaches.
+3. Continue SF-BL-004 only as bounded, evidence-backed UX/AX slices when a concrete reviewed issue is identified; do not create polish work merely to keep the queue busy.
 
 ### Requires external evidence/input
 
@@ -162,7 +163,7 @@ The old owner-independent numbered Storefront implementation queue is closed. Th
 
 Remaining work is concentrated in:
 
-1. dependency/repository maintenance and manual acceptance;
+1. repository housekeeping and manual acceptance;
 2. partial features whose remaining slices require authoritative source/provider/business input;
 3. production launch/cutover gates, especially the eight Class-D blockers and seven Class-C decisions.
 
