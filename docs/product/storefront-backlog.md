@@ -201,7 +201,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-012 — Footer UI/UX redesign and responsive cleanup
 
-- **Status:** Implemented in main; ENAMAD image treatment remains a separate follow-up.
+- **Status:** Implemented; responsive Footer and the bounded ENAMAD media treatment are complete.
 - **Priority:** P1 / Must Have.
 - **Parent epic:** SF-BL-004 — Storefront UI / UX / AX improvement.
 - **Context:** The Storefront Footer needs a dedicated redesign rather than incremental CSS fixes so its content hierarchy, responsiveness and visual quality are coherent with the rest of the Storefront.

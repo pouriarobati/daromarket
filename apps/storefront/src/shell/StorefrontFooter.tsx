@@ -92,15 +92,17 @@ export function StorefrontFooter() {
             rel="noopener noreferrer"
             referrerPolicy="origin"
           >
-            <img
-              className="shell-footer__enamad-image"
-              src="https://trustseal.enamad.ir/logo.aspx?id=57633&Code=jBvEnopWwjrbhAHStPfd"
-              width={100}
-              height={100}
-              alt="نماد اعتماد الکترونیکی دارومارکت"
-              loading="lazy"
-              referrerPolicy="origin"
-            />
+            <span className="shell-footer__trust-seal-media" aria-hidden="true">
+              <img
+                className="shell-footer__enamad-image"
+                src="https://trustseal.enamad.ir/logo.aspx?id=57633&Code=jBvEnopWwjrbhAHStPfd"
+                width={100}
+                height={100}
+                alt=""
+                loading="lazy"
+                referrerPolicy="origin"
+              />
+            </span>
             <strong>نماد اعتماد الکترونیکی</strong>
             <small>مشاهده اعتبار در اینماد</small>
           </a>

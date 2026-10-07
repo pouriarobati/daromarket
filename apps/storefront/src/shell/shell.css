@@ -565,10 +565,21 @@
   object-fit: contain;
 }
 
+.shell-footer__trust-seal-media {
+  display: grid;
+  inline-size: 6rem;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: calc(var(--radius-card) - var(--space-1));
+  background: #fff;
+}
+
 .shell-footer__enamad-image {
   display: block;
-  inline-size: 5.5rem;
-  block-size: 5.5rem;
+  inline-size: 5rem;
+  block-size: 5rem;
   object-fit: contain;
 }
 

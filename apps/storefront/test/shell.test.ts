@@ -38,6 +38,9 @@ await test('shell supplies landmarks, early skip target and only verified route 
       'https://trustseal.enamad.ir/?id=57633&amp;Code=jBvEnopWwjrbhAHStPfd',
     ]),
   );
+  assert.match(html, /class="shell-footer__trust-seal-media" aria-hidden="true"/);
+  assert.match(html, /class="shell-footer__enamad-image"[^>]+alt=""/);
+  assert.match(html, />نماد اعتماد الکترونیکی<\/strong>/);
   assert.doesNotMatch(html, /class="shell-mobile-nav"|class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);
 });
