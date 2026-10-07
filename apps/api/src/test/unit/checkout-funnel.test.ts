@@ -68,7 +68,7 @@ await test('checkout funnel preserves ordered stages and computes bounded drop-o
   );
 });
 
-await test('checkout funnel never reports negative drop-off for delayed authoritative outcomes', () => {
+await test('checkout funnel clamps later stages to the ordered predecessor cohort', () => {
   const stages = checkoutFunnelStages({
     cart: 2,
     recipient: 1,
@@ -78,7 +78,10 @@ await test('checkout funnel never reports negative drop-off for delayed authorit
     paymentInitiated: 2,
     paid: 1,
   });
-  assert.equal(stages.find((item) => item.stage === 'payment_initiated')?.dropoffFromPrevious, 0);
+  const payment = stages.find((item) => item.stage === 'payment_initiated');
+  assert.equal(payment?.sessions, 1);
+  assert.equal(payment?.conversionFromPreviousPct, 100);
+  assert.equal(payment?.dropoffFromPrevious, 0);
 });
 
 await test('checkout funnel endpoint is read-only and capability-gated', () => {

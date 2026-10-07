@@ -606,9 +606,9 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-058 — Sequential checkout funnel and trusted order attribution
 
-- **Status:** Not Started / observed reporting semantics gap.
+- **Status:** Implemented; see [Sequential Checkout Funnel and Trusted Attribution](../implementation/sequential-checkout-funnel.md).
 - **Priority / owners:** P1 / Reporting, Analytics, Checkout, Payment.
-- **Evidence:** [checkout-funnel reporting](../../apps/api/src/modules/reporting/checkout-funnel.ts) counts stages independently and obtains the session-to-order link from a browser event. A direct Checkout entry can therefore contribute to a later stage without an earlier one.
+- **Evidence:** Checkout reporting now separates raw stage Reach from a versioned `sequential-v2` ordered cohort. Browser event Session IDs are normalized to the server-owned measurement Session, successful Order creation persists an Order↔Session attribution inside the checkout transaction, and Order/Payment stages are joined from authoritative commerce records rather than a client-authored order identifier.
 - **Requirement:** distinguish stage reach from an ordered cohort funnel; define session lifetime, entry cohort, sequence, repeat attempts and attribution cutoff. Establish server-trusted order/payment correlation and payment-time semantics while retaining privacy minimization. Client events must not authoritatively establish purchase or revenue.
 - **Acceptance:** direct entry, out-of-order/duplicate/missing events, reloads, multiple orders, delayed payments, cancellations and refunds have documented expected counts. A strict sequential funnel has no later-stage numerator outside its predecessor cohort; reports label reach counts separately and reconcile authoritative financial outcomes.
 - **Related:** SF-BL-039/040 and SF-BL-057; do not silently reinterpret historical reports without a versioned definition.

@@ -1998,6 +1998,10 @@ export function registerCommerce(
               op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
+              const measurementSubject =
+                op === 'storefront.checkout.start' || op === 'storefront.checkout.order'
+                  ? featureFlags.ensureFeatureSubject(browserProof.cookie, security.publicOrigin)
+                  : null;
               result = await writeTransaction(db, async (tx) => {
                 // Ownership survives conversion so committed results can be replayed.
                 // Each mutation still enforces active-cart eligibility inside run().
@@ -2023,6 +2027,7 @@ export function registerCommerce(
                     signedIn?.customerId ?? null,
                     config.checkout.taxBps,
                     security.mediaOrigin,
+                    measurementSubject?.sessionId ?? null,
                   );
                 const idempotentResult = await idempotent(
                   tx,
@@ -2038,14 +2043,16 @@ export function registerCommerce(
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
                 if (op === 'storefront.checkout.start') {
                   const started = idempotentResult.value as Schemas['CheckoutAttemptView'];
-                  reply.header(
-                    'set-cookie',
+                  reply.header('set-cookie', [
+                    ...(measurementSubject?.cookies ?? []),
                     checkout.checkoutRecoveryCookie(
                       security.key,
                       started.id,
                       security.publicOrigin,
                     ),
-                  );
+                  ]);
+                } else if (measurementSubject?.cookies.length) {
+                  reply.header('set-cookie', measurementSubject.cookies);
                 }
                 const value =
                   op === 'storefront.cart.add' ||
@@ -2067,8 +2074,20 @@ export function registerCommerce(
               });
             } else if (op === 'storefront.analytics.events') {
               const events = request.body as Schemas['StorefrontAnalyticsEventBatch'];
+              const measurementSubject = featureFlags.ensureFeatureSubject(
+                browserProof.cookie,
+                security.publicOrigin,
+              );
+              if (measurementSubject.cookies.length)
+                reply.header('set-cookie', measurementSubject.cookies);
+              const trustedEvents: Schemas['StorefrontAnalyticsEventBatch'] = {
+                events: events.events.map((event) => ({
+                  ...event,
+                  sessionId: measurementSubject.sessionId,
+                })),
+              };
               result = await writeTransaction(db, async (tx) => ({
-                body: await analytics.recordStorefrontEvents(tx, events),
+                body: await analytics.recordStorefrontEvents(tx, trustedEvents),
               }));
             } else if (op === 'storefront.rum.events') {
               const samples = request.body as Schemas['StorefrontRumBatch'];

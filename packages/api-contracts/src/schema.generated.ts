@@ -47485,10 +47485,59 @@ export const document = {
           "openSessions"
         ]
       },
+      "CheckoutFunnelReach": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cartSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recipientSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shippingSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orderCreatedSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paymentInitiatedSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidSessions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "cartSessions",
+          "recipientSessions",
+          "shippingSessions",
+          "reviewSessions",
+          "orderCreatedSessions",
+          "paymentInitiatedSessions",
+          "paidSessions"
+        ]
+      },
       "CheckoutFunnelReport": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "definitionVersion": {
+            "type": "string",
+            "enum": [
+              "sequential-v2"
+            ]
+          },
           "windowDays": {
             "type": "integer",
             "enum": [
@@ -47496,6 +47545,9 @@ export const document = {
               7,
               30
             ]
+          },
+          "reach": {
+            "$ref": "#/components/schemas/CheckoutFunnelReach"
           },
           "stages": {
             "type": "array",
@@ -47510,7 +47562,9 @@ export const document = {
           }
         },
         "required": [
+          "definitionVersion",
           "windowDays",
+          "reach",
           "stages",
           "outcomes"
         ]

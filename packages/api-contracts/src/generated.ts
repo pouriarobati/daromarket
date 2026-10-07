@@ -5564,9 +5564,21 @@ export interface components {
             cancelledSessions: number;
             openSessions: number;
         };
+        CheckoutFunnelReach: {
+            cartSessions: number;
+            recipientSessions: number;
+            shippingSessions: number;
+            reviewSessions: number;
+            orderCreatedSessions: number;
+            paymentInitiatedSessions: number;
+            paidSessions: number;
+        };
         CheckoutFunnelReport: {
+            /** @enum {string} */
+            definitionVersion: "sequential-v2";
             /** @enum {integer} */
             windowDays: 1 | 7 | 30;
+            reach: components["schemas"]["CheckoutFunnelReach"];
             stages: components["schemas"]["CheckoutFunnelStage"][];
             outcomes: components["schemas"]["CheckoutFunnelOutcomes"];
         };

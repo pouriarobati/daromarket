@@ -20,6 +20,7 @@ await test(
 
     const sessionCompleted = randomUUID();
     const sessionAbandoned = randomUUID();
+    const sessionDirect = randomUUID();
     const orderId = randomUUID();
     const paymentId = randomUUID();
     const attemptId = randomUUID();
@@ -27,7 +28,8 @@ await test(
     t.after(async () => {
       await sql`delete from payment_attempt where payment_id=${paymentId}`.execute(database.db);
       await sql`delete from payment where id=${paymentId}`.execute(database.db);
-      await sql`delete from storefront_analytics_event where session_id in (${sessionCompleted},${sessionAbandoned})`.execute(
+      await sql`delete from checkout_order_attribution where order_id=${orderId}`.execute(database.db);
+      await sql`delete from storefront_analytics_event where session_id in (${sessionCompleted},${sessionAbandoned},${sessionDirect})`.execute(
         database.db,
       );
       await sql`delete from commerce_order where id=${orderId}`.execute(database.db);
@@ -56,6 +58,7 @@ await test(
     const beforeStage = Object.fromEntries(
       before.stages.map((item) => [item.stage, item.sessions]),
     );
+    const beforeReach = before.reach;
 
     const accepted = await writeTransaction(database.db, (tx) =>
       recordStorefrontEvents(tx, {
@@ -92,10 +95,11 @@ await test(
           ),
           event(sessionAbandoned, 'cart_view', 'funnel:test:cart'),
           event(sessionAbandoned, 'checkout_start', 'funnel:test:recipient'),
+          event(sessionDirect, 'checkout_start', 'funnel:test:direct-recipient'),
         ],
       }),
     );
-    assert.equal(accepted.accepted, 7);
+    assert.equal(accepted.accepted, 8);
 
     await sql`
       insert into commerce_order(
@@ -104,6 +108,10 @@ await test(
         ${orderId},${'FNL-' + orderId.replaceAll('-', '').slice(0, 12).toUpperCase()},
         'confirmed','paid','unfulfilled',100000,100000
       )
+    `.execute(database.db);
+    await sql`
+      insert into checkout_order_attribution(order_id,session_id)
+      values(${orderId},${sessionCompleted})
     `.execute(database.db);
     await sql`
       insert into payment(id,order_id,amount_irr,state)
@@ -121,6 +129,14 @@ await test(
     const report = await readTransaction(database.db, (tx) => checkoutFunnel(tx, { days: 7 }));
     const stage = Object.fromEntries(report.stages.map((item) => [item.stage, item.sessions]));
 
+    assert.equal(report.definitionVersion, 'sequential-v2');
+    assert.equal(report.reach.cartSessions - beforeReach.cartSessions, 2);
+    assert.equal(report.reach.recipientSessions - beforeReach.recipientSessions, 3);
+    assert.equal(report.reach.shippingSessions - beforeReach.shippingSessions, 1);
+    assert.equal(report.reach.reviewSessions - beforeReach.reviewSessions, 1);
+    assert.equal(report.reach.orderCreatedSessions - beforeReach.orderCreatedSessions, 1);
+    assert.equal(report.reach.paymentInitiatedSessions - beforeReach.paymentInitiatedSessions, 1);
+    assert.equal(report.reach.paidSessions - beforeReach.paidSessions, 1);
     assert.equal((stage.cart ?? 0) - (beforeStage.cart ?? 0), 2);
     assert.equal((stage.recipient ?? 0) - (beforeStage.recipient ?? 0), 2);
     assert.equal((stage.shipping ?? 0) - (beforeStage.shipping ?? 0), 1);

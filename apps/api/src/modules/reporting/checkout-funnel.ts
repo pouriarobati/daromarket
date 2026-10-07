@@ -25,7 +25,7 @@ function percentage(numerator: number, denominator: number): number {
 }
 
 export function checkoutFunnelStages(counts: FunnelCounts): Schemas['CheckoutFunnelStage'][] {
-  const ordered: Array<[Schemas['CheckoutFunnelStage']['stage'], number]> = [
+  const raw: Array<[Schemas['CheckoutFunnelStage']['stage'], number]> = [
     ['cart', counts.cart],
     ['recipient', counts.recipient],
     ['shipping', counts.shipping],
@@ -34,6 +34,11 @@ export function checkoutFunnelStages(counts: FunnelCounts): Schemas['CheckoutFun
     ['payment_initiated', counts.paymentInitiated],
     ['paid', counts.paid],
   ];
+  const ordered: Array<[Schemas['CheckoutFunnelStage']['stage'], number]> = [];
+  for (const [stage, sessions] of raw) {
+    const previous = ordered.at(-1)?.[1];
+    ordered.push([stage, previous === undefined ? sessions : Math.min(previous, sessions)]);
+  }
 
   return ordered.map(([stage, sessions], index) => {
     const previous = index === 0 ? sessions : ordered[index - 1]![1];
@@ -41,8 +46,8 @@ export function checkoutFunnelStages(counts: FunnelCounts): Schemas['CheckoutFun
       stage,
       sessions,
       conversionFromPreviousPct: index === 0 ? 100 : percentage(sessions, previous),
-      conversionFromStartPct: percentage(sessions, counts.cart),
-      dropoffFromPrevious: index === 0 ? 0 : Math.max(0, previous - sessions),
+      conversionFromStartPct: percentage(sessions, ordered[0]![1]),
+      dropoffFromPrevious: index === 0 ? 0 : previous - sessions,
     };
   });
 }
@@ -56,6 +61,13 @@ export async function checkoutFunnel(
 
   const row = (
     await sql<{
+      reach_cart_sessions: string;
+      reach_recipient_sessions: string;
+      reach_shipping_sessions: string;
+      reach_review_sessions: string;
+      reach_order_created_sessions: string;
+      reach_payment_initiated_sessions: string;
+      reach_paid_sessions: string;
       cart_sessions: string;
       recipient_sessions: string;
       shipping_sessions: string;
@@ -68,53 +80,89 @@ export async function checkoutFunnel(
       open_sessions: string;
     }>`
       with scoped_events as (
-        select session_id,event_type,resource_id,properties
+        select session_id,event_type,properties,occurred_at
         from storefront_analytics_event
         where occurred_at>=now()-make_interval(days=>${days})
       ),
-      stage_sessions as (
+      event_times as (
         select session_id,
-          bool_or(event_type='cart_view') as cart,
-          bool_or(event_type='checkout_start') as recipient,
-          bool_or(event_type='checkout_step' and properties->>'step'='details_completed')
-            as shipping,
-          bool_or(event_type='checkout_step' and properties->>'step'='review_ready')
-            as review
+          min(occurred_at) filter(where event_type='cart_view') cart_at,
+          min(occurred_at) filter(where event_type='checkout_start') recipient_at,
+          min(occurred_at) filter(
+            where event_type='checkout_step' and properties->>'step'='details_completed'
+          ) shipping_at,
+          min(occurred_at) filter(
+            where event_type='checkout_step' and properties->>'step'='review_ready'
+          ) review_at
         from scoped_events
         group by session_id
       ),
-      order_events as (
-        select distinct session_id,resource_id as order_id
-        from scoped_events
-        where event_type='checkout_step'
-          and properties->>'step'='order_created'
-          and resource_id is not null
+      sequenced as (
+        select *,
+          cart_at is not null cart_ok,
+          cart_at is not null and recipient_at>=cart_at recipient_ok,
+          cart_at is not null and recipient_at>=cart_at and shipping_at>=recipient_at shipping_ok,
+          cart_at is not null and recipient_at>=cart_at and shipping_at>=recipient_at
+            and review_at>=shipping_at review_ok
+        from event_times
       ),
-      payment_sessions as (
-        select distinct oe.session_id
-        from order_events oe
-        join payment p on p.order_id=oe.order_id
+      trusted_orders as (
+        select a.session_id,a.order_id,a.created_at,o.status,o.payment_status
+        from checkout_order_attribution a
+        join commerce_order o on o.id=a.order_id
+        where a.created_at>=now()-make_interval(days=>${days})
+      ),
+      trusted_payment_sessions as (
+        select distinct t.session_id
+        from trusted_orders t
+        join payment p on p.order_id=t.order_id
         join payment_attempt pa on pa.payment_id=p.id
+      ),
+      ordered_orders as (
+        select distinct t.session_id,t.order_id,t.status,t.payment_status
+        from trusted_orders t
+        join sequenced s on s.session_id=t.session_id
+        where s.review_ok and t.created_at>=s.review_at
+      ),
+      ordered_payment_sessions as (
+        select distinct o.session_id
+        from ordered_orders o
+        join payment p on p.order_id=o.order_id
+        join payment_attempt pa on pa.payment_id=p.id
+      ),
+      ordered_paid_sessions as (
+        select distinct o.session_id
+        from ordered_orders o
+        join payment p on p.order_id=o.order_id
+        join payment_attempt pa on pa.payment_id=p.id
+        where o.payment_status='paid'
       ),
       outcome as (
         select
-          count(distinct oe.session_id) filter(where o.payment_status='paid')::text paid_sessions,
-          count(distinct oe.session_id) filter(where o.payment_status='failed')::text failed_sessions,
-          count(distinct oe.session_id) filter(where o.status='cancelled')::text cancelled_sessions,
-          count(distinct oe.session_id) filter(
-            where o.status<>'cancelled' and o.payment_status not in ('paid','failed')
+          count(distinct session_id) filter(where payment_status='paid')::text paid_sessions,
+          count(distinct session_id) filter(where payment_status='failed')::text failed_sessions,
+          count(distinct session_id) filter(where status='cancelled')::text cancelled_sessions,
+          count(distinct session_id) filter(
+            where status<>'cancelled' and payment_status not in ('paid','failed')
           )::text open_sessions
-        from order_events oe
-        join commerce_order o on o.id=oe.order_id
+        from trusted_orders
       )
       select
-        (select count(*) from stage_sessions where cart)::text cart_sessions,
-        (select count(*) from stage_sessions where recipient)::text recipient_sessions,
-        (select count(*) from stage_sessions where shipping)::text shipping_sessions,
-        (select count(*) from stage_sessions where review)::text review_sessions,
-        (select count(distinct session_id) from order_events)::text order_created_sessions,
-        (select count(*) from payment_sessions)::text payment_initiated_sessions,
-        coalesce((select paid_sessions from outcome),'0')::text paid_sessions,
+        (select count(*) from event_times where cart_at is not null)::text reach_cart_sessions,
+        (select count(*) from event_times where recipient_at is not null)::text reach_recipient_sessions,
+        (select count(*) from event_times where shipping_at is not null)::text reach_shipping_sessions,
+        (select count(*) from event_times where review_at is not null)::text reach_review_sessions,
+        (select count(distinct session_id) from trusted_orders)::text reach_order_created_sessions,
+        (select count(*) from trusted_payment_sessions)::text reach_payment_initiated_sessions,
+        (select count(distinct session_id) from trusted_orders where payment_status='paid')::text
+          reach_paid_sessions,
+        (select count(*) from sequenced where cart_ok)::text cart_sessions,
+        (select count(*) from sequenced where recipient_ok)::text recipient_sessions,
+        (select count(*) from sequenced where shipping_ok)::text shipping_sessions,
+        (select count(*) from sequenced where review_ok)::text review_sessions,
+        (select count(distinct session_id) from ordered_orders)::text order_created_sessions,
+        (select count(*) from ordered_payment_sessions)::text payment_initiated_sessions,
+        (select count(*) from ordered_paid_sessions)::text paid_sessions,
         coalesce((select failed_sessions from outcome),'0')::text failed_sessions,
         coalesce((select cancelled_sessions from outcome),'0')::text cancelled_sessions,
         coalesce((select open_sessions from outcome),'0')::text open_sessions
@@ -134,12 +182,22 @@ export async function checkoutFunnel(
   };
 
   return {
+    definitionVersion: 'sequential-v2',
     windowDays: days as 1 | 7 | 30,
+    reach: {
+      cartSessions: safeCount(row.reach_cart_sessions),
+      recipientSessions: safeCount(row.reach_recipient_sessions),
+      shippingSessions: safeCount(row.reach_shipping_sessions),
+      reviewSessions: safeCount(row.reach_review_sessions),
+      orderCreatedSessions: safeCount(row.reach_order_created_sessions),
+      paymentInitiatedSessions: safeCount(row.reach_payment_initiated_sessions),
+      paidSessions: safeCount(row.reach_paid_sessions),
+    },
     stages: checkoutFunnelStages(counts),
     outcomes: {
-      orderCreatedSessions: counts.orderCreated,
-      paymentInitiatedSessions: counts.paymentInitiated,
-      paidSessions: counts.paid,
+      orderCreatedSessions: safeCount(row.reach_order_created_sessions),
+      paymentInitiatedSessions: safeCount(row.reach_payment_initiated_sessions),
+      paidSessions: safeCount(row.reach_paid_sessions),
       failedSessions: safeCount(row.failed_sessions),
       cancelledSessions: safeCount(row.cancelled_sessions),
       openSessions: safeCount(row.open_sessions),
