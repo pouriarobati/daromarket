@@ -41,6 +41,10 @@ await test(
     const periodB = randomUUID();
     const accountA = randomUUID();
     const accountB = randomUUID();
+    const promotionWinner = randomUUID();
+    const promotionLoser = randomUUID();
+    const promotionExpired = randomUUID();
+    const promotionRetired = randomUUID();
 
     try {
       const principalId = (
@@ -149,6 +153,28 @@ await test(
       `.execute(fixtureDb);
 
       await sql`
+        insert into promotion_campaign(
+          id,campaign_type,name,status,effect_type,percentage_bps,fixed_minor,
+          starts_at,ends_at,retired_at,created_by,updated_by
+        ) values
+          (${promotionLoser},'darotime','Facet overlap loser','active','fixed_amount',null,170000,
+            now()-interval '1 day',now()+interval '1 day',null,${principalId},${principalId}),
+          (${promotionWinner},'darotime','Facet overlap winner','active','fixed_amount',null,180000,
+            now()-interval '1 day',now()+interval '2 days',null,${principalId},${principalId}),
+          (${promotionExpired},'darotime','Facet expired','active','fixed_amount',null,290000,
+            now()-interval '2 days',now()-interval '1 day',null,${principalId},${principalId}),
+          (${promotionRetired},'darotime','Facet retired','retired','fixed_amount',null,290000,
+            now()-interval '1 day',now()+interval '1 day',now(),${principalId},${principalId})
+      `.execute(fixtureDb);
+      await sql`
+        insert into promotion_campaign_sku(promotion_id,sku_id,assigned_by) values
+          (${promotionLoser},${skuB},${principalId}),
+          (${promotionWinner},${skuB},${principalId}),
+          (${promotionExpired},${skuB},${principalId}),
+          (${promotionRetired},${skuB},${principalId})
+      `.execute(fixtureDb);
+
+      await sql`
         insert into inventory_account(id,sku_id,stock_location_id,on_hand,reserved)
         values(${accountA},${skuA},${locationId},5,0),(${accountB},${skuB},${locationId},0,0)
       `.execute(fixtureDb);
@@ -180,12 +206,22 @@ await test(
       assert.equal(brand.total, 2);
       assert.deepEqual(brand.ids, [productB, productA]);
       assert.equal(brand.filters.minPriceIrr, '100000');
-      assert.equal(brand.filters.maxPriceIrr, '300000');
+      assert.equal(brand.filters.maxPriceIrr, '120000');
       assert.equal(brand.filters.inStockCount, 1);
+
+      const promotionFilteredBrand = await readTransaction(db, (tx) =>
+        brandProductIds(tx, brandId, 1, 24, 'priceAsc', undefined, '150000', false),
+      );
+      assert.equal(promotionFilteredBrand.total, 2);
+      assert.deepEqual(promotionFilteredBrand.ids, [productA, productB]);
+      assert.equal(promotionFilteredBrand.filters.maxPriceIrr, '120000');
     } finally {
       await sql`delete from inventory_account where id in (${accountA},${accountB})`.execute(
         fixtureDb,
       );
+      await sql`delete from promotion_campaign where id in (
+        ${promotionWinner},${promotionLoser},${promotionExpired},${promotionRetired}
+      )`.execute(fixtureDb);
       await sql`delete from price_period where id in (${periodA},${periodB})`.execute(fixtureDb);
       await sql`update price_timeline set selected_revision_id=null where id in (${timelineA},${timelineB})`.execute(
         fixtureDb,

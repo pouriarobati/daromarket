@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import { randomUUID } from 'node:crypto';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requiredRow } from '../../foundation/domain-error.js';
+import { storefrontEffectiveProductPriceExpr } from '../promotion/effective-price.js';
 
 export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
 export const SEARCH_RELEVANCE_VERSION = 'fa-relevance-v2' as const;
@@ -168,14 +169,7 @@ export async function searchProductIds(
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
       or (${typoPredicate})
     )`;
-  const priceExpr = sql`(
-    select min(pp.selling_minor)
-    from sku s
-    join price_timeline pt on pt.sku_id=s.id
-    join price_period pp on pp.revision_id=pt.selected_revision_id
-      and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-    where s.product_id=p.id and s.status='enabled'
-  )`;
+  const priceExpr = storefrontEffectiveProductPriceExpr();
   const pricePredicate =
     minPriceIrr !== undefined && maxPriceIrr !== undefined
       ? sql`${priceExpr} between ${minPriceIrr} and ${maxPriceIrr}`

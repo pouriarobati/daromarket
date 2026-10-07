@@ -566,11 +566,11 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## 2026-10-05 architecture and product review follow-ups
 
-User authorization covers backlog entry only. **Observed** means the stated code path was inspected; its user-visible consequence is an inference until the acceptance scenario is executed. **Measurement required** identifies a performance/operational hypothesis, not an established production incident. All items below are **Not Started** as follow-up work; dependencies and external decisions are stated individually. Ownership names identify responsible domains, not assigned people. Prior implemented scope is preserved, including SF-BL-002/029/038/039/040/041/046/047.
+User authorization covers backlog entry only. **Observed** means the stated code path was inspected; its user-visible consequence is an inference until the acceptance scenario is executed. **Measurement required** identifies a performance/operational hypothesis, not an established production incident. These follow-ups were initially **Not Started**; each entry below now carries its current implementation state, dependencies and external decisions. Ownership names identify responsible domains, not assigned people. Prior implemented scope is preserved, including SF-BL-002/029/038/039/040/041/046/047.
 
 ## SF-BL-054 — Effective promotion price in discovery filters and sorting
 
-- **Status:** Not Started / observed code inconsistency.
+- **Status:** Implemented in main; see [Effective Promotion Price in Discovery](../implementation/effective-promotion-discovery-price.md).
 - **Priority / owners:** P0 / Catalog, Search, Pricing, Promotion.
 - **Evidence:** [Catalog discovery](../../apps/api/src/modules/catalog/reads.ts) and [Search](../../apps/api/src/modules/search/application.ts) select base `selling_minor` for price filtering/sorting, while [ProductCard](../../apps/storefront/src/product-discovery/ProductCard.tsx) presents the effective promotion price.
 - **Requirement:** use the existing Promotion effective-price policy consistently for displayed prices, price range bounds, counts, filtering and sorting before pagination. Preserve exact IRR rounding, campaign precedence and a consistent evaluation snapshot; do not invent stacking rules or sort only the current frontend page.
