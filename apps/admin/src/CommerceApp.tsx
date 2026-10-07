@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { collectCursorPages } from './catalog/reference-pages.js';
 import { AdminShell } from './AdminShell.js';
 import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
 const ProductQuickViewPreview = lazy(() =>
@@ -141,6 +142,46 @@ import {
   StatusBadge,
 } from './merchandising/AdminUi.js';
 type S = components['schemas'];
+
+async function allBrandReferences(): Promise<S['BrandAdmin'][]> {
+  return collectCursorPages((cursor) =>
+    api.call('admin.brand.list', {
+      query: { limit: 100, ...(cursor ? { cursor } : {}) },
+    }),
+  );
+}
+
+async function allCategoryReferences(
+  kind: 'all' | 'root' | 'subcategory' = 'all',
+): Promise<S['CategoryAdmin'][]> {
+  return collectCursorPages((cursor) =>
+    api.call('admin.category.list', {
+      query: { limit: 100, kind, ...(cursor ? { cursor } : {}) },
+    }),
+  );
+}
+
+async function categoryStructureVersion(): Promise<string> {
+  const result = await api.request('admin.category.list', { query: { limit: 1, kind: 'root' } });
+  const version = result.headers.get('x-owner-version') ?? '';
+  if (!version) throw new Error('Category structure version unavailable');
+  return version;
+}
+
+async function allCategoryReferencesWithOwnerVersion(
+  kind: 'all' | 'root' | 'subcategory' = 'all',
+): Promise<{ items: S['CategoryAdmin'][]; ownerVersion: string }> {
+  let ownerVersion = '';
+  const items = await collectCursorPages(async (cursor) => {
+    const result = await api.request('admin.category.list', {
+      query: { limit: 100, kind, ...(cursor ? { cursor } : {}) },
+    });
+    ownerVersion ||= result.headers.get('x-owner-version') ?? '';
+    return result.body;
+  });
+  return { items, ownerVersion };
+}
+
 const reason = 'Staff catalog maintenance';
 function text(data: FormData, key: string) {
   const value = data.get(key);
@@ -488,10 +529,10 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
   useEffect(() => {
     void Promise.all([
       can('catalog.brand.read')
-        ? api.call('admin.brand.list', { query: { limit: 100 } }).then((r) => r.items)
+        ? allBrandReferences()
         : Promise.resolve([] as S['BrandAdmin'][]),
       can('catalog.category.read')
-        ? api.call('admin.category.list', { query: { limit: 100 } }).then((r) => r.items)
+        ? allCategoryReferences('subcategory')
         : Promise.resolve([] as S['CategoryAdmin'][]),
       can('catalog.product.read')
         ? api
@@ -759,8 +800,8 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
 
   useEffect(() => {
     if (!can('catalog.category.read')) return;
-    void api.request('admin.category.list', { query: { limit: 1, kind: 'root' } }).then(
-      (r) => setStructure(r.headers.get('x-owner-version') ?? ''),
+    void categoryStructureVersion().then(
+      setStructure,
       () => setError('دریافت ساختار کتگوری انجام نشد.'),
     );
   }, []);
@@ -788,12 +829,13 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
           className="editor-form editor-form--compact"
           label="ایجاد کتگوری"
           action={async (d) => {
+            const expectedStructureVersion = structure || (await categoryStructureVersion());
             await api.call('admin.category.createRoot', {
               body: {
                 name: text(d, 'name'),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
-                expectedStructureVersion: structure,
+                expectedStructureVersion,
               },
             });
             await navigate('/catalog/categories');
@@ -835,10 +877,10 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
 
   useEffect(() => {
     if (!can('catalog.category.read')) return;
-    void api.request('admin.category.list', { query: { limit: 100, kind: 'root' } }).then(
-      (r) => {
-        setRoots(r.body.items.filter((item) => item.status === 'active' && item.parentId === null));
-        setStructure(r.headers.get('x-owner-version') ?? '');
+    void allCategoryReferencesWithOwnerVersion('root').then(
+      ({ items, ownerVersion }) => {
+        setRoots(items.filter((item) => item.status === 'active' && item.parentId === null));
+        setStructure(ownerVersion);
       },
       () => setError('دریافت کتگوری‌های والد انجام نشد.'),
     );
@@ -864,13 +906,14 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
           className="editor-form editor-form--compact"
           label="ایجاد ساب‌کتگوری"
           action={async (d) => {
+            const expectedStructureVersion = structure || (await categoryStructureVersion());
             await api.call('admin.subcategory.create', {
               body: {
                 name: text(d, 'name'),
                 parentId: text(d, 'parentId'),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
-                expectedStructureVersion: structure,
+                expectedStructureVersion,
               },
             });
             await navigate('/catalog/categories');
@@ -1183,16 +1226,12 @@ function Catalog({
     if (section === 'products') {
       const tasks: Promise<unknown>[] = [];
       if (can('catalog.brand.read'))
-        tasks.push(
-          api
-            .call('admin.brand.list', { query: { limit: 100 } })
-            .then((result) => setBrands(result.items)),
-        );
+        tasks.push(allBrandReferences().then(setBrands));
       if (can('catalog.category.read'))
         tasks.push(
-          api.request('admin.category.list', { query: { limit: 100 } }).then((result) => {
-            setCategories(result.body.items);
-            setCategoryStructure(result.headers.get('x-owner-version') ?? '');
+          allCategoryReferencesWithOwnerVersion().then(({ items, ownerVersion }) => {
+            setCategories(items);
+            setCategoryStructure(ownerVersion);
           }),
         );
       if (can('catalog.product.read')) tasks.push(resetProducts(productQuery));
@@ -1680,8 +1719,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
     params = { id };
   async function refresh() {
     setProduct(await api.call('admin.product.get', { params }));
-    if (can('catalog.category.read'))
-      setCategories((await api.call('admin.category.list', { query: { limit: 100 } })).items);
+    if (can('catalog.category.read')) setCategories(await allCategoryReferences());
     if (can('catalog.product.read'))
       setPresentationDefinitions(
         (await api.call('admin.catalog-presentation.list', { query: { status: 'active' } })).items,
