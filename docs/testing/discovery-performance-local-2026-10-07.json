@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "evidenceClass": "local-lab-only",
+  "representative": false,
+  "approvedBudgetsConfigured": false,
+  "dataset": {
+    "products": 1957,
+    "activeProducts": 1678,
+    "skus": 1624,
+    "visibleSearchDocuments": 1540,
+    "orders30d": 65,
+    "orderLines30d": 62,
+    "largestActiveCategoryProducts": 25,
+    "largestActiveBrandProducts": 27
+  },
+  "runner": {
+    "samples": 20,
+    "warmups": 3,
+    "concurrency": 4,
+    "pageSize": 24
+  },
+  "controlledComparison": [
+    {
+      "scenario": "category-default-page-1",
+      "beforeP95Ms": 23.4,
+      "afterP95Ms": 22.91,
+      "beforeP99Ms": 23.59,
+      "afterP99Ms": 22.93,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 10,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "category-price-asc-page-1",
+      "beforeP95Ms": 10.27,
+      "afterP95Ms": 9.64,
+      "beforeP99Ms": 10.32,
+      "afterP99Ms": 9.72,
+      "beforeMaxSql": 8,
+      "afterMaxSql": 8,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "category-best-selling-page-1",
+      "beforeP95Ms": 9.66,
+      "afterP95Ms": 9.73,
+      "beforeP99Ms": 9.71,
+      "afterP99Ms": 9.8,
+      "beforeMaxSql": 8,
+      "afterMaxSql": 8,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "category-default-deep-page",
+      "beforeP95Ms": 10.51,
+      "afterP95Ms": 9.92,
+      "beforeP99Ms": 10.92,
+      "afterP99Ms": 9.93,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 10,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "brand-price-desc-page-1",
+      "beforeP95Ms": 6.72,
+      "afterP95Ms": 7.46,
+      "beforeP99Ms": 6.72,
+      "afterP99Ms": 7.47,
+      "beforeMaxSql": 7,
+      "afterMaxSql": 7,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "search-exact-page-1",
+      "beforeP95Ms": 160.47,
+      "afterP95Ms": 36.92,
+      "beforeP99Ms": 166.13,
+      "afterP99Ms": 36.94,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 5,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "search-typo-page-1",
+      "beforeP95Ms": 156.91,
+      "afterP95Ms": 36.88,
+      "beforeP99Ms": 157.12,
+      "afterP99Ms": 39.02,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 5,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "search-price-asc-page-1",
+      "beforeP95Ms": 159.71,
+      "afterP95Ms": 37.59,
+      "beforeP99Ms": 159.75,
+      "afterP99Ms": 39.67,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 5,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "search-best-selling-page-1",
+      "beforeP95Ms": 157.48,
+      "afterP95Ms": 36.07,
+      "beforeP99Ms": 157.98,
+      "afterP99Ms": 36.92,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 5,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    },
+    {
+      "scenario": "search-exact-deep-page",
+      "beforeP95Ms": 156.63,
+      "afterP95Ms": 37.87,
+      "beforeP99Ms": 165.38,
+      "afterP99Ms": 38.52,
+      "beforeMaxSql": 10,
+      "afterMaxSql": 5,
+      "beforePoolWaiting": 0,
+      "afterPoolWaiting": 0
+    }
+  ],
+  "exactSearchPlans": {
+    "before": [
+      {
+        "fingerprint": "9552c33ebc3ae21b",
+        "executionTimeMs": 0.03,
+        "sharedHitBlocks": 4,
+        "seqScanRelations": []
+      },
+      {
+        "fingerprint": "1bbdf0fc6e25b96c",
+        "executionTimeMs": 29.64,
+        "sharedHitBlocks": 360,
+        "seqScanRelations": [
+          "promotion_campaign",
+          "promotion_campaign_sku",
+          "route_claim",
+          "search_document"
+        ]
+      },
+      {
+        "fingerprint": "c4086e2322d277d0",
+        "executionTimeMs": 1.78,
+        "sharedHitBlocks": 872,
+        "seqScanRelations": ["inventory_account"]
+      },
+      {
+        "fingerprint": "68c8867450110068",
+        "executionTimeMs": 24.69,
+        "sharedHitBlocks": 340,
+        "seqScanRelations": ["route_claim", "search_document"]
+      },
+      {
+        "fingerprint": "fdabcceaf99b8957",
+        "executionTimeMs": 25.07,
+        "sharedHitBlocks": 356,
+        "seqScanRelations": ["category", "route_claim", "search_document"]
+      },
+      {
+        "fingerprint": "7495b34092129af5",
+        "executionTimeMs": 24.26,
+        "sharedHitBlocks": 338,
+        "seqScanRelations": ["route_claim", "search_document"]
+      },
+      {
+        "fingerprint": "1a365a1ef64b463e",
+        "executionTimeMs": 24.85,
+        "sharedHitBlocks": 338,
+        "seqScanRelations": ["route_claim", "search_document"]
+      }
+    ],
+    "after": [
+      {
+        "fingerprint": "9552c33ebc3ae21b",
+        "executionTimeMs": 0.05,
+        "sharedHitBlocks": 4,
+        "seqScanRelations": []
+      },
+      {
+        "fingerprint": "09eaee2afe3daabe",
+        "executionTimeMs": 29.29,
+        "sharedHitBlocks": 835,
+        "seqScanRelations": [
+          "brand",
+          "category",
+          "inventory_account",
+          "promotion_campaign",
+          "promotion_campaign_sku",
+          "route_claim",
+          "search_document"
+        ]
+      }
+    ]
+  },
+  "sharedNetworkRateLimitProbe": {
+    "samples": 20,
+    "concurrency": 4,
+    "p95Ms": 2.88,
+    "p99Ms": 3.1,
+    "maxSql": 1,
+    "maxPoolWaiting": 0
+  },
+  "limitations": [
+    "Local isolated test database only; not production SLO evidence.",
+    "Owner representative cardinality/concurrency thresholds are not configured.",
+    "Owner p95/p99/database/pool budgets are not configured.",
+    "Network/CDN/browser and Iranian shared-NAT behavior still require staging/production-like evidence.",
+    "No customer, order, search-query parameter or SQL text is stored in this evidence file."
+  ]
+}

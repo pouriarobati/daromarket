@@ -57,6 +57,31 @@ await test('UI persistence, relative escapes, deep exports, dynamic bypasses and
     ).length,
   );
 });
+await test('API domain modules cannot depend on HTTP or workflow coordination', () => {
+  assert.ok(
+    inspectSource(
+      'apps/api/src/modules/catalog/example.ts',
+      "import {x} from '../../http/example.js'",
+      {},
+    ).some((error) => error.includes('Domain modules cannot depend')),
+  );
+  assert.ok(
+    inspectSource(
+      'apps/api/src/modules/catalog/example.ts',
+      "import {x} from '../../workflows/example.js'",
+      {},
+    ).some((error) => error.includes('Domain modules cannot depend')),
+  );
+  assert.deepEqual(
+    inspectSource(
+      'apps/api/src/modules/catalog/example.ts',
+      "import {DomainError} from '../../foundation/domain-error.js'",
+      {},
+    ),
+    [],
+  );
+});
+
 await test('cycles cannot hide behind legal package names', () => {
   assert.equal(graphCycles({ a: ['b'], b: ['a'] }).length, 1);
   assert.deepEqual(graphCycles({ a: ['b'], b: [] }), []);

@@ -224,7 +224,8 @@ async function optionRows(
       where z.status='active' and m.status='active' and r.status='active' and l.province=${province} and (l.city is null or l.city=${city})
         and (r.valid_from is null or r.valid_from<=now()) and (r.valid_to is null or r.valid_to>now())
       order by r.id,(l.city is not null) desc
-    ) eligible order by method_sort_order,method_name,rate_id`.execute(tx)
+    ) eligible order by method_sort_order,method_name,rate_id
+    limit 100`.execute(tx)
   ).rows;
 }
 function optionView(

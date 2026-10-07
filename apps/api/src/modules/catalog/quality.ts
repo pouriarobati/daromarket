@@ -54,70 +54,85 @@ type QualityRow = {
 
 function qualityProjection() {
   return sql`
+    with category_product as (
+      select distinct product_id from product_category
+    ),
+    current_price_sku as (
+      select distinct pt.sku_id
+      from price_timeline pt
+      join price_period pp on pp.revision_id=pt.selected_revision_id
+        and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
+    ),
+    active_inventory_sku as (
+      select distinct ia.sku_id
+      from inventory_account ia
+      join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
+    ),
+    sku_quality as (
+      select s.product_id,
+        count(*) filter(where s.status='enabled')::int enabled_sku_count,
+        count(*) filter(where s.status='enabled' and cp.sku_id is null)::int
+          missing_current_price_count,
+        count(*) filter(where s.status='enabled' and ai.sku_id is null)::int
+          missing_inventory_count
+      from sku s
+      left join current_price_sku cp on cp.sku_id=s.id
+      left join active_inventory_sku ai on ai.sku_id=s.id
+      group by s.product_id
+    ),
+    review_conflict_product as (
+      select distinct pr.product_id
+      from product_review pr
+      join (
+        select source_kind,source_product_id
+        from product_review
+        where source_kind='legacy_woocommerce' and source_product_id is not null
+        group by source_kind,source_product_id
+        having count(distinct product_id)>1
+      ) conflict on conflict.source_kind=pr.source_kind
+        and conflict.source_product_id=pr.source_product_id
+    ),
+    sales_conflict_product as (
+      select distinct ls.product_id
+      from legacy_product_sales_snapshot ls
+      join (
+        select source_kind,source_product_id
+        from legacy_product_sales_snapshot
+        where source_kind='legacy_woocommerce' and source_product_id is not null
+        group by source_kind,source_product_id
+        having count(distinct product_id)>1
+      ) conflict on conflict.source_kind=ls.source_kind
+        and conflict.source_product_id=ls.source_product_id
+    )
     select p.id product_id,p.title,p.active,p.updated_at,
       (p.brand_id is null) missing_brand,
-      not exists(select 1 from product_category pc where pc.product_id=p.id) missing_category,
+      (pc.product_id is null) missing_category,
       (
         nullif(btrim(coalesce(p.short_description,'')),'') is null
         and p.body_document is null
       ) missing_description,
-      not exists(select 1 from product_media pm where pm.product_id=p.id and pm.is_primary) missing_primary_media,
-      exists(
-        select 1 from product_media pm
-        join media_asset ma on ma.id=pm.media_asset_id
-        where pm.product_id=p.id and pm.is_primary and ma.state<>'ready'
-      ) primary_media_not_ready,
-      not exists(select 1 from sku s where s.product_id=p.id and s.status='enabled') missing_enabled_sku,
+      (pm.product_id is null) missing_primary_media,
+      (pm.product_id is not null and ma.state<>'ready') primary_media_not_ready,
+      (coalesce(sq.enabled_sku_count,0)=0) missing_enabled_sku,
       (
-        exists(select 1 from sku s where s.product_id=p.id and s.status='enabled')
-        and exists(
-          select 1 from sku s
-          where s.product_id=p.id and s.status='enabled'
-            and not exists(
-              select 1 from price_timeline pt
-              join price_period pp on pp.revision_id=pt.selected_revision_id
-                and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-              where pt.sku_id=s.id
-            )
-        )
+        coalesce(sq.enabled_sku_count,0)>0
+        and coalesce(sq.missing_current_price_count,0)>0
       ) missing_current_price,
       (
-        exists(select 1 from sku s where s.product_id=p.id and s.status='enabled')
-        and exists(
-          select 1 from sku s
-          where s.product_id=p.id and s.status='enabled'
-            and not exists(
-              select 1 from inventory_account ia
-              join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
-              where ia.sku_id=s.id
-            )
-        )
+        coalesce(sq.enabled_sku_count,0)>0
+        and coalesce(sq.missing_inventory_count,0)>0
       ) missing_inventory_account,
-      not exists(
-        select 1 from route_claim rc
-        where rc.product_id=p.id and rc.kind='product' and rc.status='active'
-      ) missing_seo_route,
-      exists(
-        select 1 from product_review pr
-        where pr.product_id=p.id and pr.source_kind='legacy_woocommerce'
-          and exists(
-            select 1 from product_review other
-            where other.source_kind=pr.source_kind
-              and other.source_product_id=pr.source_product_id
-              and other.product_id<>pr.product_id
-          )
-      ) legacy_review_identity_conflict,
-      exists(
-        select 1 from legacy_product_sales_snapshot ls
-        where ls.product_id=p.id and ls.source_kind='legacy_woocommerce'
-          and exists(
-            select 1 from legacy_product_sales_snapshot other
-            where other.source_kind=ls.source_kind
-              and other.source_product_id=ls.source_product_id
-              and other.product_id<>ls.product_id
-          )
-      ) legacy_sales_identity_conflict
+      (rc.product_id is null) missing_seo_route,
+      (review_conflict.product_id is not null) legacy_review_identity_conflict,
+      (sales_conflict.product_id is not null) legacy_sales_identity_conflict
     from product p
+    left join category_product pc on pc.product_id=p.id
+    left join product_media pm on pm.product_id=p.id and pm.is_primary
+    left join media_asset ma on ma.id=pm.media_asset_id
+    left join sku_quality sq on sq.product_id=p.id
+    left join route_claim rc on rc.product_id=p.id and rc.kind='product' and rc.status='active'
+    left join review_conflict_product review_conflict on review_conflict.product_id=p.id
+    left join sales_conflict_product sales_conflict on sales_conflict.product_id=p.id
     where p.status<>'archived'
   `;
 }

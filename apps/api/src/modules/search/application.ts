@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import { randomUUID } from 'node:crypto';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import { DomainError, requiredRow } from '../../foundation/domain-error.js';
+import { storefrontEffectiveProductPriceExpr } from '../promotion/effective-price.js';
 
 export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
 export const SEARCH_RELEVANCE_VERSION = 'fa-relevance-v2' as const;
@@ -168,118 +169,202 @@ export async function searchProductIds(
       or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
       or (${typoPredicate})
     )`;
-  const priceExpr = sql`(
-    select min(pp.selling_minor)
-    from sku s
-    join price_timeline pt on pt.sku_id=s.id
-    join price_period pp on pp.revision_id=pt.selected_revision_id
-      and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-    where s.product_id=p.id and s.status='enabled'
+  const priceExpr = storefrontEffectiveProductPriceExpr();
+  const inStock = sql`exists(
+    select 1 from sku s
+    join inventory_account ia on ia.sku_id=s.id
+    join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
+    where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
   )`;
-  const pricePredicate =
+  const selectedPrice = (alias: 'b') =>
     minPriceIrr !== undefined && maxPriceIrr !== undefined
-      ? sql`${priceExpr} between ${minPriceIrr} and ${maxPriceIrr}`
+      ? sql`${sql.ref(alias + '.price_irr')} between ${minPriceIrr} and ${maxPriceIrr}`
       : minPriceIrr !== undefined
-        ? sql`${priceExpr}>=${minPriceIrr}`
+        ? sql`${sql.ref(alias + '.price_irr')}>=${minPriceIrr}`
         : maxPriceIrr !== undefined
-          ? sql`${priceExpr}<=${maxPriceIrr}`
+          ? sql`${sql.ref(alias + '.price_irr')}<=${maxPriceIrr}`
           : sql`true`;
-  const stockPredicate = inStockOnly
-    ? sql`exists(
-        select 1 from sku s
-        join inventory_account ia on ia.sku_id=s.id
-        join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
-        where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
-      )`
-    : sql`true`;
-  const categoryPredicate = categoryId
-    ? sql`exists(
-        select 1 from product_category pc
-        join category c on c.id=pc.category_id and c.status='active'
-        where pc.product_id=p.id and (c.id=${categoryId} or c.parent_id=${categoryId})
-      )`
-    : sql`true`;
-  const brandPredicate = brandId ? sql`p.brand_id=${brandId}` : sql`true`;
-  const common = sql`${basePredicate} and ${pricePredicate} and ${stockPredicate}`;
-  const predicate = sql`${common} and ${brandPredicate} and ${categoryPredicate}`;
-  const range = (
-    await sql<{ min_price: string | null; max_price: string | null }>`
-      select min(${priceExpr})::text min_price,max(${priceExpr})::text max_price
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      where ${basePredicate} and ${brandPredicate} and ${categoryPredicate} and ${stockPredicate}
-    `.execute(tx)
-  ).rows[0]!;
-  const inStockCount = (
-    await sql<{ count: number }>`
-      select count(*)::int count
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      where ${basePredicate} and ${brandPredicate} and ${categoryPredicate}
-        and ${pricePredicate}
-        and ${sql`exists(
-          select 1 from sku s
-          join inventory_account ia on ia.sku_id=s.id
-          join stock_location sl on sl.id=ia.stock_location_id and sl.status='active'
-          where s.product_id=p.id and s.status='enabled' and ia.on_hand-ia.reserved>0
-        )`}
-    `.execute(tx)
-  ).rows[0]!.count;
+  const selectedStock = (alias: 'b') =>
+    inStockOnly ? sql`${sql.ref(alias + '.in_stock')}` : sql`true`;
+  const selectedBrand = (alias: 'b') =>
+    brandId ? sql`${sql.ref(alias + '.brand_id')}=${brandId}` : sql`true`;
+  const selectedCategory = (alias: 'b') =>
+    categoryId
+      ? sql`exists(
+          select 1 from product_category pc
+          join category c on c.id=pc.category_id and c.status='active'
+          where pc.product_id=${sql.ref(alias + '.product_id')}
+            and (c.id=${categoryId} or c.parent_id=${categoryId})
+        )`
+      : sql`true`;
 
-  const brandRows = (
-    await sql<{ brand_id: string; count: number }>`select p.brand_id,count(*)::int count
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      join brand b on b.id=p.brand_id and b.status='active'
-      where ${common} and ${categoryPredicate} and p.brand_id is not null
-      group by p.brand_id order by p.brand_id limit 101`.execute(tx)
-  ).rows;
-  if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
+  const pageOrder =
+    sort === 'priceAsc'
+      ? sql`b.price_irr asc nulls last,b.product_id asc`
+      : sort === 'priceDesc'
+        ? sql`b.price_irr desc nulls last,b.product_id asc`
+        : sort === 'newest'
+          ? sql`b.created_at desc,b.product_id desc`
+          : sort === 'bestSelling'
+            ? sql`recent_sales.sold_units desc,b.updated_at desc,b.product_id desc`
+            : sql`b.relevance_class asc,b.relevance_score desc,b.product_id`;
+  const salesJoin =
+    sort === 'bestSelling'
+      ? sql`left join lateral (
+          select coalesce(sum(ol.quantity),0)::bigint sold_units
+          from commerce_order_line ol
+          join commerce_order o on o.id=ol.order_id
+          where ol.product_id=b.product_id and o.payment_status='paid'
+            and o.status<>'cancelled' and o.created_at>=now()-interval '30 days'
+        ) recent_sales on true`
+      : sql``;
 
-  const categoryRows = (
-    await sql<{ category_id: string; count: number }>`
-      with matched as (
-        select distinct p.id product_id
+  const row = (
+    await sql<{
+      min_price: string | null;
+      max_price: string | null;
+      in_stock_count: number;
+      brand_counts: Array<{ brandId: string; count: number }>;
+      category_counts: Array<{ categoryId: string; count: number }>;
+      total: number;
+      ids: string[];
+    }>`
+      with base as materialized (
+        select
+          sd.resource_id product_id,
+          p.brand_id,
+          p.created_at,
+          p.updated_at,
+          (${priceExpr})::numeric price_irr,
+          (${inStock}) in_stock,
+          case
+            when sd.title_normalized=${normalized.primary} then 0
+            when sd.title_normalized like ${titlePrefix} escape '!' then 1
+            when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+            else 3
+          end relevance_class,
+          greatest(
+            ts_rank_cd(
+              sd.document_vector,
+              plainto_tsquery('simple',${normalized.alternate})
+            )::double precision,
+            ${typoWordScore}::double precision,
+            ${typoWholeScore}::double precision
+          ) relevance_score
         from search_document sd
         join product p on p.id=sd.resource_id
         join route_claim r on r.id=sd.route_id
-        where ${common} and ${brandPredicate}
-      ), category_membership as (
-        select m.product_id,pc.category_id
-        from matched m join product_category pc on pc.product_id=m.product_id
+        where ${basePredicate}
+      ),
+      selected as materialized (
+        select b.*
+        from base b
+        where ${selectedPrice('b')}
+          and ${selectedStock('b')}
+          and ${selectedBrand('b')}
+          and ${selectedCategory('b')}
+      ),
+      brand_facets as (
+        select b.brand_id,count(*)::int count
+        from base b
+        join brand brand_owner on brand_owner.id=b.brand_id and brand_owner.status='active'
+        where ${selectedPrice('b')}
+          and ${selectedStock('b')}
+          and ${selectedCategory('b')}
+          and b.brand_id is not null
+        group by b.brand_id
+        order by b.brand_id
+        limit 101
+      ),
+      category_membership as (
+        select b.product_id,pc.category_id
+        from base b
+        join product_category pc on pc.product_id=b.product_id
+        where ${selectedPrice('b')}
+          and ${selectedStock('b')}
+          and ${selectedBrand('b')}
         union
-        select m.product_id,c.parent_id
-        from matched m
-        join product_category pc on pc.product_id=m.product_id
+        select b.product_id,c.parent_id
+        from base b
+        join product_category pc on pc.product_id=b.product_id
         join category c on c.id=pc.category_id
         where c.parent_id is not null
+          and ${selectedPrice('b')}
+          and ${selectedStock('b')}
+          and ${selectedBrand('b')}
+      ),
+      category_facets as (
+        select cm.category_id,count(distinct cm.product_id)::int count
+        from category_membership cm
+        join category category_owner
+          on category_owner.id=cm.category_id and category_owner.status='active'
+        group by cm.category_id
+        order by cm.category_id
+        limit 101
       )
-      select cm.category_id,count(distinct cm.product_id)::int count
-      from category_membership cm
-      join category c on c.id=cm.category_id and c.status='active'
-      group by cm.category_id order by cm.category_id limit 101
+      select
+        (
+          select min(b.price_irr)::text
+          from base b
+          where ${selectedStock('b')}
+            and ${selectedBrand('b')}
+            and ${selectedCategory('b')}
+        ) min_price,
+        (
+          select max(b.price_irr)::text
+          from base b
+          where ${selectedStock('b')}
+            and ${selectedBrand('b')}
+            and ${selectedCategory('b')}
+        ) max_price,
+        (
+          select count(*)::int
+          from base b
+          where ${selectedPrice('b')}
+            and b.in_stock
+            and ${selectedBrand('b')}
+            and ${selectedCategory('b')}
+        ) in_stock_count,
+        coalesce(
+          (
+            select jsonb_agg(
+              jsonb_build_object('brandId',brand_id,'count',count)
+              order by brand_id
+            )
+            from brand_facets
+          ),
+          '[]'::jsonb
+        ) brand_counts,
+        coalesce(
+          (
+            select jsonb_agg(
+              jsonb_build_object('categoryId',category_id,'count',count)
+              order by category_id
+            )
+            from category_facets
+          ),
+          '[]'::jsonb
+        ) category_counts,
+        (select count(*)::int from selected) total,
+        array(
+          select b.product_id
+          from selected b
+          ${salesJoin}
+          order by ${pageOrder}
+          limit ${pageSize}
+          offset ${(page - 1) * pageSize}
+        ) ids
     `.execute(tx)
-  ).rows;
-  if (categoryRows.length > 100) throw new DomainError('ServiceUnavailable');
+  ).rows[0];
+  if (!row) throw new Error('Search discovery row missing');
+  if (row.brand_counts.length > 100 || row.category_counts.length > 100)
+    throw new DomainError('ServiceUnavailable');
 
-  const total = (
-    await sql<{ total: number }>`select count(*)::int total
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      where ${predicate}`.execute(tx)
-  ).rows[0]!.total;
-  const pageCount = Math.ceil(total / pageSize);
+  const pageCount = Math.ceil(row.total / pageSize);
   if (page > Math.max(1, pageCount)) throw new DomainError('ResourceNotFound');
-  const brandCounts = brandRows.map((row) => ({ brandId: row.brand_id, count: row.count }));
-  const categoryCounts = categoryRows.map((row) => ({
-    categoryId: row.category_id,
-    count: row.count,
-  }));
-  if (!total)
+  const brandCounts = row.brand_counts;
+  const categoryCounts = row.category_counts;
+  if (!row.total)
     return {
       normalizedQuery: normalized.primary,
       total: 0,
@@ -288,69 +373,23 @@ export async function searchProductIds(
       categoryCounts,
       queryState: 'no_results',
       filters: {
-        minPriceIrr: range.min_price,
-        maxPriceIrr: range.max_price,
-        inStockCount,
+        minPriceIrr: row.min_price,
+        maxPriceIrr: row.max_price,
+        inStockCount: row.in_stock_count,
       },
     };
 
-  const priceJoin =
-    sort === 'priceAsc' || sort === 'priceDesc'
-      ? sql`left join lateral (select ${priceExpr} sort_price) current_price on true`
-      : sql``;
-  const salesJoin =
-    sort === 'bestSelling'
-      ? sql`left join lateral (
-          select coalesce(sum(ol.quantity),0)::bigint sold_units
-          from commerce_order_line ol
-          join commerce_order o on o.id=ol.order_id
-          where ol.product_id=p.id and o.payment_status='paid'
-            and o.status<>'cancelled' and o.created_at>=now()-interval '30 days'
-        ) recent_sales on true`
-      : sql``;
-  const order =
-    sort === 'priceAsc'
-      ? sql`current_price.sort_price asc nulls last,sd.resource_id asc`
-      : sort === 'priceDesc'
-        ? sql`current_price.sort_price desc nulls last,sd.resource_id asc`
-        : sort === 'newest'
-          ? sql`p.created_at desc,p.id desc`
-          : sort === 'bestSelling'
-            ? sql`recent_sales.sold_units desc,p.updated_at desc,p.id desc`
-            : sql`case
-              when sd.title_normalized=${normalized.primary} then 0
-              when sd.title_normalized like ${titlePrefix} escape '!' then 1
-              when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
-              else 3
-            end,
-            greatest(
-              ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
-              ${typoWordScore}::double precision,
-              ${typoWholeScore}::double precision
-            ) desc,
-            sd.resource_id`;
-  const ids = (
-    await sql<{ id: string }>`select sd.resource_id id
-      from search_document sd
-      join product p on p.id=sd.resource_id
-      join route_claim r on r.id=sd.route_id
-      ${priceJoin}
-      ${salesJoin}
-      where ${predicate}
-      order by ${order}
-      limit ${pageSize} offset ${(page - 1) * pageSize}`.execute(tx)
-  ).rows.map((row) => row.id);
   return {
     normalizedQuery: normalized.primary,
-    total,
-    ids,
+    total: row.total,
+    ids: row.ids,
     brandCounts,
     categoryCounts,
     queryState: 'results',
     filters: {
-      minPriceIrr: range.min_price,
-      maxPriceIrr: range.max_price,
-      inStockCount,
+      minPriceIrr: row.min_price,
+      maxPriceIrr: row.max_price,
+      inStockCount: row.in_stock_count,
     },
   };
 }

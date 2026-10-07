@@ -20,6 +20,7 @@ import {
 } from '../modules/identity/application.js';
 import * as catalog from '../modules/catalog/application.js';
 import * as catalogQuality from '../modules/catalog/quality.js';
+import * as catalogPresentation from '../modules/catalog/presentation.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
 import * as taxonomy from '../modules/taxonomy/application.js';
 import * as pricing from '../modules/pricing/application.js';
@@ -35,6 +36,7 @@ import {
   mediaViews,
   retireMedia,
   lockAsset,
+  requestReprocess,
   requireReady,
 } from '../modules/media/application.js';
 import { lockDiscovery, publicProductChanged, refreshProduct } from '../workflows/publication.js';
@@ -55,7 +57,6 @@ import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
 import * as search from '../modules/search/application.js';
-import * as analytics from '../modules/analytics/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
@@ -67,6 +68,7 @@ import * as backInStock from '../modules/back-in-stock/application.js';
 import * as geo from '../modules/geo/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
+import { executeStorefrontTelemetry } from './storefront-telemetry.js';
 
 interface Result {
   body: unknown;
@@ -1087,6 +1089,26 @@ export function registerCommerce(
         }
         return { body: { action: value.action, count: items.length, items } };
       }
+      case 'admin.catalog-presentation.list':
+        return { body: await catalogPresentation.listDefinitions(tx, query) };
+      case 'admin.catalog-presentation.create':
+        return {
+          body: await catalogPresentation.createDefinition(
+            tx,
+            actor,
+            input('ProductPresentationDefinitionCreate'),
+          ),
+        };
+      case 'admin.catalog-presentation.update':
+        return {
+          body: await catalogPresentation.updateDefinition(
+            tx,
+            actor,
+            id,
+            expected,
+            input('ProductPresentationDefinitionPatch'),
+          ),
+        };
       case 'admin.product.create':
         return { body: await catalog.createProduct(tx, actor, input('ProductCreate')) };
       case 'admin.product.get':
@@ -1164,6 +1186,8 @@ export function registerCommerce(
         await productMedia.assertNoMediaReferences(tx, id);
         return { body: await retireMedia(tx, actor, id, expected, input('Reason').reason) };
       }
+      case 'admin.media.reprocess':
+        return { body: await requestReprocess(tx, actor, id, expected) };
       case 'admin.media.retry': {
         const asset = await getMedia(tx, id, security.mediaOrigin);
         requireVersion(asset.version, expected);
@@ -1209,6 +1233,7 @@ export function registerCommerce(
           : op.endsWith('primary')
             ? 'primary'
             : 'detach';
+        const patch = action === 'alt' ? input('MediaUsagePatch') : null;
         const result = await productMedia.changeUsage(
           tx,
           actor,
@@ -1216,8 +1241,9 @@ export function registerCommerce(
           usageId,
           expected,
           action,
-          action === 'alt' ? input('MediaUsagePatch').alt : '',
+          patch?.alt ?? '',
           security.mediaOrigin,
+          patch?.presentationPreset,
         );
         await changed(id, ['media']);
         return result;
@@ -1972,6 +1998,10 @@ export function registerCommerce(
               op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
+              const measurementSubject =
+                op === 'storefront.checkout.start' || op === 'storefront.checkout.order'
+                  ? featureFlags.ensureFeatureSubject(browserProof.cookie, security.publicOrigin)
+                  : null;
               result = await writeTransaction(db, async (tx) => {
                 // Ownership survives conversion so committed results can be replayed.
                 // Each mutation still enforces active-cart eligibility inside run().
@@ -1997,6 +2027,7 @@ export function registerCommerce(
                     signedIn?.customerId ?? null,
                     config.checkout.taxBps,
                     security.mediaOrigin,
+                    measurementSubject?.sessionId ?? null,
                   );
                 const idempotentResult = await idempotent(
                   tx,
@@ -2010,6 +2041,19 @@ export function registerCommerce(
                   'cart',
                 );
                 if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
+                if (op === 'storefront.checkout.start') {
+                  const started = idempotentResult.value as Schemas['CheckoutAttemptView'];
+                  reply.header('set-cookie', [
+                    ...(measurementSubject?.cookies ?? []),
+                    checkout.checkoutRecoveryCookie(
+                      security.key,
+                      started.id,
+                      security.publicOrigin,
+                    ),
+                  ]);
+                } else if (measurementSubject?.cookies.length) {
+                  reply.header('set-cookie', measurementSubject.cookies);
+                }
                 const value =
                   op === 'storefront.cart.add' ||
                   op === 'storefront.cart.quantity' ||
@@ -2028,16 +2072,15 @@ export function registerCommerce(
                 await search.recordSearchEvent(tx, event);
                 return { body: { accepted: true } };
               });
-            } else if (op === 'storefront.analytics.events') {
-              const events = request.body as Schemas['StorefrontAnalyticsEventBatch'];
-              result = await writeTransaction(db, async (tx) => ({
-                body: await analytics.recordStorefrontEvents(tx, events),
-              }));
-            } else if (op === 'storefront.rum.events') {
-              const samples = request.body as Schemas['StorefrontRumBatch'];
-              result = await writeTransaction(db, async (tx) => ({
-                body: await analyticsRum.recordRumSamples(tx, samples),
-              }));
+            } else if (op === 'storefront.analytics.events' || op === 'storefront.rum.events') {
+              result = await executeStorefrontTelemetry(
+                op,
+                request.body,
+                reply,
+                db,
+                security,
+                browserProof,
+              );
             } else
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {
@@ -2045,6 +2088,17 @@ export function registerCommerce(
                   const value = await cart.readCart(tx, security.key, cartToken);
                   return {
                     body: await cart.withMedia(tx, value, security.mediaOrigin),
+                  };
+                }
+                if (op === 'storefront.checkout.result') {
+                  return {
+                    body: await checkout.getCheckoutOrderResult(
+                      tx,
+                      security.key,
+                      browserProof.cookie,
+                      security.publicOrigin,
+                      request.params['id']!,
+                    ),
                   };
                 }
                 if (op === 'storefront.checkout.get') {

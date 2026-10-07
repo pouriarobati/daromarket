@@ -3,6 +3,7 @@ import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { errorMessage, StatusBadge } from './AdminUi.js';
 import { parseMerchandisingRules } from './merchandising-rules-input.js';
+import { allCategories, allCollections } from './data.js';
 
 type S = components['schemas'];
 type ScopeType = S['MerchandisingRuleScopeType'];
@@ -38,18 +39,8 @@ export function MerchandisingRulesAdmin({ capabilities }: { capabilities: string
   useEffect(() => {
     if (!canRead) return;
     const tasks: Promise<void>[] = [];
-    if (canReadCategories)
-      tasks.push(
-        api
-          .call('admin.category.list', { query: { limit: 100 } })
-          .then((value) => setCategories(value.items)),
-      );
-    if (canReadCollections)
-      tasks.push(
-        api
-          .call('admin.collection.list', { query: { limit: 100 } })
-          .then((value) => setCollections(value.items)),
-      );
+    if (canReadCategories) tasks.push(allCategories().then(setCategories));
+    if (canReadCollections) tasks.push(allCollections().then(setCollections));
     void Promise.all(tasks).catch((failure) => setError(errorMessage(failure)));
   }, [canRead, canReadCategories, canReadCollections]);
 

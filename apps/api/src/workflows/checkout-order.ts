@@ -6,6 +6,7 @@ import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import { holdReservation } from '../modules/inventory/reservations.js';
 import * as order from '../modules/order/application.js';
+import { recordCheckoutOrderAttribution } from '../modules/analytics/checkout-attribution.js';
 
 /* persistence for checkout/order snapshots is owned by their application modules */
 function orderNumber(now: Date): string {
@@ -20,6 +21,7 @@ export async function createOrderFromCheckout(
   attemptId: string,
   expectedAttemptVersion: string | undefined,
   input: Schemas['CheckoutOrderCreateWrite'],
+  measurementSessionId: string,
 ): Promise<Schemas['CheckoutOrderResult']> {
   const owned = await cart.lockOwnedCart(tx, key, token);
   const attempt = await checkout.lockOrderCheckoutAttempt(tx, attemptId, owned.id);
@@ -96,6 +98,7 @@ export async function createOrderFromCheckout(
       position: line.position,
     })),
   );
+  await recordCheckoutOrderAttribution(tx, orderId, measurementSessionId);
 
   const reservation = await holdReservation(
     tx,

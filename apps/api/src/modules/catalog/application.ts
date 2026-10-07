@@ -90,9 +90,10 @@ function quickText(input: string, maxLength: number): string {
   return text;
 }
 
-function normalizeQuickView(
+async function normalizeQuickView(
+  tx: TransactionContext,
   input: Schemas['ProductQuickViewPresentation'] | null | undefined,
-): Schemas['ProductQuickViewPresentation'] {
+): Promise<Schemas['ProductQuickViewPresentation']> {
   if (!input) return EMPTY_QUICK_VIEW;
   if (
     input.tags.length > 8 ||
@@ -101,15 +102,102 @@ function normalizeQuickView(
     input.labels.length > 4
   )
     throw new DomainError('ValidationError');
-  const tags = input.tags.map((item) => quickText(item, 80));
+
+  const definitionIds = [
+    ...input.tags.map((item) => item.definitionId),
+    ...input.facts.map((item) => item.definitionId),
+    ...input.labels.map((item) => item.definitionId),
+  ].filter((id): id is string => id !== null);
+  const uniqueDefinitionIds = [...new Set(definitionIds)];
+  const definitions = new Map<
+    string,
+    {
+      id: string;
+      kind: Schemas['ProductPresentationDefinitionKind'];
+      name: string;
+      icon_key: Schemas['ProductPresentationIconKey'];
+      value_mode: Schemas['ProductPresentationValueMode'];
+      status: Schemas['ProductPresentationDefinitionStatus'];
+    }
+  >();
+  if (uniqueDefinitionIds.length) {
+    const rows = (
+      await sql<{
+        id: string;
+        kind: Schemas['ProductPresentationDefinitionKind'];
+        name: string;
+        icon_key: Schemas['ProductPresentationIconKey'];
+        value_mode: Schemas['ProductPresentationValueMode'];
+        status: Schemas['ProductPresentationDefinitionStatus'];
+      }>`
+        select id,kind,name,icon_key,value_mode,status
+        from product_presentation_definition
+        where id in (${sql.join(uniqueDefinitionIds.map((id) => sql`${id}`))})
+      `.execute(tx)
+    ).rows;
+    for (const row of rows) definitions.set(row.id, row);
+    if (definitions.size !== uniqueDefinitionIds.length)
+      throw new DomainError('ValidationError', { reasonCode: 'UnknownPresentationDefinition' });
+  }
+
+  const normalizeItem = (
+    item: Schemas['ProductQuickViewItem'],
+    expectedKind: 'tag' | 'marketing_label',
+  ): Schemas['ProductQuickViewItem'] => {
+    if (item.definitionId === null)
+      return {
+        definitionId: null,
+        label: quickText(item.label, 80),
+        iconKey: item.iconKey,
+        value: item.value === null ? null : quickText(item.value, 160),
+      };
+    const definition = definitions.get(item.definitionId);
+    if (!definition || definition.kind !== expectedKind || definition.status !== 'active')
+      throw new DomainError('ValidationError', { reasonCode: 'InvalidPresentationDefinition' });
+    let value: string | null = null;
+    if (definition.value_mode === 'text') {
+      if (item.value === null)
+        throw new DomainError('ValidationError', { reasonCode: 'PresentationValueRequired' });
+      value = quickText(item.value, 160);
+    }
+    return {
+      definitionId: definition.id,
+      label: definition.name,
+      iconKey: definition.icon_key,
+      value,
+    };
+  };
+
+  const tags = input.tags.map((item) => normalizeItem(item, 'tag'));
+  const labels = input.labels.map((item) => normalizeItem(item, 'marketing_label'));
   const benefits = input.benefits.map((item) => quickText(item, 240));
-  const labels = input.labels.map((item) => quickText(item, 80));
-  const facts = input.facts.map((fact) => ({
-    label: quickText(fact.label, 80),
-    value: quickText(fact.value, 160),
-  }));
-  for (const values of [tags, benefits, labels, facts.map((fact) => fact.label)])
-    if (new Set(values).size !== values.length) throw new DomainError('ValidationError');
+  const facts = input.facts.map((fact): Schemas['ProductQuickViewFact'] => {
+    if (fact.definitionId === null)
+      return {
+        definitionId: null,
+        label: quickText(fact.label, 80),
+        iconKey: fact.iconKey,
+        value: quickText(fact.value, 160),
+      };
+    const definition = definitions.get(fact.definitionId);
+    if (!definition || definition.kind !== 'fact' || definition.status !== 'active')
+      throw new DomainError('ValidationError', { reasonCode: 'InvalidPresentationDefinition' });
+    return {
+      definitionId: definition.id,
+      label: definition.name,
+      iconKey: definition.icon_key,
+      value: quickText(fact.value, 160),
+    };
+  });
+
+  for (const keys of [
+    tags.map((item) => item.definitionId ?? item.label),
+    facts.map((item) => item.definitionId ?? item.label),
+    labels.map((item) => item.definitionId ?? item.label),
+    benefits,
+  ])
+    if (new Set(keys).size !== keys.length) throw new DomainError('ValidationError');
+
   return { tags, benefits, labels, facts };
 }
 function bodyValid(body: Schemas['ContentDocument'] | null | undefined): void {
@@ -155,7 +243,7 @@ export async function createProduct(
   await validateReferences(tx, input.brandId ?? null, ids);
   const id = randomUUID();
   const primaryId = primary(ids, input.primaryCategoryId);
-  const quickView = normalizeQuickView(input.quickView);
+  const quickView = await normalizeQuickView(tx, input.quickView);
   await sql`insert into product(id,title,short_description,body_document,body_schema_version,quick_view,brand_id,status,active,primary_category_id,created_by,updated_by)
     values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${JSON.stringify(quickView)}::jsonb,${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${actor.principalId},${actor.principalId})`.execute(
     tx,
@@ -199,8 +287,8 @@ export async function updateProduct(
   const body = input.body === undefined ? before.body : input.body;
   const quickView =
     input.quickView === undefined
-      ? normalizeQuickView(before.quickView)
-      : normalizeQuickView(input.quickView);
+      ? await normalizeQuickView(tx, before.quickView)
+      : await normalizeQuickView(tx, input.quickView);
   await sql`update product set title=${input.title === undefined ? before.title : validText(input.title)},short_description=${input.shortDescription === undefined ? before.shortDescription : input.shortDescription},
     body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},quick_view=${JSON.stringify(quickView)}::jsonb,brand_id=${brand},primary_category_id=${primaryId},
     active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(tx);

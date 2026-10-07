@@ -15,6 +15,7 @@ import { processExpiredReservations } from './modules/inventory/reservations.js'
 import { processBackInStockSubscriptions } from './modules/back-in-stock/application.js';
 import { createNotification } from './modules/notification/application.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
+import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 
 async function notifyWorkerFailure(
   db: Database,
@@ -42,6 +43,7 @@ export async function startWorker(
   telemetry: Telemetry,
   logger: Logger,
   security: SecurityConfig,
+  retentionPolicy: RetentionPolicy | null,
 ) {
   const database = createDatabase(config.database, logger);
   const boss = createQueueRuntime(config.database, logger);
@@ -62,6 +64,10 @@ export async function startWorker(
     if (publicationRun) return;
     publicationRun = processDueHomeTemplatePublications(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'scheduled-homepage-publications',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'scheduled-homepage-publications',
@@ -70,6 +76,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'scheduled-homepage-publications',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'scheduled-homepage-publications',
           code: 'WorkerSweepFailed',
@@ -93,6 +103,10 @@ export async function startWorker(
     if (reservationRun) return;
     reservationRun = processExpiredReservations(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'inventory-reservation-expiry',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'inventory-reservation-expiry',
@@ -101,6 +115,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'inventory-reservation-expiry',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'inventory-reservation-expiry',
           code: 'WorkerSweepFailed',
@@ -120,6 +138,10 @@ export async function startWorker(
     if (backInStockRun) return;
     backInStockRun = processBackInStockSubscriptions(database.db)
       .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'back-in-stock-readiness',
+          outcome: 'success',
+        });
         if (completed)
           logger('info', 'RequestCompleted', {
             route: 'back-in-stock-readiness',
@@ -128,6 +150,10 @@ export async function startWorker(
           });
       })
       .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'back-in-stock-readiness',
+          outcome: 'failure',
+        });
         logger('error', 'RequestFailed', {
           route: 'back-in-stock-readiness',
           code: 'WorkerSweepFailed',
@@ -141,6 +167,37 @@ export async function startWorker(
   triggerBackInStock();
   const backInStockTimer = setInterval(triggerBackInStock, 15000);
   backInStockTimer.unref();
+
+  let retentionRun: Promise<void> | null = null;
+  const triggerRetention = () => {
+    if (!retentionPolicy || retentionRun) return;
+    retentionRun = runRetentionSweep(database.db, retentionPolicy)
+      .then((deleted) => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'retention-cleanup', outcome: 'success' });
+        const total = Object.values(deleted).reduce((sum, value) => sum + value, 0);
+        if (total)
+          logger('info', 'RequestCompleted', {
+            route: 'retention-cleanup',
+            status: 200,
+            code: 'deleted-' + total,
+          });
+      })
+      .catch(() => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'retention-cleanup', outcome: 'failure' });
+        logger('error', 'RequestFailed', {
+          route: 'retention-cleanup',
+          code: 'RetentionCleanupFailed',
+        });
+      })
+      .finally(() => {
+        retentionRun = null;
+      });
+  };
+  if (retentionPolicy) triggerRetention();
+  const retentionTimer = retentionPolicy
+    ? setInterval(triggerRetention, retentionPolicy.sweepIntervalMinutes * 60_000)
+    : null;
+  retentionTimer?.unref();
 
   const server = createServer((request, response) => {
     const requestId = randomUUID();
@@ -216,12 +273,14 @@ export async function startWorker(
       clearInterval(publicationTimer);
       clearInterval(reservationTimer);
       clearInterval(backInStockTimer);
+      if (retentionTimer) clearInterval(retentionTimer);
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
       if (publicationRun) await publicationRun;
       if (reservationRun) await reservationRun;
       if (backInStockRun) await backInStockRun;
+      if (retentionRun) await retentionRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
       media.close();

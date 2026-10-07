@@ -89,22 +89,40 @@ async function assertAccessibleCriticalPage(page, label) {
   assert.equal(problems.mainCount, 1, label + ': exactly one main landmark');
   assert.equal(problems.h1Count, 1, label + ': exactly one h1');
 
-  const candidates = page.locator(
-    'main a[href], main button:not(:disabled), main input:not([type="hidden"]):not(:disabled), main select:not(:disabled), main textarea:not(:disabled)',
-  );
+  const candidateSelector =
+    'main a[href], main button:not(:disabled), main input:not([type="hidden"]):not(:disabled), main select:not(:disabled), main textarea:not(:disabled)';
+  const candidates = page.locator(candidateSelector);
   if ((await candidates.count()) > 0) {
-    const candidate = candidates.first();
-    await candidate.focus();
-    assert.equal(await candidate.evaluate((element) => document.activeElement === element), true);
-    const outline = await candidate.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return {
-        style: style.outlineStyle,
-        width: Number.parseFloat(style.outlineWidth),
-      };
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     });
-    assert.notEqual(outline.style, 'none', label + ': focused control has visible outline');
-    assert.ok(outline.width >= 2, label + ': focused control outline is at least 2px');
+
+    let focus = null;
+    for (let index = 0; index < 50 && !focus; index += 1) {
+      await page.keyboard.press('Tab');
+      focus = await page.evaluate((selector) => {
+        const element = document.activeElement;
+        if (!(element instanceof HTMLElement) || !element.matches(selector)) return null;
+        const style = getComputedStyle(element);
+        return {
+          focusVisible: element.matches(':focus-visible'),
+          outlineStyle: style.outlineStyle,
+          outlineWidth: Number.parseFloat(style.outlineWidth),
+        };
+      }, candidateSelector);
+    }
+
+    assert.ok(focus, label + ': keyboard Tab reaches a main interactive control');
+    assert.equal(focus.focusVisible, true, label + ': keyboard focus matches :focus-visible');
+    assert.notEqual(
+      focus.outlineStyle,
+      'none',
+      label + ': keyboard-focused control has visible outline',
+    );
+    assert.ok(
+      focus.outlineWidth >= 2,
+      label + ': keyboard-focused control outline is at least 2px',
+    );
   }
 }
 
@@ -486,8 +504,8 @@ try {
   await page.getByRole('link', { name: 'ادامه فرایند خرید', exact: true }).click();
   await page.getByLabel('نام و نام خانوادگی', { exact: true }).fill('مشتری تست ' + suffix);
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
-  await page.getByLabel('استان', { exact: true }).selectOption('123');
-  await page.getByLabel('شهر', { exact: true }).selectOption('1230001001576');
+  await page.getByLabel('استان', { exact: true }).selectOption({ label: 'تهران' });
+  await page.getByLabel('شهر', { exact: true }).selectOption({ label: 'تهران' });
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
@@ -511,29 +529,24 @@ try {
     { times: 1 },
   );
   await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
-  await page.locator('.checkout-summary [role="alert"]').waitFor();
-  const orderResponsePromise = page.waitForResponse(
-    (response) =>
-      response.request().method() === 'POST' &&
-      /\/api\/checkout\/[0-9a-f-]+\/order\/?$/i.test(new URL(response.url()).pathname),
-  );
-  await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
-  const orderResponse = await orderResponsePromise;
-  assert.equal(orderResponse.status(), 201);
-  const orderResult = await orderResponse.json();
-  assert.deepEqual(orderResult, lostOrder, 'Retry must recover the committed order');
   await page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true }).waitFor();
-  await page.getByText(orderResult.orderNumber, { exact: true }).waitFor();
+  assert.ok(lostOrder, 'server committed order before the response was lost');
+  await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
+
+  // Reload proves the recovery cookie can restore the committed result without replaying POST.
+  await page.reload();
+  await page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true }).waitFor();
+  await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
 
   await page.goto('http://localhost:3000/account');
   await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
-  await page.getByText(orderResult.orderNumber, { exact: true }).waitFor();
+  await page.getByText('سفارش ' + lostOrder.orderNumber, { exact: true }).waitFor();
   await page.getByText(/پرداخت‌نشده/).waitFor();
 
   // Admin cancellation exercises the order state machine and reservation release.
-  await page.goto('http://localhost:4173/orders/' + orderResult.orderId);
+  await page.goto('http://localhost:4173/orders/' + lostOrder.orderId);
   await page
-    .getByRole('heading', { name: 'سفارش ' + orderResult.orderNumber, exact: true })
+    .getByRole('heading', { name: 'سفارش ' + lostOrder.orderNumber, exact: true })
     .waitFor();
   await page
     .getByLabel('دلیل لغو / بازپرداخت', { exact: true })
@@ -555,14 +568,14 @@ try {
   const cancelledOrder = await commerceDatabase.db
     .selectFrom('commerce_order')
     .select(['status', 'payment_status'])
-    .where('id', '=', orderResult.orderId)
+    .where('id', '=', lostOrder.orderId)
     .executeTakeFirstOrThrow();
   assert.equal(cancelledOrder.status, 'cancelled');
   assert.equal(cancelledOrder.payment_status, 'unpaid');
   const reservation = await commerceDatabase.db
     .selectFrom('inventory_reservation')
     .select(['state'])
-    .where('order_id', '=', orderResult.orderId)
+    .where('order_id', '=', lostOrder.orderId)
     .executeTakeFirstOrThrow();
   assert.equal(reservation.state, 'released');
   await commerceDatabase.close();

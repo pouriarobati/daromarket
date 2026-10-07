@@ -566,67 +566,67 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## 2026-10-05 architecture and product review follow-ups
 
-User authorization covers backlog entry only. **Observed** means the stated code path was inspected; its user-visible consequence is an inference until the acceptance scenario is executed. **Measurement required** identifies a performance/operational hypothesis, not an established production incident. All items below are **Not Started** as follow-up work; dependencies and external decisions are stated individually. Ownership names identify responsible domains, not assigned people. Prior implemented scope is preserved, including SF-BL-002/029/038/039/040/041/046/047.
+User authorization covers backlog entry only. **Observed** means the stated code path was inspected; its user-visible consequence is an inference until the acceptance scenario is executed. **Measurement required** identifies a performance/operational hypothesis, not an established production incident. These follow-ups were initially **Not Started**; each entry below now carries its current implementation state, dependencies and external decisions. Ownership names identify responsible domains, not assigned people. Prior implemented scope is preserved, including SF-BL-002/029/038/039/040/041/046/047.
 
 ## SF-BL-054 — Effective promotion price in discovery filters and sorting
 
-- **Status:** Not Started / observed code inconsistency.
+- **Status:** Implemented in main; see [Effective Promotion Price in Discovery](../implementation/effective-promotion-discovery-price.md).
 - **Priority / owners:** P0 / Catalog, Search, Pricing, Promotion.
-- **Evidence:** [Catalog discovery](../../apps/api/src/modules/catalog/reads.ts) and [Search](../../apps/api/src/modules/search/application.ts) select base `selling_minor` for price filtering/sorting, while [ProductCard](../../apps/storefront/src/product-discovery/ProductCard.tsx) presents the effective promotion price.
+- **Evidence:** Catalog and Search now share the Promotion effective-price expression for range/filter/sort semantics; ProductCard continues to render the same effective Promotion price.
 - **Requirement:** use the existing Promotion effective-price policy consistently for displayed prices, price range bounds, counts, filtering and sorting before pagination. Preserve exact IRR rounding, campaign precedence and a consistent evaluation snapshot; do not invent stacking rules or sort only the current frontend page.
 - **Acceptance:** a product discounted from 200 to 150 is included in a maximum-price filter of 160 in the same unit. Category, Brand and Search regressions cover ascending/descending order, page boundaries, active/expired/retired campaigns and unchanged Cart/Checkout/Order totals.
 - **Related:** SF-BL-029; [previous correctness hardening](../implementation/review-followup-2026-10-03.md).
 
 ## SF-BL-055 — Durable order-result recovery and guest tracking
 
-- **Status:** Not Started / observed recovery gap.
+- **Status:** Implemented; see [Durable Checkout Order Recovery](../implementation/durable-checkout-order-recovery.md).
 - **Priority / owners:** P0 / Checkout, Order, Customer, Storefront.
-- **Evidence:** [CheckoutSummary](../../apps/storefront/src/cart/CheckoutSummary.tsx) retains order results and retry keys in component memory; [getCheckout](../../apps/api/src/modules/checkout/application.ts) requires an active Cart, although order creation converts it. The confirmation links guests to an account whose order list is customer-owned.
+- **Evidence:** Checkout now issues an independent HttpOnly recovery capability before commit, exposes a read-only non-PII result endpoint, and Storefront attempts recovery on reload and after an ambiguous Order POST result.
 - **Requirement:** provide a durable, owner-scoped order-result/recovery path after reload, navigation and lost responses. Define secure guest tracking and any later account association explicitly; an unverified phone match or order number alone must not grant access. Keep new Cart mutations active-cart-only and preserve successful owner-scoped replay.
 - **Acceptance:** successful commit followed by response loss and reload recovers the same order without duplicate inventory reservations. Refreshing confirmation remains useful, guests can recover their result, another Cart/customer cannot read it, and creating a subsequent Cart does not silently destroy the supported recovery path.
 - **Related:** SF-BL-046/047 and the existing lost-response recovery work; this extends those scopes rather than replacing them.
 
 ## SF-BL-056 — Non-blocking analytics and bounded delivery retries
 
-- **Status:** Not Started / observed error propagation and retry behavior.
+- **Status:** Implemented; see [Bounded Non-blocking Storefront Telemetry](../implementation/bounded-nonblocking-storefront-telemetry.md).
 - **Priority / owners:** P0 / Storefront, Analytics.
-- **Evidence:** [analytics session access](../../apps/storefront/src/analytics/session.ts) is unguarded; [CheckoutForm](../../apps/storefront/src/cart/CheckoutForm.tsx) tracks after server success but before navigation. [StorefrontAnalytics](../../apps/storefront/src/analytics/StorefrontAnalytics.tsx) and [RUM](../../apps/storefront/src/analytics/StorefrontRum.tsx) reschedule failed batches at a fixed short interval.
+- **Evidence:** Analytics/RUM now share a bounded delivery primitive with capped retries/backoff/offline handling, session storage has a non-throwing in-memory fallback, and telemetry enqueue paths cannot propagate into commerce flows.
 - **Requirement:** telemetry must never throw into Cart/Checkout or turn a successful mutation into a failure message. Handle unavailable Storage with a bounded in-memory fallback or omitted measurement; bound queues/attempts, add backoff/jitter and offline handling, and handle beacon refusal without an unbounded resend loop. Never replay commerce mutations to recover analytics.
 - **Acceptance:** Storage getter/setter failures, offline mode, telemetry 429/5xx and refused beacons do not block checkout navigation or corrupt Cart state. Retry/request volume and retained queue size remain bounded; delayed retries preserve event deduplication.
 - **Related:** SF-BL-038/039; preserve existing privacy allowlists.
 
 ## SF-BL-057 — End-to-end experiment identity and actual exposure integration
 
-- **Status:** Not Started / observed integration gap; required before a live experiment.
+- **Status:** Implemented; see [Experiment Identity Surface Integration](../implementation/experiment-identity-surface.md).
 - **Priority / owners:** P1 / Feature Flags, Analytics, Storefront.
-- **Evidence:** [Feature Flag exposure](../../apps/api/src/modules/feature-flags/application.ts) uses the server subject cookie, [browser analytics](../../apps/storefront/src/analytics/session.ts) generates a separate session UUID, and [experiment reporting](../../apps/api/src/modules/feature-flags/experiment.ts) joins them by `session_id`. The [integration test](../../apps/api/src/test/integration/experiment-analytics.test.ts) supplies matching IDs directly. No consumer of the [server evaluation helper](../../apps/storefront/src/feature-flags/server.ts) was found in Storefront pages at intake.
+- **Evidence:** Feature Flag evaluation now returns the server-owned opaque measurement Session ID used by durable exposure records; browser telemetry adopts that UUID without exposing an authentication token. Cart quantity controls are the first bounded real Storefront experiment surface: evaluation runs only once the quantity-control surface can render, and a missing Flag preserves the existing configured behavior rather than silently changing rollout.
 - **Requirement:** define and implement trusted measurement identity correlation without exposing authentication tokens. Connect a separately authorized feature surface to evaluation and actual exposure; specify reload, multi-tab and anonymous-to-authenticated semantics, exposure timing and attribution-window boundaries. Backend existence and synthetic matching-ID tests alone do not establish end-to-end attribution.
 - **Acceptance:** real browser journeys in both variants create attributable exposures and outcomes without test-injected matching IDs; repeat renders, prefetches and unsuccessful renders do not inflate the defined denominator. Version changes and conflicting assignments remain explicit. No live experiment is enabled by completing infrastructure tests.
 - **Related:** SF-BL-002/040. Preserve the existing implemented contract/Admin scope; activation also needs an agreed primary metric, guardrails, sample-size/stopping policy and no unsupported significance/winner claim.
 
 ## SF-BL-058 — Sequential checkout funnel and trusted order attribution
 
-- **Status:** Not Started / observed reporting semantics gap.
+- **Status:** Implemented; see [Sequential Checkout Funnel and Trusted Attribution](../implementation/sequential-checkout-funnel.md).
 - **Priority / owners:** P1 / Reporting, Analytics, Checkout, Payment.
-- **Evidence:** [checkout-funnel reporting](../../apps/api/src/modules/reporting/checkout-funnel.ts) counts stages independently and obtains the session-to-order link from a browser event. A direct Checkout entry can therefore contribute to a later stage without an earlier one.
+- **Evidence:** Checkout reporting now separates raw stage Reach from a versioned `sequential-v2` ordered cohort. Browser event Session IDs are normalized to the server-owned measurement Session, successful Order creation persists an Order↔Session attribution inside the checkout transaction, and Order/Payment stages are joined from authoritative commerce records rather than a client-authored order identifier.
 - **Requirement:** distinguish stage reach from an ordered cohort funnel; define session lifetime, entry cohort, sequence, repeat attempts and attribution cutoff. Establish server-trusted order/payment correlation and payment-time semantics while retaining privacy minimization. Client events must not authoritatively establish purchase or revenue.
 - **Acceptance:** direct entry, out-of-order/duplicate/missing events, reloads, multiple orders, delayed payments, cancellations and refunds have documented expected counts. A strict sequential funnel has no later-stage numerator outside its predecessor cohort; reports label reach counts separately and reconcile authoritative financial outcomes.
 - **Related:** SF-BL-039/040 and SF-BL-057; do not silently reinterpret historical reports without a versioned definition.
 
 ## SF-BL-059 — Late payment capture after reservation expiry
 
-- **Status:** Not Started / observed pre-production integration gap; PSP and compensation policy gated.
+- **Status:** Durable late-capture reconciliation implemented / PSP sandbox evidence and compensation policy remain gated; see [Late Payment Capture Reconciliation](../implementation/late-payment-capture-reconciliation.md).
 - **Priority / owners:** P0 before real payment activation / Payment, Inventory, Order, Operations.
-- **Evidence:** [payment capture](../../apps/api/src/modules/payment/application.ts) calls [commitHeldReservation](../../apps/api/src/modules/inventory/reservations.ts), which rejects expired/released reservations. The existing [reconciliation dashboard](../implementation/payment-order-inventory-reconciliation.md) is diagnostic and does not settle the compensation workflow.
+- **Evidence:** A trusted provider capture is now persisted even when the original inventory reservation is no longer committable. Payment financial truth becomes captured/paid, inventory is not force-committed, automatic Order confirmation is suppressed, Operations receives an error notification, and the existing reconciliation report exposes the critical `paid_reservation_not_committed` state. Duplicate provider events remain idempotent.
 - **Requirement:** durably record trusted provider results even when fulfillment cannot commit; define reconciliation-required state, operator alerting and an explicitly approved re-reservation/refund policy. Retain amount/reference verification, replay protection and auditable state transitions. Provider choice, credentials and real capture remain separately authorized.
 - **Acceptance:** sandbox cases cover capture after expiry, duplicate/out-of-order callbacks, timeout with unknown provider outcome and reconciliation retry. No received payment disappears through rollback, no inventory is oversold, and compensation cannot execute twice.
 - **Related:** SF-BL-041, Payment provider boundary and existing production launch gates.
 
 ## SF-BL-060 — Consistent Persian/Arabic digit normalization in authentication
 
-- **Status:** Not Started / observed input inconsistency.
+- **Status:** Implemented; see [Localized Numeric Input Normalization](../implementation/localized-numeric-input-normalization.md).
 - **Priority / owners:** P1 / Customer Authentication, Checkout, Storefront.
-- **Evidence:** [Checkout](../../apps/api/src/modules/checkout/application.ts) normalizes Persian/Arabic digits; [customer authentication](../../apps/api/src/modules/customer-auth/application.ts) validates mobile/OTP using ASCII patterns without equivalent normalization.
+- **Evidence:** Auth, Checkout and Address recipient phones now share one strict normalization boundary for ASCII, Persian and Arabic-Indic digits. OTP verification normalizes supported localized digits before hashing, and the public contract accepts those six-digit forms while strict post-normalization validation remains unchanged.
 - **Requirement:** share an explicit input-normalization contract for mobile numbers, OTP and address recipient numbers while retaining strict post-normalization validation and existing retry/expiry controls. Do not treat typography changes as input normalization.
 - **Acceptance:** equivalent Persian, Arabic and ASCII digits authenticate identically; supported country-code forms remain compatible, malformed inputs still fail, and no OTP value is logged.
 - **Related:** SF-BL-047; distinct from completed SF-BL-049 typography work.
@@ -642,25 +642,25 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-062 — Retention and safe expiry for analytics and transient records
 
-- **Status:** Not Started / observed missing scheduled cleanup in inspected runtime; policy approval required.
+- **Status:** Policy-gated cleanup foundation implemented / production durations, legal holds and idempotency tombstone policy remain owner-gated; see [Policy-Gated Retention and Safe Cleanup](../implementation/policy-gated-retention-cleanup.md).
 - **Priority / owners:** P1 before production / Security, Analytics, Identity, Operations.
-- **Evidence:** [idempotency records](../../apps/api/src/foundation/idempotency.ts) include `expires_at` and stored response bodies; the inspected [worker](../../apps/api/src/worker.ts) does not schedule retention for analytics, OTP, expired sessions or idempotency records. Expiry metadata alone does not remove retained data.
+- **Evidence:** Analytics/RUM, authentication challenges, expired/revoked sessions and stale rate-limit windows now have a bounded cleanup boundary with explicit cutoffs, batch limits, dry-run counts, append-only cleanup-run evidence and a restricted database function instead of broad runtime DELETE privileges. The Worker schedules cleanup only when the complete owner-supplied policy is present. Completed idempotency rows are intentionally excluded and surfaced as protected because deleting their replay boundary could permit duplicate committed commerce effects.
 - **Requirement:** inventory retained data and approve separate durations/legal holds for analytics, OTP, sessions, rate-limit keys, idempotency responses and durable financial/audit records. Implement bounded, auditable cleanup with least-privilege grants after approval. Define late idempotency replay behavior so expiry cannot allow duplicate committed commerce effects.
 - **Acceptance:** dry-run counts, boundary/hold tests, batched execution and failure/resume tests demonstrate only eligible records are affected. Active sessions, recoverable order results, outstanding Outbox work and required audit/order evidence are preserved. Historical-data deletion requires explicit authorization.
 - **Related:** historical privacy limitation in [review hardening](../implementation/review-followup-2026-10-03.md) and Q-INF-01; this entry does not approve a purge or a retention duration.
 
 ## SF-BL-063 — Production-scale discovery query and request budgets
 
-- **Status:** Not Started / measurement required; production slowness is not established.
+- **Status:** Measurement harness + evidenced local Search optimization implemented / representative production budgets remain owner/environment-gated; see [Discovery Performance Measurement](../implementation/discovery-performance-measurement.md).
 - **Priority / owners:** P1 / Catalog, Search, Database, Performance.
-- **Evidence:** [Search](../../apps/api/src/modules/search/application.ts) combines similarity predicates and facets; [Catalog lists](../../apps/api/src/modules/catalog/reads.ts) aggregate prices/recent sales. [Public rate limiting](../../apps/api/src/modules/identity/application.ts) writes a shared per-network row, making realistic concurrency/NAT behavior relevant. Constant query count alone is not a cost bound.
+- **Evidence:** The reproducible runner now captures p95/p99, SQL/query latency, pool pressure and sanitized EXPLAIN/BUFFERS evidence from real Catalog/Search application paths. A controlled local-lab run found repeated Search matching work; consolidating the match set reduced the measured Search paths from ~157–160ms p95 / 10 SQL statements to ~36–38ms / 5 statements on the same fixture. The runner explicitly remains non-representative until owner thresholds and budgets are configured and also measures bounded same-subject rate-limit row contention.
 - **Requirement:** define representative catalog/order volumes and concurrency, collect `EXPLAIN (ANALYZE, BUFFERS)` on isolated non-sensitive fixtures, and measure p95/p99, database work, pool/lock pressure and request budgets. Examine typo search, facet counts, price sorting, best-selling and analytics traffic; optimize only evidenced bottlenecks.
 - **Acceptance:** reproducible plans/load results and agreed budgets exist for representative sizes and pagination depths; correctness and current-price/stock authority remain unchanged. Verify the shared-IP/SSR/browser path does not unfairly reject ordinary shopping. Do not introduce Redis, a search cluster or stale offer caching without separate evidence/architecture review.
 - **Related:** SF-BL-028/029/052 and SF-BL-054; retain historical local-fixture performance claims with their limits.
 
 ## SF-BL-064 — RUM performance budgets and release regression gates
 
-- **Status:** Not Started / measurement and operational-policy follow-up.
+- **Status:** Release-gate mechanism implemented / production policy and field-data acceptance remain owner/environment-gated; see [RUM Release Regression Gate](../implementation/rum-release-regression-gate.md).
 - **Priority / owners:** P1 / Storefront, Performance, Operations.
 - **Requirement:** use implemented RUM by route class, device and release to establish an initial baseline, sample sufficiency, alert ownership and regression policy. Proposed good p75 targets are LCP <= 2.5 s, INP <= 200 ms and CLS <= 0.1, following [Web Vitals](https://web.dev/articles/vitals); these are recommendations, not approved production SLOs or measured results.
 - **Acceptance:** mobile/desktop results for Home, PLP, PDP, Cart and Checkout show sample counts and release comparison; low-data states do not claim PASS. Budget violations have a documented investigation/rollback process, with lab tests supplementing field measurement.
@@ -668,7 +668,7 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-065 — Worker stall detection and oldest outstanding delivery monitoring
 
-- **Status:** Not Started / observed monitoring gap; failure drill required.
+- **Status:** Monitoring foundation implemented / operational alert routing and failure drill remain environment-gated; see [Worker Progress and Backlog Monitoring](../implementation/worker-progress-monitoring.md).
 - **Priority / owners:** P1 before production / Worker, Operations, Observability.
 - **Evidence:** [Outbox age](../../apps/api/src/foundation/outbox.ts) is recorded during consumer processing; [worker readiness](../../apps/api/src/worker.ts) checks database readiness. Those signals alone do not establish that work continues to progress.
 - **Requirement:** monitor oldest outstanding delivery age, pending/dead-letter counts, relay/consumer progress and successful sweep heartbeats independently of completed-job samples. Distinguish idle/no-work from stalled processing and define approved thresholds, alert routing and recovery steps.
@@ -677,7 +677,7 @@ User authorization covers backlog entry only. **Observed** means the stated code
 
 ## SF-BL-066 — Incremental module ownership and large-file decomposition
 
-- **Status:** Not Started / maintainability recommendation, not evidence of a runtime failure.
+- **Status:** Implemented baseline / ongoing maintenance; see [Incremental Module Ownership Baseline](../implementation/incremental-module-ownership.md).
 - **Priority / owners:** P2 / API, Admin, Architecture.
 - **Evidence:** [commerce HTTP registration](../../apps/api/src/http/commerce.ts), [Merchandising application](../../apps/api/src/modules/merchandising/application.ts) and [Admin CommerceApp](../../apps/admin/src/CommerceApp.tsx) combine substantial responsibilities. Existing [boundary checks](../../scripts/foundation/boundaries.mjs) primarily enforce workspace/dependency/configuration rules.
 - **Requirement:** identify narrow extraction seams by domain/use case and extend executable checks for approved internal ownership. Preserve routes, contracts, transaction connections, RBAC, auditing and idempotency; retain one backend artifact and first-party ownership. No wholesale rewrite, speculative services or unrelated renaming.

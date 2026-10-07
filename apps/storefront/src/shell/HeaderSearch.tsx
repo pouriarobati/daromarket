@@ -149,7 +149,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
           onKeyDown={onKeyDown}
-          placeholder="محصول، برند یا دسته‌بندی را جستجو کنید"
+          placeholder="جستجو در دارومارکت…"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}

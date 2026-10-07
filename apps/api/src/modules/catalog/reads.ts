@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 import type { TransactionContext } from '../../foundation/transaction.js';
 import type { Schemas } from '../../foundation/records.js';
 import { DomainError } from '../../foundation/domain-error.js';
+import { storefrontEffectiveProductPriceExpr } from '../promotion/effective-price.js';
 export async function products(
   tx: TransactionContext,
   ids: string[],
@@ -96,14 +97,7 @@ export async function relatedProductIds(
 export type StorefrontDiscoverySort = 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling';
 
 function currentPriceExpr() {
-  return sql`(
-    select min(pp.selling_minor)
-    from sku s
-    join price_timeline pt on pt.sku_id=s.id
-    join price_period pp on pp.revision_id=pt.selected_revision_id
-      and pp.valid_from<=now() and (pp.valid_to is null or pp.valid_to>now())
-    where s.product_id=p.id and s.status='enabled'
-  )`;
+  return storefrontEffectiveProductPriceExpr();
 }
 
 function inStockPredicate() {

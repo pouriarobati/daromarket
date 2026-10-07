@@ -576,6 +576,10 @@ export const operationRoutes = {
     "method": "GET",
     "path": "/api/v1/storefront/checkout/{id}"
   },
+  "storefront.checkout.result": {
+    "method": "GET",
+    "path": "/api/v1/storefront/checkout/{id}/result"
+  },
   "storefront.checkout.order": {
     "method": "POST",
     "path": "/api/v1/storefront/checkout/{id}/order"
@@ -875,5 +879,21 @@ export const operationRoutes = {
   "storefront.geo.cities": {
     "method": "GET",
     "path": "/api/v1/storefront/geo/provinces/{provinceId}/cities"
+  },
+  "admin.catalog-presentation.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/product-presentation-definitions"
+  },
+  "admin.catalog-presentation.create": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-presentation-definitions"
+  },
+  "admin.catalog-presentation.update": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/product-presentation-definitions/{id}"
+  },
+  "admin.media.reprocess": {
+    "method": "POST",
+    "path": "/api/v1/admin/media/{id}/reprocess"
   }
 } as const;

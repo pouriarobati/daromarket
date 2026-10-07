@@ -18,6 +18,12 @@
     "typecheck": "node scripts/foundation/run.mjs typecheck",
     "test": "node scripts/foundation/run.mjs test",
     "test:integration": "node scripts/foundation/run.mjs test:integration",
+    "performance:discovery": "node scripts/foundation/run.mjs performance:discovery",
+    "performance:rum-gate": "node scripts/foundation/run.mjs performance:rum-gate",
+    "retention:preview": "node scripts/foundation/run.mjs retention:preview",
+    "retention:cleanup": "node scripts/foundation/run.mjs retention:cleanup",
+    "media:normalize:preview": "node scripts/foundation/run.mjs media:normalize:preview",
+    "media:normalize:apply": "node scripts/foundation/run.mjs media:normalize:apply",
     "test:e2e": "node scripts/foundation/run.mjs test:e2e",
     "accessibility:check": "node scripts/foundation/run.mjs accessibility:check",
     "format": "node scripts/foundation/run.mjs format",
@@ -51,8 +57,8 @@
     "typescript": "6.0.3",
     "@types/node": "24.13.4",
     "eslint": "10.10.0",
-    "typescript-eslint": "8.70.0",
-    "prettier": "3.9.6",
+    "typescript-eslint": "8.71.1",
+    "prettier": "3.9.9",
     "@playwright/test": "1.63.0"
   }
 }

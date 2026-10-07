@@ -52,6 +52,7 @@ const commerceRoutes = [
   '/marketing/feature-flags/:id',
   '/catalog/products',
   '/catalog/products/new',
+  '/catalog/product-presentation',
   '/catalog/brands',
   '/catalog/categories',
   '/catalog/categories/new',

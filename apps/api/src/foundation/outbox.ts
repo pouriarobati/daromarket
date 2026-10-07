@@ -11,6 +11,7 @@ import {
 } from './transaction.js';
 import {
   mediaFailed,
+  mediaProfile,
   sweepExpiredUploads,
   renewMediaLease,
   type mediaApplication,
@@ -23,6 +24,52 @@ export interface DeliveryJob {
   eventId: string;
   leaseToken: string;
 }
+export type OutboxBacklogSnapshot = {
+  pending: number;
+  deadLetter: number;
+  oldestOutstandingSeconds: number;
+};
+
+function safeBacklogCount(value: string | number | bigint | null | undefined): number {
+  const count = Number(value ?? 0);
+  if (!Number.isSafeInteger(count) || count < 0) throw new Error('Unsafe outbox backlog count');
+  return count;
+}
+
+export async function readOutboxBacklog(db: Database): Promise<OutboxBacklogSnapshot> {
+  const row = (
+    await sql<{
+      pending: string;
+      dead_letter: string;
+      oldest_outstanding_seconds: number | null;
+    }>`
+      select
+        count(*) filter(where d.state='pending')::text pending,
+        count(*) filter(where d.state='dead_letter')::text dead_letter,
+        coalesce(
+          extract(
+            epoch from (
+              now() - min(e.recorded_at) filter(
+                where d.state in ('pending','leased','enqueued')
+              )
+            )
+          ),
+          0
+        )::float8 oldest_outstanding_seconds
+      from outbox_delivery d
+      join outbox_event e on e.id=d.event_id
+    `.execute(db)
+  ).rows[0];
+  if (!row) throw new Error('Outbox backlog snapshot missing');
+  const age = Number(row.oldest_outstanding_seconds ?? 0);
+  if (!Number.isFinite(age) || age < 0) throw new Error('Unsafe outbox backlog age');
+  return {
+    pending: safeBacklogCount(row.pending),
+    deadLetter: safeBacklogCount(row.dead_letter),
+    oldestOutstandingSeconds: age,
+  };
+}
+
 interface Envelope {
   id: string;
   consumer_code: string;
@@ -36,7 +83,7 @@ export async function claimDeliveries(db: Database): Promise<DeliveryJob[]> {
   return writeTransaction(db, async (tx) => {
     const rows = (
       await sql<{ id: string; event_id: string }>`select id,event_id from outbox_delivery where
-      ((state='pending' and next_attempt_at<=now()) or (state in ('leased','enqueued') and leased_until<=now()))
+      ((state='pending' and next_attempt_at<=now()) or (state='leased' and leased_until<=now()))
       and attempts<12 order by next_attempt_at,id for update skip locked limit 8`.execute(tx)
     ).rows;
     const result: DeliveryJob[] = [];
@@ -48,7 +95,7 @@ export async function claimDeliveries(db: Database): Promise<DeliveryJob[]> {
       result.push({ deliveryId: row.id, eventId: row.event_id, leaseToken: token });
     }
     await sql`update outbox_delivery set state='dead_letter',last_error_code='retry_exhausted',lease_token=null,leased_until=null,updated_at=now()
-      where attempts>=12 and ((state='pending' and next_attempt_at<=now()) or (state in ('leased','enqueued') and leased_until<=now()))`.execute(
+      where attempts>=12 and ((state='pending' and next_attempt_at<=now()) or (state='leased' and leased_until<=now()))`.execute(
       tx,
     );
     return result;
@@ -58,9 +105,9 @@ async function fenced(tx: TransactionContext, job: DeliveryJob): Promise<Envelop
   return (
     (
       await sql<Envelope>`select d.id,d.consumer_code,d.attempts,e.event_type,e.schema_version,e.payload,e.request_id from outbox_delivery d join outbox_event e on e.id=d.event_id
-    where d.id=${job.deliveryId} and e.id=${job.eventId} and d.lease_token=${job.leaseToken} and d.leased_until>now() and d.state in ('leased','enqueued') for update of d`.execute(
-        tx,
-      )
+    where d.id=${job.deliveryId} and e.id=${job.eventId} and d.lease_token=${job.leaseToken}
+      and ((d.state='leased' and d.leased_until>now()) or d.state='enqueued')
+    for update of d`.execute(tx)
     ).rows[0] ?? null
   );
 }
@@ -68,7 +115,7 @@ export async function relayOnce(db: Database, boss: PgBoss): Promise<number> {
   const jobs = await claimDeliveries(db);
   for (const job of jobs) {
     try {
-      const queueId = await boss.send(outboxQueue, job, { retryLimit: 0, expireInSeconds: 60 });
+      const queueId = await boss.send(outboxQueue, job, { retryLimit: 0, expireInSeconds: 900 });
       if (!queueId) throw new Error('Queue unavailable');
       await sql`update outbox_delivery set state='enqueued',queue_job_ref=${queueId},updated_at=now() where id=${job.deliveryId} and lease_token=${job.leaseToken} and state='leased'`.execute(
         db,
@@ -132,7 +179,9 @@ export async function consumeDelivery(
       if (
         envelope.event_type !== 'media.processing.requested.v1' ||
         typeof sourceVersion !== 'string' ||
-        envelope.payload['profileVersion'] !== 'product-image-v1'
+        !['product-image-v1', 'product-image-v2'].includes(
+          String(envelope.payload['profileVersion']),
+        )
       )
         throw new DomainError('ValidationError');
       processed = await media.processImage(assetId, sourceVersion, job.leaseToken);
@@ -174,7 +223,8 @@ export async function consumeDelivery(
           );
         } else
           await sql`update media_processing_attempt set state='failed',safe_error_code=${envelope.payload['safeFailureCode']},updated_at=now()
-          where asset_id=${assetId} and state<>'succeeded' and exists(select 1 from media_asset where id=${assetId} and state='failed' and version=${envelope.payload['assetVersion']})`.execute(
+          where asset_id=${assetId} and profile_version=${mediaProfile} and state<>'succeeded'
+            and exists(select 1 from media_asset where id=${assetId} and state='failed' and version=${envelope.payload['assetVersion']})`.execute(
             tx,
           );
         await sql`insert into consumer_receipt(id,event_id,consumer_code,effect_key,schema_version) values(${randomUUID()},${job.eventId},${envelope.consumer_code},'v1',1)`.execute(
@@ -234,6 +284,7 @@ export async function startOutbox(
           )
         ).rows[0];
         if (status) {
+          telemetry?.outboxConsumerHeartbeat.add(1, { consumer: status.consumer_code });
           telemetry?.outboxAttempts.add(1, { consumer: status.consumer_code, state: status.state });
           telemetry?.outboxAge.record(status.age, {
             consumer: status.consumer_code,
@@ -256,18 +307,29 @@ export async function startOutbox(
   );
   let active: Promise<void> | null = null,
     closing = false;
-  let sweepAt = 0;
+  let sweepAt = 0,
+    backlogAt = 0;
   const tick = () => {
     if (active || closing) return;
     active = (async () => {
-      if (Date.now() > sweepAt) {
+      const now = Date.now();
+      if (now > sweepAt) {
         await sweepExpiredUploads(db);
-        sweepAt = Date.now() + 10000;
+        sweepAt = now + 10000;
+      }
+      if (now > backlogAt) {
+        const backlog = await readOutboxBacklog(db);
+        telemetry?.outboxOldestOutstandingAge.record(backlog.oldestOutstandingSeconds);
+        telemetry?.outboxPendingCount.record(backlog.pending);
+        telemetry?.outboxDeadLetterCount.record(backlog.deadLetter);
+        backlogAt = now + 10000;
       }
       const count = await relayOnce(db, boss);
+      telemetry?.outboxRelayHeartbeat.add(1, { outcome: 'success' });
       if (count) logger('info', 'RequestCompleted', { route: 'outbox.relay', status: 200 });
     })()
       .catch(() => {
+        telemetry?.outboxRelayHeartbeat.add(1, { outcome: 'failure' });
         logger('error', 'QueueError', { code: 'QueueUnavailable' });
       })
       .finally(() => {

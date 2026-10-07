@@ -7,20 +7,44 @@ import type { Schemas } from '../../foundation/records.js';
 import * as cart from '../cart/application.js';
 import * as pricing from '../pricing/application.js';
 import * as geo from '../geo/application.js';
+import { hash, same } from '../identity/crypto.js';
+import { normalizeIranMobile } from '../../foundation/locale-input.js';
 
 const quoteTtlMinutes = 10;
+const productionRecoveryCookieName = '__Host-daromarket_checkout_recovery';
+const localRecoveryCookieName = 'dm_checkout_recovery';
 
-function digits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (char) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(char)))
-    .replace(/[٠-٩]/g, (char) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(char)));
+function recoveryCookieName(publicOrigin: string): string {
+  return new URL(publicOrigin).protocol === 'https:'
+    ? productionRecoveryCookieName
+    : localRecoveryCookieName;
 }
 
-function mobile(value: string): string {
-  const compact = digits(value).replace(/[\s()-]/g, '');
-  const normalized = compact.startsWith('+98') ? '0' + compact.slice(3) : compact;
-  if (!/^09[0-9]{9}$/.test(normalized)) throw new DomainError('ValidationError');
-  return normalized;
+function recoveryDigest(key: Buffer, attemptId: string): Buffer {
+  return hash(key, 'checkout-recovery-v1', attemptId);
+}
+
+function recoveryTokenFromCookie(cookieHeader: string, publicOrigin: string): string | null {
+  const expectedName = recoveryCookieName(publicOrigin);
+  const matches: string[] = [];
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === expectedName) matches.push(rest.join('='));
+  }
+  if (matches.length !== 1) return null;
+  return /^[A-Za-z0-9_-]{43}$/.test(matches[0]!) ? matches[0]! : null;
+}
+
+export function checkoutRecoveryCookie(
+  key: Buffer,
+  attemptId: string,
+  publicOrigin: string,
+): string {
+  const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
+  const token = recoveryDigest(key, attemptId).toString('base64url');
+  return (
+    recoveryCookieName(publicOrigin) + '=' + token + '; Path=/; HttpOnly; SameSite=Lax' + secure
+  );
 }
 
 function requiredText(value: string, max: number): string {
@@ -199,7 +223,7 @@ export async function startCheckout(
       currentQuoteFingerprint: view.quoteFingerprint,
     });
   const guestName = requiredText(input.guestName, 200);
-  const guestPhone = mobile(input.phone);
+  const guestPhone = normalizeIranMobile(input.phone);
   const guestEmail = email(input.email);
 
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
@@ -472,6 +496,61 @@ type QuoteRow = {
   shipping_eta_min_days: number | null;
   shipping_eta_max_days: number | null;
 };
+
+export async function getCheckoutOrderResult(
+  tx: TransactionContext,
+  key: Buffer,
+  cookieHeader: string,
+  publicOrigin: string,
+  attemptId: string,
+): Promise<Schemas['CustomerAccountOrder']> {
+  const token = recoveryTokenFromCookie(cookieHeader, publicOrigin);
+  if (!token) throw new DomainError('ResourceNotFound');
+  const supplied = Buffer.from(token, 'base64url');
+  if (!same(recoveryDigest(key, attemptId), supplied)) throw new DomainError('ResourceNotFound');
+
+  const row = (
+    await sql<{
+      id: string;
+      order_number: string;
+      status: Schemas['CustomerAccountOrder']['status'];
+      payment_status: Schemas['CustomerAccountOrder']['paymentStatus'];
+      total_irr: string;
+      created_at: Date;
+      shipment_status: Schemas['CustomerAccountOrder']['shipmentStatus'];
+      shipping_method_name: string | null;
+      tracking_code: string | null;
+      shipping_eta_min_days: number | null;
+      shipping_eta_max_days: number | null;
+      shipped_at: Date | null;
+      delivered_at: Date | null;
+    }>`
+      select o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
+        s.status shipment_status,o.shipping_method_name,s.tracking_code,
+        o.shipping_eta_min_days,o.shipping_eta_max_days,s.shipped_at,s.delivered_at
+      from checkout_attempt a
+      join commerce_order o on o.id=a.order_id
+      left join shipment s on s.order_id=o.id
+      where a.id=${attemptId} and a.state='order_created' and a.order_id is not null
+    `.execute(tx)
+  ).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  return {
+    id: row.id,
+    orderNumber: row.order_number,
+    status: row.status,
+    paymentStatus: row.payment_status,
+    totalIrr: row.total_irr,
+    createdAt: row.created_at.toISOString(),
+    shipmentStatus: row.shipment_status,
+    shippingMethodName: row.shipping_method_name,
+    trackingCode: row.tracking_code,
+    shippingEtaMinDays: row.shipping_eta_min_days,
+    shippingEtaMaxDays: row.shipping_eta_max_days,
+    shippedAt: row.shipped_at?.toISOString() ?? null,
+    deliveredAt: row.delivered_at?.toISOString() ?? null,
+  };
+}
 
 export async function getCheckout(
   tx: TransactionContext,

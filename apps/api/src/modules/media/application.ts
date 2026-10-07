@@ -20,7 +20,10 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 
-export const mediaProfile = 'product-image-v1';
+export const mediaProfile = 'product-image-v2';
+export function nextMediaManifestVersion(current: string | null): string {
+  return (BigInt(current ?? '0') + 1n).toString();
+}
 const maximumBytes = 10485760;
 export function detectImage(bytes: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' {
   if (bytes.length > maximumBytes || bytes.length < 12) throw new DomainError('ValidationError');
@@ -126,6 +129,60 @@ export async function getMedia(
   );
   return { ...row, manifest: row.state === 'ready' ? await mediaView(tx, id, origin) : null };
 }
+export async function requestReprocess(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+): Promise<Schemas['Pending']> {
+  const row = requiredRow(
+    (
+      await sql<{
+        version: string;
+        state: string;
+        source_version: string | null;
+      }>`select version,state,source_version from media_asset where id=${id} for update`.execute(tx)
+    ).rows[0],
+  );
+  requireVersion(row.version, expected);
+  if (row.state !== 'ready' || !row.source_version) throw new DomainError('InvalidStateTransition');
+
+  const current = (
+    await sql<{ state: string }>`select state from media_processing_attempt
+      where asset_id=${id} and source_version=${row.source_version} and profile_version=${mediaProfile}`.execute(
+      tx,
+    )
+  ).rows[0];
+  if (current?.state === 'succeeded')
+    return {
+      operationId: actor.operationId,
+      resourceId: id,
+      state: 'ready',
+      statusUrl: '/api/v1/admin/media/' + id,
+    };
+  if (current) throw new DomainError('RequestInProgress');
+
+  const version = (BigInt(row.version) + 1n).toString();
+  await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
+    values(${randomUUID()},${id},${row.source_version},${mediaProfile},'pending',0)`.execute(tx);
+  await sql`update media_asset set state='quarantined',version=${version},updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+    tx,
+  );
+  await appendEvent(tx, actor, 'media.processing.requested.v1', 'MediaAsset', id, version, {
+    assetId: id,
+    assetVersion: version,
+    pinnedSourceVersion: row.source_version,
+    profileVersion: mediaProfile,
+  });
+  await audit(tx, actor, 'media.reprocess', 'MediaAsset', id, ['profile_version', 'state']);
+  return {
+    operationId: actor.operationId,
+    resourceId: id,
+    state: 'quarantined',
+    statusUrl: '/api/v1/admin/media/' + id,
+  };
+}
+
 export async function requireReady(tx: TransactionContext, id: string): Promise<void> {
   const row = requiredRow(
     (
@@ -339,7 +396,8 @@ export function mediaApplication(
         await sql`update media_asset set state='processing',failure_code=null where id=${id} and state in ('quarantined','processing','failed')`.execute(
           tx,
         );
-        await sql`update media_processing_attempt set state='leased',lease_token=${leaseToken},leased_until=now()+interval '60 seconds',attempts=attempts+1 where asset_id=${id} and source_version=${sourceVersion}`.execute(
+        await sql`update media_processing_attempt set state='leased',lease_token=${leaseToken},leased_until=now()+interval '60 seconds',attempts=attempts+1
+          where asset_id=${id} and source_version=${sourceVersion} and profile_version=${mediaProfile}`.execute(
           tx,
         );
         return row;
@@ -376,16 +434,28 @@ export function mediaApplication(
         height: number;
         mime: string;
       }> = [];
-      const widths = [...new Set([320, 640, 960, 1280].map((w) => Math.min(w, meta.width)))];
+      const widths = [320, 640, 960, 1280];
       for (const width of widths)
-        for (const format of [
-          'webp',
-          row.expected_type === 'image/jpeg' ? 'jpeg' : 'png',
-        ] as const) {
+        for (const format of ['webp', 'jpeg'] as const) {
+          const inner = Math.round(width * 0.84);
           const result = await sharp(bytes, { limitInputPixels: 40000000, failOn: 'warning' })
             .rotate()
-            .resize({ width, withoutEnlargement: true })
-            .toFormat(format)
+            .trim({ threshold: 14 })
+            .resize({
+              width: inner,
+              height: inner,
+              fit: 'contain',
+              background: '#ffffff',
+            })
+            .extend({
+              top: Math.floor((width - inner) / 2),
+              bottom: Math.ceil((width - inner) / 2),
+              left: Math.floor((width - inner) / 2),
+              right: Math.ceil((width - inner) / 2),
+              background: '#ffffff',
+            })
+            .flatten({ background: '#ffffff' })
+            .toFormat(format, format === 'jpeg' ? { quality: 90 } : { quality: 88 })
             .timeout({ seconds: 10 })
             .toBuffer({ resolveWithObject: true })
             .catch(() => {
@@ -435,8 +505,9 @@ export function mediaApplication(
           await sql<{
             state: string;
             source_version: string;
+            manifest_version: string | null;
             version: string;
-          }>`select state,source_version,version from media_asset where id=${id} for update`.execute(
+          }>`select state,source_version,manifest_version,version from media_asset where id=${id} for update`.execute(
             tx,
           )
         ).rows[0],
@@ -446,12 +517,13 @@ export function mediaApplication(
       const attempt = (
         await sql<{
           id: string;
-        }>`select id from media_processing_attempt where asset_id=${id} and source_version=${sourceVersion} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
+        }>`select id from media_processing_attempt where asset_id=${id} and source_version=${sourceVersion}
+          and profile_version=${mediaProfile} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
           tx,
         )
       ).rows[0];
       if (!attempt) throw new DomainError('Conflict');
-      const manifest = '1';
+      const manifest = nextMediaManifestVersion(current.manifest_version);
       for (const output of result.outputs)
         await sql`insert into media_derivative(id,asset_id,manifest_version,profile_code,object_key,object_version,sha256,width_px,height_px,size_bytes,mime_type)
         values(${randomUUID()},${id},${manifest},${output.profile},${output.key},${output.version},${Buffer.from(output.version, 'hex')},${output.width},${output.height},${output.bytes},${output.mime})`.execute(
@@ -592,7 +664,8 @@ export async function renewMediaLease(
   assetId: string,
   token: string,
 ): Promise<void> {
-  await sql`update media_processing_attempt set leased_until=now()+interval '60 seconds' where asset_id=${assetId} and lease_token=${token} and leased_until>now()`.execute(
+  await sql`update media_processing_attempt set leased_until=now()+interval '60 seconds'
+    where asset_id=${assetId} and profile_version=${mediaProfile} and lease_token=${token} and leased_until>now()`.execute(
     tx,
   );
 }

@@ -18,6 +18,7 @@ export async function executeCartMutation(
   customerId: string | null,
   taxBps: number,
   mediaOrigin: string,
+  measurementSessionId: string | null,
 ) {
   if (op === 'storefront.cart.add')
     return cart.addItem(tx, key, token, expectedVersion, body as Schemas['CartItemWrite']);
@@ -52,6 +53,7 @@ export async function executeCartMutation(
       mediaOrigin,
     );
   if (op !== 'storefront.checkout.order') throw new DomainError('ValidationError');
+  if (!measurementSessionId) throw new DomainError('ValidationError');
   return createOrderFromCheckout(
     tx,
     key,
@@ -59,5 +61,6 @@ export async function executeCartMutation(
     id,
     expectedVersion,
     body as Schemas['CheckoutOrderCreateWrite'],
+    measurementSessionId,
   );
 }

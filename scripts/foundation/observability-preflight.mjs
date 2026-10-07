@@ -33,6 +33,12 @@ export async function runObservabilityPreflight(env = process.env) {
     'http.server.duration',
     'outbox.delivery.attempts',
     'outbox.delivery.age',
+    'outbox.relay.heartbeat',
+    'outbox.consumer.heartbeat',
+    'outbox.outstanding.oldest_age',
+    'outbox.delivery.pending_count',
+    'outbox.delivery.dead_letter_count',
+    'worker.sweep.heartbeat',
   ])
     requireCheck(telemetry.includes(metric), 'Missing telemetry metric: ' + metric);
 

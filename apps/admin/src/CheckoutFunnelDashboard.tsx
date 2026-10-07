@@ -16,6 +16,16 @@ const labels: Record<StageName, string> = {
   paid: 'پرداخت موفق',
 };
 
+function reachSessions(report: S['CheckoutFunnelReport'], stage: StageName): number {
+  if (stage === 'cart') return report.reach.cartSessions;
+  if (stage === 'recipient') return report.reach.recipientSessions;
+  if (stage === 'shipping') return report.reach.shippingSessions;
+  if (stage === 'review') return report.reach.reviewSessions;
+  if (stage === 'order_created') return report.reach.orderCreatedSessions;
+  if (stage === 'payment_initiated') return report.reach.paymentInitiatedSessions;
+  return report.reach.paidSessions;
+}
+
 export function CheckoutFunnelDashboard() {
   const [data, setData] = useState<S['CheckoutFunnelReport']>();
   const [days, setDays] = useState<1 | 7 | 30>(7);
@@ -77,12 +87,17 @@ export function CheckoutFunnelDashboard() {
 
       {data && (
         <>
+          <p className="muted">
+            تعریف گزارش: {data.definitionVersion} · Reach خام مستقل از ترتیب است؛ ستون Session فقط
+            cohort ترتیبی معتبر را نشان می‌دهد.
+          </p>
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
                   <th>مرحله</th>
-                  <th>Session</th>
+                  <th>Reach خام</th>
+                  <th>Session ترتیبی</th>
                   <th>Conversion از مرحله قبل</th>
                   <th>Conversion از Cart</th>
                   <th>Drop-off</th>
@@ -92,6 +107,7 @@ export function CheckoutFunnelDashboard() {
                 {data.stages.map((stage) => (
                   <tr key={stage.stage}>
                     <td>{labels[stage.stage]}</td>
+                    <td>{number.format(reachSessions(data, stage.stage))}</td>
                     <td>{number.format(stage.sessions)}</td>
                     <td>{number.format(stage.conversionFromPreviousPct)}٪</td>
                     <td>{number.format(stage.conversionFromStartPct)}٪</td>

@@ -119,6 +119,7 @@ await test(
             { keys: key, path: '/', surface: 'home' },
           ),
         );
+        assert.equal(evaluated.measurementSessionId, sessionId);
         assert.equal(evaluated.flags[0]?.value, variant === 'treatment');
       }
     }

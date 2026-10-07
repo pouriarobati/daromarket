@@ -182,14 +182,16 @@ async function facts(
         }),
     );
   const media = new Map<string, Schemas['MediaView'][]>();
-  for (const id of ids)
+  const mediaPresets = new Map<string, Schemas['MediaPresentationPreset']>();
+  for (const id of ids) {
+    const productRefs = refs.filter((r) => r.productId === id);
     media.set(
       id,
-      refs
-        .filter((r) => r.productId === id)
-        .map((r) => ({ ...requiredRow(images.get(r.assetId)), alt: r.alt })),
+      productRefs.map((r) => ({ ...requiredRow(images.get(r.assetId)), alt: r.alt })),
     );
-  return { products, brands, routes, offers, media };
+    mediaPresets.set(id, productRefs[0]?.presentationPreset ?? 'auto');
+  }
+  return { products, brands, routes, offers, media, mediaPresets };
 }
 
 async function selectedBrand(
@@ -282,6 +284,7 @@ function productCards(
       title: p.title,
       path: requiredRow(f.routes.get(id)).normalized_path,
       media: f.media.get(id)?.[0] ?? null,
+      mediaPreset: f.mediaPresets.get(id) ?? 'auto',
       brand: p.brandId ? (f.brands.get(p.brandId) ?? null) : null,
       offer: offers[0] ?? null,
     };

@@ -19,7 +19,7 @@ import { createQueueRuntime } from '../../foundation/jobs.js';
 import { mediaApplication } from '../../modules/media/application.js';
 import { startOutbox, claimDeliveries, consumeDelivery } from '../../foundation/outbox.js';
 import { sweepExpiredUploads } from '../../modules/media/application.js';
-import { readTransaction, writeTransaction } from '../../foundation/transaction.js';
+import { readTransaction, serviceActor, writeTransaction } from '../../foundation/transaction.js';
 import { createProduct } from '../../modules/catalog/application.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
@@ -81,6 +81,7 @@ await test(
     const media = mediaApplication(db, config.storage, security);
     const worker = await startOutbox(db, boss, media, logger);
     const suffix = randomUUID().slice(0, 8);
+    const uniqueSearchTerm = 'داروتست' + suffix;
     const networkAddress = '2001:db8:' + suffix.slice(0, 4) + ':' + suffix.slice(4, 8) + '::1';
     const password = randomBytes(24).toString('base64url');
     const cookies = new Map<string, string>();
@@ -623,30 +624,109 @@ await test(
         'Invalid initial stock rolls back product, SKU and price creation',
       );
 
+      const quickTagDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'tag',
+          code: 'integration-tag-' + suffix,
+          name: 'Integration tag ' + suffix,
+          iconKey: 'waves',
+          valueMode: 'none',
+        },
+      );
+      const quickFactDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'fact',
+          code: 'integration-volume-' + suffix,
+          name: 'Integration volume ' + suffix,
+          iconKey: 'ruler',
+          valueMode: 'text',
+        },
+      );
+      const quickMarketingDefinition = await ok(
+        'ProductPresentationDefinitionView',
+        'POST',
+        '/api/v1/admin/product-presentation-definitions',
+        {
+          kind: 'marketing_label',
+          code: 'integration-bestseller-' + suffix,
+          name: 'Integration bestseller ' + suffix,
+          iconKey: 'flame',
+          valueMode: 'none',
+        },
+      );
+      const presentationPage = await ok(
+        'ProductPresentationDefinitionPage',
+        'GET',
+        '/api/v1/admin/product-presentation-definitions?status=active',
+      );
+      assert.ok(presentationPage.items.some((item) => item.id === quickTagDefinition.id));
+
       let product = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
-        title: 'محصول آزمایشی ' + suffix,
+        title: uniqueSearchTerm + ' محصول آزمایشی',
         brandId: brand.id,
         categoryIds: [category.id],
         primaryCategoryId: category.id,
         shortDescription: 'Integration source of truth',
         quickView: {
-          tags: ['تقویت ریشه مو', 'فاقد سولفات'],
-          facts: [
-            { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
-            { label: 'مناسب برای', value: 'انواع مو' },
+          tags: [
+            {
+              definitionId: quickTagDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'circle-check',
+              value: null,
+            },
           ],
-          benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
-          labels: ['پرفروش'],
+          facts: [
+            {
+              definitionId: quickFactDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'package',
+              value: '250 ml',
+            },
+          ],
+          benefits: ['Helps reduce hair loss', 'Suitable for daily use'],
+          labels: [
+            {
+              definitionId: quickMarketingDefinition.id,
+              label: 'ignored client label',
+              iconKey: 'badge-check',
+              value: null,
+            },
+          ],
         },
       });
       assert.deepEqual(product.quickView, {
-        tags: ['تقویت ریشه مو', 'فاقد سولفات'],
-        facts: [
-          { label: 'حجم', value: '۲۵۰ میلی‌لیتر' },
-          { label: 'مناسب برای', value: 'انواع مو' },
+        tags: [
+          {
+            definitionId: quickTagDefinition.id,
+            label: 'Integration tag ' + suffix,
+            iconKey: 'waves',
+            value: null,
+          },
         ],
-        benefits: ['کمک به کاهش ریزش مو', 'مناسب استفاده روزانه'],
-        labels: ['پرفروش'],
+        facts: [
+          {
+            definitionId: quickFactDefinition.id,
+            label: 'Integration volume ' + suffix,
+            iconKey: 'ruler',
+            value: '250 ml',
+          },
+        ],
+        benefits: ['Helps reduce hair loss', 'Suitable for daily use'],
+        labels: [
+          {
+            definitionId: quickMarketingDefinition.id,
+            label: 'Integration bestseller ' + suffix,
+            iconKey: 'flame',
+            value: null,
+          },
+        ],
       });
       const ppath = '/api/v1/admin/products/' + product.id;
       const route = await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
@@ -919,6 +999,7 @@ await test(
           ' ms.',
       );
       const derivative = asset.manifest!.derivatives[0]!;
+      assert.equal(derivative.width, derivative.height, 'Product derivatives use a square canvas');
       const deliveredDerivative = await request('GET', new URL(derivative.url).pathname);
       assert.equal(deliveredDerivative.statusCode, 200);
       assert.equal(
@@ -926,14 +1007,110 @@ await test(
         'public,max-age=31536000,immutable',
         'Versioned derivative delivery is CDN/browser-cacheable without revalidation',
       );
+      await t.test(
+        'media processing isolates the current profile attempt from historical profiles',
+        async () => {
+          const profileUpload = await ok(
+            'UploadAuthorization',
+            'POST',
+            '/api/v1/admin/media/upload-intents',
+            {
+              filename: 'profile-isolation.png',
+              contentType: 'image/png',
+              sizeBytes: bytes.length,
+            },
+          );
+          const profileUploaded = await request('PUT', profileUpload.uploadUrl, bytes, undefined, {
+            'content-type': 'image/png',
+          });
+          assert.equal(profileUploaded.statusCode, 200);
+          await ok(
+            'Pending',
+            'POST',
+            '/api/v1/admin/media/' + profileUpload.assetId + '/finalize',
+            {
+              uploadIntentId: profileUpload.uploadIntentId,
+              ...profileUploaded.json<Schemas['UploadReceipt']>(),
+            },
+          );
+          const profileDeadline = Date.now() + 30000;
+          let profileAsset: Schemas['MediaAdmin'];
+          do {
+            profileAsset = await ok(
+              'MediaAdmin',
+              'GET',
+              '/api/v1/admin/media/' + profileUpload.assetId,
+            );
+            if (profileAsset.state === 'ready') break;
+            await delay(250);
+          } while (Date.now() < profileDeadline);
+          assert.equal(profileAsset.state, 'ready');
+
+          const sourceVersion = (
+            await sql<{
+              source_version: string;
+            }>`select source_version from media_asset where id=${profileUpload.assetId}`.execute(db)
+          ).rows[0]!.source_version;
+          await sql`update media_processing_attempt set profile_version='product-image-v1'
+          where asset_id=${profileUpload.assetId} and profile_version='product-image-v2'`.execute(
+            db,
+          );
+          await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
+          values(${randomUUID()},${profileUpload.assetId},${sourceVersion},'product-image-v2','pending',0)`.execute(
+            db,
+          );
+          await sql`update media_asset set state='quarantined' where id=${profileUpload.assetId}`.execute(
+            db,
+          );
+
+          const leaseToken = randomUUID();
+          const processed = await media.processImage(
+            profileUpload.assetId,
+            sourceVersion,
+            leaseToken,
+          );
+          const leasedStates = (
+            await sql<{ profile_version: string; state: string }>`select profile_version,state
+            from media_processing_attempt where asset_id=${profileUpload.assetId} order by profile_version`.execute(
+              db,
+            )
+          ).rows;
+          assert.deepEqual(leasedStates, [
+            { profile_version: 'product-image-v1', state: 'succeeded' },
+            { profile_version: 'product-image-v2', state: 'leased' },
+          ]);
+
+          await writeTransaction(db, (tx) =>
+            media.install(
+              tx,
+              serviceActor('test.media-profile-isolation'),
+              profileUpload.assetId,
+              sourceVersion,
+              leaseToken,
+              { ...processed, outputs: [] },
+            ),
+          );
+          const installedStates = (
+            await sql<{ profile_version: string; state: string }>`select profile_version,state
+            from media_processing_attempt where asset_id=${profileUpload.assetId} order by profile_version`.execute(
+              db,
+            )
+          ).rows;
+          assert.deepEqual(installedStates, [
+            { profile_version: 'product-image-v1', state: 'succeeded' },
+            { profile_version: 'product-image-v2', state: 'succeeded' },
+          ]);
+        },
+      );
       product = await ok('ProductAdmin', 'GET', ppath);
       const usage = await ok(
         'MediaUsage',
         'POST',
         ppath + '/media',
-        { assetId: upload.assetId, alt: 'تصویر محصول' },
+        { assetId: upload.assetId, alt: 'تصویر محصول', presentationPreset: 'tall' },
         product.version,
       );
+      assert.equal(usage.presentationPreset, 'tall');
       product = await ok('ProductAdmin', 'GET', ppath);
       await ok('Command', 'POST', ppath + '/media/' + usage.id + '/primary', {}, product.version);
       const meta = await ok(
@@ -981,14 +1158,14 @@ await test(
       );
       assert.equal(page.seo.title, 'عنوان مستقل ' + suffix);
       assert.doesNotMatch(JSON.stringify(page.structuredData), /"Offer"/);
-      const normalizedSearchQuery = 'آزمايشی ' + suffix;
+      const normalizedSearchQuery = uniqueSearchTerm + ' آزمايشی';
       const search = await ok(
         'SearchPage',
         'GET',
         '/api/v1/storefront/search/products?q=' + encodeURIComponent(normalizedSearchQuery),
       );
       assert.equal(search.queryState, 'results');
-      assert.equal(search.normalizedQuery, 'آزمایشی ' + suffix);
+      assert.equal(search.normalizedQuery, uniqueSearchTerm + ' آزمایشی');
       assert.ok(search.items.some((item) => item.id === product.id));
       assert.equal(
         search.items.find((item) => item.id === product.id)!.offer?.selling?.minor,
@@ -997,8 +1174,7 @@ await test(
       const prefixSearch = await ok(
         'SearchPage',
         'GET',
-        '/api/v1/storefront/search/products?q=' +
-          encodeURIComponent('محصول آزمایشی ' + suffix.slice(0, 6)),
+        '/api/v1/storefront/search/products?q=' + encodeURIComponent(uniqueSearchTerm.slice(0, -2)),
       );
       assert.ok(prefixSearch.items.some((item) => item.id === product.id));
       const prefixPlan = await db.transaction().execute(async (tx) => {
@@ -1677,8 +1853,22 @@ await test(
         { origin: security.publicOrigin },
       );
       assert.equal(checkoutResponse.statusCode, 201, checkoutResponse.body);
+      const recoverySetCookie = String(checkoutResponse.headers['set-cookie']);
+      assert.match(recoverySetCookie, /checkout_recovery=.*Path=\/; HttpOnly; SameSite=Lax/);
+      if (new URL(security.publicOrigin).protocol === 'https:') {
+        assert.match(recoverySetCookie, /^__Host-daromarket_checkout_recovery=.*; Secure$/);
+      } else {
+        assert.match(recoverySetCookie, /^dm_checkout_recovery=/);
+        assert.doesNotMatch(recoverySetCookie, /; Secure/);
+      }
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result'))
+          .statusCode,
+        404,
+        'Recovery capability exists before commit but cannot fabricate an order result',
+      );
       assert.equal(checkoutAttempt.quote.lines[0]?.skuId, sku.id);
       const checkoutRead = await ok(
         'CheckoutAttemptView',
@@ -1688,6 +1878,19 @@ await test(
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
 
+      await sql`
+        update shipping_rate set status='inactive',updated_at=now()
+        where method_id in (select id from shipping_method where code like 'integration-%')
+          and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_method set status='inactive',updated_at=now()
+        where code like 'integration-%' and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_zone set status='inactive',updated_at=now()
+        where name like 'Integration Tehran %' and status<>'inactive'
+      `.execute(db);
       const shippingZoneId = randomUUID();
       const shippingMethodId = randomUUID();
       const shippingRateId = randomUUID();
@@ -1776,6 +1979,27 @@ await test(
       assert.equal(orderCreated.paymentStatus, 'unpaid');
       assert.equal(orderCreated.totalIrr, checkoutAttempt.quote.subtotalIrr);
       assert.equal(orderCreated.totalIrr, expectedPromotion.effectiveSelling.minor);
+      const recoveredOrder = await ok(
+        'CustomerAccountOrder',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+      );
+      assert.equal(recoveredOrder.id, orderCreated.orderId);
+      assert.equal(recoveredOrder.orderNumber, orderCreated.orderNumber);
+      assert.equal(recoveredOrder.totalIrr, orderCreated.totalIrr);
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+            undefined,
+            undefined,
+            { cookie: '' },
+          )
+        ).statusCode,
+        404,
+        'Order number or attempt id without the opaque recovery capability grants no access',
+      );
       const orderShippingSnapshot = (
         await sql<{ description: string | null; shipping: string }>`
           select shipping_method_description description,shipping_irr::text shipping
@@ -1812,6 +2036,16 @@ await test(
       );
       assert.notEqual(freshCart.id, addedCart.id);
       assert.equal(freshCart.state, 'active');
+      const recoveredAfterNewCart = await ok(
+        'CustomerAccountOrder',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+      );
+      assert.equal(
+        recoveredAfterNewCart.id,
+        orderCreated.orderId,
+        'A subsequent Cart must not destroy the checkout recovery capability',
+      );
       const freshAdd = await ok(
         'CartView',
         'POST',
@@ -2173,6 +2407,17 @@ await test(
           const reclaimed = (await claimDeliveries(db)).find((d) => d.deliveryId === delivery.id)!;
           assert.ok(reclaimed);
           assert.notEqual(reclaimed.leaseToken, claim.leaseToken);
+          await sql`update outbox_delivery set state='enqueued',leased_until=now()-interval '1 second' where id=${delivery.id}`.execute(
+            db,
+          );
+          assert.equal(
+            (await claimDeliveries(db)).some((item) => item.deliveryId === delivery.id),
+            false,
+            'Durably enqueued work is owned by the queue and must not be relay-reclaimed',
+          );
+          await sql`update outbox_delivery set state='leased',lease_token=${reclaimed.leaseToken},leased_until=now()+interval '60 seconds' where id=${delivery.id}`.execute(
+            db,
+          );
           await consumeDelivery(db, media, claim);
           assert.equal(
             (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + bad.assetId)).state,

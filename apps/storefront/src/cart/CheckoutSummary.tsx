@@ -10,6 +10,7 @@ type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
 type ShippingPage = components['schemas']['ShippingOptionPage'];
 type OrderResult = components['schemas']['CheckoutOrderResult'];
+type OrderRecovery = components['schemas']['CustomerAccountOrder'];
 
 function toman(irr: string | null): string {
   if (irr === null) return 'هنوز محاسبه نشده';
@@ -33,10 +34,28 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [options, setOptions] = useState<ShippingOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [order, setOrder] = useState<OrderResult>();
+  const [order, setOrder] = useState<OrderResult | OrderRecovery>();
   const orderKeys = useRef(new Map<string, string>());
 
+  async function recoverOrder(): Promise<boolean> {
+    const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
+      cache: 'no-store',
+    });
+    if (response.status === 404) return false;
+    if (!response.ok) throw new Error('order-recovery');
+    const recovered = (await response.json()) as OrderRecovery;
+    setOrder(recovered);
+    publishCart(null);
+    trackStorefrontEvent('checkout_step', {
+      resourceId: recovered.id,
+      dedupeKey: 'funnel:' + recovered.id + ':order_created',
+      properties: { step: 'order_created', totalIrr: recovered.totalIrr },
+    });
+    return true;
+  }
+
   async function load() {
+    if (await recoverOrder()) return;
     const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id) + '/', {
       cache: 'no-store',
     });
@@ -96,7 +115,12 @@ export function CheckoutSummary({ id }: { id: string }) {
         },
       });
     } catch {
-      setError('ثبت سفارش انجام نشد. قیمت و موجودی را دوباره بررسی کنید.');
+      try {
+        if (await recoverOrder()) return;
+      } catch {
+        // Recovery failure is handled by the same bounded user-facing retry path below.
+      }
+      setError('ثبت سفارش قطعی نشد. وضعیت سفارش را بررسی کنید و سپس دوباره تلاش کنید.');
     } finally {
       setBusy(false);
     }
@@ -106,6 +130,35 @@ export function CheckoutSummary({ id }: { id: string }) {
     void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
   }, [id]);
 
+  if (order)
+    return (
+      <section className="checkout-summary">
+        <PurchaseProgress active="delivery" />
+        <div className="ui-feedback ui-feedback--success">
+          <h1>سفارش ثبت شد</h1>
+          <p>
+            شماره سفارش: <strong>{order.orderNumber}</strong>
+          </p>
+          <p>
+            وضعیت پرداخت:{' '}
+            <strong>
+              {order.paymentStatus === 'paid' ? 'پرداخت‌شده' : 'در انتظار تکمیل پرداخت'}
+            </strong>
+          </p>
+          <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          <button
+            className="ui-button"
+            type="button"
+            onClick={() =>
+              void recoverOrder().catch(() => setError('به‌روزرسانی وضعیت سفارش انجام نشد.'))
+            }
+          >
+            به‌روزرسانی وضعیت سفارش
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+      </section>
+    );
   if (!attempt)
     return (
       <div>
@@ -121,22 +174,6 @@ export function CheckoutSummary({ id }: { id: string }) {
           </button>
         )}
       </div>
-    );
-  if (order)
-    return (
-      <section className="checkout-summary">
-        <PurchaseProgress active="delivery" />
-        <div className="ui-feedback ui-feedback--success">
-          <h1>سفارش ثبت شد</h1>
-          <p>
-            شماره سفارش: <strong>{order.orderNumber}</strong>
-          </p>
-          <p>سفارش در انتظار تکمیل پرداخت است.</p>
-          <a className="ui-button" href="/account">
-            مشاهده سفارش‌های من
-          </a>
-        </div>
-      </section>
     );
   return (
     <section className="checkout-summary" aria-labelledby="checkout-summary-title" aria-busy={busy}>

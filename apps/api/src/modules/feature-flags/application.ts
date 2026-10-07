@@ -605,7 +605,7 @@ export async function evaluateFlags(
     if (evaluation.expose && !isOperationalKillSwitch(row.flag_key))
       await recordExposure(tx, securityKey, row, subject, evaluation, pathRaw, surfaceRaw);
   }
-  return { flags };
+  return { flags, measurementSessionId: subject.sessionId };
 }
 
 export function deterministicRolloutBucket(

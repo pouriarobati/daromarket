@@ -6,6 +6,12 @@ async function shared() {
   for (const workspace of workspaces.filter((x) => x.startsWith('packages/')))
     await runWorkspace(workspace, 'build');
 }
+async function localEnvironmentWith(profile, prefix) {
+  const environment = await localEnvironment(profile);
+  for (const [key, value] of Object.entries(process.env))
+    if (key.startsWith(prefix) && value !== undefined) environment[key] = value;
+  return environment;
+}
 async function main() {
   assertRuntime();
   const task = process.argv[2];
@@ -34,6 +40,11 @@ async function main() {
   if (task === 'typecheck' || task === 'test') {
     await shared();
     for (const workspace of workspaces) await runWorkspace(workspace, task);
+    if (task === 'test')
+      await runNode([
+        '--test',
+        'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
+      ]);
     return;
   }
   if (task === 'lint') {
@@ -72,6 +83,35 @@ async function main() {
     await runNode(['apps/api/dist/cli.js', task], { env: await localEnvironment('migration') });
     return;
   }
+  if (task === 'performance:discovery') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['scripts/foundation/discovery-performance.mjs'], {
+      env: await localEnvironmentWith('test', 'DARO_PERF_'),
+    });
+    return;
+  }
+  if (task === 'performance:rum-gate') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['scripts/foundation/rum-release-gate.mjs'], {
+      env: await localEnvironmentWith('api', 'DARO_RUM_GATE_'),
+    });
+    return;
+  }
+  if (task === 'retention:preview' || task === 'retention:cleanup') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    const env = await localEnvironmentWith('api', 'DARO_RETENTION_');
+    await runNode(
+      [
+        'scripts/foundation/retention-cleanup.mjs',
+        ...(task === 'retention:cleanup' ? ['--execute'] : []),
+      ],
+      { env },
+    );
+    return;
+  }
   if (task === 'test:integration') {
     await shared();
     await runWorkspace('apps/api', 'build');
@@ -87,6 +127,26 @@ async function main() {
   }
   if (task === 'test:e2e') {
     await runNode(['scripts/foundation/e2e.mjs', ...process.argv.slice(3)]);
+    return;
+  }
+  if (task === 'catalog:enrich-presentation') {
+    await runNode(
+      ['apps/api/scripts/product-presentation-enrichment.mjs', ...process.argv.slice(3)],
+      { env: await localEnvironment('api') },
+    );
+    return;
+  }
+  if (task === 'media:normalize:preview' || task === 'media:normalize:apply') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(
+      [
+        'apps/api/scripts/product-media-normalization.mjs',
+        ...(task === 'media:normalize:apply' ? ['--apply'] : []),
+        ...process.argv.slice(3),
+      ],
+      { env: await localEnvironment('api') },
+    );
     return;
   }
   if (task === 'accessibility:check') {

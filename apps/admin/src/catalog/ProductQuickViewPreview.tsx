@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { ProductPresentationIcon } from './ProductPresentationIcon.js';
 
 type S = components['schemas'];
 type QuickView = S['ProductQuickViewPresentation'];
@@ -62,7 +63,11 @@ export function ProductQuickViewPreview({
           {quickView.labels.length > 0 && (
             <div className="quick-pdp-admin-preview__labels">
               {quickView.labels.map((item) => (
-                <span key={item}>{item}</span>
+                <span key={item.definitionId ?? item.label}>
+                  <ProductPresentationIcon iconKey={item.iconKey} />
+                  {item.label}
+                  {item.value && <>: {item.value}</>}
+                </span>
               ))}
             </div>
           )}
@@ -70,7 +75,11 @@ export function ProductQuickViewPreview({
           {quickView.tags.length > 0 && (
             <div className="quick-pdp-admin-preview__tags">
               {quickView.tags.map((item) => (
-                <span key={item}>{item}</span>
+                <span key={item.definitionId ?? item.label}>
+                  <ProductPresentationIcon iconKey={item.iconKey} />
+                  {item.label}
+                  {item.value && <>: {item.value}</>}
+                </span>
               ))}
             </div>
           )}
@@ -78,8 +87,11 @@ export function ProductQuickViewPreview({
           {quickView.facts.length > 0 && (
             <dl className="quick-pdp-admin-preview__facts">
               {quickView.facts.map((fact) => (
-                <div key={fact.label + ':' + fact.value}>
-                  <dt>{fact.label}</dt>
+                <div key={fact.definitionId ?? fact.label}>
+                  <dt>
+                    <ProductPresentationIcon iconKey={fact.iconKey} />
+                    {fact.label}
+                  </dt>
                   <dd>{fact.value}</dd>
                 </div>
               ))}
