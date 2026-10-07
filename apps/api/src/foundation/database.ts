@@ -21,7 +21,7 @@ export function connectionOptions(config: DatabaseConfig) {
 export function createDatabase(
   config: DatabaseConfig,
   logger: Logger,
-  onQuery?: (durationMs: number) => void,
+  onQuery?: (durationMs: number, query?: { sql: string; parameters: readonly unknown[] }) => void,
 ) {
   const pool = new pg.Pool(connectionOptions(config));
   pool.on('error', () => {
@@ -29,7 +29,15 @@ export function createDatabase(
   });
   const db = new Kysely<Record<string, never>>({
     dialect: new PostgresDialect({ pool }),
-    ...(onQuery ? { log: (event) => onQuery(event.queryDurationMillis) } : {}),
+    ...(onQuery
+      ? {
+          log: (event) =>
+            onQuery(event.queryDurationMillis, {
+              sql: event.query.sql,
+              parameters: event.query.parameters,
+            }),
+        }
+      : {}),
   });
   async function checkReadiness(): Promise<void> {
     const result = await pool.query<{

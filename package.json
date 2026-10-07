@@ -18,6 +18,7 @@
     "typecheck": "node scripts/foundation/run.mjs typecheck",
     "test": "node scripts/foundation/run.mjs test",
     "test:integration": "node scripts/foundation/run.mjs test:integration",
+    "performance:discovery": "node scripts/foundation/run.mjs performance:discovery",
     "test:e2e": "node scripts/foundation/run.mjs test:e2e",
     "accessibility:check": "node scripts/foundation/run.mjs accessibility:check",
     "format": "node scripts/foundation/run.mjs format",

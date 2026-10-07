@@ -72,6 +72,14 @@ async function main() {
     await runNode(['apps/api/dist/cli.js', task], { env: await localEnvironment('migration') });
     return;
   }
+  if (task === 'performance:discovery') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(['scripts/foundation/discovery-performance.mjs'], {
+      env: await localEnvironment('test'),
+    });
+    return;
+  }
   if (task === 'test:integration') {
     await shared();
     await runWorkspace('apps/api', 'build');
