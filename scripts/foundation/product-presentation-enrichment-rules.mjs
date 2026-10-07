@@ -288,9 +288,24 @@ function evidenceFor(code, localText, webText, phrases, webRef, confidence = 0.9
   return null;
 }
 
-function fact(code, value, sourceKind, sourceRef, evidenceText, confidence = 0.98) {
+function normalizedFactValue(code, value) {
   if (!value) return null;
-  return { code, value, sourceKind, sourceRef, evidenceText, confidence };
+  const text = String(value)
+    .trim()
+    .replace(/[)\]،,;:.\s]+$/u, '')
+    .trim();
+  if (!text) return null;
+  if (code === 'pack-count') {
+    const match = normalizeText(text).match(/(\d+(?:\.\d+)?)\s*(?:عدد|عددی)/u);
+    if (match) return match[1] + ' عدد';
+  }
+  return text;
+}
+
+function fact(code, value, sourceKind, sourceRef, evidenceText, confidence = 0.98) {
+  const normalized = normalizedFactValue(code, value);
+  if (!normalized) return null;
+  return { code, value: normalized, sourceKind, sourceRef, evidenceText, confidence };
 }
 
 function firstValue(localFields, remoteFields, key) {
@@ -335,7 +350,10 @@ function titleMetric(title, kind) {
       : kind === 'volume'
         ? /(\d+(?:\.\d+)?)\s*(?:میلی\s*لیتر|میل|ml)(?:\s|$|\))/i
         : /(\d+(?:\.\d+)?)\s*(?:کیلو\s*گرم|گرم|گرمی)(?:\s|$|\))/;
-  return pattern.exec(normalized)?.[0]?.trim() ?? null;
+  const match = pattern.exec(normalized);
+  if (!match) return null;
+  if (kind === 'pack-count') return match[1] + ' عدد';
+  return match[0].replace(/[)\]،,;:.\s]+$/u, '').trim();
 }
 
 function sizeFact(value) {
@@ -349,6 +367,50 @@ function sizeFact(value) {
     return ['weight', value];
   if (/(?:عدد|عددی|ساشه)/.test(value)) return ['pack-count', value];
   return null;
+}
+
+const HAIR_SPECIFIC_TAGS = new Set([
+  'hair-loss-care',
+  'hair-strengthening',
+  'anti-dandruff',
+  'hair-conditioning',
+  'hair-repair',
+  'anti-frizz',
+  'scalp-care',
+  'hair-color-care',
+  'heat-protection',
+  'skin-hair-nail-support',
+]);
+
+const SKIN_SPECIFIC_TAGS = new Set([
+  'hydrating',
+  'moisturizing',
+  'sensitive-skin',
+  'oily-skin',
+  'dry-skin',
+  'acne-care',
+  'brightening',
+  'anti-aging',
+  'sun-protection',
+  'skin-cleansing',
+  'exfoliating',
+  'soothing',
+  'skin-repair',
+]);
+
+function pruneGenericTags(tags) {
+  const codes = new Set(tags.map((item) => item.code));
+  const hasAny = (set) => [...set].some((code) => codes.has(code));
+  return tags.filter((item) => {
+    if (item.code === 'hair-care' && hasAny(HAIR_SPECIFIC_TAGS)) return false;
+    if (item.code === 'skin-care' && hasAny(SKIN_SPECIFIC_TAGS)) return false;
+    if (
+      item.code === 'personal-care' &&
+      tags.some((candidate) => candidate.code !== 'personal-care')
+    )
+      return false;
+    return true;
+  });
 }
 
 function classificationText(product, localFields, remoteFields, webProduct) {
@@ -891,5 +953,5 @@ export function classifyProduct(product, webProduct) {
     else addFallback('personal-care', 'fallback عمومی برای محصول فاقد سیگنال تخصصی کافی', 0.72);
   }
 
-  return { tags: tags.slice(0, 8), facts: facts.filter(Boolean).slice(0, 4) };
+  return { tags: pruneGenericTags(tags).slice(0, 8), facts: facts.filter(Boolean).slice(0, 4) };
 }

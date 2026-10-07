@@ -227,6 +227,33 @@ await test('legacy product-name aliases avoid generic presentation fallbacks', (
   assert.ok(hair.tags.some((item) => item.code === 'hair-loss-care'));
 });
 
+await test('title-derived pack counts are normalized without trailing punctuation', () => {
+  const result = classifyProduct(
+    local({
+      title: 'کپسول رجوا درمکس (30 عددی)',
+      short_description: '',
+      category_name: 'مکمل های رژیمی و غذایی',
+    }),
+    null,
+  );
+  const count = result.facts.find((item) => item.code === 'pack-count');
+  assert.equal(count?.value, '30 عدد');
+});
+
+await test('specific hair tags suppress the generic hair-care chip', () => {
+  const result = classifyProduct(
+    local({
+      title: 'کپسول نمونه پوست مو و ناخن',
+      short_description: 'کمک به کاهش ریزش مو\nکمک به تقویت مو',
+      category_name: 'مراقبت از مو',
+    }),
+    null,
+  );
+  assert.ok(result.tags.some((item) => item.code === 'hair-loss-care'));
+  assert.ok(result.tags.some((item) => item.code === 'hair-strengthening'));
+  assert.ok(!result.tags.some((item) => item.code === 'hair-care'));
+});
+
 await test('presentation JSON equality ignores object key ordering but preserves array ordering', () => {
   const stored = {
     tags: [{ value: null, label: 'آبرسان', iconKey: 'droplets', definitionId: 'tag-1' }],

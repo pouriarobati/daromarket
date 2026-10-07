@@ -8,7 +8,7 @@ import {
   normalizeText,
 } from '../../../scripts/foundation/product-presentation-enrichment-rules.mjs';
 
-const GENERATOR_VERSION = 'product-presentation-v3';
+const GENERATOR_VERSION = 'product-presentation-v4';
 const WEB_ORIGIN = 'https://daromarket.com';
 const apply = process.argv.includes('--apply');
 const noWeb = process.argv.includes('--no-web');

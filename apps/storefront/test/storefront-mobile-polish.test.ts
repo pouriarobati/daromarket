@@ -58,10 +58,19 @@ await test('Quick PDP keeps the approved target hierarchy and removes duplicated
   assert.match(source, /product-quick-view__gallery-dots/);
   assert.match(source, /data-tone=\{labelTone\(label\.label\)\}/);
   assert.match(source, /نوع محصول\|فرم محصول\|سایز\|حجم\|وزن\|محل مصرف\|کد بهداشتی\|جنسیت مصرف/);
+  assert.match(source, /const benefits =[\s\S]*?description\.slice\(1, 5\)/);
+  assert.match(source, /const visibleTags = quickView\.tags\.slice\(0, 4\)/);
+  assert.match(source, /data-promoted=\{offer\?\.promotion \? 'true' : 'false'\}/);
+  assert.match(
+    source,
+    /product-quick-view__wishlist[\s\S]*?product-quick-view__close[\s\S]*?product-quick-view__scroll/,
+  );
   assert.match(css, /grid-template-areas:\s*'price price'\s*'details cart'/);
+  assert.match(css, /\.product-quick-view__price\[data-promoted='true'\] strong/);
+  assert.match(css, /\.product-quick-view__details-link[\s\S]*?white-space: nowrap/);
   assert.match(
     css,
-    /\.product-quick-view__picture,[\s\S]*?block-size: clamp\(18rem, 39dvh, 25rem\)/,
+    /\.product-quick-view__picture,[\s\S]*?block-size: clamp\(15rem, 62vw, 19rem\)/,
   );
   assert.match(
     css,

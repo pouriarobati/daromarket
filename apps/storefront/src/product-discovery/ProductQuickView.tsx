@@ -55,13 +55,18 @@ function descriptionLines(value: string | null | undefined): string[] {
       (line) =>
         !/^(نوع محصول|فرم محصول|سایز|حجم|وزن|محل مصرف|کد بهداشتی|جنسیت مصرف)\s*:/u.test(line),
     )
-    .slice(0, 2);
+    .slice(0, 5);
 }
 
 function labelTone(label: string): 'danger' | 'warning' | 'brand' {
   if (/داروتایم|تخفیف/u.test(label)) return 'danger';
   if (/پرفروش|محبوب|ویژه|پریمیوم/u.test(label)) return 'warning';
   return 'brand';
+}
+
+function localizeDigits(value: string): string {
+  const digits = '۰۱۲۳۴۵۶۷۸۹';
+  return value.replace(/\d/g, (digit) => digits[Number(digit)] ?? digit);
 }
 
 function QuickViewImage({ media, title }: { media: S['MediaView'] | null; title: string }) {
@@ -207,7 +212,15 @@ export function ProductQuickView({
         ? [product.media]
         : [];
   const media = gallery[activeMediaIndex] ?? gallery[0] ?? null;
-  const subtitleLines = descriptionLines(detail?.product.shortDescription);
+  const description = descriptionLines(detail?.product.shortDescription);
+  const subtitle = description[0] ?? null;
+  const benefits =
+    quickView.benefits.length > 0
+      ? quickView.benefits.filter((benefit) => benefit !== subtitle).slice(0, 4)
+      : description.slice(1, 5);
+  const visibleTags = quickView.tags.slice(0, 4);
+  const visibleLabels = quickView.labels.slice(0, 2);
+  const visibleFacts = quickView.facts.slice(0, 4);
   const canPurchase =
     skuId !== null &&
     offer?.cartEligible === true &&
@@ -244,20 +257,20 @@ export function ProductQuickView({
       >
         <section className="product-quick-view__sheet">
           <div className="product-quick-view__handle" aria-hidden="true" />
+          <div className="product-quick-view__wishlist">
+            <WishlistButton productId={product.id} compact />
+          </div>
+          <button
+            className="product-quick-view__close"
+            type="button"
+            aria-label="بستن کوییک پی‌دی‌پی"
+            onClick={closeQuickView}
+          >
+            <X aria-hidden="true" />
+          </button>
 
           <div className="product-quick-view__scroll">
             <div className="product-quick-view__hero">
-              <div className="product-quick-view__wishlist">
-                <WishlistButton productId={product.id} compact />
-              </div>
-              <button
-                className="product-quick-view__close"
-                type="button"
-                aria-label="بستن کوییک پی‌دی‌پی"
-                onClick={closeQuickView}
-              >
-                <X aria-hidden="true" />
-              </button>
               <QuickViewImage media={media} title={product.title} />
               {gallery.length > 1 && (
                 <div className="product-quick-view__gallery-dots" aria-label="تصاویر محصول">
@@ -288,20 +301,14 @@ export function ProductQuickView({
               )}
 
               <h2 id={`quick-view-title-${product.id}`}>
-                {detail?.product.title ?? product.title}
+                {localizeDigits(detail?.product.title ?? product.title)}
               </h2>
 
-              {subtitleLines.length > 0 && (
-                <div className="product-quick-view__subtitle">
-                  {subtitleLines.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
-                </div>
-              )}
+              {subtitle && <p className="product-quick-view__subtitle">{subtitle}</p>}
 
-              {quickView.labels.length > 0 && (
+              {visibleLabels.length > 0 && (
                 <div className="product-quick-view__labels" aria-label="لیبل‌های محصول">
-                  {quickView.labels.map((label) => (
+                  {visibleLabels.map((label) => (
                     <span
                       key={label.definitionId ?? label.label}
                       data-tone={labelTone(label.label)}
@@ -316,9 +323,9 @@ export function ProductQuickView({
                 </div>
               )}
 
-              {quickView.tags.length > 0 && (
+              {visibleTags.length > 0 && (
                 <div className="product-quick-view__tags" aria-label="تگ‌های محصول">
-                  {quickView.tags.map((tag) => (
+                  {visibleTags.map((tag) => (
                     <span key={tag.definitionId ?? tag.label}>
                       <ProductPresentationIcon iconKey={tag.iconKey} />
                       <span>
@@ -330,28 +337,28 @@ export function ProductQuickView({
                 </div>
               )}
 
-              {quickView.facts.length > 0 && (
-                <dl className="product-quick-view__facts">
-                  {quickView.facts.map((fact) => (
+              {visibleFacts.length > 0 && (
+                <dl className="product-quick-view__facts" data-count={visibleFacts.length}>
+                  {visibleFacts.map((fact) => (
                     <div key={fact.definitionId ?? fact.label}>
                       <dt>
                         <ProductPresentationIcon iconKey={fact.iconKey} />
                         <span>{fact.label}</span>
                       </dt>
-                      <dd>{fact.value}</dd>
+                      <dd>{localizeDigits(fact.value)}</dd>
                     </div>
                   ))}
                 </dl>
               )}
 
-              {quickView.benefits.length > 0 && (
+              {benefits.length > 0 && (
                 <section
                   className="product-quick-view__benefits"
                   aria-labelledby={`quick-benefits-${product.id}`}
                 >
                   <h3 id={`quick-benefits-${product.id}`}>ویژگی‌ها و مزایا</h3>
                   <ul>
-                    {quickView.benefits.map((benefit) => (
+                    {benefits.map((benefit) => (
                       <li key={benefit}>
                         <Check aria-hidden="true" />
                         <span>{benefit}</span>
@@ -396,7 +403,10 @@ export function ProductQuickView({
           </div>
 
           <footer className="product-quick-view__actions">
-            <div className="product-quick-view__price">
+            <div
+              className="product-quick-view__price"
+              data-promoted={offer?.promotion ? 'true' : 'false'}
+            >
               {effectivePrice ? (
                 <>
                   {offer?.promotion && basePrice && basePrice !== effectivePrice && (
