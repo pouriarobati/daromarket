@@ -22,6 +22,8 @@
     "performance:rum-gate": "node scripts/foundation/run.mjs performance:rum-gate",
     "retention:preview": "node scripts/foundation/run.mjs retention:preview",
     "retention:cleanup": "node scripts/foundation/run.mjs retention:cleanup",
+    "media:normalize:preview": "node scripts/foundation/run.mjs media:normalize:preview",
+    "media:normalize:apply": "node scripts/foundation/run.mjs media:normalize:apply",
     "test:e2e": "node scripts/foundation/run.mjs test:e2e",
     "accessibility:check": "node scripts/foundation/run.mjs accessibility:check",
     "format": "node scripts/foundation/run.mjs format",

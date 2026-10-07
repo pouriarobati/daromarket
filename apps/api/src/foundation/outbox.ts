@@ -82,7 +82,7 @@ export async function claimDeliveries(db: Database): Promise<DeliveryJob[]> {
   return writeTransaction(db, async (tx) => {
     const rows = (
       await sql<{ id: string; event_id: string }>`select id,event_id from outbox_delivery where
-      ((state='pending' and next_attempt_at<=now()) or (state in ('leased','enqueued') and leased_until<=now()))
+      ((state='pending' and next_attempt_at<=now()) or (state='leased' and leased_until<=now()))
       and attempts<12 order by next_attempt_at,id for update skip locked limit 8`.execute(tx)
     ).rows;
     const result: DeliveryJob[] = [];
@@ -94,7 +94,7 @@ export async function claimDeliveries(db: Database): Promise<DeliveryJob[]> {
       result.push({ deliveryId: row.id, eventId: row.event_id, leaseToken: token });
     }
     await sql`update outbox_delivery set state='dead_letter',last_error_code='retry_exhausted',lease_token=null,leased_until=null,updated_at=now()
-      where attempts>=12 and ((state='pending' and next_attempt_at<=now()) or (state in ('leased','enqueued') and leased_until<=now()))`.execute(
+      where attempts>=12 and ((state='pending' and next_attempt_at<=now()) or (state='leased' and leased_until<=now()))`.execute(
       tx,
     );
     return result;
@@ -104,9 +104,9 @@ async function fenced(tx: TransactionContext, job: DeliveryJob): Promise<Envelop
   return (
     (
       await sql<Envelope>`select d.id,d.consumer_code,d.attempts,e.event_type,e.schema_version,e.payload,e.request_id from outbox_delivery d join outbox_event e on e.id=d.event_id
-    where d.id=${job.deliveryId} and e.id=${job.eventId} and d.lease_token=${job.leaseToken} and d.leased_until>now() and d.state in ('leased','enqueued') for update of d`.execute(
-        tx,
-      )
+    where d.id=${job.deliveryId} and e.id=${job.eventId} and d.lease_token=${job.leaseToken}
+      and ((d.state='leased' and d.leased_until>now()) or d.state='enqueued')
+    for update of d`.execute(tx)
     ).rows[0] ?? null
   );
 }
@@ -114,7 +114,7 @@ export async function relayOnce(db: Database, boss: PgBoss): Promise<number> {
   const jobs = await claimDeliveries(db);
   for (const job of jobs) {
     try {
-      const queueId = await boss.send(outboxQueue, job, { retryLimit: 0, expireInSeconds: 60 });
+      const queueId = await boss.send(outboxQueue, job, { retryLimit: 0, expireInSeconds: 900 });
       if (!queueId) throw new Error('Queue unavailable');
       await sql`update outbox_delivery set state='enqueued',queue_job_ref=${queueId},updated_at=now() where id=${job.deliveryId} and lease_token=${job.leaseToken} and state='leased'`.execute(
         db,

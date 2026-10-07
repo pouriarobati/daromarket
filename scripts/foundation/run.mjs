@@ -136,6 +136,19 @@ async function main() {
     );
     return;
   }
+  if (task === 'media:normalize:preview' || task === 'media:normalize:apply') {
+    await shared();
+    await runWorkspace('apps/api', 'build');
+    await runNode(
+      [
+        'apps/api/scripts/product-media-normalization.mjs',
+        ...(task === 'media:normalize:apply' ? ['--apply'] : []),
+        ...process.argv.slice(3),
+      ],
+      { env: await localEnvironment('api') },
+    );
+    return;
+  }
   if (task === 'accessibility:check') {
     const browserArgs = process.argv
       .slice(3)

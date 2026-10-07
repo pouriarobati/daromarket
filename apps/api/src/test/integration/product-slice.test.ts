@@ -2299,6 +2299,17 @@ await test(
           const reclaimed = (await claimDeliveries(db)).find((d) => d.deliveryId === delivery.id)!;
           assert.ok(reclaimed);
           assert.notEqual(reclaimed.leaseToken, claim.leaseToken);
+          await sql`update outbox_delivery set state='enqueued',leased_until=now()-interval '1 second' where id=${delivery.id}`.execute(
+            db,
+          );
+          assert.equal(
+            (await claimDeliveries(db)).some((item) => item.deliveryId === delivery.id),
+            false,
+            'Durably enqueued work is owned by the queue and must not be relay-reclaimed',
+          );
+          await sql`update outbox_delivery set state='leased',lease_token=${reclaimed.leaseToken},leased_until=now()+interval '60 seconds' where id=${delivery.id}`.execute(
+            db,
+          );
           await consumeDelivery(db, media, claim);
           assert.equal(
             (await ok('MediaAdmin', 'GET', '/api/v1/admin/media/' + bad.assetId)).state,

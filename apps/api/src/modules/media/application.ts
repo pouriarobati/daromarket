@@ -21,6 +21,9 @@ import {
 } from '../../foundation/transaction.js';
 
 export const mediaProfile = 'product-image-v2';
+export function nextMediaManifestVersion(current: string | null): string {
+  return (BigInt(current ?? '0') + 1n).toString();
+}
 const maximumBytes = 10485760;
 export function detectImage(bytes: Buffer): 'image/png' | 'image/jpeg' | 'image/webp' {
   if (bytes.length > maximumBytes || bytes.length < 12) throw new DomainError('ValidationError');
@@ -150,7 +153,7 @@ export async function requestReprocess(
       tx,
     )
   ).rows[0];
-  if (current?.state === 'completed')
+  if (current?.state === 'succeeded')
     return {
       operationId: actor.operationId,
       resourceId: id,
@@ -162,7 +165,7 @@ export async function requestReprocess(
   const version = (BigInt(row.version) + 1n).toString();
   await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
     values(${randomUUID()},${id},${row.source_version},${mediaProfile},'pending',0)`.execute(tx);
-  await sql`update media_asset set state='quarantined',version=${version},updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+  await sql`update media_asset set state='quarantined',version=${version},updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
   await appendEvent(tx, actor, 'media.processing.requested.v1', 'MediaAsset', id, version, {
@@ -501,8 +504,9 @@ export function mediaApplication(
           await sql<{
             state: string;
             source_version: string;
+            manifest_version: string | null;
             version: string;
-          }>`select state,source_version,version from media_asset where id=${id} for update`.execute(
+          }>`select state,source_version,manifest_version,version from media_asset where id=${id} for update`.execute(
             tx,
           )
         ).rows[0],
@@ -517,7 +521,7 @@ export function mediaApplication(
         )
       ).rows[0];
       if (!attempt) throw new DomainError('Conflict');
-      const manifest = '1';
+      const manifest = nextMediaManifestVersion(current.manifest_version);
       for (const output of result.outputs)
         await sql`insert into media_derivative(id,asset_id,manifest_version,profile_code,object_key,object_version,sha256,width_px,height_px,size_bytes,mime_type)
         values(${randomUUID()},${id},${manifest},${output.profile},${output.key},${output.version},${Buffer.from(output.version, 'hex')},${output.width},${output.height},${output.bytes},${output.mime})`.execute(
