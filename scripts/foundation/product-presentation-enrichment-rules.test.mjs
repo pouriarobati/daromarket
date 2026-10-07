@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildWebIndexes,
   classifyProduct,
+  jsonStructurallyEqual,
   matchWebProduct,
   normalizeText,
 } from './product-presentation-enrichment-rules.mjs';
@@ -224,4 +225,19 @@ await test('legacy product-name aliases avoid generic presentation fallbacks', (
     null,
   );
   assert.ok(hair.tags.some((item) => item.code === 'hair-loss-care'));
+});
+
+await test('presentation JSON equality ignores object key ordering but preserves array ordering', () => {
+  const stored = {
+    tags: [{ value: null, label: 'آبرسان', iconKey: 'droplets', definitionId: 'tag-1' }],
+    facts: [],
+    labels: [],
+  };
+  const generated = {
+    labels: [],
+    facts: [],
+    tags: [{ definitionId: 'tag-1', label: 'آبرسان', iconKey: 'droplets', value: null }],
+  };
+  assert.equal(jsonStructurallyEqual(stored, generated), true);
+  assert.equal(jsonStructurallyEqual({ tags: ['a', 'b'] }, { tags: ['b', 'a'] }), false);
 });

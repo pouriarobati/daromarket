@@ -3,6 +3,7 @@ import pg from 'pg';
 import {
   buildWebIndexes,
   classifyProduct,
+  jsonStructurallyEqual,
   matchWebProduct,
   normalizeText,
 } from '../../../scripts/foundation/product-presentation-enrichment-rules.mjs';
@@ -319,7 +320,7 @@ function buildPresentation(product, definitions, priorEvidenceIds, assignments) 
 }
 
 function sameJson(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
+  return jsonStructurallyEqual(left, right);
 }
 
 async function main() {

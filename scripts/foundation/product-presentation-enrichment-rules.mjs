@@ -96,6 +96,21 @@ export function normalizeTitleStrict(value) {
     .trim();
 }
 
+function canonicalJsonValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalJsonValue);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, canonicalJsonValue(value[key])]),
+    );
+  return value;
+}
+
+export function jsonStructurallyEqual(left, right) {
+  return JSON.stringify(canonicalJsonValue(left)) === JSON.stringify(canonicalJsonValue(right));
+}
+
 const LOOSE_STOP = new Set(['عدد', 'عددی', 'بسته', 'گرم', 'گرمی', 'میلی', 'لیتر', 'میل', 'ml']);
 
 export function normalizeTitleLoose(value) {
