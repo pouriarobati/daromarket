@@ -42,7 +42,10 @@ export async function closeChildren(children) {
 async function launch(name, options = {}) {
   const testRuntime = options.test && ['api', 'worker'].includes(name);
   const env = await localEnvironment(testRuntime ? 'test' : name);
-  if (options.test && name === 'storefront') env.DARO_ENV = 'test';
+  if (options.test && (name === 'storefront' || name === 'admin')) {
+    if (name === 'storefront') env.DARO_ENV = 'test';
+    env.DARO_API_ORIGIN = 'http://127.0.0.1:3101';
+  }
   if (testRuntime) {
     env.DARO_TRUST_PROXY_CIDRS = '127.0.0.1/32,::1/128';
     delete env.DARO_MIGRATION_DB_URL;
@@ -59,7 +62,7 @@ async function launch(name, options = {}) {
   } else if (name === 'admin') {
     args = ['scripts/foundation/serve-admin.mjs'];
     env.DARO_ADMIN_PORT = '4173';
-    env.DARO_API_ORIGIN = 'http://127.0.0.1:3100';
+    if (!options.test) env.DARO_API_ORIGIN = 'http://127.0.0.1:3100';
   } else throw new Error('Unknown application');
   const child = spawnCommand(process.execPath, args, { cwd, env });
   await new Promise((ok, fail) => {

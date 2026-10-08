@@ -225,16 +225,26 @@ try {
   await page.goto('http://localhost:4173');
   await page.getByLabel('شناسه کاربری', { exact: true }).fill(identifier);
   await page.getByLabel('گذرواژه', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'ادامه ورود', exact: true }).click();
-  await page
-    .getByLabel('کد یک‌بارمصرف', { exact: true })
-    .fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+  const challengeResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/api/v1/admin/identity/challenges'),
+  );
   const verifyResponsePromise = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' &&
       response.url().includes('/api/v1/admin/identity/challenge-verifications'),
   );
-  await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
+  await page.getByRole('button', { name: 'ادامه ورود', exact: true }).click();
+  const challengeResponse = await challengeResponsePromise;
+  assert.equal(challengeResponse.status(), 200);
+  const nextAction = (await challengeResponse.json()).nextAction;
+  if (nextAction === 'verify_totp') {
+    await page
+      .getByLabel('کد یک‌بارمصرف', { exact: true })
+      .fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+    await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
+  } else assert.equal(nextAction, 'complete_password_login');
   const verifyResponse = await verifyResponsePromise;
   assert.equal(verifyResponse.status(), 200);
 
