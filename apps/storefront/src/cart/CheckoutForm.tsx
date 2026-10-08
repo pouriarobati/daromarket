@@ -26,6 +26,10 @@ export function CheckoutForm() {
   const [cart, setCart] = useState<S['CartView']>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(
+    null,
+  );
+  const [locationMessage, setLocationMessage] = useState('');
 
   useEffect(() => {
     void readCart().then(
@@ -40,6 +44,25 @@ export function CheckoutForm() {
       () => setError('دریافت سبد خرید انجام نشد.'),
     );
   }, []);
+
+  function captureDeliveryLocation() {
+    if (!navigator.geolocation) {
+      setLocationMessage('مرورگر شما امکان دریافت موقعیت مکانی را ندارد.');
+      return;
+    }
+    setLocationMessage('در حال دریافت موقعیت…');
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoordinates({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+        setLocationMessage('موقعیت این آدرس برای سرویس‌هایی مثل تیپاکس ثبت شد.');
+      },
+      () => setLocationMessage('دریافت موقعیت انجام نشد؛ می‌توانید بدون آن ادامه دهید.'),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,6 +80,8 @@ export function CheckoutForm() {
       addressLine1: formText(form, 'addressLine1'),
       addressLine2: formText(form, 'addressLine2') || null,
       postalCode: formText(form, 'postalCode'),
+      latitude: coordinates?.latitude ?? null,
+      longitude: coordinates?.longitude ?? null,
     };
     try {
       const response = await fetch('/api/checkout/', {
@@ -206,6 +231,21 @@ export function CheckoutForm() {
                   placeholder="۱۰ رقم بدون خط تیره"
                 />
               </label>
+            </div>
+            <div className="checkout-form__location">
+              <button
+                type="button"
+                className="button"
+                onClick={captureDeliveryLocation}
+                disabled={busy || cart.issues.length > 0}
+              >
+                {coordinates ? 'به‌روزرسانی موقعیت آدرس' : 'ثبت موقعیت این آدرس برای تیپاکس'}
+              </button>
+              <small>
+                فقط اگر آدرس تحویل همین موقعیت است استفاده کنید. بدون ثبت موقعیت، روش‌های دیگری مثل
+                پست همچنان قابل استفاده‌اند.
+              </small>
+              {locationMessage && <p role="status">{locationMessage}</p>}
             </div>
           </fieldset>
         </div>

@@ -32,6 +32,7 @@ export interface BackendConfig {
   tapin: {
     enabled: boolean;
     baseUrl: string;
+    v4BaseUrl: string;
     publicBaseUrl: string;
     authorization?: string;
     shopId?: string;
@@ -275,6 +276,7 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     tapin: Object.freeze({
       enabled: tapinEnabled,
       baseUrl: tapinBaseUrl + '/api/v2/public/',
+      v4BaseUrl: tapinBaseUrl + '/api/v4/',
       publicBaseUrl: tapinPublicBaseUrl + '/api/v1/public/',
       ...(tapinAuthorization ? { authorization: tapinAuthorization } : {}),
       ...(tapinShopId ? { shopId: tapinShopId } : {}),

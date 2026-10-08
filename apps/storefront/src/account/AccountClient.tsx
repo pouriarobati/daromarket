@@ -486,6 +486,8 @@ export function AccountPage() {
                 addressLine1: text(form, 'addressLine1'),
                 addressLine2: text(form, 'addressLine2') || null,
                 postalCode: text(form, 'postalCode') || null,
+                latitude: null,
+                longitude: null,
                 isDefault: form.get('isDefault') === 'on',
               }),
             })

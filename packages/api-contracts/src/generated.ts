@@ -5319,6 +5319,8 @@ export interface components {
             addressLine1: string;
             addressLine2: string | null;
             postalCode: string | null;
+            latitude: number | null;
+            longitude: number | null;
         };
         CheckoutQuoteLineView: {
             /** Format: uuid */
@@ -5369,6 +5371,8 @@ export interface components {
             postalCode: string;
             provinceId: string;
             cityId: string;
+            latitude: number | null;
+            longitude: number | null;
         };
         CheckoutAttemptView: {
             /** Format: uuid */
@@ -5520,6 +5524,8 @@ export interface components {
             isDefault: boolean;
             provinceId: string;
             cityId: string;
+            latitude: number | null;
+            longitude: number | null;
         };
         CustomerAddressView: {
             /** Format: uuid */
@@ -5534,6 +5540,8 @@ export interface components {
             addressLine2: string | null;
             postalCode: string | null;
             isDefault: boolean;
+            latitude: number | null;
+            longitude: number | null;
         };
         CustomerAddressPage: {
             items: components["schemas"]["CustomerAddressView"][];
@@ -5630,6 +5638,16 @@ export interface components {
             tapinPayType: (0 | 1 | 2 | 3) | null;
             tapinEmployeeCode: number | null;
             tapinKioskId: number | null;
+            providerCode: "tapin" | null;
+            providerServiceCode: ("post" | "tipax") | null;
+            tipaxProductTypeId: (1 | 2 | 3 | 4) | null;
+            tipaxPaymentType: (10 | 20) | null;
+            tipaxServiceType: (2 | 7) | null;
+            tipaxDeliveryType: (10 | 20) | null;
+            tipaxPickupType: (10 | 20) | null;
+            tipaxRegisterType: (0 | 2) | null;
+            tipaxPackageWeightG: number | null;
+            tipaxEnableLabelPrivacy: boolean | null;
         };
         ShippingRulePage: {
             items: components["schemas"]["ShippingRuleView"][];
@@ -5660,6 +5678,16 @@ export interface components {
             tapinPayType: (0 | 1 | 2 | 3) | null;
             tapinEmployeeCode: number | null;
             tapinKioskId: number | null;
+            providerCode: "tapin" | null;
+            providerServiceCode: ("post" | "tipax") | null;
+            tipaxProductTypeId: (1 | 2 | 3 | 4) | null;
+            tipaxPaymentType: (10 | 20) | null;
+            tipaxServiceType: (2 | 7) | null;
+            tipaxDeliveryType: (10 | 20) | null;
+            tipaxPickupType: (10 | 20) | null;
+            tipaxRegisterType: (0 | 2) | null;
+            tipaxPackageWeightG: number | null;
+            tipaxEnableLabelPrivacy: boolean | null;
         };
         ShipmentView: {
             /** Format: uuid */

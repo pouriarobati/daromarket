@@ -192,6 +192,8 @@ await test('sale channel policy resolves hierarchy and enforces cart without del
             addressLine1: 'Integration address',
             addressLine2: null,
             postalCode: '1234567890',
+            latitude: null,
+            longitude: null,
           }),
           (error: unknown) =>
             error instanceof DomainError &&

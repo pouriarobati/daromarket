@@ -89,6 +89,7 @@ export function registerCommerce(
     config.tapin.enabled && config.tapin.authorization && config.tapin.shopId
       ? new TapinClient({
           baseUrl: config.tapin.baseUrl,
+          v4BaseUrl: config.tapin.v4BaseUrl,
           publicBaseUrl: config.tapin.publicBaseUrl,
           authorization: config.tapin.authorization,
           shopId: config.tapin.shopId,

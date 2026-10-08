@@ -67,6 +67,22 @@ function email(value: string | null | undefined): string | null {
   return text.toLowerCase();
 }
 
+function coordinatePair(latitude: number | null, longitude: number | null) {
+  if (latitude === null && longitude === null) return { latitude: null, longitude: null };
+  if (
+    latitude === null ||
+    longitude === null ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  )
+    throw new DomainError('ValidationError', { field: 'coordinates' });
+  return { latitude, longitude };
+}
+
 function fingerprint(value: unknown): string {
   return createHash('sha256').update(canonicalJson(value)).digest('base64url');
 }
@@ -79,20 +95,41 @@ export interface ShippingSelectionSnapshot {
   methodDescription: string | null;
   etaMinDays: number;
   etaMaxDays: number;
-  provider?: {
-    code: 'tapin';
-    costIrr: string;
-    provinceCode: number;
-    cityCode: number;
-    orderType: number;
-    boxId: number;
-    packageWeightG: number;
-    registerType: number;
-    contentType: number;
-    payType: number;
-    employeeCode: number;
-    kioskId: number | null;
-  };
+  provider?:
+    | {
+        code: 'tapin';
+        serviceCode: 'post';
+        costIrr: string;
+        provinceCode: number;
+        cityCode: number;
+        orderType: number;
+        boxId: number;
+        packageWeightG: number;
+        registerType: number;
+        contentType: number;
+        payType: number;
+        employeeCode: number;
+        kioskId: number | null;
+      }
+    | {
+        code: 'tapin';
+        serviceCode: 'tipax';
+        costIrr: string;
+        provinceCode: number;
+        cityCode: number;
+        metadata: {
+          productTypeId: 1 | 2 | 3 | 4;
+          paymentType: 10 | 20;
+          serviceType: 2 | 7;
+          deliveryType: 10 | 20;
+          pickupType: 10 | 20;
+          registerType: 0 | 2;
+          packageWeightG: number;
+          enableLabelPrivacy: boolean;
+          latitude: number;
+          longitude: number;
+        };
+      };
 }
 
 export async function resolveCheckoutDelivery(
@@ -145,6 +182,9 @@ export async function resolveCheckoutDelivery(
   const now = (await sql<{ value: Date }>`select transaction_timestamp() value`.execute(tx))
     .rows[0]!.value;
   const expiresAt = new Date(now.getTime() + quoteTtlMinutes * 60 * 1000);
+  const provider = selection?.provider ?? null;
+  const postProvider = provider?.serviceCode === 'post' ? provider : null;
+  const tipaxMetadata = provider?.serviceCode === 'tipax' ? provider.metadata : null;
 
   await sql`
     insert into checkout_quote(
@@ -152,23 +192,24 @@ export async function resolveCheckoutDelivery(
       shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,
       shipping_rate_id,shipping_method_code,shipping_method_name,shipping_method_description,
       shipping_eta_min_days,shipping_eta_max_days,
-      shipping_provider_code,shipping_provider_cost_irr,shipping_provider_province_code,
-      shipping_provider_city_code,shipping_provider_order_type,shipping_provider_box_id,
-      shipping_provider_package_weight_g,shipping_provider_register_type,
+      shipping_provider_code,shipping_provider_service_code,shipping_provider_cost_irr,
+      shipping_provider_province_code,shipping_provider_city_code,shipping_provider_order_type,
+      shipping_provider_box_id,shipping_provider_package_weight_g,shipping_provider_register_type,
       shipping_provider_content_type,shipping_provider_pay_type,shipping_provider_employee_code,
-      shipping_provider_kiosk_id,policy_version,evaluated_at,expires_at
+      shipping_provider_kiosk_id,shipping_provider_metadata,policy_version,evaluated_at,expires_at
     ) values(
       ${quoteId},${attempt.id},${current.cart_id},${current.cart_version},'ready',
       ${subtotal.toString()},${discount.toString()},${shipping.toString()},${tax.toString()},
       ${total.toString()},${current.quote_fingerprint},${current.address_fingerprint},
       ${selection?.rateId ?? null},${selection?.methodCode ?? null},${selection?.methodName ?? null},
       ${selection?.methodDescription ?? null},${selection?.etaMinDays ?? null},${selection?.etaMaxDays ?? null},
-      ${selection?.provider?.code ?? null},${selection?.provider?.costIrr ?? null},
-      ${selection?.provider?.provinceCode ?? null},${selection?.provider?.cityCode ?? null},
-      ${selection?.provider?.orderType ?? null},${selection?.provider?.boxId ?? null},
-      ${selection?.provider?.packageWeightG ?? null},${selection?.provider?.registerType ?? null},
-      ${selection?.provider?.contentType ?? null},${selection?.provider?.payType ?? null},
-      ${selection?.provider?.employeeCode ?? null},${selection?.provider?.kioskId ?? null},
+      ${provider?.code ?? null},${provider?.serviceCode ?? null},${provider?.costIrr ?? null},
+      ${provider?.provinceCode ?? null},${provider?.cityCode ?? null},
+      ${postProvider?.orderType ?? null},${postProvider?.boxId ?? null},
+      ${postProvider?.packageWeightG ?? null},${postProvider?.registerType ?? null},
+      ${postProvider?.contentType ?? null},${postProvider?.payType ?? null},
+      ${postProvider?.employeeCode ?? null},${postProvider?.kioskId ?? null},
+      ${tipaxMetadata ? JSON.stringify(tipaxMetadata) : null}::jsonb,
       'checkout-quote-v1',${now},${expiresAt}
     )
   `.execute(tx);
@@ -252,6 +293,7 @@ export async function startCheckout(
   const guestEmail = email(input.email);
 
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
+  const coordinates = coordinatePair(input.latitude, input.longitude);
   const address = {
     provinceId: location.provinceId,
     cityId: location.cityId,
@@ -265,6 +307,8 @@ export async function startCheckout(
         : (() => {
             throw new DomainError('ValidationError', { field: 'postalCode' });
           })(),
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude,
   };
   const addressFingerprint = fingerprint(address);
   const existing = (
@@ -280,11 +324,11 @@ export async function startCheckout(
   ).toISOString();
   await sql`insert into checkout_attempt(
     id,cart_id,cart_version,customer_id,guest_name,guest_phone,guest_email,
-    province,city,province_id,city_id,address_line1,address_line2,postal_code,quote_id
+    province,city,province_id,city_id,address_line1,address_line2,postal_code,latitude,longitude,quote_id
   ) values(
     ${attemptId},${locked.id},${locked.version},${customerId},${guestName},${guestPhone},${guestEmail},
     ${address.province},${address.city},${address.provinceId},${address.cityId},${address.addressLine1},${address.addressLine2},
-    ${address.postalCode},${quoteId}
+    ${address.postalCode},${address.latitude},${address.longitude},${quoteId}
   )`.execute(tx);
 
   await sql`insert into checkout_quote(
@@ -331,6 +375,8 @@ export type OrderCheckoutAttempt = {
   addressLine1: string;
   addressLine2: string | null;
   postalCode: string | null;
+  latitude: number | null;
+  longitude: number | null;
   quoteId: string;
 };
 
@@ -350,6 +396,7 @@ export type OrderCheckoutQuote = {
   shippingEtaMinDays: number | null;
   shippingEtaMaxDays: number | null;
   shippingProviderCode: string | null;
+  shippingProviderServiceCode: string | null;
   shippingProviderCostIrr: string | null;
   shippingProviderProvinceCode: number | null;
   shippingProviderCityCode: number | null;
@@ -361,6 +408,7 @@ export type OrderCheckoutQuote = {
   shippingProviderPayType: number | null;
   shippingProviderEmployeeCode: number | null;
   shippingProviderKioskId: number | null;
+  shippingProviderMetadata: unknown | null;
 };
 
 export type OrderCheckoutLine = {
@@ -395,8 +443,10 @@ export async function lockOrderCheckoutAttempt(
       address_line1: string;
       address_line2: string | null;
       postal_code: string | null;
+      latitude: number | null;
+      longitude: number | null;
       quote_id: string;
-    }>`select id,version::text,state,cart_id,customer_id,guest_name,guest_phone,guest_email,province,city,address_line1,address_line2,postal_code,quote_id from checkout_attempt where id=${attemptId} and cart_id=${cartId} for update`.execute(
+    }>`select id,version::text,state,cart_id,customer_id,guest_name,guest_phone,guest_email,province,city,address_line1,address_line2,postal_code,latitude,longitude,quote_id from checkout_attempt where id=${attemptId} and cart_id=${cartId} for update`.execute(
       tx,
     )
   ).rows[0];
@@ -415,6 +465,8 @@ export async function lockOrderCheckoutAttempt(
     addressLine1: row.address_line1,
     addressLine2: row.address_line2,
     postalCode: row.postal_code,
+    latitude: row.latitude,
+    longitude: row.longitude,
     quoteId: row.quote_id,
   };
 }
@@ -440,6 +492,7 @@ export async function getOrderCheckoutQuote(
       shipping_eta_min_days: number | null;
       shipping_eta_max_days: number | null;
       shipping_provider_code: string | null;
+      shipping_provider_service_code: string | null;
       shipping_provider_cost_irr: string | null;
       shipping_provider_province_code: number | null;
       shipping_provider_city_code: number | null;
@@ -451,15 +504,16 @@ export async function getOrderCheckoutQuote(
       shipping_provider_pay_type: number | null;
       shipping_provider_employee_code: number | null;
       shipping_provider_kiosk_id: number | null;
+      shipping_provider_metadata: unknown | null;
     }>`select
       id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,
       total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,
       shipping_method_description,shipping_eta_min_days,shipping_eta_max_days,
-      shipping_provider_code,shipping_provider_cost_irr::text,shipping_provider_province_code,
-      shipping_provider_city_code,shipping_provider_order_type,shipping_provider_box_id,
+      shipping_provider_code,shipping_provider_service_code,shipping_provider_cost_irr::text,
+      shipping_provider_province_code,shipping_provider_city_code,shipping_provider_order_type,shipping_provider_box_id,
       shipping_provider_package_weight_g,shipping_provider_register_type,
       shipping_provider_content_type,shipping_provider_pay_type,shipping_provider_employee_code,
-      shipping_provider_kiosk_id
+      shipping_provider_kiosk_id,shipping_provider_metadata
       from checkout_quote where id=${quoteId}`.execute(tx)
   ).rows[0];
   if (!row) throw new DomainError('ResourceNotFound');
@@ -479,6 +533,7 @@ export async function getOrderCheckoutQuote(
     shippingEtaMinDays: row.shipping_eta_min_days,
     shippingEtaMaxDays: row.shipping_eta_max_days,
     shippingProviderCode: row.shipping_provider_code,
+    shippingProviderServiceCode: row.shipping_provider_service_code,
     shippingProviderCostIrr: row.shipping_provider_cost_irr,
     shippingProviderProvinceCode: row.shipping_provider_province_code,
     shippingProviderCityCode: row.shipping_provider_city_code,
@@ -490,6 +545,7 @@ export async function getOrderCheckoutQuote(
     shippingProviderPayType: row.shipping_provider_pay_type,
     shippingProviderEmployeeCode: row.shipping_provider_employee_code,
     shippingProviderKioskId: row.shipping_provider_kiosk_id,
+    shippingProviderMetadata: row.shipping_provider_metadata,
   };
 }
 
@@ -553,6 +609,8 @@ type AttemptRow = {
   address_line1: string;
   address_line2: string | null;
   postal_code: string | null;
+  latitude: number | null;
+  longitude: number | null;
   quote_id: string;
 };
 
@@ -639,7 +697,7 @@ export async function getCheckout(
   const attempt = (
     await sql<AttemptRow>`select id,version::text,state,cart_id,cart_version::text,
       guest_name,guest_phone,guest_email,province,city,address_line1,address_line2,
-      postal_code,quote_id from checkout_attempt
+      postal_code,latitude,longitude,quote_id from checkout_attempt
       where id=${attemptId} and cart_id=${owned.id}`.execute(tx)
   ).rows[0];
   if (!attempt) throw new DomainError('ResourceNotFound');
@@ -693,6 +751,8 @@ export async function getCheckout(
       addressLine1: attempt.address_line1,
       addressLine2: attempt.address_line2,
       postalCode: attempt.postal_code,
+      latitude: attempt.latitude,
+      longitude: attempt.longitude,
     },
     quote: {
       id: quote.id,

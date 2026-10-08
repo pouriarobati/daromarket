@@ -139,6 +139,8 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
         addressLine1: 'خیابان تست',
         addressLine2: null,
         postalCode: '1234567890',
+        latitude: null,
+        longitude: null,
         isDefault: true,
       }),
     );

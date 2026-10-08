@@ -417,8 +417,26 @@ type AddressRow = {
   address_line1: string;
   address_line2: string | null;
   postal_code: string | null;
+  latitude: number | null;
+  longitude: number | null;
   is_default: boolean;
 };
+
+function addressCoordinates(latitude: number | null, longitude: number | null) {
+  if (latitude === null && longitude === null) return { latitude: null, longitude: null };
+  if (
+    latitude === null ||
+    longitude === null ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  )
+    throw new DomainError('ValidationError', { field: 'coordinates' });
+  return { latitude, longitude };
+}
 
 function addressView(row: AddressRow): Schemas['CustomerAddressView'] {
   return {
@@ -432,6 +450,8 @@ function addressView(row: AddressRow): Schemas['CustomerAddressView'] {
     addressLine1: row.address_line1,
     addressLine2: row.address_line2,
     postalCode: row.postal_code,
+    latitude: row.latitude,
+    longitude: row.longitude,
     isDefault: row.is_default,
   };
 }
@@ -440,7 +460,7 @@ export async function listAddresses(tx: TransactionContext, customerId: string) 
   const rows = (
     await sql<AddressRow>`
       select id,version::text,label,recipient_name,recipient_phone,province,city,
-        address_line1,address_line2,postal_code,is_default
+        address_line1,address_line2,postal_code,latitude,longitude,is_default
       from customer_address
       where customer_id=${customerId} and archived_at is null
       order by is_default desc,created_at desc,id desc
@@ -456,6 +476,7 @@ export async function createAddress(
 ): Promise<Schemas['CustomerAddressView']> {
   const phone = normalizeIranMobile(input.recipientPhone);
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
+  const coordinates = addressCoordinates(input.latitude, input.longitude);
   if (input.isDefault)
     await sql`update customer_address set is_default=false,version=version+1,updated_at=now()
       where customer_id=${customerId} and archived_at is null and is_default`.execute(tx);
@@ -464,14 +485,15 @@ export async function createAddress(
     await sql<AddressRow>`
       insert into customer_address(
         id,customer_id,label,recipient_name,recipient_phone,province,city,province_id,city_id,
-        address_line1,address_line2,postal_code,is_default
+        address_line1,address_line2,postal_code,latitude,longitude,is_default
       ) values(
         ${id},${customerId},${input.label ?? null},${input.recipientName.trim()},${phone},
         ${location.provinceName},${location.cityName},${location.provinceId},${location.cityId},${input.addressLine1.trim()},
-        ${input.addressLine2?.trim() || null},${input.postalCode?.trim() || null},${input.isDefault}
+        ${input.addressLine2?.trim() || null},${input.postalCode?.trim() || null},
+        ${coordinates.latitude},${coordinates.longitude},${input.isDefault}
       )
       returning id,version::text,label,recipient_name,recipient_phone,province,city,
-        address_line1,address_line2,postal_code,is_default
+        address_line1,address_line2,postal_code,latitude,longitude,is_default
     `.execute(tx)
   ).rows[0]!;
   return addressView(row);
@@ -499,6 +521,7 @@ export async function updateAddress(
     );
   const phone = normalizeIranMobile(input.recipientPhone);
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
+  const coordinates = addressCoordinates(input.latitude, input.longitude);
   const row = (
     await sql<AddressRow>`
       update customer_address set label=${input.label ?? null},
@@ -506,11 +529,11 @@ export async function updateAddress(
         province=${location.provinceName},city=${location.cityName},
         province_id=${location.provinceId},city_id=${location.cityId},
         address_line1=${input.addressLine1.trim()},address_line2=${input.addressLine2?.trim() || null},
-        postal_code=${input.postalCode?.trim() || null},is_default=${input.isDefault},
-        version=version+1,updated_at=now()
+        postal_code=${input.postalCode?.trim() || null},latitude=${coordinates.latitude},
+        longitude=${coordinates.longitude},is_default=${input.isDefault},version=version+1,updated_at=now()
       where id=${id}
       returning id,version::text,label,recipient_name,recipient_phone,province,city,
-        address_line1,address_line2,postal_code,is_default
+        address_line1,address_line2,postal_code,latitude,longitude,is_default
     `.execute(tx)
   ).rows[0]!;
   return addressView(row);

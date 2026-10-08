@@ -7,6 +7,7 @@ type TapinEnvelope<T> = {
 
 export type TapinClientConfig = {
   baseUrl: string;
+  v4BaseUrl: string;
   publicBaseUrl: string;
   authorization: string;
   shopId: string;
@@ -48,6 +49,37 @@ export type TapinPrice = {
   totalSendPriceIrr: string;
   totalServicePriceIrr: string;
   totalWeightG: number;
+};
+
+export type TipaxMethodConfig = {
+  productTypeId: 1 | 2 | 3 | 4;
+  paymentType: 10 | 20;
+  serviceType: 2 | 7;
+  deliveryType: 10 | 20;
+  pickupType: 10 | 20;
+  registerType: 0 | 2;
+  packageWeightG: number;
+  enableLabelPrivacy: boolean;
+};
+
+export type TipaxPrice = {
+  totalPriceIrr: string;
+  totalSendPriceIrr: string;
+  totalPanelPriceIrr: string;
+  totalWeightG: number;
+};
+
+export type TipaxRegistration = {
+  orderId: string;
+  barcode: string;
+  status: number;
+};
+
+export type TipaxStatus = {
+  orderId: string;
+  manualId: string;
+  barcode: string;
+  status: number;
 };
 
 export type TapinRegistration = {
@@ -121,6 +153,25 @@ function jsonInteger(value: string, field: string): number {
   return number;
 }
 
+function tipaxWeight(products: TapinProduct[], packageWeightG: number): number {
+  const total = parcelWeightGrams(products, packageWeightG);
+  if (total > 6000) throw new TapinError('Rejected');
+  return Math.max(1000, total);
+}
+
+function tipaxProducts(
+  products: TapinProduct[],
+  includeTitle: boolean,
+): Array<Record<string, unknown>> {
+  return products.map((product) => ({
+    discount_per_count: jsonInteger(product.discountIrr, 'discount'),
+    amount_per_count: jsonInteger(product.priceIrr, 'price'),
+    weight_per_count: product.weightG,
+    count: product.count,
+    ...(includeTitle ? { title: product.title } : {}),
+  }));
+}
+
 function recipientParts(name: string): { firstName: string; lastName: string } {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) throw new Error('Tapin recipient name is required');
@@ -163,6 +214,7 @@ export class TapinClient {
     path: string,
     init: RequestInit,
     authenticated: boolean,
+    successStatuses: readonly number[] = [200],
   ): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set('accept', 'application/json');
@@ -187,7 +239,8 @@ export class TapinClient {
       throw new TapinError('InvalidResponse');
     }
     const providerStatus = payload.returns?.status;
-    if (providerStatus !== 200) throw new TapinError('Rejected', providerStatus);
+    if (providerStatus === undefined || !successStatuses.includes(providerStatus))
+      throw new TapinError('Rejected', providerStatus);
     if (payload.entries === undefined) throw new TapinError('InvalidResponse');
     return payload.entries;
   }
@@ -198,6 +251,16 @@ export class TapinClient {
       path,
       { method: 'POST', body: JSON.stringify(body) },
       true,
+    );
+  }
+
+  private postV4<T>(path: string, body: Record<string, unknown>): Promise<T> {
+    return this.request<T>(
+      this.config.v4BaseUrl,
+      path,
+      { method: 'POST', body: JSON.stringify(body) },
+      true,
+      [20, 21],
     );
   }
 
@@ -289,6 +352,120 @@ export class TapinClient {
       totalServicePriceIrr: money(entries['total_service_price']),
       totalWeightG: safeInteger(entries['total_weight']),
     };
+  }
+
+  async checkTipaxPrice(input: {
+    method: TipaxMethodConfig;
+    products: TapinProduct[];
+    provinceCode: number;
+    cityCode: number;
+  }): Promise<TipaxPrice> {
+    const totalWeightG = tipaxWeight(input.products, input.method.packageWeightG);
+    const entries = await this.postV4<Record<string, unknown>>(
+      'tipax/public/user/order/check-price/',
+      {
+        shop_id: this.config.shopId,
+        receiver_province_id: input.provinceCode,
+        receiver_city_id: input.cityCode,
+        product_type_id: input.method.productTypeId,
+        packing_type_id: 2,
+        payment_type: input.method.paymentType,
+        service_type: input.method.serviceType,
+        delivery_type: input.method.deliveryType,
+        pickup_type: input.method.pickupType,
+        products: tipaxProducts(input.products, false),
+        length: 5,
+        width: 5,
+        height: 5,
+        package_weight: input.method.packageWeightG,
+      },
+    );
+    return {
+      totalPriceIrr: money(entries['total_receive_price']),
+      totalSendPriceIrr: money(entries['total_send_price']),
+      totalPanelPriceIrr: money(entries['total_panel_price']),
+      totalWeightG: safeInteger(entries['total_weight'] ?? totalWeightG),
+    };
+  }
+
+  async registerTipaxOrder(input: {
+    manualId: string;
+    receiver: TapinReceiver;
+    latitude: number;
+    longitude: number;
+    method: TipaxMethodConfig;
+    products: TapinProduct[];
+    provinceCode: number;
+    cityCode: number;
+  }): Promise<TipaxRegistration> {
+    tipaxWeight(input.products, input.method.packageWeightG);
+    const entries = await this.postV4<Record<string, unknown>>(
+      'tipax/public/user/order/register/',
+      {
+        shop_id: this.config.shopId,
+        receiver_province_id: input.provinceCode,
+        receiver_city_id: input.cityCode,
+        receiver_first_name: input.receiver.firstName,
+        receiver_last_name: input.receiver.lastName,
+        receiver_mobile: input.receiver.mobile,
+        receiver_address: input.receiver.address,
+        receiver_plaque: '-',
+        receiver_unit: '-',
+        receiver_floor: '-',
+        receiver_postal_code: input.receiver.postalCode,
+        receiver_lat: input.latitude,
+        receiver_long: input.longitude,
+        product_type_id: input.method.productTypeId,
+        packing_type_id: 2,
+        payment_type: input.method.paymentType,
+        service_type: input.method.serviceType,
+        delivery_type: input.method.deliveryType,
+        pickup_type: input.method.pickupType,
+        enable_label_privacy: input.method.enableLabelPrivacy,
+        products: tipaxProducts(input.products, true),
+        register_type: input.method.registerType,
+        manual_id: input.manualId,
+        package_weight: input.method.packageWeightG,
+        length: 5,
+        width: 5,
+        height: 5,
+      },
+    );
+    const orderId = entries['uuid'];
+    const barcode = entries['contract_code'];
+    if (typeof orderId !== 'string' || typeof barcode !== 'string')
+      throw new TapinError('InvalidResponse');
+    return { orderId, barcode, status: safeInteger(entries['status']) };
+  }
+
+  async bulkTipaxStatus(
+    items: Array<{ manualId: string; barcode: string | null }>,
+  ): Promise<TipaxStatus[]> {
+    if (!items.length) return [];
+    const entries = await this.postV4<Record<string, unknown>>(
+      'tipax/public/user/order/get-status/bulk/',
+      {
+        shop_id: this.config.shopId,
+        manual_ids: items.map((item) => item.manualId),
+        barcodes: items.flatMap((item) => (item.barcode ? [item.barcode] : [])),
+      },
+    );
+    const list = entries['list'];
+    if (!Array.isArray(list)) throw new TapinError('InvalidResponse');
+    return list.map((item) => {
+      if (!item || typeof item !== 'object') throw new TapinError('InvalidResponse');
+      const row = item as Record<string, unknown>;
+      const orderId = row['uuid'];
+      const manualId = row['manual_id'];
+      const barcode = row['contract_code'];
+      if (
+        typeof orderId !== 'string' ||
+        typeof manualId !== 'string' ||
+        typeof barcode !== 'string'
+      )
+        throw new TapinError('InvalidResponse');
+      return { orderId, manualId, barcode, status: safeInteger(row['status']) };
+    });
   }
 
   async registerOrder(input: {

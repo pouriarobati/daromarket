@@ -37,6 +37,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [serviceBusy, setServiceBusy] = useState('');
   const [editing, setEditing] = useState<Rule | null>(null);
   const [pricingMode, setPricingMode] = useState<'static' | 'provider'>('static');
+  const [providerServiceCode, setProviderServiceCode] = useState<'post' | 'tipax'>('post');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canWrite = capabilities.includes('order.transition');
@@ -104,6 +105,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             onClick={() => {
               setEditing(null);
               setPricingMode('static');
+              setProviderServiceCode('post');
             }}
           >
             افزودن روش جدید
@@ -228,33 +230,73 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   freeOverIrr,
                   status: formText(form, 'status') as 'active' | 'inactive',
                   pricingMode,
+                  providerCode: pricingMode === 'provider' ? 'tapin' : null,
+                  providerServiceCode: pricingMode === 'provider' ? providerServiceCode : null,
                   tapinOrderType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinOrderType')) as 0 | 1 | 3)
                       : null,
                   tapinBoxId:
-                    pricingMode === 'provider' ? Number(formText(form, 'tapinBoxId')) : null,
+                    pricingMode === 'provider' && providerServiceCode === 'post'
+                      ? Number(formText(form, 'tapinBoxId'))
+                      : null,
                   tapinPackageWeightG:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? Number(formText(form, 'tapinPackageWeightG'))
                       : null,
                   tapinRegisterType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinRegisterType')) as 0 | 1 | 2)
                       : null,
                   tapinContentType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinContentType')) as 1 | 2 | 3 | 4)
                       : null,
                   tapinPayType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinPayType')) as 0 | 1 | 2 | 3)
                       : null,
                   tapinEmployeeCode:
-                    pricingMode === 'provider' ? Number(formText(form, 'tapinEmployeeCode')) : null,
+                    pricingMode === 'provider' && providerServiceCode === 'post'
+                      ? Number(formText(form, 'tapinEmployeeCode'))
+                      : null,
                   tapinKioskId:
-                    pricingMode === 'provider' && formText(form, 'tapinKioskId')
+                    pricingMode === 'provider' &&
+                    providerServiceCode === 'post' &&
+                    formText(form, 'tapinKioskId')
                       ? Number(formText(form, 'tapinKioskId'))
+                      : null,
+                  tipaxProductTypeId:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxProductTypeId')) as 1 | 2 | 3 | 4)
+                      : null,
+                  tipaxPaymentType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxPaymentType')) as 10 | 20)
+                      : null,
+                  tipaxServiceType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxServiceType')) as 2 | 7)
+                      : null,
+                  tipaxDeliveryType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxDeliveryType')) as 10 | 20)
+                      : null,
+                  tipaxPickupType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxPickupType')) as 10 | 20)
+                      : null,
+                  tipaxRegisterType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? (Number(formText(form, 'tipaxRegisterType')) as 0 | 2)
+                      : null,
+                  tipaxPackageWeightG:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxPackageWeightG'))
+                      : null,
+                  tipaxEnableLabelPrivacy:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? form.get('tipaxEnableLabelPrivacy') === 'on'
                       : null,
                 },
               });
@@ -263,6 +305,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               await load();
               setEditing(null);
               setPricingMode('static');
+              setProviderServiceCode('post');
               formElement.reset();
               setMessage(wasEditing ? 'روش ارسال به‌روزرسانی شد.' : 'روش ارسال ذخیره شد.');
             })().catch((reason: unknown) => {
@@ -358,9 +401,24 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                 onChange={(event) => setPricingMode(event.target.value as 'static' | 'provider')}
               >
                 <option value="static">هزینه ثابت از پنل</option>
-                <option value="provider">پست Tapin — استعلام آنلاین</option>
+                <option value="provider">استعلام آنلاین از سرویس حمل‌ونقل</option>
               </select>
             </label>
+            {pricingMode === 'provider' && (
+              <label>
+                سرویس حمل‌ونقل
+                <select
+                  name="providerServiceCode"
+                  value={providerServiceCode}
+                  onChange={(event) =>
+                    setProviderServiceCode(event.target.value as 'post' | 'tipax')
+                  }
+                >
+                  <option value="post">پست از طریق Tapin</option>
+                  <option value="tipax">تیپاکس از طریق Tapin</option>
+                </select>
+              </label>
+            )}
             <label>
               هزینه ثابت (تومان)
               <input
@@ -370,7 +428,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                 inputMode="numeric"
                 pattern="[0-9]+"
                 defaultValue={tomanInput(editing?.amountIrr)}
-                placeholder={pricingMode === 'provider' ? 'از سرویس پست Tapin استعلام می‌شود' : ''}
+                placeholder={pricingMode === 'provider' ? 'از سرویس انتخاب‌شده استعلام می‌شود' : ''}
               />
             </label>
             <label>
@@ -421,7 +479,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             </label>
           </div>
 
-          {pricingMode === 'provider' && (
+          {pricingMode === 'provider' && providerServiceCode === 'post' && (
             <fieldset className="shipping-admin__provider">
               <legend>تنظیمات پست Tapin</legend>
               <p>
@@ -521,6 +579,105 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             </fieldset>
           )}
 
+          {pricingMode === 'provider' && providerServiceCode === 'tipax' && (
+            <fieldset className="shipping-admin__provider">
+              <legend>تنظیمات تیپاکس Tapin</legend>
+              <p>
+                تیپاکس با API v4 Tapin استعلام و ثبت می‌شود. وزن نهایی بسته باید بین ۱ تا ۶ کیلوگرم
+                باشد؛ ابعاد پایه ۵×۵×۵ سانتی‌متر ارسال می‌شود.
+              </p>
+              <div className="form-grid">
+                <label>
+                  نوع کالا
+                  <select
+                    name="tipaxProductTypeId"
+                    required
+                    defaultValue={String(editing?.tipaxProductTypeId ?? 1)}
+                  >
+                    <option value="1">کالای عمومی / بسته</option>
+                    <option value="2">اسناد بانکی / نامه</option>
+                    <option value="3">عمومی / نامه</option>
+                    <option value="4">مایعات یا شکستنی / بسته</option>
+                  </select>
+                </label>
+                <label>
+                  نوع پرداخت
+                  <select
+                    name="tipaxPaymentType"
+                    required
+                    defaultValue={String(editing?.tipaxPaymentType ?? 10)}
+                  >
+                    <option value="10">آنلاین / نقدی</option>
+                    <option value="20">پس‌کرایه</option>
+                  </select>
+                </label>
+                <label>
+                  نوع سرویس
+                  <select
+                    name="tipaxServiceType"
+                    required
+                    defaultValue={String(editing?.tipaxServiceType ?? 2)}
+                  >
+                    <option value="2">بین‌شهری</option>
+                    <option value="7">درون‌شهری</option>
+                  </select>
+                </label>
+                <label>
+                  تحویل مرسوله
+                  <select
+                    name="tipaxDeliveryType"
+                    required
+                    defaultValue={String(editing?.tipaxDeliveryType ?? 10)}
+                  >
+                    <option value="10">در محل گیرنده</option>
+                    <option value="20">در نمایندگی</option>
+                  </select>
+                </label>
+                <label>
+                  جمع‌آوری مرسوله
+                  <select
+                    name="tipaxPickupType"
+                    required
+                    defaultValue={String(editing?.tipaxPickupType ?? 10)}
+                  >
+                    <option value="10">از محل فرستنده</option>
+                    <option value="20">تحویل به نمایندگی</option>
+                  </select>
+                </label>
+                <label>
+                  حالت ثبت
+                  <select
+                    name="tipaxRegisterType"
+                    required
+                    defaultValue={String(editing?.tipaxRegisterType ?? 2)}
+                  >
+                    <option value="2">آماده ارسال</option>
+                    <option value="0">تحت بررسی</option>
+                  </select>
+                </label>
+                <label>
+                  وزن بسته‌بندی (گرم)
+                  <input
+                    name="tipaxPackageWeightG"
+                    type="number"
+                    min={0}
+                    max={5000}
+                    required
+                    defaultValue={editing?.tipaxPackageWeightG ?? 0}
+                  />
+                </label>
+                <label className="shipping-admin__tracking">
+                  <input
+                    name="tipaxEnableLabelPrivacy"
+                    type="checkbox"
+                    defaultChecked={editing?.tipaxEnableLabelPrivacy ?? false}
+                  />
+                  مخفی‌سازی اطلاعات حساس روی لیبل
+                </label>
+              </div>
+            </fieldset>
+          )}
+
           <label className="shipping-admin__description">
             توضیحات قابل نمایش به کاربر
             <textarea
@@ -595,7 +752,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   <td>
                     {rule.pricingMode === 'provider' ? (
                       <>
-                        <strong>پست Tapin</strong>
+                        <strong>
+                          {rule.providerServiceCode === 'tipax' ? 'تیپاکس Tapin' : 'پست Tapin'}
+                        </strong>
                         <small>استعلام قیمت لحظه‌ای در Checkout</small>
                       </>
                     ) : (
@@ -617,6 +776,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                         onClick={() => {
                           setEditing(rule);
                           setPricingMode(rule.pricingMode);
+                          setProviderServiceCode(rule.providerServiceCode ?? 'post');
                           setError('');
                           setMessage('');
                           window.scrollTo({ top: 0, behavior: 'smooth' });

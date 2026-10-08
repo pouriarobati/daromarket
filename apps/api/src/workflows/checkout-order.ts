@@ -14,6 +14,67 @@ function orderNumber(now: Date): string {
   return 'DM-' + date + '-' + randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase();
 }
 
+function tipaxSnapshot(value: unknown): {
+  productTypeId: 1 | 2 | 3 | 4;
+  paymentType: 10 | 20;
+  serviceType: 2 | 7;
+  deliveryType: 10 | 20;
+  pickupType: 10 | 20;
+  registerType: 0 | 2;
+  packageWeightG: number;
+  enableLabelPrivacy: boolean;
+  latitude: number;
+  longitude: number;
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+  const record = value as Record<string, unknown>;
+  const productTypeId = record['productTypeId'];
+  const paymentType = record['paymentType'];
+  const serviceType = record['serviceType'];
+  const deliveryType = record['deliveryType'];
+  const pickupType = record['pickupType'];
+  const registerType = record['registerType'];
+  const packageWeightG = record['packageWeightG'];
+  const enableLabelPrivacy = record['enableLabelPrivacy'];
+  const latitude = record['latitude'];
+  const longitude = record['longitude'];
+  if (
+    ![1, 2, 3, 4].includes(productTypeId as number) ||
+    ![10, 20].includes(paymentType as number) ||
+    ![2, 7].includes(serviceType as number) ||
+    ![10, 20].includes(deliveryType as number) ||
+    ![10, 20].includes(pickupType as number) ||
+    ![0, 2].includes(registerType as number) ||
+    typeof packageWeightG !== 'number' ||
+    !Number.isInteger(packageWeightG) ||
+    packageWeightG < 0 ||
+    packageWeightG > 5000 ||
+    typeof enableLabelPrivacy !== 'boolean' ||
+    typeof latitude !== 'number' ||
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    typeof longitude !== 'number' ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  )
+    throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+  return {
+    productTypeId: productTypeId as 1 | 2 | 3 | 4,
+    paymentType: paymentType as 10 | 20,
+    serviceType: serviceType as 2 | 7,
+    deliveryType: deliveryType as 10 | 20,
+    pickupType: pickupType as 10 | 20,
+    registerType: registerType as 0 | 2,
+    packageWeightG,
+    enableLabelPrivacy,
+    latitude,
+    longitude,
+  };
+}
+
 export async function createOrderFromCheckout(
   tx: TransactionContext,
   key: Buffer,
@@ -63,31 +124,49 @@ export async function createOrderFromCheckout(
       quote.shippingProviderCostIrr === null ||
       quote.shippingProviderProvinceCode === null ||
       quote.shippingProviderCityCode === null ||
-      quote.shippingProviderOrderType === null ||
-      quote.shippingProviderBoxId === null ||
-      quote.shippingProviderPackageWeightG === null ||
-      quote.shippingProviderRegisterType === null ||
-      quote.shippingProviderContentType === null ||
-      quote.shippingProviderPayType === null ||
-      quote.shippingProviderEmployeeCode === null
+      (quote.shippingProviderServiceCode !== 'post' &&
+        quote.shippingProviderServiceCode !== 'tipax')
     )
       throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
     if (lines.some((line) => line.shippingWeightG === null))
       throw new DomainError('Conflict', { reasonCode: 'ShippingProductWeightMissing' });
-    shippingProvider = {
-      code: 'tapin',
-      costIrr: quote.shippingProviderCostIrr,
-      provinceCode: quote.shippingProviderProvinceCode,
-      cityCode: quote.shippingProviderCityCode,
-      orderType: quote.shippingProviderOrderType,
-      boxId: quote.shippingProviderBoxId,
-      packageWeightG: quote.shippingProviderPackageWeightG,
-      registerType: quote.shippingProviderRegisterType,
-      contentType: quote.shippingProviderContentType,
-      payType: quote.shippingProviderPayType,
-      employeeCode: quote.shippingProviderEmployeeCode,
-      kioskId: quote.shippingProviderKioskId,
-    };
+
+    if (quote.shippingProviderServiceCode === 'post') {
+      if (
+        quote.shippingProviderOrderType === null ||
+        quote.shippingProviderBoxId === null ||
+        quote.shippingProviderPackageWeightG === null ||
+        quote.shippingProviderRegisterType === null ||
+        quote.shippingProviderContentType === null ||
+        quote.shippingProviderPayType === null ||
+        quote.shippingProviderEmployeeCode === null
+      )
+        throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+      shippingProvider = {
+        code: 'tapin',
+        serviceCode: 'post',
+        costIrr: quote.shippingProviderCostIrr,
+        provinceCode: quote.shippingProviderProvinceCode,
+        cityCode: quote.shippingProviderCityCode,
+        orderType: quote.shippingProviderOrderType,
+        boxId: quote.shippingProviderBoxId,
+        packageWeightG: quote.shippingProviderPackageWeightG,
+        registerType: quote.shippingProviderRegisterType,
+        contentType: quote.shippingProviderContentType,
+        payType: quote.shippingProviderPayType,
+        employeeCode: quote.shippingProviderEmployeeCode,
+        kioskId: quote.shippingProviderKioskId,
+      };
+    } else {
+      shippingProvider = {
+        code: 'tapin',
+        serviceCode: 'tipax',
+        costIrr: quote.shippingProviderCostIrr,
+        provinceCode: quote.shippingProviderProvinceCode,
+        cityCode: quote.shippingProviderCityCode,
+        metadata: tipaxSnapshot(quote.shippingProviderMetadata),
+      };
+    }
   }
 
   const actor = serviceActor('storefront-checkout');
@@ -115,6 +194,8 @@ export async function createOrderFromCheckout(
       addressLine1: attempt.addressLine1,
       addressLine2: attempt.addressLine2,
       postalCode: attempt.postalCode,
+      latitude: attempt.latitude,
+      longitude: attempt.longitude,
       shippingMethodCode: quote.shippingMethodCode,
       shippingMethodName: quote.shippingMethodName,
       shippingMethodDescription: quote.shippingMethodDescription,

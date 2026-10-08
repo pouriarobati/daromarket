@@ -37219,8 +37219,13 @@
           },
           "saleChannelSourceCategoryId": {
             "anyOf": [
-              { "type": "string", "format": "uuid" },
-              { "type": "null" }
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -39501,7 +39506,12 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["product.sale_restricted", "price.unavailable", "inventory.unavailable", "product.in_store_only"]
+              "enum": [
+                "product.sale_restricted",
+                "price.unavailable",
+                "inventory.unavailable",
+                "product.in_store_only"
+              ]
             },
             "maxItems": 3
           },
@@ -46113,9 +46123,37 @@
                 "type": "null"
               }
             ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": ["province", "city", "addressLine1", "addressLine2", "postalCode"]
+        "required": [
+          "province",
+          "city",
+          "addressLine1",
+          "addressLine2",
+          "postalCode",
+          "latitude",
+          "longitude"
+        ]
       },
       "CheckoutQuoteLineView": {
         "type": "object",
@@ -46384,6 +46422,26 @@
           "cityId": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46393,7 +46451,9 @@
           "provinceId",
           "cityId",
           "addressLine1",
-          "postalCode"
+          "postalCode",
+          "latitude",
+          "longitude"
         ]
       },
       "CheckoutAttemptView": {
@@ -47049,6 +47109,26 @@
           "cityId": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -47060,7 +47140,9 @@
           "addressLine1",
           "addressLine2",
           "postalCode",
-          "isDefault"
+          "isDefault",
+          "latitude",
+          "longitude"
         ]
       },
       "CustomerAddressView": {
@@ -47135,6 +47217,26 @@
           },
           "isDefault": {
             "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -47148,7 +47250,9 @@
           "addressLine1",
           "addressLine2",
           "postalCode",
-          "isDefault"
+          "isDefault",
+          "latitude",
+          "longitude"
         ]
       },
       "CustomerAddressPage": {
@@ -47650,6 +47754,116 @@
                 "type": "null"
               }
             ]
+          },
+          "providerCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["tapin"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["post", "tipax"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxProductTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [1, 2, 3, 4]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPaymentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxServiceType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [2, 7]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxDeliveryType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPickupType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxRegisterType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [0, 2]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxEnableLabelPrivacy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -47679,7 +47893,17 @@
           "tapinContentType",
           "tapinPayType",
           "tapinEmployeeCode",
-          "tapinKioskId"
+          "tapinKioskId",
+          "providerCode",
+          "providerServiceCode",
+          "tipaxProductTypeId",
+          "tipaxPaymentType",
+          "tipaxServiceType",
+          "tipaxDeliveryType",
+          "tipaxPickupType",
+          "tipaxRegisterType",
+          "tipaxPackageWeightG",
+          "tipaxEnableLabelPrivacy"
         ]
       },
       "ShippingRulePage": {
@@ -47879,6 +48103,116 @@
                 "type": "null"
               }
             ]
+          },
+          "providerCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["tapin"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["post", "tipax"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxProductTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [1, 2, 3, 4]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPaymentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxServiceType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [2, 7]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxDeliveryType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPickupType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [10, 20]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxRegisterType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [0, 2]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxEnableLabelPrivacy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -47901,7 +48235,17 @@
           "tapinContentType",
           "tapinPayType",
           "tapinEmployeeCode",
-          "tapinKioskId"
+          "tapinKioskId",
+          "providerCode",
+          "providerServiceCode",
+          "tipaxProductTypeId",
+          "tipaxPaymentType",
+          "tipaxServiceType",
+          "tipaxDeliveryType",
+          "tipaxPickupType",
+          "tipaxRegisterType",
+          "tipaxPackageWeightG",
+          "tipaxEnableLabelPrivacy"
         ]
       },
       "ShipmentView": {
