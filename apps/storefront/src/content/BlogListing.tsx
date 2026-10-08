@@ -1,5 +1,5 @@
 import type { components } from '@daromarket/api-client';
-import { ArticleCard } from './ArticleCard';
+import { ArticleCard } from './ArticleCard.tsx';
 
 type ArticlePage = components['schemas']['PublicArticlePage'];
 

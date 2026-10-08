@@ -1,5 +1,5 @@
 import type { components } from '@daromarket/api-client';
-import { ResponsiveMedia } from '../ui/ResponsiveMedia';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 
 type Article = components['schemas']['PublicArticleCard'];
 

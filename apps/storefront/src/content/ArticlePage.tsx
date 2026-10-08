@@ -1,5 +1,5 @@
 import type { components } from '@daromarket/api-client';
-import { ResponsiveMedia } from '../ui/ResponsiveMedia';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 
 type Detail = components['schemas']['PublicArticleDetail'];
 type Block = components['schemas']['ArticleBlock'];

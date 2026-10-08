@@ -13,6 +13,7 @@ await test('sitemap index partitions only non-empty owner kinds deterministicall
     product: 20001,
     category: 0,
     brand: 1,
+    article: 0,
   });
   assert.equal((xml.match(/<sitemap>/g) ?? []).length, 4);
   assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/product\/1/);
@@ -44,6 +45,7 @@ await test('sitemap kind allowlist rejects arbitrary route families', () => {
   assert.equal(isSitemapKind('product'), true);
   assert.equal(isSitemapKind('category'), true);
   assert.equal(isSitemapKind('brand'), true);
+  assert.equal(isSitemapKind('article'), true);
   assert.equal(isSitemapKind('search'), false);
   assert.equal(isSitemapKind('cart'), false);
 });
