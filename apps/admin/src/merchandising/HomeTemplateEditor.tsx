@@ -863,7 +863,8 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     value={section.readingsSource ?? 'latest'}
                     onChange={(event) =>
                       patch(index, {
-                        readingsSource: event.target.value as S['HomeSectionWrite']['readingsSource'],
+                        readingsSource: event.target
+                          .value as S['HomeSectionWrite']['readingsSource'],
                         readingArticleIds: [],
                         readingCategoryId: null,
                         readingTagId: null,
@@ -926,7 +927,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     <select
                       disabled={!canEdit}
                       value={section.readingTagId ?? ''}
-                      onChange={(event) => patch(index, { readingTagId: event.target.value || null })}
+                      onChange={(event) =>
+                        patch(index, { readingTagId: event.target.value || null })
+                      }
                     >
                       <option value="">انتخاب کنید</option>
                       {activeContentTags.map((tag) => (

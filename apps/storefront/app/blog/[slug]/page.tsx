@@ -15,14 +15,20 @@ function socialImageUrl(image: Awaited<ReturnType<typeof load>>['ogImage']) {
 
 async function load(slug: string) {
   try {
-    return await (await serverCommerceClient()).call('storefront.content.article.get', { params: { slug } });
+    return await (
+      await serverCommerceClient()
+    ).call('storefront.content.article.get', { params: { slug } });
   } catch (error) {
     if (error instanceof CommerceError && error.status === 404) notFound();
     throw error;
   }
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const detail = await load(slug);
   const config = loadStorefrontConfig();
@@ -39,7 +45,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonical,
       publishedTime: detail.article.publishedAt,
       modifiedTime: detail.article.updatedAt,
-      images: socialImageUrl(detail.ogImage) ? [{ url: socialImageUrl(detail.ogImage)!, alt: detail.ogImage?.alt }] : undefined,
+      images: socialImageUrl(detail.ogImage)
+        ? [{ url: socialImageUrl(detail.ogImage)!, alt: detail.ogImage?.alt }]
+        : undefined,
     },
   };
 }
@@ -58,7 +66,9 @@ export default async function ArticleRoute({ params }: { params: Promise<{ slug:
     mainEntityOfPage: canonical,
     datePublished: detail.article.publishedAt,
     dateModified: detail.article.updatedAt,
-    author: detail.author ? { '@type': 'Person', name: detail.author.name } : { '@type': 'Organization', name: 'دارومارکت' },
+    author: detail.author
+      ? { '@type': 'Person', name: detail.author.name }
+      : { '@type': 'Organization', name: 'دارومارکت' },
     reviewedBy: detail.reviewer ? { '@type': 'Person', name: detail.reviewer.name } : undefined,
     image: socialImageUrl(detail.ogImage),
     publisher: { '@type': 'Organization', name: 'دارومارکت', url: config.publicOrigin },
@@ -74,8 +84,14 @@ export default async function ArticleRoute({ params }: { params: Promise<{ slug:
   };
   return (
     <StorefrontShell currentPath={detail.article.path}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, '\\u003c') }}
+      />
       <ArticlePage detail={detail} />
     </StorefrontShell>
   );

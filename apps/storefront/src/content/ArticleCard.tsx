@@ -7,7 +7,13 @@ function faDate(value: string) {
   return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(new Date(value));
 }
 
-export function ArticleCard({ article, priority = false }: { article: Article; priority?: boolean }) {
+export function ArticleCard({
+  article,
+  priority = false,
+}: {
+  article: Article;
+  priority?: boolean;
+}) {
   return (
     <article className="reading-card">
       <a className="reading-card__link" href={article.path}>
@@ -20,7 +26,9 @@ export function ArticleCard({ article, priority = false }: { article: Article; p
               imageClassName="reading-card__image"
             />
           ) : (
-            <div className="reading-card__placeholder" aria-hidden="true">D</div>
+            <div className="reading-card__placeholder" aria-hidden="true">
+              D
+            </div>
           )}
         </div>
         <div className="reading-card__body">

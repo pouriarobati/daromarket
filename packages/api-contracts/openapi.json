@@ -33794,9 +33794,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.read"
-        ],
+        "x-capabilities": ["content.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -33958,9 +33956,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": false,
         "parameters": [],
         "requestBody": {
@@ -34095,9 +34091,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.read"
-        ],
+        "x-capabilities": ["content.read"],
         "x-if-match": false,
         "parameters": [
           {
@@ -34230,9 +34224,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": true,
         "parameters": [
           {
@@ -34377,9 +34369,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.publish"
-        ],
+        "x-capabilities": ["content.publish"],
         "x-if-match": true,
         "parameters": [
           {
@@ -34524,9 +34514,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.publish"
-        ],
+        "x-capabilities": ["content.publish"],
         "x-if-match": true,
         "parameters": [
           {
@@ -34671,9 +34659,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.read"
-        ],
+        "x-capabilities": ["content.read"],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -34796,9 +34782,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": false,
         "parameters": [],
         "requestBody": {
@@ -34933,9 +34917,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": true,
         "parameters": [
           {
@@ -35080,9 +35062,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.read"
-        ],
+        "x-capabilities": ["content.read"],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -35205,9 +35185,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": false,
         "parameters": [],
         "requestBody": {
@@ -35342,9 +35320,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": true,
         "parameters": [
           {
@@ -35489,9 +35465,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.read"
-        ],
+        "x-capabilities": ["content.read"],
         "x-if-match": false,
         "parameters": [],
         "security": [
@@ -35614,9 +35588,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": false,
         "parameters": [],
         "requestBody": {
@@ -35751,9 +35723,7 @@
             }
           }
         },
-        "x-capabilities": [
-          "content.edit"
-        ],
+        "x-capabilities": ["content.edit"],
         "x-if-match": true,
         "parameters": [
           {
@@ -42176,351 +42146,339 @@
         "required": ["items", "pageInfo"]
       },
       "HomeSectionWrite": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "sectionType": {
-              "type": "string",
-              "enum": [
-                "mega_banner",
-                "banner",
-                "banner_list",
-                "product_collection",
-                "landing_row",
-                "category_row",
-                "brand_row",
-                "readings"
-              ]
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 300
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "maxItems": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 100
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "productCollectionId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "bannerListId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "bannerIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "landingIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "brandIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 100,
-              "uniqueItems": true
-            },
-            "categoryIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 100,
-              "uniqueItems": true
-            },
-            "readingsSource": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "latest",
-                    "manual",
-                    "category",
-                    "tag",
-                    "featured"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "readingArticleIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "readingCategoryId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "readingTagId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sectionType": {
+            "type": "string",
+            "enum": [
+              "mega_banner",
+              "banner",
+              "banner_list",
+              "product_collection",
+              "landing_row",
+              "category_row",
+              "brand_row",
+              "readings"
+            ]
           },
-          "required": [
-            "sectionType",
-            "title",
-            "enabled",
-            "maxItems",
-            "productCollectionId",
-            "bannerListId",
-            "bannerIds",
-            "landingIds",
-            "brandIds",
-            "categoryIds",
-            "readingsSource",
-            "readingArticleIds",
-            "readingCategoryId",
-            "readingTagId"
-          ]
-        },
-      "HomeSectionAdmin": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "id": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "productCollectionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bannerListId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bannerIds": {
+            "type": "array",
+            "items": {
               "type": "string",
               "format": "uuid"
             },
-            "position": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "sectionType": {
-              "type": "string",
-              "enum": [
-                "mega_banner",
-                "banner",
-                "banner_list",
-                "product_collection",
-                "landing_row",
-                "category_row",
-                "brand_row",
-                "readings"
-              ]
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 300
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "maxItems": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 100
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "productCollectionId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "bannerListId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "bannerIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "landingIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "brandIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 100,
-              "uniqueItems": true
-            },
-            "categoryIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 100,
-              "uniqueItems": true
-            },
-            "readingsSource": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "latest",
-                    "manual",
-                    "category",
-                    "tag",
-                    "featured"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "readingArticleIds": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "maxItems": 30,
-              "uniqueItems": true
-            },
-            "readingCategoryId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "readingTagId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
+            "maxItems": 30,
+            "uniqueItems": true
           },
-          "required": [
-            "id",
-            "position",
-            "sectionType",
-            "title",
-            "enabled",
-            "maxItems",
-            "productCollectionId",
-            "bannerListId",
-            "bannerIds",
-            "landingIds",
-            "brandIds",
-            "categoryIds",
-            "readingsSource",
-            "readingArticleIds",
-            "readingCategoryId",
-            "readingTagId"
-          ]
+          "landingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "brandIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "readingsSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["latest", "manual", "category", "tag", "featured"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readingArticleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "readingCategoryId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readingTagId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         },
+        "required": [
+          "sectionType",
+          "title",
+          "enabled",
+          "maxItems",
+          "productCollectionId",
+          "bannerListId",
+          "bannerIds",
+          "landingIds",
+          "brandIds",
+          "categoryIds",
+          "readingsSource",
+          "readingArticleIds",
+          "readingCategoryId",
+          "readingTagId"
+        ]
+      },
+      "HomeSectionAdmin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sectionType": {
+            "type": "string",
+            "enum": [
+              "mega_banner",
+              "banner",
+              "banner_list",
+              "product_collection",
+              "landing_row",
+              "category_row",
+              "brand_row",
+              "readings"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "maxItems": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "productCollectionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bannerListId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bannerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "landingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "brandIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "readingsSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["latest", "manual", "category", "tag", "featured"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readingArticleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "readingCategoryId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readingTagId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "sectionType",
+          "title",
+          "enabled",
+          "maxItems",
+          "productCollectionId",
+          "bannerListId",
+          "bannerIds",
+          "landingIds",
+          "brandIds",
+          "categoryIds",
+          "readingsSource",
+          "readingArticleIds",
+          "readingCategoryId",
+          "readingTagId"
+        ]
+      },
       "HomeTemplateDraftWrite": {
         "type": "object",
         "additionalProperties": false,
@@ -42762,99 +42720,99 @@
         "required": ["id", "name", "path", "parentId"]
       },
       "HomeSectionView": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "sectionType": {
-              "type": "string",
-              "enum": [
-                "mega_banner",
-                "banner",
-                "banner_list",
-                "product_collection",
-                "landing_row",
-                "category_row",
-                "brand_row",
-                "readings"
-              ]
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 300
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "products": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ProductCard"
-              },
-              "maxItems": 100
-            },
-            "banners": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/HomeBannerView"
-              },
-              "maxItems": 30
-            },
-            "landings": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/HomeLandingView"
-              },
-              "maxItems": 30
-            },
-            "brands": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/HomeBrandView"
-              },
-              "maxItems": 100
-            },
-            "categories": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/HomeCategoryView"
-              },
-              "maxItems": 100
-            },
-            "collectionVisual": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ProductCollectionVisual"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "articles": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/PublicArticleCard"
-              },
-              "maxItems": 30
-            }
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sectionType": {
+            "type": "string",
+            "enum": [
+              "mega_banner",
+              "banner",
+              "banner_list",
+              "product_collection",
+              "landing_row",
+              "category_row",
+              "brand_row",
+              "readings"
+            ]
           },
-          "required": [
-            "sectionType",
-            "title",
-            "products",
-            "banners",
-            "landings",
-            "brands",
-            "categories",
-            "collectionVisual",
-            "articles"
-          ]
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            },
+            "maxItems": 100
+          },
+          "banners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeBannerView"
+            },
+            "maxItems": 30
+          },
+          "landings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeLandingView"
+            },
+            "maxItems": 30
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeBrandView"
+            },
+            "maxItems": 100
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeCategoryView"
+            },
+            "maxItems": 100
+          },
+          "collectionVisual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductCollectionVisual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicArticleCard"
+            },
+            "maxItems": 30
+          }
         },
+        "required": [
+          "sectionType",
+          "title",
+          "products",
+          "banners",
+          "landings",
+          "brands",
+          "categories",
+          "collectionVisual",
+          "articles"
+        ]
+      },
       "HomePageView": {
         "type": "object",
         "additionalProperties": false,
@@ -51842,16 +51800,10 @@
       "MediaPresentationPreset": {
         "type": "string",
         "enum": ["auto", "tall", "jar", "tube", "spray", "box", "wide"]
-      }
-    ,
+      },
       "ContentArticleStatus": {
         "type": "string",
-        "enum": [
-          "draft",
-          "scheduled",
-          "published",
-          "archived"
-        ]
+        "enum": ["draft", "scheduled", "published", "archived"]
       },
       "ArticleBlock": {
         "type": "object",
@@ -51859,14 +51811,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "enum": [
-              "paragraph",
-              "heading2",
-              "heading3",
-              "bulleted_list",
-              "quote",
-              "callout"
-            ]
+            "enum": ["paragraph", "heading2", "heading3", "bulleted_list", "quote", "callout"]
           },
           "text": {
             "type": "string",
@@ -51883,11 +51828,7 @@
             "maxItems": 50
           }
         },
-        "required": [
-          "type",
-          "text",
-          "items"
-        ]
+        "required": ["type", "text", "items"]
       },
       "ContentTaxonomyItem": {
         "type": "object",
@@ -51930,15 +51871,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "version",
-          "name",
-          "slug",
-          "description",
-          "active",
-          "updatedAt"
-        ]
+        "required": ["id", "version", "name", "slug", "description", "active", "updatedAt"]
       },
       "ContentAuthorItem": {
         "type": "object",
@@ -51992,16 +51925,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "version",
-          "name",
-          "slug",
-          "bio",
-          "credentials",
-          "active",
-          "updatedAt"
-        ]
+        "required": ["id", "version", "name", "slug", "bio", "credentials", "active", "updatedAt"]
       },
       "ContentTaxonomyWrite": {
         "type": "object",
@@ -52037,13 +51961,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "name",
-          "slug",
-          "description",
-          "active",
-          "reason"
-        ]
+        "required": ["name", "slug", "description", "active", "reason"]
       },
       "ContentAuthorWrite": {
         "type": "object",
@@ -52090,14 +52008,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "name",
-          "slug",
-          "bio",
-          "credentials",
-          "active",
-          "reason"
-        ]
+        "required": ["name", "slug", "bio", "credentials", "active", "reason"]
       },
       "ContentTaxonomyList": {
         "type": "object",
@@ -52111,9 +52022,7 @@
             "maxItems": 500
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "ContentAuthorList": {
         "type": "object",
@@ -52127,9 +52036,7 @@
             "maxItems": 500
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "AdminArticleListItem": {
         "type": "object",
@@ -52657,10 +52564,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "publishAt",
-          "reason"
-        ]
+        "required": ["publishAt", "reason"]
       },
       "ArticleArchiveCommand": {
         "type": "object",
@@ -52672,9 +52576,7 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "reason"
-        ]
+        "required": ["reason"]
       },
       "CursorPageInfo": {
         "type": "object",
@@ -52696,10 +52598,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "nextCursor",
-          "hasNextPage"
-        ]
+        "required": ["nextCursor", "hasNextPage"]
       },
       "PublicContentTaxonomy": {
         "type": "object",
@@ -52731,12 +52630,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "name",
-          "slug",
-          "description"
-        ]
+        "required": ["id", "name", "slug", "description"]
       },
       "PublicContentAuthor": {
         "type": "object",
@@ -52779,13 +52673,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "name",
-          "slug",
-          "bio",
-          "credentials"
-        ]
+        "required": ["id", "name", "slug", "bio", "credentials"]
       },
       "AdminArticlePage": {
         "type": "object",
@@ -52802,10 +52690,7 @@
             "$ref": "#/components/schemas/CursorPageInfo"
           }
         },
-        "required": [
-          "items",
-          "pageInfo"
-        ]
+        "required": ["items", "pageInfo"]
       },
       "PublicArticleCard": {
         "type": "object",
@@ -53030,12 +52915,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "page",
-          "pageSize",
-          "total",
-          "pageCount"
-        ]
+        "required": ["page", "pageSize", "total", "pageCount"]
       },
       "PublicArticlePage": {
         "type": "object",
@@ -53052,10 +52932,7 @@
             "$ref": "#/components/schemas/OffsetPageInfo"
           }
         },
-        "required": [
-          "items",
-          "pageInfo"
-        ]
+        "required": ["items", "pageInfo"]
       },
       "ArticleSitemapItem": {
         "type": "object",
@@ -53071,10 +52948,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "path",
-          "updatedAt"
-        ]
+        "required": ["path", "updatedAt"]
       },
       "ArticleSitemap": {
         "type": "object",
@@ -53088,10 +52962,9 @@
             "maxItems": 10000
           }
         },
-        "required": [
-          "items"
-        ]
-      }},
+        "required": ["items"]
+      }
+    },
     "securitySchemes": {
       "staffCookie": {
         "type": "apiKey",

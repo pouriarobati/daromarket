@@ -14,7 +14,11 @@ async function cardViews(
   const categories = await content.articleCategoryRows(tx, ids);
   const media = await mediaViews(
     tx,
-    [...new Set(rows.flatMap((row) => (row.featured_media_asset_id ? [row.featured_media_asset_id] : [])))],
+    [
+      ...new Set(
+        rows.flatMap((row) => (row.featured_media_asset_id ? [row.featured_media_asset_id] : [])),
+      ),
+    ],
     config.mediaOrigin,
   );
   return rows.map((row) => {
@@ -75,7 +79,13 @@ export async function articleDetail(
     ),
     mediaViews(
       tx,
-      [...new Set([row.og_media_asset_id, row.featured_media_asset_id].filter((id): id is string => Boolean(id)))],
+      [
+        ...new Set(
+          [row.og_media_asset_id, row.featured_media_asset_id].filter((id): id is string =>
+            Boolean(id),
+          ),
+        ),
+      ],
       config.mediaOrigin,
     ),
   ]);
@@ -123,8 +133,6 @@ export async function homeArticleCards(
   return cardViews(tx, rows, config);
 }
 
-export async function sitemap(
-  tx: TransactionContext,
-): Promise<Schemas['ArticleSitemap']> {
+export async function sitemap(tx: TransactionContext): Promise<Schemas['ArticleSitemap']> {
   return { items: await content.articleSitemapRows(tx) };
 }

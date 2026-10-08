@@ -53,15 +53,12 @@ export async function GET(_request: Request, context: Context) {
               query: { kind: params.kind, page, pageSize: SITEMAP_PARTITION_SIZE },
             })
           ).body.items.map((item) => item.path);
-    return new Response(
-      sitemapUrlSetXml(config.publicOrigin, paths),
-      {
-        headers: {
-          'content-type': 'application/xml; charset=utf-8',
-          'cache-control': 'no-store',
-        },
+    return new Response(sitemapUrlSetXml(config.publicOrigin, paths), {
+      headers: {
+        'content-type': 'application/xml; charset=utf-8',
+        'cache-control': 'no-store',
       },
-    );
+    });
   } catch (error) {
     if (error instanceof CommerceError) {
       if (error.status === 400 || error.status === 404) return notFound();

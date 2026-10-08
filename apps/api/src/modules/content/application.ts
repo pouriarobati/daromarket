@@ -278,9 +278,7 @@ async function validateRelations(
 ): Promise<void> {
   if (input.authorId || input.reviewerId) {
     const ids = [
-      ...new Set(
-        [input.authorId, input.reviewerId].filter((id): id is string => Boolean(id)),
-      ),
+      ...new Set([input.authorId, input.reviewerId].filter((id): id is string => Boolean(id))),
     ];
     const rows = (
       await sql<{ id: string }>`
@@ -818,20 +816,29 @@ export async function publicArticlePageRows(
     throw new DomainError('ValidationError');
   const where = sql`
     ${publicPredicate}
-    ${categorySlug ? sql`and exists(
+    ${
+      categorySlug
+        ? sql`and exists(
       select 1 from content_article_category ac join content_category c on c.id=ac.category_id
       where ac.article_id=content_article.id and c.active and c.slug=${normalizeArticleSlug(categorySlug)}
-    )` : sql``}
-    ${tagSlug ? sql`and exists(
+    )`
+        : sql``
+    }
+    ${
+      tagSlug
+        ? sql`and exists(
       select 1 from content_article_tag at join content_tag t on t.id=at.tag_id
       where at.article_id=content_article.id and t.active and t.slug=${normalizeArticleSlug(tagSlug)}
-    )` : sql``}
+    )`
+        : sql``
+    }
   `;
-  const total = (
-    await sql<{ total: number }>`
+  const total =
+    (
+      await sql<{ total: number }>`
       select count(*)::int total from content_article where ${where}
     `.execute(tx)
-  ).rows[0]?.total ?? 0;
+    ).rows[0]?.total ?? 0;
   const pageCount = Math.ceil(total / pageSize);
   if (total > 0 && page > pageCount) throw new DomainError('ResourceNotFound');
   const rows = (
@@ -892,23 +899,29 @@ export async function homeArticleRows(
       `.execute(tx)
     ).rows;
     const byId = new Map(rows.map((row) => [row.id, row]));
-    return articleIds
-      .flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []))
-      .slice(0, safeLimit);
+    return articleIds.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])).slice(0, safeLimit);
   }
   return (
     await sql<ArticleRow>`
       ${articleSelect}
       where ${publicPredicate}
         ${source === 'featured' ? sql`and featured` : sql``}
-        ${source === 'category' && categoryId ? sql`and exists(
+        ${
+          source === 'category' && categoryId
+            ? sql`and exists(
           select 1 from content_article_category ac
           where ac.article_id=content_article.id and ac.category_id=${categoryId}
-        )` : sql``}
-        ${source === 'tag' && tagId ? sql`and exists(
+        )`
+            : sql``
+        }
+        ${
+          source === 'tag' && tagId
+            ? sql`and exists(
           select 1 from content_article_tag at
           where at.article_id=content_article.id and at.tag_id=${tagId}
-        )` : sql``}
+        )`
+            : sql``
+        }
       order by coalesce(published_at,scheduled_at) desc,id desc
       limit ${safeLimit}
     `.execute(tx)

@@ -295,7 +295,9 @@ function BlockEditor({
   onChange: (blocks: Block[]) => void;
 }) {
   const patch = (index: number, value: Partial<Block>) =>
-    onChange(blocks.map((block, position) => (position === index ? { ...block, ...value } : block)));
+    onChange(
+      blocks.map((block, position) => (position === index ? { ...block, ...value } : block)),
+    );
 
   return (
     <section className="panel-card">
@@ -328,7 +330,11 @@ function BlockEditor({
               </select>
               {!disabled && (
                 <div className="template-section-card__actions">
-                  <button type="button" disabled={index === 0} onClick={() => onChange(move(blocks, index, -1))}>
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => onChange(move(blocks, index, -1))}
+                  >
                     ↑
                   </button>
                   <button
@@ -469,7 +475,9 @@ function ArticleEditor({
       api.call('admin.content.author.list'),
       api.call('admin.content.category.list'),
       api.call('admin.content.tag.list'),
-      creating ? Promise.resolve(undefined) : api.call('admin.content.article.get', { params: { id: id! } }),
+      creating
+        ? Promise.resolve(undefined)
+        : api.call('admin.content.article.get', { params: { id: id! } }),
     ]);
     setAuthors(authorPage.items);
     setCategories(categoryPage.items);
@@ -571,7 +579,12 @@ function ArticleEditor({
             {preview ? 'بستن پیش‌نمایش' : 'پیش‌نمایش'}
           </button>
           {article?.status === 'published' && (
-            <a className="button" href={'/blog/' + article.slug + '/'} target="_blank" rel="noreferrer">
+            <a
+              className="button"
+              href={'/blog/' + article.slug + '/'}
+              target="_blank"
+              rel="noreferrer"
+            >
               مشاهده در فروشگاه
             </a>
           )}
@@ -852,7 +865,12 @@ function ArticleEditor({
 
       {canEdit && article?.status !== 'archived' && (
         <div className="sticky-actions">
-          <button className="button button--primary" type="button" disabled={busy} onClick={() => void save()}>
+          <button
+            className="button button--primary"
+            type="button"
+            disabled={busy}
+            onClick={() => void save()}
+          >
             {busy ? 'در حال ذخیره…' : creating ? 'ایجاد پیش‌نویس' : 'ذخیره تغییرات'}
           </button>
         </div>
@@ -879,12 +897,17 @@ function ArticleEditor({
                 .call('admin.content.article.publish', {
                   params: { id: article.id },
                   version: article.version,
-                  body: { publishAt, reason: publishAt ? 'زمان‌بندی انتشار مقاله' : 'انتشار مقاله' },
+                  body: {
+                    publishAt,
+                    reason: publishAt ? 'زمان‌بندی انتشار مقاله' : 'انتشار مقاله',
+                  },
                 })
                 .then((updated) => {
                   setArticle(updated);
                   setDraft(fromArticle(updated));
-                  setMessage(updated.status === 'scheduled' ? 'انتشار زمان‌بندی شد.' : 'مطلب منتشر شد.');
+                  setMessage(
+                    updated.status === 'scheduled' ? 'انتشار زمان‌بندی شد.' : 'مطلب منتشر شد.',
+                  );
                 })
                 .catch((error) => setMessage(errorMessage(error)))
                 .finally(() => setBusy(false));
@@ -940,6 +963,12 @@ export function ArticlesAdmin({
   capabilities: string[];
 }) {
   if (creating || articleId)
-    return <ArticleEditor {...(articleId ? { id: articleId } : {})} creating={creating} capabilities={capabilities} />;
+    return (
+      <ArticleEditor
+        {...(articleId ? { id: articleId } : {})}
+        creating={creating}
+        capabilities={capabilities}
+      />
+    );
   return <ArticleList capabilities={capabilities} />;
 }

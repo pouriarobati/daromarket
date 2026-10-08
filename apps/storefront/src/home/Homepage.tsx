@@ -179,7 +179,9 @@ function ReadingsSection({ section }: { section: HomeSection }) {
     <section className="home-section home-readings" data-section-type={section.sectionType}>
       <div className="home-readings__head">
         <SectionHeading section={section} />
-        <a className="home-readings__all" href="/blog">مشاهده همه ←</a>
+        <a className="home-readings__all" href="/blog">
+          مشاهده همه ←
+        </a>
       </div>
       <div className="home-readings__grid">
         {section.articles.map((article, index) => (

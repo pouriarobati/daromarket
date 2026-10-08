@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE content_author (
   id uuid PRIMARY KEY,
   version bigint NOT NULL DEFAULT 1 CHECK(version>0),
@@ -142,11 +144,15 @@ ALTER TABLE home_section
     'mega_banner','banner','banner_list','product_collection','landing_row',
     'category_row','brand_row','readings'
   ));
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE home_section DROP CONSTRAINT IF EXISTS home_section_section_type_check;
 ALTER TABLE home_section
   ADD CONSTRAINT home_section_section_type_check
@@ -167,5 +173,7 @@ DROP TABLE IF EXISTS content_article;
 DROP TABLE IF EXISTS content_tag;
 DROP TABLE IF EXISTS content_category;
 DROP TABLE IF EXISTS content_author;
-`).execute(db);
+`,
+    )
+    .execute(db);
 }

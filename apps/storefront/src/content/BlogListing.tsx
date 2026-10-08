@@ -47,7 +47,10 @@ export function BlogListing({
       {page.pageInfo.pageCount > 1 && (
         <nav className="readings-pagination" aria-label="صفحه‌بندی خواندنی‌ها">
           {previous ? <a href={pageHref(previous)}>صفحه قبل</a> : <span aria-hidden="true" />}
-          <span>صفحه {page.pageInfo.page.toLocaleString('fa-IR')} از {page.pageInfo.pageCount.toLocaleString('fa-IR')}</span>
+          <span>
+            صفحه {page.pageInfo.page.toLocaleString('fa-IR')} از{' '}
+            {page.pageInfo.pageCount.toLocaleString('fa-IR')}
+          </span>
           {next ? <a href={pageHref(next)}>صفحه بعد</a> : <span aria-hidden="true" />}
         </nav>
       )}

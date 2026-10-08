@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'خواندنی‌های دارومارکت',
-  description: 'مجله سلامت و سبک زندگی دارومارکت؛ راهنماهای کاربردی درباره مکمل‌ها، سلامت و مراقبت شخصی.',
+  description:
+    'مجله سلامت و سبک زندگی دارومارکت؛ راهنماهای کاربردی درباره مکمل‌ها، سلامت و مراقبت شخصی.',
 };
 
 export default async function BlogPage({
@@ -18,7 +19,9 @@ export default async function BlogPage({
 }) {
   const params = await searchParams;
   const page = Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1);
-  const data = await (await serverCommerceClient()).call('storefront.content.article.list', {
+  const data = await (
+    await serverCommerceClient()
+  ).call('storefront.content.article.list', {
     query: { page, pageSize: 12 },
   });
   const config = loadStorefrontConfig();
