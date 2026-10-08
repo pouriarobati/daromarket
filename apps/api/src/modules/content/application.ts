@@ -931,4 +931,3 @@ export async function articleSitemapRows(
     updatedAt: row.updated_at.toISOString(),
   }));
 }
-
