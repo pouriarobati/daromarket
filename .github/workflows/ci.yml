@@ -44,7 +44,15 @@ jobs:
       - run: python3 scripts/validate-repository.py
       - name: Pinned Linux Chromium and portable full gate
         run: |
-          docker build -f infrastructure/Dockerfile --target validation -t daromarket-foundation-validation .
+          for attempt in 1 2 3; do
+            if docker build --network=host -f infrastructure/Dockerfile --target validation -t daromarket-foundation-validation .; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 10
+          done
           docker run --rm --network daromarket-foundation_default --mount type=bind,source="$PWD/.local",target=/workspace/.local,readonly daromarket-foundation-validation
       - name: Preserve local data on teardown
         if: always()

@@ -12,7 +12,7 @@ COPY packages/api-client/package.json packages/api-client/package.json
 COPY apps/api/package.json apps/api/package.json
 COPY apps/storefront/package.json apps/storefront/package.json
 COPY apps/admin/package.json apps/admin/package.json
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=daromarket-pnpm-store,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 
 FROM dependencies AS build
 COPY . .
