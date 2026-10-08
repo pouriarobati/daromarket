@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      DARO_POSTGRES_PORT: '58542'
+      DARO_POSTGRES_TEST_PORT: '58543'
+      DARO_S3_PORT: '54900'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

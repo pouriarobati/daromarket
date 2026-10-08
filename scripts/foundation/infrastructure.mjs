@@ -8,6 +8,16 @@ const directory = resolve(root, '.local');
 const secret = () => randomBytes(24).toString('hex');
 const connection = (user, password, port, database) =>
   'postgresql://' + user + ':' + password + '@127.0.0.1:' + port + '/' + database;
+const port = (name, fallback) => {
+  const value = process.env[name] ?? String(fallback);
+  if (!/^\d+$/.test(value)) throw new Error('Invalid port in ' + name);
+  const numeric = Number(value);
+  if (numeric < 1024 || numeric > 65535) throw new Error('Port out of range in ' + name);
+  return numeric;
+};
+const postgresPort = port('DARO_POSTGRES_PORT', 57542);
+const postgresTestPort = port('DARO_POSTGRES_TEST_PORT', 57543);
+const s3Port = port('DARO_S3_PORT', 53900);
 async function initialize() {
   try {
     await access(resolve(directory, 'provision.json'));
@@ -45,24 +55,24 @@ async function initialize() {
     DARO_RELEASE: 'local',
     DARO_LOG_LEVEL: 'info',
     DARO_TELEMETRY_ENABLED: 'false',
-    DARO_S3_ENDPOINT: 'http://127.0.0.1:53900',
+    DARO_S3_ENDPOINT: 'http://127.0.0.1:' + s3Port,
     DARO_S3_REGION: 'garage',
     DARO_S3_BUCKET: 'foundation-local',
     DARO_S3_ACCESS_KEY: credentials.s3Access,
     DARO_S3_SECRET_KEY: credentials.s3Secret,
   };
-  const runtime = connection('daromarket_runtime', credentials.runtime, 57542, 'daromarket');
-  const owner = connection('daromarket_migrator', credentials.owner, 57542, 'daromarket');
+  const runtime = connection('daromarket_runtime', credentials.runtime, postgresPort, 'daromarket');
+  const owner = connection('daromarket_migrator', credentials.owner, postgresPort, 'daromarket');
   const testRuntime = connection(
     'daromarket_test_runtime',
     credentials.testRuntime,
-    57543,
+    postgresTestPort,
     'daromarket_test',
   );
   const testOwner = connection(
     'daromarket_test_migrator',
     credentials.testOwner,
-    57543,
+    postgresTestPort,
     'daromarket_test',
   );
   // Operational/bootstrap credentials are never placed in API, worker or UI profiles.
@@ -142,7 +152,7 @@ async function provision() {
     const runtime = database + '_runtime';
     const client = new Client({
       host: '127.0.0.1',
-      port: test ? 57543 : 57542,
+      port: test ? postgresTestPort : postgresPort,
       user: 'postgres',
       database: 'postgres',
       password: test ? credentials.postgresTest : credentials.postgres,
@@ -181,7 +191,7 @@ async function provision() {
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       // Garage listener is bound to loopback for local/test infrastructure only.
-      await fetch('http://127.0.0.1:53900', { signal: AbortSignal.timeout(1000) }); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
+      await fetch('http://127.0.0.1:' + s3Port, { signal: AbortSignal.timeout(1000) }); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
       console.log('Local database roles and S3 listener ready');
       return;
     } catch {
