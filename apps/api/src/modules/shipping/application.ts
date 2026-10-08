@@ -453,12 +453,12 @@ function methodConfig(row: OptionRow): TapinMethodConfig {
   )
     throw new DomainError('Conflict', { reasonCode: 'ShippingProviderConfigIncomplete' });
   return {
-    orderType: row.tapin_order_type as TapinMethodConfig['orderType'],
+    orderType: row.tapin_order_type,
     boxId: row.tapin_box_id,
     packageWeightG: row.tapin_package_weight_g,
-    registerType: row.tapin_register_type as TapinMethodConfig['registerType'],
-    contentType: row.tapin_content_type as TapinMethodConfig['contentType'],
-    payType: row.tapin_pay_type as TapinMethodConfig['payType'],
+    registerType: row.tapin_register_type,
+    contentType: row.tapin_content_type,
+    payType: row.tapin_pay_type,
     employeeCode: row.tapin_employee_code,
     kioskId: row.tapin_kiosk_id,
   };
