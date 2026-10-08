@@ -99,7 +99,8 @@ await test('Quick PDP keeps the approved target hierarchy and removes duplicated
     css,
     /\.product-quick-view__close[\s\S]*?inline-size: 3\.05rem[\s\S]*?block-size: 3\.05rem/,
   );
-  assert.match(css, /\.product-quick-view__actions \.cart-action__primary[\s\S]*?linear-gradient/);
+  assert.match(css, /\.product-quick-view__actions \.cart-action--compact[\s\S]*?grid-area: cart/);
+  assert.doesNotMatch(css, /#f56a28|#e94a18|#ef5b1e|#d94314|#fff5ef/);
 });
 
 await test('product cards render normalized media on one neutral square canvas', () => {
