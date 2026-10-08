@@ -1,6 +1,12 @@
 # Exact application runtime is shared by builds and all production targets.
 FROM node:24.21.0-bookworm-slim@sha256:2fe369e969550cde8e867afc3fe370b260140cab4a23d467074295b42163d553 AS tools
-RUN npm install --global pnpm@12.3.4
+RUN npm install --global pnpm@12.3.4 \
+  && pnpm config set --global fetchRetries 5 \
+  && pnpm config set --global fetchRetryFactor 2 \
+  && pnpm config set --global fetchRetryMintimeout 20000 \
+  && pnpm config set --global fetchRetryMaxtimeout 120000 \
+  && pnpm config set --global fetchTimeout 600000 \
+  && pnpm config set --global networkConcurrency 4
 WORKDIR /workspace
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -12,7 +18,19 @@ COPY packages/api-client/package.json packages/api-client/package.json
 COPY apps/api/package.json apps/api/package.json
 COPY apps/storefront/package.json apps/storefront/package.json
 COPY apps/admin/package.json apps/admin/package.json
-RUN --mount=type=cache,id=daromarket-pnpm-store,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=daromarket-pnpm-store,target=/root/.local/share/pnpm/store \
+  set -eux; \
+  for attempt in 1 2 3 4 5; do \
+    if pnpm fetch; then \
+      break; \
+    fi; \
+    if [ "$attempt" -eq 5 ]; then \
+      exit 1; \
+    fi; \
+    sleep $((attempt * 10)); \
+  done
+RUN --mount=type=cache,id=daromarket-pnpm-store,target=/root/.local/share/pnpm/store \
+  pnpm install --frozen-lockfile --offline
 
 FROM dependencies AS build
 COPY . .
