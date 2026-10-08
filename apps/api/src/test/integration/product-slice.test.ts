@@ -2625,6 +2625,10 @@ await test(
           landingIds: [],
           brandIds: [],
           categoryIds: [],
+          readingsSource: null,
+          readingArticleIds: [],
+          readingCategoryId: null,
+          readingTagId: null,
         };
 
         let home = await ok('HomeTemplateAdmin', 'GET', homePath);
