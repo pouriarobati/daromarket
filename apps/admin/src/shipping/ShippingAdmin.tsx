@@ -37,6 +37,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [serviceBusy, setServiceBusy] = useState('');
   const [editing, setEditing] = useState<Rule | null>(null);
   const [pricingMode, setPricingMode] = useState<'static' | 'provider'>('static');
+  const [providerServiceCode, setProviderServiceCode] = useState<'post' | 'tipax'>('post');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canWrite = capabilities.includes('order.transition');
@@ -104,6 +105,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             onClick={() => {
               setEditing(null);
               setPricingMode('static');
+              setProviderServiceCode('post');
             }}
           >
             افزودن روش جدید
@@ -228,33 +230,84 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   freeOverIrr,
                   status: formText(form, 'status') as 'active' | 'inactive',
                   pricingMode,
+                  providerServiceCode: pricingMode === 'provider' ? providerServiceCode : null,
                   tapinOrderType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinOrderType')) as 0 | 1 | 3)
                       : null,
                   tapinBoxId:
-                    pricingMode === 'provider' ? Number(formText(form, 'tapinBoxId')) : null,
+                    pricingMode === 'provider' && providerServiceCode === 'post'
+                      ? Number(formText(form, 'tapinBoxId'))
+                      : null,
                   tapinPackageWeightG:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? Number(formText(form, 'tapinPackageWeightG'))
                       : null,
                   tapinRegisterType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinRegisterType')) as 0 | 1 | 2)
                       : null,
                   tapinContentType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinContentType')) as 1 | 2 | 3 | 4)
                       : null,
                   tapinPayType:
-                    pricingMode === 'provider'
+                    pricingMode === 'provider' && providerServiceCode === 'post'
                       ? (Number(formText(form, 'tapinPayType')) as 0 | 1 | 2 | 3)
                       : null,
                   tapinEmployeeCode:
-                    pricingMode === 'provider' ? Number(formText(form, 'tapinEmployeeCode')) : null,
+                    pricingMode === 'provider' && providerServiceCode === 'post'
+                      ? Number(formText(form, 'tapinEmployeeCode'))
+                      : null,
                   tapinKioskId:
-                    pricingMode === 'provider' && formText(form, 'tapinKioskId')
+                    pricingMode === 'provider' &&
+                    providerServiceCode === 'post' &&
+                    formText(form, 'tapinKioskId')
                       ? Number(formText(form, 'tapinKioskId'))
+                      : null,
+                  tipaxProductTypeId:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxProductTypeId'))
+                      : null,
+                  tipaxPackingTypeId:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxPackingTypeId'))
+                      : null,
+                  tipaxPaymentType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxPaymentType'))
+                      : null,
+                  tipaxServiceType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxServiceType'))
+                      : null,
+                  tipaxDeliveryType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxDeliveryType'))
+                      : null,
+                  tipaxPickupType:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxPickupType'))
+                      : null,
+                  tipaxPackageWeightG:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxPackageWeightG'))
+                      : null,
+                  tipaxEnableLabelPrivacy:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? form.get('tipaxEnableLabelPrivacy') === 'on'
+                      : null,
+                  tipaxLengthCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxLengthCm'))
+                      : null,
+                  tipaxWidthCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxWidthCm'))
+                      : null,
+                  tipaxHeightCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxHeightCm'))
                       : null,
                 },
               });
@@ -263,6 +316,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               await load();
               setEditing(null);
               setPricingMode('static');
+              setProviderServiceCode('post');
               formElement.reset();
               setMessage(wasEditing ? 'روش ارسال به‌روزرسانی شد.' : 'روش ارسال ذخیره شد.');
             })().catch((reason: unknown) => {
@@ -358,9 +412,24 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                 onChange={(event) => setPricingMode(event.target.value as 'static' | 'provider')}
               >
                 <option value="static">هزینه ثابت از پنل</option>
-                <option value="provider">پست Tapin — استعلام آنلاین</option>
+                <option value="provider">استعلام آنلاین از سرویس حمل‌ونقل</option>
               </select>
             </label>
+            {pricingMode === 'provider' && (
+              <label>
+                سرویس حمل‌ونقل
+                <select
+                  name="providerServiceCode"
+                  value={providerServiceCode}
+                  onChange={(event) =>
+                    setProviderServiceCode(event.target.value as 'post' | 'tipax')
+                  }
+                >
+                  <option value="post">پست از طریق Tapin</option>
+                  <option value="tipax">تیپاکس از طریق Tapin</option>
+                </select>
+              </label>
+            )}
             <label>
               هزینه ثابت (تومان)
               <input
@@ -370,7 +439,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                 inputMode="numeric"
                 pattern="[0-9]+"
                 defaultValue={tomanInput(editing?.amountIrr)}
-                placeholder={pricingMode === 'provider' ? 'از سرویس پست Tapin استعلام می‌شود' : ''}
+                placeholder={pricingMode === 'provider' ? 'از سرویس انتخاب‌شده استعلام می‌شود' : ''}
               />
             </label>
             <label>
@@ -421,7 +490,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             </label>
           </div>
 
-          {pricingMode === 'provider' && (
+          {pricingMode === 'provider' && providerServiceCode === 'post' && (
             <fieldset className="shipping-admin__provider">
               <legend>تنظیمات پست Tapin</legend>
               <p>
@@ -521,6 +590,131 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             </fieldset>
           )}
 
+          {pricingMode === 'provider' && providerServiceCode === 'tipax' && (
+            <fieldset className="shipping-admin__provider">
+              <legend>تنظیمات تیپاکس Tapin</legend>
+              <p>
+                شناسه‌های سرویس از تنظیمات حساب Tapin/Tipax دریافت می‌شوند. طبق راهنمای سرویس،
+                برای ابعاد بسته می‌توان مقدار قراردادی ۵ × ۵ × ۵ سانتی‌متر را استفاده کرد.
+              </p>
+              <div className="form-grid">
+                <label>
+                  شناسه نوع محصول
+                  <input
+                    name="tipaxProductTypeId"
+                    type="number"
+                    min={1}
+                    required
+                    defaultValue={editing?.tipaxProductTypeId ?? ''}
+                  />
+                </label>
+                <label>
+                  شناسه نوع بسته‌بندی
+                  <input
+                    name="tipaxPackingTypeId"
+                    type="number"
+                    min={1}
+                    required
+                    defaultValue={editing?.tipaxPackingTypeId ?? ''}
+                  />
+                </label>
+                <label>
+                  نوع پرداخت
+                  <select
+                    name="tipaxPaymentType"
+                    required
+                    defaultValue={String(editing?.tipaxPaymentType ?? 10)}
+                  >
+                    <option value="10">پرداخت آنلاین</option>
+                    <option value="20">پرداخت توسط گیرنده</option>
+                  </select>
+                </label>
+                <label>
+                  شناسه نوع سرویس
+                  <input
+                    name="tipaxServiceType"
+                    type="number"
+                    min={1}
+                    required
+                    defaultValue={editing?.tipaxServiceType ?? ''}
+                  />
+                </label>
+                <label>
+                  نوع تحویل
+                  <select
+                    name="tipaxDeliveryType"
+                    required
+                    defaultValue={String(editing?.tipaxDeliveryType ?? 10)}
+                  >
+                    <option value="10">تحویل در محل مشتری</option>
+                    <option value="20">تحویل در شعبه</option>
+                  </select>
+                </label>
+                <label>
+                  شناسه نوع جمع‌آوری
+                  <input
+                    name="tipaxPickupType"
+                    type="number"
+                    min={1}
+                    required
+                    defaultValue={editing?.tipaxPickupType ?? ''}
+                  />
+                </label>
+                <label>
+                  وزن بسته‌بندی (گرم)
+                  <input
+                    name="tipaxPackageWeightG"
+                    type="number"
+                    min={0}
+                    required
+                    defaultValue={editing?.tipaxPackageWeightG ?? 0}
+                  />
+                </label>
+                <label>
+                  طول بسته (سانتی‌متر)
+                  <input
+                    name="tipaxLengthCm"
+                    type="number"
+                    min={1}
+                    max={200}
+                    required
+                    defaultValue={editing?.tipaxLengthCm ?? 5}
+                  />
+                </label>
+                <label>
+                  عرض بسته (سانتی‌متر)
+                  <input
+                    name="tipaxWidthCm"
+                    type="number"
+                    min={1}
+                    max={200}
+                    required
+                    defaultValue={editing?.tipaxWidthCm ?? 5}
+                  />
+                </label>
+                <label>
+                  ارتفاع بسته (سانتی‌متر)
+                  <input
+                    name="tipaxHeightCm"
+                    type="number"
+                    min={1}
+                    max={200}
+                    required
+                    defaultValue={editing?.tipaxHeightCm ?? 5}
+                  />
+                </label>
+                <label className="shipping-admin__tracking">
+                  <input
+                    name="tipaxEnableLabelPrivacy"
+                    type="checkbox"
+                    defaultChecked={editing?.tipaxEnableLabelPrivacy ?? false}
+                  />
+                  مخفی‌سازی اطلاعات حساس روی لیبل
+                </label>
+              </div>
+            </fieldset>
+          )}
+
           <label className="shipping-admin__description">
             توضیحات قابل نمایش به کاربر
             <textarea
@@ -595,7 +789,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   <td>
                     {rule.pricingMode === 'provider' ? (
                       <>
-                        <strong>پست Tapin</strong>
+                        <strong>
+                          {rule.providerServiceCode === 'tipax' ? 'تیپاکس Tapin' : 'پست Tapin'}
+                        </strong>
                         <small>استعلام قیمت لحظه‌ای در Checkout</small>
                       </>
                     ) : (
@@ -617,6 +813,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                         onClick={() => {
                           setEditing(rule);
                           setPricingMode(rule.pricingMode);
+                          setProviderServiceCode(rule.providerServiceCode ?? 'post');
                           setError('');
                           setMessage('');
                           window.scrollTo({ top: 0, behavior: 'smooth' });

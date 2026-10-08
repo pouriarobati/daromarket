@@ -50,6 +50,38 @@ export type TapinPrice = {
   totalWeightG: number;
 };
 
+export type TapinTipaxMethodConfig = {
+  productTypeId: number;
+  packingTypeId: number;
+  paymentType: number;
+  serviceType: number;
+  deliveryType: number;
+  pickupType: number;
+  packageWeightG: number;
+  enableLabelPrivacy: boolean;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
+};
+
+export type TapinTipaxPrice = {
+  totalPriceIrr: string;
+  totalWeightG: number;
+};
+
+export type TapinTipaxRegistration = {
+  orderId: string;
+  status: number;
+  barcode: string | null;
+};
+
+export type TapinTipaxStatus = {
+  orderId: string;
+  manualId: string;
+  barcode: string | null;
+  status: number;
+};
+
 export type TapinRegistration = {
   orderId: string;
   barcode: string;
@@ -163,6 +195,7 @@ export class TapinClient {
     path: string,
     init: RequestInit,
     authenticated: boolean,
+    successStatuses: readonly number[] = [200],
   ): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set('accept', 'application/json');
@@ -187,18 +220,28 @@ export class TapinClient {
       throw new TapinError('InvalidResponse');
     }
     const providerStatus = payload.returns?.status;
-    if (providerStatus !== 200) throw new TapinError('Rejected', providerStatus);
+    if (providerStatus === undefined || !successStatuses.includes(providerStatus))
+      throw new TapinError('Rejected', providerStatus);
     if (payload.entries === undefined) throw new TapinError('InvalidResponse');
     return payload.entries;
   }
 
-  private post<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  private post<T>(
+    path: string,
+    body: Record<string, unknown>,
+    successStatuses: readonly number[] = [200],
+  ): Promise<T> {
     return this.request<T>(
       this.config.baseUrl,
       path,
       { method: 'POST', body: JSON.stringify(body) },
       true,
+      successStatuses,
     );
+  }
+
+  private tipaxPost<T>(path: string, body: Record<string, unknown>): Promise<T> {
+    return this.post<T>('/api/v4/tipax/public/user/' + path, body, [20, 21]);
   }
 
   private async locationTree(): Promise<LocationTree> {
@@ -340,6 +383,115 @@ export class TapinClient {
       orderId: String(safeInteger(entries['order_id'])),
       status: safeInteger(entries['status']),
     };
+  }
+
+  async checkTipaxPrice(input: {
+    receiver: TapinReceiver;
+    method: TapinTipaxMethodConfig;
+    products: TapinProduct[];
+    provinceCode: number;
+    cityCode: number;
+  }): Promise<TapinTipaxPrice> {
+    const entries = await this.tipaxPost<Record<string, unknown>>('order/check-price/', {
+      shop_id: this.config.shopId,
+      receiver_province_id: input.provinceCode,
+      receiver_city_id: input.cityCode,
+      product_type_id: input.method.productTypeId,
+      packing_type_id: input.method.packingTypeId,
+      payment_type: input.method.paymentType,
+      service_type: input.method.serviceType,
+      delivery_type: input.method.deliveryType,
+      pickup_type: input.method.pickupType,
+      products: input.products.map((product) => ({
+        discount_per_count: jsonInteger(product.discountIrr, 'discount'),
+        amount_per_count: jsonInteger(product.priceIrr, 'price'),
+        weight_per_count: product.weightG,
+        count: product.count,
+      })),
+      length: input.method.lengthCm,
+      width: input.method.widthCm,
+      height: input.method.heightCm,
+      package_weight: input.method.packageWeightG,
+    });
+    return {
+      totalPriceIrr: money(entries['total_receive_price'] ?? entries['total_send_price']),
+      totalWeightG: safeInteger(entries['total_weight']),
+    };
+  }
+
+  async registerTipaxOrder(input: {
+    manualId: string;
+    receiver: TapinReceiver;
+    method: TapinTipaxMethodConfig;
+    products: TapinProduct[];
+    provinceCode: number;
+    cityCode: number;
+  }): Promise<TapinTipaxRegistration> {
+    const entries = await this.tipaxPost<Record<string, unknown>>('order/register/', {
+      shop_id: this.config.shopId,
+      manual_id: input.manualId,
+      receiver_province_id: input.provinceCode,
+      receiver_city_id: input.cityCode,
+      receiver_first_name: input.receiver.firstName,
+      receiver_last_name: input.receiver.lastName,
+      receiver_mobile: input.receiver.mobile,
+      receiver_address: input.receiver.address,
+      receiver_plaque: '-',
+      receiver_unit: '-',
+      receiver_floor: '-',
+      receiver_postal_code: input.receiver.postalCode,
+      product_type_id: input.method.productTypeId,
+      packing_type_id: input.method.packingTypeId,
+      payment_type: input.method.paymentType,
+      service_type: input.method.serviceType,
+      delivery_type: input.method.deliveryType,
+      pickup_type: input.method.pickupType,
+      length: input.method.lengthCm,
+      width: input.method.widthCm,
+      height: input.method.heightCm,
+      enable_label_privacy: input.method.enableLabelPrivacy,
+      package_weight: input.method.packageWeightG,
+      products: input.products.map((product) => ({
+        discount_per_count: jsonInteger(product.discountIrr, 'discount'),
+        amount_per_count: jsonInteger(product.priceIrr, 'price'),
+        weight_per_count: product.weightG,
+        count: product.count,
+        title: product.title,
+      })),
+    });
+    const orderId = entries['uuid'];
+    if (typeof orderId !== 'string' || !/^[0-9a-f-]{36}$/i.test(orderId))
+      throw new TapinError('InvalidResponse');
+    return {
+      orderId,
+      status: safeInteger(entries['status']),
+      barcode:
+        entries['contract_code'] === null || entries['contract_code'] === undefined
+          ? null
+          : String(entries['contract_code']),
+    };
+  }
+
+  async bulkTipaxStatus(manualIds: string[]): Promise<TapinTipaxStatus[]> {
+    if (!manualIds.length) return [];
+    const entries = await this.tipaxPost<Record<string, unknown>>('order/get-status/bulk/', {
+      shop_id: this.config.shopId,
+      manual_ids: manualIds,
+      barcodes: [],
+    });
+    if (!Array.isArray(entries['list'])) throw new TapinError('InvalidResponse');
+    return entries['list'].map((item) => {
+      if (!item || typeof item !== 'object') throw new TapinError('InvalidResponse');
+      const row = item as Record<string, unknown>;
+      if (typeof row['uuid'] !== 'string' || typeof row['manual_id'] !== 'string')
+        throw new TapinError('InvalidResponse');
+      return {
+        orderId: row['uuid'],
+        manualId: row['manual_id'],
+        barcode: row['contract_code'] == null ? null : String(row['contract_code']),
+        status: safeInteger(row['status']),
+      };
+    });
   }
 
   async bulkStatus(orderIds: string[]): Promise<TapinStatus[]> {

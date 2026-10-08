@@ -49165,6 +49165,20 @@ export const document = {
               "static",
               "tapin"
             ]
+          },
+          "providerServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "post",
+                  "tipax"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -49180,7 +49194,8 @@ export const document = {
           "description",
           "icon",
           "sortOrder",
-          "pricingSource"
+          "pricingSource",
+          "providerServiceCode"
         ]
       },
       "ShippingOptionPage": {
@@ -49463,6 +49478,143 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "providerServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "post",
+                  "tipax"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxProductTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackingTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPaymentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxServiceType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxDeliveryType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPickupType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxEnableLabelPrivacy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxLengthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -49492,7 +49644,19 @@ export const document = {
           "tapinContentType",
           "tapinPayType",
           "tapinEmployeeCode",
-          "tapinKioskId"
+          "tapinKioskId",
+          "providerServiceCode",
+          "tipaxProductTypeId",
+          "tipaxPackingTypeId",
+          "tipaxPaymentType",
+          "tipaxServiceType",
+          "tipaxDeliveryType",
+          "tipaxPickupType",
+          "tipaxPackageWeightG",
+          "tipaxEnableLabelPrivacy",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm"
         ]
       },
       "ShippingRulePage": {
@@ -49718,6 +49882,143 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "providerServiceCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "post",
+                  "tipax"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxProductTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackingTypeId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPaymentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxServiceType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxDeliveryType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPickupType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxEnableLabelPrivacy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxLengthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -49740,7 +50041,19 @@ export const document = {
           "tapinContentType",
           "tapinPayType",
           "tapinEmployeeCode",
-          "tapinKioskId"
+          "tapinKioskId",
+          "providerServiceCode",
+          "tipaxProductTypeId",
+          "tipaxPackingTypeId",
+          "tipaxPaymentType",
+          "tipaxServiceType",
+          "tipaxDeliveryType",
+          "tipaxPickupType",
+          "tipaxPackageWeightG",
+          "tipaxEnableLabelPrivacy",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm"
         ]
       },
       "ShipmentView": {

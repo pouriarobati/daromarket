@@ -13,6 +13,7 @@ import {
   tapinReceiver,
   type TapinMethodConfig,
   type TapinProduct,
+  type TapinTipaxMethodConfig,
 } from './tapin.js';
 
 type ShipmentStatus = 'pending' | 'ready' | 'shipped' | 'delivered' | 'failed' | 'cancelled';
@@ -29,22 +30,42 @@ type RegistrationRow = {
   delivery_address_line1: string;
   delivery_address_line2: string | null;
   delivery_postal_code: string | null;
+  provider_service_code: 'post' | 'tipax';
   provider_province_code: number;
   provider_city_code: number;
-  provider_order_type: number;
-  provider_box_id: number;
+  provider_order_type: number | null;
+  provider_box_id: number | null;
   provider_package_weight_g: number;
-  provider_register_type: number;
-  provider_content_type: number;
-  provider_pay_type: number;
-  provider_employee_code: number;
+  provider_register_type: number | null;
+  provider_content_type: number | null;
+  provider_pay_type: number | null;
+  provider_employee_code: number | null;
   provider_kiosk_id: number | null;
+  provider_product_type_id: number | null;
+  provider_packing_type_id: number | null;
+  provider_payment_type: number | null;
+  provider_service_type: number | null;
+  provider_delivery_type: number | null;
+  provider_pickup_type: number | null;
+  provider_enable_label_privacy: boolean | null;
+  provider_length_cm: number | null;
+  provider_width_cm: number | null;
+  provider_height_cm: number | null;
   registration_attempts: number;
 };
 
 type RegistrationJob = RegistrationRow & { products: TapinProduct[] };
 
-function methodConfig(row: RegistrationRow): TapinMethodConfig {
+function postMethodConfig(row: RegistrationRow): TapinMethodConfig {
+  if (
+    row.provider_order_type === null ||
+    row.provider_box_id === null ||
+    row.provider_register_type === null ||
+    row.provider_content_type === null ||
+    row.provider_pay_type === null ||
+    row.provider_employee_code === null
+  )
+    throw new TapinError('InvalidResponse');
   return {
     orderType: row.provider_order_type as TapinMethodConfig['orderType'],
     boxId: row.provider_box_id,
@@ -57,6 +78,35 @@ function methodConfig(row: RegistrationRow): TapinMethodConfig {
   };
 }
 
+function tipaxMethodConfig(row: RegistrationRow): TapinTipaxMethodConfig {
+  if (
+    row.provider_product_type_id === null ||
+    row.provider_packing_type_id === null ||
+    row.provider_payment_type === null ||
+    row.provider_service_type === null ||
+    row.provider_delivery_type === null ||
+    row.provider_pickup_type === null ||
+    row.provider_enable_label_privacy === null ||
+    row.provider_length_cm === null ||
+    row.provider_width_cm === null ||
+    row.provider_height_cm === null
+  )
+    throw new TapinError('InvalidResponse');
+  return {
+    productTypeId: row.provider_product_type_id,
+    packingTypeId: row.provider_packing_type_id,
+    paymentType: row.provider_payment_type,
+    serviceType: row.provider_service_type,
+    deliveryType: row.provider_delivery_type,
+    pickupType: row.provider_pickup_type,
+    packageWeightG: row.provider_package_weight_g,
+    enableLabelPrivacy: row.provider_enable_label_privacy,
+    lengthCm: row.provider_length_cm,
+    widthCm: row.provider_width_cm,
+    heightCm: row.provider_height_cm,
+  };
+}
+
 function mapTapinStatus(providerStatus: number, current: ShipmentStatus): ShipmentStatus {
   if (providerStatus === 7) return 'delivered';
   if ([5, 13, 14, 15, 16, 17].includes(providerStatus)) return 'shipped';
@@ -64,6 +114,16 @@ function mapTapinStatus(providerStatus: number, current: ShipmentStatus): Shipme
     return current === 'pending' ? 'ready' : current;
   if ([6, 9, 12, 18].includes(providerStatus)) return 'failed';
   if (providerStatus === 80) return 'cancelled';
+  return current;
+}
+
+function mapTipaxStatus(providerStatus: number, current: ShipmentStatus): ShipmentStatus {
+  if (providerStatus === 3) return 'delivered';
+  if (providerStatus === 7) return 'shipped';
+  if ([0, 1, 2, 8, 50, 60, 100].includes(providerStatus))
+    return current === 'pending' ? 'ready' : current;
+  if ([5, 6].includes(providerStatus)) return 'failed';
+  if ([4, 80].includes(providerStatus)) return 'cancelled';
   return current;
 }
 
@@ -84,10 +144,13 @@ async function claimRegistration(db: Database): Promise<RegistrationJob | null> 
         select
           s.id shipment_id,o.id order_id,o.order_number,o.customer_name,o.customer_phone,o.customer_email,
           o.delivery_province,o.delivery_city,o.delivery_address_line1,o.delivery_address_line2,
-          o.delivery_postal_code,s.provider_province_code,s.provider_city_code,
+          o.delivery_postal_code,s.provider_service_code,s.provider_province_code,s.provider_city_code,
           s.provider_order_type,s.provider_box_id,s.provider_package_weight_g,
           s.provider_register_type,s.provider_content_type,s.provider_pay_type,
-          s.provider_employee_code,s.provider_kiosk_id,s.registration_attempts
+          s.provider_employee_code,s.provider_kiosk_id,s.provider_product_type_id,
+          s.provider_packing_type_id,s.provider_payment_type,s.provider_service_type,
+          s.provider_delivery_type,s.provider_pickup_type,s.provider_enable_label_privacy,
+          s.provider_length_cm,s.provider_width_cm,s.provider_height_cm,s.registration_attempts
         from shipment s
         join commerce_order o on o.id=s.order_id
         where s.provider_code='tapin'
@@ -224,14 +287,24 @@ export async function processTapinRegistrations(
         addressLine2: job.delivery_address_line2,
         postalCode: job.delivery_postal_code,
       });
-      const registered = await tapin.registerOrder({
-        manualId: job.order_number,
-        receiver,
-        method: methodConfig(job),
-        products: job.products,
-        provinceCode: job.provider_province_code,
-        cityCode: job.provider_city_code,
-      });
+      const registered =
+        job.provider_service_code === 'post'
+          ? await tapin.registerOrder({
+              manualId: job.order_number,
+              receiver,
+              method: postMethodConfig(job),
+              products: job.products,
+              provinceCode: job.provider_province_code,
+              cityCode: job.provider_city_code,
+            })
+          : await tapin.registerTipaxOrder({
+              manualId: job.order_number,
+              receiver,
+              method: tipaxMethodConfig(job),
+              products: job.products,
+              provinceCode: job.provider_province_code,
+              cityCode: job.provider_city_code,
+            });
       await writeTransaction(db, async (tx) => {
         const current = (
           await sql<{ status: ShipmentStatus }>`
@@ -239,7 +312,10 @@ export async function processTapinRegistrations(
           `.execute(tx)
         ).rows[0];
         if (!current) return;
-        const nextStatus = mapTapinStatus(registered.status, current.status);
+        const nextStatus =
+          job.provider_service_code === 'post'
+            ? mapTapinStatus(registered.status, current.status)
+            : mapTipaxStatus(registered.status, current.status);
         await sql`
           update shipment
           set provider_order_id=${registered.orderId},
@@ -289,6 +365,8 @@ export async function processTapinRegistrations(
 type SyncRow = {
   shipment_id: string;
   order_id: string;
+  order_number: string;
+  provider_service_code: 'post' | 'tipax';
   provider_order_id: string;
   provider_status_code: number | null;
   status: ShipmentStatus;
@@ -301,8 +379,10 @@ async function syncCandidates(db: Database): Promise<SyncRow[]> {
       (
         await sql<SyncRow>`
         select
-          s.id shipment_id,s.order_id,s.provider_order_id,s.provider_status_code,s.status
+          s.id shipment_id,s.order_id,o.order_number,s.provider_service_code,
+          s.provider_order_id,s.provider_status_code,s.status
         from shipment s
+        join commerce_order o on o.id=s.order_id
         where s.provider_code='tapin'
           and s.provider_order_id is not null
           and s.registration_state='registered'
@@ -336,7 +416,10 @@ async function applyStatus(
   )
     return false;
 
-  const nextStatus = mapTapinStatus(provider.status, locked.status);
+  const nextStatus =
+    row.provider_service_code === 'post'
+      ? mapTapinStatus(provider.status, locked.status)
+      : mapTipaxStatus(provider.status, locked.status);
   await sql`
     update shipment
     set provider_status_code=${provider.status},
@@ -373,11 +456,22 @@ async function applyStatus(
 export async function processTapinStatusSync(db: Database, tapin: TapinClient): Promise<number> {
   const candidates = await syncCandidates(db);
   if (!candidates.length) return 0;
-  const statuses = await tapin.bulkStatus(candidates.map((item) => item.provider_order_id));
-  const byOrder = new Map(statuses.map((item) => [item.orderId, item]));
+
+  const postCandidates = candidates.filter((item) => item.provider_service_code === 'post');
+  const tipaxCandidates = candidates.filter((item) => item.provider_service_code === 'tipax');
+  const [postStatuses, tipaxStatuses] = await Promise.all([
+    tapin.bulkStatus(postCandidates.map((item) => item.provider_order_id)),
+    tapin.bulkTipaxStatus(tipaxCandidates.map((item) => item.order_number)),
+  ]);
+  const postByOrder = new Map(postStatuses.map((item) => [item.orderId, item]));
+  const tipaxByManualId = new Map(tipaxStatuses.map((item) => [item.manualId, item]));
+
   let changed = 0;
   for (const candidate of candidates) {
-    const provider = byOrder.get(candidate.provider_order_id);
+    const provider =
+      candidate.provider_service_code === 'post'
+        ? postByOrder.get(candidate.provider_order_id)
+        : tipaxByManualId.get(candidate.order_number);
     if (!provider) continue;
     const applied = await writeTransaction(db, (tx) => applyStatus(tx, candidate, provider));
     if (applied) changed += 1;

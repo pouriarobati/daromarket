@@ -60,34 +60,74 @@ export async function createOrderFromCheckout(
   if (quote.shippingProviderCode !== null) {
     if (
       quote.shippingProviderCode !== 'tapin' ||
+      quote.shippingProviderServiceCode === null ||
       quote.shippingProviderCostIrr === null ||
       quote.shippingProviderProvinceCode === null ||
       quote.shippingProviderCityCode === null ||
-      quote.shippingProviderOrderType === null ||
-      quote.shippingProviderBoxId === null ||
-      quote.shippingProviderPackageWeightG === null ||
-      quote.shippingProviderRegisterType === null ||
-      quote.shippingProviderContentType === null ||
-      quote.shippingProviderPayType === null ||
-      quote.shippingProviderEmployeeCode === null
+      quote.shippingProviderPackageWeightG === null
     )
       throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
     if (lines.some((line) => line.shippingWeightG === null))
       throw new DomainError('Conflict', { reasonCode: 'ShippingProductWeightMissing' });
-    shippingProvider = {
-      code: 'tapin',
-      costIrr: quote.shippingProviderCostIrr,
-      provinceCode: quote.shippingProviderProvinceCode,
-      cityCode: quote.shippingProviderCityCode,
-      orderType: quote.shippingProviderOrderType,
-      boxId: quote.shippingProviderBoxId,
-      packageWeightG: quote.shippingProviderPackageWeightG,
-      registerType: quote.shippingProviderRegisterType,
-      contentType: quote.shippingProviderContentType,
-      payType: quote.shippingProviderPayType,
-      employeeCode: quote.shippingProviderEmployeeCode,
-      kioskId: quote.shippingProviderKioskId,
-    };
+
+    if (quote.shippingProviderServiceCode === 'post') {
+      if (
+        quote.shippingProviderOrderType === null ||
+        quote.shippingProviderBoxId === null ||
+        quote.shippingProviderRegisterType === null ||
+        quote.shippingProviderContentType === null ||
+        quote.shippingProviderPayType === null ||
+        quote.shippingProviderEmployeeCode === null
+      )
+        throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+      shippingProvider = {
+        code: 'tapin',
+        serviceCode: 'post',
+        costIrr: quote.shippingProviderCostIrr,
+        provinceCode: quote.shippingProviderProvinceCode,
+        cityCode: quote.shippingProviderCityCode,
+        orderType: quote.shippingProviderOrderType,
+        boxId: quote.shippingProviderBoxId,
+        packageWeightG: quote.shippingProviderPackageWeightG,
+        registerType: quote.shippingProviderRegisterType,
+        contentType: quote.shippingProviderContentType,
+        payType: quote.shippingProviderPayType,
+        employeeCode: quote.shippingProviderEmployeeCode,
+        kioskId: quote.shippingProviderKioskId,
+      };
+    } else {
+      if (
+        quote.shippingProviderProductTypeId === null ||
+        quote.shippingProviderPackingTypeId === null ||
+        quote.shippingProviderPaymentType === null ||
+        quote.shippingProviderServiceType === null ||
+        quote.shippingProviderDeliveryType === null ||
+        quote.shippingProviderPickupType === null ||
+        quote.shippingProviderEnableLabelPrivacy === null ||
+        quote.shippingProviderLengthCm === null ||
+        quote.shippingProviderWidthCm === null ||
+        quote.shippingProviderHeightCm === null
+      )
+        throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+      shippingProvider = {
+        code: 'tapin',
+        serviceCode: 'tipax',
+        costIrr: quote.shippingProviderCostIrr,
+        provinceCode: quote.shippingProviderProvinceCode,
+        cityCode: quote.shippingProviderCityCode,
+        productTypeId: quote.shippingProviderProductTypeId,
+        packingTypeId: quote.shippingProviderPackingTypeId,
+        paymentType: quote.shippingProviderPaymentType,
+        serviceType: quote.shippingProviderServiceType,
+        deliveryType: quote.shippingProviderDeliveryType,
+        pickupType: quote.shippingProviderPickupType,
+        packageWeightG: quote.shippingProviderPackageWeightG,
+        enableLabelPrivacy: quote.shippingProviderEnableLabelPrivacy,
+        lengthCm: quote.shippingProviderLengthCm,
+        widthCm: quote.shippingProviderWidthCm,
+        heightCm: quote.shippingProviderHeightCm,
+      };
+    }
   }
 
   const actor = serviceActor('storefront-checkout');

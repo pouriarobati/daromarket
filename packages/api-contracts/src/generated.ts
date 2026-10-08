@@ -5581,6 +5581,7 @@ export interface components {
             sortOrder: number;
             /** @enum {string} */
             pricingSource: "static" | "tapin";
+            providerServiceCode: ("post" | "tipax") | null;
         };
         ShippingOptionPage: {
             items: components["schemas"]["ShippingOptionView"][];
@@ -5630,6 +5631,18 @@ export interface components {
             tapinPayType: (0 | 1 | 2 | 3) | null;
             tapinEmployeeCode: number | null;
             tapinKioskId: number | null;
+            providerServiceCode: ("post" | "tipax") | null;
+            tipaxProductTypeId: number | null;
+            tipaxPackingTypeId: number | null;
+            tipaxPaymentType: number | null;
+            tipaxServiceType: number | null;
+            tipaxDeliveryType: number | null;
+            tipaxPickupType: number | null;
+            tipaxPackageWeightG: number | null;
+            tipaxEnableLabelPrivacy: boolean | null;
+            tipaxLengthCm: number | null;
+            tipaxWidthCm: number | null;
+            tipaxHeightCm: number | null;
         };
         ShippingRulePage: {
             items: components["schemas"]["ShippingRuleView"][];
@@ -5660,6 +5673,18 @@ export interface components {
             tapinPayType: (0 | 1 | 2 | 3) | null;
             tapinEmployeeCode: number | null;
             tapinKioskId: number | null;
+            providerServiceCode: ("post" | "tipax") | null;
+            tipaxProductTypeId: number | null;
+            tipaxPackingTypeId: number | null;
+            tipaxPaymentType: number | null;
+            tipaxServiceType: number | null;
+            tipaxDeliveryType: number | null;
+            tipaxPickupType: number | null;
+            tipaxPackageWeightG: number | null;
+            tipaxEnableLabelPrivacy: boolean | null;
+            tipaxLengthCm: number | null;
+            tipaxWidthCm: number | null;
+            tipaxHeightCm: number | null;
         };
         ShipmentView: {
             /** Format: uuid */
