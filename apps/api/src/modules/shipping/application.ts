@@ -12,6 +12,7 @@ import {
   type TapinMethodConfig,
   type TapinProduct,
   type TapinReceiver,
+  type TapinTipaxMethodConfig,
 } from './tapin.js';
 
 type PricingMode = 'static' | 'provider';
@@ -32,6 +33,7 @@ type RuleRow = {
   eta_min_days: number;
   eta_max_days: number;
   pricing_mode: PricingMode;
+  provider_service_code: 'post' | 'tipax' | null;
   amount_irr: string;
   free_over_irr: string | null;
   status: 'active' | 'inactive';
@@ -43,6 +45,17 @@ type RuleRow = {
   tapin_pay_type: 0 | 1 | 2 | 3 | null;
   tapin_employee_code: number | null;
   tapin_kiosk_id: number | null;
+  tipax_product_type_id: number | null;
+  tipax_packing_type_id: number | null;
+  tipax_payment_type: number | null;
+  tipax_service_type: number | null;
+  tipax_delivery_type: number | null;
+  tipax_pickup_type: number | null;
+  tipax_package_weight_g: number | null;
+  tipax_enable_label_privacy: boolean | null;
+  tipax_length_cm: number | null;
+  tipax_width_cm: number | null;
+  tipax_height_cm: number | null;
 };
 
 function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['ShippingRuleView'] {
@@ -63,6 +76,7 @@ function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['Shi
     etaMinDays: row.eta_min_days,
     etaMaxDays: row.eta_max_days,
     pricingMode: row.pricing_mode,
+    providerServiceCode: row.provider_service_code,
     amountIrr: String(row.amount_irr),
     freeOverIrr: row.free_over_irr === null ? null : String(row.free_over_irr),
     status: row.status,
@@ -74,6 +88,17 @@ function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['Shi
     tapinPayType: row.tapin_pay_type,
     tapinEmployeeCode: row.tapin_employee_code,
     tapinKioskId: row.tapin_kiosk_id,
+    tipaxProductTypeId: row.tipax_product_type_id,
+    tipaxPackingTypeId: row.tipax_packing_type_id,
+    tipaxPaymentType: row.tipax_payment_type,
+    tipaxServiceType: row.tipax_service_type,
+    tipaxDeliveryType: row.tipax_delivery_type,
+    tipaxPickupType: row.tipax_pickup_type,
+    tipaxPackageWeightG: row.tipax_package_weight_g,
+    tipaxEnableLabelPrivacy: row.tipax_enable_label_privacy,
+    tipaxLengthCm: row.tipax_length_cm,
+    tipaxWidthCm: row.tipax_width_cm,
+    tipaxHeightCm: row.tipax_height_cm,
   };
 }
 
@@ -111,14 +136,20 @@ export async function listRules(
     select r.id rate_id,z.id zone_id,z.name zone_name,l.province,l.city,
       m.id method_id,m.code method_code,m.name method_name,m.description method_description,
       m.icon_media_asset_id method_icon_media_asset_id,m.sort_order method_sort_order,
-      m.tracking_enabled,m.eta_min_days,m.eta_max_days,m.pricing_mode,
+      m.tracking_enabled,m.eta_min_days,m.eta_max_days,m.pricing_mode,m.provider_service_code,
       r.amount_irr::text,r.free_over_irr::text,r.status,
       t.order_type tapin_order_type,t.box_id tapin_box_id,t.package_weight_g tapin_package_weight_g,
       t.register_type tapin_register_type,t.content_type tapin_content_type,t.pay_type tapin_pay_type,
-      t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id
+      t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id,
+      x.product_type_id tipax_product_type_id,x.packing_type_id tipax_packing_type_id,
+      x.payment_type tipax_payment_type,x.service_type tipax_service_type,
+      x.delivery_type tipax_delivery_type,x.pickup_type tipax_pickup_type,
+      x.package_weight_g tipax_package_weight_g,x.enable_label_privacy tipax_enable_label_privacy,
+      x.length_cm tipax_length_cm,x.width_cm tipax_width_cm,x.height_cm tipax_height_cm
     from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
       join shipping_zone_location l on l.zone_id=z.id
       left join shipping_method_tapin_config t on t.method_id=m.id
+      left join shipping_method_tapin_tipax_config x on x.method_id=m.id
     order by m.sort_order,z.name,m.name,l.province,l.city nulls first`.execute(tx)
   ).rows;
   const icons = await mediaViews(
@@ -208,8 +239,12 @@ export async function updateProviderServiceStatus(
   return providerServiceView(row);
 }
 
-function tapinInput(input: Schemas['ShippingRuleWrite']): TapinMethodConfig | null {
-  const values = [
+function providerInputs(input: Schemas['ShippingRuleWrite']): {
+  serviceCode: 'post' | 'tipax' | null;
+  post: TapinMethodConfig | null;
+  tipax: TapinTipaxMethodConfig | null;
+} {
+  const postValues = [
     input.tapinOrderType,
     input.tapinBoxId,
     input.tapinPackageWeightG,
@@ -219,30 +254,90 @@ function tapinInput(input: Schemas['ShippingRuleWrite']): TapinMethodConfig | nu
     input.tapinEmployeeCode,
     input.tapinKioskId,
   ];
+  const tipaxValues = [
+    input.tipaxProductTypeId,
+    input.tipaxPackingTypeId,
+    input.tipaxPaymentType,
+    input.tipaxServiceType,
+    input.tipaxDeliveryType,
+    input.tipaxPickupType,
+    input.tipaxPackageWeightG,
+    input.tipaxEnableLabelPrivacy,
+    input.tipaxLengthCm,
+    input.tipaxWidthCm,
+    input.tipaxHeightCm,
+  ];
   if (input.pricingMode === 'static') {
-    if (values.some((value) => value !== null)) throw new DomainError('ValidationError');
-    return null;
+    if (
+      input.providerServiceCode !== null ||
+      postValues.some((value) => value !== null) ||
+      tipaxValues.some((value) => value !== null)
+    )
+      throw new DomainError('ValidationError');
+    return { serviceCode: null, post: null, tipax: null };
   }
-  if (
-    input.tapinOrderType === null ||
-    input.tapinBoxId === null ||
-    input.tapinPackageWeightG === null ||
-    input.tapinRegisterType === null ||
-    input.tapinContentType === null ||
-    input.tapinPayType === null ||
-    input.tapinEmployeeCode === null
-  )
-    throw new DomainError('ValidationError');
-  return {
-    orderType: input.tapinOrderType,
-    boxId: input.tapinBoxId,
-    packageWeightG: input.tapinPackageWeightG,
-    registerType: input.tapinRegisterType,
-    contentType: input.tapinContentType,
-    payType: input.tapinPayType,
-    employeeCode: input.tapinEmployeeCode,
-    kioskId: input.tapinKioskId,
-  };
+  if (input.providerServiceCode === 'post') {
+    if (
+      tipaxValues.some((value) => value !== null) ||
+      input.tapinOrderType === null ||
+      input.tapinBoxId === null ||
+      input.tapinPackageWeightG === null ||
+      input.tapinRegisterType === null ||
+      input.tapinContentType === null ||
+      input.tapinPayType === null ||
+      input.tapinEmployeeCode === null
+    )
+      throw new DomainError('ValidationError');
+    return {
+      serviceCode: 'post',
+      post: {
+        orderType: input.tapinOrderType,
+        boxId: input.tapinBoxId,
+        packageWeightG: input.tapinPackageWeightG,
+        registerType: input.tapinRegisterType,
+        contentType: input.tapinContentType,
+        payType: input.tapinPayType,
+        employeeCode: input.tapinEmployeeCode,
+        kioskId: input.tapinKioskId,
+      },
+      tipax: null,
+    };
+  }
+  if (input.providerServiceCode === 'tipax') {
+    if (
+      postValues.some((value) => value !== null) ||
+      input.tipaxProductTypeId === null ||
+      input.tipaxPackingTypeId === null ||
+      input.tipaxPaymentType === null ||
+      input.tipaxServiceType === null ||
+      input.tipaxDeliveryType === null ||
+      input.tipaxPickupType === null ||
+      input.tipaxPackageWeightG === null ||
+      input.tipaxEnableLabelPrivacy === null ||
+      input.tipaxLengthCm === null ||
+      input.tipaxWidthCm === null ||
+      input.tipaxHeightCm === null
+    )
+      throw new DomainError('ValidationError');
+    return {
+      serviceCode: 'tipax',
+      post: null,
+      tipax: {
+        productTypeId: input.tipaxProductTypeId,
+        packingTypeId: input.tipaxPackingTypeId,
+        paymentType: input.tipaxPaymentType,
+        serviceType: input.tipaxServiceType,
+        deliveryType: input.tipaxDeliveryType,
+        pickupType: input.tipaxPickupType,
+        packageWeightG: input.tipaxPackageWeightG,
+        enableLabelPrivacy: input.tipaxEnableLabelPrivacy,
+        lengthCm: input.tipaxLengthCm,
+        widthCm: input.tipaxWidthCm,
+        heightCm: input.tipaxHeightCm,
+      },
+    };
+  }
+  throw new DomainError('ValidationError');
 }
 
 export async function upsertRule(
@@ -256,7 +351,7 @@ export async function upsertRule(
   const city = input.city?.trim() || null;
   const methodCode = input.methodCode.trim().toLowerCase();
   const methodName = input.methodName.trim();
-  const provider = tapinInput(input);
+  const provider = providerInputs(input);
   const requestedDescription =
     input.methodDescription === undefined ? undefined : input.methodDescription?.trim() || null;
   if (!zoneName || !province || !methodName || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(methodCode))
@@ -304,28 +399,30 @@ export async function upsertRule(
     methodId = randomUUID();
     await sql`insert into shipping_method(
       id,code,name,description,icon_media_asset_id,sort_order,tracking_enabled,
-      eta_min_days,eta_max_days,pricing_mode
+      eta_min_days,eta_max_days,pricing_mode,provider_service_code
     ) values(
       ${methodId},${methodCode},${methodName},${nextDescription},${nextIcon},${nextSortOrder},
-      ${input.trackingEnabled},${input.etaMinDays},${input.etaMaxDays},${input.pricingMode}
+      ${input.trackingEnabled},${input.etaMinDays},${input.etaMaxDays},${input.pricingMode},
+      ${provider.serviceCode}
     )`.execute(tx);
   } else {
     await sql`update shipping_method set
       name=${methodName},description=${nextDescription},icon_media_asset_id=${nextIcon},
       sort_order=${nextSortOrder},tracking_enabled=${input.trackingEnabled},
       eta_min_days=${input.etaMinDays},eta_max_days=${input.etaMaxDays},
-      pricing_mode=${input.pricingMode},status='active',updated_at=now()
+      pricing_mode=${input.pricingMode},provider_service_code=${provider.serviceCode},
+      status='active',updated_at=now()
       where id=${methodId}`.execute(tx);
   }
 
-  if (provider) {
+  if (provider.post) {
     await sql`insert into shipping_method_tapin_config(
       method_id,order_type,box_id,package_weight_g,register_type,content_type,
       pay_type,employee_code,kiosk_id
     ) values(
-      ${methodId},${provider.orderType},${provider.boxId},${provider.packageWeightG},
-      ${provider.registerType},${provider.contentType},${provider.payType},
-      ${provider.employeeCode},${provider.kioskId}
+      ${methodId},${provider.post.orderType},${provider.post.boxId},${provider.post.packageWeightG},
+      ${provider.post.registerType},${provider.post.contentType},${provider.post.payType},
+      ${provider.post.employeeCode},${provider.post.kioskId}
     )
     on conflict(method_id) do update set
       order_type=excluded.order_type,box_id=excluded.box_id,
@@ -334,6 +431,28 @@ export async function upsertRule(
       employee_code=excluded.employee_code,kiosk_id=excluded.kiosk_id,updated_at=now()`.execute(tx);
   } else {
     await sql`delete from shipping_method_tapin_config where method_id=${methodId}`.execute(tx);
+  }
+
+  if (provider.tipax) {
+    await sql`insert into shipping_method_tapin_tipax_config(
+      method_id,product_type_id,packing_type_id,payment_type,service_type,delivery_type,pickup_type,
+      package_weight_g,enable_label_privacy,length_cm,width_cm,height_cm
+    ) values(
+      ${methodId},${provider.tipax.productTypeId},${provider.tipax.packingTypeId},
+      ${provider.tipax.paymentType},${provider.tipax.serviceType},${provider.tipax.deliveryType},
+      ${provider.tipax.pickupType},${provider.tipax.packageWeightG},
+      ${provider.tipax.enableLabelPrivacy},${provider.tipax.lengthCm},${provider.tipax.widthCm},
+      ${provider.tipax.heightCm}
+    )
+    on conflict(method_id) do update set
+      product_type_id=excluded.product_type_id,packing_type_id=excluded.packing_type_id,
+      payment_type=excluded.payment_type,service_type=excluded.service_type,
+      delivery_type=excluded.delivery_type,pickup_type=excluded.pickup_type,
+      package_weight_g=excluded.package_weight_g,enable_label_privacy=excluded.enable_label_privacy,
+      length_cm=excluded.length_cm,width_cm=excluded.width_cm,height_cm=excluded.height_cm,
+      updated_at=now()`.execute(tx);
+  } else {
+    await sql`delete from shipping_method_tapin_tipax_config where method_id=${methodId}`.execute(tx);
   }
 
   await replaceMethodIconHold(tx, methodId, previousIcon, nextIcon);
@@ -378,6 +497,7 @@ type OptionRow = {
   eta_min_days: number;
   eta_max_days: number;
   pricing_mode: PricingMode;
+  provider_service_code: 'post' | 'tipax' | null;
   amount_irr: string;
   free_over_irr: string | null;
   rate_updated_at: Date;
@@ -391,6 +511,18 @@ type OptionRow = {
   tapin_employee_code: number | null;
   tapin_kiosk_id: number | null;
   tapin_updated_at: Date | null;
+  tipax_product_type_id: number | null;
+  tipax_packing_type_id: number | null;
+  tipax_payment_type: number | null;
+  tipax_service_type: number | null;
+  tipax_delivery_type: number | null;
+  tipax_pickup_type: number | null;
+  tipax_package_weight_g: number | null;
+  tipax_enable_label_privacy: boolean | null;
+  tipax_length_cm: number | null;
+  tipax_width_cm: number | null;
+  tipax_height_cm: number | null;
+  tipax_updated_at: Date | null;
 };
 
 async function optionRows(
@@ -402,32 +534,44 @@ async function optionRows(
   return (
     await sql<OptionRow>`select
       rate_id,method_id,method_code,method_name,method_description,method_icon_media_asset_id,
-      method_sort_order,tracking_enabled,eta_min_days,eta_max_days,pricing_mode,
+      method_sort_order,tracking_enabled,eta_min_days,eta_max_days,pricing_mode,provider_service_code,
       amount_irr,free_over_irr,rate_updated_at,method_updated_at,
       tapin_order_type,tapin_box_id,tapin_package_weight_g,tapin_register_type,
-      tapin_content_type,tapin_pay_type,tapin_employee_code,tapin_kiosk_id,tapin_updated_at
+      tapin_content_type,tapin_pay_type,tapin_employee_code,tapin_kiosk_id,tapin_updated_at,
+      tipax_product_type_id,tipax_packing_type_id,tipax_payment_type,tipax_service_type,
+      tipax_delivery_type,tipax_pickup_type,tipax_package_weight_g,tipax_enable_label_privacy,
+      tipax_length_cm,tipax_width_cm,tipax_height_cm,tipax_updated_at
     from (
       select distinct on (r.id)
         r.id rate_id,m.id method_id,m.code method_code,m.name method_name,
         m.description method_description,m.icon_media_asset_id method_icon_media_asset_id,
         m.sort_order method_sort_order,m.tracking_enabled,m.eta_min_days,m.eta_max_days,
-        m.pricing_mode,r.amount_irr::text amount_irr,r.free_over_irr::text free_over_irr,
-        r.updated_at rate_updated_at,m.updated_at method_updated_at,
+        m.pricing_mode,m.provider_service_code,r.amount_irr::text amount_irr,
+        r.free_over_irr::text free_over_irr,r.updated_at rate_updated_at,m.updated_at method_updated_at,
         t.order_type tapin_order_type,t.box_id tapin_box_id,
         t.package_weight_g tapin_package_weight_g,t.register_type tapin_register_type,
         t.content_type tapin_content_type,t.pay_type tapin_pay_type,
-        t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id,t.updated_at tapin_updated_at
+        t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id,t.updated_at tapin_updated_at,
+        x.product_type_id tipax_product_type_id,x.packing_type_id tipax_packing_type_id,
+        x.payment_type tipax_payment_type,x.service_type tipax_service_type,
+        x.delivery_type tipax_delivery_type,x.pickup_type tipax_pickup_type,
+        x.package_weight_g tipax_package_weight_g,x.enable_label_privacy tipax_enable_label_privacy,
+        x.length_cm tipax_length_cm,x.width_cm tipax_width_cm,x.height_cm tipax_height_cm,
+        x.updated_at tipax_updated_at
       from shipping_rate r
       join shipping_zone z on z.id=r.zone_id
       join shipping_method m on m.id=r.method_id
       join shipping_zone_location l on l.zone_id=z.id
       left join shipping_method_tapin_config t on t.method_id=m.id
+      left join shipping_method_tapin_tipax_config x on x.method_id=m.id
       where z.status='active' and m.status='active' and r.status='active'
         and (
           m.pricing_mode='static'
           or exists(
             select 1 from shipping_provider_service service
-            where service.provider_code='tapin' and service.service_code='post' and service.status='active'
+            where service.provider_code='tapin'
+              and service.service_code=m.provider_service_code
+              and service.status='active'
           )
         )
         and l.province=${province} and (l.city is null or l.city=${city})
@@ -441,7 +585,7 @@ async function optionRows(
   ).rows;
 }
 
-function methodConfig(row: OptionRow): TapinMethodConfig {
+function postMethodConfig(row: OptionRow): TapinMethodConfig {
   if (
     row.tapin_order_type === null ||
     row.tapin_box_id === null ||
@@ -464,6 +608,36 @@ function methodConfig(row: OptionRow): TapinMethodConfig {
   };
 }
 
+function tipaxMethodConfig(row: OptionRow): TapinTipaxMethodConfig {
+  if (
+    row.tipax_product_type_id === null ||
+    row.tipax_packing_type_id === null ||
+    row.tipax_payment_type === null ||
+    row.tipax_service_type === null ||
+    row.tipax_delivery_type === null ||
+    row.tipax_pickup_type === null ||
+    row.tipax_package_weight_g === null ||
+    row.tipax_enable_label_privacy === null ||
+    row.tipax_length_cm === null ||
+    row.tipax_width_cm === null ||
+    row.tipax_height_cm === null
+  )
+    throw new DomainError('Conflict', { reasonCode: 'ShippingProviderConfigIncomplete' });
+  return {
+    productTypeId: row.tipax_product_type_id,
+    packingTypeId: row.tipax_packing_type_id,
+    paymentType: row.tipax_payment_type,
+    serviceType: row.tipax_service_type,
+    deliveryType: row.tipax_delivery_type,
+    pickupType: row.tipax_pickup_type,
+    packageWeightG: row.tipax_package_weight_g,
+    enableLabelPrivacy: row.tipax_enable_label_privacy,
+    lengthCm: row.tipax_length_cm,
+    widthCm: row.tipax_width_cm,
+    heightCm: row.tipax_height_cm,
+  };
+}
+
 function optionFingerprint(row: OptionRow): string {
   return createHash('sha256')
     .update(
@@ -471,6 +645,7 @@ function optionFingerprint(row: OptionRow): string {
         rateId: row.rate_id,
         methodId: row.method_id,
         pricingMode: row.pricing_mode,
+        providerServiceCode: row.provider_service_code,
         amountIrr: row.amount_irr,
         freeOverIrr: row.free_over_irr,
         rateUpdatedAt: row.rate_updated_at.toISOString(),
@@ -484,6 +659,18 @@ function optionFingerprint(row: OptionRow): string {
         tapinEmployeeCode: row.tapin_employee_code,
         tapinKioskId: row.tapin_kiosk_id,
         tapinUpdatedAt: row.tapin_updated_at?.toISOString() ?? null,
+        tipaxProductTypeId: row.tipax_product_type_id,
+        tipaxPackingTypeId: row.tipax_packing_type_id,
+        tipaxPaymentType: row.tipax_payment_type,
+        tipaxServiceType: row.tipax_service_type,
+        tipaxDeliveryType: row.tipax_delivery_type,
+        tipaxPickupType: row.tipax_pickup_type,
+        tipaxPackageWeightG: row.tipax_package_weight_g,
+        tipaxEnableLabelPrivacy: row.tipax_enable_label_privacy,
+        tipaxLengthCm: row.tipax_length_cm,
+        tipaxWidthCm: row.tipax_width_cm,
+        tipaxHeightCm: row.tipax_height_cm,
+        tipaxUpdatedAt: row.tipax_updated_at?.toISOString() ?? null,
       }),
     )
     .digest('base64url');
@@ -521,6 +708,7 @@ function optionView(
     amountIrr: amount.toString(),
     freeOverIrr: row.free_over_irr === null ? null : String(row.free_over_irr),
     pricingSource: row.pricing_mode === 'provider' ? 'tapin' : 'static',
+    providerServiceCode: row.provider_service_code,
   };
 }
 
@@ -665,32 +853,68 @@ export async function quotePreparedOptions(
       continue;
     }
     try {
-      const config = methodConfig(row);
-      const quote = await tapin.checkPrice({
-        receiver: prepared.receiver,
-        method: config,
-        products: prepared.products,
-        provinceCode: prepared.providerLocation.provinceCode,
-        cityCode: prepared.providerLocation.cityCode,
-      });
-      result.push({
-        option: optionView(row, prepared.subtotalIrr, icon, quote.totalPriceIrr),
-        configFingerprint: optionFingerprint(row),
-        provider: {
-          code: 'tapin',
-          costIrr: quote.totalPriceIrr,
-          provinceCode: quote.provinceCode,
-          cityCode: quote.cityCode,
-          orderType: config.orderType,
-          boxId: config.boxId,
-          packageWeightG: config.packageWeightG,
-          registerType: config.registerType,
-          contentType: config.contentType,
-          payType: config.payType,
-          employeeCode: config.employeeCode,
-          kioskId: config.kioskId,
-        },
-      });
+      if (row.provider_service_code === 'post') {
+        const config = postMethodConfig(row);
+        const quote = await tapin.checkPrice({
+          receiver: prepared.receiver,
+          method: config,
+          products: prepared.products,
+          provinceCode: prepared.providerLocation.provinceCode,
+          cityCode: prepared.providerLocation.cityCode,
+        });
+        result.push({
+          option: optionView(row, prepared.subtotalIrr, icon, quote.totalPriceIrr),
+          configFingerprint: optionFingerprint(row),
+          provider: {
+            code: 'tapin',
+            serviceCode: 'post',
+            costIrr: quote.totalPriceIrr,
+            provinceCode: quote.provinceCode,
+            cityCode: quote.cityCode,
+            orderType: config.orderType,
+            boxId: config.boxId,
+            packageWeightG: config.packageWeightG,
+            registerType: config.registerType,
+            contentType: config.contentType,
+            payType: config.payType,
+            employeeCode: config.employeeCode,
+            kioskId: config.kioskId,
+          },
+        });
+      } else if (row.provider_service_code === 'tipax') {
+        const config = tipaxMethodConfig(row);
+        const quote = await tapin.checkTipaxPrice({
+          receiver: prepared.receiver,
+          method: config,
+          products: prepared.products,
+          provinceCode: prepared.providerLocation.provinceCode,
+          cityCode: prepared.providerLocation.cityCode,
+        });
+        result.push({
+          option: optionView(row, prepared.subtotalIrr, icon, quote.totalPriceIrr),
+          configFingerprint: optionFingerprint(row),
+          provider: {
+            code: 'tapin',
+            serviceCode: 'tipax',
+            costIrr: quote.totalPriceIrr,
+            provinceCode: prepared.providerLocation.provinceCode,
+            cityCode: prepared.providerLocation.cityCode,
+            productTypeId: config.productTypeId,
+            packingTypeId: config.packingTypeId,
+            paymentType: config.paymentType,
+            serviceType: config.serviceType,
+            deliveryType: config.deliveryType,
+            pickupType: config.pickupType,
+            packageWeightG: config.packageWeightG,
+            enableLabelPrivacy: config.enableLabelPrivacy,
+            lengthCm: config.lengthCm,
+            widthCm: config.widthCm,
+            heightCm: config.heightCm,
+          },
+        });
+      } else {
+        throw new DomainError('Conflict', { reasonCode: 'ShippingProviderConfigIncomplete' });
+      }
     } catch (error) {
       if (error instanceof TapinError && error.code === 'Rejected') continue;
       providerUnavailable = true;
