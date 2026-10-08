@@ -34,20 +34,41 @@ export type CheckoutOrderWrite = {
   shippingMethodDescription: string | null;
   shippingEtaMinDays: number;
   shippingEtaMaxDays: number;
-  shippingProvider: {
-    code: 'tapin';
-    costIrr: string;
-    provinceCode: number;
-    cityCode: number;
-    orderType: number;
-    boxId: number;
-    packageWeightG: number;
-    registerType: number;
-    contentType: number;
-    payType: number;
-    employeeCode: number;
-    kioskId: number | null;
-  } | null;
+  shippingProvider:
+    | {
+        code: 'tapin';
+        serviceCode: 'post';
+        costIrr: string;
+        provinceCode: number;
+        cityCode: number;
+        orderType: number;
+        boxId: number;
+        packageWeightG: number;
+        registerType: number;
+        contentType: number;
+        payType: number;
+        employeeCode: number;
+        kioskId: number | null;
+      }
+    | {
+        code: 'tapin';
+        serviceCode: 'tipax';
+        costIrr: string;
+        provinceCode: number;
+        cityCode: number;
+        productTypeId: number;
+        packingTypeId: number;
+        paymentType: number;
+        serviceType: number;
+        deliveryType: number;
+        pickupType: number;
+        packageWeightG: number;
+        enableLabelPrivacy: boolean;
+        lengthCm: number;
+        widthCm: number;
+        heightCm: number;
+      }
+    | null;
 };
 
 export type CheckoutOrderLineWrite = {
@@ -67,13 +88,16 @@ export async function createCheckoutOrder(
   input: CheckoutOrderWrite,
   lines: CheckoutOrderLineWrite[],
 ): Promise<void> {
+  const provider = input.shippingProvider;
+  const postProvider = provider?.serviceCode === 'post' ? provider : null;
+  const tipaxProvider = provider?.serviceCode === 'tipax' ? provider : null;
   await sql`insert into commerce_order(
     id,order_number,customer_id,customer_name,customer_phone,customer_email,
     status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,
     checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,
     delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,
     shipping_method_description,shipping_eta_min_days,shipping_eta_max_days,
-    shipping_provider_code,shipping_provider_cost_irr
+    shipping_provider_code,shipping_provider_service_code,shipping_provider_cost_irr
   ) values(
     ${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},
     ${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},
@@ -81,7 +105,7 @@ export async function createCheckoutOrder(
     ${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},
     ${input.shippingMethodCode},${input.shippingMethodName},${input.shippingMethodDescription},
     ${input.shippingEtaMinDays},${input.shippingEtaMaxDays},
-    ${input.shippingProvider?.code ?? null},${input.shippingProvider?.costIrr ?? null}
+    ${provider?.code ?? null},${provider?.serviceCode ?? null},${provider?.costIrr ?? null}
   )`.execute(tx);
   for (const line of lines)
     await sql`insert into commerce_order_line(
@@ -92,19 +116,26 @@ export async function createCheckoutOrder(
       ${line.quantity},${line.unitPriceIrr},${line.lineTotalIrr},${line.shippingWeightG},${line.position}
     )`.execute(tx);
   await sql`insert into shipment(
-    id,order_id,status,method_code,method_name,provider_code,provider_province_code,
-    provider_city_code,provider_order_type,provider_box_id,provider_package_weight_g,
-    provider_register_type,provider_content_type,provider_pay_type,provider_employee_code,
-    provider_kiosk_id,provider_cost_irr,registration_state
+    id,order_id,status,method_code,method_name,provider_code,provider_service_code,
+    provider_province_code,provider_city_code,provider_order_type,provider_box_id,
+    provider_package_weight_g,provider_register_type,provider_content_type,provider_pay_type,
+    provider_employee_code,provider_kiosk_id,provider_product_type_id,provider_packing_type_id,
+    provider_payment_type,provider_service_type,provider_delivery_type,provider_pickup_type,
+    provider_enable_label_privacy,provider_length_cm,provider_width_cm,provider_height_cm,
+    provider_cost_irr,registration_state
   ) values(
     ${randomUUID()},${input.orderId},'pending',${input.shippingMethodCode},${input.shippingMethodName},
-    ${input.shippingProvider?.code ?? null},${input.shippingProvider?.provinceCode ?? null},
-    ${input.shippingProvider?.cityCode ?? null},${input.shippingProvider?.orderType ?? null},
-    ${input.shippingProvider?.boxId ?? null},${input.shippingProvider?.packageWeightG ?? null},
-    ${input.shippingProvider?.registerType ?? null},${input.shippingProvider?.contentType ?? null},
-    ${input.shippingProvider?.payType ?? null},${input.shippingProvider?.employeeCode ?? null},
-    ${input.shippingProvider?.kioskId ?? null},${input.shippingProvider?.costIrr ?? null},
-    ${input.shippingProvider ? 'pending' : 'not_required'}
+    ${provider?.code ?? null},${provider?.serviceCode ?? null},${provider?.provinceCode ?? null},
+    ${provider?.cityCode ?? null},${postProvider?.orderType ?? null},${postProvider?.boxId ?? null},
+    ${provider?.packageWeightG ?? null},${postProvider?.registerType ?? null},
+    ${postProvider?.contentType ?? null},${postProvider?.payType ?? null},
+    ${postProvider?.employeeCode ?? null},${postProvider?.kioskId ?? null},
+    ${tipaxProvider?.productTypeId ?? null},${tipaxProvider?.packingTypeId ?? null},
+    ${tipaxProvider?.paymentType ?? null},${tipaxProvider?.serviceType ?? null},
+    ${tipaxProvider?.deliveryType ?? null},${tipaxProvider?.pickupType ?? null},
+    ${tipaxProvider?.enableLabelPrivacy ?? null},${tipaxProvider?.lengthCm ?? null},
+    ${tipaxProvider?.widthCm ?? null},${tipaxProvider?.heightCm ?? null},
+    ${provider?.costIrr ?? null},${provider ? 'pending' : 'not_required'}
   )`.execute(tx);
 }
 
