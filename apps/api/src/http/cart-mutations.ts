@@ -3,7 +3,6 @@ import type { Schemas } from '../foundation/records.js';
 import { DomainError } from '../foundation/domain-error.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
-import * as shipping from '../modules/shipping/application.js';
 import { createOrderFromCheckout } from '../workflows/checkout-order.js';
 
 // Called only after HTTP validation, origin/rate-limit checks, ownership and idempotency.
@@ -16,8 +15,6 @@ export async function executeCartMutation(
   expectedVersion: string | undefined,
   body: unknown,
   customerId: string | null,
-  taxBps: number,
-  mediaOrigin: string,
   measurementSessionId: string | null,
 ) {
   if (op === 'storefront.cart.add')
@@ -40,17 +37,6 @@ export async function executeCartMutation(
       expectedVersion,
       body as Schemas['CheckoutStartWrite'],
       customerId,
-    );
-  if (op === 'storefront.shipping.select')
-    return shipping.selectOption(
-      tx,
-      key,
-      token,
-      id,
-      expectedVersion,
-      (body as Schemas['ShippingSelectionWrite']).rateId,
-      taxBps,
-      mediaOrigin,
     );
   if (op !== 'storefront.checkout.order') throw new DomainError('ValidationError');
   if (!measurementSessionId) throw new DomainError('ValidationError');

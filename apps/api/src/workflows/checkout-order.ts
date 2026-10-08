@@ -56,6 +56,40 @@ export async function createOrderFromCheckout(
   const lines = await checkout.listOrderCheckoutLines(tx, quote.id);
   if (!lines.length) throw new DomainError('Conflict', { reasonCode: 'EmptyCheckout' });
 
+  let shippingProvider: order.CheckoutOrderWrite['shippingProvider'] = null;
+  if (quote.shippingProviderCode !== null) {
+    if (
+      quote.shippingProviderCode !== 'tapin' ||
+      quote.shippingProviderCostIrr === null ||
+      quote.shippingProviderProvinceCode === null ||
+      quote.shippingProviderCityCode === null ||
+      quote.shippingProviderOrderType === null ||
+      quote.shippingProviderBoxId === null ||
+      quote.shippingProviderPackageWeightG === null ||
+      quote.shippingProviderRegisterType === null ||
+      quote.shippingProviderContentType === null ||
+      quote.shippingProviderPayType === null ||
+      quote.shippingProviderEmployeeCode === null
+    )
+      throw new DomainError('Conflict', { reasonCode: 'CheckoutProviderSnapshotIncomplete' });
+    if (lines.some((line) => line.shippingWeightG === null))
+      throw new DomainError('Conflict', { reasonCode: 'ShippingProductWeightMissing' });
+    shippingProvider = {
+      code: 'tapin',
+      costIrr: quote.shippingProviderCostIrr,
+      provinceCode: quote.shippingProviderProvinceCode,
+      cityCode: quote.shippingProviderCityCode,
+      orderType: quote.shippingProviderOrderType,
+      boxId: quote.shippingProviderBoxId,
+      packageWeightG: quote.shippingProviderPackageWeightG,
+      registerType: quote.shippingProviderRegisterType,
+      contentType: quote.shippingProviderContentType,
+      payType: quote.shippingProviderPayType,
+      employeeCode: quote.shippingProviderEmployeeCode,
+      kioskId: quote.shippingProviderKioskId,
+    };
+  }
+
   const actor = serviceActor('storefront-checkout');
   const now = new Date();
   const orderId = randomUUID();
@@ -86,6 +120,7 @@ export async function createOrderFromCheckout(
       shippingMethodDescription: quote.shippingMethodDescription,
       shippingEtaMinDays: quote.shippingEtaMinDays,
       shippingEtaMaxDays: quote.shippingEtaMaxDays,
+      shippingProvider,
     },
     lines.map((line) => ({
       productId: line.productId,
@@ -95,6 +130,7 @@ export async function createOrderFromCheckout(
       quantity: line.quantity,
       unitPriceIrr: line.unitSellingIrr,
       lineTotalIrr: line.lineSubtotalIrr,
+      shippingWeightG: line.shippingWeightG,
       position: line.position,
     })),
   );

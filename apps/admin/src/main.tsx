@@ -28,8 +28,11 @@ function FoundationRoute() {
 const commerceRoutes = [
   '/',
   '/operations/import-export',
+  '/operations/data-quality',
   '/operations/reconciliation',
   '/operations/audit',
+  '/operations/jobs',
+  '/access',
   '/seo',
   '/inventory/ledger',
   '/pricing',

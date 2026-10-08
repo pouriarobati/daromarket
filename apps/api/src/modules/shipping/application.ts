@@ -1,10 +1,20 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import * as checkout from '../checkout/application.js';
 import { mediaViews } from '../media/application.js';
+import {
+  TapinClient,
+  TapinError,
+  tapinReceiver,
+  type TapinMethodConfig,
+  type TapinProduct,
+  type TapinReceiver,
+} from './tapin.js';
+
+type PricingMode = 'static' | 'provider';
 
 type RuleRow = {
   rate_id: string;
@@ -21,10 +31,20 @@ type RuleRow = {
   tracking_enabled: boolean;
   eta_min_days: number;
   eta_max_days: number;
+  pricing_mode: PricingMode;
   amount_irr: string;
   free_over_irr: string | null;
   status: 'active' | 'inactive';
+  tapin_order_type: 0 | 1 | 3 | null;
+  tapin_box_id: number | null;
+  tapin_package_weight_g: number | null;
+  tapin_register_type: 0 | 1 | 2 | null;
+  tapin_content_type: 1 | 2 | 3 | 4 | null;
+  tapin_pay_type: 0 | 1 | 2 | 3 | null;
+  tapin_employee_code: number | null;
+  tapin_kiosk_id: number | null;
 };
+
 function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['ShippingRuleView'] {
   return {
     rateId: row.rate_id,
@@ -42,11 +62,21 @@ function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['Shi
     trackingEnabled: row.tracking_enabled,
     etaMinDays: row.eta_min_days,
     etaMaxDays: row.eta_max_days,
+    pricingMode: row.pricing_mode,
     amountIrr: String(row.amount_irr),
     freeOverIrr: row.free_over_irr === null ? null : String(row.free_over_irr),
     status: row.status,
+    tapinOrderType: row.tapin_order_type,
+    tapinBoxId: row.tapin_box_id,
+    tapinPackageWeightG: row.tapin_package_weight_g,
+    tapinRegisterType: row.tapin_register_type,
+    tapinContentType: row.tapin_content_type,
+    tapinPayType: row.tapin_pay_type,
+    tapinEmployeeCode: row.tapin_employee_code,
+    tapinKioskId: row.tapin_kiosk_id,
   };
 }
+
 async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> {
   return (
     await sql<{
@@ -54,6 +84,7 @@ async function mediaReady(tx: TransactionContext, id: string): Promise<boolean> 
     }>`select exists(select 1 from media_asset where id=${id} and state='ready') ready`.execute(tx)
   ).rows[0]!.ready;
 }
+
 async function replaceMethodIconHold(
   tx: TransactionContext,
   methodId: string,
@@ -70,6 +101,7 @@ async function replaceMethodIconHold(
     values(${randomUUID()},${after},'shipping_method',${methodId},'shipping.method.icon')
     on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
 }
+
 export async function listRules(
   tx: TransactionContext,
   origin: string,
@@ -79,9 +111,14 @@ export async function listRules(
     select r.id rate_id,z.id zone_id,z.name zone_name,l.province,l.city,
       m.id method_id,m.code method_code,m.name method_name,m.description method_description,
       m.icon_media_asset_id method_icon_media_asset_id,m.sort_order method_sort_order,
-      m.tracking_enabled,m.eta_min_days,m.eta_max_days,r.amount_irr::text,r.free_over_irr::text,r.status
+      m.tracking_enabled,m.eta_min_days,m.eta_max_days,m.pricing_mode,
+      r.amount_irr::text,r.free_over_irr::text,r.status,
+      t.order_type tapin_order_type,t.box_id tapin_box_id,t.package_weight_g tapin_package_weight_g,
+      t.register_type tapin_register_type,t.content_type tapin_content_type,t.pay_type tapin_pay_type,
+      t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id
     from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
       join shipping_zone_location l on l.zone_id=z.id
+      left join shipping_method_tapin_config t on t.method_id=m.id
     order by m.sort_order,z.name,m.name,l.province,l.city nulls first`.execute(tx)
   ).rows;
   const icons = await mediaViews(
@@ -94,12 +131,117 @@ export async function listRules(
     origin,
   );
   return {
-    items: rows.map((r) =>
+    items: rows.map((row) =>
       ruleView(
-        r,
-        r.method_icon_media_asset_id ? (icons.get(r.method_icon_media_asset_id) ?? null) : null,
+        row,
+        row.method_icon_media_asset_id ? (icons.get(row.method_icon_media_asset_id) ?? null) : null,
       ),
     ),
+  };
+}
+
+type ProviderServiceRow = {
+  provider_code: string;
+  service_code: string;
+  display_name: string;
+  description: string | null;
+  status: 'active' | 'inactive';
+  sort_order: number;
+  updated_at: Date;
+};
+
+function providerServiceView(row: ProviderServiceRow): Schemas['ShippingProviderServiceView'] {
+  return {
+    providerCode: row.provider_code,
+    serviceCode: row.service_code,
+    displayName: row.display_name,
+    description: row.description,
+    status: row.status,
+    sortOrder: row.sort_order,
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export async function listProviderServices(
+  tx: TransactionContext,
+): Promise<Schemas['ShippingProviderServicePage']> {
+  const rows = (
+    await sql<ProviderServiceRow>`
+      select provider_code,service_code,display_name,description,status,sort_order,updated_at
+      from shipping_provider_service
+      order by sort_order,provider_code,service_code
+    `.execute(tx)
+  ).rows;
+  return { items: rows.map(providerServiceView) };
+}
+
+export async function updateProviderServiceStatus(
+  tx: TransactionContext,
+  actor: Actor,
+  providerCode: string,
+  serviceCode: string,
+  status: 'active' | 'inactive',
+): Promise<Schemas['ShippingProviderServiceView']> {
+  if (
+    !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(providerCode) ||
+    !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(serviceCode)
+  )
+    throw new DomainError('ValidationError');
+  const row = (
+    await sql<ProviderServiceRow>`
+      update shipping_provider_service
+      set status=${status},updated_at=now()
+      where provider_code=${providerCode} and service_code=${serviceCode}
+      returning provider_code,service_code,display_name,description,status,sort_order,updated_at
+    `.execute(tx)
+  ).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  await audit(
+    tx,
+    actor,
+    'shipping.provider-service.status',
+    'ShippingProviderService',
+    providerCode + ':' + serviceCode,
+    ['status'],
+    'Shipping provider service status',
+  );
+  return providerServiceView(row);
+}
+
+function tapinInput(input: Schemas['ShippingRuleWrite']): TapinMethodConfig | null {
+  const values = [
+    input.tapinOrderType,
+    input.tapinBoxId,
+    input.tapinPackageWeightG,
+    input.tapinRegisterType,
+    input.tapinContentType,
+    input.tapinPayType,
+    input.tapinEmployeeCode,
+    input.tapinKioskId,
+  ];
+  if (input.pricingMode === 'static') {
+    if (values.some((value) => value !== null)) throw new DomainError('ValidationError');
+    return null;
+  }
+  if (
+    input.tapinOrderType === null ||
+    input.tapinBoxId === null ||
+    input.tapinPackageWeightG === null ||
+    input.tapinRegisterType === null ||
+    input.tapinContentType === null ||
+    input.tapinPayType === null ||
+    input.tapinEmployeeCode === null
+  )
+    throw new DomainError('ValidationError');
+  return {
+    orderType: input.tapinOrderType,
+    boxId: input.tapinBoxId,
+    packageWeightG: input.tapinPackageWeightG,
+    registerType: input.tapinRegisterType,
+    contentType: input.tapinContentType,
+    payType: input.tapinPayType,
+    employeeCode: input.tapinEmployeeCode,
+    kioskId: input.tapinKioskId,
   };
 }
 
@@ -109,11 +251,12 @@ export async function upsertRule(
   input: Schemas['ShippingRuleWrite'],
   origin: string,
 ): Promise<Schemas['ShippingRuleView']> {
-  const zoneName = input.zoneName.trim(),
-    province = input.province.trim(),
-    city = input.city?.trim() || null;
-  const methodCode = input.methodCode.trim().toLowerCase(),
-    methodName = input.methodName.trim();
+  const zoneName = input.zoneName.trim();
+  const province = input.province.trim();
+  const city = input.city?.trim() || null;
+  const methodCode = input.methodCode.trim().toLowerCase();
+  const methodName = input.methodName.trim();
+  const provider = tapinInput(input);
   const requestedDescription =
     input.methodDescription === undefined ? undefined : input.methodDescription?.trim() || null;
   if (!zoneName || !province || !methodName || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(methodCode))
@@ -126,6 +269,7 @@ export async function upsertRule(
     (!Number.isInteger(input.sortOrder) || input.sortOrder < 0 || input.sortOrder > 10000)
   )
     throw new DomainError('ValidationError');
+
   let zoneId = (
     await sql<{
       id: string;
@@ -135,19 +279,17 @@ export async function upsertRule(
     zoneId = randomUUID();
     await sql`insert into shipping_zone(id,name) values(${zoneId},${zoneName})`.execute(tx);
   }
-  await sql`insert into shipping_zone_location(id,zone_id,province,city) values(${randomUUID()},${zoneId},${province},${city}) on conflict do nothing`.execute(
-    tx,
-  );
+  await sql`insert into shipping_zone_location(id,zone_id,province,city)
+    values(${randomUUID()},${zoneId},${province},${city}) on conflict do nothing`.execute(tx);
+
   const existing = (
     await sql<{
       id: string;
       description: string | null;
       icon_media_asset_id: string | null;
       sort_order: number;
-    }>`
-    select id,description,icon_media_asset_id,sort_order from shipping_method where code=${methodCode} for update`.execute(
-      tx,
-    )
+    }>`select id,description,icon_media_asset_id,sort_order from shipping_method
+       where code=${methodCode} for update`.execute(tx)
   ).rows[0];
   let methodId = existing?.id;
   const previousIcon = existing?.icon_media_asset_id ?? null;
@@ -157,38 +299,68 @@ export async function upsertRule(
     requestedDescription === undefined ? (existing?.description ?? null) : requestedDescription;
   const nextSortOrder = input.sortOrder ?? existing?.sort_order ?? 0;
   if (nextIcon && !(await mediaReady(tx, nextIcon))) throw new DomainError('MediaNotReady');
+
   if (!methodId) {
     methodId = randomUUID();
-    await sql`insert into shipping_method(id,code,name,description,icon_media_asset_id,sort_order,tracking_enabled,eta_min_days,eta_max_days)
-      values(${methodId},${methodCode},${methodName},${nextDescription},${nextIcon},${nextSortOrder},${input.trackingEnabled},${input.etaMinDays},${input.etaMaxDays})`.execute(
-      tx,
-    );
+    await sql`insert into shipping_method(
+      id,code,name,description,icon_media_asset_id,sort_order,tracking_enabled,
+      eta_min_days,eta_max_days,pricing_mode
+    ) values(
+      ${methodId},${methodCode},${methodName},${nextDescription},${nextIcon},${nextSortOrder},
+      ${input.trackingEnabled},${input.etaMinDays},${input.etaMaxDays},${input.pricingMode}
+    )`.execute(tx);
   } else {
-    await sql`update shipping_method set name=${methodName},description=${nextDescription},icon_media_asset_id=${nextIcon},sort_order=${nextSortOrder},
-      tracking_enabled=${input.trackingEnabled},eta_min_days=${input.etaMinDays},eta_max_days=${input.etaMaxDays},status='active',updated_at=now() where id=${methodId}`.execute(
-      tx,
-    );
+    await sql`update shipping_method set
+      name=${methodName},description=${nextDescription},icon_media_asset_id=${nextIcon},
+      sort_order=${nextSortOrder},tracking_enabled=${input.trackingEnabled},
+      eta_min_days=${input.etaMinDays},eta_max_days=${input.etaMaxDays},
+      pricing_mode=${input.pricingMode},status='active',updated_at=now()
+      where id=${methodId}`.execute(tx);
   }
+
+  if (provider) {
+    await sql`insert into shipping_method_tapin_config(
+      method_id,order_type,box_id,package_weight_g,register_type,content_type,
+      pay_type,employee_code,kiosk_id
+    ) values(
+      ${methodId},${provider.orderType},${provider.boxId},${provider.packageWeightG},
+      ${provider.registerType},${provider.contentType},${provider.payType},
+      ${provider.employeeCode},${provider.kioskId}
+    )
+    on conflict(method_id) do update set
+      order_type=excluded.order_type,box_id=excluded.box_id,
+      package_weight_g=excluded.package_weight_g,register_type=excluded.register_type,
+      content_type=excluded.content_type,pay_type=excluded.pay_type,
+      employee_code=excluded.employee_code,kiosk_id=excluded.kiosk_id,updated_at=now()`.execute(tx);
+  } else {
+    await sql`delete from shipping_method_tapin_config where method_id=${methodId}`.execute(tx);
+  }
+
   await replaceMethodIconHold(tx, methodId, previousIcon, nextIcon);
+  const amountIrr = input.pricingMode === 'provider' ? '0' : input.amountIrr;
   const rateId = (
-    await sql<{
-      id: string;
-    }>`insert into shipping_rate(id,zone_id,method_id,amount_irr,free_over_irr,status)
-    values(${randomUUID()},${zoneId},${methodId},${input.amountIrr},${input.freeOverIrr},${input.status})
-    on conflict(zone_id,method_id) do update set amount_irr=excluded.amount_irr,free_over_irr=excluded.free_over_irr,status=excluded.status,updated_at=now()
+    await sql<{ id: string }>`insert into shipping_rate(
+      id,zone_id,method_id,amount_irr,free_over_irr,status
+    ) values(
+      ${randomUUID()},${zoneId},${methodId},${amountIrr},${input.freeOverIrr},${input.status}
+    )
+    on conflict(zone_id,method_id) do update set
+      amount_irr=excluded.amount_irr,free_over_irr=excluded.free_over_irr,
+      status=excluded.status,updated_at=now()
     returning id`.execute(tx)
   ).rows[0]!.id;
+
   await audit(
     tx,
     actor,
     'shipping.rule.upsert',
     'ShippingRate',
     rateId,
-    ['rule', 'method.presentation'],
+    ['rule', 'method.presentation', 'method.provider'],
     'Shipping config',
   );
   const rule = (await listRules(tx, origin)).items.find(
-    (i) => i.rateId === rateId && i.province === province && i.city === city,
+    (item) => item.rateId === rateId && item.province === province && item.city === city,
   );
   if (!rule) throw new DomainError('ResourceNotFound');
   return rule;
@@ -205,37 +377,136 @@ type OptionRow = {
   tracking_enabled: boolean;
   eta_min_days: number;
   eta_max_days: number;
+  pricing_mode: PricingMode;
   amount_irr: string;
   free_over_irr: string | null;
+  rate_updated_at: Date;
+  method_updated_at: Date;
+  tapin_order_type: 0 | 1 | 3 | null;
+  tapin_box_id: number | null;
+  tapin_package_weight_g: number | null;
+  tapin_register_type: 0 | 1 | 2 | null;
+  tapin_content_type: 1 | 2 | 3 | 4 | null;
+  tapin_pay_type: 0 | 1 | 2 | 3 | null;
+  tapin_employee_code: number | null;
+  tapin_kiosk_id: number | null;
+  tapin_updated_at: Date | null;
 };
+
 async function optionRows(
   tx: TransactionContext,
   province: string,
   city: string,
+  rateId?: string,
 ): Promise<OptionRow[]> {
   return (
-    await sql<OptionRow>`select rate_id,method_id,method_code,method_name,method_description,method_icon_media_asset_id,
-    method_sort_order,tracking_enabled,eta_min_days,eta_max_days,amount_irr,free_over_irr from (
-      select distinct on (r.id) r.id rate_id,m.id method_id,m.code method_code,m.name method_name,m.description method_description,
-        m.icon_media_asset_id method_icon_media_asset_id,m.sort_order method_sort_order,m.tracking_enabled,m.eta_min_days,m.eta_max_days,
-        r.amount_irr::text amount_irr,r.free_over_irr::text free_over_irr
-      from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
-        join shipping_zone_location l on l.zone_id=z.id
-      where z.status='active' and m.status='active' and r.status='active' and l.province=${province} and (l.city is null or l.city=${city})
-        and (r.valid_from is null or r.valid_from<=now()) and (r.valid_to is null or r.valid_to>now())
+    await sql<OptionRow>`select
+      rate_id,method_id,method_code,method_name,method_description,method_icon_media_asset_id,
+      method_sort_order,tracking_enabled,eta_min_days,eta_max_days,pricing_mode,
+      amount_irr,free_over_irr,rate_updated_at,method_updated_at,
+      tapin_order_type,tapin_box_id,tapin_package_weight_g,tapin_register_type,
+      tapin_content_type,tapin_pay_type,tapin_employee_code,tapin_kiosk_id,tapin_updated_at
+    from (
+      select distinct on (r.id)
+        r.id rate_id,m.id method_id,m.code method_code,m.name method_name,
+        m.description method_description,m.icon_media_asset_id method_icon_media_asset_id,
+        m.sort_order method_sort_order,m.tracking_enabled,m.eta_min_days,m.eta_max_days,
+        m.pricing_mode,r.amount_irr::text amount_irr,r.free_over_irr::text free_over_irr,
+        r.updated_at rate_updated_at,m.updated_at method_updated_at,
+        t.order_type tapin_order_type,t.box_id tapin_box_id,
+        t.package_weight_g tapin_package_weight_g,t.register_type tapin_register_type,
+        t.content_type tapin_content_type,t.pay_type tapin_pay_type,
+        t.employee_code tapin_employee_code,t.kiosk_id tapin_kiosk_id,t.updated_at tapin_updated_at
+      from shipping_rate r
+      join shipping_zone z on z.id=r.zone_id
+      join shipping_method m on m.id=r.method_id
+      join shipping_zone_location l on l.zone_id=z.id
+      left join shipping_method_tapin_config t on t.method_id=m.id
+      where z.status='active' and m.status='active' and r.status='active'
+        and (
+          m.pricing_mode='static'
+          or exists(
+            select 1 from shipping_provider_service service
+            where service.provider_code='tapin' and service.service_code='post' and service.status='active'
+          )
+        )
+        and l.province=${province} and (l.city is null or l.city=${city})
+        and (r.valid_from is null or r.valid_from<=now())
+        and (r.valid_to is null or r.valid_to>now())
+        and (${rateId ?? null}::uuid is null or r.id=${rateId ?? null}::uuid)
       order by r.id,(l.city is not null) desc
-    ) eligible order by method_sort_order,method_name,rate_id
+    ) eligible
+    order by method_sort_order,method_name,rate_id
     limit 100`.execute(tx)
   ).rows;
 }
+
+function methodConfig(row: OptionRow): TapinMethodConfig {
+  if (
+    row.tapin_order_type === null ||
+    row.tapin_box_id === null ||
+    row.tapin_package_weight_g === null ||
+    row.tapin_register_type === null ||
+    row.tapin_content_type === null ||
+    row.tapin_pay_type === null ||
+    row.tapin_employee_code === null
+  )
+    throw new DomainError('Conflict', { reasonCode: 'ShippingProviderConfigIncomplete' });
+  return {
+    orderType: row.tapin_order_type as TapinMethodConfig['orderType'],
+    boxId: row.tapin_box_id,
+    packageWeightG: row.tapin_package_weight_g,
+    registerType: row.tapin_register_type as TapinMethodConfig['registerType'],
+    contentType: row.tapin_content_type as TapinMethodConfig['contentType'],
+    payType: row.tapin_pay_type as TapinMethodConfig['payType'],
+    employeeCode: row.tapin_employee_code,
+    kioskId: row.tapin_kiosk_id,
+  };
+}
+
+function optionFingerprint(row: OptionRow): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify({
+        rateId: row.rate_id,
+        methodId: row.method_id,
+        pricingMode: row.pricing_mode,
+        amountIrr: row.amount_irr,
+        freeOverIrr: row.free_over_irr,
+        rateUpdatedAt: row.rate_updated_at.toISOString(),
+        methodUpdatedAt: row.method_updated_at.toISOString(),
+        tapinOrderType: row.tapin_order_type,
+        tapinBoxId: row.tapin_box_id,
+        tapinPackageWeightG: row.tapin_package_weight_g,
+        tapinRegisterType: row.tapin_register_type,
+        tapinContentType: row.tapin_content_type,
+        tapinPayType: row.tapin_pay_type,
+        tapinEmployeeCode: row.tapin_employee_code,
+        tapinKioskId: row.tapin_kiosk_id,
+        tapinUpdatedAt: row.tapin_updated_at?.toISOString() ?? null,
+      }),
+    )
+    .digest('base64url');
+}
+
 function optionView(
   row: OptionRow,
   subtotalIrr: string,
   icon: Schemas['MediaView'] | null,
+  providerCostIrr?: string,
 ): Schemas['ShippingOptionView'] {
-  const subtotal = BigInt(subtotalIrr),
-    freeOver = row.free_over_irr === null ? null : BigInt(row.free_over_irr);
-  const amount = freeOver !== null && subtotal >= freeOver ? 0n : BigInt(row.amount_irr);
+  const subtotal = BigInt(subtotalIrr);
+  const freeOver = row.free_over_irr === null ? null : BigInt(row.free_over_irr);
+  const baseAmount =
+    row.pricing_mode === 'provider'
+      ? BigInt(
+          providerCostIrr ??
+            (() => {
+              throw new DomainError('ServiceUnavailable');
+            })(),
+        )
+      : BigInt(row.amount_irr);
+  const amount = freeOver !== null && subtotal >= freeOver ? 0n : baseAmount;
   return {
     rateId: row.rate_id,
     methodId: row.method_id,
@@ -249,8 +520,10 @@ function optionView(
     etaMaxDays: row.eta_max_days,
     amountIrr: amount.toString(),
     freeOverIrr: row.free_over_irr === null ? null : String(row.free_over_irr),
+    pricingSource: row.pricing_mode === 'provider' ? 'tapin' : 'static',
   };
 }
+
 async function optionMedia(
   tx: TransactionContext,
   rows: OptionRow[],
@@ -260,61 +533,249 @@ async function optionMedia(
     tx,
     [
       ...new Set(
-        rows.flatMap((r) => (r.method_icon_media_asset_id ? [r.method_icon_media_asset_id] : [])),
+        rows.flatMap((row) =>
+          row.method_icon_media_asset_id ? [row.method_icon_media_asset_id] : [],
+        ),
       ),
     ],
     origin,
   );
 }
+
+type PreparedOptions = {
+  subtotalIrr: string;
+  rows: OptionRow[];
+  icons: Map<string, Schemas['MediaView']>;
+  receiver: TapinReceiver | null;
+  providerLocation: { provinceCode: number; cityCode: number } | null;
+  products: TapinProduct[] | null;
+  providerIssue: 'address' | 'weight' | null;
+};
+
+export type ResolvedShippingOption = {
+  option: Schemas['ShippingOptionView'];
+  configFingerprint: string;
+  provider: checkout.ShippingSelectionSnapshot['provider'] | null;
+};
+
+export async function prepareOptions(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  attemptId: string,
+  origin: string,
+  rateId?: string,
+): Promise<PreparedOptions> {
+  const attempt = await checkout.getCheckout(tx, key, token, attemptId);
+  const rows = await optionRows(tx, attempt.address.province, attempt.address.city, rateId);
+  const icons = await optionMedia(tx, rows, origin);
+  if (!rows.some((row) => row.pricing_mode === 'provider'))
+    return {
+      subtotalIrr: attempt.quote.subtotalIrr,
+      rows,
+      icons,
+      receiver: null,
+      providerLocation: null,
+      products: null,
+      providerIssue: null,
+    };
+
+  const providerLocation =
+    (
+      await sql<{ province_code: number; city_code: number }>`
+    select pm.tapin_province_code province_code,cm.tapin_city_code city_code
+    from checkout_attempt a
+    join tapin_geo_province_map pm on pm.province_id=a.province_id
+    join tapin_geo_city_map cm on cm.city_id=a.city_id and cm.province_id=a.province_id
+    where a.id=${attemptId}
+  `.execute(tx)
+    ).rows[0] ?? null;
+  let receiver: TapinReceiver | null = null;
+  let providerIssue: PreparedOptions['providerIssue'] = providerLocation ? null : 'address';
+  try {
+    if (!attempt.guestName || !attempt.phone) throw new Error('recipient');
+    receiver = tapinReceiver({
+      name: attempt.guestName,
+      mobile: attempt.phone,
+      email: attempt.email,
+      province: attempt.address.province,
+      city: attempt.address.city,
+      addressLine1: attempt.address.addressLine1,
+      addressLine2: attempt.address.addressLine2,
+      postalCode: attempt.address.postalCode,
+    });
+  } catch {
+    providerIssue = 'address';
+  }
+
+  const lineRows = (
+    await sql<{
+      title: string;
+      quantity: number;
+      unit_selling_irr: string;
+      shipping_weight_g: number | null;
+    }>`select title,quantity,unit_selling_irr::text,shipping_weight_g
+       from checkout_quote_line where quote_id=${attempt.quote.id} order by position,id`.execute(tx)
+  ).rows;
+  let products: TapinProduct[] | null = null;
+  if (lineRows.some((line) => line.shipping_weight_g === null || line.shipping_weight_g <= 0)) {
+    providerIssue = providerIssue ?? 'weight';
+  } else {
+    products = lineRows.map((line) => ({
+      count: line.quantity,
+      discountIrr: '0',
+      priceIrr: line.unit_selling_irr,
+      title: line.title,
+      weightG: line.shipping_weight_g!,
+    }));
+  }
+  return {
+    subtotalIrr: attempt.quote.subtotalIrr,
+    rows,
+    icons,
+    receiver,
+    providerLocation: providerLocation
+      ? { provinceCode: providerLocation.province_code, cityCode: providerLocation.city_code }
+      : null,
+    products,
+    providerIssue,
+  };
+}
+
+export async function quotePreparedOptions(
+  prepared: PreparedOptions,
+  tapin: TapinClient | null,
+): Promise<ResolvedShippingOption[]> {
+  const result: ResolvedShippingOption[] = [];
+  let providerUnavailable = false;
+  for (const row of prepared.rows) {
+    const icon = row.method_icon_media_asset_id
+      ? (prepared.icons.get(row.method_icon_media_asset_id) ?? null)
+      : null;
+    if (row.pricing_mode === 'static') {
+      result.push({
+        option: optionView(row, prepared.subtotalIrr, icon),
+        configFingerprint: optionFingerprint(row),
+        provider: null,
+      });
+      continue;
+    }
+    if (!tapin || !prepared.receiver || !prepared.products || !prepared.providerLocation) {
+      providerUnavailable ||= !tapin;
+      continue;
+    }
+    try {
+      const config = methodConfig(row);
+      const quote = await tapin.checkPrice({
+        receiver: prepared.receiver,
+        method: config,
+        products: prepared.products,
+        provinceCode: prepared.providerLocation.provinceCode,
+        cityCode: prepared.providerLocation.cityCode,
+      });
+      result.push({
+        option: optionView(row, prepared.subtotalIrr, icon, quote.totalPriceIrr),
+        configFingerprint: optionFingerprint(row),
+        provider: {
+          code: 'tapin',
+          costIrr: quote.totalPriceIrr,
+          provinceCode: quote.provinceCode,
+          cityCode: quote.cityCode,
+          orderType: config.orderType,
+          boxId: config.boxId,
+          packageWeightG: config.packageWeightG,
+          registerType: config.registerType,
+          contentType: config.contentType,
+          payType: config.payType,
+          employeeCode: config.employeeCode,
+          kioskId: config.kioskId,
+        },
+      });
+    } catch (error) {
+      if (error instanceof TapinError && error.code === 'Rejected') continue;
+      providerUnavailable = true;
+    }
+  }
+  if (!result.length && providerUnavailable) throw new DomainError('ServiceUnavailable');
+  if (!result.length && prepared.providerIssue)
+    throw new DomainError('Conflict', {
+      reasonCode:
+        prepared.providerIssue === 'address'
+          ? 'ShippingPostalCodeRequired'
+          : 'ShippingProductWeightMissing',
+    });
+  return result;
+}
+
 export async function listOptions(
   tx: TransactionContext,
   key: Buffer,
   token: string,
   attemptId: string,
   origin: string,
+  tapin: TapinClient | null = null,
 ): Promise<Schemas['ShippingOptionPage']> {
-  const attempt = await checkout.getCheckout(tx, key, token, attemptId),
-    rows = await optionRows(tx, attempt.address.province, attempt.address.city),
-    icons = await optionMedia(tx, rows, origin);
-  return {
-    items: rows.map((r) =>
-      optionView(
-        r,
-        attempt.quote.subtotalIrr,
-        r.method_icon_media_asset_id ? (icons.get(r.method_icon_media_asset_id) ?? null) : null,
-      ),
-    ),
-  };
+  const prepared = await prepareOptions(tx, key, token, attemptId, origin);
+  return { items: (await quotePreparedOptions(prepared, tapin)).map((item) => item.option) };
 }
-export async function selectOption(
+
+export async function prepareSelection(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  attemptId: string,
+  origin: string,
+  rateId: string,
+): Promise<PreparedOptions> {
+  const prepared = await prepareOptions(tx, key, token, attemptId, origin, rateId);
+  if (prepared.rows.length !== 1) throw new DomainError('ResourceNotFound');
+  return prepared;
+}
+
+export async function quoteSelection(
+  prepared: PreparedOptions,
+  tapin: TapinClient | null,
+  quotedAmountIrr: string,
+): Promise<ResolvedShippingOption> {
+  const options = await quotePreparedOptions(prepared, tapin);
+  const resolved = options[0];
+  if (!resolved) throw new DomainError('Conflict', { reasonCode: 'ShippingMethodUnavailable' });
+  if (resolved.option.amountIrr !== quotedAmountIrr)
+    throw new DomainError('PreconditionFailed', {
+      currentShippingAmountIrr: resolved.option.amountIrr,
+    });
+  return resolved;
+}
+
+export async function commitSelection(
   tx: TransactionContext,
   key: Buffer,
   token: string,
   attemptId: string,
   expected: string | undefined,
-  rateId: string,
+  resolvedOption: ResolvedShippingOption,
   taxBps: number,
-  origin: string,
 ): Promise<Schemas['ShippingSelectionResult']> {
   const attempt = await checkout.getCheckout(tx, key, token, attemptId);
   requireVersion(attempt.version, expected);
   if (attempt.state !== 'open') throw new DomainError('Conflict', { reasonCode: 'CheckoutClosed' });
-  const row = (await optionRows(tx, attempt.address.province, attempt.address.city)).find(
-    (i) => i.rate_id === rateId,
-  );
-  if (!row) throw new DomainError('ResourceNotFound');
-  const icons = await optionMedia(tx, [row], origin),
-    option = optionView(
-      row,
-      attempt.quote.subtotalIrr,
-      row.method_icon_media_asset_id ? (icons.get(row.method_icon_media_asset_id) ?? null) : null,
-    );
-  const taxable = BigInt(attempt.quote.subtotalIrr) - BigInt(attempt.quote.discountIrr),
-    tax = ((taxable < 0n ? 0n : taxable) * BigInt(taxBps) + 5000n) / 10000n;
+  const row = (
+    await optionRows(
+      tx,
+      attempt.address.province,
+      attempt.address.city,
+      resolvedOption.option.rateId,
+    )
+  )[0];
+  if (!row || optionFingerprint(row) !== resolvedOption.configFingerprint)
+    throw new DomainError('PreconditionFailed');
+
+  const taxable = BigInt(attempt.quote.subtotalIrr) - BigInt(attempt.quote.discountIrr);
+  const tax = ((taxable < 0n ? 0n : taxable) * BigInt(taxBps) + 5000n) / 10000n;
   const resolved = await checkout.resolveCheckoutDelivery(
     tx,
     attemptId,
-    option.amountIrr,
+    resolvedOption.option.amountIrr,
     tax.toString(),
     {
       rateId: row.rate_id,
@@ -324,10 +785,11 @@ export async function selectOption(
       methodDescription: row.method_description,
       etaMinDays: row.eta_min_days,
       etaMaxDays: row.eta_max_days,
+      ...(resolvedOption.provider ? { provider: resolvedOption.provider } : {}),
     },
   );
   return {
-    option,
+    option: resolvedOption.option,
     quoteId: resolved.quoteId,
     attemptVersion: resolved.attemptVersion,
     totalIrr: resolved.totalIrr,
@@ -342,6 +804,10 @@ type ShipmentRow = {
   method_name: string;
   tracking_code: string | null;
   carrier_reference: string | null;
+  provider_code: string | null;
+  provider_order_id: string | null;
+  provider_status_code: number | null;
+  registration_state: Schemas['ShipmentView']['registrationState'];
   shipped_at: Date | null;
   delivered_at: Date | null;
   created_at: Date;
@@ -357,6 +823,10 @@ function shipmentView(row: ShipmentRow): Schemas['ShipmentView'] {
     methodName: row.method_name,
     trackingCode: row.tracking_code,
     carrierReference: row.carrier_reference,
+    providerCode: row.provider_code,
+    providerOrderId: row.provider_order_id,
+    providerStatusCode: row.provider_status_code,
+    registrationState: row.registration_state,
     shippedAt: row.shipped_at?.toISOString() ?? null,
     deliveredAt: row.delivered_at?.toISOString() ?? null,
     createdAt: row.created_at.toISOString(),
@@ -371,6 +841,7 @@ export async function findShipment(
   const row = (
     await sql<ShipmentRow>`
       select id,version::text,status,method_code,method_name,tracking_code,carrier_reference,
+        provider_code,provider_order_id,provider_status_code,registration_state,
         shipped_at,delivered_at,created_at,updated_at
       from shipment where order_id=${orderId}
     `.execute(tx)
@@ -420,6 +891,7 @@ export async function updateShipment(
         version=version+1,updated_at=now()
       where order_id=${orderId}
       returning id,version::text,status,method_code,method_name,tracking_code,carrier_reference,
+        provider_code,provider_order_id,provider_status_code,registration_state,
         shipped_at,delivered_at,created_at,updated_at
     `.execute(tx)
   ).rows[0]!;

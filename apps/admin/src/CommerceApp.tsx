@@ -86,6 +86,9 @@ const OrdersAdmin = lazy(() =>
 const PaymentsAdmin = lazy(() =>
   import('./PaymentsAdmin.js').then((module) => ({ default: module.PaymentsAdmin })),
 );
+const ShipmentsAdmin = lazy(() =>
+  import('./shipping/ShipmentsAdmin.js').then((module) => ({ default: module.ShipmentsAdmin })),
+);
 const ShippingAdmin = lazy(() =>
   import('./shipping/ShippingAdmin.js').then((module) => ({ default: module.ShippingAdmin })),
 );
@@ -328,6 +331,8 @@ export function CommerceApp() {
       <Customer360 capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/customers/') && id ? (
       <Customer360 id={id} capabilities={session.capabilities} />
+    ) : location.pathname === '/shipments' ? (
+      <ShipmentsAdmin />
     ) : location.pathname === '/shipping' ? (
       <ShippingAdmin capabilities={session.capabilities} />
     ) : location.pathname === '/payments' ? (

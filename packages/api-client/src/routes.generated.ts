@@ -967,5 +967,13 @@ export const operationRoutes = {
   "storefront.content.sitemap": {
     "method": "GET",
     "path": "/api/v1/storefront/content/sitemap"
+  },
+  "admin.shipping.provider-service.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/shipping/services"
+  },
+  "admin.shipping.provider-service.status": {
+    "method": "PATCH",
+    "path": "/api/v1/admin/shipping/services/{id}"
   }
 } as const;
