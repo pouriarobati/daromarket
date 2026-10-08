@@ -221,9 +221,11 @@ export function ProductQuickView({
   const visibleTags = quickView.tags.slice(0, 4);
   const visibleLabels = quickView.labels.slice(0, 2);
   const visibleFacts = quickView.facts.slice(0, 4);
+  const inStoreOnly = offer?.saleChannel === 'in_store_only' && offer.availability === 'available';
   const canPurchase =
     skuId !== null &&
-    offer?.cartEligible === true &&
+    offer?.saleChannel === 'online_and_in_store' &&
+    offer.cartEligible === true &&
     offer.availability === 'available' &&
     offer.selling !== null;
 
@@ -434,7 +436,15 @@ export function ProductQuickView({
                 compactLabel="افزودن به سبد"
               />
             ) : (
-              <span className="product-quick-view__availability">ناموجود</span>
+              <span className="product-quick-view__availability">
+                {inStoreOnly
+                  ? 'موجود در داروخانه · فقط خرید حضوری'
+                  : offer?.availability === 'unavailable'
+                    ? 'ناموجود'
+                    : offer?.availability === 'unknown'
+                      ? 'موجودی نامشخص'
+                      : 'امکان خرید آنلاین نیست'}
+              </span>
             )}
           </footer>
         </section>

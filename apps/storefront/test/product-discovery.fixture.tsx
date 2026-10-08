@@ -9,6 +9,7 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   taxStatus: 'not_calculated',
   consumerPayable: null,
   purchasable: false,
+  saleChannel: 'online_and_in_store',
   issues: [],
   selling: money('12350'),
   comparison: null,

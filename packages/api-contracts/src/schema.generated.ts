@@ -37422,10 +37422,14 @@ export const document = {
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": [
-          "title"
+          "title",
+          "saleChannelMode"
         ]
       },
       "ProductPatch": {
@@ -37595,6 +37599,9 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": [],
@@ -37784,6 +37791,26 @@ export const document = {
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
+          },
+          "effectiveSaleChannel": {
+            "$ref": "#/components/schemas/EffectiveSaleChannel"
+          },
+          "saleChannelSource": {
+            "$ref": "#/components/schemas/SaleChannelSource"
+          },
+          "saleChannelSourceCategoryId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -37800,7 +37827,11 @@ export const document = {
           "createdAt",
           "updatedAt",
           "active",
-          "quickView"
+          "quickView",
+          "saleChannelMode",
+          "effectiveSaleChannel",
+          "saleChannelSource",
+          "saleChannelSourceCategoryId"
         ]
       },
       "SaleEligibilityChange": {
@@ -38241,6 +38272,9 @@ export const document = {
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [
@@ -38279,6 +38313,9 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [],
@@ -38350,6 +38387,9 @@ export const document = {
           "structureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [
@@ -38361,7 +38401,8 @@ export const document = {
           "parentId",
           "position",
           "status",
-          "structureVersion"
+          "structureVersion",
+          "saleChannelPolicy"
         ]
       },
       "CategoryMove": {
@@ -40303,7 +40344,8 @@ export const document = {
               "enum": [
                 "product.sale_restricted",
                 "price.unavailable",
-                "inventory.unavailable"
+                "inventory.unavailable",
+                "product.in_store_only"
               ]
             },
             "maxItems": 3
@@ -40358,6 +40400,9 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "saleChannel": {
+            "$ref": "#/components/schemas/EffectiveSaleChannel"
           }
         },
         "required": [
@@ -40371,7 +40416,8 @@ export const document = {
           "comparison",
           "availability",
           "evaluatedAt",
-          "promotion"
+          "promotion",
+          "saleChannel"
         ]
       },
       "ProductCard": {
@@ -44726,12 +44772,16 @@ export const document = {
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": [
           "title",
           "priceToman",
-          "initialStock"
+          "initialStock",
+          "saleChannelMode"
         ]
       },
       "ProductOnboardingView": {
@@ -44787,6 +44837,9 @@ export const document = {
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [
@@ -44828,6 +44881,9 @@ export const document = {
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [
@@ -45660,7 +45716,8 @@ export const document = {
               "activate",
               "deactivate",
               "set_brand",
-              "set_categories"
+              "set_categories",
+              "set_sale_channel"
             ]
           },
           "brandId": {
@@ -45687,6 +45744,9 @@ export const document = {
             "type": "string",
             "minLength": 1,
             "maxLength": 1000
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": [
@@ -45705,7 +45765,8 @@ export const document = {
               "activate",
               "deactivate",
               "set_brand",
-              "set_categories"
+              "set_categories",
+              "set_sale_channel"
             ]
           },
           "count": {
@@ -47495,7 +47556,8 @@ export const document = {
           "sale_restricted",
           "sku_unavailable",
           "unpriced",
-          "insufficient_inventory"
+          "insufficient_inventory",
+          "in_store_only"
         ]
       },
       "CartLineView": {
@@ -54182,7 +54244,8 @@ export const document = {
           "sku_unavailable",
           "unpriced",
           "insufficient_inventory",
-          "quantity_limit"
+          "quantity_limit",
+          "in_store_only"
         ]
       },
       "ReorderSkippedLine": {
@@ -56043,6 +56106,38 @@ export const document = {
         },
         "required": [
           "status"
+        ]
+      },
+      "SaleChannelMode": {
+        "type": "string",
+        "enum": [
+          "online_and_in_store",
+          "in_store_only",
+          "inherit_from_category"
+        ]
+      },
+      "EffectiveSaleChannel": {
+        "type": "string",
+        "enum": [
+          "online_and_in_store",
+          "in_store_only"
+        ]
+      },
+      "SaleChannelSource": {
+        "type": "string",
+        "enum": [
+          "product",
+          "primary_category",
+          "ancestor_category",
+          "global"
+        ]
+      },
+      "CategorySaleChannelPolicy": {
+        "type": "string",
+        "enum": [
+          "inherit",
+          "online_and_in_store",
+          "in_store_only"
         ]
       }
     },

@@ -6,6 +6,7 @@ import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { BackInStockButton } from '../back-in-stock/BackInStock.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
+import { STORE_PROFILE } from '../store/store-profile.ts';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -47,16 +48,25 @@ function OfferFacts({ offer }: { offer: Offer }) {
   const selling = validPrice(offer.selling);
   const comparison = validComparison(offer);
   const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
+  const inStoreOnly = offer.saleChannel === 'in_store_only';
   return (
     <section
       className="pdp__offer"
       aria-labelledby="pdp-offer-heading"
       data-availability={offer.availability}
+      data-sale-channel={offer.saleChannel}
     >
       <div className="pdp__offer-heading">
         <h2 id="pdp-offer-heading">قیمت و موجودی</h2>
-        <p className="pdp__availability">{availabilityLabel(offer.availability)}</p>
+        <p className="pdp__availability">
+          {inStoreOnly && offer.availability === 'available'
+            ? 'موجود در داروخانه'
+            : availabilityLabel(offer.availability)}
+        </p>
       </div>
+      {inStoreOnly && offer.availability === 'available' && (
+        <p className="pdp__sale-channel-status">فقط خرید حضوری</p>
+      )}
 
       <div className="pdp__pricing">
         {promotion ? (
@@ -314,6 +324,31 @@ function RelatedProducts({ recommendations }: { recommendations: ProductPage['re
   );
 }
 
+function InStoreOnlyPharmacyInfo() {
+  return (
+    <section className="pdp__pharmacy-info" aria-labelledby="pdp-pharmacy-info-heading">
+      <div>
+        <h3 id="pdp-pharmacy-info-heading">{STORE_PROFILE.pharmacyName}</h3>
+        <p>{STORE_PROFILE.address}</p>
+      </div>
+      <div className="pdp__pharmacy-actions">
+        <a href={STORE_PROFILE.phoneHref}>تماس: {STORE_PROFILE.phoneDisplay}</a>
+        <a
+          href={STORE_PROFILE.directionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerPolicy="no-referrer"
+        >
+          مسیریابی
+        </a>
+      </div>
+      {STORE_PROFILE.businessHours && (
+        <p className="pdp__pharmacy-hours">ساعات کاری: {STORE_PROFILE.businessHours}</p>
+      )}
+    </section>
+  );
+}
+
 function MobilePurchaseAction({
   offer,
   skuId,
@@ -325,8 +360,20 @@ function MobilePurchaseAction({
 }) {
   const selling = validPrice(offer.selling);
   const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
-  if (offer.cartEligible !== true || offer.availability !== 'available' || selling === null)
-    return null;
+  if (offer.availability !== 'available' || selling === null) return null;
+  if (offer.saleChannel === 'in_store_only')
+    return (
+      <aside className="pdp-mobile-purchase" aria-label="خرید حضوری">
+        <p>
+          <span>قیمت</span>
+          <strong>
+            <bdi>{promotion ?? selling}</bdi> تومان
+          </strong>
+        </p>
+        <span className="pdp-mobile-purchase__in-store">فقط خرید حضوری</span>
+      </aside>
+    );
+  if (offer.cartEligible !== true) return null;
   return (
     <aside className="pdp-mobile-purchase" aria-label="خرید سریع">
       <p>
@@ -379,23 +426,35 @@ export function ProductDetail({ data }: { data: ProductPage }) {
           <div className="pdp__purchase">
             <OfferFacts offer={offer} />
             <div className="pdp__purchase-action">
-              <AddToCart
-                skuId={data.skus[0]!.id}
-                productId={data.product.id}
-                disabled={
-                  offer.cartEligible !== true ||
-                  offer.availability !== 'available' ||
-                  validPrice(offer.selling) === null
-                }
-              />
-              {offer.cartEligible !== true && (
-                <p className="pdp__purchase-status" role="status">
-                  {offer.availability !== 'available'
-                    ? 'این محصول در حال حاضر موجود نیست.'
-                    : validPrice(offer.selling) === null
-                      ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
-                      : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
-                </p>
+              {offer.saleChannel === 'in_store_only' && offer.availability === 'available' ? (
+                <>
+                  <p className="pdp__purchase-status pdp__purchase-status--in-store" role="status">
+                    این محصول موجود است اما امکان خرید آنلاین ندارد و فقط به‌صورت حضوری از داروخانه
+                    قابل تهیه است.
+                  </p>
+                  <InStoreOnlyPharmacyInfo />
+                </>
+              ) : (
+                <>
+                  <AddToCart
+                    skuId={data.skus[0]!.id}
+                    productId={data.product.id}
+                    disabled={
+                      offer.cartEligible !== true ||
+                      offer.availability !== 'available' ||
+                      validPrice(offer.selling) === null
+                    }
+                  />
+                  {offer.cartEligible !== true && (
+                    <p className="pdp__purchase-status" role="status">
+                      {offer.availability !== 'available'
+                        ? 'این محصول در حال حاضر موجود نیست.'
+                        : validPrice(offer.selling) === null
+                          ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
+                          : 'افزودن این محصول به سبد در حال حاضر امکان‌پذیر نیست.'}
+                    </p>
+                  )}
+                </>
               )}
               {offer.availability === 'unavailable' && (
                 <BackInStockButton productId={data.product.id} skuId={data.skus[0]!.id} />

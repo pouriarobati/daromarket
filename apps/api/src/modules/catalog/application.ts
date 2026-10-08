@@ -12,7 +12,10 @@ export async function getProduct(
     sql`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
     'body',body_document,'quickView',quick_view,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
     'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,
-    'active',active,'createdAt',created_at,'updatedAt',updated_at) as value from product p where p.id=${id}`,
+    'saleChannelMode',sale_channel_mode,'effectiveSaleChannel',sale.effective_channel,
+    'saleChannelSource',sale.source,'saleChannelSourceCategoryId',sale.source_category_id,
+    'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
+    from product p cross join lateral resolve_product_sale_channel(p.id) sale where p.id=${id}`,
   );
 }
 export async function lockProduct(
@@ -243,9 +246,13 @@ export async function createProduct(
   await validateReferences(tx, input.brandId ?? null, ids);
   const id = randomUUID();
   const primaryId = primary(ids, input.primaryCategoryId);
+  if (input.saleChannelMode === 'inherit_from_category' && !primaryId)
+    throw new DomainError('ValidationError', {
+      reasonCode: 'PrimaryCategoryRequiredForInheritedSaleChannel',
+    });
   const quickView = await normalizeQuickView(tx, input.quickView);
-  await sql`insert into product(id,title,short_description,body_document,body_schema_version,quick_view,brand_id,status,active,primary_category_id,created_by,updated_by)
-    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${JSON.stringify(quickView)}::jsonb,${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into product(id,title,short_description,body_document,body_schema_version,quick_view,brand_id,status,active,primary_category_id,sale_channel_mode,created_by,updated_by)
+    values(${id},${validText(input.title)},${input.shortDescription ?? null},${input.body ? JSON.stringify(input.body) : null}::jsonb,${input.body ? 1 : null},${JSON.stringify(quickView)}::jsonb,${input.brandId ?? null},'draft',${input.active ?? true},${primaryId},${input.saleChannelMode},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
   for (const category of ids)
@@ -258,6 +265,7 @@ export async function createProduct(
     'brand',
     'quickView',
     'active',
+    'saleChannelMode',
   ]);
   return getProduct(tx, id);
 }
@@ -289,9 +297,16 @@ export async function updateProduct(
     input.quickView === undefined
       ? await normalizeQuickView(tx, before.quickView)
       : await normalizeQuickView(tx, input.quickView);
+  const saleChannelMode = input.saleChannelMode ?? before.saleChannelMode;
+  if (saleChannelMode === 'inherit_from_category' && !primaryId)
+    throw new DomainError('ValidationError', {
+      reasonCode: 'PrimaryCategoryRequiredForInheritedSaleChannel',
+    });
   await sql`update product set title=${input.title === undefined ? before.title : validText(input.title)},short_description=${input.shortDescription === undefined ? before.shortDescription : input.shortDescription},
     body_document=${body ? JSON.stringify(body) : null}::jsonb,body_schema_version=${body ? 1 : null},quick_view=${JSON.stringify(quickView)}::jsonb,brand_id=${brand},primary_category_id=${primaryId},
-    active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(tx);
+    sale_channel_mode=${saleChannelMode},active=${input.active === undefined ? before.active : input.active} where id=${id}`.execute(
+    tx,
+  );
   if (input.categoryIds) {
     await sql`delete from product_category where product_id=${id}`.execute(tx);
     for (const category of ids)

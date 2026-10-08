@@ -101,6 +101,7 @@ await test('existing category SSR presents exact Toman, current zero-stock facts
           taxStatus: 'not_calculated',
           consumerPayable: null,
           purchasable: false,
+          saleChannel: 'online_and_in_store',
           issues: [],
           comparison: null,
           promotion: null,

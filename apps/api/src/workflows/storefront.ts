@@ -163,12 +163,20 @@ async function facts(
               taxStatus: 'not_calculated',
               consumerPayable: null,
               purchasable: false,
+              saleChannel:
+                purchaseFacts.get(s.id)?.effectiveSaleChannel === 'online_and_in_store'
+                  ? 'online_and_in_store'
+                  : 'in_store_only',
               cartEligible:
                 purchaseFacts.get(s.id)?.productActive === true &&
+                purchaseFacts.get(s.id)?.effectiveSaleChannel === 'online_and_in_store' &&
                 s.status === 'enabled' &&
                 price.selling !== null &&
                 stock.get(s.id) === 'available',
               cartIssues: [
+                ...(purchaseFacts.get(s.id)?.effectiveSaleChannel === 'in_store_only'
+                  ? ['product.in_store_only' as const]
+                  : []),
                 ...(price.selling ? [] : ['price.unavailable' as const]),
                 ...(stock.get(s.id) === 'available' ? [] : ['inventory.unavailable' as const]),
               ],

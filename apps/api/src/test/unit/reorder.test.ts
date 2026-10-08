@@ -7,12 +7,17 @@ await test('reorder eligibility uses only current purchasability facts', () => {
     quantity: 2,
     productActive: true as boolean | null,
     skuStatus: 'enabled' as const,
+    effectiveSaleChannel: 'online_and_in_store' as const,
     priced: true,
     availableQuantity: 5n,
   };
   assert.equal(reorderSkipReason(base), null);
   assert.equal(reorderSkipReason({ ...base, productActive: false }), 'product_unavailable');
   assert.equal(reorderSkipReason({ ...base, productActive: null }), 'product_unavailable');
+  assert.equal(
+    reorderSkipReason({ ...base, effectiveSaleChannel: 'in_store_only' }),
+    'in_store_only',
+  );
   assert.equal(reorderSkipReason({ ...base, skuStatus: 'disabled' }), 'sku_unavailable');
   assert.equal(reorderSkipReason({ ...base, priced: false }), 'unpriced');
   assert.equal(reorderSkipReason({ ...base, availableQuantity: 1n }), 'insufficient_inventory');
@@ -25,6 +30,7 @@ await test('reorder requires the full historical quantity to be currently eligib
       quantity: 3,
       productActive: true,
       skuStatus: 'enabled',
+      effectiveSaleChannel: 'online_and_in_store',
       priced: true,
       availableQuantity: 2n,
     }),

@@ -14,6 +14,7 @@ const offer: S['OfferView'] = {
   taxStatus: 'not_calculated',
   consumerPayable: null,
   purchasable: false,
+  saleChannel: 'online_and_in_store',
   issues: [],
   selling: { minor: '90071992547409930', currency: 'IRR', unit: 'rial', scale: 0 },
   comparison: null,

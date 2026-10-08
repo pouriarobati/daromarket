@@ -13,8 +13,12 @@ export async function products(
       value: Schemas['ProductAdmin'];
     }>`select jsonb_build_object('id',p.id,'version',p.version::text,'title',title,'shortDescription',short_description,
     'body',body_document,'quickView',quick_view,'brandId',brand_id,'categoryIds',coalesce((select jsonb_agg(category_id order by category_id) from product_category where product_id=p.id),'[]'::jsonb),
-    'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
-    from product p where id in (${sql.join(ids)})`.execute(tx)
+    'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,
+    'saleChannelMode',sale_channel_mode,'effectiveSaleChannel',sale.effective_channel,
+    'saleChannelSource',sale.source,'saleChannelSourceCategoryId',sale.source_category_id,
+    'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
+    from product p cross join lateral resolve_product_sale_channel(p.id) sale
+    where p.id in (${sql.join(ids)})`.execute(tx)
   ).rows.map((r) => r.value);
 }
 export async function skus(
@@ -410,14 +414,21 @@ export async function adminProductIds(
   search: string,
   limit: number,
   position: CursorPosition | null,
+  effectiveSaleChannel?: 'online_and_in_store' | 'in_store_only',
+  saleChannelSource?: 'product' | 'primary_category' | 'ancestor_category' | 'global',
 ) {
   return (
     await sql<{
       id: string;
       sort: string;
-    }>`select id,title sort from product where title ilike ${'%' + search + '%'} ${position ? sql`and (title,id)>(${position.sort},${position.id}::uuid)` : sql``} order by title,id limit ${limit + 1}`.execute(
-      tx,
-    )
+    }>`select p.id,p.title sort
+       from product p
+       cross join lateral resolve_product_sale_channel(p.id) sale
+       where p.title ilike ${'%' + search + '%'}
+       ${effectiveSaleChannel ? sql`and sale.effective_channel=${effectiveSaleChannel}` : sql``}
+       ${saleChannelSource ? sql`and sale.source=${saleChannelSource}` : sql``}
+       ${position ? sql`and (p.title,p.id)>(${position.sort},${position.id}::uuid)` : sql``}
+       order by p.title,p.id limit ${limit + 1}`.execute(tx)
   ).rows;
 }
 
@@ -428,6 +439,7 @@ export type PurchaseSkuFact = {
   title: string;
   skuCode: string;
   skuStatus: 'enabled' | 'disabled' | 'archived';
+  effectiveSaleChannel: 'online_and_in_store' | 'in_store_only';
 };
 
 export async function purchaseSkuFacts(
@@ -443,9 +455,11 @@ export async function purchaseSkuFacts(
       sku_code: string;
       sku_status: PurchaseSkuFact['skuStatus'];
       product_active: boolean;
+      effective_sale_channel: PurchaseSkuFact['effectiveSaleChannel'];
     }>`select s.id sku_id,s.product_id,p.title,s.code sku_code,s.status sku_status,
-       p.active product_active
+       p.active product_active,sale.effective_channel effective_sale_channel
        from sku s join product p on p.id=s.product_id
+       cross join lateral resolve_product_sale_channel(p.id) sale
        where s.id in (${sql.join(skuIds)})`.execute(tx)
   ).rows;
   return new Map(
@@ -458,6 +472,7 @@ export async function purchaseSkuFacts(
         skuCode: row.sku_code,
         skuStatus: row.sku_status,
         productActive: row.product_active,
+        effectiveSaleChannel: row.effective_sale_channel,
       },
     ]),
   );

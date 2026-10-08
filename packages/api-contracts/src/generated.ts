@@ -3366,6 +3366,7 @@ export interface components {
             variantAxisIds?: string[];
             active?: boolean;
             quickView?: components["schemas"]["ProductQuickViewPresentation"];
+            saleChannelMode: components["schemas"]["SaleChannelMode"];
         };
         ProductPatch: {
             title?: string;
@@ -3398,6 +3399,7 @@ export interface components {
             }[];
             active?: boolean;
             quickView?: components["schemas"]["ProductQuickViewPresentation"] | null;
+            saleChannelMode?: components["schemas"]["SaleChannelMode"];
         };
         ProductAdmin: {
             /** Format: uuid */
@@ -3438,6 +3440,10 @@ export interface components {
             updatedAt: string;
             active: boolean;
             quickView: components["schemas"]["ProductQuickViewPresentation"];
+            saleChannelMode: components["schemas"]["SaleChannelMode"];
+            effectiveSaleChannel: components["schemas"]["EffectiveSaleChannel"];
+            saleChannelSource: components["schemas"]["SaleChannelSource"];
+            saleChannelSourceCategoryId: string | null;
         };
         SaleEligibilityChange: {
             /** @enum {string} */
@@ -3529,11 +3535,13 @@ export interface components {
             /** Format: uuid */
             parentId?: string;
             expectedStructureVersion: string;
+            saleChannelPolicy?: components["schemas"]["CategorySaleChannelPolicy"];
         };
         CategoryPatch: {
             name?: string;
             description?: string | null;
             mediaAssetId?: string | null;
+            saleChannelPolicy?: components["schemas"]["CategorySaleChannelPolicy"];
         };
         CategoryAdmin: {
             /** Format: uuid */
@@ -3547,6 +3555,7 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             structureVersion: string;
+            saleChannelPolicy: components["schemas"]["CategorySaleChannelPolicy"];
         };
         CategoryMove: {
             parentId: string | null;
@@ -3969,7 +3978,7 @@ export interface components {
             purchasable: false;
             /** @description Whether one unit can currently be added to cart. Not a final payable quote or stock guarantee. */
             cartEligible?: boolean;
-            cartIssues?: ("product.sale_restricted" | "price.unavailable" | "inventory.unavailable")[];
+            cartIssues?: ("product.sale_restricted" | "price.unavailable" | "inventory.unavailable" | "product.in_store_only")[];
             issues: string[];
             selling: components["schemas"]["Money"] | null;
             comparison: components["schemas"]["Money"] | null;
@@ -3978,6 +3987,7 @@ export interface components {
             /** Format: date-time */
             evaluatedAt: string;
             promotion: components["schemas"]["PromotionEffect"] | null;
+            saleChannel: components["schemas"]["EffectiveSaleChannel"];
         };
         ProductCard: {
             /** Format: uuid */
@@ -4731,6 +4741,7 @@ export interface components {
             initialStock: string;
             active?: boolean;
             quickView?: components["schemas"]["ProductQuickViewPresentation"];
+            saleChannelMode: components["schemas"]["SaleChannelMode"];
         };
         ProductOnboardingView: {
             product: components["schemas"]["ProductAdmin"];
@@ -4743,6 +4754,7 @@ export interface components {
             description?: string | null;
             slug: string;
             expectedStructureVersion: string;
+            saleChannelPolicy?: components["schemas"]["CategorySaleChannelPolicy"];
         };
         SubcategoryCreate: {
             name: string;
@@ -4751,6 +4763,7 @@ export interface components {
             /** Format: uuid */
             parentId: string;
             expectedStructureVersion: string;
+            saleChannelPolicy?: components["schemas"]["CategorySaleChannelPolicy"];
         };
         MerchandisingBannerListCreate: {
             adminName: string;
@@ -4924,14 +4937,15 @@ export interface components {
         ProductBulkRequest: {
             items: components["schemas"]["ProductBulkItem"][];
             /** @enum {string} */
-            action: "activate" | "deactivate" | "set_brand" | "set_categories";
+            action: "activate" | "deactivate" | "set_brand" | "set_categories" | "set_sale_channel";
             brandId?: string | null;
             categoryIds?: string[];
             reason: string;
+            saleChannelMode?: components["schemas"]["SaleChannelMode"];
         };
         ProductBulkResult: {
             /** @enum {string} */
-            action: "activate" | "deactivate" | "set_brand" | "set_categories";
+            action: "activate" | "deactivate" | "set_brand" | "set_categories" | "set_sale_channel";
             count: number;
             items: components["schemas"]["ProductAdmin"][];
         };
@@ -5261,7 +5275,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        CartIssueCode: "product_inactive" | "sale_restricted" | "sku_unavailable" | "unpriced" | "insufficient_inventory";
+        CartIssueCode: "product_inactive" | "sale_restricted" | "sku_unavailable" | "unpriced" | "insufficient_inventory" | "in_store_only";
         CartLineView: {
             /** Format: uuid */
             id: string;
@@ -6480,7 +6494,7 @@ export interface components {
             items: components["schemas"]["CustomerSessionView"][];
         };
         /** @enum {string} */
-        ReorderSkipReason: "product_unavailable" | "sku_unavailable" | "unpriced" | "insufficient_inventory" | "quantity_limit";
+        ReorderSkipReason: "product_unavailable" | "sku_unavailable" | "unpriced" | "insufficient_inventory" | "quantity_limit" | "in_store_only";
         ReorderSkippedLine: {
             title: string;
             quantity: number;
@@ -6787,6 +6801,14 @@ export interface components {
             /** @enum {string} */
             status: "active" | "inactive";
         };
+        /** @enum {string} */
+        SaleChannelMode: "online_and_in_store" | "in_store_only" | "inherit_from_category";
+        /** @enum {string} */
+        EffectiveSaleChannel: "online_and_in_store" | "in_store_only";
+        /** @enum {string} */
+        SaleChannelSource: "product" | "primary_category" | "ancestor_category" | "global";
+        /** @enum {string} */
+        CategorySaleChannelPolicy: "inherit" | "online_and_in_store" | "in_store_only";
     };
     responses: never;
     parameters: never;

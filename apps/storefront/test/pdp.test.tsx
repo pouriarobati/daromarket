@@ -241,6 +241,26 @@ await test('PDP rejects malformed essential identity and unsupported SKU shape',
   );
 });
 
+await test('PDP renders in-store-only commerce with pharmacy details and no online cart action', () => {
+  const selling = { minor: '12350', currency: 'IRR', unit: 'rial', scale: 0 } as const;
+  const html = render(
+    withOffer({
+      selling,
+      availability: 'available',
+      saleChannel: 'in_store_only',
+      cartEligible: false,
+      cartIssues: ['product.in_store_only'],
+    }),
+  );
+  assert.match(html, /موجود در داروخانه/);
+  assert.match(html, /فقط خرید حضوری/);
+  assert.match(html, /داروخانه دکتر صومعه/);
+  assert.match(html, /۰۵۱-۴۳۳۴۴۳۵۹/);
+  assert.match(html, /مسیریابی/);
+  assert.match(html, /aria-label="خرید حضوری"/);
+  assert.doesNotMatch(html, /افزودن به سبد خرید/);
+});
+
 await test('PDP uses the server cart eligibility decision', () => {
   const selling = { minor: '12350', currency: 'IRR', unit: 'rial', scale: 0 } as const;
   const denied = render(

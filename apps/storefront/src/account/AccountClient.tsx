@@ -58,6 +58,7 @@ function reorderReason(value: S['ReorderSkipReason']): string {
     (
       {
         product_unavailable: 'محصول دیگر فعال نیست',
+        in_store_only: 'این محصول فقط به‌صورت حضوری قابل تهیه است',
         sku_unavailable: 'این گزینه محصول دیگر قابل خرید نیست',
         unpriced: 'قیمت فعلی برای محصول موجود نیست',
         insufficient_inventory: 'موجودی فعلی برای تعداد قبلی کافی نیست',

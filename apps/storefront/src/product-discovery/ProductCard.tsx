@@ -21,6 +21,7 @@ type ViolationCode =
   | 'missing-media'
   | 'invalid-media'
   | 'invalid-availability'
+  | 'invalid-sale-channel'
   | 'invalid-offer-price-contract'
   | 'invalid-selling-money'
   | 'comparison-without-selling'
@@ -143,6 +144,7 @@ type CommercialView = {
   selling: string | null;
   promotion: ReturnType<typeof promotionMeta>;
   availability: ReturnType<typeof availabilityMeta>;
+  saleChannel: S['EffectiveSaleChannel'];
 };
 
 function readCommercialView(
@@ -188,10 +190,19 @@ function readCommercialView(
     }
   }
 
+  let saleChannel: S['EffectiveSaleChannel'] = 'in_store_only';
+  if (
+    currentOffer?.saleChannel === 'online_and_in_store' ||
+    currentOffer?.saleChannel === 'in_store_only'
+  )
+    saleChannel = currentOffer.saleChannel;
+  else if (currentOffer) reportContractViolation(productId, requestId, 'invalid-sale-channel');
+
   return {
     selling,
     promotion: promotionMeta(currentOffer?.promotion, sellingMinor, productId, requestId),
     availability: availabilityMeta(currentOffer, productId, requestId),
+    saleChannel,
   };
 }
 
@@ -342,6 +353,7 @@ export function ProductCard({
     <article
       className="product-card"
       data-availability-state={commercial.availability.state}
+      data-sale-channel={commercial.saleChannel}
       data-darotime={commercial.promotion ? 'true' : undefined}
       data-analytics-impression="product_impression"
       data-analytics-resource-id={product.id}
@@ -373,9 +385,18 @@ export function ProductCard({
           <h2 className="product-card__title">{product.title}</h2>
         </span>
         <CommercialFacts view={commercial} />
+        {commercial.saleChannel === 'in_store_only' &&
+          commercial.availability.state === 'available' && (
+            <span className="product-card__sale-channel">فقط خرید حضوری</span>
+          )}
       </ProductQuickView>
       <div className="product-card__action-slot">
-        {canAddToCart(product.offer) ? (
+        {commercial.saleChannel === 'in_store_only' &&
+        commercial.availability.state === 'available' ? (
+          <button className="product-card__disabled-action" type="button" disabled>
+            فقط خرید حضوری
+          </button>
+        ) : canAddToCart(product.offer) ? (
           <AddToCart
             skuId={product.offer.skuId}
             productId={product.id}

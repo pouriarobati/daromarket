@@ -36867,9 +36867,12 @@
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
-        "required": ["title"]
+        "required": ["title", "saleChannelMode"]
       },
       "ProductPatch": {
         "type": "object",
@@ -37025,6 +37028,9 @@
                 "type": "null"
               }
             ]
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": [],
@@ -37201,6 +37207,21 @@
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
+          },
+          "effectiveSaleChannel": {
+            "$ref": "#/components/schemas/EffectiveSaleChannel"
+          },
+          "saleChannelSource": {
+            "$ref": "#/components/schemas/SaleChannelSource"
+          },
+          "saleChannelSourceCategoryId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
           }
         },
         "required": [
@@ -37217,7 +37238,11 @@
           "createdAt",
           "updatedAt",
           "active",
-          "quickView"
+          "quickView",
+          "saleChannelMode",
+          "effectiveSaleChannel",
+          "saleChannelSource",
+          "saleChannelSourceCategoryId"
         ]
       },
       "SaleEligibilityChange": {
@@ -37618,6 +37643,9 @@
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": ["name", "expectedStructureVersion"]
@@ -37653,6 +37681,9 @@
                 "type": "null"
               }
             ]
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [],
@@ -37720,6 +37751,9 @@
           "structureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": [
@@ -37731,7 +37765,8 @@
           "parentId",
           "position",
           "status",
-          "structureVersion"
+          "structureVersion",
+          "saleChannelPolicy"
         ]
       },
       "CategoryMove": {
@@ -39466,7 +39501,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["product.sale_restricted", "price.unavailable", "inventory.unavailable"]
+              "enum": ["product.sale_restricted", "price.unavailable", "inventory.unavailable", "product.in_store_only"]
             },
             "maxItems": 3
           },
@@ -39516,6 +39551,9 @@
                 "type": "null"
               }
             ]
+          },
+          "saleChannel": {
+            "$ref": "#/components/schemas/EffectiveSaleChannel"
           }
         },
         "required": [
@@ -39529,7 +39567,8 @@
           "comparison",
           "availability",
           "evaluatedAt",
-          "promotion"
+          "promotion",
+          "saleChannel"
         ]
       },
       "ProductCard": {
@@ -43388,9 +43427,12 @@
           },
           "quickView": {
             "$ref": "#/components/schemas/ProductQuickViewPresentation"
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
-        "required": ["title", "priceToman", "initialStock"]
+        "required": ["title", "priceToman", "initialStock", "saleChannelMode"]
       },
       "ProductOnboardingView": {
         "type": "object",
@@ -43440,6 +43482,9 @@
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": ["name", "slug", "expectedStructureVersion"]
@@ -43477,6 +43522,9 @@
           "expectedStructureVersion": {
             "type": "string",
             "pattern": "^[1-9][0-9]*$"
+          },
+          "saleChannelPolicy": {
+            "$ref": "#/components/schemas/CategorySaleChannelPolicy"
           }
         },
         "required": ["name", "slug", "parentId", "expectedStructureVersion"]
@@ -44216,7 +44264,7 @@
           },
           "action": {
             "type": "string",
-            "enum": ["activate", "deactivate", "set_brand", "set_categories"]
+            "enum": ["activate", "deactivate", "set_brand", "set_categories", "set_sale_channel"]
           },
           "brandId": {
             "anyOf": [
@@ -44242,6 +44290,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1000
+          },
+          "saleChannelMode": {
+            "$ref": "#/components/schemas/SaleChannelMode"
           }
         },
         "required": ["items", "action", "reason"]
@@ -44252,7 +44303,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": ["activate", "deactivate", "set_brand", "set_categories"]
+            "enum": ["activate", "deactivate", "set_brand", "set_categories", "set_sale_channel"]
           },
           "count": {
             "type": "integer",
@@ -45848,7 +45899,8 @@
           "sale_restricted",
           "sku_unavailable",
           "unpriced",
-          "insufficient_inventory"
+          "insufficient_inventory",
+          "in_store_only"
         ]
       },
       "CartLineView": {
@@ -51889,7 +51941,8 @@
           "sku_unavailable",
           "unpriced",
           "insufficient_inventory",
-          "quantity_limit"
+          "quantity_limit",
+          "in_store_only"
         ]
       },
       "ReorderSkippedLine": {
@@ -53594,6 +53647,22 @@
           }
         },
         "required": ["status"]
+      },
+      "SaleChannelMode": {
+        "type": "string",
+        "enum": ["online_and_in_store", "in_store_only", "inherit_from_category"]
+      },
+      "EffectiveSaleChannel": {
+        "type": "string",
+        "enum": ["online_and_in_store", "in_store_only"]
+      },
+      "SaleChannelSource": {
+        "type": "string",
+        "enum": ["product", "primary_category", "ancestor_category", "global"]
+      },
+      "CategorySaleChannelPolicy": {
+        "type": "string",
+        "enum": ["inherit", "online_and_in_store", "in_store_only"]
       }
     },
     "securitySchemes": {

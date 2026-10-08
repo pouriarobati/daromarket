@@ -61,6 +61,7 @@ const offer = (overrides: Partial<S['OfferView']> = {}): S['OfferView'] => ({
   taxStatus: 'not_calculated',
   consumerPayable: null,
   purchasable: false,
+  saleChannel: 'online_and_in_store',
   issues: [],
   selling: money('12350'),
   comparison: null,
@@ -352,6 +353,27 @@ await test('cart-eligible Product exposes the compact purchase action without ne
   assert.match(html, /cart-action--compact/);
   assert.match(html, /<button[^>]*>افزودن به سبد<\/button>/);
   assert.equal((html.match(/href="\/product\/"/g) ?? []).length, 1);
+});
+
+await test('in-store-only Product keeps price and availability but exposes no online purchase action', () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card({
+        offer: offer({
+          saleChannel: 'in_store_only',
+          cartEligible: false,
+          cartIssues: ['product.in_store_only'],
+          availability: 'available',
+        }),
+      }),
+    }),
+  );
+  assert.match(html, /data-sale-channel="in_store_only"/);
+  assert.match(html, /۱٬۲۳۵/);
+  assert.match(html, /فقط خرید حضوری/);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>فقط خرید حضوری<\/button>/);
+  assert.doesNotMatch(html, /<button[^>]*>افزودن به سبد<\/button>/);
 });
 
 await test('zero-stock Product stays discoverable and moves ناموجود to the image treatment', () => {

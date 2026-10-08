@@ -485,3 +485,17 @@
     border: 1px solid CanvasText;
   }
 }
+
+.product-card__sale-channel {
+  display: inline-flex;
+  inline-size: fit-content;
+  min-block-size: 1.7rem;
+  align-items: center;
+  padding-inline: 0.6rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: 0.7rem;
+  font-weight: var(--weight-semibold);
+}

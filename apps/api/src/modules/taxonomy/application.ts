@@ -28,7 +28,8 @@ export async function getCategory(
   return value(
     tx,
     sql`select jsonb_build_object('id',id,'version',version::text,'name',name,'description',description,'mediaAssetId',media_asset_id,
-    'parentId',parent_id,'position',position,'status',status,'structureVersion',(select version::text from taxonomy_structure where scope_code='public')) as value from category where id=${id}`,
+    'parentId',parent_id,'position',position,'status',status,'saleChannelPolicy',sale_channel_policy,
+    'structureVersion',(select version::text from taxonomy_structure where scope_code='public')) as value from category where id=${id}`,
   );
 }
 export async function createBrand(
@@ -201,13 +202,17 @@ export async function createCategory(
       tx,
     )
   ).rows[0]!.n;
-  await sql`insert into category(id,name,description,parent_id,position,status,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},${input.parentId ?? null},${position},'draft',${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into category(id,name,description,parent_id,position,status,sale_channel_policy,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},${input.parentId ?? null},${position},'draft',${input.saleChannelPolicy ?? 'inherit'},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
     tx,
   );
-  await audit(tx, actor, 'catalog.category.create', 'Category', id, ['name', 'parent']);
+  await audit(tx, actor, 'catalog.category.create', 'Category', id, [
+    'name',
+    'parent',
+    'saleChannelPolicy',
+  ]);
   return getCategory(tx, id);
 }
 export async function updateCategory(
@@ -222,7 +227,7 @@ export async function updateCategory(
   requireVersion(before.version, expected);
   if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
   if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
-  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},sale_channel_policy=${input.saleChannelPolicy ?? before.saleChannelPolicy},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
   const after = await getCategory(tx, id);

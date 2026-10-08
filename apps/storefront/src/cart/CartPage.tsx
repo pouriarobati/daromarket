@@ -22,6 +22,8 @@ function issueLabel(issue: components['schemas']['CartIssueCode'] | null): strin
   if (issue === 'unpriced') return 'قیمت در دسترس نیست';
   if (issue === 'sku_unavailable') return 'گزینه این محصول در دسترس نیست';
   if (issue === 'product_inactive') return 'محصول در دسترس نیست';
+  if (issue === 'in_store_only')
+    return 'این محصول دیگر امکان خرید آنلاین ندارد و فقط خرید حضوری است؛ برای ادامه آن را از سبد حذف کنید.';
   return '';
 }
 
@@ -138,7 +140,7 @@ export function CartPage() {
                     <button
                       type="button"
                       className="cart-quantity__button"
-                      disabled={Boolean(busyId)}
+                      disabled={Boolean(busyId) || item.issue === 'in_store_only'}
                       aria-label={
                         item.quantity === 1
                           ? `حذف ${item.title} از سبد خرید`
@@ -162,7 +164,9 @@ export function CartPage() {
                     <button
                       type="button"
                       className="cart-quantity__button"
-                      disabled={Boolean(busyId) || item.quantity >= 999}
+                      disabled={
+                        Boolean(busyId) || item.issue === 'in_store_only' || item.quantity >= 999
+                      }
                       aria-label={`اضافه کردن تعداد ${item.title}`}
                       onClick={() => void quantity(item.id, item.quantity + 1)}
                     >

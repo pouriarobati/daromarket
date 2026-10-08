@@ -658,3 +658,82 @@
     border-color: CanvasText;
   }
 }
+
+.pdp__sale-channel-status {
+  inline-size: fit-content;
+  min-block-size: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.7rem;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+}
+
+.pdp__purchase-status--in-store {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+}
+
+.pdp__pharmacy-info {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.pdp__pharmacy-info h3,
+.pdp__pharmacy-info p {
+  margin: 0;
+}
+
+.pdp__pharmacy-info h3 {
+  color: var(--color-text-primary);
+  font-size: var(--type-subheading);
+}
+
+.pdp__pharmacy-info p {
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption);
+  line-height: 1.9;
+}
+
+.pdp__pharmacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pdp__pharmacy-actions a,
+.pdp-mobile-purchase__in-store {
+  min-block-size: var(--control-min-block-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.pdp__pharmacy-actions a:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+@media (max-width: 39.99rem) {
+  .pdp-mobile-purchase__in-store {
+    inline-size: 100%;
+    background: var(--color-disabled-surface);
+    color: var(--color-disabled-text);
+  }
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Mail, MapPin, Phone, ReceiptText } from 'lucide-react';
+import { STORE_PROFILE } from '../store/store-profile.ts';
 
 function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -75,14 +76,14 @@ export function StorefrontFooter() {
             <a href="mailto:info@daromarket.com">
               <Mail aria-hidden="true" /> info@daromarket.com
             </a>
-            <a href="tel:+985143344359">
-              <Phone aria-hidden="true" /> داروخانه: ۰۵۱-۴۳۳۴۴۳۵۹
+            <a href={STORE_PROFILE.phoneHref}>
+              <Phone aria-hidden="true" /> داروخانه: {STORE_PROFILE.phoneDisplay}
             </a>
             <a href="tel:+989337735451">
               <ReceiptText aria-hidden="true" /> پیگیری سفارشات: ۰۹۳۳۷۷۳۵۴۵۱
             </a>
             <span>
-              <MapPin aria-hidden="true" /> نیشابور، میدان امام خمینی، داروخانه دکتر صومعه
+              <MapPin aria-hidden="true" /> {STORE_PROFILE.address}
             </span>
           </address>
           <a

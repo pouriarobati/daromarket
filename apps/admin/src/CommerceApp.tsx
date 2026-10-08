@@ -612,6 +612,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   quickView: quickViewFromForm(d, presentationDefinitions),
                   brandId: brandId || null,
                   subcategoryId: subcategoryId || null,
+                  saleChannelMode: text(d, 'saleChannelMode') as S['SaleChannelMode'],
                   active: d.get('active') === 'on',
                 },
               });
@@ -670,6 +671,20 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                     required
                   />
                   <small>صفر مجاز است؛ بعد از فروش به‌صورت خودکار به‌روزرسانی می‌شود.</small>
+                </label>
+                <label>
+                  کانال فروش
+                  <select name="saleChannelMode" defaultValue="" required>
+                    <option value="" disabled>
+                      انتخاب کنید
+                    </option>
+                    <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                    <option value="in_store_only">فقط خرید حضوری</option>
+                    <option value="inherit_from_category">پیروی از کتگوری اصلی</option>
+                  </select>
+                  <small>
+                    انتخاب اجباری است؛ حالت پیروی از کتگوری فقط با ساب‌کتگوری اصلی معتبر است.
+                  </small>
                 </label>
               </div>
             </section>
@@ -848,6 +863,7 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
                 name: text(d, 'name'),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
+                saleChannelPolicy: text(d, 'saleChannelPolicy') as S['CategorySaleChannelPolicy'],
                 expectedStructureVersion,
               },
             });
@@ -864,6 +880,14 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
                 value={slugPreview}
                 onChange={(event) => setSlugPreview(event.target.value)}
               />
+            </label>
+            <label>
+              سیاست کانال فروش
+              <select name="saleChannelPolicy" defaultValue="inherit">
+                <option value="inherit">ارث‌بری از پیش‌فرض فروشگاه</option>
+                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                <option value="in_store_only">فقط خرید حضوری</option>
+              </select>
             </label>
             <label className="form-grid__full">
               توضیحات (اختیاری)
@@ -926,6 +950,7 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
                 parentId: text(d, 'parentId'),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
+                saleChannelPolicy: text(d, 'saleChannelPolicy') as S['CategorySaleChannelPolicy'],
                 expectedStructureVersion,
               },
             });
@@ -957,6 +982,14 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
                     {root.name}
                   </option>
                 ))}
+              </select>
+            </label>
+            <label>
+              سیاست کانال فروش
+              <select name="saleChannelPolicy" defaultValue="inherit">
+                <option value="inherit">ارث‌بری از کتگوری والد</option>
+                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                <option value="in_store_only">فقط خرید حضوری</option>
               </select>
             </label>
             <label className="form-grid__full">
@@ -1012,12 +1045,29 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
               await api.call('admin.category.update', {
                 params: { id },
                 version: value.version,
-                body: { name: text(data, 'name'), description: text(data, 'description') || null },
+                body: {
+                  name: text(data, 'name'),
+                  description: text(data, 'description') || null,
+                  saleChannelPolicy: text(
+                    data,
+                    'saleChannelPolicy',
+                  ) as S['CategorySaleChannelPolicy'],
+                },
               }),
             )
           }
         >
           <Field name="name" label="نام" defaultValue={value.name} />
+          <label>
+            سیاست کانال فروش
+            <select name="saleChannelPolicy" defaultValue={value.saleChannelPolicy}>
+              <option value="inherit">
+                {value.parentId ? 'ارث‌بری از کتگوری والد' : 'ارث‌بری از پیش‌فرض فروشگاه'}
+              </option>
+              <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+              <option value="in_store_only">فقط خرید حضوری</option>
+            </select>
+          </label>
           <label>
             توضیحات
             <textarea name="description" defaultValue={value.description ?? ''} />
@@ -1109,11 +1159,19 @@ function Catalog({
     [categoryPage, setCategoryPage] = useState(1),
     [categoryNext, setCategoryNext] = useState<string | null>(null),
     [selectedProducts, setSelectedProducts] = useState<Record<string, string>>({}),
+    [effectiveSaleChannelFilter, setEffectiveSaleChannelFilter] = useState<
+      '' | S['EffectiveSaleChannel']
+    >(''),
+    [saleChannelSourceFilter, setSaleChannelSourceFilter] = useState<'' | S['SaleChannelSource']>(
+      '',
+    ),
     [bulkAction, setBulkAction] = useState<
-      'activate' | 'deactivate' | 'set_brand' | 'set_categories'
+      'activate' | 'deactivate' | 'set_brand' | 'set_categories' | 'set_sale_channel'
     >('activate'),
     [bulkBrandId, setBulkBrandId] = useState(''),
     [bulkCategoryIds, setBulkCategoryIds] = useState<string[]>([]),
+    [bulkSaleChannelMode, setBulkSaleChannelMode] =
+      useState<S['SaleChannelMode']>('online_and_in_store'),
     [bulkBusy, setBulkBusy] = useState(false),
     [bulkMessage, setBulkMessage] = useState(''),
     [categoryStructure, setCategoryStructure] = useState(''),
@@ -1125,9 +1183,17 @@ function Catalog({
     cursor: string | undefined,
     page: number,
     history: (string | undefined)[],
+    effectiveSaleChannel = effectiveSaleChannelFilter,
+    saleChannelSource = saleChannelSourceFilter,
   ) {
     const result = await api.call('admin.product.list', {
-      query: { q, limit: pageSize, ...(cursor ? { cursor } : {}) },
+      query: {
+        q,
+        limit: pageSize,
+        ...(cursor ? { cursor } : {}),
+        ...(effectiveSaleChannel ? { effectiveSaleChannel } : {}),
+        ...(saleChannelSource ? { saleChannelSource } : {}),
+      },
     });
     setProducts(result.items);
     setSelectedProducts({});
@@ -1136,9 +1202,15 @@ function Catalog({
     setProductPage(page);
     setProductNext(result.pageInfo.nextCursor);
     setSearch(q);
+    setEffectiveSaleChannelFilter(effectiveSaleChannel);
+    setSaleChannelSourceFilter(saleChannelSource);
   }
-  async function resetProducts(q = '') {
-    await loadProducts(q, undefined, 1, []);
+  async function resetProducts(
+    q = '',
+    effectiveSaleChannel = effectiveSaleChannelFilter,
+    saleChannelSource = saleChannelSourceFilter,
+  ) {
+    await loadProducts(q, undefined, 1, [], effectiveSaleChannel, saleChannelSource);
   }
   async function nextProducts() {
     if (!productNext) return;
@@ -1260,6 +1332,8 @@ function Catalog({
   useEffect(() => {
     setError('');
     setSearch('');
+    setEffectiveSaleChannelFilter('');
+    setSaleChannelSourceFilter('');
     setBrandSearch('');
     setCategorySearch('');
     setSelectedProducts({});
@@ -1296,6 +1370,46 @@ function Catalog({
             }
           />
         )}
+        {section === 'products' && can('catalog.product.read') && (
+          <div className="bulk-toolbar" aria-label="فیلتر کانال فروش">
+            <div>
+              <b>فیلتر کانال فروش</b>
+              <small>بر اساس وضعیت مؤثر و منبع policy</small>
+            </div>
+            <select
+              aria-label="کانال فروش مؤثر"
+              value={effectiveSaleChannelFilter}
+              onChange={(event) =>
+                void resetProducts(
+                  search,
+                  event.target.value as '' | S['EffectiveSaleChannel'],
+                  saleChannelSourceFilter,
+                ).catch(() => setError('اعمال فیلتر کانال فروش انجام نشد.'))
+              }
+            >
+              <option value="">همه کانال‌ها</option>
+              <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+              <option value="in_store_only">فقط خرید حضوری</option>
+            </select>
+            <select
+              aria-label="منبع کانال فروش"
+              value={saleChannelSourceFilter}
+              onChange={(event) =>
+                void resetProducts(
+                  search,
+                  effectiveSaleChannelFilter,
+                  event.target.value as '' | S['SaleChannelSource'],
+                ).catch(() => setError('اعمال فیلتر منبع کانال فروش انجام نشد.'))
+              }
+            >
+              <option value="">همه منابع</option>
+              <option value="product">Override محصول</option>
+              <option value="primary_category">کتگوری اصلی</option>
+              <option value="ancestor_category">کتگوری والد</option>
+              <option value="global">پیش‌فرض فروشگاه</option>
+            </select>
+          </div>
+        )}
         {section === 'products' && products.length > 0 && can('catalog.product.update') && (
           <div className="bulk-toolbar">
             <div>
@@ -1307,7 +1421,8 @@ function Catalog({
               disabled={bulkBusy}
               onChange={(event) =>
                 setBulkAction(
-                  event.target.value as 'activate' | 'deactivate' | 'set_brand' | 'set_categories',
+                  event.target.value as
+                    'activate' | 'deactivate' | 'set_brand' | 'set_categories' | 'set_sale_channel',
                 )
               }
             >
@@ -1315,6 +1430,7 @@ function Catalog({
               <option value="deactivate">غیرفعال‌سازی</option>
               <option value="set_brand">تغییر برند</option>
               <option value="set_categories">تغییر کتگوری‌ها</option>
+              <option value="set_sale_channel">تغییر کانال فروش</option>
             </select>
             {bulkAction === 'set_brand' && (
               <select
@@ -1330,6 +1446,19 @@ function Catalog({
                       {brand.name}
                     </option>
                   ))}
+              </select>
+            )}
+            {bulkAction === 'set_sale_channel' && (
+              <select
+                value={bulkSaleChannelMode}
+                disabled={bulkBusy}
+                onChange={(event) =>
+                  setBulkSaleChannelMode(event.target.value as S['SaleChannelMode'])
+                }
+              >
+                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                <option value="in_store_only">فقط خرید حضوری</option>
+                <option value="inherit_from_category">پیروی از کتگوری اصلی</option>
               </select>
             )}
             {bulkAction === 'set_categories' && (
@@ -1385,6 +1514,9 @@ function Catalog({
                       reason: 'Bulk catalog operation from Admin',
                       ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
                       ...(bulkAction === 'set_categories' ? { categoryIds: bulkCategoryIds } : {}),
+                      ...(bulkAction === 'set_sale_channel'
+                        ? { saleChannelMode: bulkSaleChannelMode }
+                        : {}),
                     },
                   })
                   .then((result) => {
@@ -1436,6 +1568,7 @@ function Catalog({
                   </th>
                   <th>محصول</th>
                   <th>فعال در فروشگاه</th>
+                  <th>کانال فروش</th>
                   <th>آخرین تغییر</th>
                   <th>عملیات</th>
                 </tr>
@@ -1490,6 +1623,22 @@ function Catalog({
                         />
                         <span>{p.active ? 'فعال' : 'غیرفعال'}</span>
                       </label>
+                    </td>
+                    <td>
+                      <b>
+                        {p.effectiveSaleChannel === 'in_store_only'
+                          ? 'فقط خرید حضوری'
+                          : 'آنلاین + حضوری'}
+                      </b>
+                      <small>
+                        {p.saleChannelSource === 'product'
+                          ? 'Override محصول'
+                          : p.saleChannelSource === 'primary_category'
+                            ? 'از کتگوری اصلی'
+                            : p.saleChannelSource === 'ancestor_category'
+                              ? 'از کتگوری والد'
+                              : 'پیش‌فرض فروشگاه'}
+                      </small>
                     </td>
                     <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
                     <td>
@@ -1793,6 +1942,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               body: {
                 title: text(d, 'title'),
                 active: d.get('active') === 'on',
+                saleChannelMode: text(d, 'saleChannelMode') as S['SaleChannelMode'],
               },
             });
             await refresh();
@@ -1812,6 +1962,29 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               <label className="switch-control">
                 <input type="checkbox" name="active" defaultChecked={product.active} />
                 <span>فعال در فروشگاه</span>
+              </label>
+              <label>
+                کانال فروش
+                <select name="saleChannelMode" defaultValue={product.saleChannelMode} required>
+                  <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                  <option value="in_store_only">فقط خرید حضوری</option>
+                  <option value="inherit_from_category">پیروی از کتگوری اصلی</option>
+                </select>
+                <small>
+                  وضعیت مؤثر:{' '}
+                  {product.effectiveSaleChannel === 'in_store_only'
+                    ? 'فقط خرید حضوری'
+                    : 'فروش آنلاین + حضوری'}
+                  {' · '}
+                  منبع:{' '}
+                  {product.saleChannelSource === 'product'
+                    ? 'Override محصول'
+                    : product.saleChannelSource === 'primary_category'
+                      ? 'کتگوری اصلی'
+                      : product.saleChannelSource === 'ancestor_category'
+                        ? 'کتگوری والد'
+                        : 'پیش‌فرض فروشگاه'}
+                </small>
               </label>
             </div>
           </section>

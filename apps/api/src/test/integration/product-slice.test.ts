@@ -335,17 +335,29 @@ await test(
       );
       assert.equal(
         (
-          await request('POST', '/api/v1/admin/products', { title: 'Bad origin' }, undefined, {
-            origin: 'https://untrusted.invalid',
-          })
+          await request(
+            'POST',
+            '/api/v1/admin/products',
+            { title: 'Bad origin', saleChannelMode: 'online_and_in_store' },
+            undefined,
+            {
+              origin: 'https://untrusted.invalid',
+            },
+          )
         ).statusCode,
         403,
       );
       assert.equal(
         (
-          await request('POST', '/api/v1/admin/products', { title: 'Missing CSRF' }, undefined, {
-            'x-csrf-token': '',
-          })
+          await request(
+            'POST',
+            '/api/v1/admin/products',
+            { title: 'Missing CSRF', saleChannelMode: 'online_and_in_store' },
+            undefined,
+            {
+              'x-csrf-token': '',
+            },
+          )
         ).statusCode,
         403,
       );
@@ -358,7 +370,10 @@ await test(
             operationId: randomUUID(),
             requestId: randomUUID(),
           };
-          const product = await createProduct(tx, actor, { title: 'Rollback ' + rollbackId });
+          const product = await createProduct(tx, actor, {
+            title: 'Rollback ' + rollbackId,
+            saleChannelMode: 'online_and_in_store',
+          });
           await appendEvent(
             tx,
             actor,
@@ -535,9 +550,68 @@ await test(
           .status,
         'archived',
       );
+      const inheritedWithoutPrimary = await request('POST', '/api/v1/admin/products', {
+        title: 'Inherited without primary ' + suffix,
+        saleChannelMode: 'inherit_from_category',
+      });
+      assert.equal(inheritedWithoutPrimary.statusCode, 400);
+
+      let salePolicyParent = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Sale channel parent ' + suffix,
+        saleChannelPolicy: 'in_store_only',
+        expectedStructureVersion: archivedCascadeParent.structureVersion,
+      });
+      const salePolicyChild = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Sale channel child ' + suffix,
+        parentId: salePolicyParent.id,
+        saleChannelPolicy: 'inherit',
+        expectedStructureVersion: salePolicyParent.structureVersion,
+      });
+      const inheritedProduct = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'Inherited sale channel ' + suffix,
+        categoryIds: [salePolicyChild.id],
+        primaryCategoryId: salePolicyChild.id,
+        saleChannelMode: 'inherit_from_category',
+      });
+      assert.equal(inheritedProduct.saleChannelMode, 'inherit_from_category');
+      assert.equal(inheritedProduct.effectiveSaleChannel, 'in_store_only');
+      assert.equal(inheritedProduct.saleChannelSource, 'ancestor_category');
+      assert.equal(inheritedProduct.saleChannelSourceCategoryId, salePolicyParent.id);
+
+      salePolicyParent = await ok(
+        'CategoryAdmin',
+        'PATCH',
+        '/api/v1/admin/categories/' + salePolicyParent.id,
+        { saleChannelPolicy: 'online_and_in_store' },
+        salePolicyParent.version,
+      );
+      const inheritedAfterParentChange = await ok(
+        'ProductAdmin',
+        'GET',
+        '/api/v1/admin/products/' + inheritedProduct.id,
+      );
+      assert.equal(inheritedAfterParentChange.effectiveSaleChannel, 'online_and_in_store');
+      assert.equal(inheritedAfterParentChange.saleChannelSource, 'ancestor_category');
+
+      const globalInheritedProduct = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
+        title: 'Global inherited sale channel ' + suffix,
+        categoryIds: [category.id],
+        primaryCategoryId: category.id,
+        saleChannelMode: 'inherit_from_category',
+      });
+      assert.equal(globalInheritedProduct.effectiveSaleChannel, 'online_and_in_store');
+      assert.equal(globalInheritedProduct.saleChannelSource, 'global');
+
       const importCsv =
-        'title,shortDescription,brandId,categoryIds,primaryCategoryId\r\n' +
-        ['Imported ' + suffix, 'Imported by integration', brand.id, category.id, category.id]
+        'title,shortDescription,brandId,categoryIds,primaryCategoryId,saleChannelMode\r\n' +
+        [
+          'Imported ' + suffix,
+          'Imported by integration',
+          brand.id,
+          category.id,
+          category.id,
+          'online_and_in_store',
+        ]
           .map((value) => '"' + value.replaceAll('"', '""') + '"')
           .join(',') +
         '\r\n';
@@ -576,6 +650,7 @@ await test(
           subcategoryId: null,
           priceToman: '5432',
           initialStock: '7',
+          saleChannelMode: 'online_and_in_store',
         },
       );
       assert.equal(onboarded.inventory.skuId, onboarded.sku.id);
@@ -614,6 +689,7 @@ await test(
             title: onboardingFailureTitle,
             priceToman: '1000',
             initialStock: '9223372036854775808',
+            saleChannelMode: 'online_and_in_store',
           })
         ).statusCode,
         400,
@@ -677,6 +753,7 @@ await test(
         categoryIds: [category.id],
         primaryCategoryId: category.id,
         shortDescription: 'Integration source of truth',
+        saleChannelMode: 'online_and_in_store',
         quickView: {
           tags: [
             {
@@ -1782,7 +1859,7 @@ await test(
         { origin: security.publicOrigin },
       );
       assert.equal(addedCartResponse.statusCode, 200);
-      const addedCart = addedCartResponse.json<Schemas['CartView']>();
+      let addedCart = addedCartResponse.json<Schemas['CartView']>();
       assert.equal(addedCart.items[0]?.skuId, sku.id);
       assert.ok(addedCart.items[0].media?.derivatives.length, 'Cart exposes ready product image');
       assert.equal(
@@ -1793,6 +1870,40 @@ await test(
       assert.equal(addedCart.issues.length, 0);
       assert.equal(addedCart.items[0].unitSellingIrr, expectedPromotion.effectiveSelling.minor);
       assert.equal(addedCart.subtotalIrr, expectedPromotion.effectiveSelling.minor);
+
+      product = await ok('ProductAdmin', 'GET', ppath);
+      product = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { saleChannelMode: 'in_store_only' },
+        product.version,
+      );
+      const inStoreOnlyPage = await ok(
+        'ProductPage',
+        'GET',
+        '/api/v1/storefront/products/' + product.id,
+      );
+      assert.equal(inStoreOnlyPage.skus[0]!.offer.saleChannel, 'in_store_only');
+      assert.equal(inStoreOnlyPage.skus[0]!.offer.cartEligible, false);
+      assert.ok(inStoreOnlyPage.skus[0]!.offer.selling);
+      assert.equal(inStoreOnlyPage.skus[0]!.offer.availability, 'available');
+      assert.ok(inStoreOnlyPage.skus[0]!.offer.cartIssues?.includes('product.in_store_only'));
+
+      const inStoreOnlyCart = await ok('CartView', 'GET', '/api/v1/storefront/cart');
+      assert.equal(inStoreOnlyCart.items.length, 1);
+      assert.equal(inStoreOnlyCart.items[0]?.issue, 'in_store_only');
+      assert.ok(inStoreOnlyCart.issues.includes('in_store_only'));
+
+      const blockedQuantity = await request(
+        'PATCH',
+        '/api/v1/storefront/cart/items/' + inStoreOnlyCart.items[0].id,
+        { quantity: 2 },
+        inStoreOnlyCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(blockedQuantity.statusCode, 409);
+
       assert.equal(
         (
           await request(
@@ -1820,6 +1931,57 @@ await test(
         tehranCities.items.some((city) => city.id === '1230001001576' && city.name === 'تهران'),
         true,
       );
+      const blockedCheckout = await request(
+        'POST',
+        '/api/v1/storefront/checkout',
+        {
+          cartQuoteFingerprint: inStoreOnlyCart.quoteFingerprint,
+          guestName: 'Integration Guest',
+          phone: '09121234567',
+          email: 'guest@example.test',
+          provinceId: '123',
+          cityId: '1230001001576',
+          addressLine1: 'Test address',
+          addressLine2: null,
+          postalCode: '1234567890',
+        },
+        inStoreOnlyCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(blockedCheckout.statusCode, 409);
+
+      const removedInStoreOnly = await ok(
+        'CartView',
+        'DELETE',
+        '/api/v1/storefront/cart/items/' + inStoreOnlyCart.items[0].id,
+        undefined,
+        inStoreOnlyCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(removedInStoreOnly.items.length, 0);
+
+      product = await ok('ProductAdmin', 'GET', ppath);
+      product = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { saleChannelMode: 'online_and_in_store' },
+        product.version,
+      );
+      assert.equal(product.effectiveSaleChannel, 'online_and_in_store');
+
+      const readdedCartResponse = await request(
+        'POST',
+        '/api/v1/storefront/cart/items',
+        { skuId: sku.id, quantity: 1 },
+        removedInStoreOnly.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(readdedCartResponse.statusCode, 200);
+      addedCart = readdedCartResponse.json<Schemas['CartView']>();
+      assert.equal(addedCart.issues.length, 0);
+      assert.equal(addedCart.items[0]?.skuId, sku.id);
+
       const invalidLocation = await request(
         'POST',
         '/api/v1/storefront/checkout',

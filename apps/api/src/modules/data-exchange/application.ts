@@ -11,6 +11,7 @@ type ImportRow = {
   brandId: string | null;
   categoryIds: string[];
   primaryCategoryId: string | null;
+  saleChannelMode: Schemas['SaleChannelMode'];
 };
 
 function csvEscape(value: string): string {
@@ -58,7 +59,14 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 function decodeRows(source: string): { row: ImportRow; rowNumber: number; errors: string[] }[] {
   const rows = parseCsv(source);
   const header = rows.shift()?.map((value) => value.trim()) ?? [];
-  const expected = ['title', 'shortDescription', 'brandId', 'categoryIds', 'primaryCategoryId'];
+  const expected = [
+    'title',
+    'shortDescription',
+    'brandId',
+    'categoryIds',
+    'primaryCategoryId',
+    'saleChannelMode',
+  ];
   if (header.length !== expected.length || header.some((value, index) => value !== expected[index]))
     throw new DomainError('ValidationError', { reasonCode: 'InvalidImportHeader' });
   if (!rows.length || rows.length > 500)
@@ -74,6 +82,13 @@ function decodeRows(source: string): { row: ImportRow; rowNumber: number; errors
       .map((value) => value.trim())
       .filter(Boolean);
     const primaryCategoryId = (values[4] ?? '').trim() || null;
+    const rawSaleChannelMode = (values[5] ?? '').trim();
+    const saleChannelMode =
+      rawSaleChannelMode === 'online_and_in_store' ||
+      rawSaleChannelMode === 'in_store_only' ||
+      rawSaleChannelMode === 'inherit_from_category'
+        ? rawSaleChannelMode
+        : null;
     if (!title || title.length > 300) errors.push('title');
     if (shortDescription && shortDescription.length > 4000) errors.push('short_description');
     if (brandId && !uuid.test(brandId)) errors.push('brand_id');
@@ -83,9 +98,19 @@ function decodeRows(source: string): { row: ImportRow; rowNumber: number; errors
     if (primaryCategoryId && !uuid.test(primaryCategoryId)) errors.push('primary_category_id');
     if (primaryCategoryId && !categoryIds.includes(primaryCategoryId))
       errors.push('primary_category_membership');
+    if (!saleChannelMode) errors.push('sale_channel_mode');
+    if (saleChannelMode === 'inherit_from_category' && !primaryCategoryId)
+      errors.push('sale_channel_primary_category');
     return {
       rowNumber: index + 2,
-      row: { title, shortDescription, brandId, categoryIds, primaryCategoryId },
+      row: {
+        title,
+        shortDescription,
+        brandId,
+        categoryIds,
+        primaryCategoryId,
+        saleChannelMode: saleChannelMode ?? 'online_and_in_store',
+      },
       errors,
     };
   });
@@ -108,6 +133,7 @@ export async function exportProducts(
     'brandId',
     'categoryIds',
     'primaryCategoryId',
+    'saleChannelMode',
     'active',
   ];
   const lines = [header.join(',')];
@@ -121,6 +147,7 @@ export async function exportProducts(
         product.brandId ?? '',
         product.categoryIds.join('|'),
         product.primaryCategoryId ?? '',
+        product.saleChannelMode,
         product.active ? 'true' : 'false',
       ]
         .map((value) => csvEscape(value))
@@ -191,6 +218,7 @@ export async function importProducts(
         ...(item.row.brandId ? { brandId: item.row.brandId } : {}),
         categoryIds: item.row.categoryIds,
         ...(item.row.primaryCategoryId ? { primaryCategoryId: item.row.primaryCategoryId } : {}),
+        saleChannelMode: item.row.saleChannelMode,
         // This import format has no canonical route/slug column. Keep imported records
         // inactive until an operator assigns a route, so active always means discoverable.
         active: false,

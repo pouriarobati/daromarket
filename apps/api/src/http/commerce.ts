@@ -995,6 +995,7 @@ export function registerCommerce(
           name: value.name,
           ...(value.description ? { description: value.description } : {}),
           expectedStructureVersion: value.expectedStructureVersion,
+          ...(value.saleChannelPolicy ? { saleChannelPolicy: value.saleChannelPolicy } : {}),
           ...(parentId ? { parentId } : {}),
         });
         const namespace = (await seo.namespaces(tx)).items[0];
@@ -1027,6 +1028,7 @@ export function registerCommerce(
         const product = await catalog.createProduct(tx, actor, {
           title: i.title,
           active: i.active ?? true,
+          saleChannelMode: i.saleChannelMode,
           ...(i.description ? { shortDescription: i.description } : {}),
           ...(i.quickView ? { quickView: i.quickView } : {}),
           ...(i.brandId ? { brandId: i.brandId } : {}),
@@ -1152,14 +1154,29 @@ export function registerCommerce(
           throw new DomainError('ValidationError', { reasonCode: 'BrandRequired' });
         if (value.action === 'set_categories' && value.categoryIds === undefined)
           throw new DomainError('ValidationError', { reasonCode: 'CategoriesRequired' });
+        if (value.action === 'set_sale_channel' && value.saleChannelMode === undefined)
+          throw new DomainError('ValidationError', { reasonCode: 'SaleChannelRequired' });
         if (
           (value.action === 'activate' || value.action === 'deactivate') &&
-          (value.brandId !== undefined || value.categoryIds !== undefined)
+          (value.brandId !== undefined ||
+            value.categoryIds !== undefined ||
+            value.saleChannelMode !== undefined)
         )
           throw new DomainError('ValidationError');
-        if (value.action === 'set_brand' && value.categoryIds !== undefined)
+        if (
+          value.action === 'set_brand' &&
+          (value.categoryIds !== undefined || value.saleChannelMode !== undefined)
+        )
           throw new DomainError('ValidationError');
-        if (value.action === 'set_categories' && value.brandId !== undefined)
+        if (
+          value.action === 'set_categories' &&
+          (value.brandId !== undefined || value.saleChannelMode !== undefined)
+        )
+          throw new DomainError('ValidationError');
+        if (
+          value.action === 'set_sale_channel' &&
+          (value.brandId !== undefined || value.categoryIds !== undefined)
+        )
           throw new DomainError('ValidationError');
 
         const items: Schemas['ProductAdmin'][] = [];
@@ -1177,6 +1194,14 @@ export function registerCommerce(
               brandId: value.brandId ?? null,
             });
             await changed(item.id, ['brandId']);
+            items.push(result);
+            continue;
+          }
+          if (value.action === 'set_sale_channel') {
+            const result = await catalog.updateProduct(tx, actor, item.id, item.version, {
+              saleChannelMode: value.saleChannelMode!,
+            });
+            await changed(item.id, ['saleChannelMode']);
             items.push(result);
             continue;
           }
@@ -1458,14 +1483,45 @@ export function registerCommerce(
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const kind = op.split('.')[1]!;
         const search = typeof query['q'] === 'string' ? query['q'] : '';
+        const effectiveSaleChannel =
+          kind === 'product' &&
+          (query['effectiveSaleChannel'] === 'online_and_in_store' ||
+            query['effectiveSaleChannel'] === 'in_store_only')
+            ? query['effectiveSaleChannel']
+            : undefined;
+        const saleChannelSource =
+          kind === 'product' &&
+          (query['saleChannelSource'] === 'product' ||
+            query['saleChannelSource'] === 'primary_category' ||
+            query['saleChannelSource'] === 'ancestor_category' ||
+            query['saleChannelSource'] === 'global')
+            ? query['saleChannelSource']
+            : undefined;
         const codec = cursorCodec(
             security.key,
-            context.principalId + ':' + op + ':' + search + ':' + limit,
+            context.principalId +
+              ':' +
+              op +
+              ':' +
+              search +
+              ':' +
+              limit +
+              ':' +
+              (effectiveSaleChannel ?? '') +
+              ':' +
+              (saleChannelSource ?? ''),
           ),
           position = codec.decode(query['cursor']);
         const rows =
           kind === 'product'
-            ? await adminProductIds(tx, search, limit, position)
+            ? await adminProductIds(
+                tx,
+                search,
+                limit,
+                position,
+                effectiveSaleChannel,
+                saleChannelSource,
+              )
             : await taxonomy.adminTaxonomyIds(
                 tx,
                 kind === 'brand' ? 'brand' : 'category',

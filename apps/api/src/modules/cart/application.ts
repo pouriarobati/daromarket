@@ -138,6 +138,7 @@ export async function readCart(
     const availableQuantity = available.get(row.sku_id) ?? 0n;
     let issue: Schemas['CartIssueCode'] | null = null;
     if (!fact.productActive) issue = 'product_inactive';
+    else if (fact.effectiveSaleChannel === 'in_store_only') issue = 'in_store_only';
     else if (fact.skuStatus !== 'enabled') issue = 'sku_unavailable';
     else if (!price.selling) issue = 'unpriced';
     else if (BigInt(row.quantity) > availableQuantity) issue = 'insufficient_inventory';
@@ -175,6 +176,7 @@ export async function readCart(
             sellingIrr: price.selling?.minor ?? null,
             promotion: promotions.get(row.sku_id) ?? null,
             availableQuantity: (available.get(row.sku_id) ?? 0n).toString(),
+            saleChannel: facts.get(row.sku_id)?.effectiveSaleChannel ?? 'in_store_only',
           };
         }),
       }),
@@ -232,6 +234,8 @@ async function assertPurchasable(
   const price = prices[0];
   if (!fact || !fact.productActive || fact.skuStatus !== 'enabled')
     throw new DomainError('Conflict', { reasonCode: 'SkuNotPurchasable' });
+  if (fact.effectiveSaleChannel === 'in_store_only')
+    throw new DomainError('Conflict', { reasonCode: 'ProductInStoreOnly' });
   if (!price?.selling) throw new DomainError('Conflict', { reasonCode: 'SkuUnpriced' });
   if ((available.get(skuId) ?? 0n) < BigInt(quantity))
     throw new DomainError('InventoryUnavailable', { skuId });
@@ -277,12 +281,14 @@ export function reorderSkipReason(input: {
   quantity: number;
   productActive: boolean | null;
   skuStatus: PurchaseSkuFact['skuStatus'] | null;
+  effectiveSaleChannel: PurchaseSkuFact['effectiveSaleChannel'] | null;
   priced: boolean;
   availableQuantity: bigint;
 }): Schemas['ReorderSkipReason'] | null {
   if (!Number.isSafeInteger(input.quantity) || input.quantity < 1 || input.quantity > 999)
     return 'quantity_limit';
   if (input.productActive !== true) return 'product_unavailable';
+  if (input.effectiveSaleChannel === 'in_store_only') return 'in_store_only';
   if (input.skuStatus !== 'enabled') return 'sku_unavailable';
   if (!input.priced) return 'unpriced';
   if (input.availableQuantity < BigInt(input.quantity)) return 'insufficient_inventory';
@@ -324,6 +330,7 @@ export async function rebuildCartFromOrder(
       quantity: line.quantity,
       productActive: fact?.productActive ?? null,
       skuStatus: fact?.skuStatus ?? null,
+      effectiveSaleChannel: fact?.effectiveSaleChannel ?? null,
       priced: Boolean(pricesBySku.get(line.skuId)?.selling),
       availableQuantity: available.get(line.skuId) ?? 0n,
     });
