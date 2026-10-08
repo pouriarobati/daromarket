@@ -66,6 +66,21 @@ await test('Quick PDP keeps the approved target hierarchy and removes duplicated
     /product-quick-view__wishlist[\s\S]*?product-quick-view__close[\s\S]*?product-quick-view__scroll/,
   );
   assert.match(css, /grid-template-areas:\s*'price price'\s*'details cart'/);
+  assert.match(css, /\.product-quick-view__body h2[\s\S]*?text-align: right/);
+  assert.match(
+    css,
+    /\.product-quick-view__subtitle[\s\S]*?font-weight: var\(--weight-regular\)[\s\S]*?text-align: right/,
+  );
+  assert.match(
+    css,
+    /\.product-quick-view__labels > span,[\s\S]*?font-weight: var\(--weight-medium\)/,
+  );
+  assert.match(css, /\.product-quick-view__facts dt[\s\S]*?font-weight: var\(--weight-regular\)/);
+  assert.match(css, /\.product-quick-view__facts dd[\s\S]*?font-weight: var\(--weight-semibold\)/);
+  assert.match(
+    css,
+    /\.product-quick-view__price strong[\s\S]*?font-family: var\(--font-body\)[\s\S]*?font-variant-numeric: normal[\s\S]*?letter-spacing: normal/,
+  );
   assert.match(css, /\.product-quick-view__price\[data-promoted='true'\] strong/);
   assert.match(css, /\.product-quick-view__details-link[\s\S]*?white-space: nowrap/);
   assert.match(

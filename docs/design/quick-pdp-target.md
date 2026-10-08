@@ -8,6 +8,9 @@ The user explicitly approved the supplied Quick PDP concept image as the Visual 
 
 ## Required visual hierarchy
 
+- Persian Product title and supporting summary are right-aligned; centered Product titles are not part of the approved production treatment.
+- QPDP typography uses a deliberate weight hierarchy: title/price 700, structured values and commerce actions 600, chips 500, labels/supporting prose 400.
+- Persian price numerals use the Storefront body family without Latin-oriented tabular-number shaping or negative numeric tracking.
 - Bottom-sheet modal with strong rounded top corners and a dimmed/blurred backdrop.
 - Large edge-to-edge Product media hero.
 - Floating Wishlist and Close controls over the hero.
