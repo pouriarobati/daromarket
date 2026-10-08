@@ -8,6 +8,7 @@ Daromarket uses a dedicated Linux self-hosted runner for Foundation and Security
 - Required labels: `self-hosted`, `linux`, `x64`, `daromarket`
 - Node: workflow-controlled from `.node-version`
 - Docker: a local daemon must be available to the runner user
+- Python: workflows provision pinned Python where package installation is required; system `python3` remains available for repository validation
 - Runner work directory: managed by GitHub Actions
 
 Workflows must target:
