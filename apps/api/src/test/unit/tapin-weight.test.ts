@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parcelWeightGrams } from '../../modules/shipping/tapin-weight.js';
 
-test('parcel weighs all quantities plus packaging tare', () => {
+await test('parcel weighs all quantities plus packaging tare', () => {
   assert.equal(
     parcelWeightGrams(
       [
@@ -14,7 +14,7 @@ test('parcel weighs all quantities plus packaging tare', () => {
     950,
   );
 });
-test('invalid weights and empty parcels are rejected', () => {
+await test('invalid weights and empty parcels are rejected', () => {
   assert.throws(() => parcelWeightGrams([], 10));
   assert.throws(() =>
     parcelWeightGrams([{ title: 'A', count: 1, weightG: 0, priceIrr: '1', discountIrr: '0' }], 0),

@@ -23,7 +23,8 @@ await test('Tapin price quote resolves provider location codes and sends product
   const originalFetch = globalThis.fetch;
   const requests: Array<{ url: string; init: RequestInit }> = [];
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = String(input);
+    await Promise.resolve();
+    const url = input instanceof Request ? input.url : input.toString();
     requests.push({ url, init: init ?? {} });
     if (url.endsWith('/api/v2/public/state/tree/'))
       return new Response(
@@ -41,7 +42,7 @@ await test('Tapin price quote resolves provider location codes and sends product
       );
 
     assert.equal(url.endsWith('/api/v2/public/order/post/check-price/'), true);
-    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    const body = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as Record<string, unknown>;
     assert.equal(body['province_code'], 1);
     assert.equal(body['city_code'], 11);
     assert.equal(body['postal_code'], '1234567890');
@@ -67,7 +68,7 @@ await test('Tapin price quote resolves provider location codes and sends product
       }),
       { status: 200, headers: { 'content-type': 'application/json' } },
     );
-  }) as typeof fetch;
+  }) satisfies typeof fetch;
 
   try {
     const client = new TapinClient({
@@ -126,8 +127,9 @@ await test('Tapin price quote resolves provider location codes and sends product
 await test('Tapin status sync uses order IDs returned by registration', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    assert.equal(String(input).endsWith('/api/v2/public/order/post/get-status/report/'), true);
-    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    await Promise.resolve();
+    assert.equal(input instanceof Request ? input.url : input.toString().endsWith('/api/v2/public/order/post/get-status/report/'), true);
+    const body = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as Record<string, unknown>;
     assert.deepEqual(body['orders_id'], [16013]);
     return new Response(
       JSON.stringify({
@@ -141,7 +143,7 @@ await test('Tapin status sync uses order IDs returned by registration', async ()
       }),
       { status: 200, headers: { 'content-type': 'application/json' } },
     );
-  }) as typeof fetch;
+  }) satisfies typeof fetch;
 
   try {
     const client = new TapinClient({

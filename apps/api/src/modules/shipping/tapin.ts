@@ -336,7 +336,7 @@ export class TapinClient {
       })),
     });
     return {
-      barcode: String(entries['barcode'] ?? ''),
+      barcode: typeof entries['barcode'] === 'string' ? entries['barcode'] : '',
       orderId: String(safeInteger(entries['order_id'])),
       status: safeInteger(entries['status']),
     };
@@ -360,7 +360,7 @@ export class TapinClient {
       const row = item as Record<string, unknown>;
       return {
         orderId: String(safeInteger(row['order_id'] ?? row['id'])),
-        barcode: row['barcode'] == null ? null : String(row['barcode']),
+        barcode: typeof row['barcode'] === 'string' ? row['barcode'] : null,
         status: safeInteger(row['status']),
       };
     });
