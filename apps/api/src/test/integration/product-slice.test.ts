@@ -1931,10 +1931,11 @@ await test(
       assert.equal(configuredShipping.description, 'تحویل تستی با توضیح قابل مدیریت');
       assert.equal(configuredShipping.icon?.assetId, upload.assetId);
       assert.equal(configuredShipping.sortOrder, 7);
+      assert.equal(configuredShipping.pricingSource, 'static');
       const selectionResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
-        { rateId: shippingRateId },
+        { rateId: shippingRateId, quotedAmountIrr: configuredShipping.amountIrr },
         checkoutAttempt.version,
         { origin: security.publicOrigin },
       );

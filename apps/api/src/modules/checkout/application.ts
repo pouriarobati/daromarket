@@ -79,6 +79,20 @@ export interface ShippingSelectionSnapshot {
   methodDescription: string | null;
   etaMinDays: number;
   etaMaxDays: number;
+  provider?: {
+    code: 'tapin';
+    costIrr: string;
+    provinceCode: number;
+    cityCode: number;
+    orderType: number;
+    boxId: number;
+    packageWeightG: number;
+    registerType: number;
+    contentType: number;
+    payType: number;
+    employeeCode: number;
+    kioskId: number | null;
+  };
 }
 
 export async function resolveCheckoutDelivery(
@@ -138,13 +152,23 @@ export async function resolveCheckoutDelivery(
       shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,
       shipping_rate_id,shipping_method_code,shipping_method_name,shipping_method_description,
       shipping_eta_min_days,shipping_eta_max_days,
-      policy_version,evaluated_at,expires_at
+      shipping_provider_code,shipping_provider_cost_irr,shipping_provider_province_code,
+      shipping_provider_city_code,shipping_provider_order_type,shipping_provider_box_id,
+      shipping_provider_package_weight_g,shipping_provider_register_type,
+      shipping_provider_content_type,shipping_provider_pay_type,shipping_provider_employee_code,
+      shipping_provider_kiosk_id,policy_version,evaluated_at,expires_at
     ) values(
       ${quoteId},${attempt.id},${current.cart_id},${current.cart_version},'ready',
       ${subtotal.toString()},${discount.toString()},${shipping.toString()},${tax.toString()},
       ${total.toString()},${current.quote_fingerprint},${current.address_fingerprint},
       ${selection?.rateId ?? null},${selection?.methodCode ?? null},${selection?.methodName ?? null},
       ${selection?.methodDescription ?? null},${selection?.etaMinDays ?? null},${selection?.etaMaxDays ?? null},
+      ${selection?.provider?.code ?? null},${selection?.provider?.costIrr ?? null},
+      ${selection?.provider?.provinceCode ?? null},${selection?.provider?.cityCode ?? null},
+      ${selection?.provider?.orderType ?? null},${selection?.provider?.boxId ?? null},
+      ${selection?.provider?.packageWeightG ?? null},${selection?.provider?.registerType ?? null},
+      ${selection?.provider?.contentType ?? null},${selection?.provider?.payType ?? null},
+      ${selection?.provider?.employeeCode ?? null},${selection?.provider?.kioskId ?? null},
       'checkout-quote-v1',${now},${expiresAt}
     )
   `.execute(tx);
@@ -164,10 +188,11 @@ export async function resolveCheckoutDelivery(
       price_timeline_version: string | null;
       inventory_available: string;
       issue: string | null;
+      shipping_weight_g: number | null;
     }>`
       select position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
         unit_selling_irr::text,line_subtotal_irr::text,price_timeline_id,
-        price_timeline_version::text,inventory_available::text,issue
+        price_timeline_version::text,inventory_available::text,issue,shipping_weight_g
       from checkout_quote_line where quote_id=${current.id} order by position,id
     `.execute(tx)
   ).rows;
@@ -177,12 +202,12 @@ export async function resolveCheckoutDelivery(
       insert into checkout_quote_line(
         id,quote_id,position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
         unit_selling_irr,line_subtotal_irr,price_timeline_id,price_timeline_version,
-        inventory_available,issue
+        inventory_available,issue,shipping_weight_g
       ) values(
         ${randomUUID()},${quoteId},${line.position},${line.cart_item_id},${line.sku_id},
         ${line.product_id},${line.title},${line.sku_code},${line.quantity},
         ${line.unit_selling_irr},${line.line_subtotal_irr},${line.price_timeline_id},
-        ${line.price_timeline_version},${line.inventory_available},${line.issue}
+        ${line.price_timeline_version},${line.inventory_available},${line.issue},${line.shipping_weight_g}
       )
     `.execute(tx);
 
@@ -234,7 +259,12 @@ export async function startCheckout(
     city: location.cityName,
     addressLine1: requiredText(input.addressLine1, 500),
     addressLine2: optionalText(input.addressLine2, 500),
-    postalCode: optionalText(input.postalCode, 32),
+    postalCode:
+      typeof input.postalCode === 'string' && /^[0-9]{10}$/.test(input.postalCode)
+        ? input.postalCode
+        : (() => {
+            throw new DomainError('ValidationError', { field: 'postalCode' });
+          })(),
   };
   const addressFingerprint = fingerprint(address);
   const existing = (
@@ -275,12 +305,13 @@ export async function startCheckout(
     await sql`insert into checkout_quote_line(
       id,quote_id,position,cart_item_id,sku_id,product_id,title,sku_code,quantity,
       unit_selling_irr,line_subtotal_irr,price_timeline_id,price_timeline_version,
-      inventory_available,issue
+      inventory_available,issue,shipping_weight_g
     ) values(
       ${randomUUID()},${quoteId},${position},${item.id},${item.skuId},${item.productId},
       ${item.title},${item.skuCode},${item.quantity},${item.unitSellingIrr!},
       ${item.lineSubtotalIrr!},${price.timelineId},${price.version},
-      ${item.availableQuantity},null
+      ${item.availableQuantity},null,
+      (select ceil(weight_g)::integer from sku where id=${item.skuId})
     )`.execute(tx);
   }
   return getCheckout(tx, key, token, attemptId);
@@ -318,6 +349,18 @@ export type OrderCheckoutQuote = {
   shippingMethodDescription: string | null;
   shippingEtaMinDays: number | null;
   shippingEtaMaxDays: number | null;
+  shippingProviderCode: string | null;
+  shippingProviderCostIrr: string | null;
+  shippingProviderProvinceCode: number | null;
+  shippingProviderCityCode: number | null;
+  shippingProviderOrderType: number | null;
+  shippingProviderBoxId: number | null;
+  shippingProviderPackageWeightG: number | null;
+  shippingProviderRegisterType: number | null;
+  shippingProviderContentType: number | null;
+  shippingProviderPayType: number | null;
+  shippingProviderEmployeeCode: number | null;
+  shippingProviderKioskId: number | null;
 };
 
 export type OrderCheckoutLine = {
@@ -328,6 +371,7 @@ export type OrderCheckoutLine = {
   quantity: number;
   unitSellingIrr: string;
   lineSubtotalIrr: string;
+  shippingWeightG: number | null;
   position: number;
 };
 
@@ -395,7 +439,28 @@ export async function getOrderCheckoutQuote(
       shipping_method_description: string | null;
       shipping_eta_min_days: number | null;
       shipping_eta_max_days: number | null;
-    }>`select id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,shipping_method_description,shipping_eta_min_days,shipping_eta_max_days from checkout_quote where id=${quoteId}`.execute(
+      shipping_provider_code: string | null;
+      shipping_provider_cost_irr: string | null;
+      shipping_provider_province_code: number | null;
+      shipping_provider_city_code: number | null;
+      shipping_provider_order_type: number | null;
+      shipping_provider_box_id: number | null;
+      shipping_provider_package_weight_g: number | null;
+      shipping_provider_register_type: number | null;
+      shipping_provider_content_type: number | null;
+      shipping_provider_pay_type: number | null;
+      shipping_provider_employee_code: number | null;
+      shipping_provider_kiosk_id: number | null;
+    }>`select
+      id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,
+      total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,
+      shipping_method_description,shipping_eta_min_days,shipping_eta_max_days,
+      shipping_provider_code,shipping_provider_cost_irr::text,shipping_provider_province_code,
+      shipping_provider_city_code,shipping_provider_order_type,shipping_provider_box_id,
+      shipping_provider_package_weight_g,shipping_provider_register_type,
+      shipping_provider_content_type,shipping_provider_pay_type,shipping_provider_employee_code,
+      shipping_provider_kiosk_id
+      from checkout_quote where id=${quoteId}`.execute(
       tx,
     )
   ).rows[0];
@@ -415,6 +480,18 @@ export async function getOrderCheckoutQuote(
     shippingMethodDescription: row.shipping_method_description,
     shippingEtaMinDays: row.shipping_eta_min_days,
     shippingEtaMaxDays: row.shipping_eta_max_days,
+    shippingProviderCode: row.shipping_provider_code,
+    shippingProviderCostIrr: row.shipping_provider_cost_irr,
+    shippingProviderProvinceCode: row.shipping_provider_province_code,
+    shippingProviderCityCode: row.shipping_provider_city_code,
+    shippingProviderOrderType: row.shipping_provider_order_type,
+    shippingProviderBoxId: row.shipping_provider_box_id,
+    shippingProviderPackageWeightG: row.shipping_provider_package_weight_g,
+    shippingProviderRegisterType: row.shipping_provider_register_type,
+    shippingProviderContentType: row.shipping_provider_content_type,
+    shippingProviderPayType: row.shipping_provider_pay_type,
+    shippingProviderEmployeeCode: row.shipping_provider_employee_code,
+    shippingProviderKioskId: row.shipping_provider_kiosk_id,
   };
 }
 
@@ -431,8 +508,11 @@ export async function listOrderCheckoutLines(
       quantity: number;
       unit_selling_irr: string;
       line_subtotal_irr: string;
+      shipping_weight_g: number | null;
       position: number;
-    }>`select sku_id,product_id,title,sku_code,quantity,unit_selling_irr::text,line_subtotal_irr::text,position from checkout_quote_line where quote_id=${quoteId} order by position,id`.execute(
+    }>`select sku_id,product_id,title,sku_code,quantity,unit_selling_irr::text,
+      line_subtotal_irr::text,shipping_weight_g,position
+      from checkout_quote_line where quote_id=${quoteId} order by position,id`.execute(
       tx,
     )
   ).rows;
@@ -444,6 +524,7 @@ export async function listOrderCheckoutLines(
     quantity: row.quantity,
     unitSellingIrr: row.unit_selling_irr,
     lineSubtotalIrr: row.line_subtotal_irr,
+    shippingWeightG: row.shipping_weight_g,
     position: row.position,
   }));
 }

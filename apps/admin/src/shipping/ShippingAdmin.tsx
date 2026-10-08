@@ -33,6 +33,7 @@ function mediaPreview(media: S['MediaView'] | null): string | null {
 export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [rules, setRules] = useState<Rule[]>([]);
   const [editing, setEditing] = useState<Rule | null>(null);
+  const [pricingMode, setPricingMode] = useState<'static' | 'provider'>('static');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const canWrite = capabilities.includes('order.transition');
@@ -53,10 +54,17 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
       <div className="page-header">
         <div>
           <h1>روش‌های ارسال</h1>
-          <p>نام، آیکون، توضیحات، هزینه، محدوده و زمان تقریبی تحویل را مدیریت کنید.</p>
+          <p>روش‌های ارسال داخلی و Tapin، محدوده، نمایش و سیاست ارسال رایگان را مدیریت کنید.</p>
         </div>
         {canWrite && editing && (
-          <button type="button" className="button" onClick={() => setEditing(null)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setEditing(null);
+              setPricingMode('static');
+            }}
+          >
             افزودن روش جدید
           </button>
         )}
@@ -80,7 +88,10 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               let amountIrr: string;
               let freeOverIrr: string | null;
               try {
-                amountIrr = irrFromToman(formText(form, 'amountToman'));
+                amountIrr =
+                  pricingMode === 'provider'
+                    ? '0'
+                    : irrFromToman(formText(form, 'amountToman'));
                 freeOverIrr = irrFromToman(formText(form, 'freeOverToman'), true);
               } catch {
                 throw new Error('money');
@@ -111,12 +122,44 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   amountIrr,
                   freeOverIrr,
                   status: formText(form, 'status') as 'active' | 'inactive',
+                  pricingMode,
+                  tapinOrderType:
+                    pricingMode === 'provider'
+                      ? (Number(formText(form, 'tapinOrderType')) as 0 | 1 | 3)
+                      : null,
+                  tapinBoxId:
+                    pricingMode === 'provider' ? Number(formText(form, 'tapinBoxId')) : null,
+                  tapinPackageWeightG:
+                    pricingMode === 'provider'
+                      ? Number(formText(form, 'tapinPackageWeightG'))
+                      : null,
+                  tapinRegisterType:
+                    pricingMode === 'provider'
+                      ? (Number(formText(form, 'tapinRegisterType')) as 0 | 1 | 2)
+                      : null,
+                  tapinContentType:
+                    pricingMode === 'provider'
+                      ? (Number(formText(form, 'tapinContentType')) as 1 | 2 | 3 | 4)
+                      : null,
+                  tapinPayType:
+                    pricingMode === 'provider'
+                      ? (Number(formText(form, 'tapinPayType')) as 0 | 1 | 2 | 3)
+                      : null,
+                  tapinEmployeeCode:
+                    pricingMode === 'provider'
+                      ? Number(formText(form, 'tapinEmployeeCode'))
+                      : null,
+                  tapinKioskId:
+                    pricingMode === 'provider' && formText(form, 'tapinKioskId')
+                      ? Number(formText(form, 'tapinKioskId'))
+                      : null,
                 },
               });
 
               const wasEditing = Boolean(editing);
               await load();
               setEditing(null);
+              setPricingMode('static');
               formElement.reset();
               setMessage(wasEditing ? 'روش ارسال به‌روزرسانی شد.' : 'روش ارسال ذخیره شد.');
             })().catch((reason: unknown) => {
@@ -134,8 +177,8 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             <div>
               <h2>{editing ? 'ویرایش روش ارسال' : 'تعریف روش ارسال'}</h2>
               <p>
-                هزینه می‌تواند برای هر زون متفاوت باشد؛ مشخصات نمایشی روی خود روش ارسال ذخیره
-                می‌شود.
+                مشخصات نمایشی روی روش ارسال ذخیره می‌شود؛ هزینه می‌تواند ثابت باشد یا در لحظه
+                Checkout از Tapin استعلام شود.
               </p>
             </div>
             {existingIcon && (
@@ -205,13 +248,26 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               />
             </label>
             <label>
-              هزینه (تومان)
+              نحوه محاسبه هزینه
+              <select
+                name="pricingMode"
+                value={pricingMode}
+                onChange={(event) => setPricingMode(event.target.value as 'static' | 'provider')}
+              >
+                <option value="static">هزینه ثابت از پنل</option>
+                <option value="provider">استعلام آنلاین از Tapin</option>
+              </select>
+            </label>
+            <label>
+              هزینه ثابت (تومان)
               <input
                 name="amountToman"
-                required
+                required={pricingMode === 'static'}
+                disabled={pricingMode === 'provider'}
                 inputMode="numeric"
                 pattern="[0-9]+"
                 defaultValue={tomanInput(editing?.amountIrr)}
+                placeholder={pricingMode === 'provider' ? 'از Tapin استعلام می‌شود' : ''}
               />
             </label>
             <label>
@@ -261,6 +317,106 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               رهگیری فعال
             </label>
           </div>
+
+          {pricingMode === 'provider' && (
+            <fieldset className="shipping-admin__provider">
+              <legend>تنظیمات Tapin</legend>
+              <p>
+                هزینه نهایی هنگام Checkout از Tapin استعلام می‌شود. وزن محصولات از SKU و وزن
+                بسته‌بندی از تنظیمات زیر ارسال می‌شود.
+              </p>
+              <div className="form-grid">
+                <label>
+                  سرویس پستی
+                  <select
+                    name="tapinOrderType"
+                    required
+                    defaultValue={String(editing?.tapinOrderType ?? 1)}
+                  >
+                    <option value="0">سفارشی</option>
+                    <option value="1">پیشتاز</option>
+                    <option value="3">ویژه</option>
+                  </select>
+                </label>
+                <label>
+                  شناسه بسته Tapin
+                  <input
+                    name="tapinBoxId"
+                    type="number"
+                    min={1}
+                    required
+                    defaultValue={editing?.tapinBoxId ?? ''}
+                  />
+                </label>
+                <label>
+                  وزن بسته‌بندی (گرم)
+                  <input
+                    name="tapinPackageWeightG"
+                    type="number"
+                    min={0}
+                    required
+                    defaultValue={editing?.tapinPackageWeightG ?? 0}
+                  />
+                </label>
+                <label>
+                  حالت ثبت سفارش
+                  <select
+                    name="tapinRegisterType"
+                    required
+                    defaultValue={String(editing?.tapinRegisterType ?? 1)}
+                  >
+                    <option value="0">بدون بارکد</option>
+                    <option value="1">بارکد / آماده پرینت</option>
+                    <option value="2">بارکد / آماده ارسال</option>
+                  </select>
+                </label>
+                <label>
+                  نوع محتوا
+                  <select
+                    name="tapinContentType"
+                    required
+                    defaultValue={String(editing?.tapinContentType ?? 1)}
+                  >
+                    <option value="1">عادی</option>
+                    <option value="2">شکستنی</option>
+                    <option value="3">مایعات</option>
+                    <option value="4">غیراستاندارد</option>
+                  </select>
+                </label>
+                <label>
+                  نوع پرداخت Tapin
+                  <select
+                    name="tapinPayType"
+                    required
+                    defaultValue={String(editing?.tapinPayType ?? 1)}
+                  >
+                    <option value="0">پرداخت در محل</option>
+                    <option value="1">پرداخت آنلاین</option>
+                    <option value="2">پس‌کرایه</option>
+                    <option value="3">ارسال رایگان</option>
+                  </select>
+                </label>
+                <label>
+                  کد کارمند
+                  <input
+                    name="tapinEmployeeCode"
+                    type="number"
+                    required
+                    defaultValue={editing?.tapinEmployeeCode ?? -1}
+                  />
+                </label>
+                <label>
+                  شناسه کیوسک (اختیاری)
+                  <input
+                    name="tapinKioskId"
+                    type="number"
+                    min={1}
+                    defaultValue={editing?.tapinKioskId ?? ''}
+                  />
+                </label>
+              </div>
+            </fieldset>
+          )}
 
           <label className="shipping-admin__description">
             توضیحات قابل نمایش به کاربر
@@ -333,7 +489,16 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                       {rule.city ? ' / ' + rule.city : ' / همه شهرها'}
                     </small>
                   </td>
-                  <td>{toman(rule.amountIrr)}</td>
+                  <td>
+                    {rule.pricingMode === 'provider' ? (
+                      <>
+                        <strong>استعلام Tapin</strong>
+                        <small>قیمت لحظه‌ای در Checkout</small>
+                      </>
+                    ) : (
+                      toman(rule.amountIrr)
+                    )}
+                  </td>
                   <td>{toman(rule.freeOverIrr)}</td>
                   <td>
                     {rule.etaMinDays} تا {rule.etaMaxDays} روز
@@ -348,6 +513,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                         className="button"
                         onClick={() => {
                           setEditing(rule);
+                          setPricingMode(rule.pricingMode);
                           setError('');
                           setMessage('');
                           window.scrollTo({ top: 0, behavior: 'smooth' });

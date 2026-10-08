@@ -27,6 +27,8 @@ function errorText(error: unknown) {
 export function Customer360({ id, capabilities }: { id?: string; capabilities: string[] }) {
   const [items, setItems] = useState<S['CustomerSummaryAdmin'][]>([]);
   const [detail, setDetail] = useState<S['Customer360Admin']>();
+  const [customerShipments, setCustomerShipments] = useState<Record<string, S['ShipmentView'] | null>>({});
+  const [shipmentsLoading, setShipmentsLoading] = useState(false);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<S['CustomerSummaryAdmin']['status'] | ''>('');
   const [appliedQuery, setAppliedQuery] = useState('');
@@ -77,7 +79,24 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
 
   async function loadDetail() {
     if (!id) return;
-    setDetail(await api.call('admin.customer.get', { params: { id } }));
+    const customer = await api.call('admin.customer.get', { params: { id } });
+    setDetail(customer);
+    setShipmentsLoading(true);
+    try {
+      const results = await Promise.all(customer.orders.map(async (order) => {
+        try {
+          const shipment = await api.call('admin.shipment.get', { params: { id: order.id } });
+          return [order.id, shipment] as const;
+        } catch (failure) {
+          if (failure instanceof CommerceError && failure.code === 'ResourceNotFound')
+            return [order.id, null] as const;
+          throw failure;
+        }
+      }));
+      setCustomerShipments(Object.fromEntries(results));
+    } finally {
+      setShipmentsLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -198,6 +217,33 @@ export function Customer360({ id, capabilities }: { id?: string; capabilities: s
                   <tr>
                     <td colSpan={6}>سفارشی ثبت نشده است.</td>
                   </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="admin-card">
+          <h2>ارسال‌های مشتری</h2>
+          <p>مرسوله‌های مرتبط با سفارش‌های اخیر این مشتری؛ برای مشاهده جزئیات کامل وارد سفارش شوید.</p>
+          {shipmentsLoading && <p role="status">در حال دریافت اطلاعات مرسوله‌ها…</p>}
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead><tr><th>شماره سفارش</th><th>روش ارسال</th><th>وضعیت مرسوله</th><th>کد رهگیری</th><th>ثبت در سرویس</th><th>جزئیات</th></tr></thead>
+              <tbody>
+                {detail.orders.filter((order) => customerShipments[order.id]).map((order) => {
+                  const shipment = customerShipments[order.id]!;
+                  return <tr key={order.id}>
+                    <td>{order.orderNumber}</td>
+                    <td>{shipment.methodName}</td>
+                    <td><StatusBadge status={shipment.status} /></td>
+                    <td><bdi dir="ltr">{shipment.trackingCode || 'صادر نشده'}</bdi></td>
+                    <td>{shipment.registrationState}</td>
+                    <td><Link className="table-action" to={'/orders/' + order.id}>مشاهده مرسوله</Link></td>
+                  </tr>;
+                })}
+                {!shipmentsLoading && !detail.orders.some((order) => customerShipments[order.id]) && (
+                  <tr><td colSpan={6}>برای سفارش‌های اخیر این مشتری مرسوله‌ای پیدا نشد.</td></tr>
                 )}
               </tbody>
             </table>

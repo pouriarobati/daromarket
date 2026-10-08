@@ -45066,15 +45066,8 @@ export const document = {
             ]
           },
           "postalCode": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 32
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
           },
           "provinceId": {
             "type": "string",
@@ -45091,7 +45084,8 @@ export const document = {
           "phone",
           "provinceId",
           "cityId",
-          "addressLine1"
+          "addressLine1",
+          "postalCode"
         ]
       },
       "CheckoutAttemptView": {
@@ -46175,6 +46169,13 @@ export const document = {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "pricingSource": {
+            "type": "string",
+            "enum": [
+              "static",
+              "tapin"
+            ]
           }
         },
         "required": [
@@ -46189,7 +46190,8 @@ export const document = {
           "freeOverIrr",
           "description",
           "icon",
-          "sortOrder"
+          "sortOrder",
+          "pricingSource"
         ]
       },
       "ShippingOptionPage": {
@@ -46215,10 +46217,15 @@ export const document = {
           "rateId": {
             "type": "string",
             "format": "uuid"
+          },
+          "quotedAmountIrr": {
+            "type": "string",
+            "pattern": "^[0-9]{1,38}$"
           }
         },
         "required": [
-          "rateId"
+          "rateId",
+          "quotedAmountIrr"
         ]
       },
       "ShippingSelectionResult": {
@@ -46355,6 +46362,118 @@ export const document = {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "pricingMode": {
+            "type": "string",
+            "enum": [
+              "static",
+              "provider"
+            ]
+          },
+          "tapinOrderType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinBoxId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinRegisterType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinContentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinPayType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinEmployeeCode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinKioskId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46375,7 +46494,16 @@ export const document = {
           "methodDescription",
           "methodIconMediaAssetId",
           "methodIcon",
-          "sortOrder"
+          "sortOrder",
+          "pricingMode",
+          "tapinOrderType",
+          "tapinBoxId",
+          "tapinPackageWeightG",
+          "tapinRegisterType",
+          "tapinContentType",
+          "tapinPayType",
+          "tapinEmployeeCode",
+          "tapinKioskId"
         ]
       },
       "ShippingRulePage": {
@@ -46489,6 +46617,118 @@ export const document = {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "pricingMode": {
+            "type": "string",
+            "enum": [
+              "static",
+              "provider"
+            ]
+          },
+          "tapinOrderType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinBoxId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinPackageWeightG": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinRegisterType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinContentType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinPayType": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinEmployeeCode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tapinKioskId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -46502,7 +46742,16 @@ export const document = {
           "etaMaxDays",
           "amountIrr",
           "freeOverIrr",
-          "status"
+          "status",
+          "pricingMode",
+          "tapinOrderType",
+          "tapinBoxId",
+          "tapinPackageWeightG",
+          "tapinRegisterType",
+          "tapinContentType",
+          "tapinPayType",
+          "tapinEmployeeCode",
+          "tapinKioskId"
         ]
       },
       "ShipmentView": {
@@ -46554,6 +46803,48 @@ export const document = {
               }
             ]
           },
+          "providerCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerOrderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerStatusCode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registrationState": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "pending",
+              "registering",
+              "registered",
+              "failed"
+            ]
+          },
           "shippedAt": {
             "anyOf": [
               {
@@ -46593,6 +46884,10 @@ export const document = {
           "methodName",
           "trackingCode",
           "carrierReference",
+          "providerCode",
+          "providerOrderId",
+          "providerStatusCode",
+          "registrationState",
           "shippedAt",
           "deliveredAt",
           "createdAt",

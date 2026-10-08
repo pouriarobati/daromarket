@@ -171,7 +171,8 @@ const quickRoutes: QuickRoute[] = [
   { to: '/orders', label: 'سفارش‌ها', capabilities: ['order.read'] },
   { to: '/customers', label: 'مشتریان', capabilities: ['customer.read'] },
   { to: '/payments', label: 'پرداخت‌ها', capabilities: ['payment.read'] },
-  { to: '/shipping', label: 'ارسال و تحویل', capabilities: ['order.read'] },
+  { to: '/shipments', label: 'ارسال‌ها', capabilities: ['order.read'] },
+  { to: '/shipping', label: 'روش‌های ارسال', capabilities: ['order.read'] },
   { to: '/inventory/ledger', label: 'Inventory Ledger', capabilities: ['inventory.read'] },
   { to: '/pricing', label: 'Price History & Scheduled Pricing', capabilities: ['pricing.read'] },
   {
@@ -443,7 +444,8 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             )}
             {can('order.read') && (
               <>
-                <MenuLink item={{ to: '/shipping', label: 'ارسال و تحویل', icon: 'orders' }} />
+                <MenuLink item={{ to: '/shipments', label: 'ارسال‌ها', icon: 'orders' }} />
+                <MenuLink item={{ to: '/shipping', label: 'روش‌های ارسال', icon: 'orders' }} />
                 <MenuLink item={{ to: '/orders', label: 'سفارش‌ها', icon: 'orders' }} />
               </>
             )}

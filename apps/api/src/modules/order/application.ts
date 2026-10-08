@@ -34,6 +34,22 @@ export type CheckoutOrderWrite = {
   shippingMethodDescription: string | null;
   shippingEtaMinDays: number;
   shippingEtaMaxDays: number;
+  shippingProvider:
+    | {
+        code: 'tapin';
+        costIrr: string;
+        provinceCode: number;
+        cityCode: number;
+        orderType: number;
+        boxId: number;
+        packageWeightG: number;
+        registerType: number;
+        contentType: number;
+        payType: number;
+        employeeCode: number;
+        kioskId: number | null;
+      }
+    | null;
 };
 
 export type CheckoutOrderLineWrite = {
@@ -44,6 +60,7 @@ export type CheckoutOrderLineWrite = {
   quantity: number;
   unitPriceIrr: string;
   lineTotalIrr: string;
+  shippingWeightG: number | null;
   position: number;
 };
 
@@ -52,16 +69,45 @@ export async function createCheckoutOrder(
   input: CheckoutOrderWrite,
   lines: CheckoutOrderLineWrite[],
 ): Promise<void> {
-  await sql`insert into commerce_order(id,order_number,customer_id,customer_name,customer_phone,customer_email,status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,shipping_method_description,shipping_eta_min_days,shipping_eta_max_days) values(${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},${input.shippingMethodCode},${input.shippingMethodName},${input.shippingMethodDescription},${input.shippingEtaMinDays},${input.shippingEtaMaxDays})`.execute(
-    tx,
-  );
+  await sql`insert into commerce_order(
+    id,order_number,customer_id,customer_name,customer_phone,customer_email,
+    status,payment_status,fulfillment_status,subtotal_irr,discount_irr,shipping_irr,tax_irr,total_irr,
+    checkout_attempt_id,checkout_quote_id,delivery_province,delivery_city,delivery_address_line1,
+    delivery_address_line2,delivery_postal_code,shipping_method_code,shipping_method_name,
+    shipping_method_description,shipping_eta_min_days,shipping_eta_max_days,
+    shipping_provider_code,shipping_provider_cost_irr
+  ) values(
+    ${input.orderId},${input.orderNumber},${input.customerId},${input.customerName},${input.customerPhone},
+    ${input.customerEmail},'pending','unpaid','unfulfilled',${input.subtotalIrr},${input.discountIrr},
+    ${input.shippingIrr},${input.taxIrr},${input.totalIrr},${input.checkoutAttemptId},${input.checkoutQuoteId},
+    ${input.province},${input.city},${input.addressLine1},${input.addressLine2},${input.postalCode},
+    ${input.shippingMethodCode},${input.shippingMethodName},${input.shippingMethodDescription},
+    ${input.shippingEtaMinDays},${input.shippingEtaMaxDays},
+    ${input.shippingProvider?.code ?? null},${input.shippingProvider?.costIrr ?? null}
+  )`.execute(tx);
   for (const line of lines)
-    await sql`insert into commerce_order_line(id,order_id,product_id,sku_id,title,sku_code,quantity,unit_price_irr,line_total_irr,position) values(${randomUUID()},${input.orderId},${line.productId},${line.skuId},${line.title},${line.skuCode},${line.quantity},${line.unitPriceIrr},${line.lineTotalIrr},${line.position})`.execute(
-      tx,
-    );
-  await sql`insert into shipment(id,order_id,status,method_code,method_name) values(${randomUUID()},${input.orderId},'pending',${input.shippingMethodCode},${input.shippingMethodName})`.execute(
-    tx,
-  );
+    await sql`insert into commerce_order_line(
+      id,order_id,product_id,sku_id,title,sku_code,quantity,unit_price_irr,line_total_irr,
+      shipping_weight_g,position
+    ) values(
+      ${randomUUID()},${input.orderId},${line.productId},${line.skuId},${line.title},${line.skuCode},
+      ${line.quantity},${line.unitPriceIrr},${line.lineTotalIrr},${line.shippingWeightG},${line.position}
+    )`.execute(tx);
+  await sql`insert into shipment(
+    id,order_id,status,method_code,method_name,provider_code,provider_province_code,
+    provider_city_code,provider_order_type,provider_box_id,provider_package_weight_g,
+    provider_register_type,provider_content_type,provider_pay_type,provider_employee_code,
+    provider_kiosk_id,provider_cost_irr,registration_state
+  ) values(
+    ${randomUUID()},${input.orderId},'pending',${input.shippingMethodCode},${input.shippingMethodName},
+    ${input.shippingProvider?.code ?? null},${input.shippingProvider?.provinceCode ?? null},
+    ${input.shippingProvider?.cityCode ?? null},${input.shippingProvider?.orderType ?? null},
+    ${input.shippingProvider?.boxId ?? null},${input.shippingProvider?.packageWeightG ?? null},
+    ${input.shippingProvider?.registerType ?? null},${input.shippingProvider?.contentType ?? null},
+    ${input.shippingProvider?.payType ?? null},${input.shippingProvider?.employeeCode ?? null},
+    ${input.shippingProvider?.kioskId ?? null},${input.shippingProvider?.costIrr ?? null},
+    ${input.shippingProvider ? 'pending' : 'not_required'}
+  )`.execute(tx);
 }
 
 export async function attachReservationAndRecordCreation(

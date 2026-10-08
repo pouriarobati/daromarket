@@ -11,10 +11,25 @@ function geoId(value: string): string {
 export async function listProvinces(tx: TransactionContext): Promise<Schemas['GeoProvincePage']> {
   const rows = (
     await sql<{ id: string; name_fa: string }>`
-      select id::text,name_fa
-      from geo_province
-      where is_active
-      order by sort_order,id
+      select p.id::text,p.name_fa
+      from geo_province p
+      where p.is_active and exists (
+        select 1 from geo_city c
+        join geo_county co on co.id=c.county_id and co.province_id=c.province_id
+        join shipping_zone_location l on l.province=p.name_fa and (l.city is null or l.city=c.name_fa)
+        join shipping_zone z on z.id=l.zone_id and z.status='active'
+        join shipping_rate r on r.zone_id=z.id and r.status='active'
+        join shipping_method m on m.id=r.method_id and m.status='active'
+        where c.province_id=p.id and c.is_active and co.is_active
+          and (r.valid_from is null or r.valid_from<=now())
+          and (r.valid_to is null or r.valid_to>now())
+          and (m.pricing_mode='static' or
+            (m.pricing_mode='provider'
+              and exists (select 1 from shipping_method_tapin_config tc where tc.method_id=m.id)
+              and exists (select 1 from tapin_geo_province_map pm where pm.province_id=p.id)
+              and exists (select 1 from tapin_geo_city_map cm where cm.city_id=c.id)))
+      )
+      order by p.sort_order,p.id
     `.execute(tx)
   ).rows;
   return { items: rows.map((row) => ({ id: row.id, name: row.name_fa })) };
@@ -37,6 +52,23 @@ export async function listCities(
       from geo_city c
       join geo_county co on co.id=c.county_id and co.province_id=c.province_id
       where c.province_id=${province} and c.is_active and co.is_active
+        and exists (
+          select 1 from shipping_zone_location l
+          join shipping_zone z on z.id=l.zone_id and z.status='active'
+          join shipping_rate r on r.zone_id=z.id and r.status='active'
+          join shipping_method m on m.id=r.method_id and m.status='active'
+          where l.province=(select name_fa from geo_province where id=c.province_id)
+            and (l.city is null or l.city=c.name_fa)
+            and (r.valid_from is null or r.valid_from<=now())
+            and (r.valid_to is null or r.valid_to>now())
+            and (
+              m.pricing_mode='static'
+              or (m.pricing_mode='provider'
+                and exists (select 1 from shipping_method_tapin_config tc where tc.method_id=m.id)
+                and exists (select 1 from tapin_geo_province_map pm where pm.province_id=c.province_id)
+                and exists (select 1 from tapin_geo_city_map cm where cm.city_id=c.id))
+            )
+        )
       order by c.sort_order,c.id
     `.execute(tx)
   ).rows;
@@ -66,6 +98,9 @@ export async function resolveLocation(
     `.execute(tx)
   ).rows[0];
   if (!row) throw new DomainError('ValidationError');
+  const available = await listCities(tx, province);
+  if (!available.items.some((item) => item.id === city))
+    throw new DomainError('ValidationError');
   return {
     provinceId: row.province_id,
     cityId: row.city_id,

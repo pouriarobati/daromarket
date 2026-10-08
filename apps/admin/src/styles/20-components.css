@@ -765,6 +765,20 @@ progress {
 .shipping-admin__form-heading p {
   margin: 0;
 }
+.shipping-admin__provider {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border, #e3e6e8);
+  border-radius: 14px;
+}
+.shipping-admin__provider legend {
+  padding-inline: 8px;
+  font-weight: 700;
+}
+.shipping-admin__provider > p {
+  margin: 0 0 16px;
+  color: var(--color-text-muted, #687076);
+}
 .shipping-admin__description {
   display: grid;
   gap: 8px;

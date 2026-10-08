@@ -75,6 +75,17 @@ function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
   const [reorder, setReorder] = useState<S['ReorderResult']>();
   const [reorderBusy, setReorderBusy] = useState(false);
   const [reorderError, setReorderError] = useState('');
+  const [trackingCopyStatus, setTrackingCopyStatus] = useState('');
+
+  async function copyTrackingCode() {
+    if (!order.trackingCode) return;
+    try {
+      await navigator.clipboard.writeText(order.trackingCode);
+      setTrackingCopyStatus('کد رهگیری کپی شد.');
+    } catch {
+      setTrackingCopyStatus('کپی خودکار ممکن نشد؛ کد را به‌صورت دستی انتخاب و کپی کنید.');
+    }
+  }
 
   async function buyAgain() {
     setReorderBusy(true);
@@ -123,11 +134,17 @@ function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
         {eta && <span>{eta}</span>}
         {order.shippedAt && <span>زمان ارسال: {dateTime(order.shippedAt)}</span>}
         {order.deliveredAt && <span>زمان تحویل: {dateTime(order.deliveredAt)}</span>}
-        {order.trackingCode && (
+        {order.trackingCode ? (
           <span>
-            کد رهگیری: <bdi>{order.trackingCode}</bdi>
+            کد رهگیری مرسوله پستی: <bdi dir="ltr">{order.trackingCode}</bdi>{' '}
+            <button type="button" className="button-secondary" onClick={() => void copyTrackingCode()} aria-label="کپی کد رهگیری مرسوله">
+              کپی کد
+            </button>
+            {trackingCopyStatus && <small role="status">{trackingCopyStatus}</small>}
           </span>
-        )}
+        ) : order.shipmentStatus !== 'cancelled' && order.status !== 'cancelled' ? (
+          <span>کد رهگیری پس از ثبت مرسوله پستی نمایش داده می‌شود.</span>
+        ) : null}
       </div>
 
       {needsAttention && (

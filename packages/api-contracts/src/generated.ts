@@ -5103,7 +5103,7 @@ export interface components {
             email?: string | null;
             addressLine1: string;
             addressLine2?: string | null;
-            postalCode?: string | null;
+            postalCode: string;
             provinceId: string;
             cityId: string;
         };
@@ -5316,6 +5316,8 @@ export interface components {
             description: string | null;
             icon: components["schemas"]["MediaView"] | null;
             sortOrder: number;
+            /** @enum {string} */
+            pricingSource: "static" | "tapin";
         };
         ShippingOptionPage: {
             items: components["schemas"]["ShippingOptionView"][];
@@ -5323,6 +5325,7 @@ export interface components {
         ShippingSelectionWrite: {
             /** Format: uuid */
             rateId: string;
+            quotedAmountIrr: string;
         };
         ShippingSelectionResult: {
             option: components["schemas"]["ShippingOptionView"];
@@ -5354,6 +5357,16 @@ export interface components {
             methodIconMediaAssetId: string | null;
             methodIcon: components["schemas"]["MediaView"] | null;
             sortOrder: number;
+            /** @enum {string} */
+            pricingMode: "static" | "provider";
+            tapinOrderType: (0 | 1 | 3) | null;
+            tapinBoxId: number | null;
+            tapinPackageWeightG: number | null;
+            tapinRegisterType: (0 | 1 | 2) | null;
+            tapinContentType: (1 | 2 | 3 | 4) | null;
+            tapinPayType: (0 | 1 | 2 | 3) | null;
+            tapinEmployeeCode: number | null;
+            tapinKioskId: number | null;
         };
         ShippingRulePage: {
             items: components["schemas"]["ShippingRuleView"][];
@@ -5374,6 +5387,16 @@ export interface components {
             methodDescription?: string | null;
             methodIconMediaAssetId?: string | null;
             sortOrder?: number;
+            /** @enum {string} */
+            pricingMode: "static" | "provider";
+            tapinOrderType: (0 | 1 | 3) | null;
+            tapinBoxId: number | null;
+            tapinPackageWeightG: number | null;
+            tapinRegisterType: (0 | 1 | 2) | null;
+            tapinContentType: (1 | 2 | 3 | 4) | null;
+            tapinPayType: (0 | 1 | 2 | 3) | null;
+            tapinEmployeeCode: number | null;
+            tapinKioskId: number | null;
         };
         ShipmentView: {
             /** Format: uuid */
@@ -5385,6 +5408,11 @@ export interface components {
             methodName: string;
             trackingCode: string | null;
             carrierReference: string | null;
+            providerCode: string | null;
+            providerOrderId: string | null;
+            providerStatusCode: number | null;
+            /** @enum {string} */
+            registrationState: "not_required" | "pending" | "registering" | "registered" | "failed";
             shippedAt: string | null;
             deliveredAt: string | null;
             /** Format: date-time */

@@ -56,6 +56,7 @@ import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
+import { TapinClient } from '../modules/shipping/tapin.js';
 import * as search from '../modules/search/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
@@ -82,6 +83,16 @@ export function registerCommerce(
 ) {
   const identity = identityApplication(db, security);
   const media = mediaApplication(db, config.storage, security);
+  const tapin =
+    config.tapin.enabled && config.tapin.authorization && config.tapin.shopId
+      ? new TapinClient({
+          baseUrl: config.tapin.baseUrl,
+          publicBaseUrl: config.tapin.publicBaseUrl,
+          authorization: config.tapin.authorization,
+          shopId: config.tapin.shopId,
+          timeoutMs: config.tapin.timeoutMs,
+        })
+      : null;
   async function dispatch(
     tx: TransactionContext,
     context: StaffContext,
@@ -1989,12 +2000,54 @@ export function registerCommerce(
               });
               reply.header('set-cookie', cart.cartCookie(ensured.token, security.publicOrigin));
               result = { body: ensured.cart };
+            } else if (op === 'storefront.shipping.select') {
+              if (!cartToken) throw new DomainError('ResourceNotFound');
+              const selection = request.body as Schemas['ShippingSelectionWrite'];
+              const prepared = await readTransaction(db, (tx) =>
+                shipping.prepareSelection(
+                  tx,
+                  security.key,
+                  cartToken,
+                  request.params['id']!,
+                  security.mediaOrigin,
+                  selection.rateId,
+                ),
+              );
+              const quoted = await shipping.quoteSelection(
+                prepared,
+                tapin,
+                selection.quotedAmountIrr,
+              );
+              result = await writeTransaction(db, async (tx) => {
+                const owner = await cart.ownedCart(tx, security.key, cartToken, false);
+                const idempotentResult = await idempotent(
+                  tx,
+                  security.key,
+                  owner.id,
+                  op,
+                  idempotencyKey,
+                  { params: request.params, body: request.body, match },
+                  () =>
+                    shipping.commitSelection(
+                      tx,
+                      security.key,
+                      cartToken,
+                      request.params['id']!,
+                      expectedVersion,
+                      quoted,
+                      config.checkout.taxBps,
+                    ),
+                  status,
+                  'cart',
+                );
+                if (idempotentResult.replayed) reply.header('Idempotency-Replayed', 'true');
+                return { body: idempotentResult.value };
+              });
             } else if (
               op === 'storefront.cart.add' ||
               op === 'storefront.cart.quantity' ||
               op === 'storefront.cart.remove' ||
               op === 'storefront.checkout.start' ||
-              op === 'storefront.shipping.select' ||
               op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');
@@ -2025,8 +2078,6 @@ export function registerCommerce(
                     expectedVersion,
                     request.body,
                     signedIn?.customerId ?? null,
-                    config.checkout.taxBps,
-                    security.mediaOrigin,
                     measurementSubject?.sessionId ?? null,
                   );
                 const idempotentResult = await idempotent(
@@ -2081,6 +2132,24 @@ export function registerCommerce(
                 security,
                 browserProof,
               );
+            } else if (op === 'storefront.shipping.options') {
+              if (!cartToken) throw new DomainError('ResourceNotFound');
+              const prepared = await readTransaction(db, (tx) =>
+                shipping.prepareOptions(
+                  tx,
+                  security.key,
+                  cartToken,
+                  request.params['id']!,
+                  security.mediaOrigin,
+                ),
+              );
+              result = {
+                body: {
+                  items: (await shipping.quotePreparedOptions(prepared, tapin)).map(
+                    (item) => item.option,
+                  ),
+                },
+              };
             } else
               result = await readTransaction(db, async (tx) => {
                 if (op === 'storefront.cart.get') {
@@ -2109,18 +2178,6 @@ export function registerCommerce(
                       security.key,
                       cartToken,
                       request.params['id']!,
-                    ),
-                  };
-                }
-                if (op === 'storefront.shipping.options') {
-                  if (!cartToken) throw new DomainError('ResourceNotFound');
-                  return {
-                    body: await shipping.listOptions(
-                      tx,
-                      security.key,
-                      cartToken,
-                      request.params['id']!,
-                      security.mediaOrigin,
                     ),
                   };
                 }
