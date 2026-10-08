@@ -21,6 +21,8 @@ const mime = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
 };
 const server = createServer((request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');

@@ -1,9 +1,17 @@
-/* Storefront Visual Foundation V2.
-   Typography metrics are tuned toward the approved IRANSansXV/Snapp Market direction.
-   Runtime rendering stays deterministic with pinned self-hosted Vazirmatn Variable.
-   If Daromarket later supplies an approved IRANSansXV webfont, wire it through an explicit @font-face instead of relying on a locally installed font. */
+/* Storefront Visual Foundation V2. */
+@font-face {
+  font-family: 'IRANSansXV';
+  src:
+    url('/fonts/IRANSansXV.woff2') format('woff2-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --font-body: 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
+  --font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
   --font-numeric: var(--font-body);
