@@ -8,9 +8,9 @@ Version 1.0 · 2026-09-15 · Phase 06A.2. This is the canonical entry point for 
 
 **Reason for change:** the approved current visual direction now explicitly targets the typography used by Snapp Market, and recent Storefront validation showed Readex Pro produced inconsistent Persian numeral and glyph treatment. Live Snapp Market inspection identifies its UI family as `IRANSansXV`, a variable face covering weights 100–900.
 
-**Current decision:** `IRANSansXV` is the primary Daromarket Storefront/Admin target family. Until Daromarket supplies its own licensed IRANSansXV webfont asset, the runtime must use pinned self-hosted `Vazirmatn Variable` as the fallback. Do not hotlink or copy Snapp Market font binaries.
+**Current decision:** `IRANSansXV` remains the visual/metric target for Daromarket typography, but the active Storefront/Admin runtime is pinned self-hosted `Vazirmatn Variable` so rendering is deterministic for every user. Do not place `IRANSansXV` in the active font stack unless Daromarket supplies an approved self-hosted webfont and explicit `@font-face`; do not hotlink or copy Snapp Market font binaries.
 
-**Trade-off:** typography structure, weights and fallback behavior are production-ready now; exact Snapp Market glyph parity remains blocked only by the licensed IRANSansXV asset.
+**Trade-off:** typography structure, weights, numerals and runtime loading are production-ready now; exact Snapp Market glyph parity is intentionally not claimed while Vazirmatn is the active face.
 
 ## Authority and classification
 

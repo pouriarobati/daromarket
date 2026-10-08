@@ -8,7 +8,7 @@ The user explicitly approved the supplied Quick PDP concept image as the Visual 
 
 ## Required visual hierarchy
 
-- QPDP uses the project typography chain: IRANSansXV target with self-hosted Vazirmatn Variable fallback until the licensed IRANSansXV asset is available.
+- QPDP uses self-hosted Vazirmatn Variable at runtime, with type scale, weights and numeral treatment tuned toward the approved IRANSansXV/Snapp Market target.
 - Persian Product title and supporting summary are right-aligned; centered Product titles are not part of the approved production treatment.
 - QPDP typography uses a deliberate weight hierarchy: title/price 700, structured values and commerce actions 600, chips 500, labels/supporting prose 400.
 - Persian price numerals use the Storefront body family without Latin-oriented tabular-number shaping or negative numeric tracking.

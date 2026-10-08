@@ -1,6 +1,6 @@
 /* Canonical admin design tokens and document foundation. */
 :root {
-  --admin-font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
+  --admin-font-body: 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
   font-family: var(--admin-font-body);
   --admin-sidebar-width: 284px;
   --admin-sidebar: #111525;

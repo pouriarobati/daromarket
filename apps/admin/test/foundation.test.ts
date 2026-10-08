@@ -21,13 +21,13 @@ await test('Admin technical states and public configuration remain separate', ()
   assert.equal(readPublicConfig({}, 'http://localhost:5173').apiOrigin, 'http://localhost:5173');
 });
 
-await test('Admin typography targets IRANSansXV with self-hosted Vazirmatn fallback', () => {
+await test('Admin uses deterministic self-hosted Vazirmatn with IRANSansXV-aligned metrics', () => {
   const entry = readFileSync('src/main.tsx', 'utf8');
   const foundation = readFileSync('src/styles/00-foundation.css', 'utf8');
   assert.match(entry, /@fontsource-variable\/vazirmatn/);
   assert.match(
     foundation,
-    /--admin-font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
+    /--admin-font-body: 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
   );
   assert.match(foundation, /font-family: var\(--admin-font-body\)/);
 });
