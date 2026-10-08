@@ -119,9 +119,15 @@ await test('product cards render normalized media on one neutral square canvas',
   assert.doesNotMatch(css, /--product-media-padding/);
 });
 
-await test('storefront typography uses the approved Readex Pro variable family', () => {
+await test('storefront typography targets IRANSansXV with self-hosted Vazirmatn fallback', () => {
   const layout = readFileSync('app/layout.tsx', 'utf8');
   const tokens = readFileSync('src/ui/tokens.css', 'utf8');
-  assert.match(layout, /@fontsource-variable\/readex-pro/);
-  assert.match(tokens, /--font-body: 'Readex Pro Variable'/);
+  assert.match(layout, /@fontsource-variable\/vazirmatn/);
+  assert.doesNotMatch(layout, /@fontsource-variable\/readex-pro/);
+  assert.match(
+    tokens,
+    /--font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
+  );
+  assert.match(tokens, /--font-numeric: var\(--font-body\)/);
+  assert.match(tokens, /--numeric-letter-spacing: normal/);
 });

@@ -16,7 +16,7 @@ Changed foundation layers:
 
 ## Decisions
 
-- Preserve Vazirmatn as the self-hosted Persian-first font.
+- Typography update 2026-10-08: target IRANSansXV to align with the approved Snapp Market direction; keep pinned self-hosted Vazirmatn Variable as the licensed-safe fallback until Daromarket supplies its own IRANSansXV webfont asset.
 - Strengthen the Daromarket brand palette around a deeper teal family while keeping semantic success/warning/danger roles separate.
 - Introduce a denser but more expressive typography scale for commerce surfaces.
 - Expand spacing, radius, shadow and motion tokens so page work can stop inventing one-off values.

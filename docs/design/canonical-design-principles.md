@@ -2,6 +2,16 @@
 
 Version 1.0 · 2026-09-15 · Phase 06A.2. This is the canonical entry point for implementation agents. It defines Storefront design direction and separate durable Admin UX principles; it does not implement UI or certify a deployed design.
 
+## Superseding typography decision — 2026-10-08
+
+**Previous decision:** recovered requirement R01-TYPE specified self-hosted Vazirmatn for Persian UI.
+
+**Reason for change:** the approved current visual direction now explicitly targets the typography used by Snapp Market, and recent Storefront validation showed Readex Pro produced inconsistent Persian numeral and glyph treatment. Live Snapp Market inspection identifies its UI family as `IRANSansXV`, a variable face covering weights 100–900.
+
+**Current decision:** `IRANSansXV` is the primary Daromarket Storefront/Admin target family. Until Daromarket supplies its own licensed IRANSansXV webfont asset, the runtime must use pinned self-hosted `Vazirmatn Variable` as the fallback. Do not hotlink or copy Snapp Market font binaries.
+
+**Trade-off:** typography structure, weights and fallback behavior are production-ready now; exact Snapp Market glyph parity remains blocked only by the licensed IRANSansXV asset.
+
 ## Authority and classification
 
 Apply in order: current approved Phase 02–05 architecture/ADRs; current domain/API contracts; validated Phase 05 runtime behavior; recovered UX/UI specification; relevant dated current-site evidence; explicit new recommendations. See [source policy](source-of-truth.md), [manifest](design-manifest.md) and [conflict filtering](design-conflicts.md).

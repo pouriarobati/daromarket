@@ -1,11 +1,12 @@
 /* Storefront Visual Foundation V2.
-   Typography is tuned to the approved Storefront and Quick PDP visual direction.
-   Readex Pro Variable is self-hosted from the pinned @fontsource package. */
+   IRANSansXV is the approved Snapp Market-aligned target family.
+   A licensed IRANSansXV webfont may be self-hosted under this family name.
+   Vazirmatn Variable is the pinned self-hosted fallback and must remain loaded. */
 :root {
-  --font-body: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
-  --font-numeric: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-numeric: var(--font-body);
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --weight-regular: 400;
@@ -34,7 +35,7 @@
   --type-price-line-height: 1.45;
   --type-original-price: var(--type-caption);
   --type-original-price-line-height: var(--type-caption-line-height);
-  --numeric-letter-spacing: -0.025em;
+  --numeric-letter-spacing: normal;
 
   --color-canvas: #f6f8f7;
   --color-surface: #ffffff;

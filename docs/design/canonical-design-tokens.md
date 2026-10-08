@@ -2,6 +2,16 @@
 
 Version 1.0 · Phase 06A.2. [Principles](canonical-design-principles.md) and [source authority](source-of-truth.md) govern these tokens. All exact values below are **Recommendation**, except the explicitly recovered font identity and 44 × 44 minimum. They are implementation defaults for review, not historical pixel measurements. No runtime token file is created.
 
+## Current typography override — 2026-10-08
+
+The explicit current design decision supersedes the old runtime family selection without erasing its historical provenance:
+
+- Primary target: `IRANSansXV`, variable weights 100–900.
+- Self-hosted fallback: `Vazirmatn Variable`, pinned through `@fontsource-variable/vazirmatn`.
+- Body, display and commerce numerals share the same Persian-first family chain.
+- Persian prices/counts use normal tracking; no negative letter-spacing is applied.
+- Exact IRANSansXV rendering is enabled only after a licensed Daromarket webfont asset is supplied. Third-party hotlinking is not an accepted production dependency.
+
 ## Recovered requirements
 
 | Token / rule | Recovered value or direction | Classification / locator |
@@ -17,8 +27,8 @@ Use rem for font sizes; values in parentheses assume the user's default 16px roo
 
 | Token | Recommended value | Usage |
 | --- | --- | --- |
-| font.body | Vazirmatn, system-ui, sans-serif | Persian and mixed prose; self-host verified WOFF2, font-display: swap |
-| font.latin | Vazirmatn, system-ui, sans-serif | Latin Brand names in an isolated bidi span; no separate decorative face |
+| font.body | IRANSansXV, Vazirmatn Variable, Tahoma, Arial, system-ui, sans-serif | Current approved Persian-first chain; exact IRANSansXV requires licensed self-hosted asset |
+| font.latin | IRANSansXV, Vazirmatn Variable, Tahoma, Arial, system-ui, sans-serif | Same family chain for mixed Brand/UI text; no decorative face |
 | font.code | ui-monospace, SFMono-Regular, Consolas, monospace | SKU/technical identifiers only; preserve case/leading zeros and use bdi dir=ltr |
 | weight.regular / medium / strong | 400 / 500 / 700 | Prose / controls and labels / headings and selling price; obtain real weights, no faux bold |
 | type.caption | 0.875rem (14px), line-height 1.75, weight 400 | Secondary metadata/unit labels, never safety-critical instructions |
