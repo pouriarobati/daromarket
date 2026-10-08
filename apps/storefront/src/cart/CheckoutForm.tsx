@@ -56,7 +56,7 @@ export function CheckoutForm() {
       cityId: formText(form, 'cityId'),
       addressLine1: formText(form, 'addressLine1'),
       addressLine2: formText(form, 'addressLine2') || null,
-      postalCode: formText(form, 'postalCode') || null,
+      postalCode: formText(form, 'postalCode'),
     };
     try {
       const response = await fetch('/api/checkout/', {
@@ -194,12 +194,16 @@ export function CheckoutForm() {
                 <input name="addressLine2" maxLength={500} />
               </label>
               <label>
-                کد پستی (اختیاری)
+                کد پستی
                 <input
                   name="postalCode"
-                  maxLength={32}
+                  required
+                  minLength={10}
+                  maxLength={10}
+                  pattern="[0-9]{10}"
                   inputMode="numeric"
                   autoComplete="postal-code"
+                  placeholder="۱۰ رقم بدون خط تیره"
                 />
               </label>
             </div>

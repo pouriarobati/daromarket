@@ -1279,7 +1279,7 @@ await test(
           'GET',
           '/api/v1/admin/skus/' + sku.id + '/price',
         );
-        const startsAt = new Date(Date.now() + 700).toISOString();
+        const startsAt = new Date(Date.now() + 2_000).toISOString();
         const scheduled = await ok(
           'PriceCurrent',
           'POST',
@@ -1341,7 +1341,7 @@ await test(
           (await request('GET', '/api/v1/admin/pricing/control?cursor=invalid')).statusCode,
           400,
         );
-        await new Promise((resolve) => setTimeout(resolve, 850));
+        await new Promise((resolve) => setTimeout(resolve, 2_150));
         const afterSchedule = await ok(
           'PriceCurrent',
           'GET',
@@ -1931,10 +1931,11 @@ await test(
       assert.equal(configuredShipping.description, 'تحویل تستی با توضیح قابل مدیریت');
       assert.equal(configuredShipping.icon?.assetId, upload.assetId);
       assert.equal(configuredShipping.sortOrder, 7);
+      assert.equal(configuredShipping.pricingSource, 'static');
       const selectionResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
-        { rateId: shippingRateId },
+        { rateId: shippingRateId, quotedAmountIrr: configuredShipping.amountIrr },
         checkoutAttempt.version,
         { origin: security.publicOrigin },
       );

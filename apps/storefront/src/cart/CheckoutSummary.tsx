@@ -286,9 +286,16 @@ export function CheckoutSummary({ id }: { id: string }) {
                         'if-match': '"v' + attempt.version + '"',
                         'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
                       },
-                      body: JSON.stringify({ rateId: option.rateId }),
+                      body: JSON.stringify({
+                        rateId: option.rateId,
+                        quotedAmountIrr: option.amountIrr,
+                      }),
                     })
                       .then(async (response) => {
+                        if (response.status === 412) {
+                          await load();
+                          throw new Error('shipping-price-changed');
+                        }
                         if (!response.ok) throw new Error('shipping');
                         trackStorefrontEvent('checkout_step', {
                           resourceId: id,

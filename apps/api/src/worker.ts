@@ -16,6 +16,11 @@ import { processBackInStockSubscriptions } from './modules/back-in-stock/applica
 import { createNotification } from './modules/notification/application.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
+import { TapinClient } from './modules/shipping/tapin.js';
+import {
+  processTapinRegistrations,
+  processTapinStatusSync,
+} from './modules/shipping/tapin-fulfillment.js';
 
 async function notifyWorkerFailure(
   db: Database,
@@ -58,6 +63,16 @@ export async function startWorker(
   let closing = false;
   const media = mediaApplication(database.db, config.storage, security);
   const outbox = await startOutbox(database.db, boss, media, logger, telemetry);
+  const tapin =
+    config.tapin.enabled && config.tapin.authorization && config.tapin.shopId
+      ? new TapinClient({
+          baseUrl: config.tapin.baseUrl,
+          publicBaseUrl: config.tapin.publicBaseUrl,
+          authorization: config.tapin.authorization,
+          shopId: config.tapin.shopId,
+          timeoutMs: config.tapin.timeoutMs,
+        })
+      : null;
 
   let publicationRun: Promise<void> | null = null;
   const triggerScheduledPublications = () => {
@@ -168,6 +183,76 @@ export async function startWorker(
   const backInStockTimer = setInterval(triggerBackInStock, 15000);
   backInStockTimer.unref();
 
+  let tapinRegistrationRun: Promise<void> | null = null;
+  const triggerTapinRegistrations = () => {
+    if (!tapin || tapinRegistrationRun) return;
+    tapinRegistrationRun = processTapinRegistrations(database.db, tapin)
+      .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'tapin-registration',
+          outcome: 'success',
+        });
+        if (completed)
+          logger('info', 'RequestCompleted', {
+            route: 'tapin-registration',
+            status: 200,
+            code: 'completed-' + completed,
+          });
+      })
+      .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'tapin-registration',
+          outcome: 'failure',
+        });
+        logger('error', 'RequestFailed', {
+          route: 'tapin-registration',
+          code: 'WorkerSweepFailed',
+        });
+        await notifyWorkerFailure(database.db, 'tapin-registration', 'order.transition');
+      })
+      .finally(() => {
+        tapinRegistrationRun = null;
+      });
+  };
+  if (tapin) triggerTapinRegistrations();
+  const tapinRegistrationTimer = tapin ? setInterval(triggerTapinRegistrations, 15_000) : null;
+  tapinRegistrationTimer?.unref();
+
+  let tapinStatusRun: Promise<void> | null = null;
+  const triggerTapinStatusSync = () => {
+    if (!tapin || tapinStatusRun) return;
+    tapinStatusRun = processTapinStatusSync(database.db, tapin)
+      .then((completed) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'tapin-status-sync',
+          outcome: 'success',
+        });
+        if (completed)
+          logger('info', 'RequestCompleted', {
+            route: 'tapin-status-sync',
+            status: 200,
+            code: 'completed-' + completed,
+          });
+      })
+      .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'tapin-status-sync',
+          outcome: 'failure',
+        });
+        logger('error', 'RequestFailed', {
+          route: 'tapin-status-sync',
+          code: 'WorkerSweepFailed',
+        });
+        await notifyWorkerFailure(database.db, 'tapin-status-sync', 'order.transition');
+      })
+      .finally(() => {
+        tapinStatusRun = null;
+      });
+  };
+  if (tapin) triggerTapinStatusSync();
+  const tapinStatusTimer = tapin ? setInterval(triggerTapinStatusSync, 60_000) : null;
+  tapinStatusTimer?.unref();
+
   let retentionRun: Promise<void> | null = null;
   const triggerRetention = () => {
     if (!retentionPolicy || retentionRun) return;
@@ -273,6 +358,8 @@ export async function startWorker(
       clearInterval(publicationTimer);
       clearInterval(reservationTimer);
       clearInterval(backInStockTimer);
+      if (tapinRegistrationTimer) clearInterval(tapinRegistrationTimer);
+      if (tapinStatusTimer) clearInterval(tapinStatusTimer);
       if (retentionTimer) clearInterval(retentionTimer);
       server.close();
       server.closeIdleConnections();
@@ -280,6 +367,8 @@ export async function startWorker(
       if (publicationRun) await publicationRun;
       if (reservationRun) await reservationRun;
       if (backInStockRun) await backInStockRun;
+      if (tapinRegistrationRun) await tapinRegistrationRun;
+      if (tapinStatusRun) await tapinStatusRun;
       if (retentionRun) await retentionRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });

@@ -29,6 +29,14 @@ export interface BackendConfig {
     token?: string;
   };
   checkout: { taxBps: number };
+  tapin: {
+    enabled: boolean;
+    baseUrl: string;
+    publicBaseUrl: string;
+    authorization?: string;
+    shopId?: string;
+    timeoutMs: number;
+  };
   corsOrigins: readonly string[];
   trustedProxies: readonly string[];
 }
@@ -195,6 +203,36 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
+
+  const tapinEnabledRaw = env['DARO_TAPIN_ENABLED'] ?? 'false';
+  if (tapinEnabledRaw !== 'true' && tapinEnabledRaw !== 'false') errors.push('DARO_TAPIN_ENABLED');
+  const tapinEnabled = tapinEnabledRaw === 'true';
+  const tapinAuthorization = env['DARO_TAPIN_AUTHORIZATION'];
+  const tapinShopId = env['DARO_TAPIN_SHOP_ID'];
+  if (tapinEnabled && (!tapinAuthorization || tapinAuthorization.length > 1024))
+    errors.push('DARO_TAPIN_AUTHORIZATION');
+  if (tapinEnabled && (!tapinShopId || !/^[a-zA-Z0-9-]{8,128}$/.test(tapinShopId)))
+    errors.push('DARO_TAPIN_SHOP_ID');
+  const tapinBaseUrl = origin(
+    env['DARO_TAPIN_BASE_URL'] ?? 'https://api.tapin.ir/',
+    'DARO_TAPIN_BASE_URL',
+    errors,
+    environment === 'production',
+  );
+  const tapinPublicBaseUrl = origin(
+    env['DARO_TAPIN_PUBLIC_BASE_URL'] ?? 'https://public.api.tapin.ir/',
+    'DARO_TAPIN_PUBLIC_BASE_URL',
+    errors,
+    environment === 'production',
+  );
+  const tapinTimeoutMs = integer(
+    env['DARO_TAPIN_TIMEOUT_MS'],
+    'DARO_TAPIN_TIMEOUT_MS',
+    2500,
+    500,
+    8000,
+    errors,
+  );
   const corsOrigins = (env['DARO_CORS_ORIGINS'] ?? '')
     .split(',')
     .filter(Boolean)
@@ -234,6 +272,14 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
         : { mode: 'development' as const },
     ),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
+    tapin: Object.freeze({
+      enabled: tapinEnabled,
+      baseUrl: tapinBaseUrl + '/api/v2/public/',
+      publicBaseUrl: tapinPublicBaseUrl + '/api/v1/public/',
+      ...(tapinAuthorization ? { authorization: tapinAuthorization } : {}),
+      ...(tapinShopId ? { shopId: tapinShopId } : {}),
+      timeoutMs: tapinTimeoutMs,
+    }),
     corsOrigins: Object.freeze(corsOrigins),
     trustedProxies: Object.freeze(trustedProxies),
   });
