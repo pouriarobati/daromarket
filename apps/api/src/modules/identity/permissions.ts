@@ -82,6 +82,7 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
     'content.read',
     'content.edit',
     'content.review',
+    'content.publish',
     'seo.read',
     'seo.manage',
     'catalog.product.read',

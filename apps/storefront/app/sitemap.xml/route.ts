@@ -19,13 +19,20 @@ function unavailable() {
 export async function GET() {
   const config = loadStorefrontConfig();
   try {
-    const summary = await (await serverCommerceClient()).call('storefront.seo.sitemap.summary');
-    return new Response(sitemapIndexXml(config.publicOrigin, summary.counts), {
-      headers: {
-        'content-type': 'application/xml; charset=utf-8',
-        'cache-control': 'no-store',
+    const client = await serverCommerceClient();
+    const [summary, articles] = await Promise.all([
+      client.call('storefront.seo.sitemap.summary'),
+      client.call('storefront.content.sitemap'),
+    ]);
+    return new Response(
+      sitemapIndexXml(config.publicOrigin, { ...summary.counts, article: articles.items.length }),
+      {
+        headers: {
+          'content-type': 'application/xml; charset=utf-8',
+          'cache-control': 'no-store',
+        },
       },
-    });
+    );
   } catch (error) {
     if (error instanceof CommerceError) return unavailable();
     throw error;

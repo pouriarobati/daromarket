@@ -11,6 +11,7 @@ export const HOMEPAGE_COMPOSITION_POLICY = {
     landing_row: { defaultItems: 6, maxItems: 12 },
     category_row: { defaultItems: 12, maxItems: 24 },
     brand_row: { defaultItems: 12, maxItems: 24 },
+    readings: { defaultItems: 4, maxItems: 8 },
   },
 } as const;
 
@@ -72,6 +73,9 @@ export function homepageCompositionUsage(
       case 'brand_row':
       case 'category_row':
         usage.navigationItems += selected > 0 ? Math.min(selected, limit) : limit;
+        break;
+      case 'readings':
+        usage.mediaItems += limit;
         break;
     }
   }

@@ -146,6 +146,7 @@ const quickRoutes: QuickRoute[] = [
   },
   { to: '/merchandising/banners', label: 'مدیریت بنرها', capabilities: ['content.read'] },
   { to: '/merchandising/landings', label: 'مدیریت لندینگ‌ها', capabilities: ['content.read'] },
+  { to: '/content/articles', label: 'خواندنی‌ها', capabilities: ['content.read'] },
   { to: '/content/reviews', label: 'نظرات و امتیازها', capabilities: ['content.review'] },
   {
     to: '/analytics',
@@ -374,6 +375,13 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                   to: '/merchandising/landings',
                   label: 'مدیریت لندینگ‌ها',
                   icon: 'landing',
+                }}
+              />
+              <MenuLink
+                item={{
+                  to: '/content/articles',
+                  label: 'خواندنی‌ها',
+                  icon: 'review',
                 }}
               />
             </>

@@ -31,6 +31,7 @@ const sectionLabels: Record<SectionType, string> = {
   landing_row: 'لندینگ رو',
   category_row: 'ردیف کتگوری',
   brand_row: 'ردیف برند',
+  readings: 'خواندنی‌ها',
 };
 
 function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
@@ -45,6 +46,10 @@ function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
     landingIds: [],
     brandIds: [],
     categoryIds: [],
+    readingsSource: sectionType === 'readings' ? 'latest' : null,
+    readingArticleIds: [],
+    readingCategoryId: null,
+    readingTagId: null,
   };
 }
 
@@ -100,6 +105,9 @@ type Resources = {
   landings: S['MerchandisingLandingListItem'][];
   brands: S['BrandAdmin'][];
   categories: S['CategoryAdmin'][];
+  contentArticles: S['AdminArticleListItem'][];
+  contentCategories: S['ContentTaxonomyItem'][];
+  contentTags: S['ContentTaxonomyItem'][];
 };
 
 function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][] {
@@ -114,6 +122,10 @@ function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][
     landingIds: section.landingIds,
     brandIds: section.brandIds,
     categoryIds: section.categoryIds,
+    readingsSource: section.readingsSource,
+    readingArticleIds: section.readingArticleIds,
+    readingCategoryId: section.readingCategoryId,
+    readingTagId: section.readingTagId,
   }));
 }
 
@@ -133,19 +145,42 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const canPublish = capabilities.includes('content.publish');
 
   async function refresh() {
-    const [value, collections, banners, bannerLists, landings, brands, categories] =
-      await Promise.all([
-        api.call('admin.homeTemplate.get'),
-        allCollections(),
-        allBanners(),
-        allBannerLists(),
-        allLandings(),
-        allBrands(),
-        allCategories(),
-      ]);
+    const [
+      value,
+      collections,
+      banners,
+      bannerLists,
+      landings,
+      brands,
+      categories,
+      contentArticles,
+      contentCategories,
+      contentTags,
+    ] = await Promise.all([
+      api.call('admin.homeTemplate.get'),
+      allCollections(),
+      allBanners(),
+      allBannerLists(),
+      allLandings(),
+      allBrands(),
+      allCategories(),
+      api.call('admin.content.article.list', { query: { limit: 100 } }),
+      api.call('admin.content.category.list'),
+      api.call('admin.content.tag.list'),
+    ]);
     setTemplate(value);
     setSections(writableSections(value));
-    setResources({ collections, banners, bannerLists, landings, brands, categories });
+    setResources({
+      collections,
+      banners,
+      bannerLists,
+      landings,
+      brands,
+      categories,
+      contentArticles: contentArticles.items,
+      contentCategories: contentCategories.items,
+      contentTags: contentTags.items,
+    });
     setDirty(false);
   }
 
@@ -177,6 +212,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const activeLandings = resources.landings.filter((item) => item.status === 'active');
   const activeBrands = resources.brands.filter((item) => item.status === 'active');
   const activeCategories = resources.categories.filter((item) => item.status === 'active');
+  const availableArticles = resources.contentArticles.filter((item) => item.status !== 'archived');
+  const activeContentCategories = resources.contentCategories.filter((item) => item.active);
+  const activeContentTags = resources.contentTags.filter((item) => item.active);
   const compositionUsage = homepageCompositionUsage(
     sections
       .filter((section) => section.enabled)
@@ -188,7 +226,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             ? section.brandIds.length
             : section.sectionType === 'category_row'
               ? section.categoryIds.length
-              : section.bannerIds.length,
+              : section.sectionType === 'readings'
+                ? section.readingArticleIds.length
+                : section.bannerIds.length,
       })),
   );
   const compositionExcess = homepageCompositionExcess(compositionUsage);
@@ -428,7 +468,11 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                             ? section.brandIds.length + ' برند'
                             : section.categoryIds.length
                               ? section.categoryIds.length + ' کتگوری'
-                              : 'بدون مرجع صریح'}
+                              : section.sectionType === 'readings'
+                                ? section.readingsSource === 'manual'
+                                  ? section.readingArticleIds.length + ' مقاله'
+                                  : 'منبع: ' + (section.readingsSource ?? 'نامشخص')
+                                : 'بدون مرجع صریح'}
                 </p>
               </article>
             ))}
@@ -585,6 +629,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                           landingIds: [...section.landingIds],
                           brandIds: [...section.brandIds],
                           categoryIds: [...section.categoryIds],
+                          readingArticleIds: [...section.readingArticleIds],
                         },
                         ...sections.slice(index + 1),
                       ])
@@ -807,6 +852,96 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 />
                 <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های فعال.</small>
               </label>
+            )}
+
+            {section.sectionType === 'readings' && (
+              <div className="source-picker">
+                <label>
+                  منبع خواندنی‌ها
+                  <select
+                    disabled={!canEdit}
+                    value={section.readingsSource ?? 'latest'}
+                    onChange={(event) =>
+                      patch(index, {
+                        readingsSource: event.target.value as S['HomeSectionWrite']['readingsSource'],
+                        readingArticleIds: [],
+                        readingCategoryId: null,
+                        readingTagId: null,
+                      })
+                    }
+                  >
+                    <option value="latest">آخرین مطالب</option>
+                    <option value="featured">مطالب ویژه</option>
+                    <option value="manual">انتخاب دستی</option>
+                    <option value="category">دسته‌بندی محتوایی</option>
+                    <option value="tag">تگ محتوایی</option>
+                  </select>
+                </label>
+
+                {section.readingsSource === 'manual' && (
+                  <label>
+                    مقالات
+                    <MultiSelect
+                      disabled={!canEdit}
+                      value={section.readingArticleIds}
+                      options={availableArticles.map((article) => ({
+                        id: article.id,
+                        label:
+                          article.title +
+                          (article.status === 'published'
+                            ? ' — منتشرشده'
+                            : article.status === 'scheduled'
+                              ? ' — زمان‌بندی‌شده'
+                              : ' — پیش‌نویس'),
+                      }))}
+                      onChange={(readingArticleIds) => patch(index, { readingArticleIds })}
+                    />
+                    <small>ترتیب انتخاب فعلی برای نمایش دستی حفظ می‌شود.</small>
+                  </label>
+                )}
+
+                {section.readingsSource === 'category' && (
+                  <label>
+                    دسته‌بندی محتوا
+                    <select
+                      disabled={!canEdit}
+                      value={section.readingCategoryId ?? ''}
+                      onChange={(event) =>
+                        patch(index, { readingCategoryId: event.target.value || null })
+                      }
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeContentCategories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {section.readingsSource === 'tag' && (
+                  <label>
+                    تگ محتوا
+                    <select
+                      disabled={!canEdit}
+                      value={section.readingTagId ?? ''}
+                      onChange={(event) => patch(index, { readingTagId: event.target.value || null })}
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeContentTags.map((tag) => (
+                        <option key={tag.id} value={tag.id}>
+                          {tag.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                <small>
+                  فقط مقالاتی که در زمان نمایش واقعاً منتشر شده باشند وارد هوم‌پیج می‌شوند.
+                </small>
+              </div>
             )}
           </section>
         ))}

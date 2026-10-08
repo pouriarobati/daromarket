@@ -75,6 +75,11 @@ const ReviewsAdmin = lazy(() =>
     default: module.ReviewsAdmin,
   })),
 );
+const ArticlesAdmin = lazy(() =>
+  import('./content/ArticlesAdmin.js').then((module) => ({
+    default: module.ArticlesAdmin,
+  })),
+);
 const OrdersAdmin = lazy(() =>
   import('./OrdersAdmin.js').then((module) => ({ default: module.OrdersAdmin })),
 );
@@ -309,6 +314,12 @@ export function CommerceApp() {
       <MarketingDashboard />
     ) : location.pathname === '/notifications' ? (
       <NotificationCenter />
+    ) : location.pathname === '/content/articles/new' ? (
+      <ArticlesAdmin creating capabilities={session.capabilities} />
+    ) : location.pathname === '/content/articles' ? (
+      <ArticlesAdmin capabilities={session.capabilities} />
+    ) : location.pathname.startsWith('/content/articles/') && id ? (
+      <ArticlesAdmin articleId={id} capabilities={session.capabilities} />
     ) : location.pathname === '/content/reviews' ? (
       <ReviewsAdmin capabilities={session.capabilities} />
     ) : location.pathname.startsWith('/content/reviews/') && id ? (

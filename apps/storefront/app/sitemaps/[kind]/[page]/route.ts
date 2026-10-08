@@ -42,16 +42,19 @@ export async function GET(_request: Request, context: Context) {
 
   const config = loadStorefrontConfig();
   try {
-    const response = await (
-      await serverCommerceClient()
-    ).request('storefront.seo.sitemap.routes', {
-      query: { kind: params.kind, page, pageSize: SITEMAP_PARTITION_SIZE },
-    });
+    const client = await serverCommerceClient();
+    const paths =
+      params.kind === 'article'
+        ? (await client.call('storefront.content.sitemap')).items
+            .slice((page - 1) * SITEMAP_PARTITION_SIZE, page * SITEMAP_PARTITION_SIZE)
+            .map((item) => item.path)
+        : (
+            await client.request('storefront.seo.sitemap.routes', {
+              query: { kind: params.kind, page, pageSize: SITEMAP_PARTITION_SIZE },
+            })
+          ).body.items.map((item) => item.path);
     return new Response(
-      sitemapUrlSetXml(
-        config.publicOrigin,
-        response.body.items.map((item) => item.path),
-      ),
+      sitemapUrlSetXml(config.publicOrigin, paths),
       {
         headers: {
           'content-type': 'application/xml; charset=utf-8',
