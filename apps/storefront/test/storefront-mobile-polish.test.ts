@@ -89,6 +89,14 @@ await test('Quick PDP keeps the approved target hierarchy and removes duplicated
   );
   assert.match(
     css,
+    /\.product-quick-view__picture img[\s\S]*?inline-size: auto[\s\S]*?block-size: auto[\s\S]*?max-inline-size: 100%[\s\S]*?max-block-size: 100%[\s\S]*?min-inline-size: 0[\s\S]*?min-block-size: 0[\s\S]*?object-fit: contain/,
+  );
+  assert.doesNotMatch(
+    css,
+    /\.product-quick-view__picture img[\s\S]*?inline-size: min\(88%, 22rem\)/,
+  );
+  assert.match(
+    css,
     /\.product-quick-view__close[\s\S]*?inline-size: 3\.05rem[\s\S]*?block-size: 3\.05rem/,
   );
   assert.match(css, /\.product-quick-view__actions \.cart-action__primary[\s\S]*?linear-gradient/);

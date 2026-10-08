@@ -78,8 +78,13 @@
 }
 
 .product-quick-view__picture img {
-  inline-size: min(88%, 22rem);
-  block-size: calc(100% - 1.5rem);
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
   padding: 0;
   object-fit: contain;
   object-position: center;
