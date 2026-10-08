@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   codeql:
-    if: github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled'
-    runs-on: ubuntu-24.04
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 20
     permissions:
       contents: read
@@ -36,8 +36,8 @@ jobs:
       - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
 
   dependency-review:
-    if: github.event_name == 'pull_request' && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
-    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +48,8 @@ jobs:
           fail-on-severity: moderate
 
   dependency-audit:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,21 +60,27 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: npm install --global pnpm@12.3.4
-      - run: pnpm security:preflight
+      - run: node scripts/foundation/security-preflight.mjs
       - run: pnpm audit --audit-level moderate
 
   sast:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 -m pip install --disable-pip-version-check semgrep==1.178.0
+      - name: Provision Python for Semgrep
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check semgrep==1.178.0
       - run: semgrep scan --config p/owasp-top-ten --error --metrics=off apps packages scripts
 
   secret-scan:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -87,7 +94,8 @@ jobs:
           config-path: .gitleaks.toml
 
   sbom:
-    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, daromarket]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
