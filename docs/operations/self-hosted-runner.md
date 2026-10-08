@@ -7,7 +7,7 @@ Daromarket uses a dedicated Linux self-hosted runner for Foundation and Security
 - OS: Linux x64
 - Required labels: `self-hosted`, `linux`, `x64`, `daromarket`
 - Node: workflow-controlled from `.node-version`
-- Docker: a local daemon must be available to the runner user
+- Docker: a local daemon plus Docker Compose v2 must be available to the runner user
 - Python: workflows provision pinned Python where package installation is required; system `python3` remains available for repository validation
 - Runner work directory: managed by GitHub Actions
 
@@ -28,6 +28,20 @@ Do not remove this guard without an explicit security review.
 Runner registration tokens are short-lived and must never be committed, logged into repository files, or stored in workflow YAML.
 
 The runner's local GitHub registration credentials live only on the runner host. Interactive GitHub CLI credentials used during bootstrap should be removed after registration.
+
+## Network resilience
+
+The self-hosted runner keeps pnpm registry retries in the runner user's global pnpm configuration to tolerate transient npm registry stalls. Current baseline:
+
+```yaml
+fetchRetries: 5
+fetchRetryFactor: 2
+fetchRetryMintimeout: 10000
+fetchRetryMaxtimeout: 120000
+fetchTimeout: 300000
+```
+
+These are runner-local operational settings and do not change dependency resolution or the lockfile.
 
 ## Health checks
 
