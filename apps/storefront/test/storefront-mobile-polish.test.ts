@@ -119,14 +119,14 @@ await test('product cards render normalized media on one neutral square canvas',
   assert.doesNotMatch(css, /--product-media-padding/);
 });
 
-await test('storefront typography targets IRANSansXV with self-hosted Vazirmatn fallback', () => {
+await test('storefront uses deterministic self-hosted Vazirmatn with IRANSansXV-aligned metrics', () => {
   const layout = readFileSync('app/layout.tsx', 'utf8');
   const tokens = readFileSync('src/ui/tokens.css', 'utf8');
   assert.match(layout, /@fontsource-variable\/vazirmatn/);
   assert.doesNotMatch(layout, /@fontsource-variable\/readex-pro/);
   assert.match(
     tokens,
-    /--font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
+    /--font-body: 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
   );
   assert.match(tokens, /--font-numeric: var\(--font-body\)/);
   assert.match(tokens, /--numeric-letter-spacing: normal/);
