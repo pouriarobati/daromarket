@@ -207,7 +207,11 @@ export async function infrastructure(task) {
     await provision();
     return;
   }
-  if (task === 'infra:down') return compose(['down']);
+  if (task === 'infra:down')
+    return compose([
+      'down',
+      ...(process.env.DARO_CI_EPHEMERAL === 'true' ? ['--volumes', '--remove-orphans'] : []),
+    ]);
   if (task === 'infra:status') return compose(['ps']);
   throw new Error('Unknown infrastructure action');
 }

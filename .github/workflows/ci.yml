@@ -25,6 +25,7 @@ jobs:
       DARO_POSTGRES_PORT: '58542'
       DARO_POSTGRES_TEST_PORT: '58543'
       DARO_S3_PORT: '54900'
+      DARO_CI_EPHEMERAL: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +37,8 @@ jobs:
       - run: npm install --global pnpm@12.3.4
       - run: pnpm install --frozen-lockfile
       - run: pnpm env:init
+      - name: Remove stale CI infrastructure
+        run: pnpm infra:down
       - run: pnpm infra:up
       - run: pnpm db:prepare
       - run: pnpm db:migrate
