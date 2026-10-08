@@ -16,7 +16,7 @@ Changed foundation layers:
 
 ## Decisions
 
-- Typography update 2026-10-08: target IRANSansXV to align with the approved Snapp Market direction; keep pinned self-hosted Vazirmatn Variable as the licensed-safe fallback until Daromarket supplies its own IRANSansXV webfont asset.
+- Typography update 2026-10-08: self-host IRANSansXV as the primary variable runtime face (`wght` 100–900; custom `dots` axis left at its default) for the approved Snapp Market direction, with pinned self-hosted Vazirmatn Variable retained as fallback.
 - Strengthen the Daromarket brand palette around a deeper teal family while keeping semantic success/warning/danger roles separate.
 - Introduce a denser but more expressive typography scale for commerce surfaces.
 - Expand spacing, radius, shadow and motion tokens so page work can stop inventing one-off values.

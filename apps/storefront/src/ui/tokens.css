@@ -1,7 +1,15 @@
-/* Storefront Visual Foundation V2.
-   IRANSansXV is the approved Snapp Market-aligned target family.
-   A licensed IRANSansXV webfont may be self-hosted under this family name.
-   Vazirmatn Variable is the pinned self-hosted fallback and must remain loaded. */
+/* Storefront Visual Foundation V2. */
+@font-face {
+  font-family: 'IRANSansXV';
+  src:
+    url('/fonts/IRANSansXV.woff2') format('woff2-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
   --font-display: var(--font-body);

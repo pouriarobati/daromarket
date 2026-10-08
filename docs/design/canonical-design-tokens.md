@@ -6,11 +6,11 @@ Version 1.0 · Phase 06A.2. [Principles](canonical-design-principles.md) and [so
 
 The explicit current design decision supersedes the old runtime family selection without erasing its historical provenance:
 
-- Primary target: `IRANSansXV`, variable weights 100–900.
-- Self-hosted fallback: `Vazirmatn Variable`, pinned through `@fontsource-variable/vazirmatn`.
+- Active runtime and visual target: self-hosted `IRANSansXV`, variable `wght` axis 100–900. The supplied font also exposes a custom `dots` axis (0–8); Daromarket keeps its default value unless a future design decision explicitly uses it.
+- Fallback runtime: self-hosted `Vazirmatn Variable`, pinned through `@fontsource-variable/vazirmatn`; system families are fallback only.
 - Body, display and commerce numerals share the same Persian-first family chain.
 - Persian prices/counts use normal tracking; no negative letter-spacing is applied.
-- Exact IRANSansXV rendering is enabled only after a licensed Daromarket webfont asset is supplied. Third-party hotlinking is not an accepted production dependency.
+- IRANSansXV is served from Daromarket public assets; no third-party hotlinking is part of the runtime.
 
 ## Recovered requirements
 
@@ -27,7 +27,7 @@ Use rem for font sizes; values in parentheses assume the user's default 16px roo
 
 | Token | Recommended value | Usage |
 | --- | --- | --- |
-| font.body | IRANSansXV, Vazirmatn Variable, Tahoma, Arial, system-ui, sans-serif | Current approved Persian-first chain; exact IRANSansXV requires licensed self-hosted asset |
+| font.body | IRANSansXV, Vazirmatn Variable, Tahoma, Arial, system-ui, sans-serif | Self-hosted Persian-first runtime with the approved IRANSansXV primary face |
 | font.latin | IRANSansXV, Vazirmatn Variable, Tahoma, Arial, system-ui, sans-serif | Same family chain for mixed Brand/UI text; no decorative face |
 | font.code | ui-monospace, SFMono-Regular, Consolas, monospace | SKU/technical identifiers only; preserve case/leading zeros and use bdi dir=ltr |
 | weight.regular / medium / strong | 400 / 500 / 700 | Prose / controls and labels / headings and selling price; obtain real weights, no faux bold |

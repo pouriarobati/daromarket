@@ -1,4 +1,15 @@
 /* Canonical admin design tokens and document foundation. */
+@font-face {
+  font-family: 'IRANSansXV';
+  src:
+    url('/fonts/IRANSansXV.woff2') format('woff2-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff-variations'),
+    url('/fonts/IRANSansXV.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --admin-font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
   font-family: var(--admin-font-body);
