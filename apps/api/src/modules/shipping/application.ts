@@ -4,6 +4,7 @@ import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
 import * as checkout from '../checkout/application.js';
+import { enqueueSms } from '../notification/sms-outbox.js';
 import { mediaViews } from '../media/application.js';
 import {
   TapinClient,
@@ -1142,11 +1143,20 @@ export async function updateShipment(
         shipped_at,delivered_at,created_at,updated_at
     `.execute(tx)
   ).rows[0]!;
-  if (input.status !== current.status)
+  if (input.status !== current.status) {
+    const eventId = randomUUID();
     await sql`
       insert into shipment_event(id,shipment_id,from_status,to_status,reason)
-      values(${randomUUID()},${next.id},${current.status},${input.status},${input.reason})
+      values(${eventId},${next.id},${current.status},${input.status},${input.reason})
     `.execute(tx);
+    if (input.status === 'shipped' || input.status === 'delivered')
+      await enqueueSms(
+        tx,
+        input.status === 'shipped' ? 'shipping_dispatched' : 'order_delivered',
+        'shipment',
+        eventId,
+      );
+  }
   await audit(tx, actor, 'shipment.update', 'Shipment', next.id, ['shipment'], input.reason);
   return shipmentView(next);
 }

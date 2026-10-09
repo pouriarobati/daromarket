@@ -52,6 +52,7 @@ import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
 import * as smsManagement from '../modules/notification/sms-management.js';
+import { queueControlledTestSms } from '../modules/notification/sms-outbox.js';
 import * as smsProvider from '../modules/notification/kavenegar-templates.js';
 import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
@@ -399,6 +400,12 @@ export function registerCommerce(
         };
       case 'admin.customer.note':
         return { body: await customer.addCustomerNote(tx, actor, id, input('CustomerNoteWrite')) };
+      case 'admin.sms.test.send': {
+        const command = input('SmsTestSendWrite');
+        const id = await queueControlledTestSms(tx, config, command.eventKey);
+        await audit(tx, actor, 'sms.test.queued', 'SmsDelivery', id, ['eventKey'], command.reason);
+        return { body: { id, status: 'queued' } };
+      }
       case 'admin.sms.template.list':
         return { body: await smsManagement.listTemplates(tx) };
       case 'admin.sms.template.history':

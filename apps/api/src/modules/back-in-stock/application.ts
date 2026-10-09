@@ -7,6 +7,7 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 import type { Schemas } from '../../foundation/records.js';
+import { enqueueSms } from '../notification/sms-outbox.js';
 
 const cooldownHours = 6;
 
@@ -206,12 +207,14 @@ export async function processBackInStockSubscriptions(db: Database): Promise<num
       `.execute(tx)
     ).rows;
 
-    for (const row of rows)
+    for (const row of rows) {
       await sql`
         update back_in_stock_subscription
         set state='ready',ready_at=now(),version=version+1,updated_at=now()
         where id=${row.id} and state='active'
       `.execute(tx);
+      await enqueueSms(tx, 'back_in_stock', 'restock', row.id);
+    }
     return rows.length;
   });
 }

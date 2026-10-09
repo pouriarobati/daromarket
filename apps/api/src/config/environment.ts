@@ -37,6 +37,12 @@ export interface BackendConfig {
         sender?: string;
         timeoutMs: number;
       };
+  smsOutbound: {
+    enabled: boolean;
+    testRecipient: string | null;
+    dailyCap: number;
+    maxAttempts: number;
+  };
   checkout: { taxBps: number };
   tapin: {
     enabled: boolean;
@@ -209,6 +215,27 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   if (otpToken && (otpToken.length < 16 || otpToken.length > 512))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
 
+  const smsEnabled = env['DARO_SMS_OUTBOUND_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(smsEnabled)) errors.push('DARO_SMS_OUTBOUND_ENABLED');
+  const smsTestRecipient = env['DARO_SMS_TEST_RECIPIENT'] ?? null;
+  if (smsTestRecipient && !/^09[0-9]{9}$/.test(smsTestRecipient))
+    errors.push('DARO_SMS_TEST_RECIPIENT');
+  const smsDailyCap = integer(
+    env['DARO_SMS_DAILY_CAP'],
+    'DARO_SMS_DAILY_CAP',
+    100,
+    1,
+    10000,
+    errors,
+  );
+  const smsMaxAttempts = integer(
+    env['DARO_SMS_MAX_ATTEMPTS'],
+    'DARO_SMS_MAX_ATTEMPTS',
+    1,
+    1,
+    3,
+    errors,
+  );
   const smsProvider = env['DARO_SMS_PROVIDER'] ?? 'disabled';
   if (!['disabled', 'kavenegar'].includes(smsProvider)) errors.push('DARO_SMS_PROVIDER');
   const kavenegarKey = env['DARO_KAVENEGAR_API_KEY'];
@@ -222,6 +249,8 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     10000,
     errors,
   );
+  if (smsEnabled === 'true' && (smsProvider !== 'kavenegar' || !kavenegarSender))
+    errors.push('DARO_SMS_OUTBOUND_ENABLED', 'DARO_KAVENEGAR_SENDER');
   if (smsProvider === 'kavenegar') {
     if (!kavenegarKey || !/^[a-zA-Z0-9_-]{8,256}$/.test(kavenegarKey))
       errors.push('DARO_KAVENEGAR_API_KEY');
@@ -317,6 +346,12 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
             timeoutMs: kavenegarTimeout,
           })
         : Object.freeze({ provider: 'disabled' as const }),
+    smsOutbound: Object.freeze({
+      enabled: smsEnabled === 'true',
+      testRecipient: smsTestRecipient,
+      dailyCap: smsDailyCap,
+      maxAttempts: smsMaxAttempts,
+    }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
     tapin: Object.freeze({
       enabled: tapinEnabled,

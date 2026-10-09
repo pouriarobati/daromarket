@@ -14,6 +14,7 @@ import { processDueHomeTemplatePublications } from './modules/merchandising/appl
 import { processExpiredReservations } from './modules/inventory/reservations.js';
 import { processBackInStockSubscriptions } from './modules/back-in-stock/application.js';
 import { createNotification } from './modules/notification/application.js';
+import { dispatchSmsBatch, recoverAndReconcileSms } from './modules/notification/sms-outbox.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 import { TapinClient } from './modules/shipping/tapin.js';
@@ -254,6 +255,33 @@ export async function startWorker(
   const tapinStatusTimer = tapin ? setInterval(triggerTapinStatusSync, 60_000) : null;
   tapinStatusTimer?.unref();
 
+  let smsRun: Promise<void> | null = null;
+  const triggerSms = () => {
+    if (smsRun || !config.smsOutbound.enabled) return;
+    smsRun = dispatchSmsBatch(database.db, config)
+      .then(async (sent) => {
+        const checked = await recoverAndReconcileSms(database.db, config);
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'sms-outbox', outcome: 'success' });
+        if (sent || checked)
+          logger('info', 'RequestCompleted', {
+            route: 'sms-outbox',
+            status: 200,
+            code: 'processed',
+          });
+      })
+      .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'sms-outbox', outcome: 'failure' });
+        logger('error', 'RequestFailed', { route: 'sms-outbox', code: 'SmsOutboxFailed' });
+        await notifyWorkerFailure(database.db, 'sms-outbox', 'content.publish');
+      })
+      .finally(() => {
+        smsRun = null;
+      });
+  };
+  if (config.smsOutbound.enabled) triggerSms();
+  const smsTimer = config.smsOutbound.enabled ? setInterval(triggerSms, 30000) : null;
+  smsTimer?.unref();
+
   let retentionRun: Promise<void> | null = null;
   const triggerRetention = () => {
     if (!retentionPolicy || retentionRun) return;
@@ -362,6 +390,7 @@ export async function startWorker(
       if (tapinRegistrationTimer) clearInterval(tapinRegistrationTimer);
       if (tapinStatusTimer) clearInterval(tapinStatusTimer);
       if (retentionTimer) clearInterval(retentionTimer);
+      if (smsTimer) clearInterval(smsTimer);
       server.close();
       server.closeIdleConnections();
       await once(server, 'close');
@@ -371,6 +400,7 @@ export async function startWorker(
       if (tapinRegistrationRun) await tapinRegistrationRun;
       if (tapinStatusRun) await tapinStatusRun;
       if (retentionRun) await retentionRun;
+      if (smsRun) await smsRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
       media.close();

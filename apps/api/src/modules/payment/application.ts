@@ -6,6 +6,7 @@ import type { CursorPosition } from '../../foundation/cursor.js';
 import { serviceActor, type Actor, type TransactionContext } from '../../foundation/transaction.js';
 import { commitHeldReservation, restoreCommittedReservation } from '../inventory/reservations.js';
 import { createNotification } from '../notification/application.js';
+import { enqueueSms } from '../notification/sms-outbox.js';
 
 type PaymentRow = {
   id: string;
@@ -287,6 +288,7 @@ export async function applyProviderEvent(
     `.execute(tx);
 
   await audit(tx, actor, 'payment.captured', 'Payment', payment.id, ['state'], null);
+  if (!reconciliationRequired) await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
   await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, '1', {
     paymentId: payment.id,
     orderId: payment.order_id,

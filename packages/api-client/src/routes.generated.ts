@@ -1011,5 +1011,9 @@ export const operationRoutes = {
   "admin.sms.delivery.list": {
     "method": "GET",
     "path": "/api/v1/admin/sms/deliveries"
+  },
+  "admin.sms.test.send": {
+    "method": "POST",
+    "path": "/api/v1/admin/sms/test-send"
   }
 } as const;

@@ -6,6 +6,7 @@ import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import { holdReservation } from '../modules/inventory/reservations.js';
 import * as order from '../modules/order/application.js';
+import { enqueueSms } from '../modules/notification/sms-outbox.js';
 import { recordCheckoutOrderAttribution } from '../modules/analytics/checkout-attribution.js';
 
 /* persistence for checkout/order snapshots is owned by their application modules */
@@ -227,6 +228,7 @@ export async function createOrderFromCheckout(
   await checkout.completeOrderCheckout(tx, attempt.id, owned.id, orderId);
 
   await audit(tx, actor, 'order.create', 'Order', orderId, ['order', 'reservation'], 'Checkout');
+  await enqueueSms(tx, 'order_created', 'order', orderId);
   await appendEvent(tx, actor, 'order.created.v1', 'Order', orderId, '1', {
     orderId,
     orderNumber: number,

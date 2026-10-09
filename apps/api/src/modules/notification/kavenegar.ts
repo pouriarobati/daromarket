@@ -100,10 +100,71 @@ export async function sendTransactionalSms(
   mobile: string,
   message: string,
   transport: typeof fetch = fetch,
+  localId?: string,
 ): Promise<string> {
   const config = configured(settings);
+  if (localId && !/^[1-9][0-9]{0,17}$/.test(localId)) throw new SmsDeliveryError('InvalidInput');
   if (!config.sender) throw new SmsDeliveryError('NotConfigured');
   if (!message.trim() || message.length > 1800) throw new SmsDeliveryError('InvalidInput');
   const receptor = normalizeIranMobile(mobile);
-  return submit(config, 'sms/send', { receptor, message, sender: config.sender }, transport);
+  return submit(
+    config,
+    'sms/send',
+    {
+      receptor,
+      message,
+      sender: config.sender,
+      ...(localId ? { localid: localId } : {}),
+    },
+    transport,
+  );
+}
+
+/** StatusLocalMessageId is query-only. Never repeat an ambiguous POST. */
+export async function lookupTransactionalSmsByLocalId(
+  settings: Settings,
+  localId: string,
+  transport: typeof fetch = fetch,
+): Promise<'delivered' | 'failed' | 'pending'> {
+  const config = configured(settings);
+  if (!/^[1-9][0-9]{0,17}$/.test(localId)) throw new SmsDeliveryError('InvalidInput');
+  const url =
+    'https://api.kavenegar.com/v1/' +
+    encodeURIComponent(config.apiKey) +
+    '/sms/statuslocalmessageid.json';
+  let response: Response;
+  try {
+    response = await transport(url, {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ localid: localId }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(config.timeoutMs),
+    });
+  } catch {
+    throw new SmsDeliveryError('Unavailable');
+  }
+  let json: unknown;
+  try {
+    json = await response.json();
+  } catch {
+    throw new SmsDeliveryError('Unavailable');
+  }
+  if (!json || typeof json !== 'object') throw new SmsDeliveryError('Unavailable');
+  const value = json as Record<string, unknown>;
+  const info = value['return'];
+  if (
+    !response.ok ||
+    !info ||
+    typeof info !== 'object' ||
+    (info as Record<string, unknown>)['status'] !== 200
+  )
+    throw new SmsDeliveryError('Unavailable');
+  const entries = value['entries'];
+  const first: unknown = Array.isArray(entries) ? (entries as unknown[])[0] : entries;
+  if (!first || typeof first !== 'object') return 'pending';
+  const code = (first as Record<string, unknown>)['status'];
+  if (code === 10) return 'delivered';
+  if (typeof code === 'number' && [6, 11, 13, 14, 100].includes(code)) return 'failed';
+  return 'pending';
 }

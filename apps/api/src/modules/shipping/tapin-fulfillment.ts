@@ -7,6 +7,7 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 import { createNotification } from '../notification/application.js';
+import { enqueueSms } from '../notification/sms-outbox.js';
 import {
   TapinClient,
   TapinError,
@@ -341,13 +342,22 @@ export async function processTapinRegistrations(
             ${randomUUID()},${job.shipment_id},'tapin',${registered.status},'registered'
           )
         `.execute(tx);
-        if (nextStatus !== current.status)
+        if (nextStatus !== current.status) {
+          const eventId = randomUUID();
           await sql`
             insert into shipment_event(id,shipment_id,from_status,to_status,reason)
             values(
-              ${randomUUID()},${job.shipment_id},${current.status},${nextStatus},'Tapin status sync'
+              ${eventId},${job.shipment_id},${current.status},${nextStatus},'Tapin status sync'
             )
           `.execute(tx);
+          if (nextStatus === 'shipped' || nextStatus === 'delivered')
+            await enqueueSms(
+              tx,
+              nextStatus === 'shipped' ? 'shipping_dispatched' : 'order_delivered',
+              'shipment',
+              eventId,
+            );
+        }
         await sql`
           update commerce_order
           set fulfillment_status=${fulfillmentFor(nextStatus)},updated_at=now()
@@ -439,13 +449,22 @@ async function applyStatus(
       ${randomUUID()},${row.shipment_id},'tapin',${provider.status},'status.changed'
     )
   `.execute(tx);
-  if (nextStatus !== locked.status)
+  if (nextStatus !== locked.status) {
+    const eventId = randomUUID();
     await sql`
       insert into shipment_event(id,shipment_id,from_status,to_status,reason)
       values(
-        ${randomUUID()},${row.shipment_id},${locked.status},${nextStatus},'Tapin status sync'
+        ${eventId},${row.shipment_id},${locked.status},${nextStatus},'Tapin status sync'
       )
     `.execute(tx);
+    if (nextStatus === 'shipped' || nextStatus === 'delivered')
+      await enqueueSms(
+        tx,
+        nextStatus === 'shipped' ? 'shipping_dispatched' : 'order_delivered',
+        'shipment',
+        eventId,
+      );
+  }
   await sql`
     update commerce_order
     set fulfillment_status=${fulfillmentFor(nextStatus)},updated_at=now()

@@ -359,6 +359,53 @@ export function SmsManagement({ capabilities }: { capabilities: string[] }) {
                   )}
                 </aside>
               </div>
+              {canPublish &&
+                current.channel === 'transactional' &&
+                current.enabled &&
+                current.publishedBody && (
+                  <div className="sms-manager__info" role="note">
+                    <p>
+                      ارسال آزمایشی فقط به شماره مجاز تعریف‌شده در تنظیمات خصوصی Backend انجام
+                      می‌شود. پیش از ارسال، فعال بودن سرویس و هزینه پیامک را بررسی کنید.
+                    </p>
+                    <button
+                      className="button"
+                      type="button"
+                      disabled={!!busy || isEdited || reason.trim().length < 3}
+                      onClick={() => {
+                        if (
+                          !window.confirm(
+                            'پیامک آزمایشی به شماره مجاز تنظیم‌شده در Backend در صف ارسال قرار گیرد؟',
+                          )
+                        )
+                          return;
+                        setBusy('test-send');
+                        setError('');
+                        setMessage('');
+                        void api
+                          .call('admin.sms.test.send', {
+                            body: {
+                              eventKey: current.eventKey as S['SmsTestSendWrite']['eventKey'],
+                              reason,
+                            },
+                          })
+                          .then(
+                            () =>
+                              setMessage(
+                                'درخواست ارسال آزمایشی در صف ثبت شد؛ وضعیت را در گزارش ارسال بررسی کنید.',
+                              ),
+                            () =>
+                              setError(
+                                'ارسال تست ممکن نیست: تنظیمات، شماره مجاز و انتشار پیامک را بررسی کنید.',
+                              ),
+                          )
+                          .finally(() => setBusy(''));
+                      }}
+                    >
+                      ارسال تست کنترل‌شده
+                    </button>
+                  </div>
+                )}
               <div className="sms-manager__actions">
                 {canEdit && (
                   <button
