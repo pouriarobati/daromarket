@@ -38,7 +38,13 @@ await test(
       await database.close();
     });
 
-    const now = new Date().toISOString();
+    const now = (
+      await sql<{
+        occurredAt: string;
+      }>`select (clock_timestamp() - interval '1 second')::text as "occurredAt"`.execute(
+        database.db,
+      )
+    ).rows[0]!.occurredAt;
     const event = (
       sessionId: string,
       eventType: 'cart_view' | 'checkout_start' | 'checkout_step',

@@ -561,6 +561,21 @@ await test(
         saleChannelPolicy: 'in_store_only',
         expectedStructureVersion: archivedCascadeParent.structureVersion,
       });
+      await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
+        namespaceId: namespace.id,
+        ownerType: 'category',
+        ownerId: salePolicyParent.id,
+        ownerVersion: salePolicyParent.version,
+        path: '/product-category/sale-channel-parent-' + suffix + '/',
+        reason: 'Sale channel parent route',
+      });
+      salePolicyParent = await ok(
+        'CategoryAdmin',
+        'POST',
+        '/api/v1/admin/categories/' + salePolicyParent.id + '/activate',
+        { reason: 'Sale channel parent activation' },
+        salePolicyParent.version,
+      );
       const salePolicyChild = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
         name: 'Sale channel child ' + suffix,
         parentId: salePolicyParent.id,
@@ -879,14 +894,17 @@ await test(
       );
       const noCategory = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Missing category ' + suffix,
+        saleChannelMode: 'online_and_in_store',
       });
       const bulkFirst = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Bulk first ' + suffix,
         active: false,
+        saleChannelMode: 'online_and_in_store',
       });
       let bulkSecond = await ok('ProductAdmin', 'POST', '/api/v1/admin/products', {
         title: 'Bulk second ' + suffix,
         active: false,
+        saleChannelMode: 'online_and_in_store',
       });
       const bulkBrand = await ok('ProductBulkResult', 'POST', '/api/v1/admin/products/bulk', {
         items: [{ id: bulkFirst.id, version: bulkFirst.version }],
@@ -1443,6 +1461,7 @@ await test(
             brandId: brand.id,
             categoryIds: [category.id],
             primaryCategoryId: category.id,
+            saleChannelMode: 'online_and_in_store',
           });
           const path = '/api/v1/admin/products/' + p.id;
           const s = await ok(
@@ -1944,6 +1963,8 @@ await test(
           addressLine1: 'Test address',
           addressLine2: null,
           postalCode: '1234567890',
+          latitude: null,
+          longitude: null,
         },
         inStoreOnlyCart.version,
         { origin: security.publicOrigin },
@@ -1995,6 +2016,8 @@ await test(
           addressLine1: 'خیابان تست، پلاک ۱',
           addressLine2: null,
           postalCode: '1234567890',
+          latitude: null,
+          longitude: null,
         },
         addedCart.version,
         { origin: security.publicOrigin },
@@ -2014,6 +2037,8 @@ await test(
           addressLine1: 'خیابان تست، پلاک ۱',
           addressLine2: null,
           postalCode: '1234567890',
+          latitude: null,
+          longitude: null,
         },
         addedCart.version,
         { origin: security.publicOrigin },
