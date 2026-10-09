@@ -124,6 +124,13 @@ await test(
       }
     }
 
+    const latestExposure = (
+      await sql<{ occurred_at: Date | null }>`select max(occurred_at) occurred_at
+        from feature_flag_exposure where flag_id=${flag.id}`.execute(database.db)
+    ).rows[0]?.occurred_at;
+    assert.ok(latestExposure instanceof Date);
+    const outcomeOccurredAt = new Date(latestExposure.getTime() + 1000).toISOString();
+
     const converting = [
       assignments.find((item) => item.variant === 'control')!,
       ...assignments.filter((item) => item.variant === 'treatment'),
@@ -138,7 +145,7 @@ await test(
           dedupeKey: null,
           path: '/product/example/',
           properties: { quantity: 1 },
-          occurredAt: new Date().toISOString(),
+          occurredAt: outcomeOccurredAt,
         })),
       }),
     );

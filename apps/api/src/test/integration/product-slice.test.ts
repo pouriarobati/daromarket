@@ -1436,12 +1436,20 @@ await test(
           (await request('GET', '/api/v1/admin/pricing/control?cursor=invalid')).statusCode,
           400,
         );
-        await new Promise((resolve) => setTimeout(resolve, 2_150));
-        const afterSchedule = await ok(
+        const scheduleDeadline = Date.now() + 10_000;
+        let afterSchedule = await ok(
           'PriceCurrent',
           'GET',
           '/api/v1/admin/skus/' + sku.id + '/price',
         );
+        while (afterSchedule.selling?.minor !== '13000' && Date.now() < scheduleDeadline) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          afterSchedule = await ok(
+            'PriceCurrent',
+            'GET',
+            '/api/v1/admin/skus/' + sku.id + '/price',
+          );
+        }
         assert.equal(afterSchedule.selling?.minor, '13000');
         const scheduledHistory = await ok(
           'PriceRevisionPage',
