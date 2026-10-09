@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 CREATE TABLE sms_template (
   id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
   event_key text PRIMARY KEY CHECK(event_key ~ '^[a-z][a-z0-9_]{1,63}$'),
@@ -59,8 +61,14 @@ INSERT INTO sms_template(event_key,title,channel,variables,draft_body,draft_prov
 ('shipping_dispatched','ارسال سفارش','transactional','["order_number","shipping_provider","tracking_code"]'::jsonb,'سفارش {order_number} با {shipping_provider} ارسال شد. کد رهگیری: {tracking_code}',null),
 ('order_delivered','تحویل سفارش','transactional','["order_number"]'::jsonb,'سفارش {order_number} تحویل داده شد.',null),
 ('back_in_stock','موجود شدن محصول','transactional','["product_name"]'::jsonb,'محصول {product_name} دوباره موجود شد.',null);
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
 export async function down(db) {
-  await sql.raw('DROP TABLE IF EXISTS sms_delivery_log; DROP TABLE IF EXISTS sms_template_revision; DROP TABLE IF EXISTS sms_template;').execute(db);
+  await sql
+    .raw(
+      'DROP TABLE IF EXISTS sms_delivery_log; DROP TABLE IF EXISTS sms_template_revision; DROP TABLE IF EXISTS sms_template;',
+    )
+    .execute(db);
 }

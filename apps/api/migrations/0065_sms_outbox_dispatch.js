@@ -1,7 +1,9 @@
 import { sql } from 'kysely';
 
 export async function up(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 ALTER TABLE sms_delivery_log
   ADD COLUMN source_kind text NOT NULL DEFAULT 'test'
     CHECK(source_kind IN ('order','payment','shipment','restock','test')),
@@ -21,16 +23,26 @@ CREATE INDEX sms_delivery_due_idx
 CREATE INDEX sms_delivery_reconcile_idx
   ON sms_delivery_log(checked_at,created_at,id) WHERE state IN ('accepted','unknown','sending');
 -- local ids correlate with the provider; they are not a provider guarantee of de-duplication.
-`).execute(db);
+`,
+    )
+    .execute(db);
   const owner = (await sql`select current_user as name`.execute(db)).rows[0]?.name;
-  const runtime = owner === 'daromarket_migrator' ? 'daromarket_runtime'
-    : owner === 'daromarket_test_migrator' ? 'daromarket_test_runtime' : null;
+  const runtime =
+    owner === 'daromarket_migrator'
+      ? 'daromarket_runtime'
+      : owner === 'daromarket_test_migrator'
+        ? 'daromarket_test_runtime'
+        : null;
   if (!runtime) throw new Error('Approved migration role required');
   await sql.raw(`GRANT SELECT,INSERT,UPDATE ON sms_delivery_log TO ${runtime}`).execute(db);
-  await sql.raw(`GRANT USAGE,SELECT ON SEQUENCE sms_delivery_log_provider_local_id_seq TO ${runtime}`).execute(db);
+  await sql
+    .raw(`GRANT USAGE,SELECT ON SEQUENCE sms_delivery_log_provider_local_id_seq TO ${runtime}`)
+    .execute(db);
 }
 export async function down(db) {
-  await sql.raw(`
+  await sql
+    .raw(
+      `
 DROP INDEX IF EXISTS sms_delivery_due_idx;
 DROP INDEX IF EXISTS sms_delivery_reconcile_idx;
 ALTER TABLE sms_delivery_log
@@ -41,5 +53,7 @@ ALTER TABLE sms_delivery_log
 ALTER TABLE sms_delivery_log DROP CONSTRAINT sms_delivery_log_state_check;
 ALTER TABLE sms_delivery_log ADD CONSTRAINT sms_delivery_log_state_check
   CHECK(state IN ('pending','accepted','failed','unknown','delivered'));
-`).execute(db);
+`,
+    )
+    .execute(db);
 }
