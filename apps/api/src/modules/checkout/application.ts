@@ -293,7 +293,7 @@ export async function startCheckout(
   const guestEmail = email(input.email);
 
   const location = await geo.resolveLocation(tx, input.provinceId, input.cityId);
-  const coordinates = coordinatePair(input.latitude, input.longitude);
+  const coordinates = coordinatePair(input.latitude ?? null, input.longitude ?? null);
   const address = {
     provinceId: location.provinceId,
     cityId: location.cityId,

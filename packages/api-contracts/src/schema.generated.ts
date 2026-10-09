@@ -48112,9 +48112,7 @@ export const document = {
           "provinceId",
           "cityId",
           "addressLine1",
-          "postalCode",
-          "latitude",
-          "longitude"
+          "postalCode"
         ]
       },
       "CheckoutAttemptView": {

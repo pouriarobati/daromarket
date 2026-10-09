@@ -5371,8 +5371,8 @@ export interface components {
             postalCode: string;
             provinceId: string;
             cityId: string;
-            latitude: number | null;
-            longitude: number | null;
+            latitude?: number | null;
+            longitude?: number | null;
         };
         CheckoutAttemptView: {
             /** Format: uuid */
