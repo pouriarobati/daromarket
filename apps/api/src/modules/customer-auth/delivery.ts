@@ -7,11 +7,18 @@ export async function deliverCustomerOtp(
   sms: BackendConfig['sms'],
   mobile: string,
   code: string,
+  approvedTemplate?: string | null,
 ): Promise<void> {
   if (config.mode === 'development') return;
   try {
     if (config.mode === 'kavenegar') {
-      await sendKavenegarOtp(sms, mobile, code);
+      await sendKavenegarOtp(
+        sms.provider === 'kavenegar' && approvedTemplate
+          ? { ...sms, otpTemplate: approvedTemplate }
+          : sms,
+        mobile,
+        code,
+      );
       return;
     }
     if (!config.endpoint || !config.token) throw new Error('Webhook not configured');

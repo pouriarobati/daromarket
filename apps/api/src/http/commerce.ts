@@ -51,6 +51,8 @@ import * as merchandisingRules from '../modules/merchandising/rules.js';
 import * as dataExchange from '../modules/data-exchange/application.js';
 import * as order from '../modules/order/application.js';
 import * as notification from '../modules/notification/application.js';
+import * as smsManagement from '../modules/notification/sms-management.js';
+import * as smsProvider from '../modules/notification/kavenegar-templates.js';
 import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
@@ -397,6 +399,108 @@ export function registerCommerce(
         };
       case 'admin.customer.note':
         return { body: await customer.addCustomerNote(tx, actor, id, input('CustomerNoteWrite')) };
+      case 'admin.sms.template.list':
+        return { body: await smsManagement.listTemplates(tx) };
+      case 'admin.sms.template.history':
+        return { body: await smsManagement.history(tx, id) };
+      case 'admin.sms.delivery.list':
+        return { body: await smsManagement.deliveries(tx) };
+      case 'admin.sms.provider.list':
+        return { body: await smsProvider.listProviderTemplates(config.sms) };
+      case 'admin.sms.template.update':
+        return {
+          body: await smsManagement.updateTemplate(
+            tx,
+            actor,
+            id,
+            expected,
+            input('SmsTemplateWrite'),
+          ),
+        };
+      case 'admin.sms.template.publish': {
+        const draft = (await smsManagement.listTemplates(tx)).items.find(
+          (item) => item.eventKey === id,
+        );
+        if (!draft) throw new DomainError('ResourceNotFound');
+        requireVersion(draft.version, expected);
+        let approved = true;
+        if (draft.channel === 'otp') {
+          const templates = await smsProvider.listProviderTemplates(config.sms);
+          approved =
+            !!draft.draftProviderTemplate &&
+            smsProvider.approvedMatches(
+              templates.items,
+              draft.draftProviderTemplate,
+              draft.draftBody,
+            );
+        }
+        return {
+          body: await smsManagement.publishTemplate(
+            tx,
+            actor,
+            id,
+            expected,
+            input('SmsTemplateCommand'),
+            approved,
+          ),
+        };
+      }
+      case 'admin.sms.template.toggle':
+        return {
+          body: await smsManagement.toggleTemplate(
+            tx,
+            actor,
+            id,
+            expected,
+            input('SmsTemplateToggle'),
+          ),
+        };
+      case 'admin.sms.template.submit': {
+        const draft = (await smsManagement.listTemplates(tx)).items.find(
+          (item) => item.eventKey === id,
+        );
+        if (draft) requireVersion(draft.version, expected);
+        if (!draft || draft.channel !== 'otp' || !draft.draftProviderTemplate)
+          throw new DomainError('ValidationError');
+        smsManagement.validateSmsBody(draft.eventKey, draft.draftBody, draft.draftProviderTemplate);
+        await smsProvider.submitProviderOtpTemplate(
+          config.sms,
+          draft.draftProviderTemplate,
+          draft.draftBody,
+        );
+        return {
+          body: await smsManagement.submitRecord(
+            tx,
+            actor,
+            id,
+            expected,
+            input('SmsTemplateCommand').reason,
+          ),
+        };
+      }
+      case 'admin.sms.template.sync': {
+        const draft = (await smsManagement.listTemplates(tx)).items.find(
+          (item) => item.eventKey === id,
+        );
+        if (draft) requireVersion(draft.version, expected);
+        if (!draft || draft.channel !== 'otp' || !draft.draftProviderTemplate)
+          throw new DomainError('ValidationError');
+        const templates = await smsProvider.listProviderTemplates(config.sms);
+        const reported = templates.items.find((item) => item.name === draft.draftProviderTemplate);
+        if (!reported) throw new DomainError('ServiceUnavailable', { dependency: 'sms-provider' });
+        const matching =
+          reported.smsMessage.trim() === draft.draftBody.replaceAll('{otp}', '%token').trim();
+        return {
+          body: await smsManagement.syncApproval(
+            tx,
+            actor,
+            id,
+            expected,
+            matching ? reported.approvalStatus : 'Rejected',
+            input('SmsTemplateCommand').reason,
+          ),
+        };
+      }
       case 'admin.notification.list': {
         const limit = typeof query['limit'] === 'number' ? query['limit'] : 25;
         const includeRead = query['includeRead'] === 'true';
@@ -1760,11 +1864,16 @@ export function registerCommerce(
                 customerAuth.createOtpChallenge(tx, security.key, mobile),
               );
               try {
+                const selectedTemplate =
+                  config.customerOtp.mode === 'kavenegar'
+                    ? await readTransaction(db, (tx) => smsManagement.otpProviderTemplate(tx))
+                    : null;
                 await deliverCustomerOtp(
                   config.customerOtp,
                   config.sms,
                   created.mobile,
                   created.code,
+                  selectedTemplate,
                 );
               } catch (error) {
                 await writeTransaction(db, (tx) =>

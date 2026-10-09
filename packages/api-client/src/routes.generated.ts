@@ -975,5 +975,41 @@ export const operationRoutes = {
   "admin.shipping.provider-service.status": {
     "method": "PATCH",
     "path": "/api/v1/admin/shipping/services/{id}"
+  },
+  "admin.sms.template.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/sms/templates"
+  },
+  "admin.sms.template.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/sms/templates/{id}"
+  },
+  "admin.sms.template.history": {
+    "method": "GET",
+    "path": "/api/v1/admin/sms/templates/{id}/history"
+  },
+  "admin.sms.template.publish": {
+    "method": "POST",
+    "path": "/api/v1/admin/sms/templates/{id}/publish"
+  },
+  "admin.sms.template.toggle": {
+    "method": "POST",
+    "path": "/api/v1/admin/sms/templates/{id}/toggle"
+  },
+  "admin.sms.template.submit": {
+    "method": "POST",
+    "path": "/api/v1/admin/sms/templates/{id}/submit"
+  },
+  "admin.sms.template.sync": {
+    "method": "POST",
+    "path": "/api/v1/admin/sms/templates/{id}/sync"
+  },
+  "admin.sms.provider.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/sms/provider-templates"
+  },
+  "admin.sms.delivery.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/sms/deliveries"
   }
 } as const;

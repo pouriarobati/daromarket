@@ -195,6 +195,11 @@ const quickRoutes: QuickRoute[] = [
   { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
   { to: '/operations/jobs', label: 'Job Operations', capabilities: ['operations.jobs.read'] },
   { to: '/access', label: 'کاربران و نقش‌ها', capabilities: ['staff.read'] },
+  {
+    to: '/marketing/sms',
+    label: '\u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u06cc\u0627\u0645\u06a9\u200c\u0647\u0627',
+    capabilities: ['content.read'],
+  },
   { to: '/notifications', label: 'Admin Notification Center' },
 ];
 
@@ -433,6 +438,16 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
                 }}
               />
             </NavSection>
+          )}
+          {can('content.read') && (
+            <MenuLink
+              item={{
+                to: '/marketing/sms',
+                label:
+                  '\u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u06cc\u0627\u0645\u06a9\u200c\u0647\u0627',
+                icon: 'template',
+              }}
+            />
           )}
 
           <NavSection label="عملیات فروشگاه" icon="orders">

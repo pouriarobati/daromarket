@@ -92,6 +92,9 @@ const ShipmentsAdmin = lazy(() =>
 const ShippingAdmin = lazy(() =>
   import('./shipping/ShippingAdmin.js').then((module) => ({ default: module.ShippingAdmin })),
 );
+const SmsManagement = lazy(() =>
+  import('./marketing/SmsManagement.js').then((m) => ({ default: m.SmsManagement })),
+);
 const NotificationCenter = lazy(() =>
   import('./NotificationCenter.js').then((module) => ({
     default: module.NotificationCenter,
@@ -315,6 +318,8 @@ export function CommerceApp() {
       <AnalyticsDashboard />
     ) : location.pathname === '/marketing' ? (
       <MarketingDashboard />
+    ) : location.pathname === '/marketing/sms' ? (
+      <SmsManagement capabilities={session.capabilities} />
     ) : location.pathname === '/notifications' ? (
       <NotificationCenter />
     ) : location.pathname === '/content/articles/new' ? (
