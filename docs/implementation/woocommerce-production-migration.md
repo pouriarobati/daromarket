@@ -1,6 +1,6 @@
 # WooCommerce Production Migration — Q-INF-02
 
-Date: 2026-10-09. Status: **Snapshot/discovery foundation implemented; authenticated production capture and target apply remain evidence-gated.**
+Date: 2026-10-09. Status: **Authenticated source snapshot and target no-mutation dry-run completed; target apply remains gated by explicit crosswalk, identity reconciliation and Order-status mapping.**
 
 ## Owner decisions
 
@@ -87,13 +87,16 @@ Hard launch failures include any unmapped active Order, duplicate source Order i
 
 ## Current implementation boundary
 
-This slice intentionally implements only the source snapshot/discovery boundary. It does **not** yet:
+The authenticated source snapshot is complete and independently verified. A repeatable target dry-run now compares the restricted snapshot with the current Daromarket database without mutating either side.
 
-- create or mutate target Customer/Order/Product rows;
-- invent WooCommerce custom-status mappings before source evidence exists;
-- create Password/Mobile identity verification records;
+The dry-run intentionally does **not**:
+
+- create or mutate target Customer/Order/Product/SKU rows;
+- title-match or silently merge legacy Product identities;
+- approve the eight variable-parent candidate mappings;
+- invent WooCommerce custom-status mappings;
+- create Password or verified Mobile identity records;
 - infer historical sales from page views/reviews/stock;
-- download media;
-- perform a live authenticated request without the operator-supplied read-only credential.
+- trigger payment, inventory reservation, shipment registration or notification side effects.
 
-The next implementation slice starts from a real restricted snapshot and adds target crosswalk/import/reconciliation against observed source fields and statuses.
+The next implementation slice adds persistent legacy provenance plus idempotent Customer/Order/Variation apply only after the remaining crosswalk and operational mapping gates are explicitly resolved.

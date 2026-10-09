@@ -52,6 +52,7 @@
     "migration:legacy-review-sales": "node scripts/migration/legacy-review-sales.mjs",
     "migration:woocommerce-snapshot": "node scripts/migration/woocommerce-snapshot.mjs",
     "migration:woocommerce-verify": "node scripts/migration/woocommerce-verify-snapshot.mjs",
+    "migration:woocommerce-target-dry-run": "node scripts/migration/woocommerce-target-dry-run.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
