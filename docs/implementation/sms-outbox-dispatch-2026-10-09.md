@@ -11,14 +11,14 @@ Runtime configuration (**private Backend and Worker secrets only, not committed*
 DARO_SMS_PROVIDER=kavenegar
 DARO_KAVENEGAR_API_KEY=<set-in-secret-manager>
 DARO_KAVENEGAR_OTP_TEMPLATE=<approved-template>
-DARO_KAVENEGAR_SENDER=<approved-line>
+DARO_KAVENEGAR_SENDER=  # optional: provider default sender
 DARO_SMS_OUTBOUND_ENABLED=false
 DARO_SMS_TEST_RECIPIENT=09XXXXXXXXX
 DARO_SMS_DAILY_CAP=100
 DARO_SMS_MAX_ATTEMPTS=1
 ```
 
-The outbound gate defaults to **false**, and `true` is rejected unless the Kavenegar provider and approved sender line have been configured. OTP mode is independently controlled. Choose the explicitly authorized test recipient first; do not copy an arbitrary customer's mobile number into the test configuration. Never publish API key, full recipient or real OTP to log/CI/Git.
+The outbound gate defaults to **false**, and `true` is rejected unless the Kavenegar provider has been configured. OTP mode is independently controlled. Choose the explicitly authorized test recipient first; do not copy an arbitrary customer's mobile number into the test configuration. Never publish API key, full recipient or real OTP to log/CI/Git.
 
 ## Transactional producers and version semantics
 

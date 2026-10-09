@@ -104,7 +104,6 @@ export async function sendTransactionalSms(
 ): Promise<string> {
   const config = configured(settings);
   if (localId && !/^[1-9][0-9]{0,17}$/.test(localId)) throw new SmsDeliveryError('InvalidInput');
-  if (!config.sender) throw new SmsDeliveryError('NotConfigured');
   if (!message.trim() || message.length > 1800) throw new SmsDeliveryError('InvalidInput');
   const receptor = normalizeIranMobile(mobile);
   return submit(
@@ -113,7 +112,7 @@ export async function sendTransactionalSms(
     {
       receptor,
       message,
-      sender: config.sender,
+      ...(config.sender ? { sender: config.sender } : {}),
       ...(localId ? { localid: localId } : {}),
     },
     transport,

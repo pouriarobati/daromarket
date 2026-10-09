@@ -67,7 +67,7 @@ await test('StatusLocalMessageId reconciles delivery without re-sending', async 
   assert.equal(calls, 3);
   await assert.rejects(lookupTransactionalSmsByLocalId(sms, '0', transport(10)), SmsDeliveryError);
 });
-await test('SMS outbound rollout is disabled by default and requires sender, provider, controlled test recipient', () => {
+await test('SMS outbound rollout is disabled by default and needs a provider but accepts omitted sender', () => {
   const env = {
     DARO_ENV: 'development',
     DARO_DB_URL: 'postgresql://u:password@localhost/daromarket',
@@ -92,11 +92,12 @@ await test('SMS outbound rollout is disabled by default and requires sender, pro
     DARO_SMS_PROVIDER: 'kavenegar',
     DARO_KAVENEGAR_API_KEY: 'synthetic-key',
     DARO_KAVENEGAR_OTP_TEMPLATE: 'ValidTemplate',
-    DARO_KAVENEGAR_SENDER: '100000000',
     DARO_SMS_OUTBOUND_ENABLED: 'true',
     DARO_SMS_TEST_RECIPIENT: '09123456789',
   });
   assert.equal(configured.smsOutbound.enabled, true);
+  assert.equal(configured.sms.provider, 'kavenegar');
+  assert.equal('sender' in configured.sms, false);
   assert.equal(configured.smsOutbound.testRecipient, '09123456789');
   assert.equal(configured.smsOutbound.dailyCap, 100);
 });

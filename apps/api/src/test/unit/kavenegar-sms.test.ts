@@ -72,6 +72,23 @@ await test('Kavenegar Send uses registered sender and URL-encoded Persian conten
   );
 });
 
+await test('SMS Send omits optional sender and uses provider default line', async () => {
+  const withoutSender = {
+    provider: 'kavenegar' as const,
+    apiKey: settings.apiKey,
+    otpTemplate: settings.otpTemplate,
+    timeoutMs: settings.timeoutMs,
+  };
+  const transport: typeof fetch = (_url, init) => {
+    const body = postedFields(init);
+    assert.equal(body.has('sender'), false);
+    assert.equal(body.get('receptor'), '09123456789');
+    return Promise.resolve(response());
+  };
+  assert.equal(await sendTransactionalSms(withoutSender, '09123456789', 'Hello', transport), '527');
+  assert.equal(await sendKavenegarOtp(withoutSender, '09123456789', '123456', transport), '527');
+});
+
 await test('Provider failures are rejected without leaking credentials or OTP', async () => {
   const failures: (typeof fetch)[] = [
     () =>
@@ -107,16 +124,7 @@ await test('Provider failures are rejected without leaking credentials or OTP', 
     /NotConfigured/,
   );
   await assert.rejects(
-    sendTransactionalSms(
-      {
-        provider: 'kavenegar',
-        apiKey: settings.apiKey,
-        otpTemplate: settings.otpTemplate,
-        timeoutMs: settings.timeoutMs,
-      },
-      '09123456789',
-      'hello',
-    ),
+    sendTransactionalSms({ provider: 'disabled' }, '09123456789', 'hello'),
     /NotConfigured/,
   );
 });

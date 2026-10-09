@@ -249,8 +249,8 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     10000,
     errors,
   );
-  if (smsEnabled === 'true' && (smsProvider !== 'kavenegar' || !kavenegarSender))
-    errors.push('DARO_SMS_OUTBOUND_ENABLED', 'DARO_KAVENEGAR_SENDER');
+  if (smsEnabled === 'true' && smsProvider !== 'kavenegar')
+    errors.push('DARO_SMS_OUTBOUND_ENABLED');
   if (smsProvider === 'kavenegar') {
     if (!kavenegarKey || !/^[a-zA-Z0-9_-]{8,256}$/.test(kavenegarKey))
       errors.push('DARO_KAVENEGAR_API_KEY');

@@ -138,8 +138,7 @@ async function mark(
    next_attempt_at=now()+interval '5 minutes' where id=${id} and state='sending'`.execute(db);
 }
 export async function dispatchSmsBatch(db: Database, config: BackendConfig): Promise<number> {
-  if (!config.smsOutbound.enabled || config.sms.provider !== 'kavenegar' || !config.sms.sender)
-    return 0;
+  if (!config.smsOutbound.enabled || config.sms.provider !== 'kavenegar') return 0;
   const rows = await writeTransaction(db, async (tx) => {
     await sql`select pg_advisory_xact_lock(446887552)`.execute(tx);
     await sql`update sms_delivery_log set state='failed',failure_code='notification_stale', updated_at=now() where state='pending' and created_at<now()-interval '24 hours'`.execute(
@@ -223,8 +222,7 @@ export async function dispatchSmsBatch(db: Database, config: BackendConfig): Pro
   return rows.length;
 }
 export async function recoverAndReconcileSms(db: Database, config: BackendConfig): Promise<number> {
-  if (!config.smsOutbound.enabled || config.sms.provider !== 'kavenegar' || !config.sms.sender)
-    return 0;
+  if (!config.smsOutbound.enabled || config.sms.provider !== 'kavenegar') return 0;
   await sql`update sms_delivery_log set state='unknown',failure_code='worker_interrupted',
    checked_at=null,updated_at=now()
    where state='sending' and claimed_at<now()-interval '90 seconds'`.execute(db);
@@ -260,7 +258,6 @@ export async function queueControlledTestSms(
   if (
     !config.smsOutbound.enabled ||
     config.sms.provider !== 'kavenegar' ||
-    !config.sms.sender ||
     !config.smsOutbound.testRecipient
   )
     throw new DomainError('ServiceUnavailable');
