@@ -1805,8 +1805,49 @@ await test(
         ).statusCode,
         412,
       );
+      await sql`
+        update shipping_rate set status='inactive',updated_at=now()
+        where method_id in (select id from shipping_method where code like 'integration-%')
+          and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_method set status='inactive',updated_at=now()
+        where code like 'integration-%' and status<>'inactive'
+      `.execute(db);
+      await sql`
+        update shipping_zone set status='inactive',updated_at=now()
+        where name like 'Integration Tehran %' and status<>'inactive'
+      `.execute(db);
+      const shippingZoneId = randomUUID();
+      const shippingMethodId = randomUUID();
+      const shippingRateId = randomUUID();
+      await sql`
+        insert into shipping_zone(id,name)
+        values(${shippingZoneId},${'Integration Tehran ' + suffix})
+      `.execute(db);
+      await sql`
+        insert into shipping_zone_location(id,zone_id,province,city)
+        values(${randomUUID()},${shippingZoneId},'تهران','تهران')
+      `.execute(db);
+      await sql`
+        insert into shipping_method(
+          id,code,name,description,icon_media_asset_id,sort_order,
+          tracking_enabled,eta_min_days,eta_max_days
+        ) values(
+          ${shippingMethodId},${'integration-' + suffix},'ارسال تست',
+          'تحویل تستی با توضیح قابل مدیریت',${upload.assetId},7,true,1,2
+        )
+      `.execute(db);
+      await sql`
+        insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
+        values(${shippingRateId},${shippingZoneId},${shippingMethodId},0,'active')
+      `.execute(db);
       const provincePage = await ok('GeoProvincePage', 'GET', '/api/v1/storefront/geo/provinces');
-      assert.equal(provincePage.items.length, 31);
+      assert.equal(
+        provincePage.items.length,
+        1,
+        'only the configured shipping province is offered',
+      );
       assert.equal(
         provincePage.items.some((province) => province.id === '123' && province.name === 'تهران'),
         true,
@@ -1882,43 +1923,6 @@ await test(
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
 
-      await sql`
-        update shipping_rate set status='inactive',updated_at=now()
-        where method_id in (select id from shipping_method where code like 'integration-%')
-          and status<>'inactive'
-      `.execute(db);
-      await sql`
-        update shipping_method set status='inactive',updated_at=now()
-        where code like 'integration-%' and status<>'inactive'
-      `.execute(db);
-      await sql`
-        update shipping_zone set status='inactive',updated_at=now()
-        where name like 'Integration Tehran %' and status<>'inactive'
-      `.execute(db);
-      const shippingZoneId = randomUUID();
-      const shippingMethodId = randomUUID();
-      const shippingRateId = randomUUID();
-      await sql`
-        insert into shipping_zone(id,name)
-        values(${shippingZoneId},${'Integration Tehran ' + suffix})
-      `.execute(db);
-      await sql`
-        insert into shipping_zone_location(id,zone_id,province,city)
-        values(${randomUUID()},${shippingZoneId},'تهران','تهران')
-      `.execute(db);
-      await sql`
-        insert into shipping_method(
-          id,code,name,description,icon_media_asset_id,sort_order,
-          tracking_enabled,eta_min_days,eta_max_days
-        ) values(
-          ${shippingMethodId},${'integration-' + suffix},'ارسال تست',
-          'تحویل تستی با توضیح قابل مدیریت',${upload.assetId},7,true,1,2
-        )
-      `.execute(db);
-      await sql`
-        insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
-        values(${shippingRateId},${shippingZoneId},${shippingMethodId},0,'active')
-      `.execute(db);
       const shippingOptions = await ok(
         'ShippingOptionPage',
         'GET',

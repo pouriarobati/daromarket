@@ -45,6 +45,7 @@ await test('Tapin price quote resolves provider location codes and sends product
     assert.equal(body['province_code'], 1);
     assert.equal(body['city_code'], 11);
     assert.equal(body['postal_code'], '1234567890');
+    assert.equal(body['package_weight'], 10, 'Tapin adds each product weight itself');
     assert.deepEqual(body['products'], [
       {
         count: 2,
@@ -126,10 +127,7 @@ await test('Tapin price quote resolves provider location codes and sends product
 await test('Tapin status sync uses order IDs returned by registration', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    assert.equal(
-      String(input).endsWith('/api/v2/public/order/post/get-status/report/'),
-      true,
-    );
+    assert.equal(String(input).endsWith('/api/v2/public/order/post/get-status/report/'), true);
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
     assert.deepEqual(body['orders_id'], [16013]);
     return new Response(

@@ -88,6 +88,15 @@ export function CheckoutForm() {
       router.push('/checkout/' + attempt.id);
     } catch (failure) {
       if (failure instanceof StorefrontCommerceError) {
+        if (failure.code === 'PreconditionFailed') {
+          try {
+            const latest = await readCart();
+            setCart(latest.cart);
+            publishCart(latest.cart);
+          } catch {
+            // Preserve the original actionable error when refresh is unavailable.
+          }
+        }
         if (failure.code === 'PreconditionFailed')
           setError('قیمت یا موجودی سبد تغییر کرده است؛ به سبد خرید برگردید و دوباره بررسی کنید.');
         else if (failure.code === 'Conflict')

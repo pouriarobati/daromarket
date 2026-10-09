@@ -1,4 +1,4 @@
-import { parcelWeightGrams } from './tapin-weight.js';
+import { providerPackagingWeightGrams } from './tapin-weight.js';
 
 type TapinEnvelope<T> = {
   returns?: { status?: number; message?: string };
@@ -103,7 +103,8 @@ function safeInteger(value: unknown): number {
 }
 
 function money(value: unknown): string {
-  if (typeof value !== 'number' && typeof value !== 'string') throw new TapinError('InvalidResponse');
+  if (typeof value !== 'number' && typeof value !== 'string')
+    throw new TapinError('InvalidResponse');
   const text = String(value);
   if (!/^[0-9]+(?:\.0+)?$/.test(text)) throw new TapinError('InvalidResponse');
   const integer = text.split('.')[0]!;
@@ -112,9 +113,11 @@ function money(value: unknown): string {
 }
 
 function jsonInteger(value: string, field: string): number {
-  if (!/^[0-9]{1,15}$/.test(value)) throw new Error('Tapin ' + field + ' is outside JSON integer range');
+  if (!/^[0-9]{1,15}$/.test(value))
+    throw new Error('Tapin ' + field + ' is outside JSON integer range');
   const number = Number(value);
-  if (!Number.isSafeInteger(number)) throw new Error('Tapin ' + field + ' is outside JSON integer range');
+  if (!Number.isSafeInteger(number))
+    throw new Error('Tapin ' + field + ' is outside JSON integer range');
   return number;
 }
 
@@ -233,7 +236,9 @@ export class TapinClient {
     const tree = await this.locationTree();
     const province = tree.find((item) => normalizedFa(item.title) === normalizedFa(provinceName));
     if (!province) throw new TapinError('LocationNotFound');
-    const city = province.cities.find((item) => normalizedFa(item.title) === normalizedFa(cityName));
+    const city = province.cities.find(
+      (item) => normalizedFa(item.title) === normalizedFa(cityName),
+    );
     if (!city) throw new TapinError('LocationNotFound');
     return { provinceCode: province.code, cityCode: city.code };
   }
@@ -245,9 +250,10 @@ export class TapinClient {
     provinceCode?: number;
     cityCode?: number;
   }): Promise<TapinPrice & { provinceCode: number; cityCode: number }> {
-    const location = input.provinceCode !== undefined && input.cityCode !== undefined
-      ? { provinceCode: input.provinceCode, cityCode: input.cityCode }
-      : await this.resolveLocation(input.receiver.provinceName, input.receiver.cityName);
+    const location =
+      input.provinceCode !== undefined && input.cityCode !== undefined
+        ? { provinceCode: input.provinceCode, cityCode: input.cityCode }
+        : await this.resolveLocation(input.receiver.provinceName, input.receiver.cityName);
     const entries = await this.post<Record<string, unknown>>('order/post/check-price/', {
       shop_id: this.config.shopId,
       address: input.receiver.address,
@@ -263,7 +269,7 @@ export class TapinClient {
       postal_code: input.receiver.postalCode,
       pay_type: input.method.payType,
       order_type: input.method.orderType,
-      package_weight: parcelWeightGrams(input.products, input.method.packageWeightG),
+      package_weight: providerPackagingWeightGrams(input.products, input.method.packageWeightG),
       box_id: input.method.boxId,
       kiosk_id: input.method.kioskId,
       products: input.products.map((product) => ({
@@ -316,7 +322,7 @@ export class TapinClient {
       box_id: input.method.boxId,
       kiosk_id: input.method.kioskId,
       pre_paid_price: 0,
-      package_weight: parcelWeightGrams(input.products, input.method.packageWeightG),
+      package_weight: providerPackagingWeightGrams(input.products, input.method.packageWeightG),
       manual_id: input.manualId,
       has_insurance: false,
       content_type: input.method.contentType,
@@ -341,14 +347,13 @@ export class TapinClient {
     const entries = await this.post<unknown>('order/post/get-status/report/', {
       orders_id: orderIds.map((id) => jsonInteger(id, 'orderId')),
     });
-    const list =
-      Array.isArray(entries)
-        ? entries
-        : entries &&
-            typeof entries === 'object' &&
-            Array.isArray((entries as Record<string, unknown>)['list'])
-          ? ((entries as Record<string, unknown>)['list'] as unknown[])
-          : null;
+    const list = Array.isArray(entries)
+      ? entries
+      : entries &&
+          typeof entries === 'object' &&
+          Array.isArray((entries as Record<string, unknown>)['list'])
+        ? ((entries as Record<string, unknown>)['list'] as unknown[])
+        : null;
     if (!list) throw new TapinError('InvalidResponse');
     return list.map((item) => {
       if (!item || typeof item !== 'object') throw new TapinError('InvalidResponse');
