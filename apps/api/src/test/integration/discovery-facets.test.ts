@@ -49,6 +49,8 @@ await test(
     const promotionLoser = randomUUID();
     const promotionExpired = randomUUID();
     const promotionRetired = randomUUID();
+    const productRouteA = randomUUID();
+    const productRouteB = randomUUID();
 
     try {
       const principalId = (
@@ -66,9 +68,15 @@ await test(
           id: string;
         }>`select id from stock_location where status='active' limit 1`.execute(fixtureDb)
       ).rows[0]?.id;
+      const namespaceId = (
+        await sql<{
+          id: string;
+        }>`select id from route_namespace order by created_at limit 1`.execute(fixtureDb)
+      ).rows[0]?.id;
       assert.ok(principalId);
       assert.ok(moneyUnitId);
       assert.ok(locationId);
+      assert.ok(namespaceId);
 
       await sql`
         insert into brand(id,name,status,created_by_service_code,updated_by_service_code)
@@ -94,6 +102,20 @@ await test(
           fixtureDb,
         );
       }
+
+      for (const [routeId, productId, path] of [
+        [productRouteA, productA, '/facet-product-a-' + suffix + '/'],
+        [productRouteB, productB, '/facet-product-b-' + suffix + '/'],
+      ] as const)
+        await sql`
+          insert into route_claim(
+            id,namespace_id,normalized_path,original_path,kind,product_id,status,
+            created_by_service_code,updated_by_service_code
+          ) values(
+            ${routeId},${namespaceId},${path},${path},'product',${productId},'active',
+            'integration','integration'
+          )
+        `.execute(fixtureDb);
 
       for (const [skuId, productId, code] of [
         [skuA, productA, 'FACET-A-' + suffix],
@@ -237,6 +259,9 @@ await test(
         fixtureDb,
       );
       await sql`delete from sku where id in (${skuA},${skuB})`.execute(fixtureDb);
+      await sql`delete from route_claim where id in (${productRouteA},${productRouteB})`.execute(
+        fixtureDb,
+      );
       await sql`delete from product_category where product_id in (${productA},${productB})`.execute(
         fixtureDb,
       );

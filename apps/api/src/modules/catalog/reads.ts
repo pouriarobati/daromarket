@@ -113,6 +113,13 @@ function inStockPredicate() {
   )`;
 }
 
+function activeProductRoutePredicate() {
+  return sql`exists(
+    select 1 from route_claim route
+    where route.product_id=p.id and route.kind='product' and route.status='active'
+  )`;
+}
+
 function validateDiscoveryPriceRange(minPriceIrr?: string, maxPriceIrr?: string): void {
   for (const value of [minPriceIrr, maxPriceIrr])
     if (value !== undefined && !/^[0-9]{1,38}$/.test(value))
@@ -153,7 +160,7 @@ export async function brandProductIds(
 ): Promise<{ total: number; ids: string[]; filters: DiscoveryFilterSummary }> {
   validateDiscoveryPriceRange(minPriceIrr, maxPriceIrr);
   const price = currentPriceExpr();
-  const baseWhere = sql`p.active and p.brand_id=${brandId}`;
+  const baseWhere = sql`p.active and ${activeProductRoutePredicate()} and p.brand_id=${brandId}`;
   const selectedPrice = pricePredicate(price, minPriceIrr, maxPriceIrr);
   const selectedStock = inStockOnly ? inStockPredicate() : sql`true`;
   const where = sql`${baseWhere} and ${selectedPrice} and ${selectedStock}`;
@@ -256,7 +263,7 @@ export async function categoryProductIds(
     };
 
   const price = currentPriceExpr();
-  const baseWhere = sql`p.active and exists(
+  const baseWhere = sql`p.active and ${activeProductRoutePredicate()} and exists(
     select 1 from product_category pc
     where pc.product_id=p.id and pc.category_id in (${sql.join(categoryIds)})
   )`;
