@@ -2,16 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TapinClient, TapinError } from '../../modules/shipping/tapin.js';
 
-test('Tipax minimum-value rejection is classified without exposing provider details', async () => {
+await test('Tipax minimum-value rejection is classified without exposing provider details', async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = (async () =>
-    new Response(
+  globalThis.fetch = (async () => {
+    await Promise.resolve();
+    return new Response(
       JSON.stringify({
         returns: { status: 10405, message: 'invalid request' },
         entries: { non_field_errors: ['حداقل مبلغ محصول 4000000 ریال میباشد'] },
       }),
       { status: 200, headers: { 'content-type': 'application/json' } },
-    )) as typeof fetch;
+    );
+  }) satisfies typeof fetch;
   try {
     const client = new TapinClient({
       baseUrl: 'https://api.tapin.ir/api/v2/public/',
