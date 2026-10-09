@@ -6,9 +6,22 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { root, assertRuntime, localEnvironment } from './process.mjs';
-import { launchApplications, waitReady, closeChildren } from './applications.mjs';
+import { launchApplications, waitReady, closeChildren, e2ePorts } from './applications.mjs';
 assertRuntime();
 const testEnvironment = await localEnvironment('test');
+const storefrontOrigin = `http://localhost:${e2ePorts.storefront}`;
+const adminOrigin = `http://localhost:${e2ePorts.admin}`;
+const apiLoopbackOrigin = `http://127.0.0.1:${e2ePorts.api}`;
+const workerLoopbackOrigin = `http://127.0.0.1:${e2ePorts.worker}`;
+const storefrontLoopbackOrigin = `http://127.0.0.1:${e2ePorts.storefront}`;
+const adminLoopbackOrigin = `http://127.0.0.1:${e2ePorts.admin}`;
+Object.assign(testEnvironment, {
+  DARO_API_PORT: String(e2ePorts.api),
+  DARO_WORKER_PORT: String(e2ePorts.worker),
+  DARO_PUBLIC_ORIGIN: storefrontOrigin,
+  DARO_ADMIN_ORIGIN: adminOrigin,
+  DARO_MEDIA_ORIGIN: `http://localhost:${e2ePorts.api}`,
+});
 const { loadBackendConfig, assertTestDatabase } =
   await import('../../apps/api/dist/config/environment.js');
 const { loadSecurityConfig } = await import('../../apps/api/dist/config/security.js');
@@ -190,14 +203,14 @@ const services = await launchApplications({ test: true });
 let browser;
 try {
   for (const url of [
-    'http://127.0.0.1:3100/api/v1/health/ready',
-    'http://127.0.0.1:3101/health/ready',
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:4173',
+    apiLoopbackOrigin + '/api/v1/health/ready',
+    workerLoopbackOrigin + '/health/ready',
+    storefrontLoopbackOrigin + '',
+    adminLoopbackOrigin + '',
   ])
     await waitReady(url, services.children);
   // Loopback-only local E2E endpoint; production transport policy is validated separately.
-  const html = await (await fetch('http://127.0.0.1:3000/foundation/')).text(); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
+  const html = await (await fetch(storefrontLoopbackOrigin + '/foundation/')).text(); // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
   assert.match(html, /<main\b[^>]*>.*Checking service/);
   assert.doesNotMatch(html, /Service available/);
   assert.match(html, /noindex/);
@@ -216,13 +229,13 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('http://localhost:3000/foundation/');
+  await page.goto(storefrontOrigin + '/foundation/');
   await page.getByRole('heading', { name: 'Daromarket foundation' }).waitFor();
   await page.getByText('Service available', { exact: true }).waitFor();
-  await page.goto('http://localhost:4173/foundation');
+  await page.goto(adminOrigin + '/foundation');
   await page.getByRole('heading', { name: 'Daromarket Admin' }).waitFor();
   await page.getByText('Service available', { exact: true }).waitFor();
-  await page.goto('http://localhost:4173');
+  await page.goto(adminOrigin + '');
   await page.getByLabel('شناسه کاربری', { exact: true }).fill(identifier);
   await page.getByLabel('گذرواژه', { exact: true }).fill(password);
   const challengeResponsePromise = page.waitForResponse(
@@ -248,7 +261,7 @@ try {
   const verifyResponse = await verifyResponsePromise;
   assert.equal(verifyResponse.status(), 200);
 
-  await page.goto('http://localhost:4173/catalog/brands/new');
+  await page.goto(adminOrigin + '/catalog/brands/new');
   await page.getByRole('heading', { name: 'ایجاد برند', exact: true }).waitFor();
   await page.getByLabel('نام برند', { exact: true }).fill('Brand ' + suffix);
   await page.locator('input[name="slug"]').fill('e2e-brand-' + suffix);
@@ -256,14 +269,14 @@ try {
   await page.waitForURL(/\/catalog\/brands\/[0-9a-f-]+$/i);
   await page.getByRole('heading', { name: 'ویرایش برند', exact: true }).waitFor();
 
-  await page.goto('http://localhost:4173/catalog/categories/new');
+  await page.goto(adminOrigin + '/catalog/categories/new');
   await page.getByRole('heading', { name: 'ایجاد کتگوری', exact: true }).waitFor();
   await page.getByLabel('نام کتگوری', { exact: true }).fill('Category ' + suffix);
   await page.getByLabel('اسلاگ کتگوری', { exact: true }).fill('e2e-root-' + suffix);
   await page.getByRole('button', { name: 'ایجاد کتگوری', exact: true }).click();
   await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
 
-  await page.goto('http://localhost:4173/catalog/subcategories/new');
+  await page.goto(adminOrigin + '/catalog/subcategories/new');
   await page.getByRole('heading', { name: 'ایجاد ساب‌کتگوری', exact: true }).waitFor();
   await page.getByLabel('نام ساب‌کتگوری', { exact: true }).fill('Subcategory ' + suffix);
   await page.getByLabel('اسلاگ ساب‌کتگوری', { exact: true }).fill('e2e-' + suffix);
@@ -271,18 +284,28 @@ try {
   await page.getByRole('button', { name: 'ایجاد ساب‌کتگوری', exact: true }).click();
   await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
 
-  await page.goto('http://localhost:4173/catalog/products/new');
+  await page.goto(adminOrigin + '/catalog/products/new');
   await page.getByRole('heading', { name: 'ایجاد محصول', exact: true }).waitFor();
   await page.getByLabel('عنوان محصول', { exact: true }).fill('محصول مرورگر ' + suffix);
   await page.locator('.product-form-optional > summary').click();
   await page.locator('select[name="brandId"]').selectOption({ label: 'Brand ' + suffix });
   await page.locator('input[name="priceToman"]').fill('1235');
   await page.locator('input[name="initialStock"]').fill('0');
+  await page.locator('select[name="saleChannelMode"]').selectOption('online_and_in_store');
   await page
     .locator('select[name="subcategoryId"]')
     .selectOption({ label: 'Subcategory ' + suffix });
   await page.getByRole('button', { name: 'ایجاد محصول', exact: true }).click();
-  await page.waitForURL(/\/products\/[0-9a-f-]+$/i);
+  await page.waitForURL(/\/products\/[0-9a-f-]+$/i, { timeout: 15000 }).catch(async () => {
+    const invalidControls = await page
+      .locator('input:invalid,select:invalid,textarea:invalid')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('name')));
+    const errors = await page.locator('[role="alert"]').allTextContents();
+    throw new Error(
+      'Product creation did not navigate: ' +
+        JSON.stringify({ url: page.url(), invalidControls, errors: errors.slice(0, 3) }),
+    );
+  });
   await page.getByRole('button', { name: 'فعال کردن SKU', exact: true }).click();
   await page.getByRole('button', { name: 'غیرفعال کردن SKU', exact: true }).waitFor();
   await page
@@ -337,7 +360,7 @@ try {
     path: resolve(root, 'test-results/phase05-admin-desktop.png'),
     fullPage: true,
   });
-  const productUrl = 'http://localhost:3000/product/e2e-' + suffix + '/';
+  const productUrl = storefrontOrigin + '/product/e2e-' + suffix + '/';
   const pdp = await fetch(productUrl);
   assert.equal(pdp.status, 200);
   const pdpHtml = await pdp.text();
@@ -349,49 +372,73 @@ try {
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const noJsPage = await noJs.newPage();
   await noJsPage.goto(productUrl, { waitUntil: 'domcontentloaded' });
-  await noJsPage.locator('.pdp h1').waitFor();
+  const noJsHeading = noJsPage.locator('.pdp h1');
+  await noJsHeading.waitFor({ state: 'attached' });
+  if (!(await noJsHeading.isVisible())) {
+    const ancestors = await noJsHeading.evaluate((heading) => {
+      const elements = [];
+      for (let node = heading; node && elements.length < 10; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        elements.push({
+          tag: node.tagName,
+          id: node.id,
+          hidden: node.hidden,
+          display: style.display,
+          visibility: style.visibility,
+        });
+      }
+      return elements;
+    });
+    throw new Error('No-JS PDP heading hidden: ' + JSON.stringify(ancestors));
+  }
   await noJs.close();
   await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   await assertAccessibleCriticalPage(page, 'PDP');
   const primaryProductImage = page.locator('.pdp__gallery img').first();
   await primaryProductImage.waitFor({ state: 'visible' });
-  assert.equal(
-    await primaryProductImage.evaluate(async (img) => {
-      if (img.complete) return img.naturalWidth > 0;
-      return new Promise((resolve) => {
-        const timer = setTimeout(() => resolve(false), 10_000);
-        img.addEventListener(
-          'load',
-          () => {
-            clearTimeout(timer);
-            resolve(img.naturalWidth > 0);
-          },
-          { once: true },
-        );
-        img.addEventListener(
-          'error',
-          () => {
-            clearTimeout(timer);
-            resolve(false);
-          },
-          { once: true },
-        );
-      });
-    }),
-    true,
-  );
+  const imageReady = await primaryProductImage.evaluate(async (img) => {
+    if (img.complete) return img.naturalWidth > 0;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), 10_000);
+      img.addEventListener(
+        'load',
+        () => {
+          clearTimeout(timer);
+          resolve(img.naturalWidth > 0);
+        },
+        { once: true },
+      );
+      img.addEventListener(
+        'error',
+        () => {
+          clearTimeout(timer);
+          resolve(false);
+        },
+        { once: true },
+      );
+    });
+  });
+  if (!imageReady) {
+    const imageSource = await primaryProductImage.evaluate((img) => img.currentSrc || img.src);
+    const imageStatus = await fetch(imageSource)
+      .then((response) => response.status)
+      .catch(() => 'network-error');
+    const sourceUrl = new URL(imageSource);
+    throw new Error(
+      'PDP image failed: ' +
+        JSON.stringify({ imageStatus, origin: sourceUrl.origin, pathname: sourceUrl.pathname }),
+    );
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
     path: resolve(root, 'test-results/phase05-storefront-mobile.png'),
     fullPage: true,
   });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await page.goto('http://localhost:3000/product-category/e2e-' + suffix + '/');
+  await page.goto(storefrontOrigin + '/product-category/e2e-' + suffix + '/');
   await page.getByRole('link', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
-  const missingProduct = await fetch(
-    'http://localhost:3000/product/does-not-exist-' + suffix + '/',
-  );
+  const missingProduct = await fetch(storefrontOrigin + '/product/does-not-exist-' + suffix + '/');
   assert.ok(
     [200, 404].includes(missingProduct.status),
     'missing product uses Next not-found semantics',
@@ -491,17 +538,31 @@ try {
   await page.locator('.shell-cart-badge').filter({ hasText: '۲' }).waitFor();
   await quantityControl.getByRole('button', { name: 'کاهش تعداد', exact: true }).click();
   await page.locator('.shell-cart-badge').filter({ hasText: '۱' }).waitFor();
-  await page.goto('http://localhost:3000/login');
+  await page.goto(storefrontOrigin + '/login');
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
   const developmentCode = (await page.locator('.account-dev-code b').textContent())?.trim();
   assert.match(developmentCode ?? '', /^[0-9]{6}$/);
   await page.getByLabel('کد ۶ رقمی', { exact: true }).fill(developmentCode);
   await page.getByRole('button', { name: 'ورود', exact: true }).click();
-  await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
+  await page
+    .getByRole('heading', { name: 'حساب کاربری', exact: true })
+    .waitFor({ timeout: 12000 })
+    .catch(async () => {
+      const headings = await page.getByRole('heading').allTextContents();
+      const alerts = await page.locator('[role="alert"]').allTextContents();
+      throw new Error(
+        'Account login not confirmed: ' +
+          JSON.stringify({
+            url: page.url(),
+            headings: headings.slice(0, 8),
+            alerts: alerts.slice(0, 4),
+          }),
+      );
+    });
   await page.getByText('درخواستی برای اطلاع از موجود شدن محصول ندارید.', { exact: true }).waitFor();
 
-  await page.goto('http://localhost:3000/cart');
+  await page.goto(storefrontOrigin + '/cart');
   await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();
   await page.locator('.cart-line__media img').waitFor();
   await assertAccessibleCriticalPage(page, 'Cart');
@@ -517,8 +578,20 @@ try {
   await page.getByLabel('استان', { exact: true }).selectOption({ label: 'تهران' });
   await page.getByLabel('شهر', { exact: true }).selectOption({ label: 'تهران' });
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
+  await page.locator('input[name="postalCode"]').fill('1234567890');
   await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
-  await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i);
+  await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i, { timeout: 15000 }).catch(async () => {
+    const invalidControls = await page
+      .locator('input:invalid,select:invalid,textarea:invalid')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({ name: node.getAttribute('name'), message: node.validationMessage })),
+      );
+    const alerts = await page.locator('[role="alert"]').allTextContents();
+    throw new Error(
+      'Checkout start failed: ' +
+        JSON.stringify({ url: page.url(), invalidControls, alerts: alerts.slice(0, 3) }),
+    );
+  });
   await page.getByRole('heading', { name: 'ارسال و مرور سفارش', exact: true }).waitFor();
   await assertAccessibleCriticalPage(page, 'Checkout shipping');
   await page.getByRole('button', { name: new RegExp('ارسال استاندارد تست ' + suffix) }).click();
@@ -548,13 +621,13 @@ try {
   await page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true }).waitFor();
   await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
 
-  await page.goto('http://localhost:3000/account');
+  await page.goto(storefrontOrigin + '/account');
   await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
   await page.getByText('سفارش ' + lostOrder.orderNumber, { exact: true }).waitFor();
   await page.getByText(/پرداخت‌نشده/).waitFor();
 
   // Admin cancellation exercises the order state machine and reservation release.
-  await page.goto('http://localhost:4173/orders/' + lostOrder.orderId);
+  await page.goto(adminOrigin + '/orders/' + lostOrder.orderId);
   await page
     .getByRole('heading', { name: 'سفارش ' + lostOrder.orderNumber, exact: true })
     .waitFor();
@@ -615,7 +688,7 @@ try {
   assert.equal(outage.status, 503);
   assert.match(outage.headers.get('cache-control'), /no-store/);
   assert.doesNotMatch(await outage.text(), new RegExp('محصول مرورگر ' + suffix));
-  await page.goto('http://127.0.0.1:4173/missing');
+  await page.goto(adminLoopbackOrigin + '/missing');
   await page.getByText('Page not found', { exact: true }).waitFor();
   await mkdir(resolve(root, 'test-results'), { recursive: true });
   await page.screenshot({ path: resolve(root, 'test-results/admin-routing.png') });

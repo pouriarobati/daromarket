@@ -1,5 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { root, runNode, runPnpm, spawnCommand, localEnvironment, completion } from './process.mjs';
+export const e2ePorts = Object.freeze({
+  api: 3110,
+  worker: 3111,
+  storefront: 3010,
+  storefrontInternal: 3012,
+  admin: 4183,
+});
 export async function launchApplications(options = {}) {
   const children = [];
   try {
@@ -42,9 +49,15 @@ export async function closeChildren(children) {
 async function launch(name, options = {}) {
   const testRuntime = options.test && ['api', 'worker'].includes(name);
   const env = await localEnvironment(testRuntime ? 'test' : name);
-  if (options.test && (name === 'storefront' || name === 'admin')) {
+  if (options.test) {
+    env.DARO_API_PORT = String(e2ePorts.api);
+    env.DARO_WORKER_PORT = String(e2ePorts.worker);
+    env.DARO_PUBLIC_ORIGIN = `http://localhost:${e2ePorts.storefront}`;
+    env.DARO_ADMIN_ORIGIN = `http://localhost:${e2ePorts.admin}`;
+    env.DARO_MEDIA_ORIGIN = `http://localhost:${e2ePorts.api}`;
     if (name === 'storefront') env.DARO_ENV = 'test';
-    env.DARO_API_ORIGIN = 'http://127.0.0.1:3100';
+    if (name === 'storefront' || name === 'admin')
+      env.DARO_API_ORIGIN = `http://127.0.0.1:${e2ePorts.api}`;
   }
   if (testRuntime) {
     env.DARO_TRUST_PROXY_CIDRS = '127.0.0.1/32,::1/128';
@@ -58,10 +71,11 @@ async function launch(name, options = {}) {
     args = ['scripts/foundation/serve-storefront.mjs'];
     env.NODE_ENV = 'production';
     env.HOSTNAME = '127.0.0.1';
-    env.PORT = '3000';
+    env.PORT = String(options.test ? e2ePorts.storefront : 3000);
+    if (options.test) env.DARO_STOREFRONT_INTERNAL_PORT = String(e2ePorts.storefrontInternal);
   } else if (name === 'admin') {
     args = ['scripts/foundation/serve-admin.mjs'];
-    env.DARO_ADMIN_PORT = '4173';
+    env.DARO_ADMIN_PORT = String(options.test ? e2ePorts.admin : 4173);
     if (!options.test) env.DARO_API_ORIGIN = 'http://127.0.0.1:3100';
   } else throw new Error('Unknown application');
   const child = spawnCommand(process.execPath, args, { cwd, env });
