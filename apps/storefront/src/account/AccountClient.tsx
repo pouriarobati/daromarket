@@ -1,7 +1,20 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  BellRing,
+  ChevronLeft,
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Package,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
 import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { publishCart } from '../cart/state.ts';
@@ -328,6 +341,31 @@ export function AccountPage() {
   const { wishlist } = useWishlistState();
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [addressFormOpen, setAddressFormOpen] = useState(false);
+  const [addressDeleting, setAddressDeleting] = useState<string | null>(null);
+  const [addressSaving, setAddressSaving] = useState(false);
+  const [refreshingOrders, setRefreshingOrders] = useState(false);
+  const [activeSection, setActiveSection] = useState('#overview');
+  useEffect(() => {
+    const sync = () => setActiveSection(window.location.hash || '#overview');
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  async function refreshOrders() {
+    setRefreshingOrders(true);
+    setError('');
+    setMessage('');
+    try {
+      await load();
+      setMessage('آخرین وضعیت سفارش‌ها دریافت شد.');
+    } catch {
+      setError('به‌روزرسانی سفارش‌ها انجام نشد. دوباره تلاش کنید.');
+    } finally {
+      setRefreshingOrders(false);
+    }
+  }
 
   async function load() {
     const session = await fetch('/api/account/session/', { cache: 'no-store' });
@@ -354,18 +392,47 @@ export function AccountPage() {
     void hydrateWishlistState();
   }, []);
 
-  if (!account) return <p role="status">{error || 'در حال دریافت حساب…'}</p>;
+  if (!account)
+    return (
+      <div className="account-loading" role="status" aria-live="polite">
+        <span className="account-loading__icon" aria-hidden="true">
+          <UserRound />
+        </span>
+        <div>
+          <h1>حساب کاربری</h1>
+          <p>{error || 'در حال دریافت اطلاعات حساب شما…'}</p>
+          {error && (
+            <button
+              type="button"
+              className="ui-button ui-button--secondary"
+              onClick={() => void load().catch(() => setError('دریافت اطلاعات حساب انجام نشد.'))}
+            >
+              تلاش مجدد
+            </button>
+          )}
+        </div>
+      </div>
+    );
 
   return (
     <div className="account-page">
-      <header className="account-heading">
-        <div>
-          <h1>حساب کاربری</h1>
-          <p>{account.phone}</p>
+      <header className="account-hero">
+        <div className="account-hero__identity">
+          <span className="account-avatar" aria-hidden="true">
+            <UserRound size={27} strokeWidth={1.9} />
+          </span>
+          <div className="account-hero__copy">
+            <span className="account-eyebrow">فضای شخصی دارومارکت</span>
+            <h1>حساب کاربری من</h1>
+            <p>
+              {account.displayName ? account.displayName + ' · ' : ''}
+              <bdi dir="ltr">{account.phone}</bdi>
+            </p>
+          </div>
         </div>
         <button
           type="button"
-          className="button-secondary"
+          className="account-logout"
           onClick={() =>
             void fetch('/api/account/logout/', {
               method: 'POST',
@@ -374,260 +441,433 @@ export function AccountPage() {
             }).then(() => router.replace('/'))
           }
         >
-          خروج
+          <LogOut size={18} aria-hidden="true" />
+          خروج از حساب
         </button>
       </header>
 
-      <nav className="account-nav" aria-label="بخش‌های حساب کاربری">
-        <a href="#profile">پروفایل</a>
-        <a href="#addresses">آدرس‌ها</a>
-        <a href="#wishlist">علاقه‌مندی‌ها</a>
-        <a href="#orders">سفارش‌ها</a>
-        <a href="#security">امنیت</a>
-      </nav>
+      <div className="account-layout">
+        <aside className="account-sidebar">
+          <nav className="account-nav" aria-label="فهرست بخش‌های حساب کاربری">
+            {[
+              { href: '#overview', label: 'نمای کلی', Icon: LayoutDashboard },
+              { href: '#orders', label: 'سفارش‌های من', Icon: Package },
+              { href: '#addresses', label: 'آدرس‌های من', Icon: MapPin },
+              { href: '#wishlist', label: 'علاقه‌مندی‌ها', Icon: Heart },
+              { href: '#restock', label: 'اطلاع‌رسانی موجودی', Icon: BellRing },
+              { href: '#profile', label: 'اطلاعات شخصی', Icon: UserRound },
+              { href: '#security', label: 'امنیت حساب', Icon: ShieldCheck },
+            ].map(({ href, label, Icon }) => (
+              <a
+                href={href}
+                key={href}
+                aria-current={activeSection === href ? 'location' : undefined}
+                onClick={() => setActiveSection(href)}
+              >
+                <Icon size={19} aria-hidden="true" />
+                <span>{label}</span>
+                <ChevronLeft className="account-nav__chevron" size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
+          <p className="account-sidebar__hint">
+            اطلاعات سفارش و آدرس‌ها فقط در حساب شما نمایش داده می‌شوند.
+          </p>
+        </aside>
 
-      {error && (
-        <p role="alert" className="account-error">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p role="status" className="account-success">
-          {message}
-        </p>
-      )}
+        <div className="account-main">
+          <section
+            className="account-overview"
+            id="overview"
+            aria-labelledby="account-overview-heading"
+          >
+            <div className="account-section__intro">
+              <div>
+                <span className="account-eyebrow">دسترسی سریع</span>
+                <h2 id="account-overview-heading">نمای کلی حساب</h2>
+                <p>مدیریت خریدها و اطلاعات شخصی، همه در یک جا.</p>
+              </div>
+            </div>
+            <div className="account-overview__grid">
+              <a className="account-summary" href="#orders">
+                <span className="account-summary__icon">
+                  <Package size={22} aria-hidden="true" />
+                </span>
+                <strong>{new Intl.NumberFormat('fa-IR').format(orders.length)}</strong>
+                <span>سفارش ثبت‌شده</span>
+                <ChevronLeft size={18} className="account-summary__arrow" aria-hidden="true" />
+              </a>
+              <a className="account-summary" href="#addresses">
+                <span className="account-summary__icon">
+                  <MapPin size={22} aria-hidden="true" />
+                </span>
+                <strong>{new Intl.NumberFormat('fa-IR').format(addresses.length)}</strong>
+                <span>آدرس ذخیره‌شده</span>
+                <ChevronLeft size={18} className="account-summary__arrow" aria-hidden="true" />
+              </a>
+              <a className="account-summary" href="#wishlist">
+                <span className="account-summary__icon">
+                  <Heart size={22} aria-hidden="true" />
+                </span>
+                <strong>
+                  {new Intl.NumberFormat('fa-IR').format(wishlist?.items.length ?? 0)}
+                </strong>
+                <span>محصول موردعلاقه</span>
+                <ChevronLeft size={18} className="account-summary__arrow" aria-hidden="true" />
+              </a>
+            </div>
+          </section>
 
-      <section className="account-panel" id="profile">
-        <h2>پروفایل</h2>
-        <form
-          className="account-grid"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            void fetch('/api/account/profile/', {
-              method: 'PATCH',
-              headers: mutationHeaders(),
-              body: JSON.stringify({
-                displayName: text(form, 'displayName') || null,
-                email: text(form, 'email') || null,
-                marketingConsent: form.get('marketingConsent') === 'on',
-              }),
-            })
-              .then(json<S['CustomerAccountView']>)
-              .then((value) => {
-                setAccount(value);
-                setMessage('پروفایل ذخیره شد.');
-              })
-              .catch(() => setError('ذخیره پروفایل انجام نشد.'));
-          }}
-        >
-          <label>
-            نام و نام خانوادگی
-            <input name="displayName" defaultValue={account.displayName ?? ''} />
-          </label>
-          <label>
-            ایمیل
-            <input name="email" type="email" defaultValue={account.email ?? ''} />
-          </label>
-          <label className="account-check">
-            <input
-              name="marketingConsent"
-              type="checkbox"
-              defaultChecked={account.marketingConsent}
-            />{' '}
-            دریافت پیام‌های بازاریابی
-          </label>
-          <button type="submit">ذخیره پروفایل</button>
-        </form>
-      </section>
+          <div className="account-feedback" aria-live="polite" aria-atomic="true">
+            {error && (
+              <p role="alert" className="account-error">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p role="status" className="account-success">
+                {message}
+              </p>
+            )}
+          </div>
 
-      <section className="account-panel" id="addresses">
-        <h2>آدرس‌ها</h2>
-        <div className="account-addresses">
-          {addresses.map((address) => (
-            <article key={address.id} className="account-address">
-              <b>{address.label || address.city}</b>
-              <span>
-                {address.recipientName} · {address.recipientPhone}
-              </span>
-              <span>
-                {address.province}، {address.city}، {address.addressLine1}
-              </span>
-              {address.isDefault && <small>آدرس پیش‌فرض</small>}
+          <section className="account-panel" id="orders">
+            <div className="account-orders-heading">
+              <div>
+                <h2>سفارش‌های من</h2>
+                <p>وضعیت سفارش و ارسال از آخرین اطلاعات ثبت‌شده در سیستم نمایش داده می‌شود.</p>
+              </div>
               <button
                 type="button"
                 className="button-secondary"
-                onClick={() =>
-                  void fetch('/api/account/addresses/' + address.id + '/', {
-                    method: 'DELETE',
-                    headers: mutationHeaders({ 'if-match': '"v' + address.version + '"' }),
-                  }).then(() => load())
-                }
+                disabled={refreshingOrders}
+                onClick={() => void refreshOrders()}
               >
-                حذف
+                <RefreshCw size={17} aria-hidden="true" />
+                {refreshingOrders ? 'در حال دریافت…' : 'به‌روزرسانی وضعیت'}
               </button>
-            </article>
-          ))}
-        </div>
-        <form
-          className="account-grid"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            void fetch('/api/account/addresses/', {
-              method: 'POST',
-              headers: mutationHeaders(),
-              body: JSON.stringify({
-                label: text(form, 'label') || null,
-                recipientName: text(form, 'recipientName'),
-                recipientPhone: text(form, 'recipientPhone'),
-                provinceId: text(form, 'provinceId'),
-                cityId: text(form, 'cityId'),
-                addressLine1: text(form, 'addressLine1'),
-                addressLine2: text(form, 'addressLine2') || null,
-                postalCode: text(form, 'postalCode') || null,
-                latitude: null,
-                longitude: null,
-                isDefault: form.get('isDefault') === 'on',
-              }),
-            })
-              .then(json<S['CustomerAddressView']>)
-              .then(async () => {
-                event.currentTarget.reset();
-                await load();
-                setMessage('آدرس ذخیره شد.');
-              })
-              .catch(() => setError('ذخیره آدرس انجام نشد.'));
-          }}
-        >
-          <label>
-            عنوان آدرس
-            <input name="label" placeholder="خانه" />
-          </label>
-          <label>
-            نام تحویل‌گیرنده
-            <input name="recipientName" required />
-          </label>
-          <label>
-            موبایل تحویل‌گیرنده
-            <input name="recipientPhone" defaultValue={account.phone ?? ''} required />
-          </label>
-          <GeoLocationFields />
-          <label className="account-grid__wide">
-            آدرس
-            <input name="addressLine1" required />
-          </label>
-          <label className="account-grid__wide">
-            ادامه آدرس
-            <input name="addressLine2" />
-          </label>
-          <label>
-            کد پستی
-            <input name="postalCode" inputMode="numeric" />
-          </label>
-          <label className="account-check">
-            <input name="isDefault" type="checkbox" /> آدرس پیش‌فرض
-          </label>
-          <button type="submit">افزودن آدرس</button>
-        </form>
-      </section>
-
-      <section className="account-panel" id="wishlist">
-        <h2>علاقه‌مندی‌های من</h2>
-        {wishlist?.items.length ? (
-          <ul className="product-grid account-wishlist" role="list">
-            {wishlist.items.map((product, index) => (
-              <li key={product.id}>
-                <ProductCard
-                  product={product}
-                  requestId="account-wishlist"
-                  analyticsContext="account_wishlist"
-                  analyticsPosition={index + 1}
-                />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>
-        )}
-      </section>
-
-      <BackInStockAccountList />
-
-      <section className="account-panel" id="orders">
-        <div className="account-orders-heading">
-          <div>
-            <h2>سفارش‌های من</h2>
-            <p>وضعیت سفارش و ارسال از آخرین اطلاعات ثبت‌شده در سیستم نمایش داده می‌شود.</p>
-          </div>
-          <button
-            type="button"
-            className="button-secondary"
-            onClick={() =>
-              void load()
-                .then(() => setMessage('وضعیت سفارش‌ها به‌روزرسانی شد.'))
-                .catch(() => setError('به‌روزرسانی وضعیت سفارش‌ها انجام نشد.'))
-            }
-          >
-            به‌روزرسانی وضعیت
-          </button>
-        </div>
-        <div className="account-orders">
-          {orders.map((order) => (
-            <OrderTrackingCard key={order.id} order={order} />
-          ))}
-          {!orders.length && <p>هنوز سفارشی با این حساب ثبت نشده است.</p>}
-        </div>
-      </section>
-
-      <section className="account-panel" id="security">
-        <div className="account-security-heading">
-          <div>
-            <h2>امنیت و نشست‌ها</h2>
-            <p>نشست‌های فعال این حساب را بررسی کنید و نشست‌های قدیمی را از راه دور خارج کنید.</p>
-          </div>
-        </div>
-        <div className="account-sessions">
-          {sessions.map((session) => (
-            <article className="account-session" key={session.id}>
-              <div className="account-session__body">
-                <div className="account-session__title">
-                  <strong>{session.current ? 'این دستگاه' : 'نشست فعال'}</strong>
-                  {session.current && <span className="account-session__badge">نشست فعلی</span>}
+            </div>
+            <div className="account-orders">
+              {orders.map((order) => (
+                <OrderTrackingCard key={order.id} order={order} />
+              ))}
+              {!orders.length && (
+                <div className="account-empty">
+                  <Package size={26} aria-hidden="true" />
+                  <strong>هنوز سفارشی ثبت نکرده‌اید</strong>
+                  <p>
+                    سفارش‌های شما پس از ثبت خرید، همراه با وضعیت ارسال اینجا نمایش داده می‌شوند.
+                  </p>
+                  <a className="ui-button ui-button--secondary" href="/search/">
+                    مشاهده محصولات <ChevronLeft size={17} aria-hidden="true" />
+                  </a>
                 </div>
-                <span>آخرین فعالیت: {dateTime(session.lastSeenAt)}</span>
-                <span>شروع نشست: {dateTime(session.issuedAt)}</span>
-                <span>انقضای نشست: {dateTime(session.idleExpiresAt)}</span>
-              </div>
-              {session.current ? (
-                <small>برای پایان این نشست از دکمه خروج بالای صفحه استفاده کنید.</small>
-              ) : (
-                <button
-                  type="button"
-                  className="button-secondary"
-                  onClick={() => {
-                    setError('');
-                    setMessage('');
-                    void fetch('/api/account/sessions/' + session.id + '/', {
-                      method: 'DELETE',
-                      headers: mutationHeaders(),
-                    })
-                      .then(json<S['CustomerMutationAck']>)
-                      .then(async () => {
-                        await load();
-                        setMessage('نشست انتخاب‌شده با موفقیت بسته شد.');
-                      })
-                      .catch(() => setError('بستن نشست انتخاب‌شده انجام نشد.'));
-                  }}
-                >
-                  خروج این نشست
-                </button>
               )}
-            </article>
-          ))}
-          {!sessions.length && <p>نشست فعال دیگری برای این حساب ثبت نشده است.</p>}
+            </div>
+          </section>
+
+          <section className="account-panel" id="addresses" aria-labelledby="addresses-heading">
+            <div className="account-section__intro">
+              <div>
+                <h2 id="addresses-heading">آدرس‌های من</h2>
+                <p>آدرس‌های ذخیره‌شده برای انتخاب سریع‌تر هنگام خرید.</p>
+              </div>
+              <button
+                type="button"
+                className="ui-button ui-button--secondary account-add-address"
+                aria-expanded={addressFormOpen}
+                aria-controls={addressFormOpen ? 'account-address-form' : undefined}
+                onClick={() => setAddressFormOpen((open) => !open)}
+              >
+                <Plus size={18} aria-hidden="true" />
+                {addressFormOpen ? 'بستن فرم' : 'افزودن آدرس'}
+              </button>
+            </div>
+            <div className="account-addresses">
+              {!addresses.length && (
+                <div className="account-empty">
+                  <MapPin size={26} aria-hidden="true" />
+                  <strong>هنوز آدرسی ثبت نکرده‌اید</strong>
+                  <p>برای سریع‌تر شدن خرید بعدی، آدرس تحویل خود را ذخیره کنید.</p>
+                  <button
+                    type="button"
+                    className="ui-button ui-button--secondary"
+                    onClick={() => setAddressFormOpen(true)}
+                  >
+                    ثبت اولین آدرس
+                  </button>
+                </div>
+              )}
+              {addresses.map((address) => (
+                <article key={address.id} className="account-address">
+                  <b>{address.label || address.city}</b>
+                  <span>
+                    {address.recipientName} · {address.recipientPhone}
+                  </span>
+                  <span>
+                    {address.province}، {address.city}، {address.addressLine1}
+                  </span>
+                  {address.isDefault && <small>آدرس پیش‌فرض</small>}
+                  <div className="account-address__actions">
+                    {addressDeleting === address.id ? (
+                      <>
+                        <span>این آدرس حذف شود؟</span>
+                        <button
+                          type="button"
+                          className="account-danger"
+                          onClick={() => {
+                            void fetch('/api/account/addresses/' + address.id + '/', {
+                              method: 'DELETE',
+                              headers: mutationHeaders({
+                                'if-match': '"v' + address.version + '"',
+                              }),
+                            })
+                              .then(json<S['CustomerMutationAck']>)
+                              .then(async () => {
+                                setAddressDeleting(null);
+                                await load();
+                                setMessage('آدرس حذف شد.');
+                              })
+                              .catch(() => setError('حذف آدرس انجام نشد.'));
+                          }}
+                        >
+                          بله، حذف شود
+                        </button>
+                        <button
+                          type="button"
+                          className="button-secondary"
+                          onClick={() => setAddressDeleting(null)}
+                        >
+                          انصراف
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        onClick={() => setAddressDeleting(address.id)}
+                        aria-label={'حذف آدرس ' + (address.label || address.city)}
+                      >
+                        حذف آدرس
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            {addressFormOpen && (
+              <form
+                id="account-address-form"
+                className="account-grid account-address-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (addressSaving) return;
+                  const formElement = event.currentTarget;
+                  const form = new FormData(formElement);
+                  setAddressSaving(true);
+                  setError('');
+                  void fetch('/api/account/addresses/', {
+                    method: 'POST',
+                    headers: mutationHeaders(),
+                    body: JSON.stringify({
+                      label: text(form, 'label') || null,
+                      recipientName: text(form, 'recipientName'),
+                      recipientPhone: text(form, 'recipientPhone'),
+                      provinceId: text(form, 'provinceId'),
+                      cityId: text(form, 'cityId'),
+                      addressLine1: text(form, 'addressLine1'),
+                      addressLine2: text(form, 'addressLine2') || null,
+                      postalCode: text(form, 'postalCode') || null,
+                      latitude: null,
+                      longitude: null,
+                      isDefault: form.get('isDefault') === 'on',
+                    }),
+                  })
+                    .then(json<S['CustomerAddressView']>)
+                    .then(async () => {
+                      formElement.reset();
+                      await load();
+                      setAddressFormOpen(false);
+                      setMessage('آدرس با موفقیت ذخیره شد.');
+                    })
+                    .catch(() => setError('ذخیره آدرس انجام نشد. اطلاعات را بررسی کنید.'))
+                    .finally(() => setAddressSaving(false));
+                }}
+              >
+                <label>
+                  عنوان آدرس
+                  <input name="label" placeholder="خانه" />
+                </label>
+                <label>
+                  نام تحویل‌گیرنده
+                  <input name="recipientName" required />
+                </label>
+                <label>
+                  موبایل تحویل‌گیرنده
+                  <input name="recipientPhone" defaultValue={account.phone ?? ''} required />
+                </label>
+                <GeoLocationFields />
+                <label className="account-grid__wide">
+                  آدرس
+                  <input name="addressLine1" required />
+                </label>
+                <label className="account-grid__wide">
+                  ادامه آدرس
+                  <input name="addressLine2" />
+                </label>
+                <label>
+                  کد پستی
+                  <input name="postalCode" inputMode="numeric" />
+                </label>
+                <label className="account-check">
+                  <input name="isDefault" type="checkbox" /> آدرس پیش‌فرض
+                </label>
+                <button type="submit" disabled={addressSaving}>
+                  {addressSaving ? 'در حال ذخیره…' : 'ذخیره آدرس'}
+                </button>
+              </form>
+            )}
+          </section>
+
+          <section className="account-panel" id="wishlist" aria-labelledby="wishlist-heading">
+            <div className="account-section__intro">
+              <div>
+                <h2 id="wishlist-heading">علاقه‌مندی‌های من</h2>
+                <p>محصولاتی که برای دسترسی دوباره ذخیره کرده‌اید.</p>
+              </div>
+              <Heart size={21} aria-hidden="true" />
+            </div>
+            {wishlist?.items.length ? (
+              <ul className="product-grid account-wishlist" role="list">
+                {wishlist.items.map((product, index) => (
+                  <li key={product.id}>
+                    <ProductCard
+                      product={product}
+                      requestId="account-wishlist"
+                      analyticsContext="account_wishlist"
+                      analyticsPosition={index + 1}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="account-empty">
+                <Heart size={26} aria-hidden="true" />
+                <strong>لیست علاقه‌مندی‌ها خالی است</strong>
+                <p>با علامت قلب روی کارت محصولات، اینجا فهرست دلخواهتان را بسازید.</p>
+                <a className="ui-button ui-button--secondary" href="/search/">
+                  جستجوی محصولات <ChevronLeft size={17} aria-hidden="true" />
+                </a>
+              </div>
+            )}
+          </section>
+
+          <div id="restock" className="account-restock">
+            <BackInStockAccountList />
+          </div>
+
+          <section className="account-panel" id="profile" aria-labelledby="profile-heading">
+            <div className="account-section__intro">
+              <div>
+                <h2 id="profile-heading">اطلاعات شخصی</h2>
+                <p>نام و ایمیل شما برای ارتباط و پیگیری سفارش‌ها استفاده می‌شود.</p>
+              </div>
+              <UserRound size={21} aria-hidden="true" />
+            </div>
+            <form
+              className="account-grid"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void fetch('/api/account/profile/', {
+                  method: 'PATCH',
+                  headers: mutationHeaders(),
+                  body: JSON.stringify({
+                    displayName: text(form, 'displayName') || null,
+                    email: text(form, 'email') || null,
+                    marketingConsent: form.get('marketingConsent') === 'on',
+                  }),
+                })
+                  .then(json<S['CustomerAccountView']>)
+                  .then((value) => {
+                    setAccount(value);
+                    setMessage('پروفایل ذخیره شد.');
+                  })
+                  .catch(() => setError('ذخیره پروفایل انجام نشد.'));
+              }}
+            >
+              <label>
+                نام و نام خانوادگی
+                <input name="displayName" defaultValue={account.displayName ?? ''} />
+              </label>
+              <label>
+                ایمیل
+                <input name="email" type="email" defaultValue={account.email ?? ''} />
+              </label>
+              <label className="account-check">
+                <input
+                  name="marketingConsent"
+                  type="checkbox"
+                  defaultChecked={account.marketingConsent}
+                />{' '}
+                دریافت پیام‌های بازاریابی
+              </label>
+              <button type="submit">ذخیره پروفایل</button>
+            </form>
+          </section>
+
+          <section className="account-panel" id="security">
+            <div className="account-security-heading">
+              <div>
+                <h2>امنیت و نشست‌ها</h2>
+                <p>
+                  نشست‌های فعال این حساب را بررسی کنید و نشست‌های قدیمی را از راه دور خارج کنید.
+                </p>
+              </div>
+            </div>
+            <div className="account-sessions">
+              {sessions.map((session) => (
+                <article className="account-session" key={session.id}>
+                  <div className="account-session__body">
+                    <div className="account-session__title">
+                      <strong>{session.current ? 'این دستگاه' : 'نشست فعال'}</strong>
+                      {session.current && <span className="account-session__badge">نشست فعلی</span>}
+                    </div>
+                    <span>آخرین فعالیت: {dateTime(session.lastSeenAt)}</span>
+                    <span>شروع نشست: {dateTime(session.issuedAt)}</span>
+                    <span>انقضای نشست: {dateTime(session.idleExpiresAt)}</span>
+                  </div>
+                  {session.current ? (
+                    <small>برای پایان این نشست از دکمه خروج بالای صفحه استفاده کنید.</small>
+                  ) : (
+                    <button
+                      type="button"
+                      className="button-secondary"
+                      onClick={() => {
+                        setError('');
+                        setMessage('');
+                        void fetch('/api/account/sessions/' + session.id + '/', {
+                          method: 'DELETE',
+                          headers: mutationHeaders(),
+                        })
+                          .then(json<S['CustomerMutationAck']>)
+                          .then(async () => {
+                            await load();
+                            setMessage('نشست انتخاب‌شده با موفقیت بسته شد.');
+                          })
+                          .catch(() => setError('بستن نشست انتخاب‌شده انجام نشد.'));
+                      }}
+                    >
+                      خروج این نشست
+                    </button>
+                  )}
+                </article>
+              ))}
+              {!sessions.length && <p>نشست فعال دیگری برای این حساب ثبت نشده است.</p>}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
