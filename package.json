@@ -51,6 +51,7 @@
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
     "migration:legacy-review-sales": "node scripts/migration/legacy-review-sales.mjs",
     "migration:woocommerce-snapshot": "node scripts/migration/woocommerce-snapshot.mjs",
+    "migration:woocommerce-verify": "node scripts/migration/woocommerce-verify-snapshot.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
