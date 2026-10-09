@@ -99,11 +99,7 @@ await test('Submitting an OTP template converts only approved placeholder conven
   };
   await submitProviderOtpTemplate(config, 'DaroLoginV3', 'کد ورود شما {otp} است', mock);
   await assert.rejects(
-    submitProviderOtpTemplate(
-      { provider: 'disabled' },
-      'Test',
-      'hello',
-    ),
+    submitProviderOtpTemplate({ provider: 'disabled' }, 'Test', 'hello'),
     DomainError,
   );
 });
