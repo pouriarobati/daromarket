@@ -24,10 +24,19 @@ export interface BackendConfig {
   };
   telemetry: { enabled: boolean; endpoint?: string };
   customerOtp: {
-    mode: 'development' | 'webhook';
+    mode: 'development' | 'webhook' | 'kavenegar';
     endpoint?: string;
     token?: string;
   };
+  sms:
+    | { provider: 'disabled' }
+    | {
+        provider: 'kavenegar';
+        apiKey: string;
+        otpTemplate: string;
+        sender?: string;
+        timeoutMs: number;
+      };
   checkout: { taxBps: number };
   tapin: {
     enabled: boolean;
@@ -197,10 +206,34 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   }
   if ((otpEndpointRaw && !otpToken) || (!otpEndpointRaw && otpToken))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
-  if (environment === 'production' && (!otpEndpoint || !otpToken))
-    errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
   if (otpToken && (otpToken.length < 16 || otpToken.length > 512))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+
+  const smsProvider = env['DARO_SMS_PROVIDER'] ?? 'disabled';
+  if (!['disabled', 'kavenegar'].includes(smsProvider)) errors.push('DARO_SMS_PROVIDER');
+  const kavenegarKey = env['DARO_KAVENEGAR_API_KEY'];
+  const kavenegarTemplate = env['DARO_KAVENEGAR_OTP_TEMPLATE'];
+  const kavenegarSender = env['DARO_KAVENEGAR_SENDER'];
+  const kavenegarTimeout = integer(
+    env['DARO_KAVENEGAR_TIMEOUT_MS'],
+    'DARO_KAVENEGAR_TIMEOUT_MS',
+    3500,
+    500,
+    10000,
+    errors,
+  );
+  if (smsProvider === 'kavenegar') {
+    if (!kavenegarKey || !/^[a-zA-Z0-9_-]{8,256}$/.test(kavenegarKey))
+      errors.push('DARO_KAVENEGAR_API_KEY');
+    if (!kavenegarTemplate || !/^[a-zA-Z][a-zA-Z0-9-]{0,63}$/.test(kavenegarTemplate))
+      errors.push('DARO_KAVENEGAR_OTP_TEMPLATE');
+    if (kavenegarSender && !/^\+?[0-9]{5,20}$/.test(kavenegarSender))
+      errors.push('DARO_KAVENEGAR_SENDER');
+    if (otpEndpoint || otpToken)
+      errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  } else if (kavenegarKey || kavenegarTemplate || kavenegarSender) errors.push('DARO_SMS_PROVIDER');
+  if (environment === 'production' && smsProvider !== 'kavenegar' && (!otpEndpoint || !otpToken))
+    errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
   const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
@@ -268,10 +301,22 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       ...(validatedEndpoint ? { endpoint: validatedEndpoint } : {}),
     }),
     customerOtp: Object.freeze(
-      otpEndpoint && otpToken
-        ? { mode: 'webhook' as const, endpoint: otpEndpoint, token: otpToken }
-        : { mode: 'development' as const },
+      smsProvider === 'kavenegar'
+        ? { mode: 'kavenegar' as const }
+        : otpEndpoint && otpToken
+          ? { mode: 'webhook' as const, endpoint: otpEndpoint, token: otpToken }
+          : { mode: 'development' as const },
     ),
+    sms:
+      smsProvider === 'kavenegar'
+        ? Object.freeze({
+            provider: 'kavenegar' as const,
+            apiKey: kavenegarKey!,
+            otpTemplate: kavenegarTemplate!,
+            ...(kavenegarSender ? { sender: kavenegarSender } : {}),
+            timeoutMs: kavenegarTimeout,
+          })
+        : Object.freeze({ provider: 'disabled' as const }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
     tapin: Object.freeze({
       enabled: tapinEnabled,

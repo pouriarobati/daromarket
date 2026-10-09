@@ -1,15 +1,20 @@
 import type { BackendConfig } from '../../config/environment.js';
 import { DomainError } from '../../foundation/domain-error.js';
+import { sendKavenegarOtp } from '../notification/kavenegar.js';
 
 export async function deliverCustomerOtp(
   config: BackendConfig['customerOtp'],
+  sms: BackendConfig['sms'],
   mobile: string,
   code: string,
 ): Promise<void> {
   if (config.mode === 'development') return;
-  if (!config.endpoint || !config.token) throw new DomainError('ServiceUnavailable');
-
   try {
+    if (config.mode === 'kavenegar') {
+      await sendKavenegarOtp(sms, mobile, code);
+      return;
+    }
+    if (!config.endpoint || !config.token) throw new Error('Webhook not configured');
     const response = await fetch(config.endpoint, {
       method: 'POST',
       headers: {
@@ -21,6 +26,8 @@ export async function deliverCustomerOtp(
     });
     if (!response.ok) throw new Error('OTP delivery failed');
   } catch {
+    // The customer never sees provider details. Commerce invalidates the OTP
+    // challenge on failure so an undelivered code cannot be used.
     throw new DomainError('ServiceUnavailable', { dependency: 'customer-otp' });
   }
 }

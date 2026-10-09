@@ -1760,7 +1760,12 @@ export function registerCommerce(
                 customerAuth.createOtpChallenge(tx, security.key, mobile),
               );
               try {
-                await deliverCustomerOtp(config.customerOtp, created.mobile, created.code);
+                await deliverCustomerOtp(
+                  config.customerOtp,
+                  config.sms,
+                  created.mobile,
+                  created.code,
+                );
               } catch (error) {
                 await writeTransaction(db, (tx) =>
                   customerAuth.invalidateOtpChallenge(tx, created.view.challengeId),

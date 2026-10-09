@@ -52,3 +52,22 @@ await test('launch environment preflight fails closed on deployment-boundary vio
     assert.throws(() => validateLaunchEnvironment({ ...productionEnvironment, ...overrides }));
   }
 });
+
+await test('production preflight accepts explicit Kavenegar OTP instead of the legacy webhook', () => {
+  const config = {
+    ...productionEnvironment,
+    DARO_CUSTOMER_OTP_WEBHOOK_URL: undefined,
+    DARO_CUSTOMER_OTP_WEBHOOK_TOKEN: undefined,
+    DARO_SMS_PROVIDER: 'kavenegar',
+    DARO_KAVENEGAR_API_KEY: 'example-production-like-key',
+    DARO_KAVENEGAR_OTP_TEMPLATE: 'daromarketlogin',
+    DARO_KAVENEGAR_SENDER: '1000000000',
+  };
+  assert.equal(validateLaunchEnvironment(config).environment, 'production');
+  assert.throws(() =>
+    validateLaunchEnvironment({ ...config, DARO_KAVENEGAR_OTP_TEMPLATE: undefined }),
+  );
+  assert.throws(() =>
+    validateLaunchEnvironment({ ...config, DARO_CUSTOMER_OTP_WEBHOOK_URL: 'https://example.test' }),
+  );
+});
