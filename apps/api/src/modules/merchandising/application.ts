@@ -1961,7 +1961,26 @@ export async function cancelHomeTemplatePublication(
   return getHomeTemplate(tx);
 }
 
-function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
+type NormalizedHomeSectionWrite = Schemas['HomeSectionWrite'] & {
+  readingsSource: Schemas['HomeSectionAdmin']['readingsSource'];
+  readingArticleIds: string[];
+  readingCategoryId: string | null;
+  readingTagId: string | null;
+};
+
+function normalizeHomeSectionWrite(
+  section: Schemas['HomeSectionWrite'],
+): NormalizedHomeSectionWrite {
+  return {
+    ...section,
+    readingsSource: section.readingsSource ?? null,
+    readingArticleIds: section.readingArticleIds ?? [],
+    readingCategoryId: section.readingCategoryId ?? null,
+    readingTagId: section.readingTagId ?? null,
+  };
+}
+
+function assertSectionShape(section: NormalizedHomeSectionWrite): void {
   const counts = {
     banners: section.bannerIds.length,
     landings: section.landingIds.length,
@@ -2050,7 +2069,7 @@ function assertSectionShape(section: Schemas['HomeSectionWrite']): void {
 
 async function validateSectionReferences(
   tx: TransactionContext,
-  section: Schemas['HomeSectionWrite'],
+  section: NormalizedHomeSectionWrite,
 ): Promise<void> {
   assertSectionShape(section);
   if (section.productCollectionId) await collectionRow(tx, section.productCollectionId);
@@ -2097,7 +2116,7 @@ async function validateSectionReferences(
 async function insertSectionRefs(
   tx: TransactionContext,
   sectionId: string,
-  section: Schemas['HomeSectionWrite'],
+  section: NormalizedHomeSectionWrite,
 ): Promise<void> {
   for (const [position, bannerId] of section.bannerIds.entries())
     await sql`insert into home_section_banner(section_id,banner_id,position)
@@ -2127,10 +2146,11 @@ export async function updateHomeTemplateDraft(
   await assertNoScheduledPublication(tx, template.id);
   const draft = await revisionRow(tx, template.draft_revision_id);
   if (draft.state !== 'draft') throw new DomainError('Conflict');
-  for (const section of input.sections) await validateSectionReferences(tx, section);
+  const sections = input.sections.map(normalizeHomeSectionWrite);
+  for (const section of sections) await validateSectionReferences(tx, section);
 
   await sql`delete from home_section where revision_id=${draft.id}`.execute(tx);
-  for (const [position, section] of input.sections.entries()) {
+  for (const [position, section] of sections.entries()) {
     const sectionId = randomUUID();
     await sql`insert into home_section(
       id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,

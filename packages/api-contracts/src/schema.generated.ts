@@ -43908,11 +43908,7 @@ export const document = {
           "bannerIds",
           "landingIds",
           "brandIds",
-          "categoryIds",
-          "readingsSource",
-          "readingArticleIds",
-          "readingCategoryId",
-          "readingTagId"
+          "categoryIds"
         ]
       },
       "HomeSectionAdmin": {

@@ -22,6 +22,7 @@ import { errorMessage, StatusBadge } from './AdminUi.js';
 
 type S = components['schemas'];
 type SectionType = S['HomeSectionWrite']['sectionType'];
+type ReadingsSource = NonNullable<S['HomeSectionAdmin']['readingsSource']>;
 
 const sectionLabels: Record<SectionType, string> = {
   mega_banner: 'مگابنر',
@@ -227,7 +228,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             : section.sectionType === 'category_row'
               ? section.categoryIds.length
               : section.sectionType === 'readings'
-                ? section.readingArticleIds.length
+                ? (section.readingArticleIds ?? []).length
                 : section.bannerIds.length,
       })),
   );
@@ -470,7 +471,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                               ? section.categoryIds.length + ' کتگوری'
                               : section.sectionType === 'readings'
                                 ? section.readingsSource === 'manual'
-                                  ? section.readingArticleIds.length + ' مقاله'
+                                  ? (section.readingArticleIds ?? []).length + ' مقاله'
                                   : 'منبع: ' + (section.readingsSource ?? 'نامشخص')
                                 : 'بدون مرجع صریح'}
                 </p>
@@ -629,7 +630,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                           landingIds: [...section.landingIds],
                           brandIds: [...section.brandIds],
                           categoryIds: [...section.categoryIds],
-                          readingArticleIds: [...section.readingArticleIds],
+                          readingArticleIds: [...(section.readingArticleIds ?? [])],
                         },
                         ...sections.slice(index + 1),
                       ])
@@ -863,8 +864,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     value={section.readingsSource ?? 'latest'}
                     onChange={(event) =>
                       patch(index, {
-                        readingsSource: event.target
-                          .value as S['HomeSectionWrite']['readingsSource'],
+                        readingsSource: event.target.value as ReadingsSource,
                         readingArticleIds: [],
                         readingCategoryId: null,
                         readingTagId: null,
@@ -884,7 +884,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     مقالات
                     <MultiSelect
                       disabled={!canEdit}
-                      value={section.readingArticleIds}
+                      value={section.readingArticleIds ?? []}
                       options={availableArticles.map((article) => ({
                         id: article.id,
                         label:

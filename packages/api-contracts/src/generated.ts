@@ -4600,10 +4600,10 @@ export interface components {
             landingIds: string[];
             brandIds: string[];
             categoryIds: string[];
-            readingsSource: ("latest" | "manual" | "category" | "tag" | "featured") | null;
-            readingArticleIds: string[];
-            readingCategoryId: string | null;
-            readingTagId: string | null;
+            readingsSource?: ("latest" | "manual" | "category" | "tag" | "featured") | null;
+            readingArticleIds?: string[];
+            readingCategoryId?: string | null;
+            readingTagId?: string | null;
         };
         HomeSectionAdmin: {
             /** Format: uuid */

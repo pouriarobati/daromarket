@@ -42639,11 +42639,7 @@
           "bannerIds",
           "landingIds",
           "brandIds",
-          "categoryIds",
-          "readingsSource",
-          "readingArticleIds",
-          "readingCategoryId",
-          "readingTagId"
+          "categoryIds"
         ]
       },
       "HomeSectionAdmin": {
