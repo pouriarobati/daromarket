@@ -43,7 +43,7 @@ type RegistrationRow = {
   provider_pay_type: number | null;
   provider_employee_code: number | null;
   provider_kiosk_id: number | null;
-  provider_metadata: unknown | null;
+  provider_metadata: unknown;
   registration_attempts: number;
 };
 

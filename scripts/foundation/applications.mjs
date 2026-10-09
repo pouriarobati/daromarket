@@ -44,7 +44,7 @@ async function launch(name, options = {}) {
   const env = await localEnvironment(testRuntime ? 'test' : name);
   if (options.test && (name === 'storefront' || name === 'admin')) {
     if (name === 'storefront') env.DARO_ENV = 'test';
-    env.DARO_API_ORIGIN = 'http://127.0.0.1:3101';
+    env.DARO_API_ORIGIN = 'http://127.0.0.1:3100';
   }
   if (testRuntime) {
     env.DARO_TRUST_PROXY_CIDRS = '127.0.0.1/32,::1/128';

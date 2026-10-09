@@ -408,7 +408,7 @@ export type OrderCheckoutQuote = {
   shippingProviderPayType: number | null;
   shippingProviderEmployeeCode: number | null;
   shippingProviderKioskId: number | null;
-  shippingProviderMetadata: unknown | null;
+  shippingProviderMetadata: unknown;
 };
 
 export type OrderCheckoutLine = {
@@ -504,7 +504,7 @@ export async function getOrderCheckoutQuote(
       shipping_provider_pay_type: number | null;
       shipping_provider_employee_code: number | null;
       shipping_provider_kiosk_id: number | null;
-      shipping_provider_metadata: unknown | null;
+      shipping_provider_metadata: unknown;
     }>`select
       id,status,subtotal_irr::text,discount_irr::text,shipping_irr::text,tax_irr::text,
       total_irr::text,quote_fingerprint,expires_at,shipping_method_code,shipping_method_name,

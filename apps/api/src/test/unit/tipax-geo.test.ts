@@ -2,10 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TapinClient, TapinError } from '../../modules/shipping/tapin.js';
 
-test('Tipax V4 city IDs and coverage are independent of postal V2 location IDs', async () => {
+await test('Tipax V4 city IDs and coverage are independent of postal V2 location IDs', async () => {
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
-    assert.equal(String(url), 'https://api.tapin.ir/api/v4/location/public/all/city/filter/');
+    await Promise.resolve();
+    assert.equal(
+      url instanceof Request ? url.url : url.toString(),
+      'https://api.tapin.ir/api/v4/location/public/all/city/filter/',
+    );
     assert.equal(new Headers(init?.headers).get('authorization'), 'jwt test-token');
     return new Response(
       JSON.stringify({
@@ -33,7 +37,7 @@ test('Tipax V4 city IDs and coverage are independent of postal V2 location IDs',
       }),
       { status: 200 },
     );
-  }) as typeof fetch;
+  }) satisfies typeof fetch;
   try {
     const client = new TapinClient({
       baseUrl: 'https://api.tapin.ir/api/v2/public/',
@@ -56,16 +60,18 @@ test('Tipax V4 city IDs and coverage are independent of postal V2 location IDs',
   }
 });
 
-test('Tipax geographic API rejects non-success provider statuses', async () => {
+await test('Tipax geographic API rejects non-success provider statuses', async () => {
   const original = globalThis.fetch;
-  globalThis.fetch = (async () =>
-    new Response(
+  globalThis.fetch = (async () => {
+    await Promise.resolve();
+    return new Response(
       JSON.stringify({
         returns: { status: 99125 },
         entries: null,
       }),
       { status: 200 },
-    )) as typeof fetch;
+    );
+  }) satisfies typeof fetch;
   try {
     const client = new TapinClient({
       baseUrl: 'https://api.tapin.ir/api/v2/public/',
