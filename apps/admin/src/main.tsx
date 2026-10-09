@@ -51,6 +51,7 @@ const commerceRoutes = [
   '/content/reviews/:id',
   '/analytics',
   '/marketing',
+  '/marketing/sms',
   '/marketing/promotions',
   '/marketing/promotions/new',
   '/marketing/promotions/:id',
