@@ -138,7 +138,7 @@ await test(
           dedupeKey: null,
           path: '/product/example/',
           properties: { quantity: 1 },
-          occurredAt: new Date(Date.now() + 1000).toISOString(),
+          occurredAt: new Date().toISOString(),
         })),
       }),
     );
