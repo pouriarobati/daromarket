@@ -90,6 +90,8 @@ export function CheckoutSummary({ id }: { id: string }) {
             ? problem.meta.reasonCode
             : null;
         const messages: Record<string, string> = {
+          ShippingMinimumProductValue:
+            'ارزش کالاهای این سفارش کمتر از حداقل مبلغ پذیرفته‌شده توسط تیپاکس است. لطفاً روش ارسال دیگری انتخاب کنید یا سفارش خود را اصلاح کنید.',
           ShippingProductWeightMissing:
             'وزن ارسال یک یا چند محصول ثبت نشده است؛ امکان استعلام هزینه ارسال وجود ندارد. لطفاً با پشتیبانی تماس بگیرید.',
           ShippingPostalCodeRequired:

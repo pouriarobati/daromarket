@@ -106,6 +106,7 @@ export class TapinError extends Error {
   constructor(
     readonly code: 'Unavailable' | 'Rejected' | 'InvalidResponse' | 'LocationNotFound',
     readonly providerStatus?: number,
+    readonly providerIssue?: 'MinimumProductValue',
   ) {
     super('Tapin ' + code);
     this.name = 'TapinError';
@@ -239,8 +240,25 @@ export class TapinClient {
       throw new TapinError('InvalidResponse');
     }
     const providerStatus = payload.returns?.status;
-    if (providerStatus === undefined || !successStatuses.includes(providerStatus))
-      throw new TapinError('Rejected', providerStatus);
+    if (providerStatus === undefined || !successStatuses.includes(providerStatus)) {
+      const entries: unknown = payload.entries;
+      const messages =
+        entries && typeof entries === 'object' && !Array.isArray(entries)
+          ? (entries as Record<string, unknown>)['non_field_errors']
+          : null;
+      const minimumProductValue =
+        successStatuses.includes(20) &&
+        Number(providerStatus) === 10405 &&
+        Array.isArray(messages) &&
+        messages.some(
+          (message: unknown) => typeof message === 'string' && message.includes('حداقل مبلغ محصول'),
+        );
+      throw new TapinError(
+        'Rejected',
+        Number.isFinite(Number(providerStatus)) ? Number(providerStatus) : undefined,
+        minimumProductValue ? 'MinimumProductValue' : undefined,
+      );
+    }
     if (payload.entries === undefined) throw new TapinError('InvalidResponse');
     return payload.entries;
   }

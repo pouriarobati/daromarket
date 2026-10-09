@@ -842,6 +842,7 @@ export async function quotePreparedOptions(
 ): Promise<ResolvedShippingOption[]> {
   const result: ResolvedShippingOption[] = [];
   let providerUnavailable = false;
+  let tipaxMinimumValueRejected = false;
   for (const row of prepared.rows) {
     const icon = row.method_icon_media_asset_id
       ? (prepared.icons.get(row.method_icon_media_asset_id) ?? null)
@@ -928,11 +929,17 @@ export async function quotePreparedOptions(
         });
       }
     } catch (error) {
-      if (error instanceof TapinError && error.code === 'Rejected') continue;
+      if (error instanceof TapinError && error.code === 'Rejected') {
+        if (row.provider_service_code === 'tipax' && error.providerIssue === 'MinimumProductValue')
+          tipaxMinimumValueRejected = true;
+        continue;
+      }
       providerUnavailable = true;
     }
   }
   if (!result.length && providerUnavailable) throw new DomainError('ServiceUnavailable');
+  if (!result.length && tipaxMinimumValueRejected)
+    throw new DomainError('Conflict', { reasonCode: 'ShippingMinimumProductValue' });
   if (!result.length && prepared.providerIssue)
     throw new DomainError('Conflict', {
       reasonCode:
