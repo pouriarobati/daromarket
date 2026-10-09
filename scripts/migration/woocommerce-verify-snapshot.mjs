@@ -20,11 +20,13 @@ async function sha256File(path) {
   return { bytes, sha256: hash.digest('hex') };
 }
 
-async function inspectJsonLines(path) {
+async function inspectJsonLines(path, kind) {
   const input = createReadStream(path, { encoding: 'utf8' });
   const lines = createInterface({ input, crlfDelay: Infinity });
   let count = 0;
   let lastId = 0;
+  let lastParentId = 0;
+  const seenIds = kind === 'variations' ? new Set() : null;
   for await (const line of lines) {
     if (!line) continue;
     let row;
@@ -36,9 +38,29 @@ async function inspectJsonLines(path) {
     const id = Number(row?.id);
     if (!Number.isSafeInteger(id) || id <= 0)
       throw new Error('Invalid resource id at ' + path + ' line ' + (count + 1) + '.');
-    if (id <= lastId)
-      throw new Error('Resource ids are not strictly increasing at ' + path + ' id ' + id + '.');
-    lastId = id;
+
+    if (kind === 'variations') {
+      const parentId = Number(row?.parent_id);
+      if (!Number.isSafeInteger(parentId) || parentId <= 0)
+        throw new Error('Invalid Variation parent id at ' + path + ' line ' + (count + 1) + '.');
+      if (parentId < lastParentId)
+        throw new Error(
+          'Variation parent ids are not ordered at ' + path + ' parent ' + parentId + '.',
+        );
+      if (parentId === lastParentId && id <= lastId)
+        throw new Error(
+          'Variation ids are not strictly increasing within parent at ' + path + ' id ' + id + '.',
+        );
+      if (seenIds.has(id)) throw new Error('Duplicate Variation id at ' + path + ' id ' + id + '.');
+      seenIds.add(id);
+      if (parentId !== lastParentId) lastId = 0;
+      lastParentId = parentId;
+      lastId = id;
+    } else {
+      if (id <= lastId)
+        throw new Error('Resource ids are not strictly increasing at ' + path + ' id ' + id + '.');
+      lastId = id;
+    }
     count += 1;
   }
   return { count, lastId };
@@ -73,7 +95,7 @@ export async function verifyWooCommerceSnapshot(snapshotDirectory) {
     const stat = await fs.stat(path);
     if (!stat.isFile()) throw new Error('Snapshot resource is not a file: ' + expected.file);
 
-    const [hash, rows] = await Promise.all([sha256File(path), inspectJsonLines(path)]);
+    const [hash, rows] = await Promise.all([sha256File(path), inspectJsonLines(path, kind)]);
     if (hash.bytes !== Number(expected.bytes)) throw new Error(kind + ' byte count mismatch.');
     if (hash.sha256 !== expected.sha256) throw new Error(kind + ' SHA-256 mismatch.');
     if (rows.count !== Number(expected.count)) throw new Error(kind + ' row count mismatch.');
