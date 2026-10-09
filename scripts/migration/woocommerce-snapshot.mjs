@@ -4,6 +4,20 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const DEFAULT_INCLUDE = ['categories', 'products', 'variations', 'customers', 'orders', 'reviews'];
+const CUSTOMER_FIELDS = [
+  'id',
+  'date_created',
+  'date_modified',
+  'email',
+  'first_name',
+  'last_name',
+  'role',
+  'username',
+  'billing',
+  'shipping',
+  'is_paying_customer',
+  'meta_data',
+].join(',');
 const ENDPOINTS = {
   categories: '/wp-json/wc/v3/products/categories',
   products: '/wp-json/wc/v3/products',
@@ -21,7 +35,19 @@ function flag(name) {
   return process.argv.includes(name);
 }
 
+function boundedInteger(value, label, min, max) {
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max)
+    throw new Error(label + ' must be an integer between ' + min + ' and ' + max + '.');
+  return parsed;
+}
+
+function idOf(value) {
+  return boundedInteger(value?.id, 'WooCommerce resource id', 1, Number.MAX_SAFE_INTEGER);
+}
+
 export function normalizeOrigin(value, allowHttp = false) {
+  if (!value) throw new Error('DARO_WC_ORIGIN is required.');
   const url = new URL(value);
   if (url.username || url.password || url.search || url.hash)
     throw new Error('WooCommerce origin must not contain credentials, query, or fragment.');
@@ -33,52 +59,20 @@ export function normalizeOrigin(value, allowHttp = false) {
 }
 
 export function parseInclude(value) {
-  const items = String(value ?? '')
+  const parsed = String(value ?? '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-  const include = items.length ? items : DEFAULT_INCLUDE;
+  const include = parsed.length ? [...new Set(parsed)] : DEFAULT_INCLUDE;
   const invalid = include.filter((item) => !DEFAULT_INCLUDE.includes(item));
   if (invalid.length) throw new Error('Unsupported --include values: ' + invalid.join(', '));
   if (include.includes('variations') && !include.includes('products'))
     throw new Error('variations requires products in --include.');
-  return [...new Set(include)];
+  return include;
 }
 
-function safeInteger(value, label) {
-  const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error('Invalid ' + label + '.');
-  return parsed;
-}
-
-function idOf(value) {
-  return safeInteger(value?.id, 'WooCommerce resource id');
-}
-
-function compareIds(a, b) {
-  return idOf(a) - idOf(b);
-}
-
-function sha256(value) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-function stableJsonLine(value) {
-  return JSON.stringify(value);
-}
-
-async function writeJsonLines(path, rows) {
-  const sorted = [...rows].sort(compareIds);
-  const content = sorted.map(stableJsonLine).join('\n') + (sorted.length ? '\n' : '');
-  await fs.writeFile(path, content, 'utf8');
-  return {
-    count: sorted.length,
-    bytes: Buffer.byteLength(content),
-    sha256: sha256(content),
-  };
-}
-
-function basicAuthHeader(key, secret) {
+function authorizationHeader(key, secret) {
+  if (!key || !secret) throw new Error('WooCommerce API credentials are required.');
   return 'Basic ' + Buffer.from(key + ':' + secret, 'utf8').toString('base64');
 }
 
@@ -86,23 +80,29 @@ function retryable(status) {
   return status === 408 || status === 425 || status === 429 || status >= 500;
 }
 
-async function fetchWithRetry(url, options, attempts = 4) {
-  let last;
+async function fetchResponse(fetchImpl, url, options, attempts = 5) {
+  let lastError;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      const response = await fetch(url, {
+      const response = await fetchImpl(url, {
         ...options,
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(60_000),
       });
       if (response.ok || !retryable(response.status) || attempt === attempts - 1) return response;
-      last = new Error('WooCommerce source HTTP ' + response.status);
+      lastError = new Error('WooCommerce source HTTP ' + response.status);
     } catch (error) {
-      last = error;
+      lastError = error;
       if (attempt === attempts - 1) throw error;
     }
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 250 * 2 ** attempt));
+    await new Promise((done) => setTimeout(done, 250 * 2 ** attempt));
   }
-  throw last;
+  throw lastError;
+}
+
+function safeHeaderInt(headers, name, fallback) {
+  const value = headers.get(name);
+  if (value === null) return fallback;
+  return boundedInteger(value, name, 0, Number.MAX_SAFE_INTEGER);
 }
 
 export function createWooClient({
@@ -113,184 +113,226 @@ export function createWooClient({
   fetchImpl = fetch,
 }) {
   const normalizedOrigin = normalizeOrigin(origin, allowHttp);
-  if (!consumerKey || !consumerSecret)
-    throw new Error('WooCommerce read-only API credentials are required.');
-  const authorization = basicAuthHeader(consumerKey, consumerSecret);
+  const authorization = authorizationHeader(consumerKey, consumerSecret);
 
-  async function request(path, searchParams = {}) {
+  async function page(path, pageNumber, extra = {}, maxPages = 10_000) {
     const url = new URL(path, normalizedOrigin);
-    for (const [key, value] of Object.entries(searchParams)) {
+    const params = {
+      per_page: 100,
+      page: pageNumber,
+      orderby: 'id',
+      order: 'asc',
+      context: 'edit',
+      ...extra,
+    };
+    for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== '')
         url.searchParams.set(key, String(value));
     }
-    const response = await fetchImpl(url, {
+
+    const response = await fetchResponse(fetchImpl, url, {
       headers: {
         accept: 'application/json',
         authorization,
         'user-agent': 'DaromarketMigration/1.0',
       },
-      signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok)
       throw new Error('WooCommerce source HTTP ' + response.status + ' for ' + url.pathname);
-    const body = await response.json();
-    if (!Array.isArray(body))
+
+    const rows = await response.json();
+    if (!Array.isArray(rows))
       throw new Error('WooCommerce source returned a non-array payload for ' + url.pathname);
-    return { body, headers: response.headers };
+
+    const reportedTotalPages = safeHeaderInt(response.headers, 'x-wp-totalpages', pageNumber);
+    const total = safeHeaderInt(response.headers, 'x-wp-total', rows.length);
+    const totalPages = reportedTotalPages === 0 && total === 0 ? 1 : reportedTotalPages;
+    if (totalPages < 1 || totalPages > maxPages)
+      throw new Error('WooCommerce source pagination exceeds --max-pages for ' + url.pathname);
+
+    rows.sort((a, b) => idOf(a) - idOf(b));
+    return { rows, total, totalPages };
   }
 
-  async function paged(path, extra = {}, maxPages = 10_000) {
-    const rows = [];
-    let page = 1;
-    let totalPages = 1;
-    do {
-      const { body, headers } = await request(path, {
-        per_page: 100,
-        page,
-        orderby: 'id',
-        order: 'asc',
-        ...extra,
-      });
-      rows.push(...body);
-      const rawTotalPages = headers.get('x-wp-totalpages');
-      totalPages = rawTotalPages ? safeInteger(rawTotalPages, 'WooCommerce pagination') : page;
-      if (totalPages > maxPages)
-        throw new Error('WooCommerce source pagination exceeds --max-pages.');
-      page += 1;
-    } while (page <= totalPages);
-    const seen = new Set();
-    for (const row of rows) {
+  return { origin: normalizedOrigin, page };
+}
+
+function increment(map, key) {
+  const normalized = String(key ?? 'unknown');
+  map.set(normalized, (map.get(normalized) ?? 0) + 1);
+}
+
+function sortedObject(map) {
+  return Object.fromEntries([...map.entries()].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+async function capturePagedResource({
+  client,
+  kind,
+  path,
+  extra,
+  outputDirectory,
+  concurrency,
+  maxPages,
+  onRow,
+  progress,
+}) {
+  const finalPath = resolve(outputDirectory, kind + '.jsonl');
+  const partialPath = finalPath + '.partial';
+  await fs.writeFile(partialPath, '', 'utf8');
+  const handle = await fs.open(partialPath, 'a');
+  const hash = createHash('sha256');
+  let count = 0;
+  let bytes = 0;
+  let lastId = 0;
+  let expectedTotal;
+  let expectedPages;
+
+  const appendPage = async (result, pageNumber) => {
+    if (expectedTotal === undefined) {
+      expectedTotal = result.total;
+      expectedPages = result.totalPages;
+    } else if (result.total !== expectedTotal || result.totalPages !== expectedPages) {
+      throw new Error(
+        kind +
+          ' changed during capture (page ' +
+          pageNumber +
+          '). Re-run from a stable source or during the cutover write-freeze.',
+      );
+    }
+
+    for (const row of result.rows) {
       const id = idOf(row);
-      if (seen.has(id)) throw new Error('Duplicate WooCommerce resource id ' + id + ' at ' + path);
-      seen.add(id);
+      if (id <= lastId)
+        throw new Error(
+          kind + ' is not strictly ordered by stable WooCommerce id at id ' + id + '.',
+        );
+      lastId = id;
+      onRow?.(row);
+      const line = JSON.stringify(row) + '\n';
+      hash.update(line);
+      bytes += Buffer.byteLength(line);
+      count += 1;
+      await handle.write(line);
     }
-    return rows.sort(compareIds);
-  }
+  };
 
-  return { origin: normalizedOrigin, request, paged };
-}
+  try {
+    const first = await client.page(path, 1, extra, maxPages);
+    await appendPage(first, 1);
+    const totalPages = first.totalPages;
+    progress(kind, 1, totalPages, first.total);
 
-function countsBy(rows, field) {
-  const out = {};
-  for (const row of rows) {
-    const key = String(row?.[field] ?? 'unknown');
-    out[key] = (out[key] ?? 0) + 1;
-  }
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
-}
-
-function uniquePositiveIds(values) {
-  return new Set(values.map(Number).filter((value) => Number.isSafeInteger(value) && value > 0));
-}
-
-export function buildReconciliation(snapshot) {
-  const products = snapshot.products ?? [];
-  const categories = snapshot.categories ?? [];
-  const customers = snapshot.customers ?? [];
-  const orders = snapshot.orders ?? [];
-  const variations = snapshot.variations ?? [];
-
-  const productIds = uniquePositiveIds(products.map((item) => item.id));
-  const categoryIds = uniquePositiveIds(categories.map((item) => item.id));
-  const customerIds = uniquePositiveIds(customers.map((item) => item.id));
-
-  const missingCategoryParents = categories
-    .filter((item) => Number(item.parent) > 0 && !categoryIds.has(Number(item.parent)))
-    .map((item) => ({ id: Number(item.id), parentId: Number(item.parent) }));
-
-  const missingProductCategoryRefs = [];
-  for (const product of products) {
-    for (const category of Array.isArray(product.categories) ? product.categories : []) {
-      const categoryId = Number(category?.id);
-      if (categoryId > 0 && !categoryIds.has(categoryId))
-        missingProductCategoryRefs.push({ productId: Number(product.id), categoryId });
+    for (let start = 2; start <= totalPages; start += concurrency) {
+      const pages = Array.from(
+        { length: Math.min(concurrency, totalPages - start + 1) },
+        (_, index) => start + index,
+      );
+      const results = await Promise.all(
+        pages.map((pageNumber) => client.page(path, pageNumber, extra, maxPages)),
+      );
+      for (let index = 0; index < pages.length; index += 1)
+        await appendPage(results[index], pages[index]);
+      progress(kind, pages.at(-1), totalPages, first.total);
     }
+  } finally {
+    await handle.close();
   }
 
-  const orderProductIds = [];
-  const orderCustomerIds = [];
-  for (const order of orders) {
-    const customerId = Number(order.customer_id);
-    if (customerId > 0) orderCustomerIds.push(customerId);
-    for (const line of Array.isArray(order.line_items) ? order.line_items : []) {
-      const productId = Number(line?.product_id);
-      if (productId > 0) orderProductIds.push(productId);
-    }
-  }
+  if (expectedTotal !== count)
+    throw new Error(
+      kind +
+        ' count mismatch: source header=' +
+        expectedTotal +
+        ', captured=' +
+        count +
+        '. Re-run from a stable source.',
+    );
 
-  const missingOrderProductIds = [...uniquePositiveIds(orderProductIds)]
-    .filter((id) => !productIds.has(id))
-    .sort((a, b) => a - b);
-  const missingOrderCustomerIds = [...uniquePositiveIds(orderCustomerIds)]
-    .filter((id) => !customerIds.has(id))
-    .sort((a, b) => a - b);
-
-  const variationParentIssues = variations
-    .filter((item) => Number(item.parent_id) <= 0 || !productIds.has(Number(item.parent_id)))
-    .map((item) => ({ id: Number(item.id), parentId: Number(item.parent_id) }));
-
+  await fs.rename(partialPath, finalPath);
   return {
-    counts: {
-      categories: categories.length,
-      products: products.length,
-      variations: variations.length,
-      customers: customers.length,
-      orders: orders.length,
-      reviews: snapshot.reviews?.length ?? 0,
-    },
-    distributions: {
-      productTypes: countsBy(products, 'type'),
-      productStatuses: countsBy(products, 'status'),
-      orderStatuses: countsBy(orders, 'status'),
-    },
-    references: {
-      missingCategoryParents,
-      missingProductCategoryRefs,
-      missingOrderProductIds,
-      missingOrderCustomerIds,
-      variationParentIssues,
-    },
+    file: kind + '.jsonl',
+    count,
+    bytes,
+    sha256: hash.digest('hex'),
   };
 }
 
-async function mapBounded(items, concurrency, mapper) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  async function worker() {
-    while (true) {
-      const index = cursor;
-      cursor += 1;
-      if (index >= items.length) return;
-      results[index] = await mapper(items[index], index);
-    }
-  }
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, Math.max(1, items.length)) }, worker),
-  );
-  return results;
-}
+async function captureVariations({
+  client,
+  parentIds,
+  outputDirectory,
+  concurrency,
+  maxPages,
+  onRow,
+  progress,
+}) {
+  const kind = 'variations';
+  const finalPath = resolve(outputDirectory, kind + '.jsonl');
+  const partialPath = finalPath + '.partial';
+  await fs.writeFile(partialPath, '', 'utf8');
+  const handle = await fs.open(partialPath, 'a');
+  const hash = createHash('sha256');
+  const seen = new Set();
+  let count = 0;
+  let bytes = 0;
 
-async function captureSnapshot(client, include, maxPages) {
-  const snapshot = {};
-  for (const kind of ['categories', 'products', 'customers', 'orders', 'reviews']) {
-    if (!include.includes(kind)) continue;
-    const extra = kind === 'orders' ? { status: 'any' } : {};
-    snapshot[kind] = await client.paged(ENDPOINTS[kind], extra, maxPages);
-  }
-
-  if (include.includes('variations')) {
-    const variableProducts = snapshot.products.filter((product) => product.type === 'variable');
-    const groups = await mapBounded(variableProducts, 4, async (product) => {
-      const rows = await client.paged(
-        '/wp-json/wc/v3/products/' + idOf(product) + '/variations',
+  async function oneParent(parentId) {
+    const rows = [];
+    const first = await client.page(
+      '/wp-json/wc/v3/products/' + parentId + '/variations',
+      1,
+      {},
+      maxPages,
+    );
+    rows.push(...first.rows);
+    for (let page = 2; page <= first.totalPages; page += 1) {
+      const result = await client.page(
+        '/wp-json/wc/v3/products/' + parentId + '/variations',
+        page,
         {},
         maxPages,
       );
-      return rows.map((row) => ({ ...row, parent_id: idOf(product) }));
-    });
-    snapshot.variations = groups.flat().sort(compareIds);
+      if (result.total !== first.total || result.totalPages !== first.totalPages)
+        throw new Error('Variations changed during capture for Product ' + parentId + '.');
+      rows.push(...result.rows);
+    }
+    if (rows.length !== first.total)
+      throw new Error('Variation count mismatch for Product ' + parentId + '.');
+    return rows.map((row) => ({ ...row, parent_id: parentId }));
   }
-  return snapshot;
+
+  try {
+    for (let start = 0; start < parentIds.length; start += concurrency) {
+      const parents = parentIds.slice(start, start + concurrency);
+      const groups = await Promise.all(parents.map(oneParent));
+      for (const group of groups) {
+        group.sort((a, b) => idOf(a) - idOf(b));
+        for (const row of group) {
+          const id = idOf(row);
+          if (seen.has(id)) throw new Error('Duplicate WooCommerce Variation id ' + id + '.');
+          seen.add(id);
+          onRow?.(row);
+          const line = JSON.stringify(row) + '\n';
+          hash.update(line);
+          bytes += Buffer.byteLength(line);
+          count += 1;
+          await handle.write(line);
+        }
+      }
+      progress(kind, Math.min(start + parents.length, parentIds.length), parentIds.length, null);
+    }
+  } finally {
+    await handle.close();
+  }
+
+  await fs.rename(partialPath, finalPath);
+  return {
+    file: kind + '.jsonl',
+    count,
+    bytes,
+    sha256: hash.digest('hex'),
+  };
 }
 
 export async function captureWooCommerceSnapshot(options) {
@@ -300,97 +342,207 @@ export async function captureWooCommerceSnapshot(options) {
     consumerSecret,
     outputDirectory,
     include = DEFAULT_INCLUDE,
+    concurrency = 8,
     maxPages = 10_000,
     allowHttp = false,
     fetchImpl = fetch,
     capturedAt = new Date().toISOString(),
+    progress = () => {},
   } = options;
 
-  const client =
-    fetchImpl === fetch
-      ? {
-          ...createWooClient({ origin, consumerKey, consumerSecret, allowHttp }),
-          paged: async (path, extra, pages) => {
-            const rows = [];
-            let page = 1;
-            let totalPages = 1;
-            do {
-              const url = new URL(path, normalizeOrigin(origin, allowHttp));
-              for (const [key, value] of Object.entries({
-                per_page: 100,
-                page,
-                orderby: 'id',
-                order: 'asc',
-                ...extra,
-              })) {
-                if (value !== undefined && value !== null && value !== '')
-                  url.searchParams.set(key, String(value));
-              }
-              const response = await fetchWithRetry(url, {
-                headers: {
-                  accept: 'application/json',
-                  authorization: basicAuthHeader(consumerKey, consumerSecret),
-                  'user-agent': 'DaromarketMigration/1.0',
-                },
-              });
-              if (!response.ok)
-                throw new Error(
-                  'WooCommerce source HTTP ' + response.status + ' for ' + url.pathname,
-                );
-              const body = await response.json();
-              if (!Array.isArray(body))
-                throw new Error(
-                  'WooCommerce source returned a non-array payload for ' + url.pathname,
-                );
-              rows.push(...body);
-              const raw = response.headers.get('x-wp-totalpages');
-              totalPages = raw ? safeInteger(raw, 'WooCommerce pagination') : page;
-              if (totalPages > pages)
-                throw new Error('WooCommerce source pagination exceeds --max-pages.');
-              page += 1;
-            } while (page <= totalPages);
-            const seen = new Set();
-            for (const row of rows) {
-              const id = idOf(row);
-              if (seen.has(id))
-                throw new Error('Duplicate WooCommerce resource id ' + id + ' at ' + path);
-              seen.add(id);
-            }
-            return rows.sort(compareIds);
-          },
-        }
-      : createWooClient({ origin, consumerKey, consumerSecret, allowHttp, fetchImpl });
-
-  const snapshot = await captureSnapshot(client, parseInclude(include.join(',')), maxPages);
-  const reconciliation = buildReconciliation(snapshot);
+  const selected = parseInclude(Array.isArray(include) ? include.join(',') : include);
+  const client = createWooClient({
+    origin,
+    consumerKey,
+    consumerSecret,
+    allowHttp,
+    fetchImpl,
+  });
   const output = resolve(outputDirectory);
   await fs.mkdir(output, { recursive: true });
 
+  const categoryIds = new Set();
+  const categoryParents = [];
+  const productIds = new Set();
+  const variableProductIds = [];
+  const customerIds = new Set();
+  const variationIds = new Set();
+  const missingProductCategoryRefs = [];
+  const missingOrderProductIds = new Set();
+  const missingOrderCustomerIds = new Set();
+  const productTypes = new Map();
+  const productStatuses = new Map();
+  const orderStatuses = new Map();
   const files = {};
-  for (const kind of DEFAULT_INCLUDE) {
-    if (!(kind in snapshot)) continue;
-    const file = kind + '.jsonl';
-    files[kind] = { file, ...(await writeJsonLines(resolve(output, file), snapshot[kind])) };
+
+  if (selected.includes('categories')) {
+    files.categories = await capturePagedResource({
+      client,
+      kind: 'categories',
+      path: ENDPOINTS.categories,
+      outputDirectory: output,
+      concurrency,
+      maxPages,
+      progress,
+      onRow(row) {
+        const id = idOf(row);
+        categoryIds.add(id);
+        categoryParents.push({ id, parentId: Number(row.parent) || 0 });
+      },
+    });
   }
 
+  if (selected.includes('products')) {
+    files.products = await capturePagedResource({
+      client,
+      kind: 'products',
+      path: ENDPOINTS.products,
+      extra: { before: capturedAt },
+      outputDirectory: output,
+      concurrency,
+      maxPages,
+      progress,
+      onRow(row) {
+        const id = idOf(row);
+        productIds.add(id);
+        increment(productTypes, row.type);
+        increment(productStatuses, row.status);
+        if (row.type === 'variable') variableProductIds.push(id);
+        if (selected.includes('categories')) {
+          for (const category of Array.isArray(row.categories) ? row.categories : []) {
+            const categoryId = Number(category?.id);
+            if (categoryId > 0 && !categoryIds.has(categoryId))
+              missingProductCategoryRefs.push({ productId: id, categoryId });
+          }
+        }
+      },
+    });
+  }
+
+  if (selected.includes('variations')) {
+    variableProductIds.sort((a, b) => a - b);
+    files.variations = await captureVariations({
+      client,
+      parentIds: variableProductIds,
+      outputDirectory: output,
+      concurrency: Math.min(concurrency, 8),
+      maxPages,
+      progress,
+      onRow(row) {
+        const id = idOf(row);
+        variationIds.add(id);
+        if (!productIds.has(Number(row.parent_id)))
+          throw new Error('Variation ' + id + ' has an unknown Product parent.');
+      },
+    });
+  }
+
+  if (selected.includes('customers')) {
+    files.customers = await capturePagedResource({
+      client,
+      kind: 'customers',
+      path: ENDPOINTS.customers,
+      extra: { before: capturedAt, _fields: CUSTOMER_FIELDS },
+      outputDirectory: output,
+      concurrency: Math.min(concurrency * 2, 16),
+      maxPages,
+      progress,
+      onRow(row) {
+        customerIds.add(idOf(row));
+      },
+    });
+  }
+
+  if (selected.includes('orders')) {
+    files.orders = await capturePagedResource({
+      client,
+      kind: 'orders',
+      path: ENDPOINTS.orders,
+      extra: { status: 'any', before: capturedAt },
+      outputDirectory: output,
+      concurrency,
+      maxPages,
+      progress,
+      onRow(order) {
+        increment(orderStatuses, order.status);
+        const customerId = Number(order.customer_id);
+        if (selected.includes('customers') && customerId > 0 && !customerIds.has(customerId))
+          missingOrderCustomerIds.add(customerId);
+        if (selected.includes('products')) {
+          for (const line of Array.isArray(order.line_items) ? order.line_items : []) {
+            const productId = Number(line?.product_id);
+            if (productId > 0 && !productIds.has(productId)) missingOrderProductIds.add(productId);
+          }
+        }
+      },
+    });
+  }
+
+  if (selected.includes('reviews')) {
+    files.reviews = await capturePagedResource({
+      client,
+      kind: 'reviews',
+      path: ENDPOINTS.reviews,
+      extra: { before: capturedAt },
+      outputDirectory: output,
+      concurrency,
+      maxPages,
+      progress,
+    });
+  }
+
+  const missingCategoryParents = selected.includes('categories')
+    ? categoryParents
+        .filter((item) => item.parentId > 0 && !categoryIds.has(item.parentId))
+        .sort((a, b) => a.id - b.id)
+    : [];
+
   const manifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     sourceKind: 'legacy_woocommerce',
-    sourceOrigin: normalizeOrigin(origin, allowHttp),
+    sourceOrigin: client.origin,
     capturedAt,
+    completedAt: new Date().toISOString(),
     mode: 'read_only_snapshot',
     credentialTransport: 'http_basic_authorization_header',
-    containsPersonalData: Boolean(snapshot.customers || snapshot.orders),
-    include: parseInclude(include.join(',')),
+    containsPersonalData: selected.includes('customers') || selected.includes('orders'),
+    include: selected,
+    capture: { concurrency, maxPages },
     files,
-    reconciliation,
+    reconciliation: {
+      counts: Object.fromEntries(
+        DEFAULT_INCLUDE.filter((kind) => files[kind]).map((kind) => [kind, files[kind].count]),
+      ),
+      distributions: {
+        productTypes: sortedObject(productTypes),
+        productStatuses: sortedObject(productStatuses),
+        orderStatuses: sortedObject(orderStatuses),
+      },
+      references: {
+        missingCategoryParents,
+        missingProductCategoryRefs,
+        missingOrderProductIds: [...missingOrderProductIds].sort((a, b) => a - b),
+        missingOrderCustomerIds: [...missingOrderCustomerIds].sort((a, b) => a - b),
+      },
+      identitySets: {
+        currentProductIds: productIds.size,
+        currentVariationIds: variationIds.size,
+        currentCustomerIds: customerIds.size,
+      },
+    },
   };
+
   await fs.writeFile(
     resolve(output, 'manifest.json'),
     JSON.stringify(manifest, null, 2) + '\n',
     'utf8',
   );
   return manifest;
+}
+
+function consoleProgress(kind, current, total, sourceTotal) {
+  const suffix = sourceTotal === null ? '' : ' rows=' + sourceTotal;
+  process.stderr.write('[' + kind + '] ' + current + '/' + total + suffix + '\n');
 }
 
 export async function run() {
@@ -407,9 +559,10 @@ export async function run() {
         'Options:',
         '  --output <dir>       default .local/migration/woocommerce/<timestamp>',
         '  --include <csv>      categories,products,variations,customers,orders,reviews',
+        '  --concurrency <n>    default 8; allowed 1..16',
         '  --max-pages <n>      default 10000',
         '',
-        'The command never mutates WooCommerce or the Daromarket database.',
+        'The command performs GET requests only and never mutates WooCommerce or the Daromarket database.',
         '',
       ].join('\n'),
     );
@@ -420,8 +573,8 @@ export async function run() {
   const output =
     arg('--output') ?? '.local/migration/woocommerce/' + capturedAt.replace(/[:.]/g, '-');
   const include = parseInclude(arg('--include', DEFAULT_INCLUDE.join(',')));
-  const maxPages = safeInteger(arg('--max-pages', '10000'), '--max-pages');
-  if (maxPages < 1) throw new Error('--max-pages must be at least 1.');
+  const concurrency = boundedInteger(arg('--concurrency', '8'), '--concurrency', 1, 16);
+  const maxPages = boundedInteger(arg('--max-pages', '10000'), '--max-pages', 1, 100_000);
 
   const manifest = await captureWooCommerceSnapshot({
     origin: process.env.DARO_WC_ORIGIN,
@@ -429,8 +582,10 @@ export async function run() {
     consumerSecret: process.env.DARO_WC_CONSUMER_SECRET,
     outputDirectory: output,
     include,
+    concurrency,
     maxPages,
     capturedAt,
+    progress: consoleProgress,
   });
 
   process.stdout.write(

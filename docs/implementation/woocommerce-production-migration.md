@@ -33,11 +33,11 @@ Required environment:
 
 ```
 DARO_WC_ORIGIN=https://daromarket.com
-DARO_WC_CONSUMER_KEY=<temporary read-only key>
-DARO_WC_CONSUMER_SECRET=<temporary read-only secret>
+DARO_WC_CONSUMER_KEY=<temporary migration key>
+DARO_WC_CONSUMER_SECRET=<temporary migration secret>
 ```
 
-The key must be a dedicated temporary **Read** credential created for migration and revoked after the migration/cutover evidence has been retained. Credentials are sent only in the HTTP `Authorization` header; they are never put in URLs, manifests or Git.
+Use the least-privilege credential WooCommerce actually exposes. On the current site the REST API UI does not offer a Read-only option, so a dedicated temporary **Read/Write** key is used; this migration command itself performs GET requests only. Revoke the key after the migration/cutover evidence has been retained. Credentials are sent only in the HTTP `Authorization` header; they are never put in URLs, manifests or Git.
 
 The command writes only below `.local/migration/woocommerce/<timestamp>` by default. `.local/` is ignored by Git and the snapshot can contain Customer/Order personal data, so operators must treat the directory as restricted migration evidence.
 
@@ -50,7 +50,9 @@ Captured resources:
 - all Orders across statuses;
 - Product Reviews.
 
-Each resource is stored as deterministic ID-sorted JSONL with byte count and SHA-256 in `manifest.json`. The manifest records only the source origin, capture time, counts/hashes and reconciliation summaries, not credentials.
+The authenticated source is requested with `context=edit`. Products, Customers, Orders and Reviews are bounded by the snapshot `capturedAt` timestamp where the WooCommerce endpoint supports `before`, so new records created while a discovery snapshot is running do not destabilize pagination. Customer extraction intentionally projects the migration-relevant profile, billing/shipping and `meta_data` fields instead of retaining unrelated REST payload fields.
+
+Resources are streamed to deterministic ID-ordered JSONL rather than accumulated in process memory. Each completed file records byte count and SHA-256 in `manifest.json`; partial files keep a `.partial` suffix and are never represented as complete evidence. The manifest records only the source origin, capture time, counts/hashes and reconciliation summaries, not credentials.
 
 ## Reconciliation behavior
 
