@@ -39,6 +39,7 @@ const commerceRoutes = [
   '/notifications',
   '/customers',
   '/customers/:id',
+  '/shipments',
   '/shipping',
   '/payments',
   '/payments/:id',
