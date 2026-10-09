@@ -292,6 +292,52 @@ export class TapinClient {
     return this.locationTree();
   }
 
+  /** Tipax V4 city PKs are NOT interchangeable with postal V2 city codes. */
+  async getTipaxCities(): Promise<
+    ReadonlyArray<{
+      pk: number;
+      provincePk: number;
+      title: string;
+      provinceTitle: string;
+      available: boolean;
+    }>
+  > {
+    const entries = await this.postV4<unknown>('location/public/all/city/filter/', {
+      shop_id: this.config.shopId,
+    });
+    if (
+      !entries ||
+      typeof entries !== 'object' ||
+      !Array.isArray((entries as Record<string, unknown>)['cities'])
+    )
+      throw new TapinError('InvalidResponse');
+    return ((entries as Record<string, unknown>)['cities'] as unknown[]).map((item) => {
+      if (!item || typeof item !== 'object') throw new TapinError('InvalidResponse');
+      const row = item as Record<string, unknown>;
+      const pk = safeInteger(row['pk']);
+      const provincePk = safeInteger(row['province_pk']);
+      if (
+        pk <= 0 ||
+        provincePk <= 0 ||
+        typeof row['title'] !== 'string' ||
+        typeof row['province_title'] !== 'string'
+      )
+        throw new TapinError('InvalidResponse');
+      const service = row['tipax'];
+      return {
+        pk,
+        provincePk,
+        title: row['title'],
+        provinceTitle: row['province_title'],
+        available: !!(
+          service &&
+          typeof service === 'object' &&
+          (service as Record<string, unknown>)['is_available'] === true
+        ),
+      };
+    });
+  }
+
   async resolveLocation(
     provinceName: string,
     cityName: string,

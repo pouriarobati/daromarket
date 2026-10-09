@@ -55,6 +55,7 @@ export function CheckoutSummary({ id }: { id: string }) {
   }
 
   async function load() {
+    setError('');
     if (await recoverOrder()) return;
     const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id) + '/', {
       cache: 'no-store',
@@ -77,8 +78,44 @@ export function CheckoutSummary({ id }: { id: string }) {
         '/api/checkout/' + encodeURIComponent(id) + '/shipping-options/',
         { cache: 'no-store' },
       );
-      if (!optionResponse.ok) throw new Error('shipping-options');
-      setOptions(((await optionResponse.json()) as ShippingPage).items);
+      if (!optionResponse.ok) {
+        const problem: unknown = await optionResponse.json().catch(() => null);
+        const reason =
+          problem &&
+          typeof problem === 'object' &&
+          'meta' in problem &&
+          problem.meta &&
+          typeof problem.meta === 'object' &&
+          'reasonCode' in problem.meta
+            ? problem.meta.reasonCode
+            : null;
+        const messages: Record<string, string> = {
+          ShippingProductWeightMissing:
+            'وزن ارسال یک یا چند محصول ثبت نشده است؛ امکان استعلام هزینه ارسال وجود ندارد. لطفاً با پشتیبانی تماس بگیرید.',
+          ShippingPostalCodeRequired:
+            'اطلاعات نشانی یا کد پستی برای محاسبه هزینه ارسال کافی نیست. لطفاً اطلاعات تحویل را بررسی کنید.',
+          ShippingCoordinatesRequired:
+            'برای ارسال با تیپاکس باید موقعیت مکانی گیرنده در نشانی تحویل ثبت شود.',
+          ShippingDestinationUnsupported:
+            'در حال حاضر سرویس ارسال انتخاب‌شده این شهر را پوشش نمی‌دهد. لطفاً نشانی یا روش ارسال را تغییر دهید.',
+        };
+        if (optionResponse.status === 409 && typeof reason === 'string' && messages[reason]) {
+          setOptions([]);
+          setError(messages[reason]);
+          return;
+        }
+        if (optionResponse.status === 503) {
+          setOptions([]);
+          setError(
+            'استعلام هزینه ارسال موقتاً در دسترس نیست. لطفاً چند دقیقه دیگر دوباره تلاش کنید.',
+          );
+          return;
+        }
+        throw new Error('shipping-options');
+      }
+      const options = ((await optionResponse.json()) as ShippingPage).items;
+      setOptions(options);
+      if (!options.length) setError('برای این سبد و نشانی، روش ارسال قابل‌استفاده‌ای پیدا نشد.');
     } else setOptions([]);
   }
 
@@ -185,9 +222,7 @@ export function CheckoutSummary({ id }: { id: string }) {
             type="button"
             disabled={busy}
             onClick={() =>
-              void load()
-                .then(() => setError(''))
-                .catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
+              void load().catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
             }
           >
             بررسی دوباره اطلاعات

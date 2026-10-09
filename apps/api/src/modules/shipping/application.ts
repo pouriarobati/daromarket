@@ -722,9 +722,10 @@ type PreparedOptions = {
   icons: Map<string, Schemas['MediaView']>;
   receiver: TapinReceiver | null;
   providerLocation: { provinceCode: number; cityCode: number } | null;
+  tipaxLocation: { provinceCode: number; cityCode: number } | null;
   products: TapinProduct[] | null;
   coordinates: { latitude: number; longitude: number } | null;
-  providerIssue: 'address' | 'coordinates' | 'weight' | null;
+  providerIssue: 'address' | 'coordinates' | 'weight' | 'unsupported' | null;
 };
 
 export type ResolvedShippingOption = {
@@ -751,6 +752,7 @@ export async function prepareOptions(
       icons,
       receiver: null,
       providerLocation: null,
+      tipaxLocation: null,
       products: null,
       coordinates: null,
       providerIssue: null,
@@ -766,8 +768,17 @@ export async function prepareOptions(
     where a.id=${attemptId}
   `.execute(tx)
     ).rows[0] ?? null;
+  const tipaxLocation =
+    (
+      await sql<{ province_code: number; city_code: number }>`
+      select m.provider_province_pk province_code,m.provider_city_pk city_code
+      from checkout_attempt a
+      join tipax_geo_city_map m on m.city_id=a.city_id
+      where a.id=${attemptId}
+    `.execute(tx)
+    ).rows[0] ?? null;
   let receiver: TapinReceiver | null = null;
-  let providerIssue: PreparedOptions['providerIssue'] = providerLocation ? null : 'address';
+  let providerIssue: PreparedOptions['providerIssue'] = null;
   try {
     if (!attempt.guestName || !attempt.phone) throw new Error('recipient');
     receiver = tapinReceiver({
@@ -813,6 +824,9 @@ export async function prepareOptions(
     providerLocation: providerLocation
       ? { provinceCode: providerLocation.province_code, cityCode: providerLocation.city_code }
       : null,
+    tipaxLocation: tipaxLocation
+      ? { provinceCode: tipaxLocation.province_code, cityCode: tipaxLocation.city_code }
+      : null,
     products,
     coordinates:
       attempt.address.latitude !== null && attempt.address.longitude !== null
@@ -840,13 +854,17 @@ export async function quotePreparedOptions(
       });
       continue;
     }
-    if (!tapin || !prepared.receiver || !prepared.products || !prepared.providerLocation) {
+    if (!tapin || !prepared.receiver || !prepared.products) {
       providerUnavailable ||= !tapin;
       continue;
     }
     try {
       if (row.provider_code !== 'tapin') continue;
       if (row.provider_service_code === 'post') {
+        if (!prepared.providerLocation) {
+          prepared.providerIssue = prepared.providerIssue ?? 'unsupported';
+          continue;
+        }
         const config = postMethodConfig(row);
         const quote = await tapin.checkPrice({
           receiver: prepared.receiver,
@@ -877,6 +895,10 @@ export async function quotePreparedOptions(
         continue;
       }
       if (row.provider_service_code === 'tipax') {
+        if (!prepared.tipaxLocation) {
+          prepared.providerIssue = prepared.providerIssue ?? 'unsupported';
+          continue;
+        }
         if (!prepared.coordinates) {
           prepared.providerIssue = prepared.providerIssue ?? 'coordinates';
           continue;
@@ -885,8 +907,8 @@ export async function quotePreparedOptions(
         const quote = await tapin.checkTipaxPrice({
           method: config,
           products: prepared.products,
-          provinceCode: prepared.providerLocation.provinceCode,
-          cityCode: prepared.providerLocation.cityCode,
+          provinceCode: prepared.tipaxLocation.provinceCode,
+          cityCode: prepared.tipaxLocation.cityCode,
         });
         result.push({
           option: optionView(row, prepared.subtotalIrr, icon, quote.totalPriceIrr),
@@ -895,8 +917,8 @@ export async function quotePreparedOptions(
             code: 'tapin',
             serviceCode: 'tipax',
             costIrr: quote.totalPriceIrr,
-            provinceCode: prepared.providerLocation.provinceCode,
-            cityCode: prepared.providerLocation.cityCode,
+            provinceCode: prepared.tipaxLocation.provinceCode,
+            cityCode: prepared.tipaxLocation.cityCode,
             metadata: {
               ...config,
               latitude: prepared.coordinates.latitude,
@@ -918,7 +940,9 @@ export async function quotePreparedOptions(
           ? 'ShippingPostalCodeRequired'
           : prepared.providerIssue === 'coordinates'
             ? 'ShippingCoordinatesRequired'
-            : 'ShippingProductWeightMissing',
+            : prepared.providerIssue === 'unsupported'
+              ? 'ShippingDestinationUnsupported'
+              : 'ShippingProductWeightMissing',
     });
   return result;
 }
