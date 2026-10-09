@@ -22,3 +22,12 @@ export function parcelWeightGrams(
   }
   return total;
 }
+
+/** Tapin V2 sums individual product weights; package_weight is tare only. */
+export function tapinPackageTareGrams(
+  products: readonly TapinProduct[],
+  packagingWeightG: number,
+): number {
+  parcelWeightGrams(products, packagingWeightG);
+  return packagingWeightG;
+}

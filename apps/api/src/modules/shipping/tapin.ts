@@ -1,4 +1,4 @@
-import { parcelWeightGrams } from './tapin-weight.js';
+import { parcelWeightGrams, tapinPackageTareGrams } from './tapin-weight.js';
 
 type TapinEnvelope<T> = {
   returns?: { status?: number; message?: string };
@@ -396,7 +396,7 @@ export class TapinClient {
       postal_code: input.receiver.postalCode,
       pay_type: input.method.payType,
       order_type: input.method.orderType,
-      package_weight: parcelWeightGrams(input.products, input.method.packageWeightG),
+      package_weight: tapinPackageTareGrams(input.products, input.method.packageWeightG),
       box_id: input.method.boxId,
       kiosk_id: input.method.kioskId,
       products: input.products.map((product) => ({
@@ -563,7 +563,7 @@ export class TapinClient {
       box_id: input.method.boxId,
       kiosk_id: input.method.kioskId,
       pre_paid_price: 0,
-      package_weight: parcelWeightGrams(input.products, input.method.packageWeightG),
+      package_weight: tapinPackageTareGrams(input.products, input.method.packageWeightG),
       manual_id: input.manualId,
       has_insurance: false,
       content_type: input.method.contentType,

@@ -49,6 +49,11 @@ await test('Tapin price quote resolves provider location codes and sends product
     assert.equal(body['province_code'], 1);
     assert.equal(body['city_code'], 11);
     assert.equal(body['postal_code'], '1234567890');
+    assert.equal(
+      body['package_weight'],
+      10,
+      'Tapin V2 must receive packaging tare, not product weights twice',
+    );
     assert.deepEqual(body['products'], [
       {
         count: 2,
