@@ -547,7 +547,7 @@ try {
   await page.getByLabel('کد ۶ رقمی', { exact: true }).fill(developmentCode);
   await page.getByRole('button', { name: 'ورود', exact: true }).click();
   await page
-    .getByRole('heading', { name: 'حساب کاربری', exact: true })
+    .getByRole('heading', { name: 'حساب کاربری من', exact: true })
     .waitFor({ timeout: 12000 })
     .catch(async () => {
       const headings = await page.getByRole('heading').allTextContents();
@@ -623,7 +623,7 @@ try {
   await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
 
   await page.goto(storefrontOrigin + '/account');
-  await page.getByRole('heading', { name: 'حساب کاربری', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'حساب کاربری من', exact: true }).waitFor();
   await page.getByText('سفارش ' + lostOrder.orderNumber, { exact: true }).waitFor();
   await page.getByText(/پرداخت‌نشده/).waitFor();
 

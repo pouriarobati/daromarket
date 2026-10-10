@@ -6,6 +6,7 @@ import type { TransactionContext } from '../../foundation/transaction.js';
 import { normalizeIranMobile, normalizeOtpCode } from '../../foundation/locale-input.js';
 import { hash, opaque, same } from '../identity/crypto.js';
 import * as geo from '../geo/application.js';
+import { queueContactSync } from '../customer/niksms-directory.js';
 
 const challengeTtlMinutes = 5;
 const sessionAbsoluteDays = 30;
@@ -230,6 +231,7 @@ export async function verifyOtpChallenge(
     )
   `.execute(tx);
   const row = await loadAccount(tx, principalId);
+  await queueContactSync(tx, principalId);
   return { ok: true, account: row, token };
 }
 
@@ -403,6 +405,7 @@ export async function updateAccount(
       version=version+1,updated_at=now()
     where principal_id=${customerId}
   `.execute(tx);
+  await queueContactSync(tx, customerId);
   return loadAccount(tx, customerId);
 }
 

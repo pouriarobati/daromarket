@@ -5,16 +5,23 @@ import { ZibalGateway, ZibalPaymentError } from './zibal.js';
 const uuid = 'a2c741a2-51fd-4e2b-81c2-60df8fe857ef';
 function provider(payload: unknown) {
   const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
-  const fetchImpl = (async (url: string, init: RequestInit) => {
-    requests.push({ url, body: JSON.parse(String(init.body)) });
-    return new Response(JSON.stringify(payload), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  }) as typeof fetch;
+  const fetchImpl: typeof fetch = (url, init) => {
+    if (typeof init?.body !== 'string') throw new Error('Expected JSON body');
+    const parsed: unknown = JSON.parse(init.body);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      throw new Error('Expected JSON object');
+    const endpoint = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
+    requests.push({ url: endpoint, body: parsed as Record<string, unknown> });
+    return Promise.resolve(
+      new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+  };
   return { gateway: new ZibalGateway({ merchant: 'testMerchant', fetchImpl }), requests };
 }
-test('start sends IRR integer and trusted callback to pinned provider endpoint', async () => {
+await test('start sends IRR integer and trusted callback to pinned provider endpoint', async () => {
   const { gateway, requests } = provider({
     result: 100,
     trackId: 123456789012,
@@ -32,7 +39,7 @@ test('start sends IRR integer and trusted callback to pinned provider endpoint',
   assert.equal(requests[0]?.body.merchant, 'testMerchant');
   assert.equal(requests[0]?.body.orderId, uuid);
 });
-test('verify independently checks provider status and the exact expected IRR amount', async () => {
+await test('verify independently checks provider status and the exact expected IRR amount', async () => {
   const { gateway, requests } = provider({ result: 100, status: 1, amount: 250000 });
   const outcome = await gateway.verify({
     providerReference: '123456789012',
@@ -44,7 +51,7 @@ test('verify independently checks provider status and the exact expected IRR amo
   assert.equal(requests[0]?.url, 'https://gateway.zibal.ir/v1/verify');
   assert.equal(requests[0]?.body.trackId, 123456789012);
 });
-test('provider rejection, amount mismatch and missing payment are never captured', async () => {
+await test('provider rejection, amount mismatch and missing payment are never captured', async () => {
   for (const payload of [
     { result: 202, status: 2, amount: 250000 },
     { result: 100, status: 0, amount: 250000 },
@@ -58,7 +65,7 @@ test('provider rejection, amount mismatch and missing payment are never captured
     );
   }
 });
-test('rejects malformed or unsafe payment initiation parameters', async () => {
+await test('rejects malformed or unsafe payment initiation parameters', async () => {
   const { gateway, requests } = provider({ result: 100, trackId: 123456789012 });
   for (const amountIrr of ['0', '-1', '1.5', '01000', '9007199254740992']) {
     await assert.rejects(
@@ -80,7 +87,7 @@ test('rejects malformed or unsafe payment initiation parameters', async () => {
   );
   assert.equal(requests.length, 0);
 });
-test('provider request may be HTTP 200 but result !=100 is a failure', async () => {
+await test('provider request may be HTTP 200 but result !=100 is a failure', async () => {
   const { gateway } = provider({ result: 103, message: 'authentication error' });
   await assert.rejects(
     gateway.request({
