@@ -5,7 +5,7 @@ export async function up(db) {
     .raw(
       `CREATE TABLE niksms_contact_sync (
     customer_id uuid PRIMARY KEY REFERENCES customer_profile(principal_id),
-    state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','leased','synced','waiting_profile','waiting_consent','failed')),
+    state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','leased','synced','waiting_profile','failed')),
     revision bigint NOT NULL DEFAULT 1,
     attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 6),
     next_attempt_at timestamptz NOT NULL DEFAULT now(),
