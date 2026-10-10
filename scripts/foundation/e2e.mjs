@@ -464,7 +464,8 @@ try {
   await editProductForm.getByRole('button', { name: 'ذخیره اطلاعات اصلی', exact: true }).click();
   await editProductForm.getByRole('status').filter({ hasText: 'ذخیره شد' }).waitFor();
   const inactiveApi = await fetch(
-    'http://localhost:3100/api/v1/storefront/products/' +
+    apiLoopbackOrigin +
+      '/api/v1/storefront/products/' +
       new URL(adminProductUrl).pathname.split('/').at(-1),
   );
   assert.equal(inactiveApi.status, 404, 'inactive Product must be denied by the authoritative API');

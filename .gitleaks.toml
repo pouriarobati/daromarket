@@ -23,3 +23,10 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 commits = ["30c0f33ad2bbabc1ba5ee656a17d50bf8356acd4"]
 paths = ['''^docs/architecture/security-architecture\.md$''']
+
+[[allowlists]]
+description = "Historical WooCommerce snapshot SHA-256 identity: not an API credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["e6633d8da374f05f79fdc6aaf3b8d101a6d5a198"]
+paths = ['''^docs/implementation/woocommerce-staging-import\.md$''']
