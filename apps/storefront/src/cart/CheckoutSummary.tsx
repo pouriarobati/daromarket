@@ -29,13 +29,20 @@ function quoteStatus(status: Attempt['quote']['status']): string {
   return status;
 }
 
-export function CheckoutSummary({ id }: { id: string }) {
+export function CheckoutSummary({
+  id,
+  zibalAvailable = false,
+}: {
+  id: string;
+  zibalAvailable?: boolean;
+}) {
   const [attempt, setAttempt] = useState<Attempt>();
   const [options, setOptions] = useState<ShippingOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState<OrderResult | OrderRecovery>();
   const orderKeys = useRef(new Map<string, string>());
+  const paymentKey = useRef<string | null>(null);
 
   async function recoverOrder(): Promise<boolean> {
     const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
@@ -121,6 +128,38 @@ export function CheckoutSummary({ id }: { id: string }) {
     } else setOptions([]);
   }
 
+  async function payZibal() {
+    if (!order || order.paymentStatus === 'paid') return;
+    setBusy(true);
+    setError('');
+    try {
+      if (!paymentKey.current) paymentKey.current = crypto.randomUUID() + crypto.randomUUID();
+      const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/zibal/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': paymentKey.current,
+        },
+        body: '{}',
+      });
+      if (!response.ok) throw new Error('zibal-start');
+      const body = (await response.json()) as { redirectUrl?: string };
+      const paymentUrl = new URL(body.redirectUrl ?? '');
+      if (
+        paymentUrl.protocol !== 'https:' ||
+        paymentUrl.origin !== 'https://gateway.zibal.ir' ||
+        !/^\/start\/[1-9][0-9]{0,17}$/.test(paymentUrl.pathname)
+      )
+        throw new Error('invalid-zibal-redirect');
+      window.location.assign(paymentUrl.toString());
+    } catch {
+      setError(
+        'اتصال به درگاه زیبال انجام نشد. اگر درگاه هنوز فعال نیست، با پشتیبانی تماس بگیرید.',
+      );
+      setBusy(false);
+    }
+  }
+
   async function placeOrder() {
     if (!attempt || attempt.quote.status !== 'ready') return;
     setBusy(true);
@@ -185,6 +224,16 @@ export function CheckoutSummary({ id }: { id: string }) {
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          {zibalAvailable && order.paymentStatus !== 'paid' && (
+            <button
+              className="ui-button"
+              type="button"
+              disabled={busy}
+              onClick={() => void payZibal()}
+            >
+              {busy ? 'در حال اتصال به درگاه…' : 'پرداخت امن با زیبال'}
+            </button>
+          )}
           <button
             className="ui-button"
             type="button"

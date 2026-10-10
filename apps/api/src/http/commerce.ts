@@ -56,6 +56,7 @@ import { queueControlledTestSms } from '../modules/notification/sms-outbox.js';
 import * as smsProvider from '../modules/notification/kavenegar-templates.js';
 import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
+import { registerZibalPaymentRoutes } from './zibal-payment.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as shipping from '../modules/shipping/application.js';
@@ -2690,5 +2691,6 @@ export function registerCommerce(
         .send(r.bytes);
     },
   );
+  registerZibalPaymentRoutes(instance, db, config, security);
   return { close: () => media.close() };
 }

@@ -16,7 +16,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <StorefrontShell currentPath="/checkout">
-      <CheckoutSummary id={id.toLowerCase()} />
+      <CheckoutSummary
+        id={id.toLowerCase()}
+        zibalAvailable={process.env['DARO_STOREFRONT_ZIBAL_ENABLED'] === 'true'}
+      />
     </StorefrontShell>
   );
 }

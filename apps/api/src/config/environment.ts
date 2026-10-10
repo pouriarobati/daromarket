@@ -44,6 +44,12 @@ export interface BackendConfig {
     maxAttempts: number;
   };
   checkout: { taxBps: number };
+  zibal: {
+    enabled: boolean;
+    merchant?: string;
+    callbackUrl?: string;
+    timeoutMs: number;
+  };
   tapin: {
     enabled: boolean;
     baseUrl: string;
@@ -267,6 +273,45 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
 
+  const zibalEnabledRaw = env['DARO_ZIBAL_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(zibalEnabledRaw)) errors.push('DARO_ZIBAL_ENABLED');
+  const zibalEnabled = zibalEnabledRaw === 'true';
+  const zibalMerchant = env['DARO_ZIBAL_MERCHANT'];
+  const zibalCallbackUrl = env['DARO_ZIBAL_CALLBACK_URL'];
+  const zibalTimeoutMs = integer(
+    env['DARO_ZIBAL_TIMEOUT_MS'],
+    'DARO_ZIBAL_TIMEOUT_MS',
+    5000,
+    500,
+    15000,
+    errors,
+  );
+  if (zibalEnabled) {
+    if (
+      !zibalMerchant ||
+      !/^[A-Za-z0-9_-]{3,128}$/.test(zibalMerchant) ||
+      (environment === 'production' && zibalMerchant === 'zibal')
+    )
+      errors.push('DARO_ZIBAL_MERCHANT');
+    try {
+      if (!zibalCallbackUrl) throw new Error();
+      const callback = new URL(zibalCallbackUrl);
+      if (
+        callback.protocol !== 'https:' ||
+        callback.username ||
+        callback.password ||
+        callback.search ||
+        callback.hash ||
+        callback.pathname !== '/api/v1/payments/zibal/callback'
+      )
+        throw new Error();
+    } catch {
+      errors.push('DARO_ZIBAL_CALLBACK_URL');
+    }
+  } else if (zibalMerchant || zibalCallbackUrl) {
+    errors.push('DARO_ZIBAL_ENABLED');
+  }
+
   const tapinEnabledRaw = env['DARO_TAPIN_ENABLED'] ?? 'false';
   if (tapinEnabledRaw !== 'true' && tapinEnabledRaw !== 'false') errors.push('DARO_TAPIN_ENABLED');
   const tapinEnabled = tapinEnabledRaw === 'true';
@@ -353,6 +398,12 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       maxAttempts: smsMaxAttempts,
     }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
+    zibal: Object.freeze({
+      enabled: zibalEnabled,
+      ...(zibalMerchant ? { merchant: zibalMerchant } : {}),
+      ...(zibalCallbackUrl ? { callbackUrl: zibalCallbackUrl } : {}),
+      timeoutMs: zibalTimeoutMs,
+    }),
     tapin: Object.freeze({
       enabled: tapinEnabled,
       baseUrl: tapinBaseUrl + '/api/v2/public/',
