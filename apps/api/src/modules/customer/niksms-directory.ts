@@ -56,11 +56,12 @@ function isDirectoryMembers(value: unknown): value is readonly DirectoryMember[]
 export async function ensureDirectoryMember(
   directory: ContactDirectory,
   rawPhone: string,
-  rawName: string,
+  rawName: string | null | undefined,
 ): Promise<'existing' | 'created'> {
   const mobile = normalizeIranMobile(rawPhone);
-  const fullName = rawName.trim().replace(/\s+/g, ' ');
-  if (!fullName || fullName.length > 300) throw new Error('invalid_contact_name');
+  // NikSMS requires FullName: use the verified number if the customer has no name.
+  const fullName = rawName?.trim().replace(/\s+/g, ' ') || mobile;
+  if (fullName.length > 300) throw new Error('invalid_contact_name');
   const groups = await directory.listGroups();
   if (!isContactGroups(groups)) throw new Error('invalid_directory_response');
   const matches = groups.filter((group) => group.name.trim() === directoryName);
@@ -78,21 +79,29 @@ export async function ensureDirectoryMember(
   return 'created';
 }
 
-/** Enqueue atomically with successful OTP verification or profile update. */
+/** Best-effort enqueue. A missing migration or queue failure must not roll back OTP login. */
 export async function queueContactSync(tx: TransactionContext, customerId: string): Promise<void> {
-  await sql`
-    insert into niksms_contact_sync(customer_id) values(${customerId})
-    on conflict(customer_id) do update set
-      state='pending',revision=niksms_contact_sync.revision+1,attempts=0,
-      next_attempt_at=now(),lease_token=null,lease_until=null,last_error_code=null,updated_at=now()
-  `.execute(tx);
+  await sql`savepoint niksms_enqueue`.execute(tx);
+  try {
+    await sql`
+      insert into niksms_contact_sync(customer_id) values(${customerId})
+      on conflict(customer_id) do update set
+        state='pending',revision=niksms_contact_sync.revision+1,attempts=0,
+        next_attempt_at=now(),lease_token=null,lease_until=null,last_error_code=null,updated_at=now()
+    `.execute(tx);
+    await sql`release savepoint niksms_enqueue`.execute(tx);
+  } catch {
+    // A PostgreSQL statement error aborts its subtransaction, not the customer's login.
+    await sql`rollback to savepoint niksms_enqueue`.execute(tx);
+    await sql`release savepoint niksms_enqueue`.execute(tx);
+    console.warn('niksms_contact_sync_enqueue_failed');
+  }
 }
 
 type Claim = { customer_id: string; revision: string; lease_token: string };
 type Profile = {
   phone: string | null;
   display_name: string | null;
-  marketing_consent: boolean;
   status: string;
   principal_status: string;
 };
@@ -136,7 +145,7 @@ async function claimBatch(db: Database, limit: number): Promise<Claim[]> {
 async function finalize(
   db: Database,
   claim: Claim,
-  state: 'synced' | 'waiting_profile' | 'waiting_consent' | 'pending' | 'failed',
+  state: 'synced' | 'waiting_profile' | 'pending' | 'failed',
   errorCode: string | null,
 ): Promise<void> {
   await sql`
@@ -161,20 +170,15 @@ export async function dispatchDirectoryContacts(
     try {
       const profile = (
         await sql<Profile>`
-        select p.phone,p.display_name,p.marketing_consent,p.status,ip.status principal_status
+        select p.phone,p.display_name,p.status,ip.status principal_status
         from customer_profile p join identity_principal ip on ip.id=p.principal_id
         where p.principal_id=${claim.customer_id}
       `.execute(db)
       ).rows[0];
-      if (
-        !profile ||
-        profile.status !== 'active' ||
-        profile.principal_status !== 'active' ||
-        !profile.marketing_consent
-      ) {
-        await finalize(db, claim, 'waiting_consent', null);
-      } else if (!profile.phone || !profile.display_name?.trim()) {
-        await finalize(db, claim, 'waiting_profile', null);
+      if (!profile || profile.status !== 'active' || profile.principal_status !== 'active') {
+        await finalize(db, claim, 'failed', 'customer_inactive');
+      } else if (!profile.phone) {
+        await finalize(db, claim, 'waiting_profile', 'mobile_missing');
       } else {
         await ensureDirectoryMember(directory, profile.phone, profile.display_name);
         await finalize(db, claim, 'synced', null);
