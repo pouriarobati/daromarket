@@ -72,7 +72,12 @@ export async function ensureDirectoryMember(
   if (!isDirectoryMembers(members)) throw new Error('incomplete_directory_members');
   for (const member of members) {
     if (typeof member.mobile !== 'string') throw new Error('invalid_directory_member');
-    if (normalizeIranMobile(member.mobile) === mobile) return 'existing';
+    // Foreign or invalid provider contacts do not obstruct a verified Iranian number.
+    try {
+      if (normalizeIranMobile(member.mobile) === mobile) return 'existing';
+    } catch {
+      continue;
+    }
   }
   await directory.createMember(groupId, fullName ? { mobile, fullName } : { mobile });
   return 'created';
