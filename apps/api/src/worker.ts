@@ -294,7 +294,12 @@ export async function startWorker(
   let nikSmsRun: Promise<void> | null = null;
   const triggerNikSms = () => {
     if (!nikSmsDirectory || nikSmsRun || closing) return;
-    nikSmsRun = dispatchDirectoryContacts(database.db, nikSmsDirectory)
+    // Bound the batch so worst-case provider timeouts stay below the 90-second DB lease.
+    const safeBatchSize = Math.max(
+      1,
+      Math.min(8, Math.floor(40_000 / (3 * config.niksms.timeoutMs))),
+    );
+    nikSmsRun = dispatchDirectoryContacts(database.db, nikSmsDirectory, safeBatchSize)
       .then((count) => {
         telemetry.workerSweepHeartbeat.add(1, { sweep: 'niksms-contact-sync', outcome: 'success' });
         if (count)
