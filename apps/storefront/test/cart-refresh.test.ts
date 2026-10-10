@@ -40,3 +40,37 @@ await test('cart reads coalesce without creation and cannot overwrite newer muta
     publishCart(null);
   }
 });
+
+await test('stale checkout quote revalidation publishes the new authoritative cart without replaying a mutation', async () => {
+  const original = globalThis.fetch;
+  const makeCart = (version: string, subtotalIrr: string): components['schemas']['CartView'] => ({
+    id: 'checkout-cart',
+    version,
+    state: 'active',
+    items: [],
+    subtotalIrr,
+    quoteFingerprint: 'quote-' + version,
+    issues: [],
+    evaluatedAt: new Date().toISOString(),
+  });
+  const stale = makeCart('4', '100000');
+  const refreshed = makeCart('5', '120000');
+  let readRequests = 0;
+  publishCart(stale);
+  globalThis.fetch = (url, options) => {
+    assert.equal(url, '/api/cart/');
+    assert.equal(options?.cache, 'no-store');
+    assert.equal(options?.method, undefined);
+    readRequests++;
+    return Promise.resolve(Response.json(refreshed));
+  };
+  try {
+    const latest = await refreshCartState();
+    assert.deepEqual(latest, refreshed);
+    assert.equal(cartStateSnapshot().cart, latest);
+    assert.equal(readRequests, 1);
+  } finally {
+    globalThis.fetch = original;
+    publishCart(null);
+  }
+});

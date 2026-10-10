@@ -6,7 +6,7 @@ import type { components } from '@daromarket/api-client';
 import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
-import { publishCart } from './state.ts';
+import { publishCart, refreshCartState } from './state.ts';
 import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
 
@@ -113,9 +113,15 @@ export function CheckoutForm() {
       router.push('/checkout/' + attempt.id);
     } catch (failure) {
       if (failure instanceof StorefrontCommerceError) {
-        if (failure.code === 'PreconditionFailed')
+        if (failure.code === 'PreconditionFailed') {
+          try {
+            const latest = await refreshCartState();
+            if (latest) setCart(latest);
+          } catch {
+            // Preserve the actionable error when the current cart cannot be fetched.
+          }
           setError('قیمت یا موجودی سبد تغییر کرده است؛ به سبد خرید برگردید و دوباره بررسی کنید.');
-        else if (failure.code === 'Conflict')
+        } else if (failure.code === 'Conflict')
           setError('این سبد در حال حاضر قابل ادامه نیست یا یک پرداخت باز دارد.');
         else setError('شروع فرایند خرید انجام نشد.');
       } else setError('شروع فرایند خرید انجام نشد.');
