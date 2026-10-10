@@ -5,6 +5,8 @@ import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
+import { LocalPaymentChoices } from './LocalPaymentChoices.tsx';
+import { ZibalPaymentChoice } from './ZibalPaymentChoice.tsx';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -29,7 +31,15 @@ function quoteStatus(status: Attempt['quote']['status']): string {
   return status;
 }
 
-export function CheckoutSummary({ id }: { id: string }) {
+export function CheckoutSummary({
+  id,
+  showLocalPayments = false,
+  showZibalPayment = false,
+}: {
+  id: string;
+  showLocalPayments?: boolean;
+  showZibalPayment?: boolean;
+}) {
   const [attempt, setAttempt] = useState<Attempt>();
   const [options, setOptions] = useState<ShippingOption[]>([]);
   const [busy, setBusy] = useState(false);
@@ -195,6 +205,12 @@ export function CheckoutSummary({ id }: { id: string }) {
             به‌روزرسانی وضعیت سفارش
           </button>
         </div>
+        {showLocalPayments && (
+          <LocalPaymentChoices checkoutId={id} paymentStatus={order.paymentStatus} />
+        )}
+        {showZibalPayment && (
+          <ZibalPaymentChoice checkoutId={id} paymentStatus={order.paymentStatus} />
+        )}
         {error && <p role="alert">{error}</p>}
       </section>
     );

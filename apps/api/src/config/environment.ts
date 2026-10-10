@@ -286,6 +286,15 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   } else if (kavenegarKey || kavenegarTemplate || kavenegarSender) errors.push('DARO_SMS_PROVIDER');
   if (environment === 'production' && smsProvider !== 'kavenegar' && (!otpEndpoint || !otpToken))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  const zibalActive = env['DARO_ZIBAL_ENABLED'] ?? 'false';
+  if (zibalActive !== 'true' && zibalActive !== 'false') errors.push('DARO_ZIBAL_ENABLED');
+  if (zibalActive === 'true') {
+    if (environment !== 'production') errors.push('DARO_ZIBAL_ENABLED');
+    if (env['DARO_ZIBAL_REAL_PAYMENTS_ACKNOWLEDGED'] !== 'true')
+      errors.push('DARO_ZIBAL_REAL_PAYMENTS_ACKNOWLEDGED');
+    if (!/^[A-Za-z0-9_-]{3,128}$/.test(env['DARO_ZIBAL_MERCHANT'] ?? ''))
+      errors.push('DARO_ZIBAL_MERCHANT');
+  }
   const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);

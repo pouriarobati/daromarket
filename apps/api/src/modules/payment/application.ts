@@ -200,24 +200,26 @@ export async function applyProviderEvent(
       ['state'],
       input.failureCode ?? null,
     );
-    await appendEvent(tx, actor, 'payment.failed.v1', 'Payment', payment.id, '1', {
-      paymentId: payment.id,
-      orderId: payment.order_id,
-      attemptId: input.attemptId,
-      providerCode: input.providerCode,
-    });
-    await createNotification(tx, {
-      dedupeKey: 'payment-failed:' + input.providerCode + ':' + input.externalEventId,
-      severity: 'error',
-      title: 'پرداخت ناموفق',
-      body:
-        'پرداخت سفارش با خطای ' +
-        (input.failureCode ?? 'provider_failed') +
-        ' ناموفق شد و نیاز به بررسی دارد.',
-      audienceCapability: 'order.read',
-      resourceType: 'Order',
-      resourceId: payment.order_id,
-    });
+    if (input.providerCode !== 'local_simulator')
+      await appendEvent(tx, actor, 'payment.failed.v1', 'Payment', payment.id, '1', {
+        paymentId: payment.id,
+        orderId: payment.order_id,
+        attemptId: input.attemptId,
+        providerCode: input.providerCode,
+      });
+    if (input.providerCode !== 'local_simulator')
+      await createNotification(tx, {
+        dedupeKey: 'payment-failed:' + input.providerCode + ':' + input.externalEventId,
+        severity: 'error',
+        title: 'پرداخت ناموفق',
+        body:
+          'پرداخت سفارش با خطای ' +
+          (input.failureCode ?? 'provider_failed') +
+          ' ناموفق شد و نیاز به بررسی دارد.',
+        audienceCapability: 'order.read',
+        resourceType: 'Order',
+        resourceId: payment.order_id,
+      });
     return getPayment(tx, payment.id);
   }
 
@@ -288,13 +290,15 @@ export async function applyProviderEvent(
     `.execute(tx);
 
   await audit(tx, actor, 'payment.captured', 'Payment', payment.id, ['state'], null);
-  if (!reconciliationRequired) await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
-  await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, '1', {
-    paymentId: payment.id,
-    orderId: payment.order_id,
-    attemptId: input.attemptId,
-    providerCode: input.providerCode,
-  });
+  if (!reconciliationRequired && input.providerCode !== 'local_simulator')
+    await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
+  if (input.providerCode !== 'local_simulator')
+    await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, '1', {
+      paymentId: payment.id,
+      orderId: payment.order_id,
+      attemptId: input.attemptId,
+      providerCode: input.providerCode,
+    });
   if (reconciliationRequired) {
     await audit(
       tx,
