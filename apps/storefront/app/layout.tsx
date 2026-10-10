@@ -8,6 +8,7 @@ import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
 import '../src/ui/primitives.css';
 import '../src/shell/shell.css';
+import '../src/shell/mobile-navigation.css';
 import '../src/product-discovery/discovery-sort.css';
 import '../src/product-discovery/progressive-product-grid.css';
 import '../src/product-discovery/brand-facet.css';

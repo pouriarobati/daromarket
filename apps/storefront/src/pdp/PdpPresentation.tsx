@@ -3,7 +3,6 @@ import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.t
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
-import { BackInStockButton } from '../back-in-stock/BackInStock.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
 import { STORE_PROFILE } from '../store/store-profile.ts';
@@ -455,9 +454,6 @@ export function ProductDetail({ data }: { data: ProductPage }) {
                     </p>
                   )}
                 </>
-              )}
-              {offer.availability === 'unavailable' && (
-                <BackInStockButton productId={data.product.id} skuId={data.skus[0]!.id} />
               )}
             </div>
           </div>

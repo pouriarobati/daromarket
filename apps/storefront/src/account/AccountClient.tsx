@@ -3,7 +3,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  BellRing,
   ChevronLeft,
   Heart,
   LayoutDashboard,
@@ -19,7 +18,6 @@ import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { publishCart } from '../cart/state.ts';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
-import { BackInStockAccountList } from '../back-in-stock/BackInStock.tsx';
 import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
 
@@ -454,7 +452,6 @@ export function AccountPage() {
               { href: '#orders', label: 'سفارش‌های من', Icon: Package },
               { href: '#addresses', label: 'آدرس‌های من', Icon: MapPin },
               { href: '#wishlist', label: 'علاقه‌مندی‌ها', Icon: Heart },
-              { href: '#restock', label: 'اطلاع‌رسانی موجودی', Icon: BellRing },
               { href: '#profile', label: 'اطلاعات شخصی', Icon: UserRound },
               { href: '#security', label: 'امنیت حساب', Icon: ShieldCheck },
             ].map(({ href, label, Icon }) => (
@@ -761,10 +758,6 @@ export function AccountPage() {
               </div>
             )}
           </section>
-
-          <div id="restock" className="account-restock">
-            <BackInStockAccountList />
-          </div>
 
           <section className="account-panel" id="profile" aria-labelledby="profile-heading">
             <div className="account-section__intro">

@@ -436,6 +436,38 @@ try {
     fullPage: true,
   });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  const mobileNav = page.getByRole('navigation', { name: 'ناوبری اصلی موبایل' });
+  await mobileNav.waitFor();
+  assert.deepEqual(
+    await mobileNav
+      .locator('a')
+      .evaluateAll((anchors) => anchors.map((node) => node.getAttribute('href'))),
+    ['/categories', '/cart', '/', '/blog', '/account'],
+    'mobile bottom nav must retain the approved RTL order',
+  );
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.shell-search-wrap')?.getAttribute('data-mobile-expanded') === 'true',
+    null,
+    { timeout: 4000 },
+  );
+  assert.equal(await page.locator('#storefront-search').isVisible(), true);
+  const mobilePdpOverlap = await page.evaluate(() => {
+    const action = document.querySelector('.pdp-mobile-purchase');
+    const nav = document.querySelector('.shell-mobile-nav');
+    return Boolean(
+      action && nav && action.getBoundingClientRect().bottom > nav.getBoundingClientRect().top - 28,
+    );
+  });
+  assert.equal(mobilePdpOverlap, false, 'mobile purchase action must not overlap navigation bump');
+  await page.screenshot({
+    path: resolve(root, 'test-results/approved-mobile-navigation.png'),
+    fullPage: false,
+  });
+  await page.goto(storefrontOrigin + '/categories');
+  await page.getByRole('heading', { name: 'دسته‌بندی محصولات' }).waitFor();
+  await assertAccessibleCriticalPage(page, 'Category directory');
   await page.goto(storefrontOrigin + '/product-category/e2e-' + suffix + '/');
   await page.getByRole('link', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   const missingProduct = await fetch(storefrontOrigin + '/product/does-not-exist-' + suffix + '/');
@@ -536,9 +568,9 @@ try {
   const quantityControl = page.locator('.cart-action__stepper').first();
   await quantityControl.waitFor();
   await quantityControl.getByRole('button', { name: 'افزایش تعداد', exact: true }).click();
-  await page.locator('.shell-cart-badge').filter({ hasText: '۲' }).waitFor();
+  await page.locator('.shell-mobile-nav__badge').filter({ hasText: '۲' }).waitFor();
   await quantityControl.getByRole('button', { name: 'کاهش تعداد', exact: true }).click();
-  await page.locator('.shell-cart-badge').filter({ hasText: '۱' }).waitFor();
+  await page.locator('.shell-mobile-nav__badge').filter({ hasText: '۱' }).waitFor();
   await page.goto(storefrontOrigin + '/login');
   await page.getByLabel('شماره موبایل', { exact: true }).fill(customerPhone);
   await page.getByRole('button', { name: 'دریافت کد ورود', exact: true }).click();
@@ -561,7 +593,8 @@ try {
           }),
       );
     });
-  await page.getByText('درخواستی برای اطلاع از موجود شدن محصول ندارید.', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'اطلاعات شخصی', exact: true }).waitFor();
+  assert.equal(await page.locator('#restock').count(), 0, 'deferred restock UI is hidden');
 
   await page.goto(storefrontOrigin + '/cart');
   await page.getByRole('heading', { name: 'سبد خرید', exact: true }).waitFor();

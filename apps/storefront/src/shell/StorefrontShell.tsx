@@ -4,6 +4,7 @@ import { StorefrontAnalytics } from '../analytics/StorefrontAnalytics.tsx';
 import { StorefrontFooter } from './StorefrontFooter.tsx';
 import { HeaderCartAction } from './HeaderCartAction.tsx';
 import { HeaderSearch } from './HeaderSearch.tsx';
+import { MobileBottomNavigation } from './MobileBottomNavigation.tsx';
 
 function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
   return (
@@ -80,6 +81,7 @@ export function StorefrontShell({
       </main>
 
       <StorefrontFooter />
+      <MobileBottomNavigation currentPath={currentPath} />
     </div>
   );
 }

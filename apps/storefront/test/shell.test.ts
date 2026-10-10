@@ -14,7 +14,10 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.ok(html.indexOf('href="#main-content"') < html.indexOf('<header'));
   assert.match(html, /<main id="main-content" tabindex="-1"/);
   assert.match(html, /aria-label="دارومارکت، خانه"/);
-  assert.match(html, /<form class="shell-search" role="search" action="\/search" method="get">/);
+  assert.match(
+    html,
+    /<form[^>]+class="shell-search" role="search" action="\/search" method="get">/,
+  );
   assert.match(html, /<input[^>]+type="search"/);
   assert.match(html, /<input[^>]+name="q"/);
   assert.match(html, /<input[^>]+maxLength="200"/);
@@ -31,7 +34,10 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/account',
       '/account#orders',
       '/search',
+      '/categories',
+      '/blog',
       '/brand/daromarket-logo.png',
+      '/brand/daromarket-mark.png',
       'mailto:info@daromarket.com',
       'tel:+985143344359',
       'tel:+989337735451',
@@ -41,7 +47,8 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.match(html, /class="shell-footer__trust-seal-media" aria-hidden="true"/);
   assert.match(html, /class="shell-footer__enamad-image"[^>]+alt=""/);
   assert.match(html, />نماد اعتماد الکترونیکی<\/strong>/);
-  assert.doesNotMatch(html, /class="shell-mobile-nav"|class="shell-mobile-menu"/);
+  assert.match(html, /<nav class="shell-mobile-nav" aria-label="ناوبری اصلی موبایل"/);
+  assert.doesNotMatch(html, /class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);
 });
 
@@ -50,7 +57,7 @@ await test('current Home state is server-known and never incorrectly marks Produ
     const html = renderToStaticMarkup(
       createElement(StorefrontShell, { currentPath: path, children: 'content' }),
     );
-    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 1 : 0);
+    assert.equal((html.match(/aria-current="page"/g) ?? []).length, path === '/' ? 2 : 0);
   }
 });
 await test('shell preserves page-owned headings, scoped ProductCard Toman and PDP behavior', () => {

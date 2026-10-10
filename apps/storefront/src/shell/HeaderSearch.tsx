@@ -47,7 +47,11 @@ function flattened(value: Suggestions | null, id: string): Entry[] {
 
 export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const listId = useId();
+  const formId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [manuallyOpen, setManuallyOpen] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [focused, setFocused] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
@@ -55,11 +59,27 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const [failed, setFailed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
+  const mobileExpanded = scrolled || manuallyOpen;
   const normalizedInput = query.trim();
   const eligible = [...normalizedInput].length >= 2;
   const entries = useMemo(() => flattened(suggestions, listId), [listId, suggestions]);
   const open = focused && eligible;
   const active = activeIndex >= 0 ? entries[activeIndex] : undefined;
+
+  useEffect(() => {
+    const syncScroll = () =>
+      setScrolled((current) => {
+        const next = window.scrollY > 88;
+        return current === next ? current : next;
+      });
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, []);
+
+  useEffect(() => {
+    if (manuallyOpen) inputRef.current?.focus();
+  }, [manuallyOpen]);
 
   useEffect(() => {
     if (!eligible) {
@@ -104,6 +124,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
     if (!open) return;
     if (event.key === 'Escape') {
       setFocused(false);
+      if (!scrolled) setManuallyOpen(false);
       event.currentTarget.blur();
       return;
     }
@@ -125,16 +146,28 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
     if (next instanceof Node && wrapperRef.current?.contains(next)) return;
     setFocused(false);
     setActiveIndex(-1);
+    if (!scrolled) setManuallyOpen(false);
   }
 
   return (
     <div
       className="shell-search-wrap"
+      data-mobile-expanded={mobileExpanded ? 'true' : 'false'}
       ref={wrapperRef}
       onFocus={() => setFocused(true)}
       onBlur={onBlur}
     >
-      <form className="shell-search" role="search" action="/search" method="get">
+      <button
+        className="shell-search__mobile-trigger"
+        type="button"
+        aria-label="بازکردن جستجوی محصولات"
+        aria-expanded={mobileExpanded}
+        aria-controls={formId}
+        onClick={() => setManuallyOpen(true)}
+      >
+        <Search aria-hidden="true" />
+      </button>
+      <form id={formId} className="shell-search" role="search" action="/search" method="get">
         <label className="ui-visually-hidden" htmlFor="storefront-search">
           جستجوی محصولات
         </label>
@@ -143,6 +176,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
         </span>
         <input
           id="storefront-search"
+          ref={inputRef}
           name="q"
           type="search"
           maxLength={200}
