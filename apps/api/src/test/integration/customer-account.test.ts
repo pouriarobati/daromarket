@@ -92,7 +92,18 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       update niksms_contact_sync set next_attempt_at=now()-interval '1 day'
       where customer_id=${verified.account.customerId}
     `.execute(db.db);
-    await dispatchDirectoryContacts(db.db, directory, 25);
+    // Local guard must leave other queued customers untouched.
+    assert.equal(await dispatchDirectoryContacts(db.db, directory, 25, '09129999999'), 0);
+    assert.equal(members.length, 0);
+    assert.equal(
+      (
+        await sql<{ state: string }>`
+          select state from niksms_contact_sync where customer_id=${verified.account.customerId}
+        `.execute(db.db)
+      ).rows[0]?.state,
+      'pending',
+    );
+    await dispatchDirectoryContacts(db.db, directory, 25, mobile);
     assert.deepEqual(
       members.filter((member) => member.mobile === mobile),
       [{ mobile }],

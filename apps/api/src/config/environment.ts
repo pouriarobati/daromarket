@@ -39,7 +39,13 @@ export interface BackendConfig {
       };
   niksms:
     | { enabled: false; timeoutMs: number }
-    | { enabled: true; username: string; password: string; timeoutMs: number };
+    | {
+        enabled: true;
+        username: string;
+        password: string;
+        timeoutMs: number;
+        testMobile: string | null;
+      };
   smsOutbound: {
     enabled: boolean;
     testRecipient: string | null;
@@ -224,6 +230,11 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   const nikSmsEnabled = nikSmsEnabledRaw === 'true';
   const nikSmsUsername = env['DARO_NIKSMS_USERNAME'];
   const nikSmsPassword = env['DARO_NIKSMS_PASSWORD'];
+  const nikSmsTestMobile = env['DARO_NIKSMS_TEST_MOBILE'] || null;
+  if (nikSmsTestMobile && !/^09[0-9]{9}$/.test(nikSmsTestMobile))
+    errors.push('DARO_NIKSMS_TEST_MOBILE');
+  if (nikSmsEnabled && environment !== 'production' && !nikSmsTestMobile)
+    errors.push('DARO_NIKSMS_TEST_MOBILE');
   const nikSmsTimeout = integer(
     env['DARO_NIKSMS_TIMEOUT_MS'],
     'DARO_NIKSMS_TIMEOUT_MS',
@@ -375,6 +386,7 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
           username: nikSmsUsername!,
           password: nikSmsPassword!,
           timeoutMs: nikSmsTimeout,
+          testMobile: nikSmsTestMobile,
         })
       : Object.freeze({ enabled: false as const, timeoutMs: nikSmsTimeout }),
     smsOutbound: Object.freeze({

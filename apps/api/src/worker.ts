@@ -299,7 +299,12 @@ export async function startWorker(
       1,
       Math.min(8, Math.floor(40_000 / (3 * config.niksms.timeoutMs))),
     );
-    nikSmsRun = dispatchDirectoryContacts(database.db, nikSmsDirectory, safeBatchSize)
+    nikSmsRun = dispatchDirectoryContacts(
+      database.db,
+      nikSmsDirectory,
+      safeBatchSize,
+      config.niksms.enabled ? config.niksms.testMobile : null,
+    )
       .then((count) => {
         telemetry.workerSweepHeartbeat.add(1, { sweep: 'niksms-contact-sync', outcome: 'success' });
         if (count)
