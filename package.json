@@ -61,6 +61,7 @@
     "migration:woocommerce-handover": "node scripts/migration/woocommerce-handover-queue.mjs",
     "migration:woocommerce-cutover-readiness": "node scripts/migration/woocommerce-cutover-readiness.mjs",
     "migration:woocommerce-catalog-drafts": "node scripts/migration/woocommerce-missing-simple-rehearsal.mjs",
+    "migration:woocommerce-reconciliation-evidence": "node scripts/migration/woocommerce-reconciliation-evidence.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
