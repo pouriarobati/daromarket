@@ -110,7 +110,11 @@ type Profile = {
   principal_status: string;
 };
 
-async function claimBatch(db: Database, limit: number): Promise<Claim[]> {
+async function claimBatch(
+  db: Database,
+  limit: number,
+  allowedPhone: string | null,
+): Promise<Claim[]> {
   return writeTransaction(db, async (tx) => {
     // A worker crash after the final leased attempt must not leave jobs stranded.
     await sql`
@@ -119,6 +123,10 @@ async function claimBatch(db: Database, limit: number): Promise<Claim[]> {
         last_error_code='attempts_exhausted',updated_at=now()
       where attempts>=6 and ((state='pending' and next_attempt_at<=now())
         or (state='leased' and lease_until<=now()))
+        and (${allowedPhone}::text is null or exists (
+          select 1 from customer_profile p
+          where p.principal_id=niksms_contact_sync.customer_id and p.phone=${allowedPhone}
+        ))
     `.execute(tx);
     const rows = (
       await sql<{ customer_id: string; revision: string }>`
@@ -127,6 +135,10 @@ async function claimBatch(db: Database, limit: number): Promise<Claim[]> {
       where ((state='pending' and next_attempt_at<=now())
           or (state='leased' and lease_until<=now()))
         and attempts<6
+        and (${allowedPhone}::text is null or exists (
+          select 1 from customer_profile p
+          where p.principal_id=niksms_contact_sync.customer_id and p.phone=${allowedPhone}
+        ))
       order by next_attempt_at,customer_id
       for update skip locked limit ${limit}
     `.execute(tx)
@@ -168,8 +180,11 @@ export async function dispatchDirectoryContacts(
   db: Database,
   directory: ContactDirectory,
   batchSize = 8,
+  allowedPhone: string | null = null,
 ): Promise<number> {
-  const jobs = await claimBatch(db, Math.max(1, Math.min(batchSize, 25)));
+  if (allowedPhone !== null && !/^09[0-9]{9}$/.test(allowedPhone))
+    throw new Error('niksms_invalid_test_mobile');
+  const jobs = await claimBatch(db, Math.max(1, Math.min(batchSize, 25)), allowedPhone);
   for (const claim of jobs) {
     try {
       const profile = (

@@ -38,6 +38,31 @@ Official docs: https://niksms.com/fa/api-sms/388/contactgrouplist ; https://niks
 
 Set these in the protected **Worker** environment, not the browser or tracked repository. Credentials are sent only to the pinned `https://niksms.com` host. Redirects are denied; error logs do not contain credentials, provider responses, mobile numbers or customer names. The feature remains disabled without an explicit flag.
 
+## Local test with an allowlisted number
+
+The local environment loader reads `.local/worker.env` and `.local/security.env` (both Git-ignored). Configure these values in `.local/worker.env`:
+
+```dotenv
+DARO_NIKSMS_CONTACT_SYNC_ENABLED=true
+DARO_NIKSMS_USERNAME=YOUR_NIKSMS_WEBSERVICE_USERNAME
+DARO_NIKSMS_PASSWORD=YOUR_NIKSMS_WEBSERVICE_PASSWORD
+DARO_NIKSMS_TEST_MOBILE=09XXXXXXXXX
+DARO_NIKSMS_TIMEOUT_MS=4000
+```
+
+Replace the mobile placeholder with **one Iranian mobile that you own or are authorized to test**. Do not commit secrets. In development and test environments, startup fails if NikSMS is enabled without a valid test mobile. The Worker only claims queue rows for that exact mobile; other customers' rows stay untouched. In production, the allowlist is optional so operations can enable it first for a canary.
+
+**Local commands:**
+
+1. Start Docker Desktop and check `pnpm infra:status`. Provision with `pnpm env:init` and `pnpm infra:up` only if required.
+2. Apply migrations using `pnpm db:migrate` before testing login.
+3. Build the API with `pnpm --filter @daromarket/api build` (and dependencies if necessary).
+4. Run a read-only NikSMS connection test: `node scripts/foundation/niksms-local-smoke.mjs`. It validates authentication, group and member-list shape without inserting contacts.
+5. To create/check **only the configured test mobile** without a name: `node scripts/foundation/niksms-local-smoke.mjs --create-test-contact`. It checks for duplicates before insertion and omits `FullName`.
+6. To exercise OTP-to-queue-to-provider, run `pnpm start:api` and `pnpm start:worker` in separate terminals, then log in with the allowlisted phone. Confirm queue state and provider phonebook; keep the feature disabled when testing ordinary customers.
+
+The smoke command must run in `DARO_ENV=development`; it rejects production. Do not display or share the contents of `.local/worker.env` when reporting diagnostics. The provider's support for omitted `FullName` must be established using a real provider test before rollout.
+
 ## Activation gates
 
 1. Apply migration `0068_niksms_contact_sync.js` before deploying the queue-writing API and worker code.
