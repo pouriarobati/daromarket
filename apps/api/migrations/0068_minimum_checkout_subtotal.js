@@ -11,6 +11,16 @@ export async function up(db) {
     )
   `.execute(db);
   await sql`insert into commerce_checkout_policy(id) values(1)`.execute(db);
+  const owner = (await sql`select current_user as name`.execute(db)).rows[0]?.name;
+  const runtime =
+    owner === 'daromarket_migrator'
+      ? 'daromarket_runtime'
+      : owner === 'daromarket_test_migrator'
+        ? 'daromarket_test_runtime'
+        : null;
+  if (!runtime) throw new Error('Approved migration role required');
+  // Runtime can read and update policy, but cannot bypass audit by inserting/deleting rows.
+  await sql.raw('GRANT SELECT,UPDATE ON commerce_checkout_policy TO ' + runtime).execute(db);
 }
 
 export async function down(db) {

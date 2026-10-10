@@ -1,7 +1,5 @@
 # Project status
 
-Feature-branch note (2026-10-10): Minimum-cart-subtotal policy has been implemented on feature/minimum-order-cart-1010; backend gating, admin control and Cart/Checkout UX are code-complete, with unit tests and production builds passing. Integration acceptance and production migration have not been completed: the local PostgreSQL test service and complete test credentials were unavailable at validation time. This note does not imply the feature was merged, deployed or activated. See the Minimum Cart Subtotal Policy document (implementation/minimum-cart-subtotal-policy-2026-10-10.md).
-
 Updated: 2026-10-07.
 
 ## Current Phase

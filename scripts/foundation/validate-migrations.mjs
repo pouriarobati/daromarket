@@ -60,6 +60,17 @@ try {
       shadow.db,
     );
   if (immutable.rows[0].writable) throw new Error('Audit mutation permission leaked');
+  const policyGrant =
+    await sql`select has_table_privilege('daromarket_test_runtime',${schema + '.commerce_checkout_policy'},'SELECT') as can_read,
+      has_table_privilege('daromarket_test_runtime',${schema + '.commerce_checkout_policy'},'UPDATE') as can_update,
+      has_table_privilege('daromarket_test_runtime',${schema + '.commerce_checkout_policy'},'INSERT') as can_insert,
+      has_table_privilege('daromarket_test_runtime',${schema + '.commerce_checkout_policy'},'DELETE') as can_delete`.execute(
+      shadow.db,
+    );
+  const policy = policyGrant.rows[0];
+  if (!policy.can_read || !policy.can_update || policy.can_insert || policy.can_delete)
+    throw new Error('Minimum order policy runtime grants are not least-privilege');
+
   const backend = loadBackendConfig(),
     runtimeUrl = new URL(backend.database.url);
   runtimeUrl.searchParams.set('options', '-c search_path=' + schema + ',public');
