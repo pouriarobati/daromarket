@@ -11,6 +11,7 @@ import { purchaseSkuFacts, type PurchaseSkuFact } from '../catalog/reads.js';
 import { mediaRefs } from '../catalog/media.js';
 import { mediaViews } from '../media/application.js';
 import type { Schemas } from '../../foundation/records.js';
+import * as checkoutPolicy from './policy.js';
 
 type CartRow = {
   id: string;
@@ -160,11 +161,13 @@ export async function readCart(
     };
   });
 
+  const minimumPolicy = await checkoutPolicy.getCheckoutPolicy(tx);
   const quoteFingerprint = createHash('sha256')
     .update(
       canonicalJson({
         cartId: cart.id,
         cartVersion: cart.version,
+        minimumPolicyVersion: minimumPolicy.version,
         lines: rows.map((row) => {
           const price = priceBySku.get(row.sku_id)!;
           return {
@@ -188,6 +191,7 @@ export async function readCart(
     state: cart.state,
     items,
     subtotalIrr: subtotal.toString(),
+    minimumOrderSubtotalIrr: minimumPolicy.minimumOrderSubtotalIrr,
     quoteFingerprint,
     issues: [...issues],
     evaluatedAt,

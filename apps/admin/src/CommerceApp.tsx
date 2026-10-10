@@ -133,6 +133,11 @@ const PricingCenter = lazy(() =>
     default: module.PricingCenter,
   })),
 );
+const CheckoutPolicyAdmin = lazy(() =>
+  import('./settings/CheckoutPolicyAdmin.js').then((module) => ({
+    default: module.CheckoutPolicyAdmin,
+  })),
+);
 const AuditLogCenter = lazy(() =>
   import('./operations/AuditLogCenter.js').then((module) => ({
     default: module.AuditLogCenter,
@@ -308,6 +313,8 @@ export function CommerceApp() {
       <InventoryLedger />
     ) : location.pathname === '/pricing' ? (
       <PricingCenter capabilities={session.capabilities} />
+    ) : location.pathname === '/settings/checkout' ? (
+      <CheckoutPolicyAdmin capabilities={session.capabilities} />
     ) : location.pathname === '/operations/audit' ? (
       <AuditLogCenter />
     ) : location.pathname === '/operations/jobs' ? (

@@ -1,5 +1,13 @@
 // Generated from api-contracts/openapi.json; do not edit.
 export const operationRoutes = {
+  "admin.checkout.policy.get": {
+    "method": "GET",
+    "path": "/api/v1/admin/checkout-policy"
+  },
+  "admin.checkout.policy.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/checkout-policy"
+  },
   "getLiveness": {
     "method": "GET",
     "path": "/api/v1/health/live"

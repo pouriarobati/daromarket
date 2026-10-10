@@ -58,6 +58,7 @@ import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
+import * as checkoutPolicy from '../modules/cart/policy.js';
 import * as shipping from '../modules/shipping/application.js';
 import { TapinClient } from '../modules/shipping/tapin.js';
 import * as search from '../modules/search/application.js';
@@ -140,6 +141,17 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.checkout.policy.get':
+        return { body: await checkoutPolicy.getCheckoutPolicy(tx) };
+      case 'admin.checkout.policy.update':
+        return {
+          body: await checkoutPolicy.updateCheckoutPolicy(
+            tx,
+            actor,
+            expected,
+            input('CheckoutPolicyWrite'),
+          ),
+        };
       case 'admin.content.article.list': {
         const codec = cursor();
         const listed = await content.listArticles(tx, query, codec.decode(query['cursor']));

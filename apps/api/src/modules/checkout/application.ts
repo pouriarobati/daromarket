@@ -7,6 +7,7 @@ import type { Schemas } from '../../foundation/records.js';
 import * as cart from '../cart/application.js';
 import * as pricing from '../pricing/application.js';
 import * as geo from '../geo/application.js';
+import * as checkoutPolicy from '../cart/policy.js';
 import { hash, same } from '../identity/crypto.js';
 import { normalizeIranMobile } from '../../foundation/locale-input.js';
 
@@ -284,6 +285,7 @@ export async function startCheckout(
   const view = await cart.readCart(tx, key, token);
   if (!view.items.length) throw new DomainError('Conflict', { reasonCode: 'EmptyCart' });
   if (view.issues.length) throw new DomainError('Conflict', { reasonCode: 'CartHasIssues' });
+  await checkoutPolicy.assertMinimumSubtotal(tx, view.subtotalIrr);
   if (view.quoteFingerprint !== input.cartQuoteFingerprint)
     throw new DomainError('PreconditionFailed', {
       currentQuoteFingerprint: view.quoteFingerprint,

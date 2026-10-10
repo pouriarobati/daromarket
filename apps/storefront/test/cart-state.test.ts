@@ -29,6 +29,7 @@ function cart(lines: Array<{ skuId: string; quantity: number }>): Cart {
       issue: null,
     })),
     subtotalIrr: '0',
+    minimumOrderSubtotalIrr: '0',
     quoteFingerprint: 'fixture',
     issues: [],
     evaluatedAt: '2026-10-03T00:00:00.000Z',

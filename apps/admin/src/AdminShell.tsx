@@ -174,6 +174,7 @@ const quickRoutes: QuickRoute[] = [
   { to: '/payments', label: 'پرداخت‌ها', capabilities: ['payment.read'] },
   { to: '/shipments', label: 'ارسال‌ها', capabilities: ['order.read'] },
   { to: '/shipping', label: 'روش‌های ارسال', capabilities: ['order.read'] },
+  { to: '/settings/checkout', label: 'حداقل مبلغ خرید', capabilities: ['pricing.read'] },
   { to: '/inventory/ledger', label: 'Inventory Ledger', capabilities: ['inventory.read'] },
   { to: '/pricing', label: 'Price History & Scheduled Pricing', capabilities: ['pricing.read'] },
   {
@@ -454,6 +455,11 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
             {can('inventory.read') && (
               <MenuLink
                 item={{ to: '/inventory/ledger', label: 'Inventory Ledger', icon: 'catalog' }}
+              />
+            )}
+            {can('pricing.read') && (
+              <MenuLink
+                item={{ to: '/settings/checkout', label: 'حداقل مبلغ خرید', icon: 'settings' }}
               />
             )}
             {can('pricing.read') && (

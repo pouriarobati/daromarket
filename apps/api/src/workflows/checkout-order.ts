@@ -4,6 +4,7 @@ import { appendEvent, audit, type Schemas } from '../foundation/records.js';
 import { serviceActor, type TransactionContext } from '../foundation/transaction.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
+import * as checkoutPolicy from '../modules/cart/policy.js';
 import { holdReservation } from '../modules/inventory/reservations.js';
 import * as order from '../modules/order/application.js';
 import { enqueueSms } from '../modules/notification/sms-outbox.js';
@@ -108,6 +109,7 @@ export async function createOrderFromCheckout(
   )
     throw new DomainError('Conflict', { reasonCode: 'CheckoutQuoteIncomplete' });
   const currentCart = await cart.readCart(tx, key, token);
+  await checkoutPolicy.assertMinimumSubtotal(tx, currentCart.subtotalIrr);
   if (
     currentCart.version !== owned.version ||
     currentCart.quoteFingerprint !== quote.quoteFingerprint

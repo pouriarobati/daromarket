@@ -36,6 +36,7 @@ const commerceRoutes = [
   '/seo',
   '/inventory/ledger',
   '/pricing',
+  '/settings/checkout',
   '/notifications',
   '/customers',
   '/customers/:id',

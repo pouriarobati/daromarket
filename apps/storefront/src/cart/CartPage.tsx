@@ -96,6 +96,10 @@ export function CartPage() {
       <LoadingIndicator label="در حال دریافت سبد خرید…" />
     );
 
+  const minimumIrr = BigInt(cart.minimumOrderSubtotalIrr);
+  const remainingIrr =
+    minimumIrr > BigInt(cart.subtotalIrr) ? minimumIrr - BigInt(cart.subtotalIrr) : 0n;
+
   return (
     <section
       className="cart-page"
@@ -201,9 +205,33 @@ export function CartPage() {
               <span>جمع کالاها</span>
               <strong>{toman(cart.subtotalIrr)}</strong>
             </div>
+            {minimumIrr > 0n && (
+              <div
+                className={
+                  remainingIrr > 0n
+                    ? 'cart-summary__minimum cart-summary__minimum--pending'
+                    : 'cart-summary__minimum'
+                }
+                role="status"
+              >
+                <p>
+                  حداقل مبلغ خرید: <strong>{toman(cart.minimumOrderSubtotalIrr)}</strong>
+                </p>
+                {remainingIrr > 0n && (
+                  <p>
+                    برای ادامه خرید، <strong>{toman(remainingIrr.toString())}</strong> دیگر به سبد
+                    اضافه کنید.
+                  </p>
+                )}
+              </div>
+            )}
             <p className="cart-summary__shipping">هزینه و زمان ارسال در مرحله بعد مشخص می‌شود.</p>
             {cart.issues.length ? (
               <p className="cart-line__issue">برای ادامه، خطاهای سبد خرید را برطرف کنید.</p>
+            ) : remainingIrr > 0n ? (
+              <button className="ui-button" type="button" disabled>
+                حداقل مبلغ خرید تکمیل نشده
+              </button>
             ) : (
               <a className="ui-button" href="/checkout">
                 ادامه فرایند خرید

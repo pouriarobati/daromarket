@@ -309,6 +309,23 @@
   white-space: nowrap;
 }
 
+/* Global checkout minimum is visible independently from shipping fees. */
+.cart-summary__minimum {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-subtle);
+  font-size: var(--type-caption);
+  line-height: 1.9;
+}
+.cart-summary__minimum p {
+  margin: 0;
+}
+.cart-summary__minimum strong {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
 .cart-summary__shipping {
   color: var(--color-text-muted);
   font-size: 0.76rem;

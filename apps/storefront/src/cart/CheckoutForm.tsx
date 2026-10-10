@@ -30,6 +30,8 @@ export function CheckoutForm() {
     null,
   );
   const [locationMessage, setLocationMessage] = useState('');
+  const belowMinimum =
+    cart !== undefined && BigInt(cart.subtotalIrr) < BigInt(cart.minimumOrderSubtotalIrr);
 
   useEffect(() => {
     void readCart().then(
@@ -66,7 +68,7 @@ export function CheckoutForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!cart || cart.items.length === 0 || cart.issues.length) return;
+    if (!cart || cart.items.length === 0 || cart.issues.length || belowMinimum) return;
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
@@ -167,6 +169,12 @@ export function CheckoutForm() {
         </div>
       </header>
 
+      {belowMinimum && (
+        <Alert tone="warning">
+          حداقل مبلغ خرید {toman(cart.minimumOrderSubtotalIrr)} است؛ برای ادامه به سبد خرید برگردید
+          و کالاهای بیشتری اضافه کنید. <a href="/cart">بازگشت به سبد خرید</a>
+        </Alert>
+      )}
       {cart.issues.length > 0 && (
         <Alert tone="warning">
           <span>سبد خرید نیاز به اصلاح دارد.</span>{' '}
@@ -181,7 +189,7 @@ export function CheckoutForm() {
 
       <div className="checkout-form__workspace">
         <div className="checkout-form__sections">
-          <fieldset disabled={busy || cart.issues.length > 0}>
+          <fieldset disabled={busy || cart.issues.length > 0 || belowMinimum}>
             <legend>مشخصات تماس</legend>
             <p className="checkout-form__section-hint">
               برای هماهنگی سفارش از این اطلاعات استفاده می‌شود.
@@ -209,13 +217,13 @@ export function CheckoutForm() {
             </div>
           </fieldset>
 
-          <fieldset disabled={busy || cart.issues.length > 0}>
+          <fieldset disabled={busy || cart.issues.length > 0 || belowMinimum}>
             <legend>آدرس تحویل</legend>
             <p className="checkout-form__section-hint">
               روش‌های ارسال متناسب با این آدرس در مرحله بعد نمایش داده می‌شوند.
             </p>
             <div className="checkout-form__grid">
-              <GeoLocationFields disabled={busy || cart.issues.length > 0} />
+              <GeoLocationFields disabled={busy || cart.issues.length > 0 || belowMinimum} />
               <label className="checkout-form__full">
                 آدرس
                 <textarea name="addressLine1" required maxLength={500} rows={3} />
@@ -243,7 +251,7 @@ export function CheckoutForm() {
                 type="button"
                 className="button"
                 onClick={captureDeliveryLocation}
-                disabled={busy || cart.issues.length > 0}
+                disabled={busy || cart.issues.length > 0 || belowMinimum}
               >
                 {coordinates ? 'به‌روزرسانی موقعیت آدرس' : 'ثبت موقعیت این آدرس برای تیپاکس'}
               </button>
@@ -270,7 +278,11 @@ export function CheckoutForm() {
         <a className="ui-button ui-button--secondary" href="/cart">
           بازگشت به سبد خرید
         </a>
-        <button className="ui-button" type="submit" disabled={busy || cart.issues.length > 0}>
+        <button
+          className="ui-button"
+          type="submit"
+          disabled={busy || cart.issues.length > 0 || belowMinimum}
+        >
           {busy ? 'در حال ثبت…' : 'ثبت اطلاعات و ادامه'}
         </button>
       </div>
