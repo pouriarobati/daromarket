@@ -9,7 +9,7 @@ A single first-party global checkout policy controls the minimum allowed merchan
 - Storefront: display minimum and remaining amount in Cart; block navigation to Checkout while below minimum. Checkout form independently blocks input/submission and points back to the Cart.
 - Backend: start-checkout and final order creation both enforce current minimum under a shared PostgreSQL row lock. Concurrent Admin updates cannot overtake final validation. A changed policy invalidates the former quote fingerprint, forcing re-evaluation before purchase.
 - Safe errors: HTTP 409 Conflict with `reasonCode=MinimumOrderSubtotalNotMet`; no provider secrets or arbitrary user data.
-- Source of truth: `commerce_checkout_policy` seeded with version 1 and zero, migration `0068_minimum_checkout_subtotal.js`.
+- Source of truth: `commerce_checkout_policy` seeded with version 1 and zero, migration `0069_minimum_checkout_subtotal.js`.
 
 ## Edge cases and expected behavior
 
@@ -26,4 +26,4 @@ A single first-party global checkout policy controls the minimum allowed merchan
 
 ## Validation / release gates
 
-Run pinned Node 24.21.0 / pnpm 12.3.4. Execute `pnpm contracts:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`, `pnpm build`, `pnpm format:check`, and targeted Cart/Checkout E2E. Apply migration 0068 to staging before deploying API; verify admin Save, Cart/Checkout and eventual Order via a real staging browser. Set policy explicitly and validate both lower and boundary amounts. **No database migration or production policy activation is implied by committing code.**
+Run pinned Node 24.21.0 / pnpm 12.3.4. Execute `pnpm contracts:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`, `pnpm build`, `pnpm format:check`, and targeted Cart/Checkout E2E. Apply migration 0069 to staging before deploying API; verify admin Save, Cart/Checkout and eventual Order via a real staging browser. Set policy explicitly and validate both lower and boundary amounts. **No database migration or production policy activation is implied by committing code.**
