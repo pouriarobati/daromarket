@@ -67,6 +67,12 @@ await test('does not add duplicate contacts even when profile name is missing', 
   assert.equal(added.length, 0);
 });
 
+await test('ignores invalid or foreign provider numbers when checking a verified Iranian mobile', async () => {
+  const { directory, added } = fake([{ mobile: '+447700900111' }, { mobile: '' }]);
+  assert.equal(await ensureDirectoryMember(directory, '09121234567', null), 'created');
+  assert.deepEqual(added, [{ mobile: '09121234567' }]);
+});
+
 await test('keeps provider errors visible to retry orchestration', async () => {
   const { directory, added } = fake();
   directory.listMembers = () => Promise.reject(new Error('provider_unavailable'));
