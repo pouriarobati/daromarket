@@ -53,6 +53,7 @@
     "migration:woocommerce-snapshot": "node scripts/migration/woocommerce-snapshot.mjs",
     "migration:woocommerce-verify": "node scripts/migration/woocommerce-verify-snapshot.mjs",
     "migration:woocommerce-target-dry-run": "node scripts/migration/woocommerce-target-dry-run.mjs",
+    "migration:woocommerce-stage": "node scripts/migration/woocommerce-stage-import.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
