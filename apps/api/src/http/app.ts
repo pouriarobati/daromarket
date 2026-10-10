@@ -19,6 +19,8 @@ import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError } from '../foundation/domain-error.js';
 import { registerCommerce } from './commerce.js';
+import { registerLocalPaymentSimulator } from '../modules/payment/local-payment-simulator.js';
+import { registerZibalPaymentRoutes } from '../modules/payment/zibal-payment-routes.js';
 import { commerceStage } from './commerce-observation.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
@@ -347,6 +349,10 @@ export async function createHttpApp(
     database && overrides.security
       ? registerCommerce(instance, database.db, config, overrides.security)
       : undefined;
+  if (database && overrides.security) {
+    registerLocalPaymentSimulator(instance, database.db, config, overrides.security);
+    registerZibalPaymentRoutes(instance, database.db, config, overrides.security);
+  }
   await app.init();
   // Nest installs adapter error/not-found handlers and routes them through the global filter.
   // Registering a second Fastify handler here conflicts with Nest's lifecycle.

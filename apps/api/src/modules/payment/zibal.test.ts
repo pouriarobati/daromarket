@@ -98,3 +98,21 @@ await test('provider request may be HTTP 200 but result !=100 is a failure', asy
     /ProviderRequestRejected/,
   );
 });
+
+await test('previously verified Zibal response remains safe only with matching settled amount', async () => {
+  const previouslyVerified = provider({ result: 201, status: 1, amount: 250000 });
+  const original = provider({ result: 100, status: 1, amount: 250000 });
+  const request = { providerReference: '123456789012', expectedAmountIrr: '250000' };
+  const first = await original.gateway.verify(request);
+  const again = await previouslyVerified.gateway.verify(request);
+  assert.equal(again.providerEventId, first.providerEventId);
+  assert.equal(again.payloadHash, first.payloadHash);
+  await assert.rejects(
+    provider({ result: 201, status: 1, amount: null }).gateway.verify(request),
+    ZibalPaymentError,
+  );
+  await assert.rejects(
+    provider({ result: 201, status: 2, amount: 250000 }).gateway.verify(request),
+    ZibalPaymentError,
+  );
+});

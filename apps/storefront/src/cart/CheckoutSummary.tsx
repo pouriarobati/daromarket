@@ -36,6 +36,88 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [error, setError] = useState('');
   const [order, setOrder] = useState<OrderResult | OrderRecovery>();
   const orderKeys = useRef(new Map<string, string>());
+  const [localScenario, setLocalScenario] = useState('success');
+  const [localBusy, setLocalBusy] = useState(false);
+  const [localPaymentError, setLocalPaymentError] = useState('');
+  const [localVisible, setLocalVisible] = useState(false);
+  const [zibalAvailable, setZibalAvailable] = useState(false);
+  const [zibalBusy, setZibalBusy] = useState(false);
+  const [zibalError, setZibalError] = useState('');
+
+  useEffect(() => {
+    const inLocalBrowser = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    let active = true;
+    void fetch('/api/payment-methods/', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const value = (await response.json()) as {
+          methods?: Array<{ code: string }>;
+          localSimulatorEnabled?: boolean;
+        };
+        if (active) {
+          setZibalAvailable(value.methods?.some((method) => method.code === 'zibal') ?? false);
+          setLocalVisible(inLocalBrowser && value.localSimulatorEnabled === true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function startZibalPayment() {
+    if (zibalBusy) return;
+    setZibalBusy(true);
+    setZibalError('');
+    try {
+      const response = await fetch('/api/zibal-payment/' + encodeURIComponent(id) + '/start/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('zibal-payment-start');
+      const payload = (await response.json()) as { redirectUrl?: string };
+      if (!payload.redirectUrl) throw new Error('zibal-redirect-missing');
+      const url = new URL(payload.redirectUrl);
+      if (
+        url.origin !== 'https://gateway.zibal.ir' ||
+        !/^\/start\/[1-9][0-9]{0,15}$/.test(url.pathname)
+      )
+        throw new Error('zibal-redirect-untrusted');
+      window.location.assign(url.toString());
+    } catch {
+      setZibalError(
+        'اتصال به زیبال قطعی نشد. اگر تراکنش آغاز شده باشد، قبل از تلاش دوباره وضعیت پرداخت را بررسی کنید.',
+      );
+      setZibalBusy(false);
+    }
+  }
+
+  async function startLocalPayment() {
+    if (localBusy) return;
+    setLocalBusy(true);
+    setLocalPaymentError('');
+    try {
+      const response = await fetch('/api/local-payment/' + encodeURIComponent(id) + '/start/', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+        },
+        body: JSON.stringify({ scenario: localScenario }),
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('local-payment-start');
+      const payload = (await response.json()) as { redirectUrl: string };
+      if (!payload.redirectUrl.startsWith('/local-payment/' + id + '?attempt='))
+        throw new Error('local-payment-redirect');
+      window.location.assign(payload.redirectUrl);
+    } catch {
+      setLocalPaymentError('شروع شبیه‌سازی پرداخت انجام نشد. وضعیت سفارش را بررسی کنید.');
+      setLocalBusy(false);
+    }
+  }
 
   async function recoverOrder(): Promise<boolean> {
     const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
@@ -181,10 +263,63 @@ export function CheckoutSummary({ id }: { id: string }) {
           <p>
             وضعیت پرداخت:{' '}
             <strong>
-              {order.paymentStatus === 'paid' ? 'پرداخت‌شده' : 'در انتظار تکمیل پرداخت'}
+              {order.paymentStatus === 'paid'
+                ? 'پرداخت‌شده'
+                : order.paymentStatus === 'failed'
+                  ? 'پرداخت ناموفق'
+                  : order.paymentStatus === 'refunded'
+                    ? 'مبلغ مسترد شده'
+                    : 'در انتظار تکمیل پرداخت'}
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          {zibalAvailable &&
+            order.paymentStatus !== 'paid' &&
+            order.paymentStatus !== 'refunded' && (
+              <section aria-label="درگاه پرداخت زیبال">
+                <button
+                  type="button"
+                  className="ui-button"
+                  disabled={zibalBusy}
+                  onClick={() => void startZibalPayment()}
+                >
+                  {zibalBusy ? 'در حال اتصال به درگاه…' : 'پرداخت آنلاین با زیبال'}
+                </button>
+                {zibalError && <p role="alert">{zibalError}</p>}
+              </section>
+            )}
+          {localVisible && order.paymentStatus !== 'paid' && order.paymentStatus !== 'refunded' && (
+            <section
+              aria-label="شبیه‌ساز پرداخت لوکال"
+              className="ui-feedback ui-feedback--warning"
+            >
+              <h2>شبیه‌ساز پرداخت (فقط لوکال)</h2>
+              <p>سناریوی بازگشت از درگاه را انتخاب کنید؛ هیچ پولی منتقل نمی‌شود.</p>
+              <select
+                aria-label="سناریوی درگاه"
+                value={localScenario}
+                disabled={localBusy}
+                onChange={(event) => setLocalScenario(event.target.value)}
+              >
+                <option value="success">پرداخت موفق</option>
+                <option value="failed">پرداخت ناموفق</option>
+                <option value="cancelled">انصراف کاربر</option>
+                <option value="duplicate_callback">Callback تکراری پس از موفقیت</option>
+                <option value="verify_timeout">Timeout هنگام استعلام</option>
+                <option value="verify_error">خطای استعلام درگاه</option>
+                <option value="amount_mismatch">مغایرت مبلغ پرداخت</option>
+              </select>
+              <button
+                type="button"
+                className="ui-button"
+                disabled={localBusy}
+                onClick={() => void startLocalPayment()}
+              >
+                {localBusy ? 'در حال آماده‌سازی…' : 'انتقال به درگاه تست'}
+              </button>
+              {localPaymentError && <p role="alert">{localPaymentError}</p>}
+            </section>
+          )}
           <button
             className="ui-button"
             type="button"

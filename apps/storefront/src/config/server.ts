@@ -15,6 +15,16 @@ export function loadStorefrontFeatures(
   return Object.freeze({ cartQuantityControls: cartQuantityControls === 'true' });
 }
 
+export function isLocalPaymentStorefront(config: {
+  environment: string;
+  publicOrigin: string;
+}): boolean {
+  return (
+    config.environment === 'development' &&
+    ['localhost', '127.0.0.1'].includes(new URL(config.publicOrigin).hostname)
+  );
+}
+
 export function loadStorefrontConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ) {
