@@ -314,10 +314,37 @@ export async function startCheckout(
   };
   const addressFingerprint = fingerprint(address);
   const existing = (
-    await sql<{ id: string }>`select id from checkout_attempt
-      where cart_id=${locked.id} and state='open' for update`.execute(tx)
+    await sql<{
+      id: string;
+      cart_version: string;
+      quote_status: 'delivery_unresolved' | 'ready' | 'expired';
+      quote_expired: boolean;
+    }>`
+      select a.id,a.cart_version::text,q.status as quote_status,
+        q.expires_at <= transaction_timestamp() as quote_expired
+      from checkout_attempt a
+      join checkout_quote q on q.id=a.quote_id
+      where a.cart_id=${locked.id} and a.state='open'
+      for update of a
+    `.execute(tx)
   ).rows[0];
-  if (existing) throw new DomainError('Conflict', { reasonCode: 'CheckoutAlreadyOpen' });
+  if (existing) {
+    // Recipient-only attempts have no shipping selection or order. Once their quote has
+    // expired or their cart has changed, they cannot be continued; release the unique
+    // open-cart slot in this same transaction, without touching immutable quote history.
+    if (
+      existing.quote_status === 'delivery_unresolved' &&
+      (existing.quote_expired || existing.cart_version !== locked.version)
+    ) {
+      await sql`
+        update checkout_attempt
+        set state='abandoned',version=version+1,updated_at=now()
+        where id=${existing.id} and state='open'
+      `.execute(tx);
+    } else {
+      throw new DomainError('Conflict', { reasonCode: 'CheckoutAlreadyOpen' });
+    }
+  }
 
   const attemptId = randomUUID();
   const quoteId = randomUUID();

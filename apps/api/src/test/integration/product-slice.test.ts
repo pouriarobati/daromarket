@@ -2032,6 +2032,45 @@ await test(
       );
       assert.equal(invalidLocation.statusCode, 400, invalidLocation.body);
 
+      // A recipient-only checkout must not strand an active cart after the cart changes.
+      const obsoleteCheckout = await request(
+        'POST',
+        '/api/v1/storefront/checkout',
+        {
+          cartQuoteFingerprint: addedCart.quoteFingerprint,
+          guestName: 'Integration Guest',
+          phone: '09121234567',
+          email: 'guest@example.test',
+          provinceId: '123',
+          cityId: '1230001001576',
+          addressLine1: 'خیابان تست، پلاک ۱',
+          addressLine2: null,
+          postalCode: '1234567890',
+          latitude: null,
+          longitude: null,
+        },
+        addedCart.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(obsoleteCheckout.statusCode, 201, obsoleteCheckout.body);
+      const obsoleteCheckoutId = obsoleteCheckout.json<Schemas['CheckoutAttemptView']>().id;
+      const withoutItem = await ok(
+        'CartView',
+        'DELETE',
+        '/api/v1/storefront/cart/items/' + addedCart.items[0].id,
+        undefined,
+        addedCart.version,
+        { origin: security.publicOrigin },
+      );
+      addedCart = await ok(
+        'CartView',
+        'POST',
+        '/api/v1/storefront/cart/items',
+        { skuId: sku.id, quantity: 1 },
+        withoutItem.version,
+        { origin: security.publicOrigin },
+      );
+
       const checkoutResponse = await request(
         'POST',
         '/api/v1/storefront/checkout',
@@ -2052,6 +2091,16 @@ await test(
         { origin: security.publicOrigin },
       );
       assert.equal(checkoutResponse.statusCode, 201, checkoutResponse.body);
+      const abandonedCheckout = await ok(
+        'CheckoutAttemptView',
+        'GET',
+        '/api/v1/storefront/checkout/' + obsoleteCheckoutId,
+      );
+      assert.equal(abandonedCheckout.state, 'abandoned');
+      assert.notEqual(
+        checkoutResponse.json<Schemas['CheckoutAttemptView']>().id,
+        obsoleteCheckoutId,
+      );
       const recoverySetCookie = String(checkoutResponse.headers['set-cookie']);
       assert.match(recoverySetCookie, /checkout_recovery=.*Path=\/; HttpOnly; SameSite=Lax/);
       if (new URL(security.publicOrigin).protocol === 'https:') {
