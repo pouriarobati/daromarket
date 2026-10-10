@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StorefrontShell } from '../../../src/shell/StorefrontShell';
 import { CheckoutSummary } from '../../../src/cart/CheckoutSummary';
+import { loadStorefrontFeatures } from '../../../src/config/server';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <StorefrontShell currentPath="/checkout">
       <CheckoutSummary
         id={id.toLowerCase()}
-        zibalAvailable={process.env['DARO_STOREFRONT_ZIBAL_ENABLED'] === 'true'}
+        zibalAvailable={loadStorefrontFeatures().zibalEnabled}
       />
     </StorefrontShell>
   );

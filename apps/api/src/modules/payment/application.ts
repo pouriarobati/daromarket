@@ -70,6 +70,43 @@ export async function createAttempt(
     `.execute(tx);
   }
 
+  // A single payable Zibal reference per Order: a refreshed browser must not
+  // create another live gateway charge while the previous one is unresolved.
+  if (providerCode === 'zibal') {
+    const active = (
+      await sql<{
+        id: string;
+        attempt_no: number;
+        state: Schemas['PaymentAttemptAdmin']['state'];
+        provider_code: string;
+        provider_reference: string | null;
+        failure_code: string | null;
+        created_at: Date;
+        completed_at: Date | null;
+      }>`
+        select id,attempt_no,state,provider_code,provider_reference,failure_code,
+          created_at,completed_at
+        from payment_attempt
+        where payment_id=${payment.id} and provider_code='zibal'
+          and state in ('created','redirect_pending','authorized')
+        order by attempt_no desc
+        limit 1
+      `.execute(tx)
+    ).rows[0];
+    if (active)
+      return {
+        id: active.id,
+        paymentId: payment.id,
+        attemptNo: active.attempt_no,
+        providerCode: active.provider_code,
+        state: active.state,
+        providerReference: active.provider_reference,
+        failureCode: active.failure_code,
+        createdAt: active.created_at.toISOString(),
+        completedAt: active.completed_at?.toISOString() ?? null,
+      };
+  }
+
   const existing = (
     await sql<{
       id: string;
@@ -129,6 +166,51 @@ export async function createAttempt(
     createdAt: row.created_at.toISOString(),
     completedAt: null,
   };
+}
+
+export async function persistZibalReference(
+  tx: TransactionContext,
+  attemptId: string,
+  reference: string,
+): Promise<string> {
+  const row = (
+    await sql<{ provider_reference: string | null; state: string }>`
+    select provider_reference,state from payment_attempt
+    where id=${attemptId} and provider_code='zibal' for update
+  `.execute(tx)
+  ).rows[0];
+  if (!row) throw new DomainError('ResourceNotFound');
+  if (row.provider_reference) {
+    if (row.state !== 'redirect_pending') throw new DomainError('Conflict');
+    return row.provider_reference;
+  }
+  if (row.state !== 'created') throw new DomainError('Conflict');
+  await sql`
+    update payment_attempt
+    set state='redirect_pending',provider_reference=${reference}
+    where id=${attemptId} and provider_code='zibal' and state='created'
+  `.execute(tx);
+  return reference;
+}
+
+export async function zibalCallbackAmount(
+  tx: TransactionContext,
+  checkoutId: string,
+  attemptId: string,
+  trackId: string,
+): Promise<{ amountIrr: string; paymentState: string } | null> {
+  const row = (
+    await sql<{ amount_irr: string; payment_state: string }>`
+    select p.amount_irr::text,p.state as payment_state
+    from payment_attempt a
+    join payment p on p.id=a.payment_id
+    join checkout_attempt c on c.order_id=p.order_id
+    where a.id=${attemptId} and a.provider_code='zibal'
+      and a.provider_reference=${trackId} and c.id=${checkoutId}
+      and a.state in ('redirect_pending','captured')
+  `.execute(tx)
+  ).rows[0];
+  return row ? { amountIrr: row.amount_irr, paymentState: row.payment_state } : null;
 }
 
 export async function applyProviderEvent(

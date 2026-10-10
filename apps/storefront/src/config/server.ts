@@ -12,7 +12,13 @@ export function loadStorefrontFeatures(
   const cartQuantityControls = env['DARO_STOREFRONT_CART_QUANTITY_CONTROLS'] ?? 'true';
   if (!['true', 'false'].includes(cartQuantityControls))
     throw new Error('Invalid DARO_STOREFRONT_CART_QUANTITY_CONTROLS');
-  return Object.freeze({ cartQuantityControls: cartQuantityControls === 'true' });
+  const zibalEnabled = env['DARO_STOREFRONT_ZIBAL_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(zibalEnabled))
+    throw new Error('Invalid DARO_STOREFRONT_ZIBAL_ENABLED');
+  return Object.freeze({
+    cartQuantityControls: cartQuantityControls === 'true',
+    zibalEnabled: zibalEnabled === 'true',
+  });
 }
 
 export function loadStorefrontConfig(

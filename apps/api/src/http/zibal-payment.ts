@@ -1,4 +1,4 @@
-import { sql } from 'kysely';
+import { persistZibalReference, zibalCallbackAmount } from '../modules/payment/application.js';
 import type { FastifyInstance } from 'fastify';
 import type { Database } from '../foundation/transaction.js';
 import { readTransaction, writeTransaction } from '../foundation/transaction.js';
@@ -15,8 +15,6 @@ import {
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const requestKey = /^[\x21-\x7e]{8,200}$/;
-type PaymentReference = { provider_reference: string | null; state: string };
-type CallbackState = { amount_irr: string; payment_state: string };
 function enabled(config: BackendConfig): ZibalPaymentProvider {
   const zibal = config.zibal;
   if (!zibal?.enabled || !zibal.merchant || !zibal.callbackUrl)
@@ -35,7 +33,7 @@ export async function startZibalCheckout(
   const order = await readTransaction(db, (tx) =>
     getCheckoutOrderResult(tx, security.key, input.cookie, security.publicOrigin, input.checkoutId),
   );
-  if (order.paymentStatus === 'paid' || order.paymentStatus === 'refunded')
+  if (['paid', 'authorized', 'refunded'].includes(order.paymentStatus))
     throw new DomainError('Conflict');
   const attempt = await writeTransaction(db, (tx) =>
     createAttempt(tx, order.id, 'zibal', input.idempotencyKey),
@@ -60,24 +58,9 @@ export async function startZibalCheckout(
     if (error instanceof ZibalProviderError) throw new DomainError('ServiceUnavailable');
     throw error;
   }
-  const finalRef = await writeTransaction(db, async (tx) => {
-    const current = (
-      await sql<PaymentReference>`
-    select provider_reference,state from payment_attempt where id=${attempt.id} for update
-  `.execute(tx)
-    ).rows[0];
-    if (!current) throw new DomainError('ResourceNotFound');
-    if (current.provider_reference) {
-      if (current.state !== 'redirect_pending') throw new DomainError('Conflict');
-      return current.provider_reference;
-    }
-    if (current.state !== 'created') throw new DomainError('Conflict');
-    await sql`
-    update payment_attempt set state='redirect_pending',provider_reference=${started.providerReference}
-    where id=${attempt.id} and provider_code='zibal' and state='created'
-  `.execute(tx);
-    return started.providerReference;
-  });
+  const finalRef = await writeTransaction(db, (tx) =>
+    persistZibalReference(tx, attempt.id, started.providerReference),
+  );
   return { redirectUrl: provider.redirectUrl(finalRef), providerCode: 'zibal' };
 }
 export async function reconcileZibalReturn(
@@ -89,26 +72,14 @@ export async function reconcileZibalReturn(
   if (!uuid.test(input.checkoutId) || !uuid.test(input.attemptId))
     throw new DomainError('ResourceNotFound');
   const trackId = assertZibalTrackId(input.trackId);
-  const found = await readTransaction(
-    db,
-    async (tx) =>
-      (
-        await sql<CallbackState>`
-    select p.amount_irr::text,p.state as payment_state
-    from payment_attempt a
-    join payment p on p.id=a.payment_id
-    join checkout_attempt c on c.order_id=p.order_id
-    where a.id=${input.attemptId} and a.provider_code='zibal'
-      and a.provider_reference=${trackId} and c.id=${input.checkoutId}
-      and a.state in ('redirect_pending','captured')
-  `.execute(tx)
-      ).rows[0],
+  const found = await readTransaction(db, (tx) =>
+    zibalCallbackAmount(tx, input.checkoutId, input.attemptId, trackId),
   );
   if (!found) throw new DomainError('ResourceNotFound');
-  if (found.payment_state === 'captured' || found.payment_state === 'refunded') return 'paid';
+  if (found.paymentState === 'captured' || found.paymentState === 'refunded') return 'paid';
   let event;
   try {
-    event = await provider.verifyPayment({ trackId, expectedAmountIrr: found.amount_irr });
+    event = await provider.verifyPayment({ trackId, expectedAmountIrr: found.amountIrr });
   } catch (error) {
     if (error instanceof ZibalProviderError) return 'pending';
     throw error;
