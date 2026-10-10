@@ -1,6 +1,8 @@
 # Legacy review and sales migration
 
-Updated: 2026-10-04.
+Updated: 2026-10-10.
+
+**Subsequent evidence (2026-10-10):** The prior public Store API limitation below is historical. A complete authenticated, SHA-256-verified WooCommerce snapshot contains explicit historical sales values for 1,765 Products. An isolated Cutover Staging clone has received 1,757 sales snapshots and three approved Reviews, with eight Variable parent identities remaining unapproved. Production apply/cutover remains blocked. The importer now supports an offline, checksum-verified authenticated review source. See [current verified evidence](woocommerce-sales-snapshot-2026-10-10.md).
 
 ## Scope
 

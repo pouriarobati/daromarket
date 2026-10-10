@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -124,6 +124,57 @@ export function normalizeSalesRows(value, cutoff) {
       throw new Error('Invalid authoritative sales row at index ' + index + '.');
     return { sourceProductId, unitsSold, sourceCutoffAt: at.toISOString() };
   });
+}
+
+export async function loadVerifiedApprovedReviews(manifestFile) {
+  const fullPath = resolve(manifestFile);
+  const manifest = JSON.parse(await fs.readFile(fullPath, 'utf8'));
+  const descriptor = manifest?.files?.reviews;
+  if (
+    manifest?.sourceKind !== SOURCE_KIND ||
+    manifest?.sourceOrigin !== 'https://daromarket.com' ||
+    manifest?.mode !== 'read_only_snapshot' ||
+    descriptor?.file !== 'reviews.jsonl' ||
+    !Number.isSafeInteger(descriptor.count) ||
+    descriptor.count < 0 ||
+    !Number.isSafeInteger(descriptor.bytes) ||
+    !/^[0-9a-f]{64}$/.test(descriptor.sha256 ?? '')
+  )
+    throw new Error('Invalid authoritative WooCommerce review manifest.');
+  const data = await fs.readFile(resolve(dirname(fullPath), descriptor.file));
+  if (
+    data.length !== descriptor.bytes ||
+    createHash('sha256').update(data).digest('hex') !== descriptor.sha256
+  )
+    throw new Error('Review source integrity check failed.');
+  const lines = data
+    .toString('utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim());
+  if (lines.length !== descriptor.count) throw new Error('Review source count mismatch.');
+  const ids = new Set();
+  const approved = [];
+  for (const line of lines) {
+    const row = JSON.parse(line);
+    if (!Number.isSafeInteger(row.id) || row.id <= 0 || ids.has(row.id))
+      throw new Error('Invalid or duplicate review identity.');
+    ids.add(row.id);
+    if (row.status !== 'approved') continue;
+    // Explicit projection: never persist reviewer_email or other private Woo fields.
+    const publicRow = {
+      id: row.id,
+      product_id: row.product_id,
+      reviewer: row.reviewer,
+      review: row.review,
+      rating: row.rating,
+      verified: row.verified,
+      date_created_gmt: row.date_created_gmt,
+      parent: row.parent,
+    };
+    if (!normalizePublicReview(publicRow)) throw new Error('Invalid approved review.');
+    approved.push(publicRow);
+  }
+  return approved;
 }
 
 async function fetchPublicReviews(baseUrl) {
@@ -292,7 +343,12 @@ export async function run() {
   const reviewsUrl = arg('--reviews-url', DEFAULT_REVIEWS_URL);
   const snapshotOutput = resolve(arg('--snapshot-output', '.local/legacy-reviews-public.json'));
   const reportOutput = resolve(arg('--report', '.local/legacy-review-sales-reconciliation.json'));
-  const reviews = await fetchPublicReviews(reviewsUrl);
+  const reviewsManifest = arg('--reviews-snapshot-manifest');
+  if (reviewsManifest && process.argv.includes('--reviews-url'))
+    throw new Error('Choose either authenticated review snapshot or public review endpoint.');
+  const reviews = reviewsManifest
+    ? await loadVerifiedApprovedReviews(reviewsManifest)
+    : await fetchPublicReviews(reviewsUrl);
   await fs.mkdir(resolve(snapshotOutput, '..'), { recursive: true }).catch(() => {});
   await fs.writeFile(
     snapshotOutput,
@@ -325,7 +381,7 @@ export async function run() {
     mode: 'snapshot-only',
     reviews: { source: reviews.length, imported: 0 },
     sales: { source: salesRows.length, imported: 0 },
-    note: 'No database mutation. Public Store API does not provide authoritative historical sales totals.',
+    note: 'No database mutation. Only an explicit authoritative sales export may be applied.',
   };
   if (flag('--apply')) {
     const databaseUrl = process.env.DARO_MIGRATION_DB_URL;
@@ -335,7 +391,7 @@ export async function run() {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    reviewSource: reviewsUrl,
+    reviewSource: reviewsManifest ? 'verified-authenticated-snapshot' : reviewsUrl,
     salesSource: salesFile ? resolve(salesFile) : null,
     ...result,
   };

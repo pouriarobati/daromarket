@@ -1,6 +1,6 @@
 # Storefront Product Backlog
 
-Updated: 2026-10-07.
+Updated: 2026-10-10.
 
 This backlog records approved product/UX work requests and requested technical, performance, security and operational follow-ups. It does **not** authorize implementation, deployment, domain-policy changes, or production rollout. Items move to implementation only through a separately authorized task/branch.
 
@@ -12,7 +12,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 - **Ongoing bounded epic:** SF-BL-004. The Storefront Visual Redesign V2 sequence SF-BL-014 through SF-BL-024 is now implemented: shared visual foundations, ProductCard, Header/Search, PLP, PDP, Homepage merchandising, Cart, Checkout, feedback/micro-interactions, styling consolidation and the responsive Visual/AX matrix closure. SF-BL-004 remains intentionally continuous for future reviewed UX/AX slices rather than being treated as a permanent atomic completion flag.
 - **Implemented:** SF-BL-002 now provides first-party boolean Feature Flags with kill switch, environment/route/surface/auth-state scoping, Customer/Session/Anonymous allow/deny targeting, deterministic percentage rollout, stable server-owned subject cookies, development/test overrides that fail closed in production, versioned assignment, idempotent exposure recording, RBAC-protected Admin CRUD and SSR/server evaluation helpers. No production experiment is activated merely by this implementation.
 - **Framework and Admin console implemented; formula input pending:** SF-BL-007 now has versioned Category ranking revisions/scores, server-side pre-pagination ordering, deterministic fallback/tie-breaking, ranking-version traceability, capability-gated Admin APIs, preview/history, CSV/text import of exact `productId,score` formula output, Draft Revision creation and explicit activation. The exact Product/Business formula, signals and weights remain intentionally undefined; Admin never invents score weights and activation requires authoritative formula output.
-- **Migration tooling implemented; data application/source evidence pending:** SF-BL-008 now has review/sales target tables, an idempotent importer, provenance-preserving normalization, snapshot/reconciliation output and 3 captured public-approved legacy reviews. Live review application still requires the project migration DB to be available. Historical sales remains source-gated because the public WooCommerce Store API does not expose authoritative units-sold/total-sales data; an authenticated authoritative export is still required and no sales values are fabricated.
+- **Authenticated Sales staging verified (2026-10-10):** SF-BL-008 no longer lacks an authoritative WooCommerce sales export. A SHA-256-verified authenticated Product snapshot yields 1,765 explicit Product sales signals. The isolated Cutover Staging clone now contains 1,757 imported historical Product sales snapshots and three approved Reviews. Eight Variable parents and final Production reconciliation remain gated. See [staging evidence](../implementation/woocommerce-sales-snapshot-2026-10-10.md).
 - **Performance follow-up completed:** the newest sort path is backed by dedicated active-product and brand/created-at indexes via migration 0029_storefront_newest_sort_indexes.js.
 - **2026-10-07 reconciliation:** the numbered owner-independent implementation queue is closed. SF-BL-054/055/056/057/058/060/061 and SF-BL-066 are implemented; SF-BL-059/062/063/064/065 have their owner-independent foundations implemented and retain explicit provider/policy/environment acceptance gates. SF-BL-007/008/032/045 remain source/provider/business gated, while SF-BL-004 remains an intentionally continuous UX/AX epic.
 - **Current count:** 66 numbered backlog items: 56 implemented and 10 partial/continuous/gated; there are 0 owner-independent Not Started items. Production readiness still depends on the eight Class-D launch blockers and the explicit gates recorded on partial items.
@@ -136,7 +136,7 @@ Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/
 
 ## SF-BL-008 — Migrate legacy Daromarket product reviews/comments and sales data
 
-- **Status:** Partial / source-gated. Import tooling and review provenance are implemented; authoritative historical sales export and production application remain pending.
+- **Status:** Partial / Production-cutover gated. Authenticated Product sales source and isolated staging apply are verified (1,757 sales snapshots, 3 approved Reviews). Eight Variable parent mappings and final Production migration/reconciliation remain pending; see [staging evidence](../implementation/woocommerce-sales-snapshot-2026-10-10.md).
 - **Priority:** P1 / Must Have before final legacy-data cutover if the source data is available and valid.
 - **Domains:** Migration, Catalog, Reviews, Analytics/Commerce history; not a Storefront-only task.
 - **Context:** Product content/media/pricing have already been migrated from the legacy Daromarket/WooCommerce source, but historical product reviews/comments and product sales signals also need extraction, mapping and import.
@@ -231,7 +231,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 - **Feature Flag framework + Admin management:** covered by SF-BL-002 and implemented in main.
 - **Category Ranking engine + Admin preview/import/activation:** covered by SF-BL-007; framework/console implemented, exact Product/Business formula still pending.
-- **Legacy Review/Sales migration tooling:** covered by SF-BL-008; tooling implemented, live application/source evidence still pending.
+- **Legacy Review/Sales migration tooling:** SF-BL-008 authenticated source and isolated staging apply verified; eight Variable crosswalks and Production cutover still gated.
 - **Footer redesign:** covered by SF-BL-012 and implemented in main.
 - **Storefront UI/UX/AX continuous work:** parent epic remains SF-BL-004.
 
@@ -699,7 +699,7 @@ Repository/worktree cleanup must preserve active concurrent branches and uncommi
 The following work stays gated rather than receiving invented implementation:
 
 - **SF-BL-007:** authoritative Category Ranking formula/signals/weights.
-- **SF-BL-008:** authoritative historical sales export and production migration application.
+- **SF-BL-008:** eight Variable crosswalks, final source refresh and Production migration application.
 - **SF-BL-032:** external SMS provider/delivery activation.
 - **SF-BL-045:** address-aware PDP ETA contract and authoritative public Product specification assignments.
 
