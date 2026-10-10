@@ -37,6 +37,9 @@ export interface BackendConfig {
         sender?: string;
         timeoutMs: number;
       };
+  niksms:
+    | { enabled: false; timeoutMs: number }
+    | { enabled: true; username: string; password: string; timeoutMs: number };
   smsOutbound: {
     enabled: boolean;
     testRecipient: string | null;
@@ -215,6 +218,26 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   if (otpToken && (otpToken.length < 16 || otpToken.length > 512))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
 
+  const nikSmsEnabledRaw = env['DARO_NIKSMS_CONTACT_SYNC_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(nikSmsEnabledRaw))
+    errors.push('DARO_NIKSMS_CONTACT_SYNC_ENABLED');
+  const nikSmsEnabled = nikSmsEnabledRaw === 'true';
+  const nikSmsUsername = env['DARO_NIKSMS_USERNAME'];
+  const nikSmsPassword = env['DARO_NIKSMS_PASSWORD'];
+  const nikSmsTimeout = integer(
+    env['DARO_NIKSMS_TIMEOUT_MS'],
+    'DARO_NIKSMS_TIMEOUT_MS',
+    4000,
+    500,
+    15000,
+    errors,
+  );
+  if (nikSmsEnabled) {
+    if (!nikSmsUsername || nikSmsUsername.length > 256 || nikSmsUsername.trim() !== nikSmsUsername)
+      errors.push('DARO_NIKSMS_USERNAME');
+    if (!nikSmsPassword || nikSmsPassword.length > 512) errors.push('DARO_NIKSMS_PASSWORD');
+  }
+
   const smsEnabled = env['DARO_SMS_OUTBOUND_ENABLED'] ?? 'false';
   if (!['true', 'false'].includes(smsEnabled)) errors.push('DARO_SMS_OUTBOUND_ENABLED');
   const smsTestRecipient = env['DARO_SMS_TEST_RECIPIENT'] ?? null;
@@ -346,6 +369,14 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
             timeoutMs: kavenegarTimeout,
           })
         : Object.freeze({ provider: 'disabled' as const }),
+    niksms: nikSmsEnabled
+      ? Object.freeze({
+          enabled: true as const,
+          username: nikSmsUsername!,
+          password: nikSmsPassword!,
+          timeoutMs: nikSmsTimeout,
+        })
+      : Object.freeze({ enabled: false as const, timeoutMs: nikSmsTimeout }),
     smsOutbound: Object.freeze({
       enabled: smsEnabled === 'true',
       testRecipient: smsTestRecipient,
