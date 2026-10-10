@@ -139,19 +139,19 @@ export class ZibalPaymentProvider implements PaymentProvider {
     });
     return classifyZibalVerification(response, trackId, expectedAmountIrr);
   }
-  async verifyCallback(
+  verifyCallback(
     _headers: Record<string, string>,
     _body: Uint8Array,
   ): Promise<VerifiedProviderEvent> {
-    throw new Error('ZibalCallbackRequiresStoredAttemptAndServerSideVerification');
+    return Promise.reject(new Error('ZibalCallbackRequiresStoredAttemptAndServerSideVerification'));
   }
-  async refund(_request: ProviderRefundRequest): Promise<ProviderRefundStartResult> {
-    throw new Error('ZibalRefundContractNotApproved');
+  refund(_request: ProviderRefundRequest): Promise<ProviderRefundStartResult> {
+    return Promise.reject(new Error('ZibalRefundContractNotApproved'));
   }
-  async verifyRefundCallback(
+  verifyRefundCallback(
     _headers: Record<string, string>,
     _body: Uint8Array,
   ): Promise<VerifiedRefundEvent> {
-    throw new Error('ZibalRefundContractNotApproved');
+    return Promise.reject(new Error('ZibalRefundContractNotApproved'));
   }
 }

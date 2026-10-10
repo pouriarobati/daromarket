@@ -47,7 +47,7 @@ export function registerZibalRoutes(
   config: BackendConfig,
   security: SecurityConfig,
 ) {
-  instance.get('/api/v1/storefront/payments/zibal/availability', async () => {
+  instance.get('/api/v1/storefront/payments/zibal/availability', () => {
     return { enabled: config.zibal.enabled && Boolean(config.zibal.merchant) };
   });
   instance.post<{ Body: { checkoutId?: unknown } }>(
