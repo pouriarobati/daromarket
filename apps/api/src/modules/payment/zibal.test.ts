@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ZibalGateway, ZibalPaymentError } from './zibal.js';
+
+const uuid = 'a2c741a2-51fd-4e2b-81c2-60df8fe857ef';
+function provider(payload: unknown) {
+  const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    requests.push({ url, body: JSON.parse(String(init.body)) });
+    return new Response(JSON.stringify(payload), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }) as typeof fetch;
+  return { gateway: new ZibalGateway({ merchant: 'testMerchant', fetchImpl }), requests };
+}
+test('start sends IRR integer and trusted callback to pinned provider endpoint', async () => {
+  const { gateway, requests } = provider({
+    result: 100,
+    trackId: 123456789012,
+    message: 'success',
+  });
+  const result = await gateway.request({
+    amountIrr: '250000',
+    callbackUrl: 'https://daromarket.com/payments/zibal/callback',
+    orderId: uuid,
+  });
+  assert.equal(result.providerReference, '123456789012');
+  assert.equal(result.redirectUrl, 'https://gateway.zibal.ir/start/123456789012');
+  assert.equal(requests[0]?.url, 'https://gateway.zibal.ir/v1/request');
+  assert.equal(requests[0]?.body.amount, 250000);
+  assert.equal(requests[0]?.body.merchant, 'testMerchant');
+  assert.equal(requests[0]?.body.orderId, uuid);
+});
+test('verify independently checks provider status and the exact expected IRR amount', async () => {
+  const { gateway, requests } = provider({ result: 100, status: 1, amount: 250000 });
+  const outcome = await gateway.verify({
+    providerReference: '123456789012',
+    expectedAmountIrr: '250000',
+  });
+  assert.equal(outcome.outcome, 'captured');
+  assert.equal(outcome.providerEventId, 'zibal-verified:123456789012');
+  assert.match(outcome.payloadHash, /^[a-f0-9]{64}$/);
+  assert.equal(requests[0]?.url, 'https://gateway.zibal.ir/v1/verify');
+  assert.equal(requests[0]?.body.trackId, 123456789012);
+});
+test('provider rejection, amount mismatch and missing payment are never captured', async () => {
+  for (const payload of [
+    { result: 202, status: 2, amount: 250000 },
+    { result: 100, status: 0, amount: 250000 },
+    { result: 100, status: 1, amount: 250001 },
+    { result: 100, status: 1, amount: null },
+  ]) {
+    const { gateway } = provider(payload);
+    await assert.rejects(
+      gateway.verify({ providerReference: '123456789012', expectedAmountIrr: '250000' }),
+      ZibalPaymentError,
+    );
+  }
+});
+test('rejects malformed or unsafe payment initiation parameters', async () => {
+  const { gateway, requests } = provider({ result: 100, trackId: 123456789012 });
+  for (const amountIrr of ['0', '-1', '1.5', '01000', '9007199254740992']) {
+    await assert.rejects(
+      gateway.request({
+        amountIrr,
+        callbackUrl: 'https://daromarket.com/callback',
+        orderId: uuid,
+      }),
+      ZibalPaymentError,
+    );
+  }
+  await assert.rejects(
+    gateway.request({
+      amountIrr: '100000',
+      callbackUrl: 'http://localhost:3000/callback',
+      orderId: uuid,
+    }),
+    ZibalPaymentError,
+  );
+  assert.equal(requests.length, 0);
+});
+test('provider request may be HTTP 200 but result !=100 is a failure', async () => {
+  const { gateway } = provider({ result: 103, message: 'authentication error' });
+  await assert.rejects(
+    gateway.request({
+      amountIrr: '250000',
+      callbackUrl: 'https://daromarket.com/callback',
+      orderId: uuid,
+    }),
+    /ProviderRequestRejected/,
+  );
+});
