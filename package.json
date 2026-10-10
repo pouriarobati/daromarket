@@ -57,6 +57,7 @@
     "migration:woocommerce-rehearsal": "node scripts/migration/woocommerce-rehearsal.mjs",
     "migration:woocommerce-crosswalk": "node scripts/migration/woocommerce-crosswalk-rehearsal.mjs",
     "migration:woocommerce-cutover-delta": "node scripts/migration/woocommerce-cutover-delta.mjs",
+    "migration:woocommerce-archive": "node scripts/migration/woocommerce-archive-apply.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
