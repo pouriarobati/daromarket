@@ -53,6 +53,7 @@ export interface BackendConfig {
     maxAttempts: number;
   };
   checkout: { taxBps: number };
+  zibal: { enabled: boolean; merchant?: string; timeoutMs: number };
   tapin: {
     enabled: boolean;
     baseUrl: string;
@@ -297,6 +298,24 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   } else if (kavenegarKey || kavenegarTemplate || kavenegarSender) errors.push('DARO_SMS_PROVIDER');
   if (environment === 'production' && smsProvider !== 'kavenegar' && (!otpEndpoint || !otpToken))
     errors.push('DARO_CUSTOMER_OTP_WEBHOOK_URL', 'DARO_CUSTOMER_OTP_WEBHOOK_TOKEN');
+  const zibalEnabledRaw = env['DARO_ZIBAL_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(zibalEnabledRaw)) errors.push('DARO_ZIBAL_ENABLED');
+  const zibalEnabled = zibalEnabledRaw === 'true';
+  const zibalMerchant = env['DARO_ZIBAL_MERCHANT'];
+  if (zibalEnabled && (!zibalMerchant || !/^[a-zA-Z0-9_-]{3,128}$/.test(zibalMerchant)))
+    errors.push('DARO_ZIBAL_MERCHANT');
+  if (zibalMerchant && !/^[a-zA-Z0-9_-]{3,128}$/.test(zibalMerchant))
+    errors.push('DARO_ZIBAL_MERCHANT');
+  if (zibalEnabled && !/^https:\/\//.test(env['DARO_PUBLIC_ORIGIN'] ?? ''))
+    errors.push('DARO_PUBLIC_ORIGIN');
+  const zibalTimeoutMs = integer(
+    env['DARO_ZIBAL_TIMEOUT_MS'],
+    'DARO_ZIBAL_TIMEOUT_MS',
+    5000,
+    500,
+    15000,
+    errors,
+  );
   const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
@@ -396,6 +415,11 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       maxAttempts: smsMaxAttempts,
     }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
+    zibal: Object.freeze({
+      enabled: zibalEnabled,
+      ...(zibalMerchant ? { merchant: zibalMerchant } : {}),
+      timeoutMs: zibalTimeoutMs,
+    }),
     tapin: Object.freeze({
       enabled: tapinEnabled,
       baseUrl: tapinBaseUrl + '/api/v2/public/',

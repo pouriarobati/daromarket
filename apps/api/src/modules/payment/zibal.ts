@@ -106,7 +106,9 @@ export class ZibalGateway {
     const expected = amountIrr(input.expectedAmountIrr);
     const reference = trackId(input.providerReference);
     const data = await this.post('verify', { trackId: Number(reference) });
-    if (data.result !== 100) throw new ZibalPaymentError('PaymentNotVerified');
+    // 201 means already verified at PSP; still require paid status AND exact amount.
+    if (data.result !== 100 && data.result !== 201)
+      throw new ZibalPaymentError('PaymentNotVerified');
     // Strict checks: HTTP 200 / callback success never prove paid; amount must match order.
     if (data.status !== 1) throw new ZibalPaymentError('UnexpectedPaymentStatus');
     const paid =
@@ -127,7 +129,6 @@ export class ZibalGateway {
           JSON.stringify({
             trackId: reference,
             amount: String(paid),
-            result: data.result,
             status: data.status,
           }),
         )

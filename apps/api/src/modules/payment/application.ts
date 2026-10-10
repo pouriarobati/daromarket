@@ -288,7 +288,9 @@ export async function applyProviderEvent(
     `.execute(tx);
 
   await audit(tx, actor, 'payment.captured', 'Payment', payment.id, ['state'], null);
-  if (!reconciliationRequired) await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
+  // The local-only simulated gateway must never enqueue a real customer SMS.
+  if (!reconciliationRequired && input.providerCode !== 'local-simulator')
+    await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
   await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, '1', {
     paymentId: payment.id,
     orderId: payment.order_id,
