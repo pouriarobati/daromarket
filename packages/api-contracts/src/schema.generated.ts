@@ -49735,6 +49735,7 @@ export const document = {
             "type": "string",
             "enum": [
               "created",
+              "requesting",
               "redirect_pending",
               "authorized",
               "captured",

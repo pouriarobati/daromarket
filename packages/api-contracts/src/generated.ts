@@ -5591,7 +5591,7 @@ export interface components {
             attemptNo: number;
             providerCode: string;
             /** @enum {string} */
-            state: "created" | "redirect_pending" | "authorized" | "captured" | "failed";
+            state: "created" | "requesting" | "redirect_pending" | "authorized" | "captured" | "failed";
             providerReference: string | null;
             failureCode: string | null;
             /** Format: date-time */

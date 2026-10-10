@@ -48029,7 +48029,7 @@
           },
           "state": {
             "type": "string",
-            "enum": ["created", "redirect_pending", "authorized", "captured", "failed"]
+            "enum": ["created", "requesting", "redirect_pending", "authorized", "captured", "failed"]
           },
           "providerReference": {
             "anyOf": [

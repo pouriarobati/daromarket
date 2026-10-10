@@ -44,6 +44,7 @@ export interface BackendConfig {
     maxAttempts: number;
   };
   checkout: { taxBps: number };
+  zibal: { enabled: boolean; merchant: string | null; timeoutMs: number };
   tapin: {
     enabled: boolean;
     baseUrl: string;
@@ -267,6 +268,21 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
 
+  const zibalEnabledRaw = env['DARO_ZIBAL_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(zibalEnabledRaw)) errors.push('DARO_ZIBAL_ENABLED');
+  const zibalEnabled = zibalEnabledRaw === 'true';
+  const zibalMerchant = env['DARO_ZIBAL_MERCHANT']?.trim() || null;
+  if (zibalEnabled && (!zibalMerchant || !/^[a-zA-Z0-9_-]{3,128}$/.test(zibalMerchant)))
+    errors.push('DARO_ZIBAL_MERCHANT');
+  if (environment === 'production' && zibalMerchant === 'zibal') errors.push('DARO_ZIBAL_MERCHANT');
+  const zibalTimeoutMs = integer(
+    env['DARO_ZIBAL_TIMEOUT_MS'],
+    'DARO_ZIBAL_TIMEOUT_MS',
+    5000,
+    500,
+    10000,
+    errors,
+  );
   const tapinEnabledRaw = env['DARO_TAPIN_ENABLED'] ?? 'false';
   if (tapinEnabledRaw !== 'true' && tapinEnabledRaw !== 'false') errors.push('DARO_TAPIN_ENABLED');
   const tapinEnabled = tapinEnabledRaw === 'true';
@@ -353,6 +369,11 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       maxAttempts: smsMaxAttempts,
     }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
+    zibal: Object.freeze({
+      enabled: zibalEnabled,
+      merchant: zibalMerchant,
+      timeoutMs: zibalTimeoutMs,
+    }),
     tapin: Object.freeze({
       enabled: tapinEnabled,
       baseUrl: tapinBaseUrl + '/api/v2/public/',

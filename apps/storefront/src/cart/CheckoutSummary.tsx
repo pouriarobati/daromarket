@@ -35,6 +35,7 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState<OrderResult | OrderRecovery>();
+  const [zibalEnabled, setZibalEnabled] = useState(false);
   const orderKeys = useRef(new Map<string, string>());
 
   async function recoverOrder(): Promise<boolean> {
@@ -165,8 +166,48 @@ export function CheckoutSummary({ id }: { id: string }) {
     }
   }
 
+  async function startZibalPayment() {
+    if (!order || !['unpaid', 'failed'].includes(order.paymentStatus)) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/payments/zibal/start/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ checkoutId: id }),
+      });
+      if (!response.ok) throw new Error('Zibal payment is not available');
+      const data: unknown = await response.json();
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        !('redirectUrl' in data) ||
+        typeof data.redirectUrl !== 'string'
+      )
+        throw new Error('Malformed payment gateway response');
+      const destination = new URL(data.redirectUrl);
+      if (
+        destination.origin !== 'https://gateway.zibal.ir' ||
+        !/^\/start\/[1-9][0-9]{0,18}$/.test(destination.pathname)
+      )
+        throw new Error('Unexpected payment gateway address');
+      window.location.assign(destination.toString());
+    } catch {
+      setError(
+        'اتصال به درگاه پرداخت زیبال انجام نشد. اگر قبلاً پرداخت کرده‌اید، وضعیت سفارش را به‌روزرسانی کنید؛ پرداخت تکراری انجام ندهید.',
+      );
+      setBusy(false);
+    }
+  }
+
   useEffect(() => {
     void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
+    void fetch('/api/payments/zibal/availability/', { cache: 'no-store' })
+      .then(async (response) =>
+        response.ok ? (response.json() as Promise<{ enabled: boolean }>) : { enabled: false },
+      )
+      .then((result) => setZibalEnabled(result.enabled === true))
+      .catch(() => setZibalEnabled(false));
   }, [id]);
 
   if (order)
@@ -185,6 +226,16 @@ export function CheckoutSummary({ id }: { id: string }) {
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          {zibalEnabled && ['unpaid', 'failed'].includes(order.paymentStatus) && (
+            <button
+              type="button"
+              className="ui-button"
+              disabled={busy}
+              onClick={() => void startZibalPayment()}
+            >
+              {busy ? 'در حال اتصال به زیبال…' : 'پرداخت آنلاین با زیبال'}
+            </button>
+          )}
           <button
             className="ui-button"
             type="button"

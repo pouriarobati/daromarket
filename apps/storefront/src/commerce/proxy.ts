@@ -70,6 +70,18 @@ export async function proxyCommerce(
     const value = result.headers.get(name);
     if (value) outputHeaders.set(name, value);
   }
+  if (
+    apiPath === '/api/v1/storefront/payments/zibal/callback' &&
+    result.status >= 300 &&
+    result.status < 400
+  ) {
+    const destination = result.headers.get('location');
+    if (!destination) return new Response('Invalid payment redirect', { status: 502 });
+    const url = new URL(destination, config.publicOrigin);
+    if (url.origin !== config.publicOrigin || !/^\/checkout\/[0-9a-f-]{36}$/.test(url.pathname))
+      return new Response('Invalid payment redirect', { status: 502 });
+    outputHeaders.set('location', url.toString());
+  }
   for (const cookie of result.headers.getSetCookie()) outputHeaders.append('set-cookie', cookie);
   return new Response(result.body, {
     status: result.status,

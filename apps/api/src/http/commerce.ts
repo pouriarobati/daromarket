@@ -75,6 +75,7 @@ import * as geo from '../modules/geo/application.js';
 import { deliverCustomerOtp } from '../modules/customer-auth/delivery.js';
 import { executeCartMutation } from './cart-mutations.js';
 import { executeStorefrontTelemetry } from './storefront-telemetry.js';
+import { registerZibalRoutes } from './zibal-routes.js';
 
 interface Result {
   body: unknown;
@@ -2690,5 +2691,6 @@ export function registerCommerce(
         .send(r.bytes);
     },
   );
+  registerZibalRoutes(instance, db, config, security);
   return { close: () => media.close() };
 }
