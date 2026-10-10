@@ -53,8 +53,23 @@ await test('fails closed when the member list is incomplete', async () => {
   assert.equal(added.length, 0);
 });
 
-await test('does not create a contact without a name', async () => {
+await test('creates a contact with the verified phone when profile name is absent', async () => {
+  for (const name of [undefined, null, '', '   ']) {
+    const { directory, added } = fake();
+    assert.equal(await ensureDirectoryMember(directory, '09121234567', name), 'created');
+    assert.deepEqual(added, [{ mobile: '09121234567', fullName: '09121234567' }]);
+  }
+});
+
+await test('does not add duplicate contacts even when profile name is missing', async () => {
+  const { directory, added } = fake([{ mobile: '00989121234567', fullName: 'Original' }]);
+  assert.equal(await ensureDirectoryMember(directory, '09121234567', null), 'existing');
+  assert.equal(added.length, 0);
+});
+
+await test('keeps provider errors visible to retry orchestration', async () => {
   const { directory, added } = fake();
-  await assert.rejects(() => ensureDirectoryMember(directory, '09121234567', ' '));
+  directory.listMembers = () => Promise.reject(new Error('provider_unavailable'));
+  await assert.rejects(() => ensureDirectoryMember(directory, '09121234567', 'رضا'));
   assert.equal(added.length, 0);
 });
