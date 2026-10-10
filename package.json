@@ -62,6 +62,7 @@
     "migration:woocommerce-cutover-readiness": "node scripts/migration/woocommerce-cutover-readiness.mjs",
     "migration:woocommerce-catalog-drafts": "node scripts/migration/woocommerce-missing-simple-rehearsal.mjs",
     "migration:woocommerce-reconciliation-evidence": "node scripts/migration/woocommerce-reconciliation-evidence.mjs",
+    "migration:woocommerce-seo-route-audit": "node scripts/migration/woocommerce-seo-route-audit.mjs",
     "check": "node scripts/foundation/run.mjs check"
   },
   "devDependencies": {
