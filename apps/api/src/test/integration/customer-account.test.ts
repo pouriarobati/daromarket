@@ -10,6 +10,11 @@ import { createLogger } from '../../foundation/logging.js';
 import { initializeTelemetry } from '../../foundation/telemetry.js';
 import { writeTransaction } from '../../foundation/transaction.js';
 import {
+  dispatchDirectoryContacts,
+  queueContactSync,
+  type ContactDirectory,
+} from '../../modules/customer/niksms-directory.js';
+import {
   createOtpChallenge,
   verifyOtpChallenge,
   authenticateSession,
@@ -67,6 +72,40 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     );
     assert.equal(verified.ok, true);
     if (!verified.ok) throw new Error('OTP verification did not succeed');
+
+    // A customer with no profile name or marketing opt-in still enters the directory.
+    const queued = (
+      await sql<{ state: string }>`
+        select state from niksms_contact_sync where customer_id=${verified.account.customerId}
+      `.execute(db.db)
+    ).rows[0];
+    assert.equal(queued?.state, 'pending');
+    const members: { mobile: string; fullName: string }[] = [];
+    const directory: ContactDirectory = {
+      listGroups: () => Promise.resolve([{ id: 77, name: 'دارومارکت' }]),
+      listMembers: () => Promise.resolve(members),
+      createMember: (_groupId, member) => {
+        members.push(member);
+        return Promise.resolve();
+      },
+    };
+    await sql`
+      update niksms_contact_sync set next_attempt_at=now()-interval '1 day'
+      where customer_id=${verified.account.customerId}
+    `.execute(db.db);
+    await dispatchDirectoryContacts(db.db, directory, 25);
+    assert.deepEqual(
+      members.filter((member) => member.mobile === mobile),
+      [{ mobile, fullName: mobile }],
+    );
+    assert.equal(
+      (
+        await sql<{ state: string }>`
+          select state from niksms_contact_sync where customer_id=${verified.account.customerId}
+        `.execute(db.db)
+      ).rows[0]?.state,
+      'synced',
+    );
 
     const cookie = sessionCookie(verified.token, security.publicOrigin);
     const authenticated = await writeTransaction(db.db, (tx) =>
@@ -128,6 +167,24 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     );
     assert.equal(profile.displayName, 'Customer Integration');
     assert.equal(profile.marketingConsent, true);
+    assert.equal(
+      (
+        await sql<{ state: string }>`
+          select state from niksms_contact_sync where customer_id=${verified.account.customerId}
+        `.execute(db.db)
+      ).rows[0]?.state,
+      'pending',
+    );
+    await sql`
+      update niksms_contact_sync set next_attempt_at=now()-interval '1 day'
+      where customer_id=${verified.account.customerId}
+    `.execute(db.db);
+    await dispatchDirectoryContacts(db.db, directory, 25);
+    assert.equal(
+      members.filter((member) => member.mobile === mobile).length,
+      1,
+      'profile updates must not create duplicate phonebook contacts',
+    );
 
     const created = await writeTransaction(db.db, (tx) =>
       createAddress(tx, verified.account.customerId, {
