@@ -20,6 +20,7 @@ import {
   dispatchDirectoryContacts,
   type ContactDirectory,
 } from './modules/customer/niksms-directory.js';
+import { NikSmsHttpDirectory } from './modules/customer/niksms-http.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 import { TapinClient } from './modules/shipping/tapin.js';
 import {
@@ -287,12 +288,13 @@ export async function startWorker(
   const smsTimer = config.smsOutbound.enabled ? setInterval(triggerSms, 30000) : null;
   smsTimer?.unref();
 
-  // Optional server-only NikSMS adapter. Never call the provider in a login request.
-  // It is intentionally not passed until the actual provider HTTP contract is verified.
+  // Worker-only integration, disabled until explicitly configured with provider credentials.
+  const nikSmsDirectory =
+    contactDirectory ?? (config.niksms.enabled ? new NikSmsHttpDirectory(config.niksms) : null);
   let nikSmsRun: Promise<void> | null = null;
   const triggerNikSms = () => {
-    if (!contactDirectory || nikSmsRun || closing) return;
-    nikSmsRun = dispatchDirectoryContacts(database.db, contactDirectory)
+    if (!nikSmsDirectory || nikSmsRun || closing) return;
+    nikSmsRun = dispatchDirectoryContacts(database.db, nikSmsDirectory)
       .then((count) => {
         telemetry.workerSweepHeartbeat.add(1, { sweep: 'niksms-contact-sync', outcome: 'success' });
         if (count)
@@ -314,8 +316,8 @@ export async function startWorker(
         nikSmsRun = null;
       });
   };
-  if (contactDirectory) triggerNikSms();
-  const nikSmsTimer = contactDirectory ? setInterval(triggerNikSms, 30_000) : null;
+  if (nikSmsDirectory) triggerNikSms();
+  const nikSmsTimer = nikSmsDirectory ? setInterval(triggerNikSms, 30_000) : null;
   nikSmsTimer?.unref();
 
   let retentionRun: Promise<void> | null = null;

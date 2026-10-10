@@ -1,29 +1,50 @@
-# NikSMS address-book synchronization (staged, provider transport not enabled)
+# NikSMS address-book synchronization
 
-Target contact group: `دارومارکت`.
+**Integration status:** Backend adapter implemented and feature-flagged. **Not live-enabled, no real contacts sent.** The target NikSMS group must already exist with the exact name `دارومارکت`.
 
-## Backend behavior
+## Behavior
 
-- Every successful customer OTP verification (new registration **or** existing-user login) requests synchronization of the verified customer phone. Customer profile updates also request a re-check.
-- A best-effort database queue records the task. It is written in a PostgreSQL savepoint so a queue/table error does not roll back a successful login or account update. No NikSMS requests run in a storefront/browser request.
-- The background use case looks up the unique target group, reads its **complete** member list, compares normalized Iranian mobile numbers and inserts only when absent.
-- If a customer has a `display_name`, use its trimmed/normalized value as NikSMS `FullName`. If the profile has no name, create a contact containing **only the verified mobile**; omit `FullName` entirely (do not use the phone as a placeholder, and do not invent a name). Confirm that the provider accepts omitted `FullName` before enabling the live transport.
-- Neither a profile name nor `marketing_consent` is a runtime prerequisite for this address-book synchronization. Only active customer accounts with a valid mobile are eligible.
-- Database-backed leases, revision fencing and capped retry/backoff are implemented. Provider-side duplicate prevention is still required to handle concurrent reads/inserts and uncertain create responses.
-- NikSMS failures must not interrupt authentication; they are processed out of band. Never log raw contact names, mobile numbers or provider response bodies.
+- Every successful customer OTP login/registration queues a contact sync in PostgreSQL; account updates queue a recheck.
+- Only Backend/Worker communicates with NikSMS; the browser never calls NikSMS.
+- Queue errors are isolated by a PostgreSQL savepoint. Provider errors trigger the background job retry/backoff and never block OTP verification.
+- Normalize Iranian mobile numbers and inspect the complete list of members in the uniquely named NikSMS group.
+- If the mobile already exists in the group, do not create another contact.
+- If absent, send the normalized `Mobile` and `GroupId`. Only when `customer_profile.display_name` is nonempty, also send the trimmed `FullName`.
+- When the customer has **no name**, `FullName` is **entirely omitted**, never replaced by the phone or fabricated.
+- Marketing SMS opt-in does not control this background directory sync. Legal notice, retention and erasure obligations must be reviewed separately.
 
-## Provider contract still required
+## API contract provenance
 
-Official NikSMS documentation names `ContactGroupList`, `ContactMemberList` and `ContactMemberCreate`. The public JavaScript SDK distributed as `niksms.library.javascript@0.0.1` has unimplemented contact methods, and the published documentation has not yielded a verifiable HTTP URL/authentication/JSON response contract. **No live NikSMS HTTP adapter has been installed or enabled.** Database queue rows remain pending until a configured and tested worker transport is available.
+Extracted from the provider-published `NikSms.Library.NetCore@1.1.0` .NET assembly and cross-checked against the official NikSMS examples:
 
-References: https://niksms.com/fa/api-sms/388/contactgrouplist ; https://niksms.com/fa/api-sms/393/contactmemberlist ; https://niksms.com/fa/api-sms/390/contactmembercreate
+| Operation | Method and fixed HTTPS endpoint | JSON body (additional to credentials) |
+| --- | --- | --- |
+| List groups | POST `https://niksms.com/api/v2/contact/group/list` | none |
+| List members | POST `https://niksms.com/api/v2/contact/member/list` | `{ "GroupId": 123 }` |
+| Create member | POST `https://niksms.com/api/v2/contact/member/create` | `{ "GroupId": 123, "Mobile": "09...", "FullName": "optional" }` |
 
-## Release prerequisites
+Every request includes lowercase `username` and `password` in the JSON body, uses `Content-Type: application/json`, and requires a success response with `Status: 4` (`LibOperationResultStatus.Success`). Group and member lists are in `Data`.
 
-1. Obtain and verify the actual HTTPS host, authentication scheme, request/response examples and pagination for all three operations from NikSMS.
-2. Implement a server-side HTTP adapter using secret environment variables, allowlisted provider host, bounded timeout, strict response validation, complete pagination, safe logs, and idempotency verification.
-3. Wire adapter into the backend worker with a separate enable flag. Test existing contact, missing contact with/without name, NikSMS timeout/error, duplicate race, failed create response and retry recovery against an isolated test phonebook.
-4. Update the privacy notice and customer-data erasure workflow to cover a third-party contact directory. Automatic directory synchronization has been defined as independent of the storefront's promotional SMS preference, but legal obligations still apply.
-5. Apply migration `0068_niksms_contact_sync.js` before releasing the API/worker. Confirm login works when sync is down or disabled. Do not enable real customer-data transfers in staging.
+**Important:** These are extracted from a published SDK; live provider behavior and specifically **whether the create endpoint accepts omitted `FullName`** must be confirmed with a controlled test before enabling production. Do not invent a name or fall back to phone if it rejects omitted names.
 
-**Status:** Queue and unit-level member checking have been updated, but the worker adapter and real provider E2E have NOT been verified. Do not merge or declare production-ready on this basis.
+Official docs: https://niksms.com/fa/api-sms/388/contactgrouplist ; https://niksms.com/fa/api-sms/393/contactmemberlist ; https://niksms.com/fa/api-sms/390/contactmembercreate
+
+## Worker configuration (private only)
+
+- `DARO_NIKSMS_CONTACT_SYNC_ENABLED=true` (defaults to `false`)
+- `DARO_NIKSMS_USERNAME` — NikSMS webservice username
+- `DARO_NIKSMS_PASSWORD` — NikSMS webservice password
+- `DARO_NIKSMS_TIMEOUT_MS=4000` — request timeout (500–15000ms)
+
+Set these in the protected **Worker** environment, not the browser or tracked repository. Credentials are sent only to the pinned `https://niksms.com` host. Redirects are denied; error logs do not contain credentials, provider responses, mobile numbers or customer names. The feature remains disabled without an explicit flag.
+
+## Activation gates
+
+1. Apply migration `0068_niksms_contact_sync.js` before deploying the queue-writing API and worker code.
+2. Verify the provider account and **exactly one** existing group `دارومارکت`.
+3. In an isolated test database and NikSMS test phonebook, verify a missing number **without FullName**, a named number, an existing number, and timeout/rejection/retry. Do not run these tests against real customers.
+4. Confirm live response envelope and whether member list is complete (no undisclosed pagination), plus provider-side duplicate handling for concurrent create races.
+5. Review privacy notice, third-party processing and remote deletion/erasure policy.
+6. Only after the gates pass enable the worker flag. Monitor sync status/retry counts without logging PII.
+
+The public npm `niksms.library.javascript` implementation has unimplemented contact methods, so this implementation uses a first-party HTTP client instead.
