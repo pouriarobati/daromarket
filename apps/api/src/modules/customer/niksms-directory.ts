@@ -13,7 +13,7 @@ export interface ContactGroup {
 }
 export interface DirectoryMember {
   mobile: string;
-  fullName: string;
+  fullName?: string | null;
 }
 export interface ContactDirectory {
   listGroups(): Promise<readonly ContactGroup[]>;
@@ -47,8 +47,7 @@ function isDirectoryMembers(value: unknown): value is readonly DirectoryMember[]
         item !== null &&
         'mobile' in item &&
         typeof item.mobile === 'string' &&
-        'fullName' in item &&
-        typeof item.fullName === 'string',
+        (!('fullName' in item) || item.fullName === null || typeof item.fullName === 'string'),
     )
   );
 }
@@ -59,9 +58,9 @@ export async function ensureDirectoryMember(
   rawName: string | null | undefined,
 ): Promise<'existing' | 'created'> {
   const mobile = normalizeIranMobile(rawPhone);
-  // NikSMS requires FullName: use the verified number if the customer has no name.
-  const fullName = rawName?.trim().replace(/\s+/g, ' ') || mobile;
-  if (fullName.length > 300) throw new Error('invalid_contact_name');
+  // Do not manufacture a contact name when the customer has not provided one.
+  const fullName = rawName?.trim().replace(/\s+/g, ' ') || undefined;
+  if (fullName && fullName.length > 300) throw new Error('invalid_contact_name');
   const groups = await directory.listGroups();
   if (!isContactGroups(groups)) throw new Error('invalid_directory_response');
   const matches = groups.filter((group) => group.name.trim() === directoryName);
@@ -75,7 +74,7 @@ export async function ensureDirectoryMember(
     if (typeof member.mobile !== 'string') throw new Error('invalid_directory_member');
     if (normalizeIranMobile(member.mobile) === mobile) return 'existing';
   }
-  await directory.createMember(groupId, { mobile, fullName });
+  await directory.createMember(groupId, fullName ? { mobile, fullName } : { mobile });
   return 'created';
 }
 

@@ -7,7 +7,7 @@ Target contact group: `دارومارکت`.
 - Every successful customer OTP verification (new registration **or** existing-user login) requests synchronization of the verified customer phone. Customer profile updates also request a re-check.
 - A best-effort database queue records the task. It is written in a PostgreSQL savepoint so a queue/table error does not roll back a successful login or account update. No NikSMS requests run in a storefront/browser request.
 - The background use case looks up the unique target group, reads its **complete** member list, compares normalized Iranian mobile numbers and inserts only when absent.
-- If a customer has a `display_name`, use its trimmed/normalized value as NikSMS `FullName`. If the profile has no name, use the **verified mobile number** as the fallback `FullName` field. Do not invent first/last names.
+- If a customer has a `display_name`, use its trimmed/normalized value as NikSMS `FullName`. If the profile has no name, create a contact containing **only the verified mobile**; omit `FullName` entirely (do not use the phone as a placeholder, and do not invent a name). Confirm that the provider accepts omitted `FullName` before enabling the live transport.
 - Neither a profile name nor `marketing_consent` is a runtime prerequisite for this address-book synchronization. Only active customer accounts with a valid mobile are eligible.
 - Database-backed leases, revision fencing and capped retry/backoff are implemented. Provider-side duplicate prevention is still required to handle concurrent reads/inserts and uncertain create responses.
 - NikSMS failures must not interrupt authentication; they are processed out of band. Never log raw contact names, mobile numbers or provider response bodies.

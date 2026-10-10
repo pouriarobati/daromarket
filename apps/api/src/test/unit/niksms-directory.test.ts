@@ -6,8 +6,8 @@ import {
   type ContactDirectory,
 } from '../../modules/customer/niksms-directory.js';
 
-function fake(existing: { mobile: string; fullName: string }[] = []) {
-  const added: { mobile: string; fullName: string }[] = [];
+function fake(existing: { mobile: string; fullName?: string | null }[] = []) {
+  const added: { mobile: string; fullName?: string | null }[] = [];
   const directory: ContactDirectory = {
     listGroups: () => Promise.resolve([{ id: 22, name: directoryName }]),
     listMembers: () => Promise.resolve(existing),
@@ -57,7 +57,7 @@ await test('creates a contact with the verified phone when profile name is absen
   for (const name of [undefined, null, '', '   ']) {
     const { directory, added } = fake();
     assert.equal(await ensureDirectoryMember(directory, '09121234567', name), 'created');
-    assert.deepEqual(added, [{ mobile: '09121234567', fullName: '09121234567' }]);
+    assert.deepEqual(added, [{ mobile: '09121234567' }]);
   }
 });
 

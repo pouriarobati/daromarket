@@ -11,7 +11,6 @@ import { initializeTelemetry } from '../../foundation/telemetry.js';
 import { writeTransaction } from '../../foundation/transaction.js';
 import {
   dispatchDirectoryContacts,
-  queueContactSync,
   type ContactDirectory,
 } from '../../modules/customer/niksms-directory.js';
 import {
@@ -80,7 +79,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       `.execute(db.db)
     ).rows[0];
     assert.equal(queued?.state, 'pending');
-    const members: { mobile: string; fullName: string }[] = [];
+    const members: { mobile: string; fullName?: string | null }[] = [];
     const directory: ContactDirectory = {
       listGroups: () => Promise.resolve([{ id: 77, name: 'دارومارکت' }]),
       listMembers: () => Promise.resolve(members),
@@ -96,7 +95,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
     await dispatchDirectoryContacts(db.db, directory, 25);
     assert.deepEqual(
       members.filter((member) => member.mobile === mobile),
-      [{ mobile, fullName: mobile }],
+      [{ mobile }],
     );
     assert.equal(
       (
