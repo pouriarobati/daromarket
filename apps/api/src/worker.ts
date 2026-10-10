@@ -16,7 +16,10 @@ import { processBackInStockSubscriptions } from './modules/back-in-stock/applica
 import { createNotification } from './modules/notification/application.js';
 import { dispatchSmsBatch, recoverAndReconcileSms } from './modules/notification/sms-outbox.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
-import { dispatchDirectoryContacts, type ContactDirectory } from './modules/customer/niksms-directory.js';
+import {
+  dispatchDirectoryContacts,
+  type ContactDirectory,
+} from './modules/customer/niksms-directory.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 import { TapinClient } from './modules/shipping/tapin.js';
 import {
