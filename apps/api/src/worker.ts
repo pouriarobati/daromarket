@@ -16,6 +16,7 @@ import { processBackInStockSubscriptions } from './modules/back-in-stock/applica
 import { createNotification } from './modules/notification/application.js';
 import { dispatchSmsBatch, recoverAndReconcileSms } from './modules/notification/sms-outbox.js';
 import { writeTransaction, type Database } from './foundation/transaction.js';
+import { dispatchDirectoryContacts, type ContactDirectory } from './modules/customer/niksms-directory.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 import { TapinClient } from './modules/shipping/tapin.js';
 import {
@@ -50,6 +51,7 @@ export async function startWorker(
   logger: Logger,
   security: SecurityConfig,
   retentionPolicy: RetentionPolicy | null,
+  contactDirectory: ContactDirectory | null = null,
 ) {
   const database = createDatabase(config.database, logger);
   const boss = createQueueRuntime(config.database, logger);
@@ -282,6 +284,37 @@ export async function startWorker(
   const smsTimer = config.smsOutbound.enabled ? setInterval(triggerSms, 30000) : null;
   smsTimer?.unref();
 
+  // Optional server-only NikSMS adapter. Never call the provider in a login request.
+  // It is intentionally not passed until the actual provider HTTP contract is verified.
+  let nikSmsRun: Promise<void> | null = null;
+  const triggerNikSms = () => {
+    if (!contactDirectory || nikSmsRun || closing) return;
+    nikSmsRun = dispatchDirectoryContacts(database.db, contactDirectory)
+      .then((count) => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'niksms-contact-sync', outcome: 'success' });
+        if (count)
+          logger('info', 'RequestCompleted', {
+            route: 'niksms-contact-sync',
+            status: 200,
+            code: 'processed',
+          });
+      })
+      .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'niksms-contact-sync', outcome: 'failure' });
+        logger('error', 'RequestFailed', {
+          route: 'niksms-contact-sync',
+          code: 'ContactSyncFailed',
+        });
+        await notifyWorkerFailure(database.db, 'niksms-contact-sync', 'customer.read');
+      })
+      .finally(() => {
+        nikSmsRun = null;
+      });
+  };
+  if (contactDirectory) triggerNikSms();
+  const nikSmsTimer = contactDirectory ? setInterval(triggerNikSms, 30_000) : null;
+  nikSmsTimer?.unref();
+
   let retentionRun: Promise<void> | null = null;
   const triggerRetention = () => {
     if (!retentionPolicy || retentionRun) return;
@@ -389,6 +422,7 @@ export async function startWorker(
       clearInterval(backInStockTimer);
       if (tapinRegistrationTimer) clearInterval(tapinRegistrationTimer);
       if (tapinStatusTimer) clearInterval(tapinStatusTimer);
+      if (nikSmsTimer) clearInterval(nikSmsTimer);
       if (retentionTimer) clearInterval(retentionTimer);
       if (smsTimer) clearInterval(smsTimer);
       server.close();
@@ -399,6 +433,7 @@ export async function startWorker(
       if (backInStockRun) await backInStockRun;
       if (tapinRegistrationRun) await tapinRegistrationRun;
       if (tapinStatusRun) await tapinStatusRun;
+      if (nikSmsRun) await nikSmsRun;
       if (retentionRun) await retentionRun;
       if (smsRun) await smsRun;
       await outbox.close();
