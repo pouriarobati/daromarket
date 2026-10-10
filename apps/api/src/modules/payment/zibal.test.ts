@@ -10,7 +10,8 @@ function provider(payload: unknown) {
     const parsed: unknown = JSON.parse(init.body);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
       throw new Error('Expected JSON object');
-    requests.push({ url: typeof url === 'string' ? url : url instanceof URL ? url.href : url.url, body: parsed as Record<string, unknown> });
+    const endpoint = typeof url === 'string' ? url : url instanceof URL ? url.href : url.url;
+    requests.push({ url: endpoint, body: parsed as Record<string, unknown> });
     return Promise.resolve(
       new Response(JSON.stringify(payload), {
         status: 200,
