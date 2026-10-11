@@ -6966,6 +6966,7 @@ export interface components {
             categories: components["schemas"]["PublicContentTaxonomy"][];
         };
         PublicArticleDetail: {
+            legacyHtml: string | null;
             article: components["schemas"]["PublicArticleCard"];
             blocks: components["schemas"]["ArticleBlock"][];
             tags: components["schemas"]["PublicContentTaxonomy"][];

@@ -55428,6 +55428,12 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+        "legacyHtml": {
+          "anyOf": [
+            { "type": "string", "maxLength": 2000000 },
+            { "type": "null" }
+          ]
+        },
           "article": {
             "$ref": "#/components/schemas/PublicArticleCard"
           },
@@ -55538,6 +55544,7 @@
           }
         },
         "required": [
+        "legacyHtml",
           "article",
           "blocks",
           "tags",

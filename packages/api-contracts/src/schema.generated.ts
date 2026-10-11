@@ -57932,6 +57932,17 @@ export const document = {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "legacyHtml": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "article": {
             "$ref": "#/components/schemas/PublicArticleCard"
           },
@@ -58042,6 +58053,7 @@ export const document = {
           }
         },
         "required": [
+          "legacyHtml",
           "article",
           "blocks",
           "tags",

@@ -70,6 +70,7 @@ export async function articleDetail(
 ): Promise<Schemas['PublicArticleDetail']> {
   const result = await content.publicArticleBySlug(tx, slug);
   const row = requiredRow(result.rows[0]);
+  const legacy = await content.importedArticleHtml(tx, row.id);
   const [cards, tags, authors, media] = await Promise.all([
     cardViews(tx, [row], config),
     content.articleTagRows(tx, [row.id]),
@@ -99,6 +100,9 @@ export async function articleDetail(
   return {
     article: requiredRow(cards[0]),
     blocks: content.articleBlocks(row),
+    legacyHtml: legacy
+      ? legacy.replaceAll('/__daromarket_blog_asset__/', config.mediaOrigin + '/api/v1/media/')
+      : null,
     tags: (tags.get(row.id) ?? []).filter((item) => item.active).map(content.publicTaxonomyView),
     author: author ? content.publicAuthorView(author) : null,
     reviewer: reviewer ? content.publicAuthorView(reviewer) : null,

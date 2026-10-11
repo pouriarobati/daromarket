@@ -24,6 +24,27 @@ function publicPath(segments: string[]): string {
     notFound();
   }
 }
+async function tryLegacyBlogRedirect(
+  client: Awaited<ReturnType<typeof serverCommerceClient>>,
+  path: string,
+) {
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length !== 1) return;
+  let slug: string;
+  try {
+    slug = decodeURIComponent(parts[0]!);
+  } catch {
+    return;
+  }
+  try {
+    const detail = await client.call('storefront.content.article.get', { params: { slug } });
+    permanentRedirect(detail.redirectPath ?? detail.article.path);
+  } catch (error) {
+    if (error instanceof CommerceError && error.status === 404) return;
+    throw error;
+  }
+}
+
 const load = cache(
   async (
     path: string,
@@ -46,7 +67,10 @@ const load = cache(
     try {
       const route = await client.call('storefront.route', { query: { path } });
       if (route.kind === 'redirect') permanentRedirect(route.redirectPath!);
-      if (!route.resourceId) notFound();
+      if (!route.resourceId) {
+        await tryLegacyBlogRedirect(client, path);
+        notFound();
+      }
       const response =
         route.kind === 'product'
           ? hasPage || hasSort || hasBrand || hasMinPrice || hasMaxPrice || hasAvailability
@@ -87,7 +111,11 @@ const load = cache(
         inStockOnly,
       };
     } catch (error) {
-      if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
+      if (error instanceof CommerceError && error.status === 404) {
+        await tryLegacyBlogRedirect(client, path);
+        notFound();
+      }
+      if (error instanceof CommerceError && error.status === 400) notFound();
       throw error;
     }
   },
