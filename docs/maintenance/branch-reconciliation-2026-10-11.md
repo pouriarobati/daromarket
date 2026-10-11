@@ -33,7 +33,13 @@ The following worktrees had uncommitted tracked changes and were **left untouche
 - `daromarket-worktrees/product-presentation-enrichment` — older enrichment scripts and migration.
 - `daromarket-worktrees/tapin-checkout-1009` — earlier Tapin tests and checkout patch; current main already implements separate package tare logic.
 
-Additionally, local branches `integration/remaining-unmerged-1008`, `assistant/remaining-sweep-1007`, and `feat/payment-local-simulation-and-zibal-1010` contain commits not ancestrally on main; they remain subject to a separate content review. No worktree, uncommitted change, or provider configuration was deleted.
+The following **three additional local-only committed branch tips** are also superseded by newer canonical `main` implementations and are reconciled by the same history-only merge:
+
+- `integration/remaining-unmerged-1008` — readings CMS and storefront blog, self-hosted CI, and IRANSansXV assets are already integrated via current migrations, workflow, and font assets. Its *uncommitted* merchandising/contract edits remain unreviewed and protected.
+- `assistant/remaining-sweep-1007` — the current manifest already carries Vite `8.3.2`, `typescript-eslint` `8.71.1`, and Prettier `3.9.9`; older dependency-maintenance commits are superseded.
+- `feat/payment-local-simulation-and-zibal-1010` — the canonical `local-payment-simulator.ts` and Zibal integration supersede alternative simulator routes and modules. Its *uncommitted* payment/release-guard edits remain unreviewed and protected.
+
+No worktree, uncommitted change, or provider configuration was deleted. **The outstanding dirty files are not implied to be integrated by these ancestry merges.**
 
 ## Validation and controls
 
