@@ -16,5 +16,5 @@
 ## Remaining release gates
 - Staging environment with verified isolation and no production provider credentials must be provisioned/configured before its browser, media HTTP and redirect smoke tests can run.
 - Do not merge this branch into a deployment-triggering branch until staging evidence and rollback plan are approved.
-- Imported rich HTML editorial editing must be guarded or upgraded separately before staff edit workflows are enabled.
+- Imported rich HTML ArticleWrite is now explicitly rejected by the backend with `InvalidStateTransition` / `LegacyHtmlEditorRequired`. A rich HTML-aware editor is still required before staff can edit these articles; publication status operations remain separate.
 - The six originally absent WordPress og:image values use fallback media; no fabricated source SEO metadata.
