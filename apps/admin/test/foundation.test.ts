@@ -30,7 +30,7 @@ await test('Admin loads only the self-hosted IRANSansXV font', () => {
   assert.match(foundation, /@font-face[\s\S]*?font-family: 'IRANSansXV'/);
   assert.match(foundation, /url\('\/fonts\/IRANSansXV\.woff2'\)/);
   assert.match(foundation, /font-weight: 100 900/);
-  assert.doesNotMatch(foundation, /Vazirmatn|IRANSansXV\\.woff'/);
+  assert.doesNotMatch(foundation, /Vazirmatn|IRANSansXV\.woff'/);
   assert.doesNotMatch(foundation, /font-stretch:/);
   assert.match(
     foundation,
