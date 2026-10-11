@@ -41,6 +41,9 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [localPaymentError, setLocalPaymentError] = useState('');
   const [localVisible, setLocalVisible] = useState(false);
   const [zibalAvailable, setZibalAvailable] = useState(false);
+  const [digipayAvailable, setDigipayAvailable] = useState(false);
+  const [digipayBusy, setDigipayBusy] = useState(false);
+  const [digipayError, setDigipayError] = useState('');
   const [zibalBusy, setZibalBusy] = useState(false);
   const [zibalError, setZibalError] = useState('');
 
@@ -56,6 +59,9 @@ export function CheckoutSummary({ id }: { id: string }) {
         };
         if (active) {
           setZibalAvailable(value.methods?.some((method) => method.code === 'zibal') ?? false);
+          setDigipayAvailable(
+            value.methods?.some((method) => method.code === 'digipay_installments') ?? false,
+          );
           setLocalVisible(inLocalBrowser && value.localSimulatorEnabled === true);
         }
       })
@@ -91,6 +97,39 @@ export function CheckoutSummary({ id }: { id: string }) {
         'اتصال به زیبال قطعی نشد. اگر تراکنش آغاز شده باشد، قبل از تلاش دوباره وضعیت پرداخت را بررسی کنید.',
       );
       setZibalBusy(false);
+    }
+  }
+
+  async function startDigipayPayment() {
+    if (digipayBusy) return;
+    setDigipayBusy(true);
+    setDigipayError('');
+    try {
+      const response = await fetch('/api/digipay-payment/' + encodeURIComponent(id) + '/start/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('digipay-init-failed');
+      const payload = (await response.json()) as { redirectUrl?: string };
+      if (!payload.redirectUrl) throw new Error('digipay-redirect-missing');
+      const url = new URL(payload.redirectUrl);
+      if (
+        url.protocol !== 'https:' ||
+        !(
+          url.hostname === 'uatweb.mydigipay.info' ||
+          /^[a-z0-9.-]+\.mydigipay\.com$/.test(url.hostname)
+        ) ||
+        !url.pathname.startsWith('/web-pay/') ||
+        url.username ||
+        url.password
+      )
+        throw new Error('digipay-redirect-untrusted');
+      window.location.assign(url.toString());
+    } catch {
+      setDigipayError('اتصال به دیجی‌پی قطعی نشد. قبل از تلاش مجدد وضعیت تراکنش را بررسی کنید.');
+      setDigipayBusy(false);
     }
   }
 
@@ -273,6 +312,21 @@ export function CheckoutSummary({ id }: { id: string }) {
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          {digipayAvailable &&
+            order.paymentStatus !== 'paid' &&
+            order.paymentStatus !== 'refunded' && (
+              <section aria-label="پرداخت اعتباری و اقساطی دیجی‌پی">
+                <button
+                  className="ui-button"
+                  type="button"
+                  disabled={digipayBusy}
+                  onClick={() => void startDigipayPayment()}
+                >
+                  {digipayBusy ? 'در حال اتصال به دیجی‌پی…' : 'پرداخت اقساطی با دیجی‌پی'}
+                </button>
+                {digipayError && <p role="alert">{digipayError}</p>}
+              </section>
+            )}
           {zibalAvailable &&
             order.paymentStatus !== 'paid' &&
             order.paymentStatus !== 'refunded' && (
