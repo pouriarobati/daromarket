@@ -1,4 +1,5 @@
 ﻿import { randomUUID } from 'node:crypto';
+export { importedArticleHtml } from './imported-article.js';
 import { sql } from 'kysely';
 import { DomainError, requireVersion, requiredRow } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';

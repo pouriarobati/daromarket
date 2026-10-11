@@ -38,8 +38,16 @@ export async function generateMetadata({
     description: detail.seoDescription,
     alternates: { canonical },
     robots: { index: config.indexable && detail.robotsIndex, follow: detail.robotsFollow },
+    twitter: {
+      card: socialImageUrl(detail.ogImage) ? 'summary_large_image' : 'summary',
+      title: detail.ogTitle,
+      description: detail.ogDescription,
+      images: socialImageUrl(detail.ogImage) ? [socialImageUrl(detail.ogImage)!] : undefined,
+    },
     openGraph: {
       type: 'article',
+      locale: 'fa_IR',
+      siteName: 'دارومارکت',
       title: detail.ogTitle,
       description: detail.ogDescription,
       url: canonical,
@@ -60,7 +68,7 @@ export default async function ArticleRoute({ params }: { params: Promise<{ slug:
   const canonical = detail.canonicalUrl ?? config.publicOrigin + detail.article.path;
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': detail.legacyHtml ? 'BlogPosting' : 'Article',
     headline: detail.article.title,
     description: detail.seoDescription,
     mainEntityOfPage: canonical,
