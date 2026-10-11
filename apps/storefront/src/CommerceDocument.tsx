@@ -2,6 +2,7 @@ import type { components } from '@daromarket/api-client';
 import { DiscoverySort, type DiscoveryPriceSort } from './product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from './product-discovery/BrandFacet.tsx';
 import { CommerceFacetFilter } from './product-discovery/CommerceFacetFilter.tsx';
+import { MobileSheetDetails } from './product-discovery/MobileSheetDetails.tsx';
 import { ProgressiveProductGrid } from './product-discovery/ProgressiveProductGrid.tsx';
 import { ProductDetail } from './pdp/PdpPresentation.tsx';
 
@@ -125,7 +126,7 @@ export function CategoryContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <details className="plp-filter-panel">
+          <MobileSheetDetails className="plp-filter-panel" title="فیلترها">
             <summary>
               <span>فیلترها</span>
               {activeFilterCount > 0 && (
@@ -151,7 +152,7 @@ export function CategoryContent({
                 availabilityFacet={data.availabilityFacet}
               />
             </div>
-          </details>
+          </MobileSheetDetails>
         </aside>
 
         <section className="plp__results" aria-label={`محصولات ${data.category.name}`}>
@@ -262,7 +263,7 @@ export function BrandContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <details className="plp-filter-panel">
+          <MobileSheetDetails className="plp-filter-panel" title="فیلترها">
             <summary>
               <span>فیلترها</span>
               {activeFilterCount > 0 && (
@@ -282,7 +283,7 @@ export function BrandContent({
                 availabilityFacet={data.availabilityFacet}
               />
             </div>
-          </details>
+          </MobileSheetDetails>
         </aside>
 
         <section className="plp__results" aria-label={`محصولات ${data.brand.name}`}>

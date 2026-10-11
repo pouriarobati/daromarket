@@ -1,4 +1,5 @@
 import { ArrowDownUp, ChevronDown } from 'lucide-react';
+import { MobileSheetDetails } from './MobileSheetDetails.tsx';
 
 export type DiscoveryPriceSort = '' | 'priceAsc' | 'priceDesc' | 'newest' | 'bestSelling';
 
@@ -48,7 +49,7 @@ export function DiscoverySort(props: Props) {
         </ul>
       </nav>
 
-      <details className="discovery-sort-mobile">
+      <MobileSheetDetails className="discovery-sort-mobile" title="مرتب‌سازی محصولات">
         <summary>
           <span className="discovery-sort-mobile__icon">
             <ArrowDownUp aria-hidden="true" />
@@ -73,7 +74,7 @@ export function DiscoverySort(props: Props) {
             ))}
           </ul>
         </div>
-      </details>
+      </MobileSheetDetails>
     </>
   );
 }
