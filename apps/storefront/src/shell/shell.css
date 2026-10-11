@@ -1181,3 +1181,17 @@
 .category-directory__child[data-depth='3'] {
   margin-inline-start: 2.5rem;
 }
+
+/* Competitor review: quick scanning of editorial, shopping and order paths on desktop. */
+@media (min-width: 48rem) {
+  .shell-discovery-nav {
+    flex-wrap: wrap;
+    column-gap: 0.35rem;
+    row-gap: 0.15rem;
+  }
+
+  .shell-discovery-nav a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
