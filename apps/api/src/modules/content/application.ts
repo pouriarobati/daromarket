@@ -407,6 +407,17 @@ export async function updateArticle(
     ).rows[0],
   );
   requireVersion(current.version, expected);
+  // Imported WordPress rich HTML is preserved separately from editor blocks.
+  // Refuse an ArticleWrite until a rich HTML-aware editor is available: the
+  // existing block editor would otherwise appear to save but not change the
+  // public page (or silently discard source fidelity).
+  const existingLegacy = await sql<{ present: boolean }>`
+    select exists(
+      select 1 from content_article_wordpress_legacy where article_id=${id}
+    ) present
+  `.execute(tx);
+  if (existingLegacy.rows[0]?.present)
+    throw new DomainError('InvalidStateTransition', { reasonCode: 'LegacyHtmlEditorRequired' });
   const title = input.title.trim();
   const excerpt = input.excerpt.trim();
   const reason = input.reason.trim();
