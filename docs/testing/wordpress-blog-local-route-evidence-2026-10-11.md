@@ -48,3 +48,17 @@
 - The PR **must stay Draft** until self-hosted GitHub Actions Foundation and Security checks finish successfully and a truly isolated Staging environment is available. Those workflow jobs were queued, not successful, when last checked.
 - A local staging-style smoke test is **not evidence of a real external staging deployment**. No external Staging was provisioned or modified.
 - Do **not** merge to a branch with automatic production deployment, and do **not** change the WordPress production source, media, DNS, providers, gateways or database.
+
+## GitHub Actions follow-up — 2026-10-12
+- The self-hosted `daromarket-wsl-ci` runner did accept the Foundation job in [run 38174495120](https://github.com/pouriarobati/daromarket/actions/runs/38174495120). Checkout, Node setup and pnpm installation began; the run was then canceled while pnpm dependencies were downloading. The initiator of the cancellation is not known.
+- The `if: always()` cleanup attempted `pnpm infra:down` even though `.local/compose.env` had never been created. That caused a separate, misleading Docker Compose error, and pnpm retried downloading already canceled dependencies.
+- The Foundation workflow now checks for `.local/compose.env` before cleanup and uses the equivalent scoped Docker Compose down command directly, removing CI volumes only if the fixture exists. This prevents a canceled early-install run from spuriously failing in teardown.
+- At this audit, GitHub returned runner `daromarket-wsl-ci` as `online / busy`, even with zero in-progress workflows and no local Runner.Worker. The broker temporarily reported a conflicting session on WSL restart; the service subsequently reconnected. GitHub Runner registration and authorization require separate, approved account-level operations; do not remove/re-register it without validated access.
+- The Foundation and Security workflows are **not green**. Keep this PR Draft and **never deploy or modify production**.
+
+## Security scan recovery — 2026-10-12
+- The previously queued Security run `38174495127` executed on the existing self-hosted runner. `sast`, `dependency-audit`, and `sbom` succeeded; `secret-scan` failed on **three historical generic-api-key heuristic findings**.
+- Confirmed both reported WordPress importer lines refer to the `DARO_S3_SECRET_KEY` **environment variable**, not an embedded secret. The third is explanatory WooCommerce migration prose. Narrow historical allowlists were added to `.gitleaks.toml`, constrained by the exact original commit SHA, path and `generic-api-key` rule. New leaks elsewhere or in future commits remain detectable.
+- A fresh Security run, rather than those old results, is required to establish a green gate. Do not bypass or disable Gitleaks.
+- The Foundation run `38174495120` executed on the WSL runner but was canceled during `pnpm install`; its always-running teardown tried to call `pnpm infra:down` before `.local/compose.env` existed, causing an unrelated cleanup error. The revised teardown safely skips missing fixtures and uses scoped Docker Compose without pnpm. Both branches were tested in Linux with a fake Docker executable, never touching real containers.
+- This record documents **no production modifications**; both CI checks must pass before any release decision.

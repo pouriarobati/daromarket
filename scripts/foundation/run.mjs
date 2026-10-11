@@ -44,6 +44,7 @@ async function main() {
       await runNode([
         '--test',
         'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
+        'scripts/foundation/ci-teardown.test.mjs',
       ]);
     return;
   }
