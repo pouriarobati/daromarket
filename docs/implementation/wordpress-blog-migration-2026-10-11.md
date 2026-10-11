@@ -9,32 +9,32 @@
 
 ## Captured source and local verification
 
-| Resource | Source | Local destination | Result |
-| --- | ---: | ---: | --- |
-| Published posts | 358 | 358 | Every source post imported |
-| WordPress categories | 9 | References retained | PASS |
-| WordPress tags | 127 | References retained | PASS |
-| WordPress public authors | 5 | References retained | PASS |
-| Post ↔ taxonomy relationships | 586 | 586 | PASS |
-| Source HTML byte-exact | 358 | 358 | PASS |
-| Rank Math HTML-head SEO JSON byte/value preserved | 358 | 358 | PASS |
-| Original WordPress REST post payload | 358 | 358 | PASS |
-| Publication date | 358 | 358 | PASS |
-| Featured-image associations | 358 | 358 | PASS |
-| Distinct media URLs discovered | 3,681 | 3,678 downloaded | 3 pre-existing 404s |
-| Downloaded media with matching SHA-256 in storage | 3,678 | 3,678 | PASS |
+| Resource                                          | Source |   Local destination | Result                     |
+| ------------------------------------------------- | -----: | ------------------: | -------------------------- |
+| Published posts                                   |    358 |                 358 | Every source post imported |
+| WordPress categories                              |      9 | References retained | PASS                       |
+| WordPress tags                                    |    127 | References retained | PASS                       |
+| WordPress public authors                          |      5 | References retained | PASS                       |
+| Post ↔ taxonomy relationships                     |    586 |                 586 | PASS                       |
+| Source HTML byte-exact                            |    358 |                 358 | PASS                       |
+| Rank Math HTML-head SEO JSON byte/value preserved |    358 |                 358 | PASS                       |
+| Original WordPress REST post payload              |    358 |                 358 | PASS                       |
+| Publication date                                  |    358 |                 358 | PASS                       |
+| Featured-image associations                       |    358 |                 358 | PASS                       |
+| Distinct media URLs discovered                    |  3,681 |    3,678 downloaded | 3 pre-existing 404s        |
+| Downloaded media with matching SHA-256 in storage |  3,678 |               3,678 | PASS                       |
 
 The independent database audit at the time of import reports `ok:true` and `failures:[]` for migrated resources. Full original SEO data include canonical URLs, metadata, robots, Open Graph, and JSON-LD; stored unmodified in the WordPress legacy table. The new article route emits canonical URLs for the new `/blog/<slug>` paths, Twitter/Open Graph tags, BlogPosting and breadcrumb structured data, and redirects legacy root article URLs to avoid duplicate indexing.
 
 ### Source-origin exceptions (not importer omissions)
 
-WordPress itself returns HTTP 404 for these three variants of the *same* image from article ID **5892**, **هرآنچه که درباره ویتامین C باید بدانید**:
+WordPress itself returns HTTP 404 for these three variants of the _same_ image from article ID **5892**, **هرآنچه که درباره ویتامین C باید بدانید**:
 
 - `/wp-content/uploads/2021/05/خواص-قرص-جوشان-ویتامین-سی.jpg`
 - `/wp-content/uploads/2021/05/خواص-قرص-جوشان-ویتامین-سی-600x368.jpg`
 - `/wp-content/uploads/2021/05/خواص-قرص-جوشان-ویتامین-سی-200x123.jpg`
 
-Restore the original file from the old WordPress media library/backups before asserting *100% image recovery*. Details and errors are in `media-errors.jsonl`. Six source posts do not supply `og:image` (IDs 8644, 8762, 8777, 8861, 9148, 19806); their source metadata are faithfully retained, and the new route falls back to the article's featured media when available.
+Restore the original file from the old WordPress media library/backups before asserting _100% image recovery_. Details and errors are in `media-errors.jsonl`. Six source posts do not supply `og:image` (IDs 8644, 8762, 8777, 8861, 9148, 19806); their source metadata are faithfully retained, and the new route falls back to the article's featured media when available.
 
 ## Commands
 
@@ -62,6 +62,12 @@ node --test apps/api/scripts/import-wordpress-blog.test.mjs
 ```
 
 The importer is idempotent on unchanged post payloads. If any source post changes, it refuses a silent overwrite; perform a controlled delta migration instead.
+
+## Local-only migration ledger reconciliation
+
+The original **development and test** databases imported the WordPress archive under the temporary filename `0072_wordpress_blog_legacy.js` before the Tipax parcel-dimensions migration was published as `0072_tipax_parcel_dimensions.js`. The canonical source tree intentionally assigns the archive migration to `0073_wordpress_blog_legacy.js`; do **not** reuse the old filename in deployment.
+
+A one-time guarded utility, `scripts/migration/reconcile-local-blog-tipax-ledger.mjs`, verified the legacy table structure, preserved **358** locally imported articles and reconciled the Kysely history in both local databases. It also applied the exact Tipax dimensions DDL in the same transaction. Afterward the canonical Migrator ran successfully against both development and test databases. No WordPress payload was discarded. The utility refuses production/staging, unsupported schema states and repeated application; default mode rolls back after preflight. This utility is **not** a replacement for running normal migrations in clean staging/production environments.
 
 ## Remaining deployment checks
 
