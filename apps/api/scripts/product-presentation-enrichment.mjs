@@ -16,6 +16,16 @@ const refreshGenerated = process.argv.includes('--refresh-generated');
 const databaseUrl = process.env.DARO_DB_URL;
 
 if (!databaseUrl) throw new Error('DARO_DB_URL is required');
+if (apply) {
+  if (noWeb) throw new Error('Applying product enrichment requires source-backed web matching');
+  const target = new URL(databaseUrl);
+  if (
+    !['localhost', '127.0.0.1', '[::1]'].includes(target.hostname) ||
+    target.pathname !== '/daromarket' ||
+    process.env.DARO_ENV !== 'development'
+  )
+    throw new Error('Product enrichment writes require explicit local development database');
+}
 
 const pool = new pg.Pool({
   connectionString: databaseUrl,
@@ -381,6 +391,7 @@ async function main() {
   const labelCounts = new Map();
   const plans = [];
   const unmatchedProducts = [];
+  const changedProducts = [];
 
   for (const product of local) {
     const match = noWeb ? null : matchWebProduct(product.title, web.products, web.indexes);
@@ -417,8 +428,16 @@ async function main() {
     }
 
     const current = cloneQuickView(product.quick_view);
-    if (!sameJson(current, presentation.quickView)) changed += 1;
-    plans.push({ product, ...presentation });
+    if (!sameJson(current, presentation.quickView)) {
+      changed += 1;
+      changedProducts.push({
+        id: product.id,
+        title: product.title,
+        webMatched: Boolean(match),
+        matchMethod: match?.method ?? null,
+      });
+    }
+    plans.push({ product, sourceMatched: Boolean(match), ...presentation });
   }
 
   const report = {
@@ -438,20 +457,26 @@ async function main() {
       marketingLabels: Object.fromEntries([...labelCounts].sort((a, b) => b[1] - a[1])),
     },
     unmatchedProducts: unmatchedProducts.slice(0, 50),
+    changedProducts: changedProducts.slice(0, 50),
   };
 
   console.log(JSON.stringify(report, null, 2));
   if (!apply) return;
+  if (local.length && matched / local.length < 0.98)
+    throw new Error('Too many products lacked reliable source-title matches');
 
   const client = await pool.connect();
   try {
     await client.query('begin');
     for (const plan of plans) {
+      // Unmatched public products require manual catalog evidence, not a guessed update.
+      if (!plan.sourceMatched) continue;
       const current = cloneQuickView(plan.product.quick_view);
       const shouldWrite =
         !sameJson(current, plan.quickView) ||
         (refreshGenerated && (priorByProduct.get(plan.product.id)?.size ?? 0) > 0);
 
+      if (!shouldWrite) continue;
       await client.query(
         `delete from product_presentation_enrichment_evidence where product_id=$1`,
         [plan.product.id],
