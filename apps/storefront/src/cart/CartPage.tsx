@@ -27,6 +27,18 @@ function issueLabel(issue: components['schemas']['CartIssueCode'] | null): strin
   return '';
 }
 
+function CartHeading({ itemCount }: { itemCount?: number }) {
+  return (
+    <header className="cart-page__header">
+      <div>
+        <h1 id="cart-heading">سبد خرید</h1>
+        <p>قیمت و موجودی هر بار از اطلاعات فعلی فروشگاه ارزیابی می‌شود.</p>
+      </div>
+      {itemCount !== undefined && <b>{new Intl.NumberFormat('fa-IR').format(itemCount)} کالا</b>}
+    </header>
+  );
+}
+
 export function CartPage() {
   const [cart, setCart] = useState<Cart>();
   const [error, setError] = useState('');
@@ -88,12 +100,18 @@ export function CartPage() {
   }
 
   if (!cart)
-    return error ? (
-      <Alert tone="danger" announcement="assertive">
-        {error}
-      </Alert>
-    ) : (
-      <LoadingIndicator label="در حال دریافت سبد خرید…" />
+    return (
+      <section className="cart-page" aria-labelledby="cart-heading">
+        <PurchaseProgress active="cart" />
+        <CartHeading />
+        {error ? (
+          <Alert tone="danger" announcement="assertive">
+            {error}
+          </Alert>
+        ) : (
+          <LoadingIndicator label="در حال دریافت سبد خرید…" />
+        )}
+      </section>
     );
 
   const minimumIrr = BigInt(cart.minimumOrderSubtotalIrr);
@@ -107,13 +125,7 @@ export function CartPage() {
       aria-busy={Boolean(busyId) || undefined}
     >
       <PurchaseProgress active="cart" />
-      <header className="cart-page__header">
-        <div>
-          <h1 id="cart-heading">سبد خرید</h1>
-          <p>قیمت و موجودی هر بار از اطلاعات فعلی فروشگاه ارزیابی می‌شود.</p>
-        </div>
-        <b>{new Intl.NumberFormat('fa-IR').format(totalCartQuantity(cart))} کالا</b>
-      </header>
+      <CartHeading itemCount={totalCartQuantity(cart)} />
       {error && (
         <Alert tone="danger" announcement="assertive">
           {error}
