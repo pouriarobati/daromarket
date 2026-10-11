@@ -105,9 +105,17 @@ export function ArticlePage({ detail }: { detail: Detail }) {
           )}
 
           <div className="article-content">
-            {detail.blocks.map((block, index) => (
-              <BlockView key={index} block={block} index={index} />
-            ))}
+            {detail.legacyHtml ? (
+              <div
+                className="article-legacy-html"
+                // The migration stores only allowlist-sanitized WordPress HTML here.
+                dangerouslySetInnerHTML={{ __html: detail.legacyHtml }}
+              />
+            ) : (
+              detail.blocks.map((block, index) => (
+                <BlockView key={index} block={block} index={index} />
+              ))
+            )}
             {detail.tags.length > 0 && (
               <footer className="article-tags">
                 {detail.tags.map((tag) => (
