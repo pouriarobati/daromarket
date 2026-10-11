@@ -1,0 +1,37 @@
+# Storefront UX/AX polish — 2026-10-11
+
+Status: reviewed implementation branch. This is a code delivery, not a production rollout or a claim that every visual design is approved.
+
+## Observed and implemented
+
+| Request                           | Outcome                                                                                                                                                                                                                          | Validation                                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sticky header search expansion    | A short mobile animation on opening, both scroll and click, respects reduced-motion.                                                                                                                                             | Playwright verified visible animation after click and expanded sticky state.                                                                                                  |
+| Previously approved Design D logo | **Not changed:** existing minimalist vector D assets are already in Git; they do not match the user's approved visual in their judgement. The exact approved image/asset must be retrieved before replacing the source of truth. | No substituted or speculative mark released.                                                                                                                                  |
+| All blog articles                 | Public /blog page remains paginated with the complete list (358 total at audit); explicit Footer link.                                                                                                                           | 12 results on page 1 rendered with pagination.                                                                                                                                |
+| Uniform blog cards                | Full listing uses a regular grid including featured article, with consistent media aspect, clamped title and footer-aligned CTA.                                                                                                 | In browser first four cards measured 358×450 at 390px and 395×478 at 1440px.                                                                                                  |
+| Cart badge flash                  | Tab-local 15-minute **quantity-only** hint in sessionStorage, then authoritative API revalidation; no cart contents or identity cached.                                                                                          | Unit tests and state-contract coverage; cross-tab sync and session independence unchanged.                                                                                    |
+| Font size reflow                  | Preload local IRANSansXV, use optional font display to limit late swapping.                                                                                                                                                      | Browser confirms loaded IRANSansXV and preload; full real-user CLS validation remains.                                                                                        |
+| Production eNamad appearance      | First-party copy of original live production image, same trust-seal destination.                                                                                                                                                 | Browser image naturalWidth 290; live production HTML source verified.                                                                                                         |
+| Search placeholder ellipsis       | Removed typographic ellipsis.                                                                                                                                                                                                    | Browser and unit assertions.                                                                                                                                                  |
+| Pharmacy telephone                | Exact live Production digits copied: `051433344359`. **Needs owner verification:** unusual 12-digit length. Historical archives showed a different 11-digit number; do not assume either is correct for real calling.            | Matched source HTML on live Home and Contact pages, no invented repair.                                                                                                       |
+| Categories page empty             | Uses published homepage category-row canonical destinations and enriches with product-discovery facets. Independent requests degrade if one fails.                                                                               | Browser: 12 categories vs zero before; full active taxonomy is not yet represented by a dedicated public taxonomy API.                                                        |
+| Checkout UX/AX                    | Headings and steps in error/loading/empty states, retry/back controls, improved contact and delivery fieldsets, readable pricing and mobile CTA, accessible short step labels, Persian digits input normalization.               | Browser simulated cart at 320/390/1440 with zero overflow; unauthenticated error recovery tested. A full real authorized checkout through shipping/payment is still required. |
+
+## Decisions and guardrails
+
+- Keep the already approved mobile bottom navigation order and existing brand files until an exact visual asset is available.
+- Keep authoritative pricing, tax, availability, shipping eligibility and payment workflows unchanged.
+- Cart badge cache contains **only an integer**, is session-scoped/expiring and is always overridden when the server's CartView arrives. It is not an offline source of truth.
+- Do not create fictional categories, phone numbers or approved logos.
+- Keep stable canonical URLs in category discovery; search facets are supplementary, not the full category directory.
+- eNamad link remains the actual Production destination. Image is copied from the existing Production web asset rather than externally hotlinked.
+
+## Remaining launch validation
+
+1. Receive/recover the exact approved Design D visual and finalize identity assets as a separately reviewed change.
+2. Verify the pharmacy landline against the business/owner before Production: the current live HTML repeats a 12-digit string.
+3. Implement an authoritative, SEO-aware public Catalog category hierarchy endpoint to show all active categories/subcategories independent of merchandising and search.
+4. Run authenticated Cart → Checkout → Shipping (Tapin/Tipax) → test gateway E2E, including error recovery and responsive visual snapshots.
+5. Run real-device CLS, font fallback and badge navigation measurement.
+6. Production launch remains gated on infrastructure, provider and business checks from the project launch registry.

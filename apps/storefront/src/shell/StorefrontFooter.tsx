@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Mail, MapPin, Phone, ReceiptText, ShieldCheck } from 'lucide-react';
+import { Mail, MapPin, Phone, ReceiptText } from 'lucide-react';
 import { STORE_PROFILE } from '../store/store-profile.ts';
 
 function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -40,6 +40,9 @@ export function StorefrontFooter() {
             </li>
             <li>
               <a href="/search">همه محصولات</a>
+            </li>
+            <li>
+              <a href="/blog">همه مقالات و خواندنی‌ها</a>
             </li>
           </FooterGroup>
 
@@ -95,8 +98,14 @@ export function StorefrontFooter() {
             rel="noopener noreferrer"
             referrerPolicy="origin"
           >
-            <span className="shell-footer__trust-seal-media" aria-hidden="true">
-              <ShieldCheck className="shell-footer__trust-check-icon" />
+            <span className="shell-footer__trust-seal-media">
+              <img
+                src="/trust/enamad-production.png"
+                width={290}
+                height={300}
+                loading="lazy"
+                alt="لوگوی نماد اعتماد الکترونیکی دارومارکت"
+              />
             </span>
             <strong>نماد اعتماد الکترونیکی</strong>
             <small>مشاهده اعتبار در اینماد</small>

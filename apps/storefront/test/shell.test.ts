@@ -39,13 +39,13 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/brand/daromarket-emblem.svg',
       '/brand/daromarket-emblem-small.svg',
       'mailto:info@daromarket.com',
-      'tel:+985143344359',
+      'tel:051433344359',
       'tel:+989337735451',
       'https://trustseal.enamad.ir/?id=57633&amp;Code=jBvEnopWwjrbhAHStPfd',
     ]),
   );
-  assert.match(html, /class="shell-footer__trust-seal-media" aria-hidden="true"/);
-  assert.match(html, /class="lucide lucide-shield-check shell-footer__trust-check-icon"/);
+  assert.match(html, /class="shell-footer__trust-seal-media"/);
+  assert.match(html, /src="\/trust\/enamad-production\.png"/);
   assert.doesNotMatch(html, /logo\.aspx/);
   assert.match(html, />نماد اعتماد الکترونیکی<\/strong>/);
   assert.match(html, /<nav class="shell-mobile-nav" aria-label="ناوبری اصلی موبایل"/);

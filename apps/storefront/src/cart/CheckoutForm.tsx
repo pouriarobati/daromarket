@@ -9,8 +9,34 @@ import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart, refreshCartState } from './state.ts';
 import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
+import { ArrowLeft, MapPin, ShieldCheck, Truck, UserRound } from 'lucide-react';
 
 type S = components['schemas'];
+
+function normalizeDigits(value: string): string {
+  return value.replace(/[۰-۹٠-٩]/g, (digit) =>
+    String(
+      '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) >= 0 ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) : '٠١٢٣٤٥٦٧٨٩'.indexOf(digit),
+    ),
+  );
+}
+function CheckoutHeading({ amount }: { amount?: string }) {
+  return (
+    <header className="checkout-form__header">
+      <div>
+        <span className="checkout-form__eyebrow">مرحله ۲ از ۳ · تکمیل نشانی</span>
+        <h1 id="checkout-heading">اطلاعات دریافت‌کننده</h1>
+        <p>مشخصات دریافت‌کننده را وارد کنید. روش ارسال و هزینه نهایی را در مرحله بعد می‌بینید.</p>
+      </div>
+      {amount && (
+        <div className="checkout-form__amount">
+          <span>جمع فعلی سبد</span>
+          <strong>{toman(amount)}</strong>
+        </div>
+      )}
+    </header>
+  );
+}
 
 function formText(form: FormData, key: string): string {
   const value = form.get(key);
@@ -75,13 +101,13 @@ export function CheckoutForm() {
     const body = {
       cartQuoteFingerprint: cart.quoteFingerprint,
       guestName: formText(form, 'guestName'),
-      phone: formText(form, 'phone'),
+      phone: normalizeDigits(formText(form, 'phone')),
       email: formText(form, 'email') || null,
       provinceId: formText(form, 'provinceId'),
       cityId: formText(form, 'cityId'),
       addressLine1: formText(form, 'addressLine1'),
       addressLine2: formText(form, 'addressLine2') || null,
-      postalCode: formText(form, 'postalCode'),
+      postalCode: normalizeDigits(formText(form, 'postalCode')),
       latitude: coordinates?.latitude ?? null,
       longitude: coordinates?.longitude ?? null,
     };
@@ -133,41 +159,57 @@ export function CheckoutForm() {
   }
 
   if (!cart)
-    return error ? (
-      <Alert tone="danger" announcement="assertive">
-        {error}
-      </Alert>
-    ) : (
-      <LoadingIndicator label="در حال بررسی سبد خرید…" />
+    return (
+      <section className="checkout-form checkout-form--state" aria-labelledby="checkout-heading">
+        <PurchaseProgress active="details" />
+        <CheckoutHeading />
+        {error ? (
+          <div className="checkout-form__recovery">
+            <Alert tone="danger" announcement="assertive">
+              {error}
+            </Alert>
+            <p>اتصال را بررسی کنید؛ سبد خرید و اطلاعات شما حذف نشده‌اند.</p>
+            <div className="checkout-form__recovery-actions">
+              <button className="ui-button" type="button" onClick={() => window.location.reload()}>
+                تلاش مجدد
+              </button>
+              <a className="ui-button ui-button--secondary" href="/cart">
+                بازگشت به سبد خرید
+              </a>
+            </div>
+          </div>
+        ) : (
+          <LoadingIndicator label="در حال بررسی سبد خرید…" />
+        )}
+      </section>
     );
   if (!cart.items.length)
     return (
-      <EmptyState
-        title="سبد خرید خالی است"
-        action={
-          <a className="ui-button" href="/search">
-            مشاهده محصولات
-          </a>
-        }
-      >
-        <p>قبل از شروع پرداخت، محصول موردنظر را به سبد خرید اضافه کنید.</p>
-      </EmptyState>
+      <section className="checkout-form checkout-form--state" aria-labelledby="checkout-heading">
+        <PurchaseProgress active="details" />
+        <CheckoutHeading />
+        <EmptyState
+          title="سبد خرید خالی است"
+          action={
+            <a className="ui-button" href="/search">
+              مشاهده محصولات
+            </a>
+          }
+        >
+          <p>قبل از شروع پرداخت، محصول موردنظر را به سبد خرید اضافه کنید.</p>
+        </EmptyState>
+      </section>
     );
 
   return (
-    <form className="checkout-form" onSubmit={(event) => void submit(event)} aria-busy={busy}>
+    <form
+      className="checkout-form"
+      aria-labelledby="checkout-heading"
+      onSubmit={(event) => void submit(event)}
+      aria-busy={busy}
+    >
       <PurchaseProgress active="details" />
-      <header className="checkout-form__header">
-        <div>
-          <span className="checkout-form__eyebrow">مرحله ۲ از ۳</span>
-          <h1>اطلاعات دریافت‌کننده</h1>
-          <p>مشخصات تماس و آدرس تحویل را برای ادامه سفارش وارد کنید.</p>
-        </div>
-        <div className="checkout-form__amount">
-          <span>جمع فعلی سبد</span>
-          <strong>{toman(cart.subtotalIrr)}</strong>
-        </div>
-      </header>
+      <CheckoutHeading amount={cart.subtotalIrr} />
 
       {belowMinimum && (
         <Alert tone="warning">
@@ -190,7 +232,9 @@ export function CheckoutForm() {
       <div className="checkout-form__workspace">
         <div className="checkout-form__sections">
           <fieldset disabled={busy || cart.issues.length > 0 || belowMinimum}>
-            <legend>مشخصات تماس</legend>
+            <legend>
+              <UserRound aria-hidden="true" /> مشخصات تماس
+            </legend>
             <p className="checkout-form__section-hint">
               برای هماهنگی سفارش از این اطلاعات استفاده می‌شود.
             </p>
@@ -218,7 +262,9 @@ export function CheckoutForm() {
           </fieldset>
 
           <fieldset disabled={busy || cart.issues.length > 0 || belowMinimum}>
-            <legend>آدرس تحویل</legend>
+            <legend>
+              <MapPin aria-hidden="true" /> آدرس تحویل
+            </legend>
             <p className="checkout-form__section-hint">
               روش‌های ارسال متناسب با این آدرس در مرحله بعد نمایش داده می‌شوند.
             </p>
@@ -239,7 +285,7 @@ export function CheckoutForm() {
                   required
                   minLength={10}
                   maxLength={10}
-                  pattern="[0-9]{10}"
+                  pattern="[0-9۰-۹٠-٩]{10}"
                   inputMode="numeric"
                   autoComplete="postal-code"
                   placeholder="۱۰ رقم بدون خط تیره"
@@ -264,13 +310,19 @@ export function CheckoutForm() {
           </fieldset>
         </div>
 
-        <aside className="checkout-form__side">
-          <h2>مرحله بعد</h2>
-          <p>روش ارسال، هزینه ارسال و مرور نهایی سفارش را انتخاب و بررسی می‌کنید.</p>
+        <aside className="checkout-form__side" aria-label="خلاصه و ادامه خرید">
+          <h2>خلاصه خرید</h2>
+          <p>
+            <Truck aria-hidden="true" /> روش ارسال، زمان تحویل و هزینه نهایی در مرحله بعد مشخص
+            می‌شود.
+          </p>
           <div>
             <span>جمع کالاها</span>
             <strong>{toman(cart.subtotalIrr)}</strong>
           </div>
+          <p className="checkout-form__assurance">
+            <ShieldCheck aria-hidden="true" /> تا تأیید نهایی سفارش، پرداختی انجام نمی‌شود.
+          </p>
         </aside>
       </div>
 
@@ -283,7 +335,13 @@ export function CheckoutForm() {
           type="submit"
           disabled={busy || cart.issues.length > 0 || belowMinimum}
         >
-          {busy ? 'در حال ثبت…' : 'ثبت اطلاعات و ادامه'}
+          {busy ? (
+            'در حال ثبت…'
+          ) : (
+            <>
+              تأیید اطلاعات و انتخاب ارسال <ArrowLeft aria-hidden="true" />
+            </>
+          )}
         </button>
       </div>
     </form>

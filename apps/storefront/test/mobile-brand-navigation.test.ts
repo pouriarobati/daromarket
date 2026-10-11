@@ -9,7 +9,7 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
     [...navigation.matchAll(/href="(\/[^"]*)"/g)].map((match) => match[1]),
     ['/categories', '/cart', '/', '/blog', '/account'],
   );
-  assert.match(navigation, /totalCartQuantity\(cart\)/);
+  assert.match(navigation, /useCartBadgeCount\(\)/);
   assert.match(navigation, /aria-current=/);
   assert.match(navigation, /daromarket-emblem-small\.svg/);
   assert.ok(existsSync('public/brand/daromarket-emblem-small.svg'));

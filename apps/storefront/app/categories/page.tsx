@@ -5,16 +5,21 @@ import { loadStorefrontConfig } from '../../src/config/server.ts';
 import { StorefrontShell } from '../../src/shell/StorefrontShell.tsx';
 import { CategoryDirectory } from '../../src/shell/CategoryDirectory.tsx';
 import { CategoryDirectoryClient } from '../../src/shell/CategoryDirectoryClient.tsx';
+import { directoryCategories } from '../../src/shell/category-directory-data.ts';
 
 export const dynamic = 'force-dynamic';
 
 const loadCategories = cache(async () => {
-  const response = await (
-    await serverCommerceClient()
-  ).request('storefront.search.products', {
-    query: { q: '', page: 1 },
-  });
-  return response.body.categoryFacet.values;
+  const client = await serverCommerceClient();
+  const [results, home] = await Promise.allSettled([
+    client.request('storefront.search.products', { query: { q: '', page: 1 } }),
+    client.call('storefront.home'),
+  ]);
+  if (results.status === 'rejected' && home.status === 'rejected') throw results.reason;
+  return directoryCategories(
+    results.status === 'fulfilled' ? results.value.body.categoryFacet : null,
+    home.status === 'fulfilled' ? home.value : null,
+  );
 });
 
 export function generateMetadata(): Metadata {

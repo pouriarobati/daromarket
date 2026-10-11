@@ -1,24 +1,34 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { components } from '@daromarket/api-client';
+import { directoryCategories, type DirectoryCategory } from './category-directory-data.ts';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { CategoryDirectory } from './CategoryDirectory.tsx';
 
-type Category = components['schemas']['CategoryFacet']['values'][number];
-
 export function CategoryDirectoryClient() {
-  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [categories, setCategories] = useState<DirectoryCategory[] | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    browserCommerceClient()
-      .request('storefront.search.products', {
+    const client = browserCommerceClient();
+    Promise.allSettled([
+      client.request('storefront.search.products', {
         query: { q: '', page: 1 },
         signal: controller.signal,
+      }),
+      client.request('storefront.home', { signal: controller.signal }),
+    ])
+      .then(([results, home]) => {
+        if (controller.signal.aborted) return;
+        if (results.status === 'rejected' && home.status === 'rejected') throw results.reason;
+        setCategories(
+          directoryCategories(
+            results.status === 'fulfilled' ? results.value.body.categoryFacet : null,
+            home.status === 'fulfilled' ? home.value.body : null,
+          ),
+        );
       })
-      .then(({ body }) => setCategories(body.categoryFacet.values))
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
       });

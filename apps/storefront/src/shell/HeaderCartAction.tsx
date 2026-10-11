@@ -2,12 +2,7 @@
 
 import { useEffect } from 'react';
 import { ShoppingCart } from 'lucide-react';
-import {
-  hydrateCartState,
-  refreshCartState,
-  totalCartQuantity,
-  useCartState,
-} from '../cart/state.ts';
+import { hydrateCartState, refreshCartState, useCartBadgeCount } from '../cart/state.ts';
 
 function formatCount(count: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(count);
@@ -18,8 +13,7 @@ function badgeLabel(count: number): string {
 }
 
 export function HeaderCartAction({ active = false }: { active?: boolean }) {
-  const { cart } = useCartState();
-  const count = totalCartQuantity(cart);
+  const count = useCartBadgeCount();
 
   useEffect(() => {
     void hydrateCartState().catch(() => undefined);

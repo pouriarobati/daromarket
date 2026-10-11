@@ -1,7 +1,9 @@
 export const STORE_PROFILE = {
   pharmacyName: 'داروخانه دکتر صومعه',
-  phoneHref: 'tel:+985143344359',
-  phoneDisplay: '۰۵۱-۴۳۳۴۴۳۵۹',
+  // Legacy production consistently publishes these exact digits, but the 12-digit length
+  // is anomalous for an Iranian landline and must be confirmed before the launch.
+  phoneHref: 'tel:051433344359',
+  phoneDisplay: '۰۵۱۴۳۳۳۴۴۳۵۹',
   address: 'نیشابور، میدان امام خمینی، داروخانه دکتر صومعه',
   businessHours: null as string | null,
   directionsUrl:

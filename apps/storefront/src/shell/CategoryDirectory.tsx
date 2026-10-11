@@ -1,8 +1,6 @@
-import type { components } from '@daromarket/api-client';
+import type { DirectoryCategory } from './category-directory-data.ts';
 
-type Category = components['schemas']['CategoryFacet']['values'][number];
-
-export function CategoryDirectory({ categories }: { categories: Category[] }) {
+export function CategoryDirectory({ categories }: { categories: DirectoryCategory[] }) {
   return (
     <div className="category-directory">
       <header className="category-directory__heading">
@@ -13,10 +11,12 @@ export function CategoryDirectory({ categories }: { categories: Category[] }) {
         <nav aria-label="دسته‌بندی‌های دارومارکت">
           <ul className="category-directory__list" role="list">
             {categories.map((category) => (
-              <li key={category.categoryId}>
-                <a href={`/search?categoryId=${encodeURIComponent(category.categoryId)}`}>
+              <li key={category.id}>
+                <a href={category.path}>
                   <span>{category.name}</span>
-                  <small>{new Intl.NumberFormat('fa-IR').format(category.count)} محصول</small>
+                  {category.count !== null && (
+                    <small>{new Intl.NumberFormat('fa-IR').format(category.count)} محصول</small>
+                  )}
                 </a>
               </li>
             ))}
