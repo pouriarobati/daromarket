@@ -23,6 +23,21 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
 
   return (
     <nav className="shell-mobile-nav" aria-label="ناوبری اصلی موبایل">
+      <svg
+        className="shell-mobile-nav__surface"
+        viewBox="0 0 390 118"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M0 35H123C143 35 148 28 158 16C169 4 181 0 195 0C209 0 221 4 232 16C242 28 247 35 267 35H390V118H0Z"
+          fill="var(--color-surface)"
+          stroke="var(--color-border)"
+          strokeWidth="0.8"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       <a
         href="/categories"
         aria-current={isCategory ? 'page' : undefined}

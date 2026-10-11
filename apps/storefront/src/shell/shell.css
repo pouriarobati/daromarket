@@ -593,11 +593,11 @@
   background: #fff;
 }
 
-.shell-footer__enamad-image {
-  display: block;
-  inline-size: 5rem;
-  block-size: 5rem;
-  object-fit: contain;
+.shell-footer__trust-check-icon {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  color: var(--color-brand-identity);
+  stroke-width: 1.6;
 }
 
 .shell-footer__trust-seal small {

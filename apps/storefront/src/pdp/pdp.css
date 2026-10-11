@@ -606,7 +606,7 @@
     position: fixed;
     z-index: var(--layer-mobile-nav);
     right: 0;
-    bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
     left: 0;
     display: grid;
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);

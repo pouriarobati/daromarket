@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Mail, MapPin, Phone, ReceiptText } from 'lucide-react';
+import { Mail, MapPin, Phone, ReceiptText, ShieldCheck } from 'lucide-react';
 import { STORE_PROFILE } from '../store/store-profile.ts';
 
 function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -96,15 +96,7 @@ export function StorefrontFooter() {
             referrerPolicy="origin"
           >
             <span className="shell-footer__trust-seal-media" aria-hidden="true">
-              <img
-                className="shell-footer__enamad-image"
-                src="https://trustseal.enamad.ir/logo.aspx?id=57633&Code=jBvEnopWwjrbhAHStPfd"
-                width={100}
-                height={100}
-                alt=""
-                loading="lazy"
-                referrerPolicy="origin"
-              />
+              <ShieldCheck className="shell-footer__trust-check-icon" />
             </span>
             <strong>نماد اعتماد الکترونیکی</strong>
             <small>مشاهده اعتبار در اینماد</small>

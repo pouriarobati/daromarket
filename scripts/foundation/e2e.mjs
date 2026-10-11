@@ -438,6 +438,29 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   const mobileNav = page.getByRole('navigation', { name: 'ناوبری اصلی موبایل' });
   await mobileNav.waitFor();
+  assert.equal(await mobileNav.locator('.shell-mobile-nav__surface path').count(), 1);
+  const mobileNavGeometry = await page.evaluate(() => {
+    const nav = document.querySelector('.shell-mobile-nav');
+    const badge = document.querySelector('.shell-mobile-nav__brand');
+    const items = [...document.querySelectorAll('.shell-mobile-nav__item')];
+    const navRect = nav.getBoundingClientRect();
+    const badgeRect = badge.getBoundingClientRect();
+    return {
+      centered: Math.abs(badgeRect.left + badgeRect.width / 2 - window.innerWidth / 2) <= 3,
+      flushBottom: Math.abs(navRect.bottom - window.innerHeight) <= 1,
+      targets: items.every((item) => {
+        const rect = item.getBoundingClientRect();
+        return rect.width >= 44 && rect.height >= 44;
+      }),
+      singleIntegratedSurface: getComputedStyle(nav).backgroundColor === 'rgba(0, 0, 0, 0)',
+    };
+  });
+  assert.deepEqual(mobileNavGeometry, {
+    centered: true,
+    flushBottom: true,
+    targets: true,
+    singleIntegratedSurface: true,
+  });
   await page.waitForFunction(() =>
     ['.shell-brand__emblem', '.shell-mobile-nav__brand img'].every((selector) => {
       const element = document.querySelector(selector);

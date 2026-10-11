@@ -45,7 +45,8 @@ await test('shell supplies landmarks, early skip target and only verified route 
     ]),
   );
   assert.match(html, /class="shell-footer__trust-seal-media" aria-hidden="true"/);
-  assert.match(html, /class="shell-footer__enamad-image"[^>]+alt=""/);
+  assert.match(html, /class="lucide lucide-shield-check shell-footer__trust-check-icon"/);
+  assert.doesNotMatch(html, /logo\.aspx/);
   assert.match(html, />نماد اعتماد الکترونیکی<\/strong>/);
   assert.match(html, /<nav class="shell-mobile-nav" aria-label="ناوبری اصلی موبایل"/);
   assert.doesNotMatch(html, /class="shell-mobile-menu"/);
