@@ -19,15 +19,13 @@ export function StorefrontFooter() {
           <section className="shell-footer__identity">
             <div className="shell-footer__brand">
               <img
-                className="shell-footer__emblem"
-                src="/brand/daromarket-emblem.svg"
-                width={48}
-                height={48}
-                alt=""
-                aria-hidden="true"
+                className="shell-footer__logo"
+                src="/brand/approved-horizontal.webp"
+                width={920}
+                height={255}
+                alt="دارومارکت"
                 loading="lazy"
               />
-              <span className="shell-footer__wordmark">دارومارکت</span>
             </div>
             <p className="shell-footer__summary">
               همراه شما برای دسترسی ساده‌تر به محصولات سلامت، مکمل و مراقبت شخصی.
@@ -84,8 +82,9 @@ export function StorefrontFooter() {
             <a href={STORE_PROFILE.phoneHref}>
               <Phone aria-hidden="true" /> داروخانه: {STORE_PROFILE.phoneDisplay}
             </a>
-            <a href="tel:+989337735451">
-              <ReceiptText aria-hidden="true" /> پیگیری سفارشات: ۰۹۳۳۷۷۳۵۴۵۱
+            <a href={STORE_PROFILE.trackingPhoneHref}>
+              <ReceiptText aria-hidden="true" /> پیگیری سفارشات:{' '}
+              {STORE_PROFILE.trackingPhoneDisplay}
             </a>
             <span>
               <MapPin aria-hidden="true" /> {STORE_PROFILE.address}

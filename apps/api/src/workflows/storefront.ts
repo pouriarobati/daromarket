@@ -954,6 +954,34 @@ export async function sitemapRoutePage(
   };
 }
 
+/** Complete public taxonomy; unlike home merchandising or search facets this is independent of products. */
+export async function categoryDirectory(
+  tx: TransactionContext,
+  config: SecurityConfig,
+): Promise<Schemas['CategoryDirectoryView']> {
+  const categories = await activeCategories(tx); // bounded to 500; deterministic position/id order
+  const routes = await ownerRoutes(
+    tx,
+    'category',
+    categories.map((category) => category.id),
+  );
+  const visible = categories.filter((category) => routes.has(category.id));
+  const images = await mediaViews(
+    tx,
+    visible.flatMap((category) => (category.mediaAssetId ? [category.mediaAssetId] : [])),
+    config.mediaOrigin,
+  );
+  return {
+    items: visible.map((category) => ({
+      id: category.id,
+      name: category.name,
+      parentId: category.parentId,
+      path: routes.get(category.id)!.normalized_path,
+      media: category.mediaAssetId ? (images.get(category.mediaAssetId) ?? null) : null,
+    })),
+    evaluatedAt: await now(tx),
+  };
+}
 export async function navigation(tx: TransactionContext): Promise<Schemas['NavigationView']> {
   const categories = await activeCategories(tx);
   const brands = await activeBrands(tx);
@@ -969,11 +997,11 @@ export async function navigation(tx: TransactionContext): Promise<Schemas['Navig
   );
   const visibleCategories = categories.flatMap((c) => {
     const r = categoryRoutes.get(c.id);
-    return r ? [{ ...c, path: r.normalized_path }] : [];
+    return r ? [{ id: c.id, name: c.name, parentId: c.parentId, path: r.normalized_path }] : [];
   });
   const visibleBrands = brands.flatMap((b) => {
     const r = brandRoutes.get(b.id);
-    return r ? [{ ...b, path: r.normalized_path }] : [];
+    return r ? [{ id: b.id, name: b.name, path: r.normalized_path }] : [];
   });
   return {
     categories: visibleCategories.slice(0, 250),

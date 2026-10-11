@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { directoryCategories } from '../src/shell/category-directory-data.js';
-import { CategoryDirectory } from '../src/shell/CategoryDirectory.js';
+import { CategoryDirectory, orderedDirectory } from '../src/shell/CategoryDirectory.js';
 import { BlogListing } from '../src/content/BlogListing.js';
 import type { components } from '@daromarket/api-client';
 
@@ -95,4 +95,24 @@ await test('badge is a session-scoped quantity hint with TTL and authoritative r
   assert.match(source, /BADGE_CACHE_TTL_MS/);
   assert.match(source, /hydrated \? totalCartQuantity\(cart\) : cached/);
   assert.match(source, /if \(revision === requestedRevision\) publishCart\(cart\)/);
+});
+
+await test('public catalog hierarchy orders every subcategory beneath its parent', () => {
+  const items = [
+    { id: 'child', name: 'فرزند', parentId: 'root', path: '/category/child/', count: null },
+    { id: 'root', name: 'ریشه', parentId: null, path: '/category/root/', count: null },
+    { id: 'orphan', name: 'مستقل', parentId: 'missing', path: '/category/orphan/', count: null },
+  ];
+  const ordered = orderedDirectory(items);
+  assert.deepEqual(
+    ordered.map(({ category, depth }) => [category.id, depth]),
+    [
+      ['root', 0],
+      ['child', 1],
+      ['orphan', 0],
+    ],
+  );
+  const html = renderToStaticMarkup(createElement(CategoryDirectory, { categories: items }));
+  assert.match(html, /data-depth="1" class="category-directory__child"/);
+  assert.equal((html.match(/<li/g) ?? []).length, 3);
 });

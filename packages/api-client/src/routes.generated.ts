@@ -1023,5 +1023,9 @@ export const operationRoutes = {
   "admin.sms.test.send": {
     "method": "POST",
     "path": "/api/v1/admin/sms/test-send"
+  },
+  "storefront.catalog.categories": {
+    "method": "GET",
+    "path": "/api/v1/storefront/catalog/categories"
   }
 } as const;

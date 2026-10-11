@@ -38111,6 +38111,125 @@
           }
         ]
       }
+    },
+    "/api/v1/storefront/catalog/categories": {
+      "get": {
+        "operationId": "storefront.catalog.categories",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryDirectoryView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false
+      }
     }
   },
   "components": {
@@ -49568,20 +49687,38 @@
           },
           "tipaxLengthCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxWidthCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxHeightCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxEnableLabelPrivacy": {
@@ -49938,20 +50075,38 @@
           },
           "tipaxLengthCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxWidthCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxHeightCm": {
             "anyOf": [
-              { "type": "integer", "minimum": 5, "maximum": 200 },
-              { "type": "null" }
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "tipaxEnableLabelPrivacy": {
@@ -55470,12 +55625,17 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-        "legacyHtml": {
-          "anyOf": [
-            { "type": "string", "maxLength": 2000000 },
-            { "type": "null" }
-          ]
-        },
+          "legacyHtml": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "article": {
             "$ref": "#/components/schemas/PublicArticleCard"
           },
@@ -55586,7 +55746,7 @@
           }
         },
         "required": [
-        "legacyHtml",
+          "legacyHtml",
           "article",
           "blocks",
           "tags",
@@ -56168,6 +56328,24 @@
           }
         },
         "required": ["id", "status"]
+      },
+      "CategoryDirectoryView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/HomeCategoryView"
+            }
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["items", "evaluatedAt"]
       }
     },
     "securitySchemes": {

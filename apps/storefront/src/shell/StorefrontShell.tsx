@@ -53,14 +53,14 @@ export function StorefrontShell({
         <div className="ui-container shell-header__inner">
           <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
             <img
-              className="shell-brand__emblem"
-              src="/brand/daromarket-emblem.svg"
-              width={48}
-              height={48}
+              className="shell-brand__logo"
+              src="/brand/approved-horizontal.webp"
+              width={920}
+              height={255}
               alt=""
               aria-hidden="true"
+              fetchPriority="high"
             />
-            <span className="shell-brand__wordmark">دارومارکت</span>
           </a>
 
           <HeaderSearch initialQuery={searchQuery} />

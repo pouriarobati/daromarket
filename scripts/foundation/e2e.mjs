@@ -462,15 +462,15 @@ try {
     singleIntegratedSurface: true,
   });
   await page.waitForFunction(() =>
-    ['.shell-brand__emblem', '.shell-mobile-nav__brand img'].every((selector) => {
+    ['.shell-brand__logo', '.shell-mobile-nav__brand img'].every((selector) => {
       const element = document.querySelector(selector);
       return element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0;
     }),
   );
   assert.equal(
-    await mobileNav.locator('img[src="/brand/daromarket-emblem-small.svg"]').count(),
+    await mobileNav.locator('img[src="/brand/approved-mark.webp"]').count(),
     1,
-    'mobile center button must use the optimized vector brand emblem',
+    'mobile center button must use the image-derived approved brand emblem',
   );
   assert.deepEqual(
     await mobileNav
@@ -664,7 +664,7 @@ try {
   await page.getByLabel('شهر', { exact: true }).selectOption({ label: 'تهران' });
   await page.getByLabel('آدرس', { exact: true }).fill('خیابان تست، پلاک ۱');
   await page.locator('input[name="postalCode"]').fill('1234567890');
-  await page.getByRole('button', { name: 'ثبت اطلاعات و ادامه', exact: true }).click();
+  await page.getByRole('button', { name: 'تأیید اطلاعات و انتخاب ارسال', exact: true }).click();
   await page.waitForURL(/\/checkout\/[0-9a-f-]+\/?$/i, { timeout: 15000 }).catch(async () => {
     const invalidControls = await page
       .locator('input:invalid,select:invalid,textarea:invalid')
