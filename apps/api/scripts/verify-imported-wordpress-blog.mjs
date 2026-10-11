@@ -61,6 +61,10 @@ async function audit() {
       jsonl(snapshot, name),
     ),
   );
+  const recoveryPath = path.join(snapshot, 'media-recovery.jsonl');
+  const recovery = await fs.readFile(recoveryPath, 'utf8')
+    .then(text => text.split(/\r?\n/).filter(Boolean).map(JSON.parse))
+    .catch(error => { if (error.code === 'ENOENT') return []; throw error; });
   const wp = new Map(posts.map((p) => [Number(p.id), p])),
     head = new Map(seo.map((s) => [Number(s.id), s]));
   const db = new pg.Client({ connectionString: env.DARO_DB_URL });
@@ -134,6 +138,14 @@ async function audit() {
         publicImageCount === rawImageCount,
         'Inline image element loss ' + post.id + ': ' + rawImageCount + '->' + publicImageCount,
       );
+      if (/data-src\s*=/i.test(post.content.rendered)) {
+        check(!/<img\b[^>]*src=["'][^"']*\/themes\/woodmart\/images\/lazy\.svg/i.test(row.public_content_html),
+          'WordPress lazy image placeholder was not converted ' + post.id);
+      }
+      for (const recovered of recovery.filter(item => item.sourceArticleId === post.id)) {
+        check(!row.public_content_html.includes(recovered.alias),
+          'Recovery image still references third-party host ' + post.id);
+      }
       const rawTableCount = (post.content.rendered.match(/<table\b/gi) || []).length;
       const pubTableCount = (row.public_content_html.match(/<table\b/gi) || []).length;
       check(pubTableCount === rawTableCount, 'Inline table element loss ' + post.id);
@@ -168,7 +180,7 @@ async function audit() {
       FROM media_asset a JOIN media_derivative d ON d.asset_id=a.id AND d.manifest_version=a.manifest_version
       WHERE a.created_by_service_code='wordpress-blog-migration'`);
     const mapped = new Map(assetRows.map((a) => [a.id, a]));
-    for (const item of media) {
+    for (const item of [...media, ...recovery]) {
       const row = mapped.get(uid('media', item.url));
       if (!row) {
         failures.push('Missing image record ' + item.url);
@@ -201,8 +213,9 @@ async function audit() {
       destinationTaxonomyRelations: taxonomyRows.rows.length,
       sourceAssets: verified.imageUrls,
       sourceAsset404: verified.missingImages.length,
+      recoveredSourceAssets: recovery.length,
       destinationAssetRecords: assetRows.length,
-      expectedImportedAssets: media.length,
+      expectedImportedAssets: media.length + recovery.length,
       failures: failures.slice(0, 100),
     };
     process.stdout.write(JSON.stringify(report, null, 2) + '\n');

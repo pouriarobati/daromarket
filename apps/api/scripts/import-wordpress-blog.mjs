@@ -136,6 +136,17 @@ function richHtml(raw) {
     allowedSchemesAppliedToAttributes: ['href', 'src', 'cite'],
     allowProtocolRelative: false,
     transformTags: {
+      // Woodmart lazy-loading stores the real image in data-src. Without this
+      // promotion, removing lazy-load attributes leaves only the lazy.svg placeholder.
+      img: (_tag, attrs) => ({
+        tagName: 'img',
+        attribs: {
+          ...attrs,
+          src: attrs['data-src'] || attrs['data-lazy-src'] || attrs.src || '',
+          // Do not keep an unvalidated srcset supplied by the legacy document.
+          srcset: '',
+        },
+      }),
       a: (tag, attrs) => ({
         tagName: 'a',
         attribs: {
@@ -300,6 +311,7 @@ async function mediaUpload(s3, bucket, media, snapshot, db) {
     if (!profile || !/^(webp|png|jpeg)-[0-9]{1,5}$/.test(profile))
       throw new Error('Missing compatible image derivative for ' + item.url);
     ids.set(item.url, { id, profile });
+    if (item.alias) ids.set(item.alias, { id, profile });
     if ((i + 1) % 50 === 0) console.log('Reconciled S3 assets ' + (i + 1) + '/' + media.length);
   }
   return ids;
@@ -372,12 +384,27 @@ export async function run() {
         .catch(() => []),
     ),
   );
+  // The original snapshot stays immutable. Recovery assets are a separate,
+  // SHA-verified overlay, linked only to URLs independently confirmed in post HTML.
+  const recoveryFile = path.join(snapshot, 'media-recovery.jsonl');
+  const recovered = await fs.access(recoveryFile).then(() => readLines(recoveryFile)).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const missing = new Set(checked.missingImages.map((item) => item.url));
+  for (const item of recovered) {
+    if (!missing.has(item.url) || !item.alias || !posts.some((p) =>
+      p.id === item.sourceArticleId && p.content?.rendered?.includes(item.alias)))
+      throw Error('Unverified recovery asset ' + item.url);
+    if (!item.file.startsWith('recovered-media/') || item.file.includes('..'))
+      throw Error('Unsafe recovery file path ' + item.file);
+  }
   const pre = preflight(posts, seo, categories, tags, users, media);
-  console.log(JSON.stringify({ verified: checked.ok, ...pre }, null, 2));
+  console.log(JSON.stringify({ verified: checked.ok, recoveredImages: recovered.length, ...pre }, null, 2));
   if (!apply) return;
   if (pre.problems.length)
     throw Error('Source SEO and/or URL exceptions need review before --apply');
-  if (checked.missingImages.length && !process.argv.includes('--acknowledge-source-404'))
+  if (checked.missingImages.some((item) => !recovered.some((r) => r.url === item.url)) && !process.argv.includes('--acknowledge-source-404'))
     throw Error(
       'Found missing original source images; review manifest then pass --acknowledge-source-404 to record known source exceptions',
     );
@@ -407,7 +434,8 @@ export async function run() {
     tagMap = new Map(),
     authorMap = new Map();
   let inserted = 0,
-    skipped = 0;
+    skipped = 0,
+    repairedHtml = 0;
   try {
     await db.query('BEGIN');
     for (const item of categories)
@@ -420,7 +448,7 @@ export async function run() {
       name: 'دارومارکت',
       slug: 'daromarket-editorial',
     });
-    const mediaIds = await mediaUpload(s3, env.DARO_S3_BUCKET, media, snapshot, db);
+    const mediaIds = await mediaUpload(s3, env.DARO_S3_BUCKET, [...media, ...recovered], snapshot, db);
     for (const post of posts) {
       const s = seoById.get(post.id);
       const id = uuid('article', post.id);
@@ -432,6 +460,16 @@ export async function run() {
       if (existing.rows.length) {
         if (existing.rows[0].source_sha256 !== sourceSha)
           throw Error('Source changed: ' + post.id + '; reconcile before replay');
+        if (process.argv.includes('--repair-existing-html')) {
+          const rendered = remapHtml(post.content.rendered, mediaIds);
+          if (!rendered.trim()) throw Error('Empty repaired HTML for ' + post.id);
+          const changed = await db.query(
+            `UPDATE content_article_wordpress_legacy SET public_content_html=$2
+             WHERE wordpress_id=$1 AND public_content_html IS DISTINCT FROM $2`,
+            [post.id, rendered],
+          );
+          repairedHtml += changed.rowCount ?? 0;
+        }
         skipped++;
         continue;
       }
@@ -521,6 +559,8 @@ export async function run() {
           applied: true,
           inserted,
           skipped,
+          repairedHtml,
+          recoveredImages: recovered.length,
           source: posts.length,
           destinationTotal: total,
           images: mediaIds.size,

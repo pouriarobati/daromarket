@@ -29,3 +29,18 @@ test('Untrusted WordPress HTML cannot inject script or event handlers', () => {
   assert.doesNotMatch(body, /<script|onclick|onerror|javascript:/i);
   assert.match(body, /<p>test<\/p>/);
 });
+
+test('Woodmart lazy-loaded image uses the real image rather than the placeholder', () => {
+  const source = 'https://daromarket.com/wp-content/uploads/2021/05/مثال.jpg';
+  const asset = {id:'11111111-1111-5111-8111-111111111111',profile:'jpeg-750'};
+  const html = '<figure><img src="https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg" data-src="' +
+    source + '" data-srcset="' + source + ' 750w" alt="تست" /></figure>';
+  const output = remapHtml(html, new Map([[new URL(source).href,asset]]));
+  assert.match(output, /src="\/__daromarket_blog_asset__\/11111111-1111-5111-8111-111111111111\/1\/jpeg-750"/);
+  assert.doesNotMatch(output,/lazy\.svg|data-src|srcset="https:/);
+});
+
+test('Untrusted lazy source cannot become an executable image URL', () => {
+  const output=remapHtml('<img src="https://example.test/placeholder.svg" data-src="javascript:alert(1)" onerror="alert(2)">',new Map());
+  assert.doesNotMatch(output,/javascript:|onerror|data-src/i);
+});
