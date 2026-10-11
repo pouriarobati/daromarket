@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { CommerceError } from '@daromarket/api-client';
 import { ArticlePage } from '../../../src/content/ArticlePage';
+import { decodeBlogSlugParam } from '../../../src/content/blogSlug';
 import { serverCommerceClient } from '../../../src/commerce/server';
 import { loadStorefrontConfig } from '../../../src/config/server';
 import { StorefrontShell } from '../../../src/shell/StorefrontShell';
@@ -17,8 +18,9 @@ async function load(slug: string) {
   try {
     return await (
       await serverCommerceClient()
-    ).call('storefront.content.article.get', { params: { slug } });
+    ).call('storefront.content.article.get', { params: { slug: decodeBlogSlugParam(slug) } });
   } catch (error) {
+    if (error instanceof URIError) notFound();
     if (error instanceof CommerceError && error.status === 404) notFound();
     throw error;
   }

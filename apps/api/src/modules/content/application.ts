@@ -59,10 +59,10 @@ const slugReserved = new Set(['category', 'tag', 'page', 'feed', 'sitemap']);
 export function normalizeArticleSlug(value: string): string {
   const normalized = value
     .normalize('NFC')
-    .replaceAll('ÙŠ', 'ÛŒ')
-    .replaceAll('Ùƒ', 'Ú©')
-    .replace(/[Û°-Û¹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
-    .replace(/[Ù -Ù©]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace(/\u064a/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
     .toLowerCase()
     .replace(/\p{M}+/gu, '')
     .replace(/\u200c+/gu, '-')

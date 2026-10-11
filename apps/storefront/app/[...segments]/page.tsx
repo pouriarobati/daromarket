@@ -111,11 +111,14 @@ const load = cache(
         inStockOnly,
       };
     } catch (error) {
-      if (error instanceof CommerceError && error.status === 404) {
+      // Older WordPress article URLs are at the domain root. The commerce
+      // resolver can reject these long slugs as 400 before returning a 404.
+      // Only the single-segment fallback attempts an article lookup, and a
+      // valid commerce route above always takes precedence.
+      if (error instanceof CommerceError && (error.status === 404 || error.status === 400)) {
         await tryLegacyBlogRedirect(client, path);
         notFound();
       }
-      if (error instanceof CommerceError && error.status === 400) notFound();
       throw error;
     }
   },
