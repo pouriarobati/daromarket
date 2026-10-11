@@ -59,7 +59,7 @@ export function StorefrontShell({
 
       <header className="shell-header">
         <div className="ui-container shell-header__inner">
-          <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
+          <a className="shell-brand" href="/" aria-label="دارومارکت، خانه" aria-current={currentPath === '/' ? 'page' : undefined}>
             <img
               className="shell-brand__logo"
               src="/brand/approved-horizontal.webp"
