@@ -174,12 +174,20 @@ function readEnv(text) {
       }),
   );
 }
-function guardLocal(env) {
-  if (env.DARO_ENV === 'production') throw new Error('Never apply to production');
-  const url = new URL(env.DARO_DB_URL ?? '');
-  if (!['127.0.0.1', 'localhost', '::1'].includes(url.hostname))
-    throw new Error('Blog apply is restricted to a local database');
-  if (!/daromarket/i.test(url.pathname)) throw new Error('Unexpected local database name');
+export function guardLocal(env) {
+  // Fail closed: an API env file may accidentally contain production S3
+  // credentials or endpoint even when the PostgreSQL URL points to localhost.
+  // WordPress import writes to BOTH PostgreSQL and S3, so guard BOTH targets.
+  if (env.DARO_ENV !== 'development') throw new Error('WordPress import requires development');
+  const loopback = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+  const database = new URL(env.DARO_DB_URL ?? '');
+  if (!['postgres:', 'postgresql:'].includes(database.protocol) || !loopback.has(database.hostname))
+    throw new Error('Blog apply is restricted to a loopback PostgreSQL database');
+  if (!/daromarket/i.test(database.pathname)) throw new Error('Unexpected local database name');
+  const storage = new URL(env.DARO_S3_ENDPOINT ?? '');
+  if (storage.protocol !== 'http:' || !loopback.has(storage.hostname) ||
+      storage.username || storage.password || storage.search || storage.hash)
+    throw new Error('Blog apply is restricted to loopback development S3 storage');
 }
 const dateUtc = (value) => {
   const date = new Date(value.endsWith('Z') ? value : value + 'Z');
@@ -334,7 +342,12 @@ export function remapHtml(raw, mediaIds) {
     for (const variant of new Set([parsed.pathname, decodeURI(parsed.pathname)]))
       relative.push([variant, marker]);
   }
-  for (const [variant, marker] of [...full, ...relative])
+  // WordPress often stores an image and filename variants like image.jpg,
+  // image-2.jpg or image-600x400.jpg. A short substring replacement would
+  // corrupt the longer URL by appending its leftover filename suffix to the
+  // internal media marker. Match the longest URL/path first within each group.
+  const longestFirst = (a, b) => b[0].length - a[0].length;
+  for (const [variant, marker] of [...full.sort(longestFirst), ...relative.sort(longestFirst)])
     body = body.replaceAll(variant, marker);
   return richHtml(body);
 }

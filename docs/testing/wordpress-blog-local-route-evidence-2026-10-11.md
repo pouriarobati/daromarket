@@ -33,3 +33,18 @@
 - Post-repair: 25 sampled articles returned 200; 54 inline image tags; 78 unique local HTTP media URLs returned image content successfully; **0** HTTP failures.
 - Independent snapshot-to-database audit still reports **358/358 original HTML, SEO and WordPress payload exact matches**, and **3681/3681 media records**, with zero failures. A verifier regression now rejects foreign prefixes on internal media markers.
 - **No production WordPress data, live media, DNS, routing, infrastructure or deployment was modified.** This is local rendered-HTML repair only.
+
+## Final full-image sweep and safe main reconciliation (2026-10-11)
+
+- The PR branch was reconciled with the latest `origin/main` by a non-fast-forward merge **inside the feature branch only**. `main` and all production environments remain untouched. `git merge-tree` reported no conflicts; TypeScript typechecks passed after rebuilding generated API contracts and client declarations.
+- API unit tests: **128/128 PASS**. Storefront unit tests: **124/124 PASS**. WordPress importer HTML/safety regression tests: **7/7 PASS**.
+- Extended read-only audit of all **358** local published article HTML records found **771** inline image tags. Before correction, **21** had partial filename-prefix substitution (e.g. a leftover `.2.jpg` suffix). The remapper now sorts absolute URL variants and pathname-only aliases by descending length, keeping absolute variants first.
+- Backed up all 358 local rendered HTML records to the ignored local migration snapshot directory before any repair. Re-ran the explicitly local-only `--repair-existing-html` importer: **5 articles changed, 0 inserts, 358 existing preserved**. This only updated the separate sanitized display HTML field in local PostgreSQL.
+- **771/771** inline image tags now have well-formed internal media URLs. An independent DB cross-reference verified that all 771 image references point to **ready** derivative records (**769 unique**), with **zero missing or invalid links**. Original WordPress raw HTML, source payload, metadata and SEO still match the archive for **358/358** posts.
+- Updated migration guard refuses any non-development environment or non-loopback PostgreSQL **or S3 endpoint**, including mixed configurations with local DB and remote object storage. The guard is tested; no production writes were attempted.
+
+### Remaining deployment restrictions
+
+- The PR **must stay Draft** until self-hosted GitHub Actions Foundation and Security checks finish successfully and a truly isolated Staging environment is available. Those workflow jobs were queued, not successful, when last checked.
+- A local staging-style smoke test is **not evidence of a real external staging deployment**. No external Staging was provisioned or modified.
+- Do **not** merge to a branch with automatic production deployment, and do **not** change the WordPress production source, media, DNS, providers, gateways or database.

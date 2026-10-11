@@ -138,6 +138,13 @@ async function audit() {
         publicImageCount === rawImageCount,
         'Inline image element loss ' + post.id + ': ' + rawImageCount + '->' + publicImageCount,
       );
+      // Every published HTML image must resolve to an exact registered asset
+      // marker, not to a prefix replacement such as jpeg-600.2.jpg.
+      for (const tag of row.public_content_html.match(/<img\b[^>]*>/gi) || []) {
+        const source = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+        check(Boolean(source && /^\/__daromarket_blog_asset__\/[a-f0-9-]{36}\/1\/(?:webp|png|jpeg)-[0-9]{1,5}$/.test(source)),
+          'Malformed local inline image URL ' + post.id + ': ' + String(source).slice(0, 150));
+      }
       if (/data-src\s*=/i.test(post.content.rendered)) {
         check(!/<img\b[^>]*src=["'][^"']*\/themes\/woodmart\/images\/lazy\.svg/i.test(row.public_content_html),
           'WordPress lazy image placeholder was not converted ' + post.id);
