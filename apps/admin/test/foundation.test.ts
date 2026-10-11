@@ -21,20 +21,20 @@ await test('Admin technical states and public configuration remain separate', ()
   assert.equal(readPublicConfig({}, 'http://localhost:5173').apiOrigin, 'http://localhost:5173');
 });
 
-await test('Admin self-hosts IRANSansXV with Vazirmatn fallback', () => {
+await test('Admin loads only the self-hosted IRANSansXV font', () => {
   const entry = readFileSync('src/main.tsx', 'utf8');
   const foundation = readFileSync('src/styles/00-foundation.css', 'utf8');
   const productionServer = readFileSync('../../scripts/foundation/serve-admin.mjs', 'utf8');
   assert.equal(existsSync('public/fonts/IRANSansXV.woff2'), true);
-  assert.equal(existsSync('public/fonts/IRANSansXV.woff'), true);
-  assert.match(entry, /@fontsource-variable\/vazirmatn/);
+  assert.doesNotMatch(entry, /@fontsource-variable\/vazirmatn/);
   assert.match(foundation, /@font-face[\s\S]*?font-family: 'IRANSansXV'/);
   assert.match(foundation, /url\('\/fonts\/IRANSansXV\.woff2'\)/);
   assert.match(foundation, /font-weight: 100 900/);
+  assert.doesNotMatch(foundation, /Vazirmatn|IRANSansXV\\.woff'/);
   assert.doesNotMatch(foundation, /font-stretch:/);
   assert.match(
     foundation,
-    /--admin-font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
+    /--admin-font-body: 'IRANSansXV', Tahoma, Arial, system-ui, sans-serif/,
   );
   assert.match(foundation, /font-family: var\(--admin-font-body\)/);
   assert.match(productionServer, /'\.woff2': 'font\/woff2'/);
