@@ -102,6 +102,7 @@ function ProductCollectionSection({
 }) {
   if (!section.products.length) return null;
   const visual = section.collectionVisual;
+  const isGolden = section.title === 'تخفیفات طلایی';
   const background =
     visual?.backgroundType === 'solid'
       ? (visual.backgroundColor ?? undefined)
@@ -113,10 +114,7 @@ function ProductCollectionSection({
 
   return (
     <section
-      className={
-        'home-section home-products' +
-        (section.title === 'تخفیفات طلایی' ? ' home-products--golden' : '')
-      }
+      className={'home-section home-products' + (isGolden ? ' home-products--golden' : '')}
       data-section-type={section.sectionType}
       data-analytics-impression="collection_impression"
       data-analytics-click="collection_click"
@@ -127,13 +125,23 @@ function ProductCollectionSection({
     >
       <SectionHeading section={section} />
       <ul className="product-grid home-products__grid" role="list">
-        {visual?.leadMedia && (
-          <li className="home-products__lead">
-            <ResponsiveMedia
-              media={visual.leadMedia}
-              sizes="(min-width: 64rem) 18rem, 50vw"
-              primary={primary}
-            />
+        {(visual?.leadMedia || isGolden) && (
+          <li className={'home-products__lead' + (isGolden ? ' home-products__lead--golden' : '')}>
+            {visual?.leadMedia ? (
+              <ResponsiveMedia
+                media={visual.leadMedia}
+                sizes="(min-width: 64rem) 18rem, 50vw"
+                primary={primary}
+              />
+            ) : (
+              <span className="home-products__golden-art" aria-hidden="true" />
+            )}
+            {isGolden && (
+              <div className="home-products__golden-copy">
+                <strong>تخفیفات طلایی</strong>
+                <a href="/search">مشاهده همه</a>
+              </div>
+            )}
           </li>
         )}
         {section.products.map((product, index) => (
@@ -141,7 +149,7 @@ function ProductCollectionSection({
             <ProductCard
               product={product}
               requestId="homepage"
-              primary={primary && !visual?.leadMedia && index === 0}
+              primary={primary && !visual?.leadMedia && !isGolden && index === 0}
             />
           </li>
         ))}

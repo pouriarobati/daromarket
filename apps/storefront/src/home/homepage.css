@@ -710,3 +710,65 @@
     scrollbar-width: none;
   }
 }
+
+/* Final production-source corrections — maintain owner-managed collection lead precedence. */
+@media (min-width: 40rem) {
+  .home-banners--mega_banner .home-banner {
+    aspect-ratio: 3.95 / 1 !important;
+  }
+}
+.home-products__lead--golden {
+  position: relative;
+  isolation: isolate;
+  align-content: start;
+  min-block-size: 22rem;
+  background: #f4d7a0;
+}
+.home-products__golden-art {
+  position: absolute;
+  inset: 0;
+  background: url('/home/legacy-golden-offers.jpg') center / cover no-repeat;
+}
+.home-products__lead--golden picture,
+.home-products__lead--golden picture img {
+  position: absolute;
+  inset: 0;
+}
+.home-products__golden-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 2.2rem 0.5rem 0.5rem;
+  text-align: center;
+  color: #23180e;
+}
+.home-products__golden-copy strong {
+  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+}
+.home-products__golden-copy a {
+  border-radius: 0.6rem;
+  background: #fffaf2;
+  color: #302010;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+  text-decoration: none;
+}
+.home-products__golden-copy a:focus-visible {
+  outline: 2px solid #4d2b13;
+  outline-offset: 3px;
+}
+@media (max-width: 39.99rem) {
+  .home > .home__categories:first-of-type {
+    display: none;
+  }
+  .home-products--golden .home-products__lead--golden {
+    min-block-size: 20rem;
+  }
+  .home-products__golden-copy {
+    padding-top: 2.3rem;
+  }
+}
