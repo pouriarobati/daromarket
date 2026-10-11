@@ -1,3 +1,13 @@
+export function storefrontMetadataBase(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): URL {
+  const origin = env['DARO_PUBLIC_ORIGIN'] ?? 'https://daromarket.com';
+  const url = new URL(origin);
+  if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol))
+    throw new Error('Invalid DARO_PUBLIC_ORIGIN');
+  return url;
+}
+
 export function loadStorefrontRelease(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {

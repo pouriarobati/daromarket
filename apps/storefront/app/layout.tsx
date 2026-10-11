@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
-import { loadStorefrontFeatures, loadStorefrontRelease } from '../src/config/server.ts';
+import {
+  loadStorefrontFeatures,
+  loadStorefrontRelease,
+  storefrontMetadataBase,
+} from '../src/config/server.ts';
 import { StorefrontRum } from '../src/analytics/StorefrontRum.tsx';
 import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
 import { operationalKillActive } from '../src/feature-flags/server.ts';
@@ -30,7 +34,7 @@ import '../src/cart/cart.css';
 export const metadata = {
   title: 'دارومارکت',
   robots: { index: true, follow: true },
-  metadataBase: new URL(process.env.DARO_PUBLIC_ORIGIN ?? 'https://daromarket.com'),
+  metadataBase: storefrontMetadataBase(),
   icons: { icon: '/icon.png', apple: '/apple-icon.png' },
   openGraph: {
     siteName: 'دارومارکت',
