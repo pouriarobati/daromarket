@@ -33,20 +33,28 @@ export function HomeContentPreview({ home }: { home: Home }) {
                   این بخش در فروشگاه خالی است؛ منابع و وضعیت انتشار را بررسی کنید.
                 </p>
               )}
-              {section.banners.map((banner) => (
-                <div key={banner.id}>
-                  <img
-                    src={banner.media.derivatives[0]?.url}
-                    alt={banner.media.alt}
-                    style={{
-                      width: '100%',
-                      aspectRatio: banner.ratio.replace(':', '/'),
-                      objectFit: 'cover',
-                    }}
-                  />
-                  <p>{banner.targetPath ?? 'بدون مقصد قابل نمایش'}</p>
-                </div>
-              ))}
+              {section.banners.map((banner) => {
+                const wide = banner.media.derivatives.find(
+                  (item) => item.profile === 'home-wide-jpeg-640',
+                );
+                const selected = wide ?? banner.media.derivatives[0];
+                return (
+                  <div key={banner.id}>
+                    <img
+                      src={selected?.url}
+                      alt={banner.media.alt}
+                      style={{
+                        width: '100%',
+                        aspectRatio: selected
+                          ? `${selected.width} / ${selected.height}`
+                          : banner.ratio.replace(':', '/'),
+                        objectFit: 'cover',
+                      }}
+                    />
+                    <p>{banner.targetPath ?? 'بنر بدون لینک'}</p>
+                  </div>
+                );
+              })}
               <ul>
                 {section.products.map((product) => (
                   <li key={product.id}>

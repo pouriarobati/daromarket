@@ -305,6 +305,7 @@ async function homeBrandItems(
   ids: string[],
   limit: number,
   all: Awaited<ReturnType<typeof activeBrands>>,
+  origin: string,
 ): Promise<Schemas['HomeBrandView'][]> {
   const byId = new Map(all.map((item) => [item.id, item]));
   const selected = (
@@ -315,9 +316,23 @@ async function homeBrandItems(
     'brand',
     selected.map((item) => item.id),
   );
+  const images = await mediaViews(
+    tx,
+    selected.flatMap((item) => (item.mediaAssetId ? [item.mediaAssetId] : [])),
+    origin,
+  );
   return selected.flatMap((item) => {
     const route = routes.get(item.id);
-    return route ? [{ id: item.id, name: item.name, path: route.normalized_path }] : [];
+    return route
+      ? [
+          {
+            id: item.id,
+            name: item.name,
+            path: route.normalized_path,
+            media: item.mediaAssetId ? (images.get(item.mediaAssetId) ?? null) : null,
+          },
+        ]
+      : [];
   });
 }
 
@@ -326,6 +341,7 @@ async function homeCategoryItems(
   ids: string[],
   limit: number,
   all: Awaited<ReturnType<typeof activeCategories>>,
+  origin: string,
 ): Promise<Schemas['HomeCategoryView'][]> {
   const byId = new Map(all.map((item) => [item.id, item]));
   const selected = (
@@ -336,10 +352,23 @@ async function homeCategoryItems(
     'category',
     selected.map((item) => item.id),
   );
+  const images = await mediaViews(
+    tx,
+    selected.flatMap((item) => (item.mediaAssetId ? [item.mediaAssetId] : [])),
+    origin,
+  );
   return selected.flatMap((item) => {
     const route = routes.get(item.id);
     return route
-      ? [{ id: item.id, name: item.name, path: route.normalized_path, parentId: item.parentId }]
+      ? [
+          {
+            id: item.id,
+            name: item.name,
+            path: route.normalized_path,
+            parentId: item.parentId,
+            media: item.mediaAssetId ? (images.get(item.mediaAssetId) ?? null) : null,
+          },
+        ]
       : [];
   });
 }
@@ -591,9 +620,21 @@ export async function homePage(
     } else if (section.sectionType === 'landing_row') {
       base.landings = await homeLandingItems(tx, section.landingIds, maxItems, config);
     } else if (section.sectionType === 'brand_row') {
-      base.brands = await homeBrandItems(tx, section.brandIds, maxItems, homeBrands);
+      base.brands = await homeBrandItems(
+        tx,
+        section.brandIds,
+        maxItems,
+        homeBrands,
+        config.mediaOrigin,
+      );
     } else if (section.sectionType === 'category_row') {
-      base.categories = await homeCategoryItems(tx, section.categoryIds, maxItems, homeCategories);
+      base.categories = await homeCategoryItems(
+        tx,
+        section.categoryIds,
+        maxItems,
+        homeCategories,
+        config.mediaOrigin,
+      );
     } else if (section.sectionType === 'readings') {
       base.articles = await contentWorkflow.homeArticleCards(tx, section, maxItems, config);
     }

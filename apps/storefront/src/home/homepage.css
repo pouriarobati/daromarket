@@ -50,6 +50,29 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* The hero is an ordered swipeable carousel, not four vertically stacked banners. */
+.home-banners--mega_banner .home-banners__single {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  border-radius: var(--radius-overlay);
+}
+
+.home-banners--mega_banner .home-banners__single > .home-banner {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banners--mega_banner .home-banners__single {
+    scroll-behavior: auto;
+  }
+}
+
 .home-banner {
   position: relative;
   display: block;
@@ -494,4 +517,29 @@
   .home__brand-link {
     border-color: CanvasText;
   }
+}
+
+/* Homepage brand and category artwork migrated from the legacy public site. */
+.home__brand-monogram {
+  overflow: hidden;
+}
+.home__brand-monogram picture,
+.home__brand-monogram img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.home__brand-image {
+  object-fit: contain;
+}
+.home__category-link > picture {
+  flex: 0 0 3.25rem;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+}
+.home__category-image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }

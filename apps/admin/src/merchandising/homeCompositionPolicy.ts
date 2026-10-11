@@ -15,14 +15,14 @@ export const HOMEPAGE_COMPOSITION_POLICY = {
   maxMediaItems: 48,
   maxNavigationItems: 96,
   sections: {
-    mega_banner: { defaultItems: 1, maxItems: 1 },
+    mega_banner: { defaultItems: 4, maxItems: 6 },
     banner: { defaultItems: 1, maxItems: 1 },
     banner_list: { defaultItems: 6, maxItems: 12 },
-    product_collection: { defaultItems: 8, maxItems: 8 },
+    product_collection: { defaultItems: 8, maxItems: 12 },
     landing_row: { defaultItems: 6, maxItems: 12 },
     category_row: { defaultItems: 12, maxItems: 24 },
     brand_row: { defaultItems: 12, maxItems: 24 },
-    readings: { defaultItems: 4, maxItems: 8 },
+    readings: { defaultItems: 4, maxItems: 12 },
   },
 } as const;
 

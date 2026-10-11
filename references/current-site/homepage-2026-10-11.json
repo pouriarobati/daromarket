@@ -1,0 +1,1056 @@
+{
+  "source": "https://daromarket.com/",
+  "captureDate": "2026-10-11",
+  "status": "observed_from_public_html",
+  "sections": [
+    {
+      "position": 0,
+      "sourceKind": "goal_navigation",
+      "title": null,
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-family-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-family-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b9%d9%85%d9%88%d9%85%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-collaborator-female-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-collaborator-female-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-administrator-male-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-administrator-male-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a2%d9%82%d8%a7%db%8c%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-pram-1001.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-pram-1001.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%da%a9%d9%88%d8%af%da%a9%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-elderly-person-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-elderly-person-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-basketball-player-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-basketball-player-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/"
+        }
+      ],
+      "productCards": []
+    },
+    {
+      "position": 1,
+      "sourceKind": "mega_banner",
+      "title": null,
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket--scaled.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket--scaled.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%da%af%d9%84%d9%88%da%a9%d9%88%d9%85%d8%a7%d9%86%d8%a7%d9%86-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket-1-scaled.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket-1-scaled.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%b1%d8%a7%d8%aa%d8%a7%d9%87%db%8c%d9%84-%d9%be%d9%88%db%8c%d8%b4-%d8%af%d8%b1%d9%85%d8%a7%d9%86-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket4.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket4.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%da%af%d9%84%d9%88%da%a9%d9%88%d9%85%d8%a7%d9%86%d8%a7%d9%86-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket5.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket5.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%b1%d8%a7%d8%aa%d8%a7%d9%87%db%8c%d9%84-%d9%be%d9%88%db%8c%d8%b4-%d8%af%d8%b1%d9%85%d8%a7%d9%86-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ],
+      "productCards": []
+    },
+    {
+      "position": 2,
+      "sourceKind": "banner_list",
+      "title": null,
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket3.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket3.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%aa%d8%a7%d9%84%d8%b3%db%8c%d9%85-30-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/05/banner-daromarket-3.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/05/banner-daromarket-3.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%d9%88%d8%a7%da%a9%d8%b3%d8%a7-%d8%b9%d8%a8%db%8c%d8%af%db%8c-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ],
+      "productCards": []
+    },
+    {
+      "position": 3,
+      "sourceKind": "product_collection",
+      "title": "تخفیفات طلایی",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2024/10/adrian-gernahair-premium-oral-capsules-30.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2024/10/adrian-gernahair-premium-oral-capsules-30.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%af%d8%b1%d9%86%d8%a7%d9%87%db%8c%d8%b1-%d9%be%d8%b1%db%8c%d9%85%db%8c%d9%88%d9%85-%d8%a2%d8%af%d8%b1%db%8c%d8%a7%d9%86-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2023/01/Vitabotics-Ultra-Lycopene-30-Tabs-2.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2023/01/Vitabotics-Ultra-Lycopene-30-Tabs-2.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%d9%88%d9%84%d8%aa%d8%b1%d8%a7-%d9%84%db%8c%da%a9%d9%88%d9%be%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/09/Lcarnitin1000-001-300x300-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2022/09/Lcarnitin1000-001-300x300-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%88%db%8c%d8%a7%d9%84-%d8%ae%d9%88%d8%b1%d8%a7%da%a9%db%8c-%d8%a7%d9%84-%da%a9%d8%a7%d8%b1%d9%86%db%8c%d8%aa%db%8c%d9%86-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%be%d8%a7%d8%b1%d8%b3/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Forte-15-mg-Drops-2.jpg",
+          "alt": "قطره فروزومال",
+          "sourcePath": "/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Forte-15-mg-Drops-2.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/06/قرص-جوشان-ویتامین-سی-500-سیمرغ-استحکام-پوست-و-مو-و-ناخن-و-جلوگیری-از-پیری-زود-رس--1024x1024.jpg",
+          "alt": "قرص جوشان ویتامین سی",
+          "sourcePath": "/wp-content/uploads/2022/06/قرص-جوشان-ویتامین-سی-500-سیمرغ-استحکام-پوست-و-مو-و-ناخن-و-جلوگیری-از-پیری-زود-رس--1024x1024.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Drops.jpg",
+          "alt": "قطره فروزومال",
+          "sourcePath": "/wp-content/uploads/2022/06/Simorgh-Darou-Attar-Ferrosomal-Drops.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-11-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/04/سیمرغ-دارو-عطار-_-قطره-آهن-فروزومال-1024x1024.jpg",
+          "alt": "قطره فروزومال",
+          "sourcePath": "/wp-content/uploads/2022/04/سیمرغ-دارو-عطار-_-قطره-آهن-فروزومال-1024x1024.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-7-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/04/ویگورمن3-2-1024x683.jpg",
+          "alt": "قرص ویگورمن",
+          "sourcePath": "/wp-content/uploads/2022/04/ویگورمن3-2-1024x683.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%da%af%d9%88%d8%b1%d9%85%d9%86-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/01/4z6g-JrgG6BBTfUW-1024x1024.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2022/01/4z6g-JrgG6BBTfUW-1024x1024.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%88%db%8c%d8%a7%d9%84-%d8%ae%d9%88%d8%b1%d8%a7%da%a9%db%8c-%d8%a7%d9%84-%da%a9%d8%a7%d8%b1%d9%86%db%8c%d8%aa%db%8c%d9%86-2000%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%be%d8%a7%d8%b1%d8%b3/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2021/12/calciumeff-300x300-1.jpg",
+          "alt": "قرص جوشان کلسیم",
+          "sourcePath": "/wp-content/uploads/2021/12/calciumeff-300x300-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2021/11/147.jpg",
+          "alt": "قرص سیمموری",
+          "sourcePath": "/wp-content/uploads/2021/11/147.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%b3%db%8c%d9%85%d9%85%d9%88%d8%b1%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88-30-%d8%b9%d8%af%d8%af/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "کپسول گرناهیر پریمیوم آدریان (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%af%d8%b1%d9%86%d8%a7%d9%87%db%8c%d8%b1-%d9%be%d8%b1%db%8c%d9%85%db%8c%d9%88%d9%85-%d8%a2%d8%af%d8%b1%db%8c%d8%a7%d9%86-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "قرص اولترا لیکوپن ویتابیوتیکس (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%d9%88%d9%84%d8%aa%d8%b1%d8%a7-%d9%84%db%8c%da%a9%d9%88%d9%be%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d8%a8%db%8c%d9%88%d8%aa%db%8c%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "ویال خوراکی ال کارنیتین (1000 میلی گرم) پارس بهوزان جم (10 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d9%88%db%8c%d8%a7%d9%84-%d8%ae%d9%88%d8%b1%d8%a7%da%a9%db%8c-%d8%a7%d9%84-%da%a9%d8%a7%d8%b1%d9%86%db%8c%d8%aa%db%8c%d9%86-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%be%d8%a7%d8%b1%d8%b3/"
+        },
+        {
+          "title": "قطره فروزومال (15 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-15-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "title": "قرص جوشان ویتامین سی (500 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7/"
+        },
+        {
+          "title": "قطره فروزومال (11 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-11-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "title": "قطره فروزومال (7 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-7-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7/"
+        },
+        {
+          "title": "قرص ویگورمن سیمرغ داروی عطار (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d9%88%db%8c%da%af%d9%88%d8%b1%d9%85%d9%86-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "title": "ویال خوراکی ال کارنیتین (2000میلی گرم) پارس بهروزان جم",
+          "targetUrl": "https://daromarket.com/product/%d9%88%db%8c%d8%a7%d9%84-%d8%ae%d9%88%d8%b1%d8%a7%da%a9%db%8c-%d8%a7%d9%84-%da%a9%d8%a7%d8%b1%d9%86%db%8c%d8%aa%db%8c%d9%86-2000%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%be%d8%a7%d8%b1%d8%b3/"
+        },
+        {
+          "title": "قرص جوشان کلسیم سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%ac%d9%88%d8%b4%d8%a7%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/"
+        },
+        {
+          "title": "قرص سیمموری (30 عددی) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%b3%db%8c%d9%85%d9%85%d9%88%d8%b1%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88-30-%d8%b9%d8%af%d8%af/"
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "sourceKind": "brand_row",
+      "title": "برترین برندهای بهداشتی",
+      "headings": [
+        "برترین برندهای بهداشتی",
+        "درمالیفت",
+        "دکتر ژیلا",
+        "سی گل",
+        "سینره",
+        "هیدرودرم",
+        "وچه",
+        "الارو",
+        "ام کیو",
+        "آردن",
+        "فاربن"
+      ],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty1.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty1.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d9%81%d8%aa/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty3-2.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty3-2.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%da%98%db%8c%d9%84%d8%a7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty4.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty4.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%b3%db%8c-%da%af%d9%84/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty5.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty5.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%b3%db%8c%d9%86%d8%b1%d9%87/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty2-2.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty2-2.png",
+          "targetUrl": "https://daromarket.com/brand/%d9%87%db%8c%d8%af%d8%b1%d9%88%d8%af%d8%b1%d9%85/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty6.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty6.png",
+          "targetUrl": "https://daromarket.com/brand/%d9%88%da%86%d9%87/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty7.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty7.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a7%d8%b1%d9%88/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty8.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty8.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%a7%d9%85-%da%a9%db%8c%d9%88/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty9.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty9.png",
+          "targetUrl": "https://daromarket.com/brand/%d8%a2%d8%b1%d8%af%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/category-beauty10.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/category-beauty10.png",
+          "targetUrl": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a8%d9%86/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "درمالیفت",
+          "targetUrl": "https://daromarket.com/brand/%d8%af%d8%b1%d9%85%d8%a7%d9%84%db%8c%d9%81%d8%aa/"
+        },
+        {
+          "title": "دکتر ژیلا",
+          "targetUrl": "https://daromarket.com/brand/%d8%af%da%a9%d8%aa%d8%b1-%da%98%db%8c%d9%84%d8%a7/"
+        },
+        {
+          "title": "سی گل",
+          "targetUrl": "https://daromarket.com/brand/%d8%b3%db%8c-%da%af%d9%84/"
+        },
+        {
+          "title": "سینره",
+          "targetUrl": "https://daromarket.com/brand/%d8%b3%db%8c%d9%86%d8%b1%d9%87/"
+        },
+        {
+          "title": "هیدرودرم",
+          "targetUrl": "https://daromarket.com/brand/%d9%87%db%8c%d8%af%d8%b1%d9%88%d8%af%d8%b1%d9%85/"
+        },
+        {
+          "title": "وچه",
+          "targetUrl": "https://daromarket.com/brand/%d9%88%da%86%d9%87/"
+        },
+        {
+          "title": "الارو",
+          "targetUrl": "https://daromarket.com/brand/%d8%a7%d9%84%d8%a7%d8%b1%d9%88/"
+        },
+        {
+          "title": "ام کیو",
+          "targetUrl": "https://daromarket.com/brand/%d8%a7%d9%85-%da%a9%db%8c%d9%88/"
+        },
+        {
+          "title": "آردن",
+          "targetUrl": "https://daromarket.com/brand/%d8%a2%d8%b1%d8%af%d9%86/"
+        },
+        {
+          "title": "فاربن",
+          "targetUrl": "https://daromarket.com/brand/%d9%81%d8%a7%d8%b1%d8%a8%d9%86/"
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "sourceKind": "sports_categories",
+      "title": "برترین مکمل های ورزشی",
+      "headings": [
+        "برترین مکمل های ورزشی",
+        "پروتئین وی",
+        "گینر",
+        "ال کارنتین",
+        "کراتین",
+        "بی سی ای ای",
+        "مکمل بدنسازی"
+      ],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-1-1-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-1-1-120x120.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-protein/%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-%d9%88%db%8c-whey-protein/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-6-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-6-120x120.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d8%a7%d9%81%d8%b2%d8%a7%db%8c%d8%b4-%d8%ad%d8%ac%d9%85-%d9%88-%d9%88%d8%b2%d9%86/%da%af%db%8c%d9%86%d8%b1-gainer/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-3-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-3-120x120.png",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-5-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-5-120x120.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%da%a9%d8%b1%d8%a7%d8%aa%db%8c%d9%86-creatine/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-0-1-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-0-1-120x120.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d8%a2%d9%85%db%8c%d9%86%d9%88-%d8%a7%d8%b3%db%8c%d8%af%d9%87%d8%a7/%d8%a8%db%8c-%d8%b3%db%8c-%d8%a7%db%8c-%d8%a7%db%8c-bcaa/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/category-1-4-120x120.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/category-1-4-120x120.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "پروتئین وی",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-protein/%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-%d9%88%db%8c-whey-protein/"
+        },
+        {
+          "title": "گینر",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d8%a7%d9%81%d8%b2%d8%a7%db%8c%d8%b4-%d8%ad%d8%ac%d9%85-%d9%88-%d9%88%d8%b2%d9%86/%da%af%db%8c%d9%86%d8%b1-gainer/"
+        },
+        {
+          "title": "ال کارنتین",
+          "targetUrl": "#"
+        },
+        {
+          "title": "کراتین",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%da%a9%d8%b1%d8%a7%d8%aa%db%8c%d9%86-creatine/"
+        },
+        {
+          "title": "بی سی ای ای",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/%d8%a2%d9%85%db%8c%d9%86%d9%88-%d8%a7%d8%b3%db%8c%d8%af%d9%87%d8%a7/%d8%a8%db%8c-%d8%b3%db%8c-%d8%a7%db%8c-%d8%a7%db%8c-bcaa/"
+        },
+        {
+          "title": "مکمل بدنسازی",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c/"
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "sourceKind": "new_products_heading",
+      "title": null,
+      "headings": [],
+      "images": [],
+      "productCards": []
+    },
+    {
+      "position": 7,
+      "sourceKind": "new_products",
+      "title": "سرم ضدلک بی اف جی اف (فلورویساژ)",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/فلووووووووو.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/فلووووووووو.webp",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%b1%d9%85-%d8%b6%d8%af%d9%84%da%a9-%d8%a8%db%8c-%d8%a7%d9%81-%d8%ac%db%8c-%d8%a7%d9%81-%d9%81%d9%84%d9%88%d8%b1%d9%88%db%8c%d8%b3%d8%a7%da%98/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/Hi-Health-Felip-30-30-Caps.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/Hi-Health-Felip-30-30-Caps.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%81%d9%84%db%8c%d9%be-30-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%87%d8%a7%db%8c-%d9%87%d9%84%d8%ab-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/AbianPharmed-Liqo-Oli-Oral-Liquid-250-ml.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/AbianPharmed-Liqo-Oli-Oral-Liquid-250-ml.webp",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d9%84%db%8c%da%a9%d9%88-%d8%a7%d9%84%db%8c-%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-250-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/Nutrax-Prementa-30-Capsules.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/Nutrax-Prementa-30-Capsules.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%be%d8%b1%db%8c%d9%85%d9%86%d8%aa%d8%a7-%d9%86%d9%88%d8%aa%d8%b1%d8%a7%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/اف.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/اف.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%81%d8%b1%d8%aa%db%8c-%d9%be%d9%84%d8%a7%d8%b3-%d8%a7%d9%81-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/بایومکتا.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/بایومکتا.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d8%a8%d8%a7%db%8c%d9%88%d9%85%da%a9%d8%aa%d8%a7-%d9%86%db%8c%da%86%d8%b1%d8%b2-%d8%a7%d9%88%d9%86%d9%84%db%8c-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/4950377-1024x1024.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/4950377-1024x1024.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%be%d9%84%d8%a7%d8%b1%da%98%db%8c%d9%86-%d9%be%d8%a7%d8%b1%d8%b3-%da%af%db%8c%d8%aa%d8%a7-%d8%af%d8%a7%d8%b1%d9%88-30-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/Vitane-Adzir-Oral-Drops-30-ml-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/Vitane-Adzir-Oral-Drops-30-ml-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d8%a2%d8%af%d8%b2%db%8c%d8%b1-%d9%88%db%8c%d8%aa%d8%a7%d9%86-30-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/منیزیم.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/منیزیم.webp",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-375-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/گل-مغربی.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/گل-مغربی.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%b1%d9%88%d8%ba%d9%86-%da%af%d9%84-%d9%85%d8%ba%d8%b1%d8%a8%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%a7%d8%a8%d9%88%d8%b1%d9%86%d8%b2-50-%d8%b9/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/کروم-2.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/کروم-2.webp",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d8%b1%d9%88%d9%85-200-%d9%85%db%8c%da%a9%d8%b1%d9%88%da%af%d8%b1%d9%85-%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/نکست-768x1024.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/10/نکست-768x1024.webp",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%db%8c%d8%b2%db%8c-%d8%a2%db%8c%d8%b1%d9%88%d9%86-%d9%be%d9%84%d8%a7%d8%b3-%d9%86%da%a9%d8%b3%d8%aa-%d8%b3%d8%a7%d9%be%d9%84%d9%85%d9%86%d8%aa-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "سرم ضدلک بی اف جی اف (فلورویساژ)",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%b1%d9%85-%d8%b6%d8%af%d9%84%da%a9-%d8%a8%db%8c-%d8%a7%d9%81-%d8%ac%db%8c-%d8%a7%d9%81-%d9%81%d9%84%d9%88%d8%b1%d9%88%db%8c%d8%b3%d8%a7%da%98/"
+        },
+        {
+          "title": "کپسول فلیپ (30 میلی گرم) های هلث (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%81%d9%84%db%8c%d9%be-30-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%87%d8%a7%db%8c-%d9%87%d9%84%d8%ab-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "شربت لیکو الی ابیان فارمد (250 میلی لیتر)",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d9%84%db%8c%da%a9%d9%88-%d8%a7%d9%84%db%8c-%d8%a7%d8%a8%db%8c%d8%a7%d9%86-%d9%81%d8%a7%d8%b1%d9%85%d8%af-250-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "title": "کپسول پریمنتا نوتراکس (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%be%d8%b1%db%8c%d9%85%d9%86%d8%aa%d8%a7-%d9%86%d9%88%d8%aa%d8%b1%d8%a7%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "ساشه فرتی پلاس اف یوروویتال (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%81%d8%b1%d8%aa%db%8c-%d9%be%d9%84%d8%a7%d8%b3-%d8%a7%d9%81-%db%8c%d9%88%d8%b1%d9%88%d9%88%db%8c%d8%aa%d8%a7%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "ساشه بایومکتا نیچرز اونلی (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d8%a8%d8%a7%db%8c%d9%88%d9%85%da%a9%d8%aa%d8%a7-%d9%86%db%8c%da%86%d8%b1%d8%b2-%d8%a7%d9%88%d9%86%d9%84%db%8c-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "قطره پلارژین پارس گیتا دارو (30 میلی لیتر)",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%be%d9%84%d8%a7%d8%b1%da%98%db%8c%d9%86-%d9%be%d8%a7%d8%b1%d8%b3-%da%af%db%8c%d8%aa%d8%a7-%d8%af%d8%a7%d8%b1%d9%88-30-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "title": "قطره آدزیر ویتان (30 میلی لیتر)",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d8%a2%d8%af%d8%b2%db%8c%d8%b1-%d9%88%db%8c%d8%aa%d8%a7%d9%86-30-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1/"
+        },
+        {
+          "title": "ساشه منیزیم (375 میلی گرم) هلث اید (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-375-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af-30-%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "کپسول روغن گل مغربی (1000 میلی گرم) ابورنز (50 عددی)",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%b1%d9%88%d8%ba%d9%86-%da%af%d9%84-%d9%85%d8%ba%d8%b1%d8%a8%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%a7%d8%a8%d9%88%d8%b1%d9%86%d8%b2-50-%d8%b9/"
+        },
+        {
+          "title": "قرص کروم (200 میکروگرم) هلث اید",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%da%a9%d8%b1%d9%88%d9%85-200-%d9%85%db%8c%da%a9%d8%b1%d9%88%da%af%d8%b1%d9%85-%d9%87%d9%84%d8%ab-%d8%a7%db%8c%d8%af/"
+        },
+        {
+          "title": "قرص ایزی آیرون پلاس نکست ساپلمنت (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b1%d8%b5-%d8%a7%db%8c%d8%b2%db%8c-%d8%a2%db%8c%d8%b1%d9%88%d9%86-%d9%be%d9%84%d8%a7%d8%b3-%d9%86%da%a9%d8%b3%d8%aa-%d8%b3%d8%a7%d9%be%d9%84%d9%85%d9%86%d8%aa-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "sourceKind": "goal_navigation",
+      "title": null,
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-family-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-family-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b9%d9%85%d9%88%d9%85%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-collaborator-female-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-collaborator-female-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%a7%d9%86%d9%88%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-administrator-male-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-administrator-male-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a2%d9%82%d8%a7%db%8c%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-pram-1001.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-pram-1001.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%da%a9%d9%88%d8%af%da%a9%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-elderly-person-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-elderly-person-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%b3%d8%a7%d9%84%d9%85%d9%86%d8%af%d8%a7%d9%86/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/icons8-basketball-player-100.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/icons8-basketball-player-100.png",
+          "targetUrl": "https://daromarket.com/product-category/%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d9%88%d8%b1%d8%b2%d8%b4%db%8c/"
+        }
+      ],
+      "productCards": []
+    },
+    {
+      "position": 9,
+      "sourceKind": "product_collection",
+      "title": "پرفروش ترین محصولات",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2021/12/نوتری-1-1024x1024.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2021/12/نوتری-1-1024x1024.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d8%b4%db%8c%d8%b1-%d9%86%d9%88%d8%aa%d8%b1%db%8c-%d8%af%d8%b1%db%8c%d9%86%da%a9%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%db%8c%d8%a7-400-%da%af%d8%b1%d9%85%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/05/1812740-2.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2022/05/1812740-2.png",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a2%d9%86%d8%a7%da%a9%d9%be%d8%b3-%d8%af%d9%88%da%a9%d8%b1%db%8c-30%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/05/3607159.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2022/05/3607159.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a2%d9%86%d8%a7%da%a9%d9%be%d8%b3-%d8%af%d9%88%da%a9%d8%b1%db%8c-30%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2021/12/گلددوبیس-سسسسسسسسسسسسس.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2021/12/گلددوبیس-سسسسسسسسسسسسس.png",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-%d9%88%db%8c-%da%af%d9%84%d8%af-%d8%af%d9%88%d8%a8%db%8c%d8%b32270-%da%af%d8%b1%d9%85%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2022/04/28484.webp",
+          "alt": "شربت سیموسپان",
+          "sourcePath": "/wp-content/uploads/2022/04/28484.webp",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d8%b3%d9%be%d8%a7%d9%86-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2021/10/Vitarmonyl-Ginkgo-Biloba-30.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2021/10/Vitarmonyl-Ginkgo-Biloba-30.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%ac%db%8c%d9%86%da%a9%d9%88%d8%a8%db%8c%d9%84%d9%88%d8%a8%d8%a7-%d9%88%db%8c%d8%aa%d8%a7%d8%b1%d9%85%d9%88%d9%86%db%8c%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "پودر شیر نوتری درینک(نوتریشیا) 400 گرمی",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d8%b4%db%8c%d8%b1-%d9%86%d9%88%d8%aa%d8%b1%db%8c-%d8%af%d8%b1%db%8c%d9%86%da%a9%d9%86%d9%88%d8%aa%d8%b1%db%8c%d8%b4%db%8c%d8%a7-400-%da%af%d8%b1%d9%85%db%8c/"
+        },
+        {
+          "title": "کپسول آناکپس دوکری 30عددی",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%a2%d9%86%d8%a7%da%a9%d9%be%d8%b3-%d8%af%d9%88%da%a9%d8%b1%db%8c-30%d8%b9%d8%af%d8%af%db%8c/"
+        },
+        {
+          "title": "پودر پروتئین وی گلد دوبیس(2270 گرمی)",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%be%d8%b1%d9%88%d8%aa%d8%a6%db%8c%d9%86-%d9%88%db%8c-%da%af%d9%84%d8%af-%d8%af%d9%88%d8%a8%db%8c%d8%b32270-%da%af%d8%b1%d9%85%db%8c/"
+        },
+        {
+          "title": "شربت سیموسپان (کتابی 120میلی لیتر) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d8%b3%d9%be%d8%a7%d9%86-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "title": "کپسول جینکوبیلوبا ویتارمونیل 30 عددی",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d8%ac%db%8c%d9%86%da%a9%d9%88%d8%a8%db%8c%d9%84%d9%88%d8%a8%d8%a7-%d9%88%db%8c%d8%aa%d8%a7%d8%b1%d9%85%d9%88%d9%86%db%8c%d9%84-30-%d8%b9%d8%af%d8%af%db%8c/"
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "sourceKind": "product_collection",
+      "title": "محصولات سیمرغ داروی عطار",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/nosweat-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/nosweat-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%d9%88%d8%b3%d9%88%d8%a6%d8%aa-30-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/magnesion-sch-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/magnesion-sch-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-250-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-vitamin-c1000-1-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/Nutrone-vitamin-c1000-1-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-vitamin-c500-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/Nutrone-vitamin-c500-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/Nutrone-Calcium-1000-mg-1-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/Nutrone-Calcium-1000-mg-1-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/فروزومال-آد-15-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/فروزومال-آد-15-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-%d8%a2%d8%af-15/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/simBcompelex-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/simBcompelex-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85-%d8%a8-%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-200-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/calcium-mag-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/calcium-mag-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/Nutrrone.B-complex-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/Nutrrone.B-complex-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d8%a8-%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/Nutrrone.Iron-forte-vitamin-c-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/Nutrrone.Iron-forte-vitamin-c-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d8%a2%db%8c%d8%b1%d9%88%d9%86-%d9%81%d9%88%d8%b1%d8%aa-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-30-%d8%b9%d8%af/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/collarink-Plus-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/collarink-Plus-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%a9%d9%84%d8%a7%d8%b1%db%8c%d9%86%da%a9-%d9%be%d9%84%d8%a7%d8%b3-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1-30-%d8%b9/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/07/woocommerce-placeholder-600x600-1-510x510-1.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/07/woocommerce-placeholder-600x600-1-510x510-1.jpg",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%d8%b2%db%8c%d9%86%da%a9-%d9%be%d9%84%d8%a7%d8%b3-200-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "کپسول نوسوئت (30 عددی) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%d9%88%d8%b3%d9%88%d8%a6%d8%aa-30-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "title": "ساشه منیزیم (250 میلی گرم) سیمرغ داروی عطار (20 عددی)",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-250-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1/"
+        },
+        {
+          "title": "ساشه نیوترون ویتامین سی (1000 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%b3%db%8c-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1/"
+        },
+        {
+          "title": "ساشه نیوترون ویتامین ث (500 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b3%d8%a7%d8%b4%d9%87-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-500-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba/"
+        },
+        {
+          "title": "ساشه نیوترون کلسیم (1000 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%be%d9%88%d8%af%d8%b1-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%da%a9%d9%84%d8%b3%db%8c%d9%85-1000-%d9%85%db%8c%d9%84%db%8c-%da%af%d8%b1%d9%85-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/"
+        },
+        {
+          "title": "قطره فروزومال آ+د (15 میلی گرم) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d9%82%d8%b7%d8%b1%d9%87-%d9%81%d8%b1%d9%88%d8%b2%d9%88%d9%85%d8%a7%d9%84-%d8%a2%d8%af-15/"
+        },
+        {
+          "title": "شربت ب کمپلکس (200 میلی لیتر) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85-%d8%a8-%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-200-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88/"
+        },
+        {
+          "title": "شربت سیموویت کلسیم+منیزیم+زینک+ویتامین د۳(200 میلی لیتر) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%da%a9%d9%84%d8%b3%db%8c%d9%85%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85%d8%b2%db%8c%d9%86%da%a9%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c/"
+        },
+        {
+          "title": "کپسول نیوترون ب کمپلکس (30 عددی) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d8%a8-%da%a9%d9%85%d9%be%d9%84%da%a9%d8%b3-30-%d8%b9%d8%af%d8%af%db%8c-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1/"
+        },
+        {
+          "title": "کپسول نیوترون آیرون فورت ویتامین ث (30 عددی)سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%d9%86%db%8c%d9%88%d8%aa%d8%b1%d9%88%d9%86-%d8%a2%db%8c%d8%b1%d9%88%d9%86-%d9%81%d9%88%d8%b1%d8%aa-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%ab-30-%d8%b9%d8%af/"
+        },
+        {
+          "title": "کپسول کلارینک پلاس سیمرغ داروی عطار (30 عددی)",
+          "targetUrl": "https://daromarket.com/product/%da%a9%d9%be%d8%b3%d9%88%d9%84-%da%a9%d9%84%d8%a7%d8%b1%db%8c%d9%86%da%a9-%d9%be%d9%84%d8%a7%d8%b3-%d8%b3%db%8c%d9%85%d8%b1%d8%ba-%d8%af%d8%a7%d8%b1%d9%88%db%8c-%d8%b9%d8%b7%d8%a7%d8%b1-30-%d8%b9/"
+        },
+        {
+          "title": "شربت سیموویت زینک پلاس (200 میلی لیتر) سیمرغ داروی عطار",
+          "targetUrl": "https://daromarket.com/product/%d8%b4%d8%b1%d8%a8%d8%aa-%d8%b3%db%8c%d9%85%d9%88%d9%88%db%8c%d8%aa-%d8%b2%db%8c%d9%86%da%a9-%d9%be%d9%84%d8%a7%d8%b3-200-%d9%85%db%8c%d9%84%db%8c-%d9%84%db%8c%d8%aa%d8%b1-%d8%b3%db%8c%d9%85%d8%b1/"
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "sourceKind": "readings_heading",
+      "title": "خواندنی ها",
+      "headings": [],
+      "images": [],
+      "productCards": []
+    },
+    {
+      "position": 12,
+      "sourceKind": "readings",
+      "title": "همه چیز درباره کلاژن؛ از فواید پوستی تا نحوه انتخاب بهترین مکمل",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/Collagen-2.jpg",
+          "alt": "کلاژن چیست",
+          "sourcePath": "/wp-content/uploads/2026/10/Collagen-2.jpg",
+          "targetUrl": "https://daromarket.com/%da%a9%d9%84%d8%a7%da%98%d9%86-%da%86%db%8c%d8%b3%d8%aa-%d9%88-%da%86%d9%87-%d9%81%d9%88%d8%a7%db%8c%d8%af%db%8c-%d8%af%d8%a7%d8%b1%d8%af/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/10/Magnesium-citrate-2.jpg",
+          "alt": "منیزیم سیترات برای یبوست",
+          "sourcePath": "/wp-content/uploads/2026/10/Magnesium-citrate-2.jpg",
+          "targetUrl": "https://daromarket.com/%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-%d8%b3%db%8c%d8%aa%d8%b1%d8%a7%d8%aa-%d8%a8%d8%b1%d8%a7%db%8c-%db%8c%d8%a8%d9%88%d8%b3%d8%aa/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/09/sefidiMoo-1.jpg",
+          "alt": "کمبود کدام ویتامین باعث سفیدی مو می شود",
+          "sourcePath": "/wp-content/uploads/2026/09/sefidiMoo-1.jpg",
+          "targetUrl": "https://daromarket.com/%da%a9%d9%85%d8%a8%d9%88%d8%af-%da%a9%d8%af%d8%a7%d9%85-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%a7%d8%b9%d8%ab-%d8%b3%d9%81%db%8c%d8%af%db%8c-%d9%85%d9%88-%d9%85%db%8c-%d8%b4%d9%88%d8%af/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/09/Omega-3-Interactions-1.jpg",
+          "alt": "تداخلات دارویی امگا 3",
+          "sourcePath": "/wp-content/uploads/2026/09/Omega-3-Interactions-1.jpg",
+          "targetUrl": "https://daromarket.com/%d8%aa%d8%af%d8%a7%d8%ae%d9%84%d8%a7%d8%aa-%d8%af%d8%a7%d8%b1%d9%88%db%8c%db%8c-%d8%a7%d9%85%da%af%d8%a7-3/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/09/Acne-treatment-6.jpg",
+          "alt": "راه های درمان جوش بدن در خانه",
+          "sourcePath": "/wp-content/uploads/2026/09/Acne-treatment-6.jpg",
+          "targetUrl": "https://daromarket.com/%d8%b1%d8%a7%d9%87-%d9%87%d8%a7%db%8c-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%ac%d9%88%d8%b4-%d8%a8%d8%af%d9%86-%d8%af%d8%b1-%d8%ae%d8%a7%d9%86%d9%87/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/09/SupplementInteractions-5.jpg",
+          "alt": "تداخل مکمل های ورزشی",
+          "sourcePath": "/wp-content/uploads/2026/09/SupplementInteractions-5.jpg",
+          "targetUrl": "https://daromarket.com/%d8%aa%d8%af%d8%a7%d8%ae%d9%84-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c%d8%9b-%da%a9%d8%af%d8%a7%d9%85-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7-%d8%b1%d8%a7/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/08/Calcium-1.jpg",
+          "alt": "بهترین قرص کلسیم ایرانی",
+          "sourcePath": "/wp-content/uploads/2026/08/Calcium-1.jpg",
+          "targetUrl": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/08/mokammel-2.jpg",
+          "alt": "کدام مکمل ها چاق کننده هستند",
+          "sourcePath": "/wp-content/uploads/2026/08/mokammel-2.jpg",
+          "targetUrl": "https://daromarket.com/%da%a9%d8%af%d8%a7%d9%85-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7-%da%86%d8%a7%d9%82-%da%a9%d9%86%d9%86%d8%af%d9%87-%d9%87%d8%b3%d8%aa%d9%86%d8%af/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/08/Magnesium-4.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2026/08/Magnesium-4.jpg",
+          "targetUrl": "https://daromarket.com/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%85%da%a9%d9%85%d9%84-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/08/daroo-2.jpg",
+          "alt": "اگر یک نوبت دارو را فراموش کردیم چه کنیم",
+          "sourcePath": "/wp-content/uploads/2026/08/daroo-2.jpg",
+          "targetUrl": "https://daromarket.com/%d8%a7%da%af%d8%b1-%db%8c%da%a9-%d9%86%d9%88%d8%a8%d8%aa-%d8%af%d8%a7%d8%b1%d9%88-%d8%b1%d8%a7-%d9%81%d8%b1%d8%a7%d9%85%d9%88%d8%b4-%da%a9%d8%b1%d8%af%db%8c%d9%85-%da%86%d9%87-%da%a9%d9%86%db%8c%d9%85/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/08/Arthritis-supplement-4.jpg",
+          "alt": "بهترین مکمل برای آرتروز چیست",
+          "sourcePath": "/wp-content/uploads/2026/08/Arthritis-supplement-4.jpg",
+          "targetUrl": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a2%d8%b1%d8%aa%d8%b1%d9%88%d8%b2-%da%86%db%8c%d8%b3%d8%aa/"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2026/07/Iron-4.jpg",
+          "alt": "چرا مکمل آهن معده را اذیت می کند",
+          "sourcePath": "/wp-content/uploads/2026/07/Iron-4.jpg",
+          "targetUrl": "https://daromarket.com/%da%86%d8%b1%d8%a7-%d9%85%da%a9%d9%85%d9%84-%d8%a2%d9%87%d9%86-%d9%85%d8%b9%d8%af%d9%87-%d8%b1%d8%a7-%d8%a7%d8%b0%db%8c%d8%aa-%d9%85%db%8c-%da%a9%d9%86%d8%af/"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "همه چیز درباره کلاژن؛ از فواید پوستی تا نحوه انتخاب بهترین مکمل",
+          "targetUrl": "https://daromarket.com/%da%a9%d9%84%d8%a7%da%98%d9%86-%da%86%db%8c%d8%b3%d8%aa-%d9%88-%da%86%d9%87-%d9%81%d9%88%d8%a7%db%8c%d8%af%db%8c-%d8%af%d8%a7%d8%b1%d8%af/"
+        },
+        {
+          "title": "منیزیم سیترات برای یبوست؛ چطور این مکمل روده را روان و راحت می‌کند؟",
+          "targetUrl": "https://daromarket.com/%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85-%d8%b3%db%8c%d8%aa%d8%b1%d8%a7%d8%aa-%d8%a8%d8%b1%d8%a7%db%8c-%db%8c%d8%a8%d9%88%d8%b3%d8%aa/"
+        },
+        {
+          "title": "کمبود کدام ویتامین باعث سفیدی مو می شود؟",
+          "targetUrl": "https://daromarket.com/%da%a9%d9%85%d8%a8%d9%88%d8%af-%da%a9%d8%af%d8%a7%d9%85-%d9%88%db%8c%d8%aa%d8%a7%d9%85%db%8c%d9%86-%d8%a8%d8%a7%d8%b9%d8%ab-%d8%b3%d9%81%db%8c%d8%af%db%8c-%d9%85%d9%88-%d9%85%db%8c-%d8%b4%d9%88%d8%af/"
+        },
+        {
+          "title": "تداخلات دارویی امگا 3؛ چه داروهایی را نباید همزمان با روغن ماهی مصرف کرد؟",
+          "targetUrl": "https://daromarket.com/%d8%aa%d8%af%d8%a7%d8%ae%d9%84%d8%a7%d8%aa-%d8%af%d8%a7%d8%b1%d9%88%db%8c%db%8c-%d8%a7%d9%85%da%af%d8%a7-3/"
+        },
+        {
+          "title": "راه های درمان جوش بدن در خانه",
+          "targetUrl": "https://daromarket.com/%d8%b1%d8%a7%d9%87-%d9%87%d8%a7%db%8c-%d8%af%d8%b1%d9%85%d8%a7%d9%86-%d8%ac%d9%88%d8%b4-%d8%a8%d8%af%d9%86-%d8%af%d8%b1-%d8%ae%d8%a7%d9%86%d9%87/"
+        },
+        {
+          "title": "تداخل مکمل های بدنسازی؛ کدام مکمل ها را نباید همزمان مصرف کرد؟",
+          "targetUrl": "https://daromarket.com/%d8%aa%d8%af%d8%a7%d8%ae%d9%84-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7%db%8c-%d8%a8%d8%af%d9%86%d8%b3%d8%a7%d8%b2%db%8c%d8%9b-%da%a9%d8%af%d8%a7%d9%85-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7-%d8%b1%d8%a7/"
+        },
+        {
+          "title": "بهترین قرص کلسیم ایرانی چیست؟ راهنمای انتخاب مکمل مناسب برای استخوان و دندان",
+          "targetUrl": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%82%d8%b1%d8%b5-%da%a9%d9%84%d8%b3%db%8c%d9%85-%d8%a7%db%8c%d8%b1%d8%a7%d9%86%db%8c/"
+        },
+        {
+          "title": "کدام مکمل ها چاق کننده هستند؟ معرفی مکمل های مؤثر برای افزایش وزن سالم",
+          "targetUrl": "https://daromarket.com/%da%a9%d8%af%d8%a7%d9%85-%d9%85%da%a9%d9%85%d9%84-%d9%87%d8%a7-%da%86%d8%a7%d9%82-%da%a9%d9%86%d9%86%d8%af%d9%87-%d9%87%d8%b3%d8%aa%d9%86%d8%af/"
+        },
+        {
+          "title": "انواع مکمل منیزیم؛ هر کدام برای چیست و کدام را بخریم؟",
+          "targetUrl": "https://daromarket.com/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%85%da%a9%d9%85%d9%84-%d9%85%d9%86%db%8c%d8%b2%db%8c%d9%85/"
+        },
+        {
+          "title": "اگر یک نوبت دارو را فراموش کردیم چه کنیم؟",
+          "targetUrl": "https://daromarket.com/%d8%a7%da%af%d8%b1-%db%8c%da%a9-%d9%86%d9%88%d8%a8%d8%aa-%d8%af%d8%a7%d8%b1%d9%88-%d8%b1%d8%a7-%d9%81%d8%b1%d8%a7%d9%85%d9%88%d8%b4-%da%a9%d8%b1%d8%af%db%8c%d9%85-%da%86%d9%87-%da%a9%d9%86%db%8c%d9%85/"
+        },
+        {
+          "title": "بهترین مکمل برای آرتروز چیست؟",
+          "targetUrl": "https://daromarket.com/%d8%a8%d9%87%d8%aa%d8%b1%db%8c%d9%86-%d9%85%da%a9%d9%85%d9%84-%d8%a8%d8%b1%d8%a7%db%8c-%d8%a2%d8%b1%d8%aa%d8%b1%d9%88%d8%b2-%da%86%db%8c%d8%b3%d8%aa/"
+        },
+        {
+          "title": "چرا مکمل آهن معده را اذیت می کند؟ علت عوارض گوارشی مکمل آهن",
+          "targetUrl": "https://daromarket.com/%da%86%d8%b1%d8%a7-%d9%85%da%a9%d9%85%d9%84-%d8%a2%d9%87%d9%86-%d9%85%d8%b9%d8%af%d9%87-%d8%b1%d8%a7-%d8%a7%d8%b0%db%8c%d8%aa-%d9%85%db%8c-%da%a9%d9%86%d8%af/"
+        }
+      ]
+    },
+    {
+      "position": 13,
+      "sourceKind": "social_banners",
+      "title": null,
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/instagram2.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/instagram2.png",
+          "targetUrl": null
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/09/instagram3.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/09/instagram3.png",
+          "targetUrl": null
+        }
+      ],
+      "productCards": []
+    },
+    {
+      "position": 14,
+      "sourceKind": "trust",
+      "title": "ضمانت اصالت",
+      "headings": [],
+      "images": [
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/shield-1-1-1.svg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/shield-1-1-1.svg",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/like-1.svg",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/delivery-truck-1-1-1.svg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/delivery-truck-1-1-1.svg",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/credit-card1-1-1-12.svg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/credit-card1-1-1-12.svg",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/like-1.svg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/like-1.svg",
+          "targetUrl": "#"
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/logosite2.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/logosite2.png",
+          "targetUrl": null
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/photo_2025-09-08_10-41-30-663x1024.jpg",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/photo_2025-09-08_10-41-30-663x1024.jpg",
+          "targetUrl": null
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/rezi.webp",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/rezi.webp",
+          "targetUrl": null
+        },
+        {
+          "sourceUrl": "https://daromarket.com/wp-content/uploads/2025/01/namad3.png",
+          "alt": "",
+          "sourcePath": "/wp-content/uploads/2025/01/namad3.png",
+          "targetUrl": "https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"
+        }
+      ],
+      "productCards": [
+        {
+          "title": "ضمانت اصالت",
+          "targetUrl": "#"
+        },
+        {
+          "title": "محصولات بروز",
+          "targetUrl": "#"
+        },
+        {
+          "title": "ارسال سریع",
+          "targetUrl": "#"
+        },
+        {
+          "title": "پرداخت امن",
+          "targetUrl": "#"
+        },
+        {
+          "title": "پشتیبانی سریع",
+          "targetUrl": "#"
+        }
+      ]
+    },
+    {
+      "position": 15,
+      "sourceKind": "footer",
+      "title": null,
+      "headings": [],
+      "images": [],
+      "productCards": []
+    }
+  ]
+}

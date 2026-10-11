@@ -693,7 +693,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               </label>
             </div>
 
-            {(section.sectionType === 'mega_banner' || section.sectionType === 'banner') && (
+            {section.sectionType === 'banner' && (
               <label>
                 بنر
                 <select
@@ -711,6 +711,77 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   ))}
                 </select>
               </label>
+            )}
+
+            {section.sectionType === 'mega_banner' && (
+              <div className="source-picker">
+                <label>
+                  افزودن اسلاید به بنر اصلی
+                  <select
+                    disabled={
+                      !canEdit ||
+                      section.bannerIds.length >=
+                        HOMEPAGE_COMPOSITION_POLICY.sections.mega_banner.maxItems
+                    }
+                    value=""
+                    onChange={(event) => {
+                      const bannerId = event.target.value;
+                      if (bannerId && !section.bannerIds.includes(bannerId))
+                        patch(index, { bannerIds: [...section.bannerIds, bannerId] });
+                    }}
+                  >
+                    <option value="">انتخاب کنید</option>
+                    {activeBanners
+                      .filter((banner) => !section.bannerIds.includes(banner.id))
+                      .map((banner) => (
+                        <option key={banner.id} value={banner.id}>
+                          {banner.adminName}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <div className="selection-list">
+                  {section.bannerIds.map((bannerId, bannerIndex) => (
+                    <div className="selection-list__item" key={bannerId}>
+                      <span>
+                        {activeBanners.find((item) => item.id === bannerId)?.adminName ?? bannerId}
+                      </span>
+                      <div>
+                        <button
+                          type="button"
+                          disabled={!canEdit || bannerIndex === 0}
+                          onClick={() =>
+                            patch(index, { bannerIds: move(section.bannerIds, bannerIndex, -1) })
+                          }
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canEdit || bannerIndex === section.bannerIds.length - 1}
+                          onClick={() =>
+                            patch(index, { bannerIds: move(section.bannerIds, bannerIndex, 1) })
+                          }
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canEdit}
+                          onClick={() =>
+                            patch(index, {
+                              bannerIds: section.bannerIds.filter((value) => value !== bannerId),
+                            })
+                          }
+                        >
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <small>اسلایدها به همین ترتیب در فروشگاه نمایش داده می‌شوند.</small>
+              </div>
             )}
 
             {section.sectionType === 'banner_list' && (
