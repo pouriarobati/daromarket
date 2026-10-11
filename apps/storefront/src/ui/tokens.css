@@ -1,17 +1,14 @@
 /* Storefront Visual Foundation V2. */
 @font-face {
   font-family: 'IRANSansXV';
-  src:
-    url('/fonts/IRANSansXV.woff2') format('woff2-variations'),
-    url('/fonts/IRANSansXV.woff') format('woff-variations'),
-    url('/fonts/IRANSansXV.woff') format('woff');
+  src: url('/fonts/IRANSansXV.woff2') format('woff2-variations');
   font-weight: 100 900;
   font-style: normal;
   font-display: optional;
 }
 
 :root {
-  --font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif;
+  --font-body: 'IRANSansXV', Tahoma, Arial, system-ui, sans-serif;
   --font-display: var(--font-body);
   --font-latin: var(--font-body);
   --font-numeric: var(--font-body);
