@@ -1,55 +1,78 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scope": "target-production-launch",
-  "source": "docs/requirements/open-questions.md#phase-035-disposition",
+  "source": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
   "blockers": [
     {
       "id": "Q-COM-01",
       "class": "D",
-      "state": "open",
-      "gate": "production sale/legal eligibility policy"
+      "state": "evidence_pending",
+      "gate": "production sale/legal eligibility policy",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "V1 sale availability is manually controlled by Admin through explicit Sale Channel policy; no automatic prescription, age, consultation, regional, or category-derived legal restriction is imposed.",
+      "remaining": "Legal/compliance evidence for permitted online sales and a production acceptance test of Sale Channel enforcement."
     },
     {
       "id": "Q-INV-01",
       "class": "D",
-      "state": "open",
-      "gate": "launch inventory controls for lot/expiry/quarantine/recall"
+      "state": "evidence_pending",
+      "gate": "launch inventory controls for lot/expiry/quarantine/recall",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "V1 intentionally uses aggregate SKU inventory only. Expiry, lot/batch, quarantine, recall, FEFO, and near-expiry rules are out of launch scope.",
+      "remaining": "Real source inventory and in-flight stock reconciliation plus inventory operations acceptance evidence."
     },
     {
       "id": "Q-FUL-02",
       "class": "D",
-      "state": "open",
-      "gate": "returns/damage/temperature/delivery-failure policy"
+      "state": "evidence_pending",
+      "gate": "returns/damage/temperature/delivery-failure policy",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "V1 handles returns, damage, failed delivery, and refund decisions as audited manual operations; no automated RMA workflow is required for launch.",
+      "remaining": "Order Operations audited transitions and manual returns/damage/refund/delivery failure runbook verification."
     },
     {
       "id": "Q-SEO-01",
       "class": "D",
-      "state": "open",
-      "gate": "traffic/backlink/value evidence and approved redirect retirement"
+      "state": "evidence_pending",
+      "gate": "traffic/backlink/value evidence and approved redirect retirement",
+      "remaining": "Full legacy URL corpus, final preserve/redirect manifest, production cutover validation and Search Console evidence when available.",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "Preserve-first migration policy is approved. Exact-equivalent URL changes use direct permanent redirects and valid legacy URLs are not mass-redirected to Home."
     },
     {
       "id": "Q-SEO-02",
       "class": "D",
-      "state": "open",
-      "gate": "intentional legacy landing/hierarchy/facet migration policy"
+      "state": "evidence_pending",
+      "gate": "intentional legacy landing/hierarchy/facet migration policy",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "V1 indexes intentional entity/content pages and explicit SEO landings; raw Search, sort, filter, and facet states remain noindex and outside sitemaps by default. The policy is configurable for later curated SEO landings.",
+      "remaining": "Final canonical/indexability/sitemap audit and legacy landing crosswalk in the target environment."
     },
     {
       "id": "Q-CON-01",
       "class": "D",
-      "state": "open",
-      "gate": "qualified content ownership and approved health/legal/support evidence"
+      "state": "decision_pending",
+      "gate": "qualified content ownership and approved health/legal/support evidence",
+      "remaining": "Content governance, review ownership, and publication rules for health/warning/legal/support material were intentionally deferred by the owner and must be revisited before production publication.",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md"
     },
     {
       "id": "Q-INF-01",
       "class": "D",
-      "state": "open",
-      "gate": "SLO/capacity/geography/RPO/RTO/retention and operating budget"
+      "state": "evidence_pending",
+      "gate": "SLO/capacity/geography/RPO/RTO/retention and operating budget",
+      "remaining": "Selected infrastructure provider, load evidence, PITR/restore rehearsal, alert delivery, Iran network and budget signoff.",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "Single-region HA-lite baseline approved: two Storefront/API replicas, 99.9% Storefront/API SLO, 99.5% Admin SLO, launch RPO <=15m with <=5m engineering target where feasible, RTO <=4h, PITR >=7d, daily backups >=30d, separate backup failure domain, load test and restore rehearsal."
     },
     {
       "id": "Q-INF-02",
       "class": "D",
-      "state": "open",
-      "gate": "controlled source exports, data quality and production migration mapping"
+      "state": "evidence_pending",
+      "gate": "controlled source exports, data quality and production migration mapping",
+      "remaining": "Read-only authenticated WooCommerce export, staging rehearsal, full crosswalk/reconciliation and controlled final cutover.",
+      "decisionRef": "docs/deployment/launch-blocker-owner-decisions-2026-10-09.md",
+      "decision": "Authenticated WordPress/WooCommerce is the migration source of record for current catalog, price, and inventory. All extractable orders and customer profiles migrate; passwords do not. Historical orders import as snapshots and in-flight orders transfer operationally without replaying stock/payment effects."
     }
   ],
   "preparedEvidence": [

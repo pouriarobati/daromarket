@@ -57,14 +57,16 @@ def main() -> None:
     expected_scripts["launch:preflight"] = "node scripts/foundation/run.mjs launch:preflight"
     assert current_package["scripts"] == expected_scripts, "Unexpected root script drift"
     blockers = json.loads(read("docs/deployment/launch-blockers.json"))
-    assert blockers["schemaVersion"] == 1
+    assert blockers["schemaVersion"] == 2
     assert blockers["scope"] == "target-production-launch"
     question_text = read("docs/requirements/open-questions.md")
     class_d = set(re.findall(r"^\| (Q-[A-Z]+-[0-9]+) \| .* \| D \|", question_text, re.M))
     registered = {item["id"] for item in blockers["blockers"]}
     assert registered == class_d, f"Class-D registry mismatch: source={sorted(class_d)} registered={sorted(registered)}"
     assert len(registered) == 8
-    assert all(item["class"] == "D" and item["state"] == "open" for item in blockers["blockers"])
+    assert all(item["class"] == "D" and item["state"] in {"resolved", "decision_pending", "evidence_pending"} for item in blockers["blockers"])
+    unresolved = {item["id"] for item in blockers["blockers"] if item["state"] != "resolved"}
+    assert unresolved == registered, 'Owner decisions alone do not close production-evidence gates'
 
     security = read("apps/api/src/config/security.ts")
     assert "lookupKey.equals(encryptionKey)" in security
@@ -100,7 +102,7 @@ def main() -> None:
         cwd=ROOT, text=True, capture_output=True, check=False,
     )
     assert static.returncode == 0, static.stdout + static.stderr
-    assert "8 unresolved Class-D blockers" in static.stdout
+    assert "8 unresolved of 8 registered Class-D gates" in static.stdout
 
     blocked = subprocess.run(
         ["node", "scripts/foundation/launch-preflight.mjs", "--assert-launchable"],
@@ -108,7 +110,7 @@ def main() -> None:
     )
     assert blocked.returncode != 0, "Launch assertion must remain blocked while Class-D gates are open"
     combined = blocked.stdout + blocked.stderr
-    for blocker_id in sorted(registered):
+    for blocker_id in sorted(unresolved):
         assert blocker_id in combined, blocker_id
 
     tests = read("apps/api/src/test/unit/preflight.test.ts")

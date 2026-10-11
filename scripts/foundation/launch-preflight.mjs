@@ -29,7 +29,7 @@ assertRuntime();
 await runSecurityPreflight();
 await runObservabilityPreflight();
 const blockers = JSON.parse(await text('docs/deployment/launch-blockers.json'));
-requireCheck(blockers.schemaVersion === 1, 'Unsupported launch blocker schema');
+requireCheck(blockers.schemaVersion === 2, 'Unsupported launch blocker schema');
 requireCheck(blockers.scope === 'target-production-launch', 'Unexpected launch blocker scope');
 const questions = await text('docs/requirements/open-questions.md');
 const classD = new Set(
@@ -40,10 +40,29 @@ requireCheck(
   JSON.stringify(sorted(classD)) === JSON.stringify(sorted(registered)),
   'Launch blocker registry is not synchronized with Class-D questions',
 );
+const validStates = new Set(['resolved', 'decision_pending', 'evidence_pending']);
 for (const item of blockers.blockers) {
-  requireCheck(item.class === 'D' && item.state === 'open', `Invalid blocker state: ${item.id}`);
+  requireCheck(
+    item.class === 'D' && validStates.has(item.state),
+    `Invalid blocker state: ${item.id}`,
+  );
   requireCheck(typeof item.gate === 'string' && item.gate.length > 10, `Missing gate: ${item.id}`);
+  requireCheck(
+    typeof item.decisionRef === 'string' && (await exists(item.decisionRef)),
+    `Missing decision ref: ${item.id}`,
+  );
+  if (item.state === 'resolved')
+    requireCheck(
+      typeof item.resolution === 'string' && item.resolution.length > 20,
+      `Missing resolution: ${item.id}`,
+    );
+  else
+    requireCheck(
+      typeof item.remaining === 'string' && item.remaining.length > 20,
+      `Missing remaining gate: ${item.id}`,
+    );
 }
+const unresolved = blockers.blockers.filter((item) => item.state !== 'resolved');
 for (const path of blockers.preparedEvidence)
   requireCheck(await exists(path), `Missing prepared launch evidence: ${path}`);
 
@@ -97,12 +116,12 @@ const redirectRows = redirectMap.trimEnd().split(/\r?\n/).length - 1;
 requireCheck(redirectRows === 89, `Redirect map row count changed: ${redirectRows}`);
 
 console.log(
-  `PASS: launch preflight static invariants; ${blockers.blockers.length} unresolved Class-D blockers are explicitly registered.`,
+  `PASS: launch preflight static invariants; ${unresolved.length} unresolved of ${blockers.blockers.length} registered Class-D gates remain.`,
 );
-if (process.argv.includes('--assert-launchable') && blockers.blockers.length > 0) {
+if (process.argv.includes('--assert-launchable') && unresolved.length > 0) {
   console.error(
     'BLOCKED: target production launch still has unresolved gates: ' +
-      blockers.blockers.map((item) => item.id).join(', '),
+      unresolved.map((item) => `${item.id}(${item.state})`).join(', '),
   );
   process.exitCode = 2;
 }
