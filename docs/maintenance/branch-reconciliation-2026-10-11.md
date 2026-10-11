@@ -33,11 +33,13 @@ The following worktrees had uncommitted tracked changes and were **left untouche
 - `daromarket-worktrees/product-presentation-enrichment` — older enrichment scripts and migration.
 - `daromarket-worktrees/tapin-checkout-1009` — earlier Tapin tests and checkout patch; current main already implements separate package tare logic.
 
-The following **three additional local-only committed branch tips** are also superseded by newer canonical `main` implementations and are reconciled by the same history-only merge:
+The following **five additional local-only committed branch tips** are also superseded by newer canonical `main` implementations and are reconciled by history-only merges:
 
 - `integration/remaining-unmerged-1008` — readings CMS and storefront blog, self-hosted CI, and IRANSansXV assets are already integrated via current migrations, workflow, and font assets. Its *uncommitted* merchandising/contract edits remain unreviewed and protected.
 - `assistant/remaining-sweep-1007` — the current manifest already carries Vite `8.3.2`, `typescript-eslint` `8.71.1`, and Prettier `3.9.9`; older dependency-maintenance commits are superseded.
 - `feat/payment-local-simulation-and-zibal-1010` — the canonical `local-payment-simulator.ts` and Zibal integration supersede alternative simulator routes and modules. Its *uncommitted* payment/release-guard edits remain unreviewed and protected.
+- `feat/tapin-tipax-runtime-1008` — local commit `e91182e` adds a pre-canonical Tipax runtime and obsolete `0060` migration. Its *uncommitted* shipping changes remain protected.
+- `fix/zibal-test-lint-1010` — local commit `8776e98` only changes obsolete Zibal test formatting; main uses the canonical Zibal tests.
 
 No worktree, uncommitted change, or provider configuration was deleted. **The outstanding dirty files are not implied to be integrated by these ancestry merges.**
 
