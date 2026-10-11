@@ -54,6 +54,9 @@ type RuleRow = {
   tipax_pickup_type: 10 | 20 | null;
   tipax_register_type: 0 | 2 | null;
   tipax_package_weight_g: number | null;
+  tipax_length_cm: number | null;
+  tipax_width_cm: number | null;
+  tipax_height_cm: number | null;
   tipax_enable_label_privacy: boolean | null;
 };
 
@@ -98,6 +101,9 @@ function ruleView(row: RuleRow, icon: Schemas['MediaView'] | null): Schemas['Shi
     tipaxPickupType: row.tipax_pickup_type,
     tipaxRegisterType: row.tipax_register_type,
     tipaxPackageWeightG: row.tipax_package_weight_g,
+    tipaxLengthCm: row.tipax_length_cm,
+    tipaxWidthCm: row.tipax_width_cm,
+    tipaxHeightCm: row.tipax_height_cm,
     tipaxEnableLabelPrivacy: row.tipax_enable_label_privacy,
   };
 }
@@ -291,6 +297,9 @@ function tipaxInput(
     input.tipaxPickupType,
     input.tipaxRegisterType,
     input.tipaxPackageWeightG,
+    input.tipaxLengthCm,
+    input.tipaxWidthCm,
+    input.tipaxHeightCm,
     input.tipaxEnableLabelPrivacy,
   ];
   if (serviceCode !== 'tipax') {
@@ -305,6 +314,12 @@ function tipaxInput(
     input.tipaxPickupType === null ||
     input.tipaxRegisterType === null ||
     input.tipaxPackageWeightG === null ||
+    input.tipaxLengthCm === null ||
+    input.tipaxWidthCm === null ||
+    input.tipaxHeightCm === null ||
+    ![input.tipaxLengthCm, input.tipaxWidthCm, input.tipaxHeightCm].every(
+      (n) => Number.isSafeInteger(n) && n >= 5 && n <= 200,
+    ) ||
     input.tipaxEnableLabelPrivacy === null
   )
     throw new DomainError('ValidationError');
@@ -316,6 +331,9 @@ function tipaxInput(
     pickupType: input.tipaxPickupType,
     registerType: input.tipaxRegisterType,
     packageWeightG: input.tipaxPackageWeightG,
+    lengthCm: input.tipaxLengthCm,
+    widthCm: input.tipaxWidthCm,
+    heightCm: input.tipaxHeightCm,
     enableLabelPrivacy: input.tipaxEnableLabelPrivacy,
   };
 }
@@ -436,19 +454,22 @@ export async function upsertRule(
   if (provider.tipax) {
     await sql`insert into shipping_method_tipax_config(
       method_id,product_type_id,payment_type,service_type,delivery_type,pickup_type,
-      register_type,package_weight_g,enable_label_privacy
+      register_type,package_weight_g,enable_label_privacy,length_cm,width_cm,height_cm
     ) values(
       ${methodId},${provider.tipax.productTypeId},${provider.tipax.paymentType},
       ${provider.tipax.serviceType},${provider.tipax.deliveryType},${provider.tipax.pickupType},
       ${provider.tipax.registerType},${provider.tipax.packageWeightG},
-      ${provider.tipax.enableLabelPrivacy}
+      ${provider.tipax.enableLabelPrivacy},${provider.tipax.lengthCm},
+      ${provider.tipax.widthCm},${provider.tipax.heightCm}
     )
     on conflict(method_id) do update set
       product_type_id=excluded.product_type_id,payment_type=excluded.payment_type,
       service_type=excluded.service_type,delivery_type=excluded.delivery_type,
       pickup_type=excluded.pickup_type,register_type=excluded.register_type,
       package_weight_g=excluded.package_weight_g,
-      enable_label_privacy=excluded.enable_label_privacy,updated_at=now()`.execute(tx);
+      enable_label_privacy=excluded.enable_label_privacy,
+      length_cm=excluded.length_cm,width_cm=excluded.width_cm,
+      height_cm=excluded.height_cm,updated_at=now()`.execute(tx);
   } else {
     await sql`delete from shipping_method_tipax_config where method_id=${methodId}`.execute(tx);
   }
@@ -517,6 +538,9 @@ type OptionRow = {
   tipax_pickup_type: 10 | 20 | null;
   tipax_register_type: 0 | 2 | null;
   tipax_package_weight_g: number | null;
+  tipax_length_cm: number | null;
+  tipax_width_cm: number | null;
+  tipax_height_cm: number | null;
   tipax_enable_label_privacy: boolean | null;
   tipax_updated_at: Date | null;
 };
@@ -536,6 +560,7 @@ async function optionRows(
       tapin_content_type,tapin_pay_type,tapin_employee_code,tapin_kiosk_id,tapin_updated_at,
       tipax_product_type_id,tipax_payment_type,tipax_service_type,tipax_delivery_type,
       tipax_pickup_type,tipax_register_type,tipax_package_weight_g,
+      tipax_length_cm,tipax_width_cm,tipax_height_cm,
       tipax_enable_label_privacy,tipax_updated_at
     from (
       select distinct on (r.id)
@@ -552,7 +577,9 @@ async function optionRows(
         x.product_type_id tipax_product_type_id,x.payment_type tipax_payment_type,
         x.service_type tipax_service_type,x.delivery_type tipax_delivery_type,
         x.pickup_type tipax_pickup_type,x.register_type tipax_register_type,
-        x.package_weight_g tipax_package_weight_g,x.enable_label_privacy tipax_enable_label_privacy,
+        x.package_weight_g tipax_package_weight_g,x.length_cm tipax_length_cm,
+        x.width_cm tipax_width_cm,x.height_cm tipax_height_cm,
+        x.enable_label_privacy tipax_enable_label_privacy,
         x.updated_at tipax_updated_at
       from shipping_rate r
       join shipping_zone z on z.id=r.zone_id
@@ -613,6 +640,9 @@ function tipaxMethodConfig(row: OptionRow): TipaxMethodConfig {
     row.tipax_pickup_type === null ||
     row.tipax_register_type === null ||
     row.tipax_package_weight_g === null ||
+    row.tipax_length_cm === null ||
+    row.tipax_width_cm === null ||
+    row.tipax_height_cm === null ||
     row.tipax_enable_label_privacy === null
   )
     throw new DomainError('Conflict', { reasonCode: 'ShippingProviderConfigIncomplete' });
@@ -624,6 +654,9 @@ function tipaxMethodConfig(row: OptionRow): TipaxMethodConfig {
     pickupType: row.tipax_pickup_type,
     registerType: row.tipax_register_type,
     packageWeightG: row.tipax_package_weight_g,
+    lengthCm: row.tipax_length_cm,
+    widthCm: row.tipax_width_cm,
+    heightCm: row.tipax_height_cm,
     enableLabelPrivacy: row.tipax_enable_label_privacy,
   };
 }
@@ -657,6 +690,9 @@ function optionFingerprint(row: OptionRow): string {
         tipaxPickupType: row.tipax_pickup_type,
         tipaxRegisterType: row.tipax_register_type,
         tipaxPackageWeightG: row.tipax_package_weight_g,
+        tipaxLengthCm: row.tipax_length_cm,
+        tipaxWidthCm: row.tipax_width_cm,
+        tipaxHeightCm: row.tipax_height_cm,
         tipaxEnableLabelPrivacy: row.tipax_enable_label_privacy,
         tipaxUpdatedAt: row.tipax_updated_at?.toISOString() ?? null,
       }),

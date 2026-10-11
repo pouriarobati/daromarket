@@ -85,6 +85,9 @@ function tipaxMethodConfig(value: unknown): TipaxMethodConfig {
     pickupType: row['pickupType'],
     registerType: row['registerType'],
     packageWeightG: row['packageWeightG'],
+    lengthCm: row['lengthCm'],
+    widthCm: row['widthCm'],
+    heightCm: row['heightCm'],
     enableLabelPrivacy: row['enableLabelPrivacy'],
   };
   if (
@@ -98,6 +101,9 @@ function tipaxMethodConfig(value: unknown): TipaxMethodConfig {
     !Number.isInteger(config.packageWeightG) ||
     config.packageWeightG < 0 ||
     config.packageWeightG > 5000 ||
+    ![config.lengthCm, config.widthCm, config.heightCm].every(
+      (n) => Number.isSafeInteger(n) && (n as number) >= 5 && (n as number) <= 200,
+    ) ||
     typeof config.enableLabelPrivacy !== 'boolean'
   )
     throw new TapinError('InvalidResponse');
@@ -134,6 +140,45 @@ function fulfillmentFor(
   return 'unfulfilled';
 }
 
+/** An expired lease may mean the carrier created a shipment before the worker crashed.
+ * Never automatically issue a second carrier registration for that order.
+ */
+async function quarantineExpiredRegistrations(db: Database): Promise<void> {
+  await writeTransaction(db, async (tx) => {
+    const rows = (
+      await sql<{ id: string; order_id: string }>`
+        select id,order_id from shipment
+        where provider_code='tapin'
+          and registration_state='registering'
+          and provider_order_id is null
+          and registration_lease_until < now()
+        for update skip locked
+        limit 25
+      `.execute(tx)
+    ).rows;
+    for (const row of rows) {
+      await sql`
+        update shipment
+        set registration_state='failed',
+            registration_error_code='TapinRegistrationOutcomeUnknown',
+            registration_next_attempt_at=null,
+            registration_lease_until=null,
+            updated_at=now()
+        where id=${row.id}
+      `.execute(tx);
+      await createNotification(tx, {
+        dedupeKey: 'tapin-registration-uncertain:' + row.id,
+        severity: 'error',
+        title: 'نتیجه ثبت مرسوله نامشخص است',
+        body: 'قبل از هر تلاش مجدد، سفارش را در Tapin/Tipax با شناسه سفارش تطبیق دهید.',
+        audienceCapability: 'order.transition',
+        resourceType: 'Order',
+        resourceId: row.order_id,
+      });
+    }
+  });
+}
+
 async function claimRegistration(db: Database): Promise<RegistrationJob | null> {
   return writeTransaction(db, async (tx) => {
     const row = (
@@ -151,16 +196,8 @@ async function claimRegistration(db: Database): Promise<RegistrationJob | null> 
         where s.provider_code='tapin'
           and s.provider_order_id is null
           and o.payment_status='paid'
-          and (
-            (
-              s.registration_state='pending'
-              and (s.registration_next_attempt_at is null or s.registration_next_attempt_at<=now())
-            )
-            or (
-              s.registration_state='registering'
-              and s.registration_lease_until<now()
-            )
-          )
+          and s.registration_state='pending'
+          and (s.registration_next_attempt_at is null or s.registration_next_attempt_at<=now())
         order by o.created_at,s.id
         for update of s skip locked
         limit 1
@@ -232,32 +269,33 @@ async function markRegistrationFailure(
   job: RegistrationJob,
   error: unknown,
 ): Promise<void> {
-  const permanent = error instanceof TapinError && error.code === 'Rejected';
-  const code =
-    error instanceof TapinError
-      ? 'Tapin' + error.code + (error.providerStatus ? ':' + error.providerStatus : '')
-      : 'TapinRegistrationFailed';
-  const delaySeconds = Math.min(15 * 2 ** Math.min(job.registration_attempts - 1, 6), 900);
+  // A failed fetch, invalid response or database write can follow a successful
+  // carrier registration. Retrying without reconciliation can bill twice.
+  const rejected = error instanceof TapinError && error.code === 'Rejected';
+  const code = rejected
+    ? 'TapinRejected' + (error.providerStatus ? ':' + error.providerStatus : '')
+    : 'TapinRegistrationOutcomeUnknown';
   await writeTransaction(db, async (tx) => {
     await sql`
       update shipment
-      set registration_state=${permanent ? 'failed' : 'pending'},
+      set registration_state='failed',
           registration_error_code=${code},
-          registration_next_attempt_at=${permanent ? null : sql`now()+${delaySeconds}*interval '1 second'`},
+          registration_next_attempt_at=null,
           registration_lease_until=null,
           updated_at=now()
       where id=${job.shipment_id} and registration_state='registering'
     `.execute(tx);
-    if (permanent)
-      await createNotification(tx, {
-        dedupeKey: 'tapin-registration-rejected:' + job.shipment_id + ':' + code,
-        severity: 'error',
-        title: 'ثبت مرسوله Tapin رد شد',
-        body: 'Tapin اطلاعات مرسوله را نپذیرفت. سفارش نیاز به بررسی اپراتور دارد.',
-        audienceCapability: 'order.transition',
-        resourceType: 'Order',
-        resourceId: job.order_id,
-      });
+    await createNotification(tx, {
+      dedupeKey: 'tapin-registration-attention:' + job.shipment_id + ':' + code,
+      severity: 'error',
+      title: rejected ? 'ثبت مرسوله رد شد' : 'نتیجه ثبت مرسوله نامشخص است',
+      body: rejected
+        ? 'Tapin اطلاعات مرسوله را نپذیرفت؛ اصلاح اطلاعات لازم است.'
+        : 'قبل از هر ثبت مجدد، وجود مرسوله را در Tapin/Tipax بررسی کنید.',
+      audienceCapability: 'order.transition',
+      resourceType: 'Order',
+      resourceId: job.order_id,
+    });
   });
 }
 
@@ -266,6 +304,7 @@ export async function processTapinRegistrations(
   tapin: TapinClient,
   maxJobs = 10,
 ): Promise<number> {
+  await quarantineExpiredRegistrations(db);
   let completed = 0;
   for (let index = 0; index < maxJobs; index += 1) {
     const job = await claimRegistration(db);

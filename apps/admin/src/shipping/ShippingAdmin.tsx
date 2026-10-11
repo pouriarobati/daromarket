@@ -294,6 +294,18 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                     pricingMode === 'provider' && providerServiceCode === 'tipax'
                       ? Number(formText(form, 'tipaxPackageWeightG'))
                       : null,
+                  tipaxLengthCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxLengthCm'))
+                      : null,
+                  tipaxWidthCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxWidthCm'))
+                      : null,
+                  tipaxHeightCm:
+                    pricingMode === 'provider' && providerServiceCode === 'tipax'
+                      ? Number(formText(form, 'tipaxHeightCm'))
+                      : null,
                   tipaxEnableLabelPrivacy:
                     pricingMode === 'provider' && providerServiceCode === 'tipax'
                       ? form.get('tipaxEnableLabelPrivacy') === 'on'
@@ -666,6 +678,26 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                     defaultValue={editing?.tipaxPackageWeightG ?? 0}
                   />
                 </label>
+                {(['Length', 'Width', 'Height'] as const).map((dimension) => (
+                  <label key={dimension}>
+                    {dimension === 'Length' ? 'طول' : dimension === 'Width' ? 'عرض' : 'ارتفاع'} بسته
+                    واقعی (سانتی‌متر)
+                    <input
+                      name={'tipax' + dimension + 'Cm'}
+                      type="number"
+                      min={5}
+                      max={200}
+                      step={1}
+                      required
+                      defaultValue={
+                        editing?.[
+                          ('tipax' + dimension + 'Cm') as
+                            'tipaxLengthCm' | 'tipaxWidthCm' | 'tipaxHeightCm'
+                        ] ?? ''
+                      }
+                    />
+                  </label>
+                ))}
                 <label className="shipping-admin__tracking">
                   <input
                     name="tipaxEnableLabelPrivacy"

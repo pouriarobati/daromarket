@@ -33,6 +33,9 @@ await test('Tipax minimum-value rejection is classified without exposing provide
           pickupType: 10,
           registerType: 2,
           packageWeightG: 100,
+          lengthCm: 18,
+          widthCm: 13,
+          heightCm: 8,
           enableLabelPrivacy: true,
         },
         products: [

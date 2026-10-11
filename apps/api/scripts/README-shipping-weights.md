@@ -45,3 +45,9 @@ node --env-file=.local/api.env --env-file=.local/security.env apps/api/scripts/s
 The sync requires configured API credentials, runs only against local DBs by default, matches province + city names uniquely, skips ambiguous entries, and only stores cities for which V4 reports `tipax.is_available=true`. The storefront must not offer Tipax for destinations without an explicit mapping.
 
 **Never auto-enable Tipax or create a chargeable shipment to test connectivity.** Merchant service activation, recipient GPS coordinates, parcel dimensions/weight, and the complete order-registration workflow must be validated first.
+
+## Parcel dimensions and retry safety (migration 0072)
+
+Apply `0072_tipax_parcel_dimensions.js` before deploying the updated API. For every Tipax method, use Admin → Shipping to enter **measured parcel length, width and height (cm)**. Existing methods intentionally have `NULL` dimensions: the former hardcoded `5×5×5` values were not reliable. No Tipax quotation or registration may proceed without valid dimensions, and the same values are frozen in the checkout provider snapshot.
+
+Carrier registration is **not an automatically retried operation** after a timeout, malformed response, worker lease expiry, or an ambiguous failure. The shipment is marked `failed` with `TapinRegistrationOutcomeUnknown` and an admin notification. Before any subsequent registration, operators must reconcile the order number/manual ID in Tapin or Tipax to determine whether a paid/chargeable shipment was created. Reconcile existing carrier IDs/tracking details first; never reset the registration state or call the register endpoint again merely because the local response was lost. For confirmed provider rejections, correct the cause first.

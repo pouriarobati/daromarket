@@ -23,6 +23,9 @@ const method: TipaxMethodConfig = {
   pickupType: 10,
   registerType: 2,
   packageWeightG: 25,
+  lengthCm: 18,
+  widthCm: 13,
+  heightCm: 8,
   enableLabelPrivacy: false,
 };
 
@@ -90,9 +93,9 @@ await test('Tipax V4 price quote includes correct service fields and packaging w
       assert.equal(body['delivery_type'], 10);
       assert.equal(body['pickup_type'], 10);
       assert.equal(body['package_weight'], 25);
-      assert.equal(body['length'], 5);
-      assert.equal(body['width'], 5);
-      assert.equal(body['height'], 5);
+      assert.equal(body['length'], 18);
+      assert.equal(body['width'], 13);
+      assert.equal(body['height'], 8);
       assert.deepEqual(body['products'], [
         { discount_per_count: 0, amount_per_count: 1250000, weight_per_count: 250, count: 2 },
       ]);
@@ -126,6 +129,9 @@ await test('Tipax V4 registration snapshots receiver, location and manual ID', a
       assert.equal(body['service_type'], 2);
       assert.equal(body['pickup_type'], 10);
       assert.equal(body['register_type'], 2);
+      assert.equal(body['length'], 18);
+      assert.equal(body['width'], 13);
+      assert.equal(body['height'], 8);
       assert.equal(body['enable_label_privacy'], true);
     },
     async (client) => {
@@ -182,4 +188,30 @@ await test('Tipax V4 status sync sends manual IDs and existing barcodes', async 
       );
     },
   );
+});
+
+await test('Tipax rejects missing or implausible parcel dimensions before calling provider', async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = (async () => {
+    await Promise.resolve();
+    called = true;
+    throw new Error('Must not send a provider request');
+  }) satisfies typeof fetch;
+  try {
+    for (const invalid of [0, 4, 201, 12.5, Number.NaN]) {
+      await assert.rejects(
+        new TapinClient(config).checkTipaxPrice({
+          method: { ...method, heightCm: invalid },
+          products,
+          provinceCode: 1,
+          cityCode: 11,
+        }),
+        (error: unknown) => error instanceof Error && error.message === 'Tapin Rejected',
+      );
+    }
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

@@ -263,6 +263,9 @@ await test('Tapin v4 Tipax quote, register and bulk status use the dedicated ser
       pickupType: 10 as const,
       registerType: 2 as const,
       packageWeightG: 100,
+      lengthCm: 18,
+      widthCm: 13,
+      heightCm: 8,
       enableLabelPrivacy: true,
     };
 
@@ -317,9 +320,9 @@ await test('Tapin v4 Tipax quote, register and bulk status use the dedicated ser
     );
 
     assert.equal(requests[0]!.body['packing_type_id'], 2);
-    assert.equal(requests[0]!.body['length'], 5);
-    assert.equal(requests[0]!.body['width'], 5);
-    assert.equal(requests[0]!.body['height'], 5);
+    assert.equal(requests[0]!.body['length'], 18);
+    assert.equal(requests[0]!.body['width'], 13);
+    assert.equal(requests[0]!.body['height'], 8);
     assert.deepEqual(requests[0]!.body['products'], [
       {
         discount_per_count: 0,

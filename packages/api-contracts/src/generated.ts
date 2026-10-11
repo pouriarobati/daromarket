@@ -5834,6 +5834,9 @@ export interface components {
             tipaxPickupType: (10 | 20) | null;
             tipaxRegisterType: (0 | 2) | null;
             tipaxPackageWeightG: number | null;
+            tipaxLengthCm: number | null;
+            tipaxWidthCm: number | null;
+            tipaxHeightCm: number | null;
             tipaxEnableLabelPrivacy: boolean | null;
         };
         ShippingRulePage: {
@@ -5874,6 +5877,9 @@ export interface components {
             tipaxPickupType: (10 | 20) | null;
             tipaxRegisterType: (0 | 2) | null;
             tipaxPackageWeightG: number | null;
+            tipaxLengthCm: number | null;
+            tipaxWidthCm: number | null;
+            tipaxHeightCm: number | null;
             tipaxEnableLabelPrivacy: boolean | null;
         };
         ShipmentView: {

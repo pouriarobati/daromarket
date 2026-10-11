@@ -59,6 +59,9 @@ export type TipaxMethodConfig = {
   pickupType: 10 | 20;
   registerType: 0 | 2;
   packageWeightG: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
   enableLabelPrivacy: boolean;
 };
 
@@ -152,6 +155,20 @@ function jsonInteger(value: string, field: string): number {
   if (!Number.isSafeInteger(number))
     throw new Error('Tapin ' + field + ' is outside JSON integer range');
   return number;
+}
+
+function tipaxDimensions(method: TipaxMethodConfig): {
+  length: number;
+  width: number;
+  height: number;
+} {
+  if (
+    ![method.lengthCm, method.widthCm, method.heightCm].every(
+      (dimension) => Number.isSafeInteger(dimension) && dimension >= 5 && dimension <= 200,
+    )
+  )
+    throw new TapinError('Rejected');
+  return { length: method.lengthCm, width: method.widthCm, height: method.heightCm };
 }
 
 function tipaxWeight(products: TapinProduct[], packageWeightG: number): number {
@@ -425,6 +442,7 @@ export class TapinClient {
     cityCode: number;
   }): Promise<TipaxPrice> {
     const totalWeightG = tipaxWeight(input.products, input.method.packageWeightG);
+    const dimensions = tipaxDimensions(input.method);
     const entries = await this.postV4<Record<string, unknown>>(
       'tipax/public/user/order/check-price/',
       {
@@ -438,9 +456,7 @@ export class TapinClient {
         delivery_type: input.method.deliveryType,
         pickup_type: input.method.pickupType,
         products: tipaxProducts(input.products, false),
-        length: 5,
-        width: 5,
-        height: 5,
+        ...dimensions,
         package_weight: input.method.packageWeightG,
       },
     );
@@ -463,6 +479,7 @@ export class TapinClient {
     cityCode: number;
   }): Promise<TipaxRegistration> {
     tipaxWeight(input.products, input.method.packageWeightG);
+    const dimensions = tipaxDimensions(input.method);
     const entries = await this.postV4<Record<string, unknown>>(
       'tipax/public/user/order/register/',
       {
@@ -490,9 +507,7 @@ export class TapinClient {
         register_type: input.method.registerType,
         manual_id: input.manualId,
         package_weight: input.method.packageWeightG,
-        length: 5,
-        width: 5,
-        height: 5,
+        ...dimensions,
       },
     );
     const orderId = entries['uuid'];

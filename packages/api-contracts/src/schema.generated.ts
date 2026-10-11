@@ -51399,6 +51399,42 @@ export const document = {
               }
             ]
           },
+          "tipaxLengthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tipaxEnableLabelPrivacy": {
             "anyOf": [
               {
@@ -51447,6 +51483,9 @@ export const document = {
           "tipaxPickupType",
           "tipaxRegisterType",
           "tipaxPackageWeightG",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm",
           "tipaxEnableLabelPrivacy"
         ]
       },
@@ -51799,6 +51838,42 @@ export const document = {
               }
             ]
           },
+          "tipaxLengthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tipaxEnableLabelPrivacy": {
             "anyOf": [
               {
@@ -51840,6 +51915,9 @@ export const document = {
           "tipaxPickupType",
           "tipaxRegisterType",
           "tipaxPackageWeightG",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm",
           "tipaxEnableLabelPrivacy"
         ]
       },

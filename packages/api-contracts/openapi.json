@@ -49546,6 +49546,24 @@
               }
             ]
           },
+          "tipaxLengthCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
           "tipaxEnableLabelPrivacy": {
             "anyOf": [
               {
@@ -49594,6 +49612,9 @@
           "tipaxPickupType",
           "tipaxRegisterType",
           "tipaxPackageWeightG",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm",
           "tipaxEnableLabelPrivacy"
         ]
       },
@@ -49895,6 +49916,24 @@
               }
             ]
           },
+          "tipaxLengthCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
+          "tipaxWidthCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
+          "tipaxHeightCm": {
+            "anyOf": [
+              { "type": "integer", "minimum": 5, "maximum": 200 },
+              { "type": "null" }
+            ]
+          },
           "tipaxEnableLabelPrivacy": {
             "anyOf": [
               {
@@ -49936,6 +49975,9 @@
           "tipaxPickupType",
           "tipaxRegisterType",
           "tipaxPackageWeightG",
+          "tipaxLengthCm",
+          "tipaxWidthCm",
+          "tipaxHeightCm",
           "tipaxEnableLabelPrivacy"
         ]
       },
