@@ -1,8 +1,11 @@
 # Storefront Product Backlog
 
-Updated: 2026-10-10.
+Updated: 2026-10-11.
 
 This backlog records approved product/UX work requests and requested technical, performance, security and operational follow-ups. It does **not** authorize implementation, deployment, domain-policy changes, or production rollout. Items move to implementation only through a separately authorized task/branch.
+
+**2026-10-11 Founder Council addendum:** [Final Cross-Functional Decisions and Execution Backlog](founder-council-final-backlog-2026-10-11.md) reconciles the Founder design, color, detailed UX, feature and architecture councils, including the later approved five-destination mobile bottom navigation. It records 22 evidence/acceptance work packages FC-01..FC-22 (P0/P1/P2). These are **not 22 newly missing implementation features**: the existing 66-item SF-BL numbering/count/status remain unchanged, and all eight machine-enforced launch gates stay open pending acceptance.
+
 
 Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/product**, **P2 = improvement**.
 
