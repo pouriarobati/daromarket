@@ -113,7 +113,10 @@ function ProductCollectionSection({
 
   return (
     <section
-      className="home-section home-products"
+      className={
+        'home-section home-products' +
+        (section.title === 'تخفیفات طلایی' ? ' home-products--golden' : '')
+      }
       data-section-type={section.sectionType}
       data-analytics-impression="collection_impression"
       data-analytics-click="collection_click"

@@ -23,6 +23,7 @@ import * as catalogQuality from '../modules/catalog/quality.js';
 import * as catalogPresentation from '../modules/catalog/presentation.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
 import * as taxonomy from '../modules/taxonomy/application.js';
+import { validPublicMediaProfile } from '../modules/media/delivery-profile.js';
 import * as pricing from '../modules/pricing/application.js';
 import * as promotion from '../modules/promotion/application.js';
 import * as inventory from '../modules/inventory/application.js';
@@ -2693,7 +2694,7 @@ export function registerCommerce(
     '/api/v1/media/:id/:manifest/:profile',
     async (request, reply) => {
       const { id, manifest, profile } = request.params;
-      if (!/^[1-9][0-9]{0,18}$/.test(manifest) || !/^(webp|png|jpeg)-[0-9]{1,5}$/.test(profile))
+      if (!/^[1-9][0-9]{0,18}$/.test(manifest) || !validPublicMediaProfile(profile))
         throw new DomainError('ResourceNotFound');
       const r = await media.derivative(id, manifest, profile);
       return reply
