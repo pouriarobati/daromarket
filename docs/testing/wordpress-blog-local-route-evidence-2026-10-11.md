@@ -62,3 +62,9 @@
 - A fresh Security run, rather than those old results, is required to establish a green gate. Do not bypass or disable Gitleaks.
 - The Foundation run `38174495120` executed on the WSL runner but was canceled during `pnpm install`; its always-running teardown tried to call `pnpm infra:down` before `.local/compose.env` existed, causing an unrelated cleanup error. The revised teardown safely skips missing fixtures and uses scoped Docker Compose without pnpm. Both branches were tested in Linux with a fake Docker executable, never touching real containers.
 - This record documents **no production modifications**; both CI checks must pass before any release decision.
+
+## Completed security and Foundation lint correction — 2026-10-12
+- Security run [38176017540](https://github.com/pouriarobati/daromarket/actions/runs/38176017540) completed successfully: **SAST, secret-scan, dependency-audit and SBOM all passed**. CodeQL/dependency-review were conditionally skipped per private-repository feature availability.
+- Foundation run [38176017510](https://github.com/pouriarobati/daromarket/actions/runs/38176017510) successfully completed checkout, dependency installation, `env:init`, CI infrastructure start, DB prepare and DB migrations. Its teardown also succeeded.
+- Foundation then failed at ESLint: four `@typescript-eslint/no-floating-promises` violations in the newly added WordPress API and Storefront slug unit tests (two `test(...)` calls each). The tests now use `await test(...)`; the full local `pnpm lint` completed with exit code 0.
+- The next Foundation workflow must run on the corrected commit and pass **all** lint, typecheck, unit/integration, build, formatting, audit and production-image checks before the PR is ready.
