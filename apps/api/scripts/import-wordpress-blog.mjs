@@ -318,21 +318,24 @@ async function mediaUpload(s3, bucket, media, snapshot, db) {
 }
 export function remapHtml(raw, mediaIds) {
   let body = raw;
-  // Original URLs and copies are retained in the immutable WordPress evidence table.
-  // HTML can contain full/relative URLs and percent-encoded or raw Unicode filenames.
+  // Full URLs must be replaced before path-only aliases for *every* media item.
+  // Otherwise a Daromarket path match can consume the pathname of an external
+  // absolute alias before its own URL is visited, producing a foreign host +
+  // local asset path, e.g. https://example.com/__daromarket_blog_asset__/...
+  const full = [];
+  const relative = [];
   for (const [url, asset] of mediaIds) {
     const marker = '/__daromarket_blog_asset__/' + asset.id + '/1/' + asset.profile;
     const parsed = new URL(url);
-    const versions = new Set([
-      url,
-      parsed.pathname,
-      decodeURI(url),
-      decodeURI(parsed.pathname),
-      url.replaceAll('&', '&amp;'),
-      decodeURI(url).replaceAll('&', '&amp;'),
-    ]);
-    for (const variant of versions) body = body.replaceAll(variant, marker);
+    for (const variant of new Set([
+      url, decodeURI(url),
+      url.replaceAll('&', '&amp;'), decodeURI(url).replaceAll('&', '&amp;'),
+    ])) full.push([variant, marker]);
+    for (const variant of new Set([parsed.pathname, decodeURI(parsed.pathname)]))
+      relative.push([variant, marker]);
   }
+  for (const [variant, marker] of [...full, ...relative])
+    body = body.replaceAll(variant, marker);
   return richHtml(body);
 }
 function preflight(posts, seo, cats, tags, users, media) {

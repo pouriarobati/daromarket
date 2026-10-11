@@ -146,6 +146,8 @@ async function audit() {
         check(!row.public_content_html.includes(recovered.alias),
           'Recovery image still references third-party host ' + post.id);
       }
+      check(!/https?:\/\/[^"'\\s<>]+\/__daromarket_blog_asset__\//i.test(row.public_content_html),
+        'Foreign origin incorrectly prefixes local media marker ' + post.id);
       const rawTableCount = (post.content.rendered.match(/<table\b/gi) || []).length;
       const pubTableCount = (row.public_content_html.match(/<table\b/gi) || []).length;
       check(pubTableCount === rawTableCount, 'Inline table element loss ' + post.id);

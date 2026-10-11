@@ -44,3 +44,15 @@ test('Untrusted lazy source cannot become an executable image URL', () => {
   const output=remapHtml('<img src="https://example.test/placeholder.svg" data-src="javascript:alert(1)" onerror="alert(2)">',new Map());
   assert.doesNotMatch(output,/javascript:|onerror|data-src/i);
 });
+
+test('Absolute media URLs win over same-path assets on other hosts', () => {
+  const path='/wp-content/uploads/2021/05/vitamin-c.jpg';
+  const daromarket='https://daromarket.com'+path;
+  const magazine='https://seebmagazine.com'+path;
+  const localAsset={id:'11111111-1111-5111-8111-111111111111',profile:'jpeg-750'};
+  const recoveredAsset={id:'22222222-2222-5222-8222-222222222222',profile:'jpeg-750'};
+  const html='<img src="https://daromarket.com/wp-content/themes/woodmart/images/lazy.svg" data-src="'+magazine+'" alt="vitamin C">';
+  const output=remapHtml(html,new Map([[daromarket,localAsset],[magazine,recoveredAsset]]));
+  assert.match(output,/src="\/__daromarket_blog_asset__\/22222222-2222-5222-8222-222222222222\/1\/jpeg-750"/);
+  assert.doesNotMatch(output,/seebmagazine\.com|11111111-1111-5111-8111-111111111111/);
+});
