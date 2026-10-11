@@ -27,3 +27,7 @@ A single first-party global checkout policy controls the minimum allowed merchan
 ## Validation / release gates
 
 Run pinned Node 24.21.0 / pnpm 12.3.4. Execute `pnpm contracts:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration`, `pnpm build`, `pnpm format:check`, and targeted Cart/Checkout E2E. Apply migration 0069 to staging before deploying API; verify admin Save, Cart/Checkout and eventual Order via a real staging browser. Set policy explicitly and validate both lower and boundary amounts. **No database migration or production policy activation is implied by committing code.**
+
+## Additional PostgreSQL Integration evidence — 2026-10-11
+
+An isolated runtime-role Integration test (`apps/api/src/test/integration/checkout-minimum-policy.test.ts`) verifies the shared-lock Checkout minimum guard against PostgreSQL: a post-promotion merchandise subtotal 10 IRR below the configured threshold returns `409 Conflict` with the exact shortfall; exact-boundary and above-boundary amounts are admitted, and a zero minimum disables the restriction. The test changes the policy only inside an intentionally rolled-back database transaction and confirms the original policy amount and version are preserved. Full local integration suite: **33/33 PASS**, followed by a fresh-schema migration/Backend boot validation PASS. This does **not** prove actual browser Checkout/order creation, payment provider or Production policy activation; those release gates remain open.
