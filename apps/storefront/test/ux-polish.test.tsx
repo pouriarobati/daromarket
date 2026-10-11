@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { directoryCategories } from '../src/shell/category-directory-data.js';
-import { CategoryDirectory, orderedDirectory } from '../src/shell/CategoryDirectory.js';
+import { CategoryDirectory, groupedDirectory, orderedDirectory } from '../src/shell/CategoryDirectory.js';
 import { BlogListing } from '../src/content/BlogListing.js';
 import type { components } from '@daromarket/api-client';
 
@@ -112,7 +112,10 @@ await test('public catalog hierarchy orders every subcategory beneath its parent
       ['orphan', 0],
     ],
   );
+  const groups = groupedDirectory(items);
+  assert.deepEqual(groups.map((group) => [group.root.id, group.children.length]), [['root', 1], ['orphan', 0]]);
   const html = renderToStaticMarkup(createElement(CategoryDirectory, { categories: items }));
+  assert.equal((html.match(/class="category-directory__group"/g) ?? []).length, 2);
   assert.match(html, /data-depth="1" class="category-directory__child"/);
   assert.equal((html.match(/<li/g) ?? []).length, 3);
 });
