@@ -1146,3 +1146,38 @@
   block-size: 100%;
   object-fit: contain;
 }
+
+/* Exact approved brand artwork: symbol and wordmark are derived from the source image. */
+.shell-brand__logo {
+  display: block;
+  inline-size: clamp(9rem, 13vw, 11.25rem);
+  block-size: auto;
+  aspect-ratio: 920 / 255;
+  object-fit: contain;
+}
+.shell-footer__logo {
+  display: block;
+  inline-size: clamp(10.5rem, 15vw, 13.5rem);
+  block-size: auto;
+  aspect-ratio: 920 / 255;
+  object-fit: contain;
+}
+@media (max-width: 39.99rem) {
+  .shell-brand__logo {
+    inline-size: 9.4rem;
+    max-inline-size: 100%;
+  }
+}
+
+.category-directory__child {
+  margin-inline-start: clamp(0.35rem, 3vw, 1.75rem);
+}
+.category-directory__child a {
+  border-inline-start: 3px solid var(--color-trust-surface);
+}
+.category-directory__child[data-depth='2'] {
+  margin-inline-start: 2rem;
+}
+.category-directory__child[data-depth='3'] {
+  margin-inline-start: 2.5rem;
+}

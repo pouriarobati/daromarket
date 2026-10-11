@@ -54,6 +54,20 @@ export interface BackendConfig {
   };
   checkout: { taxBps: number };
   zibal: { enabled: boolean; merchant?: string; timeoutMs: number };
+  digipay: {
+    enabled: boolean;
+    mode: 'uat' | 'live';
+    timeoutMs: number;
+    username?: string;
+    password?: string;
+    clientId?: string;
+    clientSecret?: string;
+    sellerId?: string;
+    supplierId?: string;
+    categoryId?: string;
+    productType?: 1 | 2 | 3 | 4;
+    redirectHost?: string;
+  };
   tapin: {
     enabled: boolean;
     baseUrl: string;
@@ -316,6 +330,43 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     15000,
     errors,
   );
+  const digipayFlag = env['DARO_DIGIPAY_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(digipayFlag)) errors.push('DARO_DIGIPAY_ENABLED');
+  const digipayMode = env['DARO_DIGIPAY_MODE'] ?? 'uat';
+  if (!['uat', 'live'].includes(digipayMode)) errors.push('DARO_DIGIPAY_MODE');
+  const digipayTimeout = integer(
+    env['DARO_DIGIPAY_TIMEOUT_MS'],
+    'DARO_DIGIPAY_TIMEOUT_MS',
+    5000,
+    500,
+    15000,
+    errors,
+  );
+  const digipayKeys = [
+    'DARO_DIGIPAY_USERNAME',
+    'DARO_DIGIPAY_PASSWORD',
+    'DARO_DIGIPAY_CLIENT_ID',
+    'DARO_DIGIPAY_CLIENT_SECRET',
+    'DARO_DIGIPAY_SELLER_ID',
+    'DARO_DIGIPAY_SUPPLIER_ID',
+    'DARO_DIGIPAY_CATEGORY_ID',
+  ] as const;
+  if (digipayFlag === 'true') {
+    for (const key of digipayKeys) if (!env[key] || env[key].length > 512) errors.push(key);
+    if (!/^https:\/\//.test(env['DARO_PUBLIC_ORIGIN'] ?? '')) errors.push('DARO_PUBLIC_ORIGIN');
+    if (env['DARO_DIGIPAY_BNPL_ONLY_CONFIRMED'] !== 'true')
+      errors.push('DARO_DIGIPAY_BNPL_ONLY_CONFIRMED');
+    if (
+      digipayMode === 'live' &&
+      !/^[a-z0-9.-]+\.mydigipay\.com$/.test(env['DARO_DIGIPAY_REDIRECT_HOST'] ?? '')
+    )
+      errors.push('DARO_DIGIPAY_REDIRECT_HOST');
+    if (digipayMode === 'live' && environment !== 'production') errors.push('DARO_DIGIPAY_MODE');
+    if (digipayMode === 'uat' && environment === 'production') errors.push('DARO_DIGIPAY_MODE');
+  }
+  const digipayProductType = env['DARO_DIGIPAY_PRODUCT_TYPE'];
+  if (digipayFlag === 'true' && !['1', '2', '3', '4'].includes(digipayProductType ?? ''))
+    errors.push('DARO_DIGIPAY_PRODUCT_TYPE');
   const taxRaw = env['DARO_CHECKOUT_TAX_BPS'];
   if (environment === 'production' && taxRaw === undefined) errors.push('DARO_CHECKOUT_TAX_BPS');
   const checkoutTaxBps = integer(taxRaw, 'DARO_CHECKOUT_TAX_BPS', 0, 0, 10_000, errors);
@@ -415,6 +466,24 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
       maxAttempts: smsMaxAttempts,
     }),
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
+    digipay: Object.freeze({
+      enabled: digipayFlag === 'true',
+      mode: digipayMode as 'uat' | 'live',
+      timeoutMs: digipayTimeout,
+      ...(env['DARO_DIGIPAY_REDIRECT_HOST']
+        ? { redirectHost: env['DARO_DIGIPAY_REDIRECT_HOST'] }
+        : {}),
+      ...(env['DARO_DIGIPAY_USERNAME'] ? { username: env['DARO_DIGIPAY_USERNAME'] } : {}),
+      ...(env['DARO_DIGIPAY_PASSWORD'] ? { password: env['DARO_DIGIPAY_PASSWORD'] } : {}),
+      ...(env['DARO_DIGIPAY_CLIENT_ID'] ? { clientId: env['DARO_DIGIPAY_CLIENT_ID'] } : {}),
+      ...(env['DARO_DIGIPAY_CLIENT_SECRET']
+        ? { clientSecret: env['DARO_DIGIPAY_CLIENT_SECRET'] }
+        : {}),
+      ...(env['DARO_DIGIPAY_SELLER_ID'] ? { sellerId: env['DARO_DIGIPAY_SELLER_ID'] } : {}),
+      ...(env['DARO_DIGIPAY_SUPPLIER_ID'] ? { supplierId: env['DARO_DIGIPAY_SUPPLIER_ID'] } : {}),
+      ...(env['DARO_DIGIPAY_CATEGORY_ID'] ? { categoryId: env['DARO_DIGIPAY_CATEGORY_ID'] } : {}),
+      ...(digipayProductType ? { productType: Number(digipayProductType) as 1 | 2 | 3 | 4 } : {}),
+    }),
     zibal: Object.freeze({
       enabled: zibalEnabled,
       ...(zibalMerchant ? { merchant: zibalMerchant } : {}),

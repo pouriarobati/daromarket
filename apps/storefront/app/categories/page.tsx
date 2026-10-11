@@ -5,12 +5,21 @@ import { loadStorefrontConfig } from '../../src/config/server.ts';
 import { StorefrontShell } from '../../src/shell/StorefrontShell.tsx';
 import { CategoryDirectory } from '../../src/shell/CategoryDirectory.tsx';
 import { CategoryDirectoryClient } from '../../src/shell/CategoryDirectoryClient.tsx';
-import { directoryCategories } from '../../src/shell/category-directory-data.ts';
+import {
+  directoryCategories,
+  publicDirectoryCategories,
+} from '../../src/shell/category-directory-data.ts';
 
 export const dynamic = 'force-dynamic';
 
 const loadCategories = cache(async () => {
   const client = await serverCommerceClient();
+  try {
+    const publicCategories = await client.request('storefront.catalog.categories');
+    return publicDirectoryCategories(publicCategories.body);
+  } catch {
+    // Rolling deployment: still allow an older API to serve the previous limited directory.
+  }
   const [results, home] = await Promise.allSettled([
     client.request('storefront.search.products', { query: { q: '', page: 1 } }),
     client.call('storefront.home'),

@@ -5,6 +5,7 @@ type S = components['schemas'];
 export type DirectoryCategory = {
   id: string;
   name: string;
+  parentId: string | null;
   path: string;
   count: number | null;
 };
@@ -22,6 +23,7 @@ export function directoryCategories(
         discovered.set(category.id, {
           id: category.id,
           name: category.name,
+          parentId: category.parentId,
           path: category.path,
           count: null,
         });
@@ -34,9 +36,21 @@ export function directoryCategories(
       discovered.set(item.categoryId, {
         id: item.categoryId,
         name: item.name,
+        parentId: null,
         path: '/search?categoryId=' + encodeURIComponent(item.categoryId),
         count: item.count,
       });
   }
   return [...discovered.values()];
+}
+
+/** Authoritative category hierarchy is already ordered in the Catalog domain. */
+export function publicDirectoryCategories(view: S['CategoryDirectoryView']): DirectoryCategory[] {
+  return view.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    parentId: item.parentId,
+    path: item.path,
+    count: null,
+  }));
 }

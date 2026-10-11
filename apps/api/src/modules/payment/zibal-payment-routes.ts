@@ -30,7 +30,12 @@ export function registerZibalPaymentRoutes(
 ): void {
   const enabled = config.zibal.enabled;
   app.get('/api/v1/storefront/payment-methods', () => ({
-    methods: enabled ? [{ code: 'zibal', label: 'پرداخت اینترنتی زیبال' }] : [],
+    methods: [
+      ...(enabled ? [{ code: 'zibal', label: 'پرداخت اینترنتی زیبال' }] : []),
+      ...(config.digipay.enabled
+        ? [{ code: 'digipay_installments', label: 'دیجی‌پی (اعتباری و اقساطی)' }]
+        : []),
+    ],
     localSimulatorEnabled: isLocalPaymentEnabled(config, security),
   }));
   if (!enabled) return;

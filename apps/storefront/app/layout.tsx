@@ -27,7 +27,18 @@ import '../src/pdp/pdp.css';
 import '../src/home/homepage.css';
 import '../src/content/content.css';
 import '../src/cart/cart.css';
-export const metadata = { title: 'دارومارکت', robots: { index: true, follow: true } };
+export const metadata = {
+  title: 'دارومارکت',
+  robots: { index: true, follow: true },
+  metadataBase: new URL(process.env.DARO_PUBLIC_ORIGIN ?? 'https://daromarket.com'),
+  icons: { icon: '/icon.png', apple: '/apple-icon.png' },
+  openGraph: {
+    siteName: 'دارومارکت',
+    images: [
+      { url: '/brand/approved-square.webp', width: 900, height: 954, alt: 'نشان و نام دارومارکت' },
+    ],
+  },
+};
 export default async function Layout({ children }: { children: ReactNode }) {
   const release = loadStorefrontRelease();
   const configuredFeatures = loadStorefrontFeatures();

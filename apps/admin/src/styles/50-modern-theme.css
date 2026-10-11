@@ -512,3 +512,24 @@ textarea:hover {
   font-size: 0.78rem;
   font-weight: 700;
 }
+
+/* Exact approved brand identity, on a light contrast plate against the dark sidebar. */
+.admin-brand {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.admin-brand__approved-logo {
+  display: block;
+  width: min(100%, 12.5rem);
+  height: auto;
+  aspect-ratio: 920 / 255;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.admin-brand__subtitle {
+  color: #bdc7d6;
+  font-size: 0.72rem;
+}

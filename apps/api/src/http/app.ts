@@ -21,6 +21,7 @@ import { DomainError } from '../foundation/domain-error.js';
 import { registerCommerce } from './commerce.js';
 import { registerLocalPaymentSimulator } from '../modules/payment/local-payment-simulator.js';
 import { registerZibalPaymentRoutes } from '../modules/payment/zibal-payment-routes.js';
+import { registerDigipayRoutes } from '../modules/payment/digipay-routes.js';
 import { commerceStage } from './commerce-observation.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
@@ -355,6 +356,7 @@ export async function createHttpApp(
   if (database && overrides.security) {
     registerLocalPaymentSimulator(instance, database.db, config, overrides.security);
     registerZibalPaymentRoutes(instance, database.db, config, overrides.security);
+    registerDigipayRoutes(instance, database.db, config, overrides.security);
   }
   await app.init();
   // Nest installs adapter error/not-found handlers and routes them through the global filter.
