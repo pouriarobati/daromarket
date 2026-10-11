@@ -43,6 +43,13 @@ The following **five additional local-only committed branch tips** are also supe
 
 No worktree, uncommitted change, or provider configuration was deleted. **The outstanding dirty files are not implied to be integrated by these ancestry merges.**
 
+## Completion of the two October 11 content worktrees
+
+- `feat/homepage-legacy-parity-20261011` commit `043f121` was reviewed and cherry-picked as `c3ef255` on main; the operational homepage content was locally imported with documented evidence. The old branch is retained only for provenance.
+- `feat/wordpress-blog-preservation` commit `e362f15` was reviewed and cherry-picked as `f4b9e6c` on main, then the migration conflict was fixed by moving the blog archive to `0073_wordpress_blog_legacy.js` behind Tipax's `0072` migration. The original branch is retained only for provenance; the canonical `main` code supersedes its older `0072` filename.
+
+Both old local tips are included in a *history-only* `ours` merge so that `git branch --no-merged` does not misleadingly report unfinished code. This does not rewrite or delete either original worktree. Production deployment evidence is tracked separately.
+
 ## Validation and controls
 
 1. The `ours` merge must leave the application tree unchanged (except this reconciliation record).
