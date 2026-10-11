@@ -38,7 +38,7 @@ export function ArticlePage({ detail }: { detail: Detail }) {
     .filter(({ block }) => block.type === 'heading2' || block.type === 'heading3');
 
   return (
-    <main className="article-page">
+    <div className="article-page">
       <nav className="article-breadcrumb" aria-label="مسیر">
         <a href="/">دارومارکت</a>
         <span>/</span>
@@ -129,6 +129,6 @@ export function ArticlePage({ detail }: { detail: Detail }) {
           </div>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

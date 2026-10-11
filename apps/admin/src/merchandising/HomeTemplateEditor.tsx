@@ -5,6 +5,7 @@ import {
   HOMEPAGE_COMPOSITION_POLICY,
   homepageCompositionExcess,
   homepageCompositionUsage,
+  homepagePublicationWarnings,
 } from './homeCompositionPolicy.js';
 import { api } from '../api.js';
 import { formText } from '../form.js';
@@ -233,6 +234,8 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
       })),
   );
   const compositionExcess = homepageCompositionExcess(compositionUsage);
+  const publicationWarnings = homepagePublicationWarnings(sections);
+  const hasActiveSections = sections.some((section) => section.enabled);
   const compositionExcessLabel = compositionExcess
     ? {
         enabledSections: 'تعداد سکشن',
@@ -291,6 +294,21 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
         )}
       </div>
 
+      {publicationWarnings.length > 0 && (
+        <section className="panel-card" aria-labelledby="home-publication-warnings">
+          <h2 id="home-publication-warnings">بررسی چیدمان پیش از انتشار</h2>
+          <p>
+            هشدارهای زیر فقط بر اساس پیکربندی فعلی هستند. صحت و موجودی منابع در پیش‌نمایش و هنگام
+            انتشار توسط API بررسی می‌شود.
+          </p>
+          <ul>
+            {publicationWarnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="panel-card">
         <div className="panel-card__heading">
           <div>
@@ -345,7 +363,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               <button
                 type="button"
                 className="button"
-                disabled={busy || dirty || sections.length === 0 || Boolean(compositionExcess)}
+                disabled={busy || dirty || !hasActiveSections || Boolean(compositionExcess)}
                 title={compositionExcess ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.' : undefined}
                 onClick={() => setShowSchedule((value) => !value)}
               >
@@ -1076,20 +1094,18 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             type="button"
             className="button"
             disabled={
-              busy ||
-              dirty ||
-              sections.length === 0 ||
-              publicationLocked ||
-              Boolean(compositionExcess)
+              busy || dirty || !hasActiveSections || publicationLocked || Boolean(compositionExcess)
             }
             title={
               dirty
                 ? 'ابتدا پیش‌نویس را ذخیره کنید.'
-                : compositionExcess
-                  ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.'
-                  : publicationLocked
-                    ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
-                    : undefined
+                : !hasActiveSections
+                  ? 'حداقل یک سکشن فعال برای صفحه اصلی لازم است.'
+                  : compositionExcess
+                    ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.'
+                    : publicationLocked
+                      ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
+                      : undefined
             }
             onClick={() => {
               setBusy(true);

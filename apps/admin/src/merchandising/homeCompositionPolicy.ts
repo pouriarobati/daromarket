@@ -82,3 +82,51 @@ export function homepageCompositionExcess(usage: ReturnType<typeof homepageCompo
     };
   return null;
 }
+
+/** Advisory only: the API remains authoritative for publication and resource readiness. */
+export function homepagePublicationWarnings(
+  sections: readonly {
+    enabled: boolean;
+    sectionType: SectionType;
+    productCollectionId?: string | null;
+    bannerListId?: string | null;
+    bannerIds?: readonly string[];
+    landingIds?: readonly string[];
+    brandIds?: readonly string[];
+    categoryIds?: readonly string[];
+    readingsSource?: string | null;
+    readingArticleIds?: readonly string[] | null;
+  }[],
+): string[] {
+  const enabled = sections
+    .map((section, index) => ({ section, index }))
+    .filter(({ section }) => section.enabled);
+  if (!enabled.length) return ['هیچ سکشن فعالی برای نمایش در صفحه اصلی انتخاب نشده است.'];
+
+  const warnings: string[] = [];
+  for (const { section, index } of enabled) {
+    const prefix = 'سکشن ' + new Intl.NumberFormat('fa-IR').format(index + 1) + ': ';
+    if (section.sectionType === 'product_collection' && !section.productCollectionId)
+      warnings.push(prefix + 'پروداکت کالکشن انتخاب نشده است.');
+    if (
+      (section.sectionType === 'mega_banner' || section.sectionType === 'banner') &&
+      !section.bannerIds?.length
+    )
+      warnings.push(prefix + 'بنری انتخاب نشده است.');
+    if (section.sectionType === 'banner_list' && !section.bannerListId)
+      warnings.push(prefix + 'بنر لیست انتخاب نشده است.');
+    if (section.sectionType === 'landing_row' && !section.landingIds?.length)
+      warnings.push(prefix + 'لندینگ انتخاب نشده است.');
+    if (section.sectionType === 'brand_row' && !section.brandIds?.length)
+      warnings.push(prefix + 'برندی انتخاب نشده است.');
+    if (section.sectionType === 'category_row' && !section.categoryIds?.length)
+      warnings.push(prefix + 'کتگوری انتخاب نشده است.');
+    if (
+      section.sectionType === 'readings' &&
+      section.readingsSource === 'manual' &&
+      !section.readingArticleIds?.length
+    )
+      warnings.push(prefix + 'هیچ مقاله‌ای برای منبع دستی انتخاب نشده است.');
+  }
+  return warnings;
+}

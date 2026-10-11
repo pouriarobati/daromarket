@@ -258,6 +258,7 @@ function CategorySection({ section }: { section: HomeSection }) {
 export function Homepage({ home }: { home: HomePageView }) {
   return (
     <div className="home" data-home-section-count={home.sections.length}>
+      <h1 className="ui-visually-hidden">دارومارکت؛ فروشگاه آنلاین محصولات سلامت و مراقبت شخصی</h1>
       {home.sections.map((section, index) => {
         const key = section.sectionType + '-' + index;
         if (
