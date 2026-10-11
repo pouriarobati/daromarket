@@ -35,6 +35,7 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/account#orders',
       '/search',
       '/categories',
+      '/search?sort=bestSelling',
       '/blog',
       '/brand/approved-horizontal.webp',
       '/brand/approved-mark.webp',
