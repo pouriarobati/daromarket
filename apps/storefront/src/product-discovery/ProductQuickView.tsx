@@ -10,6 +10,7 @@ import { formatSellableToman } from './money.ts';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { ProductPresentationIcon } from './ProductPresentationIcon.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
+import { lockBackgroundScroll } from '../ui/overlay-scroll-lock.ts';
 
 type S = components['schemas'];
 type ProductCard = S['ProductCard'];
@@ -119,11 +120,7 @@ export function ProductQuickView({
     if (!open) return;
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
-    const previousOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.documentElement.style.overflow = previousOverflow;
-    };
+    return lockBackgroundScroll();
   }, [open]);
 
   useEffect(

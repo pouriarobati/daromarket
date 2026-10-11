@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import { MobileSheetDetails } from '../product-discovery/MobileSheetDetails.tsx';
 import { DiscoverySort, type DiscoveryPriceSort } from '../product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from '../product-discovery/BrandFacet.tsx';
 import { CategoryFacet } from '../product-discovery/CategoryFacet.tsx';
@@ -214,21 +215,24 @@ export function SearchResults({
       )}
 
       {data.queryState === 'no_results' && (
-        <details className="search-filter-panel search-filter-panel--standalone">
+        <MobileSheetDetails
+          className="search-filter-panel search-filter-panel--standalone"
+          title="فیلترهای جستجو"
+        >
           <summary>ویرایش فیلترها ({formatFaInteger(activeFilterCount)})</summary>
           {filters}
-        </details>
+        </MobileSheetDetails>
       )}
       {data.queryState === 'results' && (
         <div className="search-page__workspace">
           <aside className="search-page__sidebar" aria-label="فیلترهای جستجو">
-            <details className="search-filter-panel">
+            <MobileSheetDetails className="search-filter-panel" title="فیلترهای جستجو">
               <summary>
                 <span>فیلترها</span>
                 <small>{formatFaInteger(activeFilterCount)} فعال</small>
               </summary>
               {filters}
-            </details>
+            </MobileSheetDetails>
           </aside>
 
           <section className="search-page__results" aria-label="نتایج محصولات">

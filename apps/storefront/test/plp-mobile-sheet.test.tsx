@@ -33,12 +33,10 @@ await test('disclosure SSR keeps summary first and renders a non-interactive bac
   assert.match(html, /class="mobile-sheet__backdrop" aria-hidden="true"/);
 });
 
-await test('mobile modal locks and restores page scroll and traps keyboard focus', () => {
-  assert.match(source, /document\.body\.style\.position = 'fixed'/);
-  assert.match(source, /document\.body\.style\.top = `-\$\{scrollY\}px`/);
-  assert.match(source, /document\.documentElement\.style\.overflow = 'hidden'/);
-  assert.match(source, /Object\.assign\(document\.body\.style, previousBody\)/);
-  assert.match(source, /window\.scrollTo\(0, scrollY\)/);
+await test('mobile modal uses shared scroll locking and traps keyboard focus', () => {
+  assert.match(source, /import \{ lockBackgroundScroll \}/);
+  assert.match(source, /const releaseScrollLock = lockBackgroundScroll\(\)/);
+  assert.match(source, /releaseScrollLock\(\)/);
   assert.match(source, /event\.key === 'Escape'/);
   assert.match(source, /event\.key !== 'Tab'/);
   assert.match(source, /event\.stopPropagation\(\)/);

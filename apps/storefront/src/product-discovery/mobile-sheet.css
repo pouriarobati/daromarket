@@ -1,4 +1,4 @@
-/* One modal interaction contract for PLP filter and sorting disclosure sheets. */
+/* Shared modal interaction contract for listing and search disclosure sheets. */
 .mobile-sheet__backdrop {
   display: none;
 }
@@ -37,7 +37,8 @@
 
   .mobile-sheet[open] > summary,
   .mobile-sheet[open] > .plp-filter-panel__body,
-  .mobile-sheet[open] > .discovery-sort-mobile__sheet {
+  .mobile-sheet[open] > .discovery-sort-mobile__sheet,
+  .mobile-sheet[open] > .search-filters {
     position: relative;
     z-index: 1;
     box-sizing: border-box;
@@ -58,7 +59,8 @@
   }
 
   .mobile-sheet[open] > .plp-filter-panel__body,
-  .mobile-sheet[open] > .discovery-sort-mobile__sheet {
+  .mobile-sheet[open] > .discovery-sort-mobile__sheet,
+  .mobile-sheet[open] > .search-filters {
     position: relative;
     inset: auto;
     flex: 0 1 auto;
@@ -76,7 +78,8 @@
     touch-action: pan-y;
   }
 
-  .mobile-sheet[open] > .plp-filter-panel__body {
+  .mobile-sheet[open] > .plp-filter-panel__body,
+  .mobile-sheet[open] > .search-filters {
     display: grid;
     align-content: start;
   }

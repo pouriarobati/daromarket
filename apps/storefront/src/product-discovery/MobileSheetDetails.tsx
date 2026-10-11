@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lockBackgroundScroll } from '../ui/overlay-scroll-lock.ts';
 
 const MOBILE_QUERY = '(max-width: 63.99rem)';
 const FOCUSABLE =
@@ -22,24 +23,7 @@ export function MobileSheetDetails({
     const details = detailsRef.current;
     if (!open || !details || !window.matchMedia(MOBILE_QUERY).matches) return;
 
-    // Fixing the body instead of just setting overflow:hidden also locks iOS Safari.
-    const scrollY = window.scrollY;
-    const previousBody = {
-      position: document.body.style.position,
-      top: document.body.style.top,
-      left: document.body.style.left,
-      right: document.body.style.right,
-      width: document.body.style.width,
-      overflow: document.body.style.overflow,
-    };
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.left = '0';
-    document.body.style.right = '0';
-    document.body.style.width = '100%';
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
+    const releaseScrollLock = lockBackgroundScroll();
     details.setAttribute('role', 'dialog');
     details.setAttribute('aria-modal', 'true');
     details.setAttribute('aria-label', title);
@@ -100,9 +84,7 @@ export function MobileSheetDetails({
       details.removeAttribute('role');
       details.removeAttribute('aria-modal');
       details.removeAttribute('aria-label');
-      Object.assign(document.body.style, previousBody);
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      window.scrollTo(0, scrollY);
+      releaseScrollLock();
     };
   }, [open, title]);
 
