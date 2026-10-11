@@ -442,3 +442,65 @@
     transition: none;
   }
 }
+
+/* Catalog grouping: root destinations lead each card; children remain individually crawlable. */
+.category-directory__group {
+  min-inline-size: 0;
+  align-self: start;
+  padding: 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.category-directory__group > .category-directory__group-link {
+  min-block-size: 3.5rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.8rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-trust-surface);
+  color: var(--color-brand-identity);
+}
+
+.category-directory__children {
+  display: grid;
+  gap: 0.1rem;
+  margin-block: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-directory__children > .category-directory__child {
+  min-inline-size: 0;
+  margin-inline-start: 0;
+}
+
+.category-directory__children a {
+  min-block-size: 2.75rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: var(--weight-regular);
+}
+
+.category-directory__children a:is(:hover, :focus-visible) {
+  background: var(--color-trust-surface);
+}
+
+@media (max-width: 39.99rem) {
+  .category-directory__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
