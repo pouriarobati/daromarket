@@ -185,8 +185,14 @@ export function guardLocal(env) {
     throw new Error('Blog apply is restricted to a loopback PostgreSQL database');
   if (!/daromarket/i.test(database.pathname)) throw new Error('Unexpected local database name');
   const storage = new URL(env.DARO_S3_ENDPOINT ?? '');
-  if (storage.protocol !== 'http:' || !loopback.has(storage.hostname) ||
-      storage.username || storage.password || storage.search || storage.hash)
+  if (
+    storage.protocol !== 'http:' ||
+    !loopback.has(storage.hostname) ||
+    storage.username ||
+    storage.password ||
+    storage.search ||
+    storage.hash
+  )
     throw new Error('Blog apply is restricted to loopback development S3 storage');
 }
 const dateUtc = (value) => {
@@ -336,9 +342,12 @@ export function remapHtml(raw, mediaIds) {
     const marker = '/__daromarket_blog_asset__/' + asset.id + '/1/' + asset.profile;
     const parsed = new URL(url);
     for (const variant of new Set([
-      url, decodeURI(url),
-      url.replaceAll('&', '&amp;'), decodeURI(url).replaceAll('&', '&amp;'),
-    ])) full.push([variant, marker]);
+      url,
+      decodeURI(url),
+      url.replaceAll('&', '&amp;'),
+      decodeURI(url).replaceAll('&', '&amp;'),
+    ]))
+      full.push([variant, marker]);
     for (const variant of new Set([parsed.pathname, decodeURI(parsed.pathname)]))
       relative.push([variant, marker]);
   }
@@ -403,24 +412,35 @@ export async function run() {
   // The original snapshot stays immutable. Recovery assets are a separate,
   // SHA-verified overlay, linked only to URLs independently confirmed in post HTML.
   const recoveryFile = path.join(snapshot, 'media-recovery.jsonl');
-  const recovered = await fs.access(recoveryFile).then(() => readLines(recoveryFile)).catch((error) => {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  });
+  const recovered = await fs
+    .access(recoveryFile)
+    .then(() => readLines(recoveryFile))
+    .catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
   const missing = new Set(checked.missingImages.map((item) => item.url));
   for (const item of recovered) {
-    if (!missing.has(item.url) || !item.alias || !posts.some((p) =>
-      p.id === item.sourceArticleId && p.content?.rendered?.includes(item.alias)))
+    if (
+      !missing.has(item.url) ||
+      !item.alias ||
+      !posts.some((p) => p.id === item.sourceArticleId && p.content?.rendered?.includes(item.alias))
+    )
       throw Error('Unverified recovery asset ' + item.url);
     if (!item.file.startsWith('recovered-media/') || item.file.includes('..'))
       throw Error('Unsafe recovery file path ' + item.file);
   }
   const pre = preflight(posts, seo, categories, tags, users, media);
-  console.log(JSON.stringify({ verified: checked.ok, recoveredImages: recovered.length, ...pre }, null, 2));
+  console.log(
+    JSON.stringify({ verified: checked.ok, recoveredImages: recovered.length, ...pre }, null, 2),
+  );
   if (!apply) return;
   if (pre.problems.length)
     throw Error('Source SEO and/or URL exceptions need review before --apply');
-  if (checked.missingImages.some((item) => !recovered.some((r) => r.url === item.url)) && !process.argv.includes('--acknowledge-source-404'))
+  if (
+    checked.missingImages.some((item) => !recovered.some((r) => r.url === item.url)) &&
+    !process.argv.includes('--acknowledge-source-404')
+  )
     throw Error(
       'Found missing original source images; review manifest then pass --acknowledge-source-404 to record known source exceptions',
     );
@@ -464,7 +484,13 @@ export async function run() {
       name: 'دارومارکت',
       slug: 'daromarket-editorial',
     });
-    const mediaIds = await mediaUpload(s3, env.DARO_S3_BUCKET, [...media, ...recovered], snapshot, db);
+    const mediaIds = await mediaUpload(
+      s3,
+      env.DARO_S3_BUCKET,
+      [...media, ...recovered],
+      snapshot,
+      db,
+    );
     for (const post of posts) {
       const s = seoById.get(post.id);
       const id = uuid('article', post.id);

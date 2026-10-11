@@ -68,3 +68,9 @@
 - Foundation run [38176017510](https://github.com/pouriarobati/daromarket/actions/runs/38176017510) successfully completed checkout, dependency installation, `env:init`, CI infrastructure start, DB prepare and DB migrations. Its teardown also succeeded.
 - Foundation then failed at ESLint: four `@typescript-eslint/no-floating-promises` violations in the newly added WordPress API and Storefront slug unit tests (two `test(...)` calls each). The tests now use `await test(...)`; the full local `pnpm lint` completed with exit code 0.
 - The next Foundation workflow must run on the corrected commit and pass **all** lint, typecheck, unit/integration, build, formatting, audit and production-image checks before the PR is ready.
+
+## Foundation formatting gate — 2026-10-12
+- Foundation run [38176525815](https://github.com/pouriarobati/daromarket/actions/runs/38176525815) passed dependency install, infrastructure setup, database migrations, **full lint/typecheck/unit/integration tests**, and the **full production application build**.
+- The next gate, `pnpm format:check`, identified eight previously unformatted migration-related files (seven `apps/api/scripts/*.mjs` files plus `apps/storefront/test/blog-slug-params.test.ts`). This was a **formatting failure**, not a runtime test failure.
+- Ran pinned Prettier against exactly those eight files without behavior changes. The full repository `pnpm format:check` now passes (exit 0), as do all seven importer regression tests and both Storefront Persian blog slug tests.
+- The corrected Commit still requires green Foundation and Security workflows; no `main` merge or production change.

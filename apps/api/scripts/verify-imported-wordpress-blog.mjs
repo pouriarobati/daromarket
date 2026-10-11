@@ -62,9 +62,13 @@ async function audit() {
     ),
   );
   const recoveryPath = path.join(snapshot, 'media-recovery.jsonl');
-  const recovery = await fs.readFile(recoveryPath, 'utf8')
-    .then(text => text.split(/\r?\n/).filter(Boolean).map(JSON.parse))
-    .catch(error => { if (error.code === 'ENOENT') return []; throw error; });
+  const recovery = await fs
+    .readFile(recoveryPath, 'utf8')
+    .then((text) => text.split(/\r?\n/).filter(Boolean).map(JSON.parse))
+    .catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
   const wp = new Map(posts.map((p) => [Number(p.id), p])),
     head = new Map(seo.map((s) => [Number(s.id), s]));
   const db = new pg.Client({ connectionString: env.DARO_DB_URL });
@@ -142,19 +146,34 @@ async function audit() {
       // marker, not to a prefix replacement such as jpeg-600.2.jpg.
       for (const tag of row.public_content_html.match(/<img\b[^>]*>/gi) || []) {
         const source = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
-        check(Boolean(source && /^\/__daromarket_blog_asset__\/[a-f0-9-]{36}\/1\/(?:webp|png|jpeg)-[0-9]{1,5}$/.test(source)),
-          'Malformed local inline image URL ' + post.id + ': ' + String(source).slice(0, 150));
+        check(
+          Boolean(
+            source &&
+            /^\/__daromarket_blog_asset__\/[a-f0-9-]{36}\/1\/(?:webp|png|jpeg)-[0-9]{1,5}$/.test(
+              source,
+            ),
+          ),
+          'Malformed local inline image URL ' + post.id + ': ' + String(source).slice(0, 150),
+        );
       }
       if (/data-src\s*=/i.test(post.content.rendered)) {
-        check(!/<img\b[^>]*src=["'][^"']*\/themes\/woodmart\/images\/lazy\.svg/i.test(row.public_content_html),
-          'WordPress lazy image placeholder was not converted ' + post.id);
+        check(
+          !/<img\b[^>]*src=["'][^"']*\/themes\/woodmart\/images\/lazy\.svg/i.test(
+            row.public_content_html,
+          ),
+          'WordPress lazy image placeholder was not converted ' + post.id,
+        );
       }
-      for (const recovered of recovery.filter(item => item.sourceArticleId === post.id)) {
-        check(!row.public_content_html.includes(recovered.alias),
-          'Recovery image still references third-party host ' + post.id);
+      for (const recovered of recovery.filter((item) => item.sourceArticleId === post.id)) {
+        check(
+          !row.public_content_html.includes(recovered.alias),
+          'Recovery image still references third-party host ' + post.id,
+        );
       }
-      check(!/https?:\/\/[^"'\\s<>]+\/__daromarket_blog_asset__\//i.test(row.public_content_html),
-        'Foreign origin incorrectly prefixes local media marker ' + post.id);
+      check(
+        !/https?:\/\/[^"'\\s<>]+\/__daromarket_blog_asset__\//i.test(row.public_content_html),
+        'Foreign origin incorrectly prefixes local media marker ' + post.id,
+      );
       const rawTableCount = (post.content.rendered.match(/<table\b/gi) || []).length;
       const pubTableCount = (row.public_content_html.match(/<table\b/gi) || []).length;
       check(pubTableCount === rawTableCount, 'Inline table element loss ' + post.id);
