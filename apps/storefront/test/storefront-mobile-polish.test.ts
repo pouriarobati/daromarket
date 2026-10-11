@@ -129,7 +129,7 @@ await test('storefront loads only the self-hosted IRANSansXV font', () => {
   assert.match(tokens, /@font-face[\s\S]*?font-family: 'IRANSansXV'/);
   assert.match(tokens, /url\('\/fonts\/IRANSansXV\.woff2'\)/);
   assert.match(tokens, /font-weight: 100 900/);
-  assert.doesNotMatch(tokens, /Vazirmatn|IRANSansXV\\.woff'/);
+  assert.doesNotMatch(tokens, /Vazirmatn|IRANSansXV\.woff'/);
   assert.doesNotMatch(tokens, /font-stretch:/);
   assert.match(
     tokens,
