@@ -2,15 +2,14 @@
 
 import { useEffect } from 'react';
 import { BookOpenText, LayoutGrid, ShoppingCart, UserRound } from 'lucide-react';
-import { hydrateCartState, totalCartQuantity, useCartState } from '../cart/state.ts';
+import { hydrateCartState, useCartBadgeCount } from '../cart/state.ts';
 
 function compactCount(count: number): string {
   return count > 99 ? '۹۹+' : new Intl.NumberFormat('fa-IR').format(count);
 }
 
 export function MobileBottomNavigation({ currentPath }: { currentPath?: string | undefined }) {
-  const { cart } = useCartState();
-  const count = totalCartQuantity(cart);
+  const count = useCartBadgeCount();
 
   useEffect(() => {
     void hydrateCartState().catch(() => undefined);

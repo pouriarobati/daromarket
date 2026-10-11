@@ -12,8 +12,6 @@ export function BlogListing({
   heading?: string;
   basePath?: string;
 }) {
-  const featured = page.items.find((item) => item.featured) ?? page.items[0];
-  const remaining = featured ? page.items.filter((item) => item.id !== featured.id) : [];
   const previous = page.pageInfo.page > 1 ? page.pageInfo.page - 1 : null;
   const next = page.pageInfo.page < page.pageInfo.pageCount ? page.pageInfo.page + 1 : null;
   const pageHref = (value: number) => (value === 1 ? basePath : basePath + '?page=' + value);
@@ -26,19 +24,13 @@ export function BlogListing({
         <p>محتوای کاربردی درباره سلامت، مکمل‌ها، مراقبت شخصی و انتخاب آگاهانه محصولات.</p>
       </header>
 
-      {featured && page.pageInfo.page === 1 && (
-        <section className="readings-featured" aria-label="مطلب ویژه">
-          <ArticleCard article={featured} priority />
-        </section>
-      )}
-
       <section aria-labelledby="latest-readings">
         <div className="readings-section-heading">
           <h2 id="latest-readings">{page.pageInfo.page === 1 ? 'جدیدترین مطالب' : 'مطالب'}</h2>
           <span>{page.pageInfo.total.toLocaleString('fa-IR')} مطلب</span>
         </div>
         <div className="readings-grid">
-          {(page.pageInfo.page === 1 ? remaining : page.items).map((article) => (
+          {page.items.map((article) => (
             <ArticleCard key={article.id} article={article} />
           ))}
         </div>

@@ -1,7 +1,7 @@
 const steps = [
-  { id: 'cart', label: 'سبد خرید' },
-  { id: 'details', label: 'اطلاعات دریافت‌کننده' },
-  { id: 'delivery', label: 'ارسال و مرور سفارش' },
+  { id: 'cart', label: 'سبد خرید', shortLabel: 'سبد خرید' },
+  { id: 'details', label: 'اطلاعات دریافت‌کننده', shortLabel: 'مشخصات تحویل' },
+  { id: 'delivery', label: 'ارسال و مرور سفارش', shortLabel: 'ارسال و پرداخت' },
 ] as const;
 
 type Step = (typeof steps)[number]['id'];
@@ -23,6 +23,9 @@ export function PurchaseProgress({ active }: { active: Step }) {
               {index + 1}
             </span>
             <span className="purchase-progress__label">{step.label}</span>
+            <span className="purchase-progress__short-label" aria-hidden="true">
+              {step.shortLabel}
+            </span>
           </li>
         ))}
       </ol>

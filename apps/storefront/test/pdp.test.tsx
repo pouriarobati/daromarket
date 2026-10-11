@@ -255,7 +255,7 @@ await test('PDP renders in-store-only commerce with pharmacy details and no onli
   assert.match(html, /موجود در داروخانه/);
   assert.match(html, /فقط خرید حضوری/);
   assert.match(html, /داروخانه دکتر صومعه/);
-  assert.match(html, /۰۵۱-۴۳۳۴۴۳۵۹/);
+  assert.match(html, /۰۵۱۴۳۳۳۴۴۳۵۹/);
   assert.match(html, /مسیریابی/);
   assert.match(html, /aria-label="خرید حضوری"/);
   assert.doesNotMatch(html, /افزودن به سبد خرید/);

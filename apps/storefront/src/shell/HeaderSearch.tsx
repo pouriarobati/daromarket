@@ -183,7 +183,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
           onKeyDown={onKeyDown}
-          placeholder="جستجو در دارومارکت…"
+          placeholder="جستجو در دارومارکت"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}

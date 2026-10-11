@@ -1133,3 +1133,16 @@
     overscroll-behavior: contain;
   }
 }
+
+.shell-footer__trust-seal-media {
+  inline-size: 7rem;
+  block-size: 7.2rem;
+  aspect-ratio: auto;
+  border: none;
+  background: transparent;
+}
+.shell-footer__trust-seal-media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}

@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 await test('mobile search uses compact copy and icon-only submit layout', () => {
   const component = readFileSync('src/shell/HeaderSearch.tsx', 'utf8');
   const css = readFileSync('src/shell/shell.css', 'utf8');
-  assert.match(component, /placeholder="جستجو در دارومارکت…"/);
+  assert.match(component, /placeholder="جستجو در دارومارکت"/);
   assert.match(
     css,
     /@media \(max-width: 39\.99rem\)[\s\S]*?\.shell-search[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 3\.25rem/,

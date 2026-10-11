@@ -390,6 +390,10 @@
   color: var(--color-text-primary);
 }
 
+.purchase-progress__short-label {
+  display: none;
+}
+
 /* Checkout baseline; refined in Checkout V2. */
 .checkout-form__header,
 .checkout-summary > header {
@@ -605,6 +609,26 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .purchase-progress ol {
+    min-inline-size: 0;
+    gap: 0.35rem;
+  }
+
+  .purchase-progress li {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.15rem;
+  }
+
+  .purchase-progress__short-label {
+    display: block;
+    font-size: 0.65rem;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
   }
 
   .checkout-form__actions .ui-button,
@@ -936,4 +960,140 @@
 }
 .checkout-summary__selected-shipping-description {
   font-weight: 400;
+}
+
+/* Checkout usability pass: clear sections, predictable form controls, persistent next step. */
+.checkout-form__header {
+  padding: clamp(1rem, 2vw, 1.6rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.checkout-form__header h1 {
+  line-height: 1.4;
+}
+.checkout-form__sections fieldset {
+  min-inline-size: 0;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+  border-color: color-mix(in srgb, var(--color-brand) 16%, var(--color-border));
+  box-shadow: var(--shadow-card);
+}
+.checkout-form legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--type-subheading);
+  font-weight: var(--weight-strong);
+}
+.checkout-form legend svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--color-brand);
+}
+.checkout-form__grid label {
+  gap: 0.4rem;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+.checkout-form input,
+.checkout-form textarea {
+  min-block-size: 3rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.checkout-form input:focus-visible,
+.checkout-form textarea:focus-visible,
+.checkout-form select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-color: var(--color-brand);
+}
+.checkout-form__side {
+  gap: 1rem;
+  box-shadow: var(--shadow-card);
+}
+.checkout-form__side h2 {
+  font-size: var(--type-subheading);
+}
+.checkout-form__side p svg,
+.checkout-form__assurance svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  flex: none;
+  vertical-align: middle;
+  color: var(--color-brand);
+}
+.checkout-form__assurance {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--color-border);
+}
+.checkout-form__actions {
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.checkout-form__actions button svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin-inline-start: 0.35rem;
+  vertical-align: middle;
+}
+.checkout-form__recovery {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.checkout-form__recovery > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.checkout-form__recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+@media (max-width: 48rem) {
+  .checkout-form__side {
+    order: 0;
+  }
+  .checkout-form__actions {
+    position: sticky;
+    z-index: 5;
+    inset-block-end: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--layout-gutter));
+    padding: 0.7rem var(--layout-gutter);
+    border-radius: var(--radius-card);
+    box-shadow: 0 -6px 22px rgb(16 33 31 / 9%);
+  }
+  .checkout-form__actions .ui-button {
+    min-inline-size: 0;
+  }
+}
+@media (max-width: 36rem) {
+  .checkout-form__actions .ui-button {
+    flex: 1 1 0;
+    inline-size: auto;
+    padding-inline: 0.7rem;
+  }
+  .checkout-form__actions .ui-button[type='submit'] {
+    flex: 2 1 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkout-form input,
+  .checkout-form textarea {
+    transition: none;
+  }
 }

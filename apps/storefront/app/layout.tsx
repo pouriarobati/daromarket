@@ -40,6 +40,15 @@ export default async function Layout({ children }: { children: ReactNode }) {
   };
   return (
     <html lang="fa" dir="rtl">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/IRANSansXV.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <StorefrontRum release={release} />
         <StorefrontFeaturesProvider value={features}>{children}</StorefrontFeaturesProvider>

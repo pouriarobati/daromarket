@@ -308,3 +308,38 @@
     transition: none;
   }
 }
+
+/* The compact sticky header expands its search affordance without changing document height. */
+@media (max-width: 39.99rem) {
+  .shell-search-wrap[data-mobile-expanded='true'] {
+    animation: storefront-search-surface-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .shell-search-wrap[data-mobile-expanded='true'] .shell-search {
+    animation: storefront-search-field-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: left center;
+  }
+}
+@keyframes storefront-search-surface-in {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes storefront-search-field-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.62);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-search-wrap[data-mobile-expanded='true'],
+  .shell-search-wrap[data-mobile-expanded='true'] .shell-search {
+    animation: none;
+  }
+}
