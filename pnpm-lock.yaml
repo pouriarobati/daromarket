@@ -144,9 +144,6 @@ importers:
       '@daromarket/api-contracts':
         specifier: workspace:*
         version: link:../../packages/api-contracts
-      '@fontsource-variable/vazirmatn':
-        specifier: 5.3.0
-        version: 5.3.0
       lucide-react:
         specifier: 1.52.0
         version: 1.52.0(@types/react@19.3.0)(react@19.3.0)
@@ -266,9 +263,6 @@ importers:
       '@daromarket/api-contracts':
         specifier: workspace:*
         version: link:../../packages/api-contracts
-      '@fontsource-variable/vazirmatn':
-        specifier: 5.3.0
-        version: 5.3.0
       lucide-react:
         specifier: 1.52.0
         version: 1.52.0(@types/react@19.3.0)(react@19.3.0)
@@ -482,9 +476,6 @@ packages:
 
   '@fastify/proxy-addr@5.1.0':
     resolution: {integrity: sha512-INS+6gh91cLUjB+PVHfu1UqcB76Sqtpyp7bnL+FYojhjygvOPA9ctiD/JDKsyD9Xgu4hUhCSJBPig/w7duNajw==}
-
-  '@fontsource-variable/vazirmatn@5.3.0':
-    resolution: {integrity: sha512-ZA68W8JHbMdNzzwjYHUWKB2PH22QpxNEnk0ukcXM+XiqYMV6ZWJZAKuNXcrMR2JjuIAwsfAU3KknCXPI6wXUvw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2327,8 +2318,6 @@ snapshots:
     dependencies:
       '@fastify/forwarded': 3.0.2
       ipaddr.js: 2.5.0
-
-  '@fontsource-variable/vazirmatn@5.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
