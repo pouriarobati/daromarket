@@ -45997,12 +45997,23 @@ export const document = {
             "type": "string",
             "minLength": 0,
             "maxLength": 2048
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "name",
-          "path"
+          "path",
+          "media"
         ]
       },
       "HomeCategoryView": {
@@ -46033,13 +46044,24 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "media": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "name",
           "path",
-          "parentId"
+          "parentId",
+          "media"
         ]
       },
       "HomeSectionView": {

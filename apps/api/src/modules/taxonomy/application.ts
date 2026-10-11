@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { appendEvent, audit, value, type Schemas } from '../../foundation/records.js';
 import { DomainError, requiredRow, requireVersion } from '../../foundation/domain-error.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';
+import { requireReady } from '../media/application.js';
 
 export async function structureVersion(tx: TransactionContext, lock = false): Promise<string> {
   return requiredRow(
@@ -192,8 +193,7 @@ export async function createCategory(
     const parent = await getCategory(tx, input.parentId);
     if (parent.status !== 'active') throw new DomainError('Conflict');
   }
-  if (input.mediaAssetId)
-    throw new DomainError('PolicyUnresolved', { reasonCode: 'CategoryMediaNotInSlice' });
+  if (input.mediaAssetId) await requireReady(tx, input.mediaAssetId);
   const id = randomUUID();
   const position = (
     await sql<{
@@ -202,9 +202,15 @@ export async function createCategory(
       tx,
     )
   ).rows[0]!.n;
-  await sql`insert into category(id,name,description,parent_id,position,status,sale_channel_policy,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},${input.parentId ?? null},${position},'draft',${input.saleChannelPolicy ?? 'inherit'},${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into category(id,name,description,parent_id,position,status,sale_channel_policy,media_asset_id,created_by,updated_by) values(${id},${input.name.trim()},${input.description ?? null},${input.parentId ?? null},${position},'draft',${input.saleChannelPolicy ?? 'inherit'},${input.mediaAssetId ?? null},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
+  if (input.mediaAssetId) {
+    await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+      values(${randomUUID()},${input.mediaAssetId},'category_image',${id},'category.image.active')`.execute(
+      tx,
+    );
+  }
   await sql`update taxonomy_structure set version=version+1,updated_at=now() where scope_code='public'`.execute(
     tx,
   );
@@ -226,10 +232,21 @@ export async function updateCategory(
   const before = await getCategory(tx, id);
   requireVersion(before.version, expected);
   if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
-  if (input.mediaAssetId) throw new DomainError('PolicyUnresolved');
-  await sql`update category set name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},sale_channel_policy=${input.saleChannelPolicy ?? before.saleChannelPolicy},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+  const nextMedia = input.mediaAssetId === undefined ? before.mediaAssetId : input.mediaAssetId;
+  if (nextMedia && nextMedia !== before.mediaAssetId) await requireReady(tx, nextMedia);
+  await sql`update category set media_asset_id=${nextMedia},name=${input.name?.trim() ?? before.name},description=${input.description === undefined ? before.description : input.description},sale_channel_policy=${input.saleChannelPolicy ?? before.saleChannelPolicy},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
+  if (before.mediaAssetId !== nextMedia) {
+    if (before.mediaAssetId)
+      await sql`delete from media_retention_hold where asset_id=${before.mediaAssetId} and owner_type='category_image' and owner_id=${id}`.execute(
+        tx,
+      );
+    if (nextMedia)
+      await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
+        values(${randomUUID()},${nextMedia},'category_image',${id},'category.image.active')
+        on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
+  }
   const after = await getCategory(tx, id);
   await audit(tx, actor, 'catalog.category.update', 'Category', id, Object.keys(input));
   await appendEvent(tx, actor, 'taxonomy.category.changed.v1', 'Category', id, after.version, {
@@ -540,12 +557,15 @@ export async function descendants(tx: TransactionContext, id: string): Promise<s
 }
 export async function activeBrands(
   tx: TransactionContext,
-): Promise<Array<{ id: string; name: string }>> {
+): Promise<Array<{ id: string; name: string; mediaAssetId: string | null }>> {
   const rows = (
     await sql<{
       id: string;
       name: string;
-    }>`select id,name from brand where status='active' order by name,id limit 501`.execute(tx)
+      mediaAssetId: string | null;
+    }>`select id,name,media_asset_id as "mediaAssetId" from brand where status='active' order by name,id limit 501`.execute(
+      tx,
+    )
   ).rows;
   if (rows.length > 500) throw new DomainError('ServiceUnavailable');
   return rows;
@@ -553,13 +573,16 @@ export async function activeBrands(
 
 export async function activeCategories(
   tx: TransactionContext,
-): Promise<Array<{ id: string; name: string; parentId: string | null }>> {
+): Promise<
+  Array<{ id: string; name: string; parentId: string | null; mediaAssetId: string | null }>
+> {
   const rows = (
     await sql<{
       id: string;
       name: string;
       parentId: string | null;
-    }>`select id,name,parent_id as "parentId" from category where status='active' order by position,id limit 501`.execute(
+      mediaAssetId: string | null;
+    }>`select id,name,parent_id as "parentId",media_asset_id as "mediaAssetId" from category where status='active' order by position,id limit 501`.execute(
       tx,
     )
   ).rows;

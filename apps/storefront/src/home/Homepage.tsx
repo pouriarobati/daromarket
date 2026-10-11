@@ -23,11 +23,28 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
       data-section-type={section.sectionType}
     >
       <SectionHeading section={section} />
-      <div className={single ? 'home-banners__single' : 'home-banners__list'}>
+      <div
+        className={single ? 'home-banners__single' : 'home-banners__list'}
+        {...(section.sectionType === 'mega_banner' && section.banners.length > 1
+          ? {
+              role: 'region' as const,
+              'aria-label': section.title ?? 'اسلایدر بنرهای دارومارکت',
+              tabIndex: 0,
+            }
+          : {})}
+      >
         {section.banners.map((banner, index) => {
+          // Preserve the source banner's landscape composition; product-media profiles are square.
+          const wideDerivatives = banner.media.derivatives.filter((asset) =>
+            asset.profile.startsWith('home-wide-'),
+          );
           const visual = (
             <ResponsiveMedia
-              media={banner.media}
+              media={
+                wideDerivatives.length
+                  ? { ...banner.media, derivatives: wideDerivatives }
+                  : banner.media
+              }
               primary={primary && index === 0}
               sizes={
                 single
@@ -37,9 +54,14 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
             />
           );
           const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
+          const firstWide = wideDerivatives[0];
+          const sourceAspect = firstWide
+            ? { aspectRatio: `${firstWide.width} / ${firstWide.height}` }
+            : undefined;
           return banner.targetPath ? (
             <a
               className={ratioClass}
+              style={sourceAspect}
               href={banner.targetPath}
               key={banner.id}
               data-analytics-impression="promotion_impression"
@@ -53,6 +75,7 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
           ) : (
             <div
               className={ratioClass}
+              style={sourceAspect}
               key={banner.id}
               data-analytics-impression="promotion_impression"
               data-analytics-resource-id={banner.id}
@@ -161,7 +184,16 @@ function BrandSection({ section }: { section: HomeSection }) {
             <li key={brand.id}>
               <a className="home__brand-link" href={brand.path}>
                 <span className="home__brand-monogram" aria-hidden="true">
-                  {brand.name.slice(0, 1)}
+                  {brand.media ? (
+                    <ResponsiveMedia
+                      media={brand.media}
+                      sizes="10rem"
+                      alt=""
+                      imageClassName="home__brand-image"
+                    />
+                  ) : (
+                    brand.name.slice(0, 1)
+                  )}
                 </span>
                 <span>{brand.name}</span>
               </a>
@@ -202,6 +234,14 @@ function CategorySection({ section }: { section: HomeSection }) {
           {section.categories.map((category) => (
             <li key={category.id}>
               <a className="home__category-link" href={category.path}>
+                {category.media && (
+                  <ResponsiveMedia
+                    media={category.media}
+                    sizes="6rem"
+                    alt=""
+                    imageClassName="home__category-image"
+                  />
+                )}
                 <span>{category.name}</span>
                 <span className="home__category-arrow" aria-hidden="true">
                   ←

@@ -4844,6 +4844,7 @@ export interface components {
             id: string;
             name: string;
             path: string;
+            media: components["schemas"]["MediaView"] | null;
         };
         HomeCategoryView: {
             /** Format: uuid */
@@ -4851,6 +4852,7 @@ export interface components {
             name: string;
             path: string;
             parentId: string | null;
+            media: components["schemas"]["MediaView"] | null;
         };
         HomeSectionView: {
             /** @enum {string} */

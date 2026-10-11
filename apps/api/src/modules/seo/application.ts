@@ -377,7 +377,7 @@ export async function changeSlug(
   const next = normalizeRoute(input.newPath);
   if (next.split('/')[1] !== before.normalized_path.split('/')[1])
     throw new DomainError('ValidationError');
-  await sql`update route_claim set normalized_path=${next},original_path=${input.newPath},version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(
+  await sql`update route_claim set normalized_path=${next},original_path=${input.newPath},version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
   await sql`insert into route_claim(id,namespace_id,normalized_path,original_path,kind,target_route_id,status,created_by,updated_by)

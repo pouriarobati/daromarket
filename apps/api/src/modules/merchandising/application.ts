@@ -917,8 +917,10 @@ async function validateBannerTarget(
   targetId: string | null,
 ): Promise<void> {
   if (targetMode === 'link') {
-    if (!targetPath || targetType || targetId) throw new DomainError('ValidationError');
-    validateInternalTargetPath(targetPath);
+    if (targetType || targetId) throw new DomainError('ValidationError');
+    // Some social and editorial visuals intentionally have no click destination.
+    // An omitted target must never silently navigate to the homepage.
+    if (targetPath) validateInternalTargetPath(targetPath);
     return;
   }
   if (targetMode !== 'dynamic' || !targetType || !targetId || targetPath)
@@ -2003,6 +2005,15 @@ function assertSectionShape(section: NormalizedHomeSectionWrite): void {
 
   switch (section.sectionType) {
     case 'mega_banner':
+      if (
+        counts.banners < 1 ||
+        counts.banners > HOMEPAGE_COMPOSITION_POLICY.sections.mega_banner.maxItems ||
+        !only('banners') ||
+        section.productCollectionId ||
+        section.bannerListId
+      )
+        throw new DomainError('ValidationError');
+      break;
     case 'banner':
       if (
         counts.banners !== 1 ||

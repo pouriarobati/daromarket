@@ -65,7 +65,7 @@ await test('Homepage renders only template sections and preserves API order', ()
         ...emptySection,
         sectionType: 'brand_row',
         title: 'برندهای منتخب',
-        brands: [{ id: 'brand-1', name: 'برند اول', path: '/brand/brand-1/' }],
+        brands: [{ id: 'brand-1', name: 'برند اول', path: '/brand/brand-1/', media: null }],
       },
       {
         ...emptySection,
@@ -77,6 +77,7 @@ await test('Homepage renders only template sections and preserves API order', ()
             name: 'کتگوری اول',
             path: '/product-category/category-1/',
             parentId: null,
+            media: null,
           },
         ],
       },

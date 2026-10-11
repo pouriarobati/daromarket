@@ -352,12 +352,11 @@ export function BannerAdmin({
 
               {targetMode === 'link' ? (
                 <label>
-                  لینک / مسیر مقصد
+                  لینک / مسیر مقصد (اختیاری؛ خالی = بنر بدون کلیک)
                   <input
                     name="targetPath"
                     defaultValue={current?.targetPath ?? ''}
                     placeholder="/product/example/"
-                    required
                   />
                 </label>
               ) : (
