@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ vars.DARO_CI_RUNNER == 'self-hosted' && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
