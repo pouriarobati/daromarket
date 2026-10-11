@@ -15,10 +15,14 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
     void hydrateCartState().catch(() => undefined);
   }, []);
 
-  const isCategory = currentPath === '/categories' || currentPath?.startsWith('/category/');
+  const isCategory =
+    currentPath === '/categories' ||
+    currentPath?.startsWith('/category/') ||
+    currentPath?.startsWith('/product-category/');
   const isCart = currentPath === '/cart' || currentPath?.startsWith('/checkout');
   const isBlog = currentPath === '/blog' || currentPath?.startsWith('/blog/');
-  const isAccount = currentPath === '/account' || currentPath === '/login';
+  const isAccount =
+    currentPath === '/account' || currentPath?.startsWith('/account/') || currentPath === '/login';
 
   return (
     <nav className="shell-mobile-nav" aria-label="ناوبری اصلی موبایل">

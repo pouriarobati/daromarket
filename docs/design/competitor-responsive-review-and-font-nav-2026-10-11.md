@@ -61,7 +61,17 @@ Retain user-approved RTL order: `categories → cart → brand/home → blog →
 - Lighthouse/Playwright CLS and INP smoke runs and font late-load/regression tests.
 - Production data/providers remain read-only; payment/OTP and shipping-provider simulation only in isolated test environments.
 
-## Status
+## Implementation validation, 2026-10-11
 
-**Implementation prepared on isolated GitHub branch; not a verified local release.**
-The authorized Windows desktop disconnected during implementation. No local builds, E2E or production deployment can be claimed for this change until connectivity and checks are restored. Do not merge until validation passes.
+The authorized Windows machine reconnected. Validation was performed from an isolated worktree without modifying the concurrent blog source changes.
+
+- **PASS:** Storefront 122 unit tests, Admin 19 unit tests; TypeScript typechecks and ESLint for both applications.
+- **PASS:** Admin Vite production build and Storefront Next.js 16 production build using the officially supported `--webpack` compiler.
+- **PASS:** Browser smoke on 320, 390, 430, 768, and 1440px for Home/Categories; extra mobile checks for Search, Cart and Checkout. All routes returned HTTP 200 with no captured page errors or horizontal overflow.
+- **PASS:** Browser requested only `IRANSansXV.woff2`, computed font was IRANSansXV, and Home/Category CLS was 0 in these local checks.
+- **PASS:** Mobile five-link ordering, selected-state affordances, 57px+ hit surfaces, 11 displayed directory groups, 44px+ Footer clearance, and desktop navigation.
+- **Note:** Browser Checkout accumulated about 0.094 CLS while loading cart/checkout content. This needs separate state-layout optimization; no evidence linked this shift to Vazirmatn.
+- **Environmental limitation:** Frozen-lockfile install correctly passed the lockfile/supply-chain verification but could not complete downloads because npm Registry downloads repeatedly timed out. For local verification, read-only links into an existing same-version installation were used. This linked structure is rejected by Turbopack's filesystem-root protection, so the **default Turbopack production build remains unverified**. Webpack production build succeeded; a clean dependency installation and default build on a CI/clean workspace are still required before release.
+- **Not performed:** Full purchase/payment E2E against provider sandbox and Production deployment. Providers and production data remain unchanged.
+
+The PR remains isolated until the default production build can be verified cleanly and GitHub CI completes.
