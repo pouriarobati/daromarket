@@ -1606,7 +1606,10 @@ await test(
         );
         assert.ok(publicDirectory.items.some((item) => item.id === category.id));
         assert.ok(publicDirectory.items.every((item) => item.path.startsWith('/')));
-        assert.equal(new Set(publicDirectory.items.map((item) => item.id)).size, publicDirectory.items.length);
+        assert.equal(
+          new Set(publicDirectory.items.map((item) => item.id)).size,
+          publicDirectory.items.length,
+        );
 
         const home = await ok('HomePageView', 'GET', '/api/v1/storefront/home');
         assert.deepEqual(home.sections, []);
