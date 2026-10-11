@@ -771,4 +771,14 @@
   .home-products__golden-copy {
     padding-top: 2.3rem;
   }
+  .home-banners--mega_banner .home-banner img {
+    /* Preserve the entire marketing message in the legacy mobile hero. */
+    object-fit: fill;
+  }
+  .home-products--golden .home-products__grid > li,
+  .home-products--golden .home-products__grid > .home-products__lead {
+    /* Exactly two fully visible tiles; the remaining products stay swipeable. */
+    flex: 0 0 calc((100% - 0.45rem) / 2) !important;
+    max-inline-size: calc((100% - 0.45rem) / 2);
+  }
 }
