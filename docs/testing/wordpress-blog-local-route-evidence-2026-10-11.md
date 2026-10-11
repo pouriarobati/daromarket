@@ -18,3 +18,10 @@
 - Do not merge this branch into a deployment-triggering branch until staging evidence and rollback plan are approved.
 - Imported rich HTML ArticleWrite is now explicitly rejected by the backend with `InvalidStateTransition` / `LegacyHtmlEditorRequired`. A rich HTML-aware editor is still required before staff can edit these articles; publication status operations remain separate.
 - The six originally absent WordPress og:image values use fallback media; no fabricated source SEO metadata.
+
+## Additional read-only verification (2026-10-11)
+- Confirmed the backend edit lock with `node --env-file=.local/api.env apps/api/scripts/verify-wordpress-rich-html-write-guard.mjs`: a real imported article rejects legacy block-editor updates as `InvalidStateTransition / LegacyHtmlEditorRequired`; its version and source SHA-256 remain unchanged; the database transaction is rolled back explicitly.
+- Enumerated 3,681 WordPress media records from the **loopback development database**; local S3 `HeadObject` completed for all **7,362** source/derivative objects. **Zero missing objects and zero byte-length mismatches**. This is a storage-presence and length check, not a claim of full byte-level S3 SHA verification.
+- Existing staging smoke harness passed for local-only Storefront `http://localhost:3000`, API `http://127.0.0.1:3100`, Admin `http://127.0.0.1:4173` (health, security headers, noindex, robots, sitemap). This was **not** an externally deployed staging test.
+- All repository CI jobs for the PR were still queued on the self-hosted runner at the time of review; CI success must be confirmed before making the PR ready to merge.
+- Both scripts fail closed unless `DARO_ENV=development` and database / S3 endpoints resolve to loopback hosts. They make no writes to WordPress production or any production service.
