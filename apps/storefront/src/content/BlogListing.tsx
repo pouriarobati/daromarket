@@ -19,7 +19,7 @@ export function BlogListing({
   const pageHref = (value: number) => (value === 1 ? basePath : basePath + '?page=' + value);
 
   return (
-    <main className="readings-page">
+    <div className="readings-page">
       <header className="readings-page__header">
         <p className="readings-page__eyebrow">مجله سلامت و سبک زندگی</p>
         <h1>{heading}</h1>
@@ -54,6 +54,6 @@ export function BlogListing({
           {next ? <a href={pageHref(next)}>صفحه بعد</a> : <span aria-hidden="true" />}
         </nav>
       )}
-    </main>
+    </div>
   );
 }

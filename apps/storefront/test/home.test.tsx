@@ -86,7 +86,8 @@ await test('Homepage renders only template sections and preserves API order', ()
   const html = render(home);
   assert.equal((html.match(/data-section-type=/g) ?? []).length, 2);
   assert.ok(html.indexOf('برندهای منتخب') < html.indexOf('کتگوری‌ها'));
-  assert.doesNotMatch(html, /<h1>دارومارکت<\/h1>/);
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(html, /دارومارکت؛ فروشگاه آنلاین محصولات سلامت و مراقبت شخصی/);
   assert.match(html, /href="\/brand\/brand-1\/"/);
   assert.match(html, /href="\/product-category\/category-1\/"/);
 });
@@ -94,6 +95,7 @@ await test('Homepage renders only template sections and preserves API order', ()
 await test('Homepage does not inject fallback content when no template is published', () => {
   const html = render({ evaluatedAt: '2026-09-24T12:00:00.000Z', sections: [] });
   assert.match(html, /صفحه اصلی هنوز منتشر نشده است/);
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.doesNotMatch(html, /home__category-link|home__brand-link|product-card|home-banner/);
 });
 

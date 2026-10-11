@@ -3,7 +3,7 @@
 .product-grid {
   display: grid;
   grid-template-columns: repeat(
-    auto-fit,
+    auto-fill,
     minmax(max(var(--layout-card-min), calc((100% - var(--layout-grid-gap)) / 2)), 1fr)
   );
   gap: var(--layout-grid-gap);
