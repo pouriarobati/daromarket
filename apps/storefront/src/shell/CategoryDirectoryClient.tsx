@@ -1,7 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { directoryCategories, type DirectoryCategory } from './category-directory-data.ts';
+import {
+  directoryCategories,
+  publicDirectoryCategories,
+  type DirectoryCategory,
+} from './category-directory-data.ts';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { CategoryDirectory } from './CategoryDirectory.tsx';
 
@@ -12,14 +16,22 @@ export function CategoryDirectoryClient() {
   useEffect(() => {
     const controller = new AbortController();
     const client = browserCommerceClient();
-    Promise.allSettled([
-      client.request('storefront.search.products', {
-        query: { q: '', page: 1 },
-        signal: controller.signal,
-      }),
-      client.request('storefront.home', { signal: controller.signal }),
-    ])
-      .then(([results, home]) => {
+    client
+      .request('storefront.catalog.categories', { signal: controller.signal })
+      .then(({ body }) => {
+        if (!controller.signal.aborted) setCategories(publicDirectoryCategories(body));
+      })
+      .catch(async () => {
+        if (controller.signal.aborted) return;
+        const fallback = await Promise.allSettled([
+          client.request('storefront.search.products', {
+            query: { q: '', page: 1 },
+            signal: controller.signal,
+          }),
+          client.request('storefront.home', { signal: controller.signal }),
+        ]);
+        if (controller.signal.aborted) return;
+        const [results, home] = fallback;
         if (controller.signal.aborted) return;
         if (results.status === 'rejected' && home.status === 'rejected') throw results.reason;
         setCategories(

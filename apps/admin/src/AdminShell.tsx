@@ -325,15 +325,14 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
       </a>
       <aside id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
         <div className="admin-brand">
-          <span className="admin-brand__mark" aria-hidden="true">
-            D
-          </span>
-          <span className="admin-brand__copy">
-            <span className="admin-brand__wordmark">
-              Daro<span>market</span>
-            </span>
-            <small>پنل مدیریت</small>
-          </span>
+          <img
+            className="admin-brand__approved-logo"
+            src="/brand/approved-horizontal.webp"
+            alt="دارومارکت"
+            width={920}
+            height={255}
+          />
+          <small className="admin-brand__subtitle">پنل مدیریت</small>
         </div>
 
         <nav className="admin-nav">

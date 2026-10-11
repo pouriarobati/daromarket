@@ -2484,6 +2484,10 @@ export function registerCommerce(
                 }
                 if (op === 'storefront.navigation')
                   return { body: await storefront.navigation(tx) };
+                if (op === 'storefront.catalog.categories') {
+                  reply.header('cache-control', 'public, max-age=60, stale-while-revalidate=300');
+                  return { body: await storefront.categoryDirectory(tx, security) };
+                }
                 if (op === 'storefront.content.article.list')
                   return { body: await contentWorkflow.articlePage(tx, query, security) };
                 if (op === 'storefront.content.article.get')
