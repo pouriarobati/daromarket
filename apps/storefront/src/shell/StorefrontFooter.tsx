@@ -19,13 +19,15 @@ export function StorefrontFooter() {
           <section className="shell-footer__identity">
             <div className="shell-footer__brand">
               <img
-                className="shell-footer__logo"
-                src="/brand/daromarket-logo.png"
-                width={219}
-                height={72}
-                alt="دارومارکت"
+                className="shell-footer__emblem"
+                src="/brand/daromarket-emblem.svg"
+                width={48}
+                height={48}
+                alt=""
+                aria-hidden="true"
                 loading="lazy"
               />
+              <span className="shell-footer__wordmark">دارومارکت</span>
             </div>
             <p className="shell-footer__summary">
               همراه شما برای دسترسی ساده‌تر به محصولات سلامت، مکمل و مراقبت شخصی.

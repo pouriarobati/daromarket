@@ -11,8 +11,8 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   );
   assert.match(navigation, /totalCartQuantity\(cart\)/);
   assert.match(navigation, /aria-current=/);
-  assert.match(navigation, /daromarket-mark\.png/);
-  assert.ok(existsSync('public/brand/daromarket-mark.png'));
+  assert.match(navigation, /daromarket-emblem-small\.svg/);
+  assert.ok(existsSync('public/brand/daromarket-emblem-small.svg'));
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(css, /shell-mobile-nav::before/);
   assert.match(css, /safe-area-inset-bottom/);

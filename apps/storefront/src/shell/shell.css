@@ -53,11 +53,20 @@
   text-decoration: none;
 }
 
-.shell-brand__logo {
+.shell-brand__emblem {
   display: block;
-  inline-size: clamp(7.25rem, 22vw, 9.75rem);
-  block-size: auto;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   object-fit: contain;
+}
+
+.shell-brand__wordmark {
+  color: var(--color-brand-identity);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: var(--weight-strong);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .shell-brand__mark {
@@ -558,11 +567,19 @@
   text-decoration: none;
 }
 
-.shell-footer__logo {
+.shell-footer__emblem {
   display: block;
-  inline-size: min(10rem, 100%);
-  block-size: auto;
+  inline-size: 2.85rem;
+  block-size: 2.85rem;
+  flex: none;
   object-fit: contain;
+}
+
+.shell-footer__wordmark {
+  color: var(--color-brand-identity);
+  font-size: 1.45rem;
+  font-weight: var(--weight-strong);
+  line-height: 1.25;
 }
 
 .shell-footer__trust-seal-media {

@@ -109,7 +109,7 @@
     gap: 0.2rem;
     min-block-size: auto;
     margin-block-start: -2.25rem;
-    color: var(--color-brand);
+    color: var(--color-brand-identity);
     font-size: 0.69rem;
     font-weight: var(--weight-strong);
   }
@@ -136,7 +136,7 @@
     inline-size: 0.38rem;
     block-size: 0.38rem;
     border-radius: 50%;
-    background: var(--color-brand);
+    background: var(--color-brand-identity);
   }
 
   /* Search icon in the initial header; a single full-width search bar after scroll. */
@@ -153,10 +153,16 @@
     grid-row: 1;
     justify-self: center;
     min-inline-size: 0;
+    gap: 0.3rem;
   }
 
-  .shell-brand__logo {
-    inline-size: clamp(7rem, 35vw, 8.75rem);
+  .shell-brand__emblem {
+    inline-size: 2.65rem;
+    block-size: 2.65rem;
+  }
+
+  .shell-brand__wordmark {
+    font-size: clamp(1.1rem, 4.8vw, 1.35rem);
   }
 
   .shell-header__actions {

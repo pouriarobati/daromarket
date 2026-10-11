@@ -438,6 +438,17 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   const mobileNav = page.getByRole('navigation', { name: 'ناوبری اصلی موبایل' });
   await mobileNav.waitFor();
+  await page.waitForFunction(() =>
+    ['.shell-brand__emblem', '.shell-mobile-nav__brand img'].every((selector) => {
+      const element = document.querySelector(selector);
+      return element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0;
+    }),
+  );
+  assert.equal(
+    await mobileNav.locator('img[src="/brand/daromarket-emblem-small.svg"]').count(),
+    1,
+    'mobile center button must use the optimized vector brand emblem',
+  );
   assert.deepEqual(
     await mobileNav
       .locator('a')

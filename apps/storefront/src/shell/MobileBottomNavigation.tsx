@@ -56,7 +56,13 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
         aria-label="دارومارکت، صفحه اصلی"
       >
         <span className="shell-mobile-nav__brand">
-          <img src="/brand/daromarket-mark.png" width="56" height="56" alt="" aria-hidden="true" />
+          <img
+            src="/brand/daromarket-emblem-small.svg"
+            width="56"
+            height="56"
+            alt=""
+            aria-hidden="true"
+          />
         </span>
         <span>دارومارکت</span>
         {currentPath === '/' && (
