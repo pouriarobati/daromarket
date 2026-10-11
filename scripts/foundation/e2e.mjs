@@ -499,6 +499,23 @@ try {
     path: resolve(root, 'test-results/approved-mobile-navigation.png'),
     fullPage: false,
   });
+  assert.equal(
+    await mobileNav
+      .locator('a')
+      .first()
+      .textContent()
+      .then((value) => value?.trim()),
+    'دسته‌بندی‌ها',
+  );
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const footerClearance = await page.evaluate(() => {
+    const nav = document.querySelector('.shell-mobile-nav');
+    const footerBottom = document.querySelector('.shell-footer__bottom');
+    const rect = nav.getBoundingClientRect();
+    // The edges of the SVG surface become opaque 35 / 118 of the way down.
+    return rect.top + (rect.height * 35) / 118 - footerBottom.getBoundingClientRect().bottom;
+  });
+  assert.ok(footerClearance >= 6, 'footer content must clear the opaque mobile navigation bar');
   await page.goto(storefrontOrigin + '/categories');
   await page.getByRole('heading', { name: 'دسته‌بندی محصولات' }).waitFor();
   await assertAccessibleCriticalPage(page, 'Category directory');

@@ -44,7 +44,7 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
         className="shell-mobile-nav__item"
       >
         <LayoutGrid aria-hidden="true" />
-        <span>دسته‌بندی</span>
+        <span>دسته‌بندی‌ها</span>
       </a>
       <a
         href="/cart"

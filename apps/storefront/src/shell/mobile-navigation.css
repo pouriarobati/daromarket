@@ -6,8 +6,8 @@
 
 @media (max-width: 39.99rem) {
   .storefront-shell {
-    /* Reserve enough space for the footer above the fixed navigation. */
-    padding-block-end: calc(7.125rem + env(safe-area-inset-bottom, 0px));
+    /* Reserve the actual opaque bar plus breathing room, not the center bump twice. */
+    padding-block-end: calc(5.875rem + env(safe-area-inset-bottom, 0px));
   }
 
   .shell-mobile-nav {

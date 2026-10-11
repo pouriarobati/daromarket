@@ -19,6 +19,8 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(css, /shell-mobile-nav__surface/);
   assert.doesNotMatch(css, /shell-mobile-nav::before/);
   assert.match(css, /safe-area-inset-bottom/);
+  assert.match(css, /padding-block-end: calc\(5\.875rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(navigation, /<span>دسته‌بندی‌ها<\/span>/);
 });
 
 await test('mobile search icon expands on scroll without replacing existing accessible suggestions', () => {
