@@ -45,3 +45,9 @@ This bounded work follows the multi-disciplinary Storefront/Admin UX review on 2
 - No horizontal overflow at small viewport; retain desktop multi-column grid.
 - Accessible label/focus/recovery behavior on Home Template publish controls.
 - Final verify `main` and actual provider/media behavior after controlled deployment.
+
+## Post-merge isolated runtime verification
+
+The existing local `localhost:3000` process runs a pre-merge compiled Storefront snapshot. It was left untouched to avoid interrupting other local project work. A separate built renderer was started using the project's local environment at `localhost:3010` and checked at 390px and 1440px: Homepage H1, Blog's single main landmark, and the compact single-result ProductCard were all confirmed, with no horizontal overflow.
+
+The smoke check identified an additional accessibility issue: CartPage returned a loading or error panel without its H1 while Cart data was still unresolved. The subsequent bounded follow-up extracts a shared CartHeading and renders it in loading/error as well as loaded states, without duplicating the H1 in any rendered state. SSR regression coverage and Storefront test gates are required for this follow-up.

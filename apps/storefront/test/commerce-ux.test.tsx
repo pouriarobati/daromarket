@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PurchaseProgress } from '../src/cart/PurchaseProgress.js';
+import { CartPage } from '../src/cart/CartPage.js';
 
 await test('purchase progress keeps every step name available to assistive technology', () => {
   const markup = renderToStaticMarkup(createElement(PurchaseProgress, { active: 'details' }));
@@ -13,6 +14,14 @@ await test('purchase progress keeps every step name available to assistive techn
   assert.match(markup, /اطلاعات دریافت‌کننده/);
   assert.match(markup, /ارسال و مرور سفارش/);
   assert.match(markup, /purchase-progress__label/);
+});
+
+await test('cart loading state retains the page heading and checkout progress', () => {
+  const markup = renderToStaticMarkup(createElement(CartPage));
+  assert.equal((markup.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(markup, /id="cart-heading">سبد خرید<\/h1>/);
+  assert.match(markup, /aria-label="مراحل خرید"/);
+  assert.match(markup, /در حال دریافت سبد خرید/);
 });
 
 await test('commerce controls preserve the shared 44px minimum touch-target token', () => {
