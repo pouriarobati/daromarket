@@ -11,6 +11,8 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   );
   assert.match(navigation, /useCartBadgeCount\(\)/);
   assert.match(navigation, /aria-current=/);
+  assert.match(navigation, /startsWith\('\/product-category\/'\)/);
+  assert.match(navigation, /startsWith\('\/account\/'\)/);
   assert.match(navigation, /approved-mark\.webp/);
   assert.ok(existsSync('public/brand/approved-mark.webp'));
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
@@ -19,6 +21,11 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(css, /shell-mobile-nav__surface/);
   assert.doesNotMatch(css, /shell-mobile-nav::before/);
   assert.match(css, /safe-area-inset-bottom/);
+  assert.match(
+    css,
+    /shell-mobile-nav__item:not\(\.shell-mobile-nav__home\)\[aria-current='page'\]::before/,
+  );
+  assert.match(css, /block-size: calc\(6\.5rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(css, /padding-block-end: calc\(5\.875rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(navigation, /<span>دسته‌بندی‌ها<\/span>/);
 });

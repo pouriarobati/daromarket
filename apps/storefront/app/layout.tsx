@@ -7,7 +7,6 @@ import {
 import { StorefrontRum } from '../src/analytics/StorefrontRum.tsx';
 import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
 import { operationalKillActive } from '../src/feature-flags/server.ts';
-import '@fontsource-variable/vazirmatn';
 import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
 import '../src/ui/primitives.css';

@@ -343,3 +343,164 @@
     animation: none;
   }
 }
+
+/*
+ * Mobile navigation V3: a quieter, shallower integrated bar.
+ * Keep the existing five RTL destinations and SVG notch for geometry,
+ * but reduce the floating logo's visual weight and make selection unmistakable.
+ */
+@media (max-width: 39.99rem) {
+  .shell-mobile-nav {
+    block-size: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.35rem, env(safe-area-inset-right, 0px))
+      max(0.35rem, env(safe-area-inset-left, 0px));
+  }
+
+  .shell-mobile-nav__surface {
+    filter: drop-shadow(0 -3px 10px rgb(16 55 42 / 8%));
+  }
+
+  .shell-mobile-nav__item {
+    gap: 0.27rem;
+    min-block-size: 3.55rem;
+    margin-block-start: 2rem;
+    padding: 0.32rem 0.05rem 0.18rem;
+    color: var(--color-text-secondary);
+    font-size: clamp(0.67rem, 2.8vw, 0.73rem);
+    font-weight: var(--weight-medium);
+    transition: color var(--motion-feedback) var(--ease-standard);
+  }
+
+  .shell-mobile-nav__item > svg,
+  .shell-mobile-nav__icon > svg {
+    inline-size: 1.38rem;
+    block-size: 1.38rem;
+    stroke-width: 1.9;
+  }
+
+  .shell-mobile-nav__item:not(.shell-mobile-nav__home)[aria-current='page'] {
+    color: var(--color-brand-identity);
+    font-weight: var(--weight-semibold);
+  }
+
+  .shell-mobile-nav__item:not(.shell-mobile-nav__home)[aria-current='page']::before {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    inline-size: 2.7rem;
+    block-size: 2.6rem;
+    border-radius: 0.9rem;
+    background: var(--color-trust-surface);
+    content: '';
+    pointer-events: none;
+  }
+
+  .shell-mobile-nav__badge {
+    inset-block-start: -0.38rem;
+    inset-inline-end: -0.55rem;
+    min-inline-size: 1.16rem;
+    block-size: 1.16rem;
+    font-size: 0.62rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shell-mobile-nav__home {
+    z-index: 1;
+    gap: 0.12rem;
+    min-block-size: 4.8rem;
+    margin-block-start: 0.14rem;
+    padding-block: 0;
+    color: var(--color-brand-identity);
+    font-size: 0.7rem;
+  }
+
+  .shell-mobile-nav__brand {
+    inline-size: 3.65rem;
+    block-size: 3.65rem;
+    border: 2px solid var(--color-surface);
+    background: var(--color-surface);
+    box-shadow: 0 4px 14px rgb(0 80 58 / 12%);
+  }
+
+  .shell-mobile-nav__brand img {
+    inline-size: 3.3rem;
+    block-size: 3.3rem;
+  }
+
+  .shell-mobile-nav__home[aria-current='page'] .shell-mobile-nav__brand {
+    outline: 2px solid var(--color-brand-identity);
+    outline-offset: 2px;
+  }
+
+  .shell-mobile-nav__active-dot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-mobile-nav__item {
+    transition: none;
+  }
+}
+
+/* Catalog grouping: root destinations lead each card; children remain individually crawlable. */
+.category-directory__group {
+  min-inline-size: 0;
+  align-self: start;
+  padding: 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.category-directory__group > .category-directory__group-link {
+  min-block-size: 3.5rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.8rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-trust-surface);
+  color: var(--color-brand-identity);
+}
+
+.category-directory__children {
+  display: grid;
+  gap: 0.1rem;
+  margin-block: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-directory__children > .category-directory__child {
+  min-inline-size: 0;
+  margin-inline-start: 0;
+}
+
+.category-directory__children a {
+  min-block-size: 2.75rem;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: var(--weight-regular);
+}
+
+.category-directory__children a:is(:hover, :focus-visible) {
+  background: var(--color-trust-surface);
+}
+
+@media (max-width: 39.99rem) {
+  .category-directory__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}

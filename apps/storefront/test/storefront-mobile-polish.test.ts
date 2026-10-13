@@ -120,21 +120,18 @@ await test('product cards render normalized media on one neutral square canvas',
   assert.doesNotMatch(css, /--product-media-padding/);
 });
 
-await test('storefront self-hosts IRANSansXV with Vazirmatn fallback', () => {
+await test('storefront loads only the self-hosted IRANSansXV font', () => {
   const layout = readFileSync('app/layout.tsx', 'utf8');
   const tokens = readFileSync('src/ui/tokens.css', 'utf8');
   assert.equal(existsSync('public/fonts/IRANSansXV.woff2'), true);
-  assert.equal(existsSync('public/fonts/IRANSansXV.woff'), true);
-  assert.match(layout, /@fontsource-variable\/vazirmatn/);
+  assert.doesNotMatch(layout, /@fontsource-variable\/vazirmatn/);
   assert.doesNotMatch(layout, /@fontsource-variable\/readex-pro/);
   assert.match(tokens, /@font-face[\s\S]*?font-family: 'IRANSansXV'/);
   assert.match(tokens, /url\('\/fonts\/IRANSansXV\.woff2'\)/);
   assert.match(tokens, /font-weight: 100 900/);
+  assert.doesNotMatch(tokens, /Vazirmatn|IRANSansXV\.woff'/);
   assert.doesNotMatch(tokens, /font-stretch:/);
-  assert.match(
-    tokens,
-    /--font-body: 'IRANSansXV', 'Vazirmatn Variable', Tahoma, Arial, system-ui, sans-serif/,
-  );
+  assert.match(tokens, /--font-body: 'IRANSansXV', Tahoma, Arial, system-ui, sans-serif/);
   assert.match(tokens, /--font-numeric: var\(--font-body\)/);
   assert.match(tokens, /--numeric-letter-spacing: normal/);
 });

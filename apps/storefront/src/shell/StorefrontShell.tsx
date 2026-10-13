@@ -8,13 +8,32 @@ import { MobileBottomNavigation } from './MobileBottomNavigation.tsx';
 
 function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
   return (
-    <nav className="shell-discovery-nav" aria-label="راهبری محصولات">
-      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
-        خانه
+    <nav className="shell-discovery-nav" aria-label="دسترسی سریع به محصولات و خدمات">
+      <a
+        href="/categories"
+        aria-current={
+          currentPath === '/categories' ||
+          currentPath?.startsWith('/category/') ||
+          currentPath?.startsWith('/product-category/')
+            ? 'page'
+            : undefined
+        }
+      >
+        دسته‌بندی محصولات
       </a>
       <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
-        جستجوی محصولات
+        همه محصولات
       </a>
+      <a href="/search?sort=bestSelling">پرفروش‌ترین‌ها</a>
+      <a
+        href="/blog"
+        aria-current={
+          currentPath === '/blog' || currentPath?.startsWith('/blog/') ? 'page' : undefined
+        }
+      >
+        مجله سلامت
+      </a>
+      <a href="/account#orders">پیگیری سفارش</a>
     </nav>
   );
 }
@@ -51,7 +70,12 @@ export function StorefrontShell({
 
       <header className="shell-header">
         <div className="ui-container shell-header__inner">
-          <a className="shell-brand" href="/" aria-label="دارومارکت، خانه">
+          <a
+            className="shell-brand"
+            href="/"
+            aria-label="دارومارکت، خانه"
+            aria-current={currentPath === '/' ? 'page' : undefined}
+          >
             <img
               className="shell-brand__logo"
               src="/brand/approved-horizontal.webp"
