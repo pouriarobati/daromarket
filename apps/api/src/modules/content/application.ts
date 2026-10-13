@@ -59,10 +59,10 @@ const slugReserved = new Set(['category', 'tag', 'page', 'feed', 'sitemap']);
 export function normalizeArticleSlug(value: string): string {
   const normalized = value
     .normalize('NFC')
-    .replaceAll('ÙŠ', 'ÛŒ')
-    .replaceAll('Ùƒ', 'Ú©')
-    .replace(/[Û°-Û¹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
-    .replace(/[Ù -Ù©]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace(/\u064a/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
     .toLowerCase()
     .replace(/\p{M}+/gu, '')
     .replace(/\u200c+/gu, '-')
@@ -407,6 +407,17 @@ export async function updateArticle(
     ).rows[0],
   );
   requireVersion(current.version, expected);
+  // Imported WordPress rich HTML is preserved separately from editor blocks.
+  // Refuse an ArticleWrite until a rich HTML-aware editor is available: the
+  // existing block editor would otherwise appear to save but not change the
+  // public page (or silently discard source fidelity).
+  const existingLegacy = await sql<{ present: boolean }>`
+    select exists(
+      select 1 from content_article_wordpress_legacy where article_id=${id}
+    ) present
+  `.execute(tx);
+  if (existingLegacy.rows[0]?.present)
+    throw new DomainError('InvalidStateTransition', { reasonCode: 'LegacyHtmlEditorRequired' });
   const title = input.title.trim();
   const excerpt = input.excerpt.trim();
   const reason = input.reason.trim();

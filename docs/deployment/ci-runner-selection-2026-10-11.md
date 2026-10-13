@@ -6,13 +6,13 @@ The private Daromarket GitHub repository's Foundation and Security workflows req
 
 ## Decision
 
-Default all Foundation/Security jobs to GitHub-hosted `ubuntu-24.04` so they can run without a separately registered Linux runner. Keep the original dedicated-runner choice available: set the repository **Actions variable** `DARO_CI_RUNNER` to exactly `self-hosted` to select `[self-hosted, linux, x64, daromarket]` for every job. When variable is unset or different, the runner is `ubuntu-24.04`.
+**2026-10-12 correction:** Default this *private* repository's Foundation/Security jobs to the already-registered Linux self-hosted runner `[self-hosted, linux, x64, daromarket]`. The `DaromarketCI` WSL 2 distro contains the `daromarket-wsl-ci` runner (systemd service `actions.runner.pouriarobati-daromarket.daromarket-wsl-ci`) and its Docker engine. Earlier `ubuntu-24.04` jobs failed before runner allocation (0 steps, empty runner name, ~3 seconds), including jobs on `main`; the exact hosted-allocation cause is not proven and may involve account Actions policy or billing. When the repository **Actions variable** `DARO_CI_RUNNER=hosted` is set explicitly, jobs use `ubuntu-24.04` instead. A public repository still defaults to hosted unless the variable is explicitly `self-hosted`. This selector change is isolated to the blog PR until a guarded main merge is separately authorized.
 
 The runner choice does not weaken the existing CI jobs, GitHub Actions permissions, checkout pinning, read-only checkout credentials, ephemeral local test infrastructure or release gates. Foundation still runs the full database/migration, contract, E2E and production-image validation set. Security still runs audit, Semgrep, Gitleaks, SBOM and conditional CodeQL/dependency review.
 
 ## Trade-offs and operating consequences
 
-- GitHub-hosted runners on a **private repository** consume GitHub Actions minutes and may incur costs above the account's included allowance. Monitor the Actions usage/billing setting. The optional self-hosted Linux runner trades machine maintenance for hosted minutes.
+- GitHub-hosted runners on a **private repository** consume GitHub Actions minutes and may incur costs above the account's included allowance. Self-hosted runners avoid hosted-runner minute charges but require the local Windows/WSL host to stay powered on, patched, and available. Explicit hosted opt-in requires checking the repository Actions policies and billing first.
 - Hosted runners are disposable. Each job must provision its own dependencies and Docker Compose fixtures; do not assume cross-run caches, local secrets, persisted credentials or provider access.
 - Provider/live-merchant, customer-data and production tests remain excluded. A green GitHub Actions run cannot close Class-D launch blockers by itself.
 - GitHub-hosted availability still depends on organization/repository Actions policies, billing allowance, and GitHub service health. This change fixes the **label requirement**, not every possible source of queueing.
@@ -22,5 +22,5 @@ The runner choice does not weaken the existing CI jobs, GitHub Actions permissio
 
 1. Verify the YAML and workflow expressions for each job; confirm that seven runner selectors use the same variable and there are no unsupported `runs-on` values.
 2. Push in isolation after diff/format/source checks.
-3. Confirm a **new, applicable** Foundation and Security workflow run starts on a GitHub-hosted runner and reaches final `success`; inspect the exact job and step on failure rather than assuming the queue is fixed.
+3. Confirm a **new, applicable** Foundation and Security workflow run is allocated to the self-hosted `daromarket-wsl-ci` runner and reaches final `success`; inspect the exact failed step if any. On Windows startup, initialize `DaromarketCI` so its systemd runner starts. Do not treat completed-but-failed jobs as success.
 4. Before production release, require the full workflow results and actual independent environment/readiness evidence. Until then the eight launch blockers remain open.

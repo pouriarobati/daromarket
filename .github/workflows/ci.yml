@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ vars.DARO_CI_RUNNER == 'self-hosted' && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: '1'
@@ -57,6 +57,17 @@ jobs:
             sleep 10
           done
           docker run --rm --network daromarket-foundation_default --mount type=bind,source="$PWD/.local",target=/workspace/.local,readonly daromarket-foundation-validation
-      - name: Preserve local data on teardown
+      - name: Tear down isolated CI infrastructure
         if: always()
-        run: pnpm infra:down
+        run: |
+          # Cancellation can happen before pnpm env:init creates compose.env.
+          # Never fail cleanup (or attempt to touch unknown Docker projects)
+          # when this particular run never provisioned its local fixtures.
+          if [ ! -f .local/compose.env ]; then
+            echo "No CI compose.env; infrastructure was not provisioned."
+            exit 0
+          fi
+          # Bypass pnpm during cleanup: pnpm may reinstall dependencies after
+          # a cancelled install, masking the primary failure and wasting time.
+          docker compose --env-file .local/compose.env \
+            -f infrastructure/compose.yaml down --volumes --remove-orphans

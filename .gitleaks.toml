@@ -30,3 +30,20 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 commits = ["e6633d8da374f05f79fdc6aaf3b8d101a6d5a198"]
 paths = ['''^docs/implementation/woocommerce-staging-import\.md$''']
+
+[[allowlists]]
+description = "Historical WordPress importer references an environment variable, not an embedded S3 secret"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = [
+  "f4b9e6c4715124847a0ce837e55bf5b5d030ed2c",
+  "e362f155640c947d0143921f64960f44d873f35d",
+]
+paths = ['''^apps/api/scripts/import-wordpress-blog\.mjs$''']
+
+[[allowlists]]
+description = "Historical WooCommerce migration note says authenticated snapshot; prose, not a credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["fb0229172499d98f9094c9b0b6b157afe76cab8b"]
+paths = ['''^docs/implementation/legacy-review-sales-migration\.md$''']

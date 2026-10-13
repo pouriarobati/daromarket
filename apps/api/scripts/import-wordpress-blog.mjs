@@ -136,6 +136,17 @@ function richHtml(raw) {
     allowedSchemesAppliedToAttributes: ['href', 'src', 'cite'],
     allowProtocolRelative: false,
     transformTags: {
+      // Woodmart lazy-loading stores the real image in data-src. Without this
+      // promotion, removing lazy-load attributes leaves only the lazy.svg placeholder.
+      img: (_tag, attrs) => ({
+        tagName: 'img',
+        attribs: {
+          ...attrs,
+          src: attrs['data-src'] || attrs['data-lazy-src'] || attrs.src || '',
+          // Do not keep an unvalidated srcset supplied by the legacy document.
+          srcset: '',
+        },
+      }),
       a: (tag, attrs) => ({
         tagName: 'a',
         attribs: {
@@ -163,12 +174,26 @@ function readEnv(text) {
       }),
   );
 }
-function guardLocal(env) {
-  if (env.DARO_ENV === 'production') throw new Error('Never apply to production');
-  const url = new URL(env.DARO_DB_URL ?? '');
-  if (!['127.0.0.1', 'localhost', '::1'].includes(url.hostname))
-    throw new Error('Blog apply is restricted to a local database');
-  if (!/daromarket/i.test(url.pathname)) throw new Error('Unexpected local database name');
+export function guardLocal(env) {
+  // Fail closed: an API env file may accidentally contain production S3
+  // credentials or endpoint even when the PostgreSQL URL points to localhost.
+  // WordPress import writes to BOTH PostgreSQL and S3, so guard BOTH targets.
+  if (env.DARO_ENV !== 'development') throw new Error('WordPress import requires development');
+  const loopback = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+  const database = new URL(env.DARO_DB_URL ?? '');
+  if (!['postgres:', 'postgresql:'].includes(database.protocol) || !loopback.has(database.hostname))
+    throw new Error('Blog apply is restricted to a loopback PostgreSQL database');
+  if (!/daromarket/i.test(database.pathname)) throw new Error('Unexpected local database name');
+  const storage = new URL(env.DARO_S3_ENDPOINT ?? '');
+  if (
+    storage.protocol !== 'http:' ||
+    !loopback.has(storage.hostname) ||
+    storage.username ||
+    storage.password ||
+    storage.search ||
+    storage.hash
+  )
+    throw new Error('Blog apply is restricted to loopback development S3 storage');
 }
 const dateUtc = (value) => {
   const date = new Date(value.endsWith('Z') ? value : value + 'Z');
@@ -300,27 +325,39 @@ async function mediaUpload(s3, bucket, media, snapshot, db) {
     if (!profile || !/^(webp|png|jpeg)-[0-9]{1,5}$/.test(profile))
       throw new Error('Missing compatible image derivative for ' + item.url);
     ids.set(item.url, { id, profile });
+    if (item.alias) ids.set(item.alias, { id, profile });
     if ((i + 1) % 50 === 0) console.log('Reconciled S3 assets ' + (i + 1) + '/' + media.length);
   }
   return ids;
 }
 export function remapHtml(raw, mediaIds) {
   let body = raw;
-  // Original URLs and copies are retained in the immutable WordPress evidence table.
-  // HTML can contain full/relative URLs and percent-encoded or raw Unicode filenames.
+  // Full URLs must be replaced before path-only aliases for *every* media item.
+  // Otherwise a Daromarket path match can consume the pathname of an external
+  // absolute alias before its own URL is visited, producing a foreign host +
+  // local asset path, e.g. https://example.com/__daromarket_blog_asset__/...
+  const full = [];
+  const relative = [];
   for (const [url, asset] of mediaIds) {
     const marker = '/__daromarket_blog_asset__/' + asset.id + '/1/' + asset.profile;
     const parsed = new URL(url);
-    const versions = new Set([
+    for (const variant of new Set([
       url,
-      parsed.pathname,
       decodeURI(url),
-      decodeURI(parsed.pathname),
       url.replaceAll('&', '&amp;'),
       decodeURI(url).replaceAll('&', '&amp;'),
-    ]);
-    for (const variant of versions) body = body.replaceAll(variant, marker);
+    ]))
+      full.push([variant, marker]);
+    for (const variant of new Set([parsed.pathname, decodeURI(parsed.pathname)]))
+      relative.push([variant, marker]);
   }
+  // WordPress often stores an image and filename variants like image.jpg,
+  // image-2.jpg or image-600x400.jpg. A short substring replacement would
+  // corrupt the longer URL by appending its leftover filename suffix to the
+  // internal media marker. Match the longest URL/path first within each group.
+  const longestFirst = (a, b) => b[0].length - a[0].length;
+  for (const [variant, marker] of [...full.sort(longestFirst), ...relative.sort(longestFirst)])
+    body = body.replaceAll(variant, marker);
   return richHtml(body);
 }
 function preflight(posts, seo, cats, tags, users, media) {
@@ -372,12 +409,38 @@ export async function run() {
         .catch(() => []),
     ),
   );
+  // The original snapshot stays immutable. Recovery assets are a separate,
+  // SHA-verified overlay, linked only to URLs independently confirmed in post HTML.
+  const recoveryFile = path.join(snapshot, 'media-recovery.jsonl');
+  const recovered = await fs
+    .access(recoveryFile)
+    .then(() => readLines(recoveryFile))
+    .catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+  const missing = new Set(checked.missingImages.map((item) => item.url));
+  for (const item of recovered) {
+    if (
+      !missing.has(item.url) ||
+      !item.alias ||
+      !posts.some((p) => p.id === item.sourceArticleId && p.content?.rendered?.includes(item.alias))
+    )
+      throw Error('Unverified recovery asset ' + item.url);
+    if (!item.file.startsWith('recovered-media/') || item.file.includes('..'))
+      throw Error('Unsafe recovery file path ' + item.file);
+  }
   const pre = preflight(posts, seo, categories, tags, users, media);
-  console.log(JSON.stringify({ verified: checked.ok, ...pre }, null, 2));
+  console.log(
+    JSON.stringify({ verified: checked.ok, recoveredImages: recovered.length, ...pre }, null, 2),
+  );
   if (!apply) return;
   if (pre.problems.length)
     throw Error('Source SEO and/or URL exceptions need review before --apply');
-  if (checked.missingImages.length && !process.argv.includes('--acknowledge-source-404'))
+  if (
+    checked.missingImages.some((item) => !recovered.some((r) => r.url === item.url)) &&
+    !process.argv.includes('--acknowledge-source-404')
+  )
     throw Error(
       'Found missing original source images; review manifest then pass --acknowledge-source-404 to record known source exceptions',
     );
@@ -407,7 +470,8 @@ export async function run() {
     tagMap = new Map(),
     authorMap = new Map();
   let inserted = 0,
-    skipped = 0;
+    skipped = 0,
+    repairedHtml = 0;
   try {
     await db.query('BEGIN');
     for (const item of categories)
@@ -420,7 +484,13 @@ export async function run() {
       name: 'دارومارکت',
       slug: 'daromarket-editorial',
     });
-    const mediaIds = await mediaUpload(s3, env.DARO_S3_BUCKET, media, snapshot, db);
+    const mediaIds = await mediaUpload(
+      s3,
+      env.DARO_S3_BUCKET,
+      [...media, ...recovered],
+      snapshot,
+      db,
+    );
     for (const post of posts) {
       const s = seoById.get(post.id);
       const id = uuid('article', post.id);
@@ -432,6 +502,16 @@ export async function run() {
       if (existing.rows.length) {
         if (existing.rows[0].source_sha256 !== sourceSha)
           throw Error('Source changed: ' + post.id + '; reconcile before replay');
+        if (process.argv.includes('--repair-existing-html')) {
+          const rendered = remapHtml(post.content.rendered, mediaIds);
+          if (!rendered.trim()) throw Error('Empty repaired HTML for ' + post.id);
+          const changed = await db.query(
+            `UPDATE content_article_wordpress_legacy SET public_content_html=$2
+             WHERE wordpress_id=$1 AND public_content_html IS DISTINCT FROM $2`,
+            [post.id, rendered],
+          );
+          repairedHtml += changed.rowCount ?? 0;
+        }
         skipped++;
         continue;
       }
@@ -521,6 +601,8 @@ export async function run() {
           applied: true,
           inserted,
           skipped,
+          repairedHtml,
+          recoveredImages: recovered.length,
           source: posts.length,
           destinationTotal: total,
           images: mediaIds.size,

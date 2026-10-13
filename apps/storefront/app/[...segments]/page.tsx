@@ -111,11 +111,12 @@ const load = cache(
         inStockOnly,
       };
     } catch (error) {
-      if (error instanceof CommerceError && error.status === 404) {
+      // A legacy single-segment WordPress slug can exceed commerce path validation.
+      // Only attempt blog lookup after the authoritative commerce route rejects it.
+      if (error instanceof CommerceError && (error.status === 404 || error.status === 400)) {
         await tryLegacyBlogRedirect(client, path);
         notFound();
       }
-      if (error instanceof CommerceError && error.status === 400) notFound();
       throw error;
     }
   },

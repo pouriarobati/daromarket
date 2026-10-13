@@ -190,6 +190,9 @@ export async function createHttpApp(
     genReqId: () => randomUUID(),
     requestIdHeader: false,
     bodyLimit: 256 * 1024,
+    // Percent-encoded Persian slugs can exceed Fastify's 100-byte default.
+    // Articles themselves remain bounded by the validated 180-character slug contract.
+    routerOptions: { maxParamLength: 2048 },
     requestTimeout: 10000,
     connectionTimeout: 5000,
     keepAliveTimeout: 5000,
