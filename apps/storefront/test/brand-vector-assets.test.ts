@@ -31,5 +31,14 @@ await test('Next icon and apple touch icon are derived PNG and sized correctly',
     assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);
+    if (file === 'icon.png') {
+      assert.equal(png.readUInt8(25), 6, 'favicon must use PNG RGBA with transparency');
+    }
   }
+  const layout = readFileSync('app/layout.tsx', 'utf8');
+  assert.match(layout, /icon: '\/icon\.png\?v=transparent-20261015'/);
+  const ico = readFileSync('app/favicon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1, 'favicon.ico must be a Windows icon');
+  assert.equal(ico.readUInt16LE(4), 4, 'favicon.ico includes 16/32/48/64px variants');
 });

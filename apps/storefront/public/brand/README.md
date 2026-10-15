@@ -6,15 +6,18 @@ The user-approved logo is the uploaded full-color Persian logo (green leaf/cross
 
 ## Derived public assets
 
-| Asset                      | Use                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `approved-horizontal.webp` | Header and Footer, made from original emblem and Persian wordmark crops without redrawing either |
-| `approved-mark.webp`       | Circular Mobile Bottom Navigation emblem                                                         |
-| `approved-square.webp`     | Open Graph / social brand fallback with the original vertical composition                        |
-| `app/icon.png`             | 256×256 favicon                                                                                  |
-| `app/apple-icon.png`       | 180×180 Apple touch icon                                                                         |
+| Asset                           | Use                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `approved-horizontal.webp`      | Header and Footer, made from original emblem and Persian wordmark crops without redrawing either |
+| `approved-mark.webp`            | Circular Mobile Bottom Navigation emblem                                                         |
+| `approved-square.webp`          | Open Graph / social brand fallback with the original vertical composition                        |
+| `app/icon.png`                  | 256×256 transparent RGBA Storefront favicon derived from the approved mark                       |
+| `app/favicon.ico`               | Transparent 16/32/48/64px fallback for browsers using `/favicon.ico`                            |
+| `apps/admin/public/favicon.png`  | Identical transparent 256×256 icon for Admin                                                      |
+| `apps/admin/public/favicon.ico`  | Identical transparent ICO fallback for Admin                                                     |
+| `app/apple-icon.png`            | 180×180 Apple touch icon (opaque white square retained for iOS bookmark behavior)               |
 
-Rasterization is intentional: the supplied logo is a PNG. These are resized/cropped image derivatives with the original artwork, _not_ fictional vector tracing. Source artwork is a square on white, so the derived marks are designed for light surfaces and should not be forced onto dark backgrounds without a separate approved treatment. Existing monochrome SVGs are now deprecated.
+Rasterization is intentional: the supplied logo is a PNG. These are resized/cropped image derivatives with the original artwork, _not_ fictional vector tracing. The approved source and existing Header/Footer/Mobile Nav WebP compositions still have white backgrounds and are intended for light surfaces; do not force them onto dark backgrounds without an approved treatment. **Favicons are deliberately different:** their external background was converted to transparency while preserving the white medical cross and leaf inlays, green mark and red accent. Both apps use the exact same binary favicon variants. Existing monochrome SVGs are still deprecated.
 
 ## Approved phone source
 

@@ -34,7 +34,7 @@ export const metadata = {
   title: 'دارومارکت',
   robots: { index: true, follow: true },
   metadataBase: storefrontMetadataBase(),
-  icons: { icon: '/icon.png', apple: '/apple-icon.png' },
+  icons: { icon: '/icon.png?v=transparent-20261015', apple: '/apple-icon.png' },
   openGraph: {
     siteName: 'دارومارکت',
     images: [

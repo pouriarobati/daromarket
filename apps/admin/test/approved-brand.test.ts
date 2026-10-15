@@ -13,3 +13,19 @@ await test('admin sidebar uses exactly the approved logo art, not the legacy D l
   assert.equal(file.toString('ascii', 0, 4), 'RIFF');
   assert.equal(file.toString('ascii', 8, 12), 'WEBP');
 });
+
+await test('admin favicon references the identical transparent approved mark as Storefront', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /href="\/favicon\.png"/);
+  assert.match(html, /href="\/favicon\.ico"/);
+  const png = readFileSync('public/favicon.png');
+  const storefrontPng = readFileSync('../storefront/app/icon.png');
+  assert.deepEqual(png, storefrontPng);
+  assert.equal(png.readUInt32BE(16), 256);
+  assert.equal(png.readUInt32BE(20), 256);
+  assert.equal(png.readUInt8(25), 6, 'favicon PNG must support alpha transparency');
+  const ico = readFileSync('public/favicon.ico');
+  const storefrontIco = readFileSync('../storefront/app/favicon.ico');
+  assert.deepEqual(ico, storefrontIco);
+  assert.equal(ico.readUInt16LE(2), 1);
+});
