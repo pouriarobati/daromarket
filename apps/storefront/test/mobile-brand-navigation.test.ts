@@ -16,6 +16,14 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(navigation, /approved-mark\.webp/);
   assert.ok(existsSync('public/brand/approved-mark.webp'));
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
+  // The five destinations share a fixed-height glyph row and label row.
+  // The center emblem is larger but its center must align with the other icons.
+  assert.equal((navigation.match(/className="shell-mobile-nav__icon"/g) ?? []).length, 5);
+  assert.match(css, /align-items: stretch;/);
+  assert.match(css, /grid-template-rows: 2\.5rem minmax\(1rem, auto\);/);
+  assert.match(css, /\.shell-mobile-nav__icon\s*\{[^}]*place-items: center;/s);
+  assert.match(css, /\.shell-mobile-nav__item > span:last-child\s*\{[^}]*place-items: center;/s);
+  assert.match(css, /block-size: 100%/);
   assert.doesNotMatch(navigation, /shell-mobile-nav__surface|viewBox="0 0 390 118"/);
   assert.doesNotMatch(css, /shell-mobile-nav__surface|semicircular|notch/);
   assert.doesNotMatch(css, /shell-mobile-nav::before/);

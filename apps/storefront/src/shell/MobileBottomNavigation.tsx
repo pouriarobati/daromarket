@@ -31,7 +31,9 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
         aria-current={isCategory ? 'page' : undefined}
         className="shell-mobile-nav__item"
       >
-        <LayoutGrid aria-hidden="true" />
+        <span className="shell-mobile-nav__icon">
+          <LayoutGrid aria-hidden="true" />
+        </span>
         <span>دسته‌بندی‌ها</span>
       </a>
       <a
@@ -58,13 +60,17 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
         aria-current={currentPath === '/' ? 'page' : undefined}
         aria-label="دارومارکت، صفحه اصلی"
       >
-        <span className="shell-mobile-nav__brand">
-          <img src="/brand/approved-mark.webp" width="56" height="56" alt="" aria-hidden="true" />
+        <span className="shell-mobile-nav__icon">
+          <span className="shell-mobile-nav__brand">
+            <img src="/brand/approved-mark.webp" width="56" height="56" alt="" aria-hidden="true" />
+          </span>
         </span>
         <span>دارومارکت</span>
       </a>
       <a href="/blog" aria-current={isBlog ? 'page' : undefined} className="shell-mobile-nav__item">
-        <BookOpenText aria-hidden="true" />
+        <span className="shell-mobile-nav__icon">
+          <BookOpenText aria-hidden="true" />
+        </span>
         <span>بلاگ</span>
       </a>
       <a
@@ -72,7 +78,9 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
         aria-current={isAccount ? 'page' : undefined}
         className="shell-mobile-nav__item"
       >
-        <UserRound aria-hidden="true" />
+        <span className="shell-mobile-nav__icon">
+          <UserRound aria-hidden="true" />
+        </span>
         <span>پروفایل</span>
       </a>
     </nav>

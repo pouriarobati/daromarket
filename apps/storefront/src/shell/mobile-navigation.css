@@ -16,7 +16,7 @@
     inset-block-end: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: center;
+    align-items: stretch;
     block-size: calc(4.75rem + env(safe-area-inset-bottom, 0px));
     padding-block: 0.2rem env(safe-area-inset-bottom, 0px);
     padding-inline: max(0.25rem, env(safe-area-inset-right, 0px))
@@ -28,15 +28,16 @@
 
   .shell-mobile-nav__item {
     position: relative;
-    display: flex;
+    display: grid;
     min-inline-size: 0;
     min-block-size: 44px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    block-size: 100%;
+    grid-template-rows: 2.5rem minmax(1rem, auto);
+    align-content: center;
+    justify-items: center;
     gap: 0.18rem;
     margin: 0;
-    padding: 0.15rem 0.05rem;
+    padding: 0 0.05rem;
     border-radius: var(--radius-control);
     color: var(--color-text-secondary);
     font-size: clamp(0.6rem, 2.35vw, 0.74rem);
@@ -48,11 +49,27 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .shell-mobile-nav__item > svg,
+  /* A shared slot aligns every glyph, including the larger home emblem, on one row. */
+  .shell-mobile-nav__icon {
+    position: relative;
+    display: grid;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    place-items: center;
+  }
+
   .shell-mobile-nav__icon > svg {
+    display: block;
     inline-size: 1.35rem;
     block-size: 1.35rem;
     stroke-width: 1.9;
+  }
+
+  .shell-mobile-nav__item > span:last-child {
+    display: grid;
+    min-block-size: 1rem;
+    place-items: center;
+    line-height: 1.2;
   }
 
   .shell-mobile-nav__item:is(:hover, :focus-visible, [aria-current='page']) {
@@ -70,15 +87,10 @@
     outline-offset: -2px;
   }
 
-  .shell-mobile-nav__icon {
-    position: relative;
-    display: inline-flex;
-  }
-
   .shell-mobile-nav__badge {
     position: absolute;
-    inset-block-start: -0.4rem;
-    inset-inline-end: -0.55rem;
+    inset-block-start: 0.1rem;
+    inset-inline-end: 0.05rem;
     display: grid;
     min-inline-size: 1.16rem;
     block-size: 1.16rem;
