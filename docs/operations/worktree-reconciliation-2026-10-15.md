@@ -37,3 +37,23 @@ deleting any remaining local worktree.
 4. Do not force-merge old files across incompatible domain implementations; recover independent behavior with explicit acceptance tests.
 5. Check backup file hashes and resolve any remaining worktree changes before cleanup.
 6. The safety incident involving an incorrectly interpreted Windows directory-removal command was stopped; checking the existence of core paths is **not** a proof of no collateral deletion. Any further cleanup must use an exact allowlisted path with no shell interpolation.
+
+## Verified cleanup result — 2026-10-15
+
+- The registered worktree count went from **117 to 1**: 97 dead records
+  pruned; eight previously clean worktrees removed; eleven uncommitted
+  worktrees archived and removed.
+- All **15 unregistered/orphan directories** under the old worktrees
+  directory were SHA-256 verified against copies on drive D and deleted.
+- All eleven previously uncommitted worktrees received full working-file
+  archives (excluding reinstallable dependencies, Git metadata and build
+  caches). Recovery inventory:
+  `D:\daromarket-worktree-backups\2026-10-15\wip-working-copies\manifest.json`.
+- The integration worktree used for verification was removed after its
+  commit reached `main`. The only registered worktree is the primary
+  repository checkout on `main`.
+- The older worktree patch/code archives remain **local to drive D**.
+  Superseded or unreviewed experimental code was intentionally **not**
+  force-merged into production. A later review can restore individual files.
+- No WordPress production changes, schema migrations or live payment calls
+  were made as part of this recovery/cleanup.
