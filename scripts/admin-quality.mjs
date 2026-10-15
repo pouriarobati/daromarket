@@ -19,6 +19,9 @@ const qaApiPort = '3100';
 const qaAdminPort = '4173';
 const baseUrl = 'http://localhost:' + qaAdminPort;
 const updateBaselines = process.argv.includes('--update-baselines');
+const skipVisualBaselines = process.argv.includes('--accessibility-only');
+if (updateBaselines && skipVisualBaselines)
+  throw new Error('Choose either --update-baselines or --accessibility-only');
 const baselineDir = resolve(root, 'apps/admin/test/visual-baselines');
 
 for (const workspace of [
@@ -92,6 +95,11 @@ const routes = [
   { name: 'home-template', path: '/merchandising/home-template' },
   { name: 'orders', path: '/orders' },
   { name: 'jobs', path: '/operations/jobs' },
+  { name: 'data-quality', path: '/operations/data-quality' },
+  { name: 'access', path: '/access' },
+  { name: 'shipping', path: '/shipping' },
+  { name: 'shipments', path: '/shipments' },
+  { name: 'articles', path: '/content/articles' },
 ];
 
 async function login(page) {
@@ -104,12 +112,13 @@ async function login(page) {
   await Promise.race([adminLayout.waitFor(), totpInput.waitFor()]);
   if (await totpInput.isVisible().catch(() => false)) {
     await totpInput.fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
-    const verifyPromise = page.waitForResponse(
-      (response) => response.url().includes('/api/v1/admin/identity/challenge-verifications'),
+    const verifyPromise = page.waitForResponse((response) =>
+      response.url().includes('/api/v1/admin/identity/challenge-verifications'),
     );
     await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
     const verify = await verifyPromise;
-    if (!verify.ok()) throw new Error('Admin QA login verification failed: HTTP ' + verify.status());
+    if (!verify.ok())
+      throw new Error('Admin QA login verification failed: HTTP ' + verify.status());
   }
   await adminLayout.waitFor();
 }
@@ -145,6 +154,7 @@ async function auditPage(page, routeName, viewportName) {
         control.getAttribute('aria-label'),
         labelledText,
         explicitLabel,
+        control.closest('label')?.textContent,
         control.getAttribute('title'),
         control.textContent,
         control instanceof HTMLInputElement ? control.placeholder : '',
@@ -189,16 +199,24 @@ async function runViewport(browser, viewportName, viewport) {
   });
   const page = await context.newPage();
   const runtimeErrors = [];
+  const failedAdminRequests = [];
   page.on('pageerror', (error) => runtimeErrors.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 500 && new URL(response.url()).pathname.startsWith('/api/v1/admin/'))
+      failedAdminRequests.push(response.status() + ' ' + new URL(response.url()).pathname);
+  });
 
   await login(page);
   for (const route of routes) {
     await page.goto(baseUrl + route.path, { waitUntil: 'networkidle' });
+    await page.locator('.admin-layout').waitFor();
     await auditPage(page, route.name, viewportName);
-    await screenshot(page, route.name, viewportName);
+    if (!skipVisualBaselines) await screenshot(page, route.name, viewportName);
   }
 
   if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + runtimeErrors.join(' | '));
+  if (failedAdminRequests.length)
+    throw new Error('Admin HTTP 5xx responses: ' + failedAdminRequests.join(' | '));
   await context.close();
 }
 
@@ -211,9 +229,11 @@ try {
   await runViewport(browser, 'desktop', { width: 1440, height: 900 });
   await runViewport(browser, 'mobile', { width: 390, height: 844 });
   console.log(
-    updateBaselines
-      ? 'PASS admin accessibility checks and visual baselines updated'
-      : 'PASS admin accessibility and visual regression checks',
+    skipVisualBaselines
+      ? 'PASS admin authenticated route accessibility only; visual regression NOT checked'
+      : updateBaselines
+        ? 'PASS admin accessibility checks and visual baselines updated'
+        : 'PASS admin accessibility and visual regression checks',
   );
 } finally {
   if (browser) await browser.close();

@@ -65,3 +65,15 @@ Local machine audit logs (git-ignored): `.local/audits/phase1-2026-10-15/`. Brow
 **Phase 1 remaining:** inspect the Admin dashboard visual change against the approved current Admin design, approve intentional changes with updated reference snapshots or fix confirmed regressions, then rerun full Admin quality. Continue external-provider and real-environment release acceptance in the separate eight Class-D gates.
 
 **Local evidence:** `.local/audits/phase1-2026-10-15/integration-retry.log`, `e2e-docker-retry.log`, `admin-quality-docker-retry.log`, and stored UI screenshot.
+
+## Phase 1 fix worktree — Admin Shipping and route accessibility
+
+- Fixed `shipping.listRules` SQL projection: the Tipax parcel dimensions were part of the public response type but omitted from the SELECT, leaving undefined fields and causing internal errors in Admin Shipping. The projection now reads `length_cm`, `width_cm` and `height_cm` explicitly.
+- Added database-backed rollback-only Integration coverage asserting non-null parcel dimensions and the nullable provider-specific contract. **34/34 Integration tests PASS**, including the migration validator.
+- Extended authenticated Admin QA from five to ten critical routes: added Data Quality, Access, Shipping, Shipments and Blog Articles.
+- Corrected the accessibility audit to recognize native wrapping `<label>` elements (especially capability checkboxes).
+- The Admin QA now fails on HTTP 5xx from protected Admin APIs instead of reporting AX success while background requests fail. An explicit `--accessibility-only` mode runs authenticated AX checks **without claiming visual acceptance**.
+- **Authenticated Admin accessibility-only PASS** with no captured Admin API 5xx after the Shipping query fix.
+- **Visual regression remains under design review:** the 2026-10-03 golden images predate later logo, navigation and typography decisions and the environment contains changing seeded counts; golden screenshots were intentionally not overwritten.
+
+This worktree does not contact production providers or mutate WordPress. Production sale policy, migration and launch gates remain separate.

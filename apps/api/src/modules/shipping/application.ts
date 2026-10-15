@@ -151,7 +151,9 @@ export async function listRules(
       x.product_type_id tipax_product_type_id,x.payment_type tipax_payment_type,
       x.service_type tipax_service_type,x.delivery_type tipax_delivery_type,
       x.pickup_type tipax_pickup_type,x.register_type tipax_register_type,
-      x.package_weight_g tipax_package_weight_g,x.enable_label_privacy tipax_enable_label_privacy
+      x.package_weight_g tipax_package_weight_g,
+      x.length_cm tipax_length_cm,x.width_cm tipax_width_cm,x.height_cm tipax_height_cm,
+      x.enable_label_privacy tipax_enable_label_privacy
     from shipping_rate r join shipping_zone z on z.id=r.zone_id join shipping_method m on m.id=r.method_id
       join shipping_zone_location l on l.zone_id=z.id
       left join shipping_method_tapin_config t on t.method_id=m.id
