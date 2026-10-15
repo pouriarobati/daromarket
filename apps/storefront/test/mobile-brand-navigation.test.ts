@@ -16,17 +16,14 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(navigation, /approved-mark\.webp/);
   assert.ok(existsSync('public/brand/approved-mark.webp'));
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
-  assert.match(navigation, /shell-mobile-nav__surface/);
-  assert.match(navigation, /viewBox="0 0 390 118"/);
-  assert.match(css, /shell-mobile-nav__surface/);
+  assert.doesNotMatch(navigation, /shell-mobile-nav__surface|viewBox="0 0 390 118"/);
+  assert.doesNotMatch(css, /shell-mobile-nav__surface|semicircular|notch/);
   assert.doesNotMatch(css, /shell-mobile-nav::before/);
   assert.match(css, /safe-area-inset-bottom/);
-  assert.match(
-    css,
-    /shell-mobile-nav__item:not\(\.shell-mobile-nav__home\)\[aria-current='page'\]::before/,
-  );
-  assert.match(css, /block-size: calc\(6\.5rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(css, /padding-block-end: calc\(5\.875rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /shell-mobile-nav__item\[aria-current='page'\]/);
+  assert.match(css, /min-block-size: 44px/);
+  assert.match(css, /block-size: calc\(4\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /padding-block-end: calc\(5\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(navigation, /<span>دسته‌بندی‌ها<\/span>/);
 });
 

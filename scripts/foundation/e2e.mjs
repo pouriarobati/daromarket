@@ -483,7 +483,7 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   const mobileNav = page.getByRole('navigation', { name: 'ناوبری اصلی موبایل' });
   await mobileNav.waitFor();
-  assert.equal(await mobileNav.locator('.shell-mobile-nav__surface path').count(), 1);
+  assert.equal(await mobileNav.locator('.shell-mobile-nav__surface').count(), 0);
   const mobileNavGeometry = await page.evaluate(() => {
     const nav = document.querySelector('.shell-mobile-nav');
     const badge = document.querySelector('.shell-mobile-nav__brand');
@@ -497,15 +497,51 @@ try {
         const rect = item.getBoundingClientRect();
         return rect.width >= 44 && rect.height >= 44;
       }),
-      singleIntegratedSurface: getComputedStyle(nav).backgroundColor === 'rgba(0, 0, 0, 0)',
+      flatOpaqueSurface: getComputedStyle(nav).backgroundColor !== 'rgba(0, 0, 0, 0)',
+      centerWithinBar: badgeRect.top >= navRect.top - 1,
     };
   });
   assert.deepEqual(mobileNavGeometry, {
     centered: true,
     flushBottom: true,
     targets: true,
-    singleIntegratedSurface: true,
+    flatOpaqueSurface: true,
+    centerWithinBar: true,
   });
+  for (const width of [320, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await page.evaluate(() => {
+      const nav = document.querySelector('.shell-mobile-nav');
+      const items = [...nav.querySelectorAll('a')];
+      const boxes = items.map((item) => item.getBoundingClientRect());
+      const navBox = nav.getBoundingClientRect();
+      const logoBox = nav.querySelector('.shell-mobile-nav__brand').getBoundingClientRect();
+      const action = document.querySelector('.pdp-mobile-purchase');
+      return {
+        noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+        allTargets: boxes.every((box) => box.width >= 44 && box.height >= 44),
+        allVisible: boxes.every((box) => box.left >= -1 && box.right <= window.innerWidth + 1),
+        rtlOrder: boxes.every((box, index) => index === 0 || box.right < boxes[index - 1].right),
+        noCenterRise: logoBox.top >= navBox.top - 1,
+        noPdpCollision: !action || action.getBoundingClientRect().bottom <= navBox.top - 8,
+        flushBottom: Math.abs(navBox.bottom - window.innerHeight) <= 1,
+      };
+    });
+    assert.deepEqual(
+      layout,
+      {
+        noOverflow: true,
+        allTargets: true,
+        allVisible: true,
+        rtlOrder: true,
+        noCenterRise: true,
+        noPdpCollision: true,
+        flushBottom: true,
+      },
+      'Flat mobile navigation must remain accessible without overflow at ' + width + 'px',
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() =>
     ['.shell-brand__logo', '.shell-mobile-nav__brand img'].every((selector) => {
       const element = document.querySelector(selector);
@@ -539,7 +575,7 @@ try {
       action && nav && action.getBoundingClientRect().bottom > nav.getBoundingClientRect().top - 28,
     );
   });
-  assert.equal(mobilePdpOverlap, false, 'mobile purchase action must not overlap navigation bump');
+  assert.equal(mobilePdpOverlap, false, 'mobile purchase action must not overlap navigation bar');
   await page.screenshot({
     path: resolve(root, 'test-results/approved-mobile-navigation.png'),
     fullPage: false,
@@ -557,8 +593,7 @@ try {
     const nav = document.querySelector('.shell-mobile-nav');
     const footerBottom = document.querySelector('.shell-footer__bottom');
     const rect = nav.getBoundingClientRect();
-    // The edges of the SVG surface become opaque 35 / 118 of the way down.
-    return rect.top + (rect.height * 35) / 118 - footerBottom.getBoundingClientRect().bottom;
+    return rect.top - footerBottom.getBoundingClientRect().bottom;
   });
   assert.ok(footerClearance >= 6, 'footer content must clear the opaque mobile navigation bar');
   await page.goto(storefrontOrigin + '/categories');
