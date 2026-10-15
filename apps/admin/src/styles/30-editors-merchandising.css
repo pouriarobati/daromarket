@@ -240,11 +240,18 @@
 }
 @media (max-width: 980px) {
   .admin-sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.18s ease;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.18s ease,
+      visibility 0s linear 0.18s;
   }
   .admin-layout--menu-open .admin-sidebar {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 0.18s ease;
   }
   .admin-workspace {
     margin-right: 0;

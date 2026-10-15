@@ -278,33 +278,87 @@ async function assertApprovedSidebarPosition(page, viewportName) {
           sideLeft: sidebar.left,
           sideRight: sidebar.right,
           sideWidth: sidebar.width,
-          workspaceLeft: workspace.left,
+          workspaceRight: workspace.right,
+          viewportWidth: window.innerWidth,
         }
       : null;
   });
   assert.ok(bounds, 'Admin shell and sidebar must be mounted');
   if (viewportName === 'desktop') {
-    assert.ok(Math.abs(bounds.sideLeft) <= 1, 'Admin sidebar must dock on the LEFT');
     assert.ok(
-      bounds.workspaceLeft >= bounds.sideRight - 1,
-      'Admin content must clear left sidebar',
+      Math.abs(bounds.sideRight - bounds.viewportWidth) <= 1,
+      'Admin sidebar must dock on the RIGHT per latest owner approval',
+    );
+    assert.ok(
+      bounds.workspaceRight <= bounds.sideLeft + 1,
+      'Admin content must clear right sidebar',
     );
     return;
   }
-  assert.ok(bounds.sideRight <= 1, 'Mobile sidebar must start fully offscreen to the LEFT');
+  assert.ok(
+    bounds.sideLeft >= bounds.viewportWidth - 1,
+    'Mobile sidebar must start fully offscreen to the RIGHT',
+  );
   const menu = page.locator('.admin-menu-button');
   await menu.click();
   await page.waitForFunction(
-    () => Math.abs(document.querySelector('.admin-sidebar').getBoundingClientRect().left) <= 1,
+    () =>
+      Math.abs(
+        document.querySelector('.admin-sidebar').getBoundingClientRect().right - window.innerWidth,
+      ) <= 1,
   );
   assert.equal(await page.locator('.admin-layout--menu-open').count(), 1);
-  // Click the exposed backdrop at the far right, away from the left-docked drawer.
+  assert.equal(
+    await page.evaluate(() => document.body.style.overflow),
+    'hidden',
+    'Open mobile drawer must lock background scrolling',
+  );
+  const focusedInside = await page.evaluate(() =>
+    document.querySelector('.admin-sidebar')?.contains(document.activeElement),
+  );
+  assert.equal(focusedInside, true, 'Focus enters the mobile sidebar');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector('.admin-sidebar')?.contains(document.activeElement),
+    ),
+    true,
+    'Shift+Tab must remain trapped in the mobile drawer',
+  );
+  await page.keyboard.press('Tab');
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector('.admin-sidebar')?.contains(document.activeElement),
+    ),
+    true,
+    'Tab must remain trapped in the mobile drawer',
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.admin-sidebar').getBoundingClientRect().left >=
+      window.innerWidth - 1,
+  );
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  assert.equal(await menu.evaluate((node) => node === document.activeElement), true);
+
+  await menu.click();
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector('.admin-sidebar').getBoundingClientRect().right - window.innerWidth,
+      ) <= 1,
+  );
+  // The left edge remains exposed behind the right-docked drawer.
   const viewport = page.viewportSize();
   assert.ok(viewport);
-  await page.mouse.click(viewport.width - 10, viewport.height / 2);
+  await page.mouse.click(10, viewport.height / 2);
   await page.waitForFunction(
-    () => document.querySelector('.admin-sidebar').getBoundingClientRect().right <= 1,
+    () =>
+      document.querySelector('.admin-sidebar').getBoundingClientRect().left >=
+      window.innerWidth - 1,
   );
+  assert.equal(await page.locator('.admin-layout--menu-open').count(), 0);
 }
 
 async function runViewport(browser, viewportName, viewport, targetRoutes = routes) {

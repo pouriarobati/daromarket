@@ -9,7 +9,7 @@ body {
   background:
     radial-gradient(circle at 50% -10%, rgb(103 80 255 / 19%), transparent 18rem),
     linear-gradient(180deg, var(--admin-sidebar-deep), var(--admin-sidebar));
-  box-shadow: 10px 0 35px rgb(18 23 40 / 10%);
+  box-shadow: -10px 0 35px rgb(18 23 40 / 10%);
 }
 .admin-brand {
   display: flex;

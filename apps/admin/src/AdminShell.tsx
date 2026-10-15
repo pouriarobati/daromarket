@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { GlobalAdminSearch } from './GlobalAdminSearch.js';
 import { NotificationBell } from './NotificationBell.js';
@@ -273,6 +273,8 @@ function NavSection({
 
 export function AdminShell({ children, capabilities, onLogout, failure }: ShellProps) {
   const [open, setOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const can = (code?: string) => !code || capabilities.includes(code);
   const analyticsCaps = ['catalog.product.read', 'pricing.read', 'inventory.read', 'seo.read'];
@@ -306,11 +308,41 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!open || !window.matchMedia('(max-width: 980px)').matches) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const sidebar = sidebarRef.current;
+    const navigable = () =>
+      Array.from(
+        sidebar?.querySelectorAll<HTMLElement>('a[href], summary, button:not(:disabled)') ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+    navigable()[0]?.focus();
+
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && open) setOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+      }
+      if (event.key !== 'Tab') return;
+      const items = navigable();
+      if (!items.length) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
+
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      menuButtonRef.current?.focus();
+    };
   }, [open]);
 
   async function toggleFullscreen() {
@@ -323,7 +355,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
       <a className="admin-skip-link" href="#admin-main">
         پرش به محتوای اصلی
       </a>
-      <aside id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
+      <aside ref={sidebarRef} id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
         <div className="admin-brand">
           <img
             className="admin-brand__approved-logo"
@@ -538,6 +570,7 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
         <header className="admin-topbar">
           <div className="admin-topbar__primary">
             <button
+              ref={menuButtonRef}
               className="admin-menu-button"
               type="button"
               onClick={() => setOpen((value) => !value)}
