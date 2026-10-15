@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -191,6 +192,44 @@ async function screenshot(page, routeName, viewportName) {
     throw new Error('Visual regression detected: ' + filename);
   }
 }
+async function assertApprovedSidebarPosition(page, viewportName) {
+  const bounds = await page.evaluate(() => {
+    const sidebar = document.querySelector('.admin-sidebar')?.getBoundingClientRect();
+    const workspace = document.querySelector('.admin-workspace')?.getBoundingClientRect();
+    return sidebar && workspace
+      ? {
+          sideLeft: sidebar.left,
+          sideRight: sidebar.right,
+          sideWidth: sidebar.width,
+          workspaceLeft: workspace.left,
+        }
+      : null;
+  });
+  assert.ok(bounds, 'Admin shell and sidebar must be mounted');
+  if (viewportName === 'desktop') {
+    assert.ok(Math.abs(bounds.sideLeft) <= 1, 'Admin sidebar must dock on the LEFT');
+    assert.ok(
+      bounds.workspaceLeft >= bounds.sideRight - 1,
+      'Admin content must clear left sidebar',
+    );
+    return;
+  }
+  assert.ok(bounds.sideRight <= 1, 'Mobile sidebar must start fully offscreen to the LEFT');
+  const menu = page.locator('.admin-menu-button');
+  await menu.click();
+  await page.waitForFunction(
+    () => Math.abs(document.querySelector('.admin-sidebar').getBoundingClientRect().left) <= 1,
+  );
+  assert.equal(await page.locator('.admin-layout--menu-open').count(), 1);
+  // Click the exposed backdrop at the far right, away from the left-docked drawer.
+  const viewport = page.viewportSize();
+  assert.ok(viewport);
+  await page.mouse.click(viewport.width - 10, viewport.height / 2);
+  await page.waitForFunction(
+    () => document.querySelector('.admin-sidebar').getBoundingClientRect().right <= 1,
+  );
+}
+
 async function runViewport(browser, viewportName, viewport) {
   const context = await browser.newContext({
     viewport,
@@ -207,6 +246,7 @@ async function runViewport(browser, viewportName, viewport) {
   });
 
   await login(page);
+  await assertApprovedSidebarPosition(page, viewportName);
   for (const route of routes) {
     await page.goto(baseUrl + route.path, { waitUntil: 'networkidle' });
     await page.locator('.admin-layout').waitFor();

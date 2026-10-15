@@ -7,19 +7,19 @@
   position: fixed;
   z-index: 40;
   top: 0;
-  right: 0;
+  right: auto;
   bottom: 0;
-  left: auto;
+  left: 0;
   width: var(--admin-sidebar-width);
   overflow-y: auto;
   background: var(--admin-sidebar);
   color: #eef0f7;
-  box-shadow: -3px 0 14px rgb(19 22 35 / 8%);
+  box-shadow: 3px 0 14px rgb(19 22 35 / 8%);
 }
 .admin-workspace {
   min-height: 100vh;
-  margin-right: var(--admin-sidebar-width);
-  margin-left: 0;
+  margin-right: 0;
+  margin-left: var(--admin-sidebar-width);
   background: var(--admin-canvas);
 }
 .admin-brand {
