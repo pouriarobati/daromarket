@@ -23,6 +23,7 @@ import { readTransaction, serviceActor, writeTransaction } from '../../foundatio
 import { createProduct } from '../../modules/catalog/application.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
+import { revokeCheckoutRecoveryProof } from '../../modules/checkout/application.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
 import {
   createAttempt as createPaymentAttempt,
@@ -2083,24 +2084,26 @@ await test(
         { origin: security.publicOrigin },
       );
 
+      const checkoutStartKey = randomUUID();
+      const checkoutStartPayload = {
+        cartQuoteFingerprint: addedCart.quoteFingerprint,
+        guestName: 'Integration Guest',
+        phone: '09121234567',
+        email: 'guest@example.test',
+        provinceId: '123',
+        cityId: '1230001001576',
+        addressLine1: 'خیابان تست، پلاک ۱',
+        addressLine2: null,
+        postalCode: '1234567890',
+        latitude: null,
+        longitude: null,
+      };
       const checkoutResponse = await request(
         'POST',
         '/api/v1/storefront/checkout',
-        {
-          cartQuoteFingerprint: addedCart.quoteFingerprint,
-          guestName: 'Integration Guest',
-          phone: '09121234567',
-          email: 'guest@example.test',
-          provinceId: '123',
-          cityId: '1230001001576',
-          addressLine1: 'خیابان تست، پلاک ۱',
-          addressLine2: null,
-          postalCode: '1234567890',
-          latitude: null,
-          longitude: null,
-        },
+        checkoutStartPayload,
         addedCart.version,
-        { origin: security.publicOrigin },
+        { origin: security.publicOrigin, 'idempotency-key': checkoutStartKey },
       );
       assert.equal(checkoutResponse.statusCode, 201, checkoutResponse.body);
       const abandonedCheckout = await ok(
@@ -2114,7 +2117,10 @@ await test(
         obsoleteCheckoutId,
       );
       const recoverySetCookie = String(checkoutResponse.headers['set-cookie']);
-      assert.match(recoverySetCookie, /checkout_recovery=.*Path=\/; HttpOnly; SameSite=Lax/);
+      assert.match(
+        recoverySetCookie,
+        /checkout_recovery=.*Path=\/; HttpOnly; SameSite=Lax; Max-Age=86400/,
+      );
       if (new URL(security.publicOrigin).protocol === 'https:') {
         assert.match(recoverySetCookie, /^__Host-daromarket_checkout_recovery=.*; Secure$/);
       } else {
@@ -2123,6 +2129,51 @@ await test(
       }
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
+      const recoveryStartReplay = await request(
+        'POST',
+        '/api/v1/storefront/checkout',
+        checkoutStartPayload,
+        addedCart.version,
+        { origin: security.publicOrigin, 'idempotency-key': checkoutStartKey },
+      );
+      assert.equal(recoveryStartReplay.statusCode, 201, recoveryStartReplay.body);
+      assert.equal(recoveryStartReplay.headers['idempotency-replayed'], 'true');
+      assert.equal(
+        recoveryStartReplay.json<Schemas['CheckoutAttemptView']>().id,
+        checkoutAttempt.id,
+      );
+      const recoveryCookieValue = String(recoveryStartReplay.headers['set-cookie']).split(';')[0]!;
+      assert.ok(
+        recoveryCookieValue !== recoverySetCookie.split(';')[0],
+        'Replay rotates recovery proof',
+      );
+      const missingShippingCookie = await request(
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
+        undefined,
+        undefined,
+        { cookie: '' },
+      );
+      assert.equal(missingShippingCookie.statusCode, 404, 'Shipping requires owned cart session');
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/checkout/' + randomUUID() + '/shipping-options'))
+          .statusCode,
+        404,
+        'Unknown checkout cannot reveal shipping options',
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+            undefined,
+            undefined,
+            { cookie: recoveryCookieValue + '; ' + recoveryCookieValue },
+          )
+        ).statusCode,
+        404,
+        'Duplicate recovery cookie is rejected even for an owned checkout',
+      );
       assert.equal(
         (await request('GET', '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result'))
           .statusCode,
@@ -2182,6 +2233,16 @@ await test(
       );
       const configuredShipping = shippingOptions.items.find(
         (option) => option.rateId === shippingRateId,
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
+          )
+        ).headers['cache-control'],
+        'no-store',
+        'Recipient and quote-dependent shipping must not be cached by shared intermediaries',
       );
       assert.ok(configuredShipping, 'newly configured shipping rate is available');
       assert.equal(configuredShipping.description, 'تحویل تستی با توضیح قابل مدیریت');
@@ -2255,6 +2316,48 @@ await test(
             '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
             undefined,
             undefined,
+            { cookie: recoverySetCookie.split(';')[0]! },
+          )
+        ).statusCode,
+        404,
+        'Idempotent checkout start replay must revoke its previously issued recovery proof',
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + randomUUID() + '/result',
+            undefined,
+            undefined,
+            { cookie: recoveryCookieValue },
+          )
+        ).statusCode,
+        404,
+        'Another attempt id is not authorized by this checkout proof',
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+            undefined,
+            undefined,
+            {
+              cookie:
+                recoveryCookieValue.split('=')[0] + '=' + Buffer.alloc(32, 7).toString('base64url'),
+            },
+          )
+        ).statusCode,
+        404,
+        'Invalid proof is rejected',
+      );
+      assert.equal(
+        (
+          await request(
+            'GET',
+            '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result',
+            undefined,
+            undefined,
             { cookie: '' },
           )
         ).statusCode,
@@ -2307,6 +2410,56 @@ await test(
         orderCreated.orderId,
         'A subsequent Cart must not destroy the checkout recovery capability',
       );
+
+      const storedRecovery = (
+        await sql<{ token_hash: Buffer; issued_at: Date; expires_at: Date }>`
+          select token_hash,issued_at,expires_at from checkout_recovery_proof
+          where attempt_id=${checkoutAttempt.id} and revoked_at is null
+        `.execute(db)
+      ).rows[0]!;
+      assert.equal(storedRecovery.token_hash.length, 32);
+      assert.notEqual(
+        storedRecovery.token_hash.toString('base64url'),
+        recoveryCookieValue.split('=')[1],
+        'Raw recovery proof must never be stored',
+      );
+      const resultPath = '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/result';
+      await sql`update checkout_recovery_proof
+        set issued_at=transaction_timestamp() - interval '2 seconds',
+            expires_at=transaction_timestamp() - interval '1 second'
+        where attempt_id=${checkoutAttempt.id} and revoked_at is null`.execute(db);
+      assert.equal(
+        (await request('GET', resultPath)).statusCode,
+        404,
+        'A cookie that has not yet expired in the browser must still fail after server expiry',
+      );
+      await sql`update checkout_recovery_proof
+        set issued_at=${storedRecovery.issued_at},expires_at=${storedRecovery.expires_at}
+        where attempt_id=${checkoutAttempt.id} and revoked_at is null`.execute(db);
+      assert.equal(
+        (await request('GET', resultPath)).statusCode,
+        200,
+        'Restoring the isolated test fixture allows same-browser retry',
+      );
+      const revoked = await writeTransaction(db, (tx) =>
+        revokeCheckoutRecoveryProof(
+          tx,
+          checkoutAttempt.id,
+          'integration-test',
+          'scoped-revocation',
+        ),
+      );
+      assert.equal(revoked, true);
+      assert.equal(
+        (await request('GET', resultPath)).statusCode,
+        404,
+        'Revoked recovery proof must be denied while its browser cookie remains',
+      );
+      await sql`update checkout_recovery_proof
+        set revoked_at=null,revoked_by=null,revoke_reason=null
+        where attempt_id=${checkoutAttempt.id} and revoked_by='integration-test'`.execute(db);
+      assert.equal((await request('GET', resultPath)).statusCode, 200);
+
       const freshAdd = await ok(
         'CartView',
         'POST',

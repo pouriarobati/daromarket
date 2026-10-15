@@ -46,7 +46,8 @@ Scope: Eight issues from the owner on 2026-10-15. Do not mistake a recorded task
 
 - **DM-FIX-01:** Right-docked RTL Admin sidebar and accessible right mobile drawer implemented and authenticated browser-tested in commit `2ba5e1a`. Functional shell/AX tests pass. Final page-by-page design golden review belongs to DM-FIX-02 and is still open.
 - **DM-FIX-06:** Flat five-destination bottom nav implemented locally with Chrome E2E at 320/375/390/430px and 125 storefront unit tests passing. See `docs/testing/flat-mobile-navigation-2026-10-15.md` for the code, updated tests, trade-offs and evidence. Physical safe-area and cross-page cart/checkout CTA review remain for owner visual acceptance.
-- **DM-FIX-02/03/04/05/07 and DM-SEC-08:** Still OPEN. A passing UI shell or navigation gate is **not** evidence of safe Checkout recovery/session lifetime, provider integration or Production launch readiness.
+- **DM-FIX-04/05 and DM-SEC-08 (local recovery/security slice):** Isolated new-checkout tests now confirm authorized Shipping Options (including a configured zero-cost local shipping rate), successful committed order result, missing/foreign/invalid Cookie rejection, server-side recovery-proof expiry and revocation, and no-store GET responses. See [Checkout Recovery Proof](../security/checkout-recovery-proof-2026-10-15.md). These tasks remain **OPEN for Production** until guest-access lifetime, old-cookie migration, PSP returns, incident response and provider failures are signed off. Do not reuse previously shared Curl cookies.
+- **DM-FIX-02/03/07:** Still OPEN. A passing UI shell, navigation or recovery proof gate does not establish provider integration or Production launch readiness.
 
 ## Current evidence and limitations
 

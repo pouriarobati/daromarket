@@ -8,10 +8,13 @@ import * as cart from '../cart/application.js';
 import * as pricing from '../pricing/application.js';
 import * as geo from '../geo/application.js';
 import * as checkoutPolicy from '../cart/policy.js';
-import { hash, same } from '../identity/crypto.js';
+import { hash, opaque, same } from '../identity/crypto.js';
 import { normalizeIranMobile } from '../../foundation/locale-input.js';
 
 const quoteTtlMinutes = 10;
+// Temporary bounded rollout policy: Product/Support must approve the lifetime
+// before production migration. Old stateless cookies are not accepted.
+const recoveryTtlSeconds = 24 * 60 * 60;
 const productionRecoveryCookieName = '__Host-daromarket_checkout_recovery';
 const localRecoveryCookieName = 'dm_checkout_recovery';
 
@@ -21,8 +24,8 @@ function recoveryCookieName(publicOrigin: string): string {
     : localRecoveryCookieName;
 }
 
-function recoveryDigest(key: Buffer, attemptId: string): Buffer {
-  return hash(key, 'checkout-recovery-v1', attemptId);
+function recoveryDigest(key: Buffer, token: string): Buffer {
+  return hash(key, 'checkout-recovery-v2', token);
 }
 
 function recoveryTokenFromCookie(cookieHeader: string, publicOrigin: string): string | null {
@@ -36,16 +39,55 @@ function recoveryTokenFromCookie(cookieHeader: string, publicOrigin: string): st
   return /^[A-Za-z0-9_-]{43}$/.test(matches[0]!) ? matches[0]! : null;
 }
 
-export function checkoutRecoveryCookie(
+export async function checkoutRecoveryCookie(
+  tx: TransactionContext,
   key: Buffer,
   attemptId: string,
   publicOrigin: string,
-): string {
+): Promise<string> {
+  // Rotate on an idempotent checkout.start replay: lost responses can recover
+  // while an earlier issued capability is no longer valid. Never store plaintext.
+  await sql`
+    update checkout_recovery_proof
+    set revoked_at=clock_timestamp(),revoked_by='checkout.start',revoke_reason='rotated'
+    where attempt_id=${attemptId} and revoked_at is null
+  `.execute(tx);
+  const token = opaque();
+  await sql`
+    insert into checkout_recovery_proof(id,attempt_id,token_hash,issued_at,expires_at)
+    values (
+      ${randomUUID()},${attemptId},${recoveryDigest(key, token)},
+      clock_timestamp(),clock_timestamp() + ${recoveryTtlSeconds} * interval '1 second'
+    )
+  `.execute(tx);
   const secure = new URL(publicOrigin).protocol === 'https:' ? '; Secure' : '';
-  const token = recoveryDigest(key, attemptId).toString('base64url');
   return (
-    recoveryCookieName(publicOrigin) + '=' + token + '; Path=/; HttpOnly; SameSite=Lax' + secure
+    recoveryCookieName(publicOrigin) +
+    '=' +
+    token +
+    '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' +
+    recoveryTtlSeconds +
+    secure
   );
+}
+
+// A scoped operator can revoke a single checkout's proof without rotating keys,
+// changing unrelated sessions or deleting the audit history.
+export async function revokeCheckoutRecoveryProof(
+  tx: TransactionContext,
+  attemptId: string,
+  actor: string,
+  reason: string,
+): Promise<boolean> {
+  const who = requiredText(actor, 128);
+  const why = requiredText(reason, 128);
+  const revoked = await sql<{ id: string }>`
+    update checkout_recovery_proof
+    set revoked_at=clock_timestamp(),revoked_by=${who},revoke_reason=${why}
+    where attempt_id=${attemptId} and revoked_at is null
+    returning id
+  `.execute(tx);
+  return revoked.rows.length > 0;
 }
 
 function requiredText(value: string, max: number): string {
@@ -670,8 +712,16 @@ export async function getCheckoutOrderResult(
 ): Promise<Schemas['CustomerAccountOrder']> {
   const token = recoveryTokenFromCookie(cookieHeader, publicOrigin);
   if (!token) throw new DomainError('ResourceNotFound');
-  const supplied = Buffer.from(token, 'base64url');
-  if (!same(recoveryDigest(key, attemptId), supplied)) throw new DomainError('ResourceNotFound');
+  const candidate = recoveryDigest(key, token);
+  const active = (
+    await sql<{ token_hash: Buffer }>`
+      select token_hash from checkout_recovery_proof
+      where attempt_id=${attemptId} and revoked_at is null
+        and expires_at > transaction_timestamp()
+    `.execute(tx)
+  ).rows[0];
+  if (!active || !same(Buffer.from(active.token_hash), candidate))
+    throw new DomainError('ResourceNotFound');
 
   const row = (
     await sql<{

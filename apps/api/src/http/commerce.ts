@@ -2377,7 +2377,8 @@ export function registerCommerce(
                   const started = idempotentResult.value as Schemas['CheckoutAttemptView'];
                   reply.header('set-cookie', [
                     ...(measurementSubject?.cookies ?? []),
-                    checkout.checkoutRecoveryCookie(
+                    await checkout.checkoutRecoveryCookie(
+                      tx,
                       security.key,
                       started.id,
                       security.publicOrigin,
@@ -2414,6 +2415,7 @@ export function registerCommerce(
                 browserProof,
               );
             } else if (op === 'storefront.shipping.options') {
+              reply.header('cache-control', 'no-store');
               if (!cartToken) throw new DomainError('ResourceNotFound');
               const prepared = await readTransaction(db, (tx) =>
                 shipping.prepareOptions(
@@ -2441,6 +2443,7 @@ export function registerCommerce(
                   };
                 }
                 if (op === 'storefront.checkout.result') {
+                  reply.header('cache-control', 'no-store');
                   return {
                     body: await checkout.getCheckoutOrderResult(
                       tx,

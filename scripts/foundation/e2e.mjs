@@ -596,6 +596,24 @@ try {
     return rect.top - footerBottom.getBoundingClientRect().bottom;
   });
   assert.ok(footerClearance >= 6, 'footer content must clear the opaque mobile navigation bar');
+  // Regression for the browser-facing URLs reported by the owner (including
+  // Next.js trailing slashes). 404 must come from the API's ownership guard,
+  // not a missing Next route or an unhandled proxy failure. Never replay a
+  // captured customer Cookie in this check.
+  const unknownCheckout = randomUUID();
+  for (const endpoint of ['shipping-options', 'result']) {
+    const denied = await fetch(
+      storefrontOrigin + '/api/checkout/' + unknownCheckout + '/' + endpoint + '/',
+      { redirect: 'manual' },
+    );
+    assert.equal(denied.status, 404, endpoint + ' must deny a missing session/unknown attempt');
+    assert.equal(denied.headers.get('cache-control'), 'no-store');
+    assert.match(
+      await denied.text(),
+      /ResourceNotFound/,
+      endpoint + ' must route through the API authorization guard, not Next 404',
+    );
+  }
   await page.goto(storefrontOrigin + '/categories');
   await page.getByRole('heading', { name: 'دسته‌بندی محصولات' }).waitFor();
   await assertAccessibleCriticalPage(page, 'Category directory');
