@@ -154,7 +154,7 @@ await provisionStaff(database.db, security, {
   displayName: 'Browser test operator',
   password,
   totpSeed: seed,
-  enrollmentCode: totp(seed, BigInt(Math.floor(Date.now() / 30000)) - 1n),
+  enrollmentCode: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
   roles: [],
   additionalCapabilities: [...permissions],
   grantScope: [],
@@ -253,9 +253,11 @@ try {
   assert.equal(challengeResponse.status(), 200);
   const nextAction = (await challengeResponse.json()).nextAction;
   if (nextAction === 'verify_totp') {
+    // Enrollment consumed the current counter. Use the next counter accepted by
+    // the bounded verifier so this browser login cannot replay enrollment MFA.
     await page
       .getByLabel('کد یک‌بارمصرف', { exact: true })
-      .fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+      .fill(totp(seed, BigInt(Math.floor(Date.now() / 30000)) + 1n));
     await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
   } else assert.equal(nextAction, 'complete_password_login');
   const verifyResponse = await verifyResponsePromise;
@@ -393,6 +395,49 @@ try {
   }
   await noJs.close();
   await page.goto(productUrl);
+  // Search suggestions are query-scoped: a previous response must disappear immediately
+  // on input change, not merely after the next 180ms debounce or API round-trip.
+  const suggestionEndpoint = '**/api/v1/storefront/search/suggestions**';
+  await page.route(suggestionEndpoint, async (route) => {
+    const term = new URL(route.request().url()).searchParams.get('q');
+    const oldQuery = term === 'قبلی';
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        normalizedQuery: term,
+        products: [
+          {
+            id: oldQuery
+              ? '00000000-0000-4000-8000-000000000001'
+              : '00000000-0000-4000-8000-000000000002',
+            label: oldQuery ? 'نتیجه قبلی' : 'نتیجه جدید',
+            path: oldQuery ? '/product/old-test/' : '/product/new-test/',
+          },
+        ],
+        categories: [],
+        brands: [],
+      }),
+    });
+  });
+  const searchInput = page.locator('#storefront-search');
+  await searchInput.fill('قبلی');
+  await page.getByRole('option', { name: 'نتیجه قبلی' }).waitFor();
+  await searchInput.fill('جدید');
+  assert.equal(
+    await page.getByRole('option', { name: 'نتیجه قبلی' }).count(),
+    0,
+    'Stale suggestions must vanish immediately after changing query',
+  );
+  await searchInput.press('ArrowDown');
+  assert.equal(
+    await searchInput.getAttribute('aria-activedescendant'),
+    null,
+    'Old suggestion must not remain keyboard selectable',
+  );
+  await page.getByRole('option', { name: 'نتیجه جدید' }).waitFor();
+  await searchInput.fill('');
+  await page.unroute(suggestionEndpoint);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   await assertAccessibleCriticalPage(page, 'PDP');
   const primaryProductImage = page.locator('.pdp__gallery img').first();

@@ -22,6 +22,12 @@ type Entry = Suggestion & {
   optionId: string;
 };
 
+type SuggestionRequest = {
+  query: string;
+  status: 'loading' | 'ready' | 'error';
+  data: Suggestions | null;
+};
+
 const labels: Record<SuggestionKind, string> = {
   product: 'محصولات',
   category: 'دسته‌بندی‌ها',
@@ -54,14 +60,18 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const [manuallyOpen, setManuallyOpen] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [focused, setFocused] = useState(false);
-  const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [suggestionRequest, setSuggestionRequest] = useState<SuggestionRequest | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const mobileExpanded = scrolled || manuallyOpen;
   const normalizedInput = query.trim();
   const eligible = [...normalizedInput].length >= 2;
+  // Never display results or errors returned for a previous input, even while a new
+  // request is debouncing or an aborted response settles after the input changes.
+  const currentRequest = suggestionRequest?.query === normalizedInput ? suggestionRequest : null;
+  const suggestions = currentRequest?.status === 'ready' ? currentRequest.data : null;
+  const loading = eligible && (!currentRequest || currentRequest.status === 'loading');
+  const failed = currentRequest?.status === 'error';
   const entries = useMemo(() => flattened(suggestions, listId), [listId, suggestions]);
   const open = focused && eligible;
   const active = activeIndex >= 0 ? entries[activeIndex] : undefined;
@@ -82,35 +92,27 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   }, [manuallyOpen]);
 
   useEffect(() => {
+    setActiveIndex(-1);
     if (!eligible) {
-      setSuggestions(null);
-      setLoading(false);
-      setFailed(false);
-      setActiveIndex(-1);
+      setSuggestionRequest(null);
       return;
     }
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      setLoading(true);
-      setFailed(false);
+      setSuggestionRequest({ query: normalizedInput, status: 'loading', data: null });
       browserCommerceClient()
         .request('storefront.search.suggestions', {
           query: { q: normalizedInput, limitPerKind: 4 },
           signal: controller.signal,
         })
         .then((response) => {
-          setSuggestions(response.body);
-          setActiveIndex(-1);
+          if (controller.signal.aborted) return;
+          setSuggestionRequest({ query: normalizedInput, status: 'ready', data: response.body });
         })
         .catch(() => {
           if (controller.signal.aborted) return;
-          setSuggestions(null);
-          setFailed(true);
-          setActiveIndex(-1);
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false);
+          setSuggestionRequest({ query: normalizedInput, status: 'error', data: null });
         });
     }, 180);
 

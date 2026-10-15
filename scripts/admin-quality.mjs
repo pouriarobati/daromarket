@@ -64,7 +64,7 @@ await provisionStaff(database.db, security, {
   displayName: 'Admin visual QA',
   password,
   totpSeed: seed,
-  enrollmentCode: totp(seed, BigInt(Math.floor(Date.now() / 30000)) - 1n),
+  enrollmentCode: totp(seed, BigInt(Math.floor(Date.now() / 30000))),
   roles: [],
   additionalCapabilities: [...permissions],
   grantScope: [],
@@ -112,7 +112,8 @@ async function login(page) {
   const totpInput = page.getByLabel('کد یک‌بارمصرف', { exact: true });
   await Promise.race([adminLayout.waitFor(), totpInput.waitFor()]);
   if (await totpInput.isVisible().catch(() => false)) {
-    await totpInput.fill(totp(seed, BigInt(Math.floor(Date.now() / 30000))));
+    // Enrollment used the current TOTP counter; verification must use a newer one.
+    await totpInput.fill(totp(seed, BigInt(Math.floor(Date.now() / 30000)) + 1n));
     const verifyPromise = page.waitForResponse((response) =>
       response.url().includes('/api/v1/admin/identity/challenge-verifications'),
     );
