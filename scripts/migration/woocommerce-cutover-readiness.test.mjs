@@ -1,8 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewReadiness } from './woocommerce-cutover-readiness.mjs';
+import { allCutoverBlockersCleared, reviewReadiness } from './woocommerce-cutover-readiness.mjs';
 
 const plan = { snapshotKey: 'a'.repeat(64), counts: { orders: 9253 } };
+
+test('cutover gate requires zero numeric blockers AND explicit true evidence flags', () => {
+  const clear = {
+    missingCatalogMappings: 0,
+    unapprovedLegacyStatuses: 0,
+    financialRecordsWithoutExternalEvidence: 0,
+    shippingHandoverWithoutCarrierEvidence: 0,
+    sourceFreezeEvidencePresent: true,
+    finalDeltaApproved: true,
+    verifiedPspSettlementAndRefunds: true,
+    verifiedShippingTracking: true,
+    runtimeImporterE2eComplete: true,
+    operationsSignoff: true,
+  };
+  assert.equal(allCutoverBlockersCleared(clear), true);
+  for (const key of Object.keys(clear)) {
+    assert.equal(
+      allCutoverBlockersCleared({ ...clear, [key]: typeof clear[key] === 'number' ? 1 : false }),
+      false,
+      key + ' must block cutover',
+    );
+    assert.equal(allCutoverBlockersCleared({ ...clear, [key]: undefined }), false);
+  }
+  assert.equal(allCutoverBlockersCleared({ ...clear, missingCatalogMappings: '0' }), false);
+});
 test('cutover gate refuses a production database before any reading of PII', async () => {
   const seen = [];
   const client = {

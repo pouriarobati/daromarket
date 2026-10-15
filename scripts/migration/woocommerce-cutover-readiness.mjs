@@ -9,6 +9,26 @@ function arg(name) {
   const i = process.argv.indexOf(name);
   return i < 0 ? undefined : process.argv[i + 1];
 }
+const counterGates = [
+  'missingCatalogMappings',
+  'unapprovedLegacyStatuses',
+  'financialRecordsWithoutExternalEvidence',
+  'shippingHandoverWithoutCarrierEvidence',
+];
+const evidenceGates = [
+  'sourceFreezeEvidencePresent',
+  'finalDeltaApproved',
+  'verifiedPspSettlementAndRefunds',
+  'verifiedShippingTracking',
+  'runtimeImporterE2eComplete',
+  'operationsSignoff',
+];
+export function allCutoverBlockersCleared(blockers) {
+  return (
+    counterGates.every((key) => Number.isSafeInteger(blockers[key]) && blockers[key] === 0) &&
+    evidenceGates.every((key) => blockers[key] === true)
+  );
+}
 export async function reviewReadiness(client, plan) {
   const name = (await client.query('SELECT current_database() AS db')).rows[0].db;
   assertStagingTarget(name, name);
@@ -76,12 +96,10 @@ export async function reviewReadiness(client, plan) {
     runtimeImporterE2eComplete: false,
     operationsSignoff: false,
   };
-  const ready =
-    missingCatalog === 0 &&
-    stats.custom_status_count === 0 &&
-    stats.financial_review_count === 0 &&
-    stats.fulfillment_review_count === 0 &&
-    Object.values(blockers).every((value) => value === true);
+  // Numeric blocker counters must reach zero; independently verified evidence flags must be true.
+  // A generic `every(value === true)` incorrectly rejects zero and makes eventual closure
+  // impossible even after each operational gate receives real authorization.
+  const ready = allCutoverBlockersCleared(blockers);
   return {
     mode: 'read_only_production_cutover_preflight',
     sourceSnapshotKey: plan.snapshotKey,
