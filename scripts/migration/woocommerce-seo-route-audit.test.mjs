@@ -123,3 +123,50 @@ test('route collision or missing variable source evidence fails closed', () => {
     /Duplicate active Product route/,
   );
 });
+
+test('duplicate canonical Woo paths fail closed across encoded Persian and Unicode spellings', () => {
+  const plan = {
+    snapshotKey: 'c'.repeat(64),
+    capturedAt: '2026-10-09T00:00:00Z',
+    counts: { products: 2 },
+  };
+  const products = [
+    {
+      id: 81,
+      type: 'simple',
+      permalink: 'https://daromarket.com/product/%DA%A9%D9%BE%D8%B3%D9%88%D9%84/',
+    },
+    { id: 82, type: 'simple', permalink: 'https://daromarket.com/product/کپسول/' },
+  ];
+  assert.throws(
+    () => prepareRouteAudit(plan, products, [], [], []),
+    /Multiple Woo Products share a canonical source URL/,
+  );
+});
+
+test('distinct target Products cannot silently claim the same canonical destination', () => {
+  const plan = {
+    snapshotKey: 'd'.repeat(64),
+    capturedAt: '2026-10-09T00:00:00Z',
+    counts: { products: 1 },
+  };
+  const product = {
+    id: 81,
+    type: 'simple',
+    permalink: 'https://daromarket.com/product/old/',
+  };
+  assert.throws(
+    () =>
+      prepareRouteAudit(
+        plan,
+        [product],
+        [{ code: 'LEGACY-WC-81', product_id: 'p1' }],
+        [
+          { product_id: 'p1', original_path: '/product/کپسول/' },
+          { product_id: 'p2', original_path: '/product/%DA%A9%D9%BE%D8%B3%D9%88%D9%84/' },
+        ],
+        [],
+      ),
+    /Multiple target Products share a canonical URL/,
+  );
+});

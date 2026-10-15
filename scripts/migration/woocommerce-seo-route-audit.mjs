@@ -57,9 +57,15 @@ export function prepareRouteAudit(
 ) {
   if (products.length !== plan.counts.products) throw new Error('Verified product count mismatch');
   const byProduct = new Map();
+  const byTargetPath = new Map();
   for (const row of routeRows) {
     if (byProduct.has(row.product_id)) throw new Error('Duplicate active Product route');
-    byProduct.set(row.product_id, String(row.original_path));
+    const targetPath = String(row.original_path);
+    const normalized = canonicalRoute(targetPath);
+    if (byTargetPath.has(normalized))
+      throw new Error('Multiple target Products share a canonical URL');
+    byTargetPath.set(normalized, row.product_id);
+    byProduct.set(row.product_id, targetPath);
   }
   const stable = new Map();
   for (const row of stableRows) {
@@ -83,6 +89,7 @@ export function prepareRouteAudit(
     candidateMap.set(Number(c.sourceProductId), c.candidates[0].targetProductId);
   }
   const used = new Set();
+  const sourceByCanonicalPath = new Map();
   const audit = [];
   for (const product of products) {
     const id = Number(product.id);
@@ -91,6 +98,9 @@ export function prepareRouteAudit(
     used.add(id);
     const sourcePath = publicWooPath(product.permalink);
     const sourceCanonical = canonicalRoute(sourcePath);
+    if (sourceByCanonicalPath.has(sourceCanonical))
+      throw new Error('Multiple Woo Products share a canonical source URL');
+    sourceByCanonicalPath.set(sourceCanonical, id);
     let targetProductId = null,
       targetPath = null,
       disposition;
