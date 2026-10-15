@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import {
 } from './foundation/process.mjs';
 import { runWorkspace } from './foundation/workspace.mjs';
 import { waitReady, closeChildren } from './foundation/applications.mjs';
+import { analyzeVisualDiff } from './foundation/visual-diff.mjs';
 
 assertRuntime();
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -21,9 +23,13 @@ const qaAdminPort = '4173';
 const baseUrl = 'http://localhost:' + qaAdminPort;
 const updateBaselines = process.argv.includes('--update-baselines');
 const skipVisualBaselines = process.argv.includes('--accessibility-only');
-if (updateBaselines && skipVisualBaselines)
-  throw new Error('Choose either --update-baselines or --accessibility-only');
+const visualAudit = process.argv.includes('--visual-audit');
+if ([updateBaselines, skipVisualBaselines, visualAudit].filter(Boolean).length > 1)
+  throw new Error('Choose only one visual mode at a time');
 const baselineDir = resolve(root, 'apps/admin/test/visual-baselines');
+const visualAuditDir = resolve(root, 'test-results/admin-visual-audit');
+const visualAuditResults = [];
+const requireFromApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
 
 for (const workspace of [
   'packages/api-contracts',
@@ -184,9 +190,39 @@ async function screenshot(page, routeName, viewportName) {
     await page.screenshot({ path: target, fullPage: true, animations: 'disabled' });
     return;
   }
+  const current = await page.screenshot({ fullPage: true, animations: 'disabled' });
+  if (visualAudit) {
+    // Audit every page without mutating approved golden snapshots. Keep screenshots
+    // local and untracked; failed or absent baselines remain explicit blockers.
+    await mkdir(visualAuditDir, { recursive: true });
+    await writeFile(resolve(visualAuditDir, filename), current);
+    if (!existsSync(target)) {
+      visualAuditResults.push({ filename, status: 'missing_baseline' });
+      return;
+    }
+    const sharp = requireFromApi('sharp');
+    const reference = await readFile(target);
+    const [referencePixels, currentPixels] = await Promise.all(
+      [reference, current].map((png) =>
+        sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+      ),
+    );
+    const pixels = ({ data, info }) => ({
+      width: info.width,
+      height: info.height,
+      channels: info.channels,
+      data,
+    });
+    const diagnostic = analyzeVisualDiff(pixels(referencePixels), pixels(currentPixels));
+    visualAuditResults.push({
+      filename,
+      ...diagnostic,
+      byteIdentical: Buffer.compare(reference, current) === 0,
+    });
+    return;
+  }
   if (!existsSync(target)) throw new Error('Missing visual baseline: ' + filename);
   const baseline = await readFile(target);
-  const current = await page.screenshot({ fullPage: true, animations: 'disabled' });
   if (Buffer.compare(baseline, current) !== 0) {
     await mkdir(resolve(root, 'test-results'), { recursive: true });
     await writeFile(resolve(root, 'test-results/admin-visual-' + filename), current);
@@ -269,13 +305,47 @@ try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   await runViewport(browser, 'desktop', { width: 1440, height: 900 });
   await runViewport(browser, 'mobile', { width: 390, height: 844 });
-  console.log(
-    skipVisualBaselines
-      ? 'PASS admin authenticated route accessibility only; visual regression NOT checked'
-      : updateBaselines
-        ? 'PASS admin accessibility checks and visual baselines updated'
-        : 'PASS admin accessibility and visual regression checks',
-  );
+  if (visualAudit) {
+    const failures = visualAuditResults.filter(
+      (row) => row.status !== 'pixel_match' || row.byteIdentical !== true,
+    );
+    const report = {
+      mode: 'review_only_no_baselines_mutated',
+      checked: visualAuditResults.length,
+      failed: failures.length,
+      results: visualAuditResults,
+    };
+    await writeFile(resolve(visualAuditDir, 'report.json'), JSON.stringify(report, null, 2));
+    for (const row of visualAuditResults) {
+      console.log(
+        'VISUAL ' +
+          row.filename +
+          ': ' +
+          row.status +
+          (row.changedPercent === null || row.changedPercent === undefined
+            ? ''
+            : ' (' + row.changedPercent + '% changed)'),
+      );
+    }
+    console.log(
+      'Admin visual audit: ' +
+        report.checked +
+        ' screenshots; ' +
+        report.failed +
+        ' unapproved differences.',
+    );
+    console.log('Review local report: test-results/admin-visual-audit/report.json');
+    // Report ALL mismatches, but do not weaken the release gate to a passing exit code.
+    if (failures.length) process.exitCode = 1;
+  } else {
+    console.log(
+      skipVisualBaselines
+        ? 'PASS admin authenticated route accessibility only; visual regression NOT checked'
+        : updateBaselines
+          ? 'PASS admin accessibility checks and visual baselines updated'
+          : 'PASS admin accessibility and visual regression checks',
+    );
+  }
 } finally {
   if (browser) await browser.close();
   await closeChildren(children);
