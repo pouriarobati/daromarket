@@ -533,3 +533,170 @@ textarea:hover {
   color: #bdc7d6;
   font-size: 0.72rem;
 }
+
+/* Operational tables: preserve dense tabular desktop views, but expose every
+   field and its action directly on a narrow touchscreen. No horizontal swipe
+   is required for Job triage or Product editing. */
+@media (max-width: 39.99rem) {
+  .data-table-wrap:is(.job-operations__table-wrap, .catalog-products__table-wrap) {
+    overflow-x: visible;
+    overflow-y: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) tbody {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) tbody tr {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 0.85rem;
+    background: var(--admin-surface);
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) tbody td {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border: 0;
+    border-block-end: 1px solid var(--admin-border);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products)
+    tbody
+    tr
+    td:last-child {
+    border-block-end: 0;
+  }
+
+  .data-table:is(.data-table--job-operations, .data-table--catalog-products) tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: #516077;
+    font-size: 0.76rem;
+    font-weight: 650;
+  }
+
+  .data-table--job-operations tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-table--job-operations tbody td:first-child,
+  .data-table--job-operations tbody td:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  .data-table--job-operations tbody td:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .data-table--job-operations tbody td:first-child b,
+  .data-table--job-operations tbody td:first-child small {
+    max-width: 100%;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table--job-operations tbody td:nth-child(2),
+  .data-table--job-operations tbody td:nth-child(3) {
+    flex-direction: column;
+    align-items: flex-start;
+    border-block-end: 1px solid var(--admin-border);
+  }
+
+  .data-table--job-operations tbody td:nth-child(4) {
+    direction: rtl;
+  }
+
+  .data-table--job-operations tbody td:nth-child(5) {
+    direction: rtl;
+  }
+
+  .data-table--catalog-products tbody tr {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .data-table--catalog-products tbody td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    padding-inline: 0.35rem;
+  }
+
+  .data-table--catalog-products tbody td:first-child::before {
+    display: none;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(2)::before {
+    display: none;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(4) {
+    align-items: flex-start;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(4) > b {
+    text-align: left;
+  }
+
+  .data-table--catalog-products tbody td:nth-child(4) > small {
+    display: none;
+  }
+
+  .data-table--catalog-products tbody td:last-child .table-action,
+  .data-table--job-operations tbody td:last-child .table-action {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .data-table:is(.data-table--catalog-products, .data-table--job-operations) tbody .table-empty {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}

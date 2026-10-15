@@ -172,8 +172,8 @@ export function JobOperations({ capabilities }: { capabilities: string[] }) {
       {error && <p role="alert">{error}</p>}
 
       <section className="panel-card">
-        <div className="data-table-wrap">
-          <table className="data-table">
+        <div className="data-table-wrap job-operations__table-wrap">
+          <table className="data-table data-table--job-operations">
             <thead>
               <tr>
                 <th>Consumer</th>
@@ -187,19 +187,25 @@ export function JobOperations({ capabilities }: { capabilities: string[] }) {
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td>
+                  <td data-label="Consumer">
                     <b dir="ltr">{item.consumerCode}</b>
                     <small dir="ltr">{item.id}</small>
                   </td>
-                  <td>
+                  <td data-label="وضعیت">
                     <span className={'status-badge status-badge--' + item.state}>
                       {stateLabels[item.state]}
                     </span>
                   </td>
-                  <td>{new Intl.NumberFormat('fa-IR').format(item.attempts)}</td>
-                  <td>{new Date(item.nextAttemptAt).toLocaleString('fa-IR')}</td>
-                  <td dir="ltr">{item.lastErrorCode ?? '—'}</td>
-                  <td>
+                  <td data-label="Attempt">
+                    {new Intl.NumberFormat('fa-IR').format(item.attempts)}
+                  </td>
+                  <td data-label="Next attempt">
+                    {new Date(item.nextAttemptAt).toLocaleString('fa-IR')}
+                  </td>
+                  <td dir="ltr" data-label="خطای آخر">
+                    {item.lastErrorCode ?? '—'}
+                  </td>
+                  <td data-label="عملیات">
                     {item.state === 'dead_letter' && canManage ? (
                       <button
                         type="button"

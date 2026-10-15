@@ -18,8 +18,13 @@ import { analyzeVisualDiff } from './foundation/visual-diff.mjs';
 
 assertRuntime();
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const qaApiPort = '3100';
-const qaAdminPort = '4173';
+const qaApiPort = process.env.DARO_ADMIN_QA_API_PORT ?? '3100';
+const qaAdminPort = process.env.DARO_ADMIN_QA_WEB_PORT ?? '4173';
+if (
+  ![qaApiPort, qaAdminPort].every((port) => /^\d{4,5}$/.test(port) && Number(port) <= 65535) ||
+  qaApiPort === qaAdminPort
+)
+  throw new Error('Invalid or conflicting local Admin QA ports');
 const baseUrl = 'http://localhost:' + qaAdminPort;
 const updateBaselines = process.argv.includes('--update-baselines');
 const skipVisualBaselines = process.argv.includes('--accessibility-only');
@@ -183,6 +188,41 @@ async function auditPage(page, routeName, viewportName) {
   }
 }
 
+async function assertMobileOperationalTable(page, routeName, viewportName) {
+  if (!['mobile', 'compact'].includes(viewportName) || !['jobs', 'products'].includes(routeName))
+    return;
+  const selector =
+    routeName === 'jobs' ? '.data-table--job-operations' : '.data-table--catalog-products';
+  const failures = await page.evaluate((tableSelector) => {
+    const table = document.querySelector(tableSelector);
+    if (!table) return ['mobile-operational-table-missing'];
+    if (getComputedStyle(table).display !== 'block') return ['mobile-card-layout-not-active'];
+    const rows = [...table.querySelectorAll('tbody tr')];
+    if (!rows.length) return [];
+    const bounds = (node) => node.getBoundingClientRect();
+    const candidates = [...rows[0].querySelectorAll('td')];
+    const issues = candidates.flatMap((node, index) => {
+      const box = bounds(node);
+      return box.width < 1 || box.left < -1 || box.right > window.innerWidth + 1
+        ? ['offscreen-cell-' + index]
+        : [];
+    });
+    if (table.parentElement.scrollWidth > table.parentElement.clientWidth + 2)
+      issues.push('horizontal-scroll-required');
+    if (tableSelector.includes('catalog-products')) {
+      const action = rows[0].querySelector('a.table-action');
+      if (!action || bounds(action).width < 1 || bounds(action).height < 44)
+        issues.push('product-edit-action-not-visible-or-touch-sized');
+    } else {
+      const deadLetter = [...table.querySelectorAll('button.table-action')][0];
+      if (deadLetter && (bounds(deadLetter).width < 1 || bounds(deadLetter).height < 44))
+        issues.push('job-recovery-action-not-visible-or-touch-sized');
+    }
+    return issues;
+  }, selector);
+  assert.deepEqual(failures, [], routeName + ' mobile table must expose all cells and actions');
+}
+
 async function screenshot(page, routeName, viewportName) {
   const filename = routeName + '-' + viewportName + '.png';
   const target = resolve(baselineDir, filename);
@@ -267,7 +307,7 @@ async function assertApprovedSidebarPosition(page, viewportName) {
   );
 }
 
-async function runViewport(browser, viewportName, viewport) {
+async function runViewport(browser, viewportName, viewport, targetRoutes = routes) {
   const context = await browser.newContext({
     viewport,
     locale: 'fa-IR',
@@ -284,10 +324,11 @@ async function runViewport(browser, viewportName, viewport) {
 
   await login(page);
   await assertApprovedSidebarPosition(page, viewportName);
-  for (const route of routes) {
+  for (const route of targetRoutes) {
     await page.goto(baseUrl + route.path, { waitUntil: 'networkidle' });
     await page.locator('.admin-layout').waitFor();
     await auditPage(page, route.name, viewportName);
+    await assertMobileOperationalTable(page, route.name, viewportName);
     if (!skipVisualBaselines) await screenshot(page, route.name, viewportName);
   }
 
@@ -305,6 +346,14 @@ try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   await runViewport(browser, 'desktop', { width: 1440, height: 900 });
   await runViewport(browser, 'mobile', { width: 390, height: 844 });
+  if (skipVisualBaselines) {
+    await runViewport(
+      browser,
+      'compact',
+      { width: 320, height: 740 },
+      routes.filter((route) => ['jobs', 'products'].includes(route.name)),
+    );
+  }
   if (visualAudit) {
     const failures = visualAuditResults.filter(
       (row) => row.status !== 'pixel_match' || row.byteIdentical !== true,

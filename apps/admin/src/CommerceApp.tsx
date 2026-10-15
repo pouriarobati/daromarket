@@ -1553,8 +1553,8 @@ function Catalog({
           </div>
         )}
         {products.length ? (
-          <div className="data-table-wrap">
-            <table className="data-table">
+          <div className="data-table-wrap catalog-products__table-wrap">
+            <table className="data-table data-table--catalog-products">
               <thead>
                 <tr>
                   <th>
@@ -1591,7 +1591,7 @@ function Catalog({
                     key={p.id}
                     className={selectedProducts[p.id] === p.version ? 'is-selected' : undefined}
                   >
-                    <td>
+                    <td data-label="انتخاب محصول">
                       <input
                         type="checkbox"
                         aria-label={'انتخاب ' + p.title}
@@ -1606,11 +1606,11 @@ function Catalog({
                         }
                       />
                     </td>
-                    <td>
+                    <td data-label="محصول">
                       <b>{p.title}</b>
                       <small>{p.id.slice(0, 8)}</small>
                     </td>
-                    <td>
+                    <td data-label="فعال در فروشگاه">
                       <label className="switch-control">
                         <input
                           type="checkbox"
@@ -1636,7 +1636,7 @@ function Catalog({
                         <span>{p.active ? 'فعال' : 'غیرفعال'}</span>
                       </label>
                     </td>
-                    <td>
+                    <td data-label="کانال فروش">
                       <b>
                         {p.effectiveSaleChannel === 'in_store_only'
                           ? 'فقط خرید حضوری'
@@ -1652,8 +1652,10 @@ function Catalog({
                               : 'پیش‌فرض فروشگاه'}
                       </small>
                     </td>
-                    <td>{new Date(p.updatedAt).toLocaleDateString('fa-IR')}</td>
-                    <td>
+                    <td data-label="آخرین تغییر">
+                      {new Date(p.updatedAt).toLocaleDateString('fa-IR')}
+                    </td>
+                    <td data-label="عملیات">
                       <Link className="table-action" to={'/products/' + p.id}>
                         مشاهده و ویرایش
                       </Link>
