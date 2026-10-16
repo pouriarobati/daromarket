@@ -50,7 +50,7 @@ export function foldPersianForSearch(input: string): string {
 }
 
 function foldedSearchText(column: ReturnType<typeof sql.ref>) {
-  return sql`translate(${column}, 'آأإٱيكىـًٌٍَُِّْٰ۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', 'اااایکی01234567890123456789')`;
+  return sql`translate(${column}, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789')`;
 }
 
 export async function discoveryBarrier(tx: TransactionContext): Promise<void> {
