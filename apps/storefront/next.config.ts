@@ -29,6 +29,17 @@ const config: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
         ],
       },
+      {
+        // Checkout needs first-party GPS only after the shopper taps the optional
+        // location button. Keep geolocation disabled on every other route.
+        source: '/checkout/:path*',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self), usb=()',
+          },
+        ],
+      },
     ]);
   },
 };

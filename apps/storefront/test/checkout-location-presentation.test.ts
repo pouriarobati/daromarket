@@ -41,3 +41,11 @@ await test('Geolocation requires explicit user activation, never blocks postal c
   assert.match(css, /\.checkout-form__location-status\[data-state='error'\]/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
+
+await test('Only Checkout receives first-party geolocation permission policy', () => {
+  const config = readFileSync('next.config.ts', 'utf8');
+  assert.match(config, /source: '\/:path\*'/);
+  assert.match(config, /geolocation=\(\)/);
+  assert.match(config, /source: '\/checkout\/:path\*'/);
+  assert.match(config, /geolocation=\(self\)/);
+});
