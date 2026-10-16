@@ -583,19 +583,58 @@
 @media (max-width: 39.99rem) {
   .pdp {
     gap: var(--space-5);
-    padding-block-end: calc(12rem + env(safe-area-inset-bottom, 0px));
+    /* Alongside the shell's nav reserve, keep the final content fully scrollable
+       above the purchase dock (including its error message) and mobile navigation. */
+    padding-block-end: calc(7rem + env(safe-area-inset-bottom, 0px));
   }
 
   .pdp__identity {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-2);
     padding-block-end: var(--space-3);
   }
 
+  .pdp__brand {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
   .pdp__identity h1 {
-    font-size: clamp(1.4rem, 7vw, 1.8rem);
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: clamp(1.25rem, 5vw, 1.55rem);
+    line-height: 1.6;
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+
+  .pdp__identity-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    justify-self: end;
+  }
+
+  .pdp__identity-actions .wishlist-button {
+    inline-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pdp__identity-actions .wishlist-button > span:not(.ui-visually-hidden) {
+    display: none;
   }
 
   .pdp__facts {
-    gap: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .pdp__picture img {
+    padding: 0.4rem;
   }
 
   .pdp__purchase {
@@ -625,25 +664,28 @@
   .pdp-mobile-purchase {
     position: fixed;
     z-index: var(--layer-mobile-nav);
-    right: 0;
-    bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
-    left: 0;
+    inset-inline: 0;
+    /* Dock flush to the navigation instead of leaving a see-through content gap. */
+    inset-block-end: calc(var(--mobile-nav-height, 4.75rem) + env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--layout-gutter);
+    min-block-size: 4.75rem;
+    padding: 0.6rem max(var(--layout-gutter), env(safe-area-inset-right, 0px)) 0.6rem
+      max(var(--layout-gutter), env(safe-area-inset-left, 0px));
     border-block-start: var(--border-width) solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-    box-shadow: 0 -12px 32px rgb(16 33 31 / 10%);
-    backdrop-filter: blur(16px);
+    background: var(--color-surface);
+    box-shadow: 0 -8px 18px rgb(16 33 31 / 9%);
   }
 
   .pdp-mobile-purchase > p {
     display: grid;
     min-inline-size: 0;
-    gap: 0.05rem;
+    align-content: center;
+    gap: 0.15rem;
     margin: 0;
+    line-height: 1.45;
   }
 
   .pdp-mobile-purchase > p span {
@@ -652,20 +694,49 @@
   }
 
   .pdp-mobile-purchase > p strong {
-    overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 0.92rem;
-    text-overflow: ellipsis;
+    font-family: var(--font-numeric);
+    font-size: clamp(0.8rem, 3.4vw, 0.98rem);
+    font-weight: var(--weight-strong);
+    line-height: 1.6;
+    font-variant-numeric: normal;
+    letter-spacing: normal;
+    overflow-wrap: normal;
+  }
+
+  .pdp-mobile-purchase > p strong bdi {
     white-space: nowrap;
   }
 
   .pdp-mobile-purchase .cart-action--compact {
+    min-inline-size: 0;
     margin: 0;
     padding: 0;
   }
 
+  .pdp-mobile-purchase .cart-action__stepper {
+    min-inline-size: 0;
+    grid-template-columns: minmax(2.75rem, 1fr) minmax(2rem, 1fr) minmax(2.75rem, 1fr);
+  }
+
+  .pdp-mobile-purchase .cart-action__message {
+    overflow-wrap: anywhere;
+  }
+
   .pdp-mobile-purchase .cart-action__primary {
     min-block-size: var(--control-min-block-size);
+  }
+}
+
+@media (max-width: 22rem) {
+  .pdp-mobile-purchase {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 0.4rem;
+    padding-inline: 0.65rem;
+  }
+
+  .pdp-mobile-purchase > p strong {
+    font-size: 0.78rem;
   }
 }
 

@@ -6,7 +6,9 @@
 
 @media (max-width: 39.99rem) {
   .storefront-shell {
-    padding-block-end: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    /* Single source of truth for the nav, cart continuation and PDP purchase dock. */
+    --mobile-nav-height: 4.75rem;
+    padding-block-end: calc(var(--mobile-nav-height) + 1rem + env(safe-area-inset-bottom, 0px));
   }
 
   .shell-mobile-nav {
@@ -17,7 +19,7 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
-    block-size: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    block-size: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
     padding-block: 0.2rem env(safe-area-inset-bottom, 0px);
     padding-inline: max(0.25rem, env(safe-area-inset-right, 0px))
       max(0.25rem, env(safe-area-inset-left, 0px));

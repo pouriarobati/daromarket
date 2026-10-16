@@ -26,7 +26,11 @@ await test('basket stays above the navigation without blocking sheets or purchas
   const css = readFileSync('src/shell/mobile-sticky-basket.css', 'utf8');
   const source = readFileSync('src/shell/MobileStickyBasket.tsx', 'utf8');
   assert.match(css, /z-index: calc\(var\(--layer-mobile-nav\) - 1\)/);
-  assert.match(css, /inset-block-end: calc\(4\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.ok(
+    css.includes(
+      'inset-block-end: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))',
+    ),
+  );
   assert.match(css, /storefront-shell:has\(> \.shell-mobile-basket\)/);
   assert.match(css, /min-block-size: 44px/);
   for (const page of ['cart', 'checkout', 'account', 'login', 'blog', 'product']) {

@@ -30,8 +30,15 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /shell-mobile-nav__item\[aria-current='page'\]/);
   assert.match(css, /min-block-size: 44px/);
-  assert.match(css, /block-size: calc\(4\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(css, /padding-block-end: calc\(5\.75rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /--mobile-nav-height: 4\.75rem/);
+  assert.ok(
+    css.includes('block-size: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))'),
+  );
+  assert.ok(
+    css.includes(
+      'padding-block-end: calc(var(--mobile-nav-height) + 1rem + env(safe-area-inset-bottom, 0px))',
+    ),
+  );
   assert.match(navigation, /<span>دسته‌بندی‌ها<\/span>/);
 });
 
