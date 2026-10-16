@@ -34,3 +34,22 @@ The built-in `pnpm local:preview:publish` and `pnpm local:preview:deploy` were a
 ## Limits
 
 This audit is a safety triage, **not** an implementation, merge or sign-off on Tipax, the enrichment scripts, WooCommerce data, shipping providers or real Production readiness. Do not modify public `daromarket.com` or external provider credentials. Re-audit Git/worktrees if `main` moves before follow-up.
+
+## Completed safe retirement — 2026-10-16
+
+**Completed:** The four historical worktrees identified as dirty above have now been archived and removed from the worktree registry. This was **not** a replay or merge of their uncommitted source files. The current canonical Tipax client tests include an additional parcel-dimension validation case not present in the obsolete client test; the legacy migration `0060_tapin_tipax_runtime` overlaps the existing `0060_sale_channel_policy` and `0061_tapin_tipax_service` chain. Current Product Presentation enrichment owns source-backed matching, evidence and current migration; the old untracked taxonomy script performs inferred bulk writes and was not run.
+
+Before removal, the operator checked no active processes were executing from these four paths, confirmed every worktree HEAD is ancestral to `main`, stored a **binary Git patch** for all tracked/staged modifications and all untracked file bytes, saved a manifest containing file SHA-256 hashes, then verified archive CRC/digests against the still-existing source files. Only after all four archives had passed verification were the recorded changes retired and the clean worktrees removed without force flags. Original branch tips were deleted using `git branch -d`. The worktrees were not merged because their outstanding source changes were obsolete, potentially unsafe or superseded.
+
+Archives (retained on D:, outside Git; do not upload to public GitHub):
+
+| Retired worktree | Validated archive | SHA-256 prefix |
+| --- | --- | --- |
+| `footer-enamad-treatment` | `footer-enamad-treatment.zip` | `8963431ed40de15d` |
+| `product-presentation-enrichment` | `product-presentation-enrichment.zip` | `ce7e1e6017022408` |
+| `product-presentation-taxonomy` | `product-presentation-taxonomy.zip` | `8089312e461bcd4d` |
+| `remaining-sweep-1007` | `remaining-sweep-1007.zip` | `17c8ed5bf70f8056` |
+
+**Archive root:** `D:\Daromarket\archives\worktree-reconciliation-20261016`. Each ZIP holds `manifest.json`, `patches/combined.diff`, `patches/staged.diff`, `patches/unstaged.diff` and original untracked files; corresponding `.sha256` files record the full archive digest. To review, verify the archive digest with `Get-FileHash`, inspect `manifest.json`, and restore selected files to a **new feature branch from the latest main**, never directly to current migrations or Production.
+
+**Not removed:** `D:\Daromarket\main`, registry worktree, live release, the previous release used for rollback, other historical releases and the old detached preview with its custom runtime launcher. A newly present `shipping-provider-guards-20261016` worktree contained three outstanding files and remains untouched: treat it as concurrent in-progress work, not a cleanup target. The above archival steps do not establish Shipping/Payment provider acceptance or Production launch readiness.
