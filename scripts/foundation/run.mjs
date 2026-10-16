@@ -46,6 +46,7 @@ async function main() {
         'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
         'scripts/foundation/ci-teardown.test.mjs',
         'scripts/foundation/git-workflow.test.mjs',
+        'scripts/foundation/local-preview-policy.test.mjs',
       ]);
     return;
   }
