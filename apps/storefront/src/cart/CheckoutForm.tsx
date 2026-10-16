@@ -9,7 +9,18 @@ import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart, refreshCartState } from './state.ts';
 import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
-import { ArrowLeft, MapPin, ShieldCheck, Truck, UserRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Info,
+  LoaderCircle,
+  LocateFixed,
+  MapPin,
+  MapPinned,
+  ShieldCheck,
+  Truck,
+  UserRound,
+} from 'lucide-react';
 
 type S = components['schemas'];
 
@@ -56,6 +67,9 @@ export function CheckoutForm() {
     null,
   );
   const [locationMessage, setLocationMessage] = useState('');
+  const [locationState, setLocationState] = useState<'idle' | 'loading' | 'success' | 'error'>(
+    'idle',
+  );
   const belowMinimum =
     cart !== undefined && BigInt(cart.subtotalIrr) < BigInt(cart.minimumOrderSubtotalIrr);
 
@@ -75,19 +89,29 @@ export function CheckoutForm() {
 
   function captureDeliveryLocation() {
     if (!navigator.geolocation) {
+      setLocationState('error');
       setLocationMessage('مرورگر شما امکان دریافت موقعیت مکانی را ندارد.');
       return;
     }
-    setLocationMessage('در حال دریافت موقعیت…');
+    setLocationState('loading');
+    setLocationMessage('در حال دریافت موقعیت دستگاه…');
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setCoordinates({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
-        setLocationMessage('موقعیت این آدرس برای سرویس‌هایی مثل تیپاکس ثبت شد.');
+        setLocationState('success');
+        setLocationMessage('موقعیت فعلی ثبت شد. مطمئن شوید با نشانی تحویل یکسان است.');
       },
-      () => setLocationMessage('دریافت موقعیت انجام نشد؛ می‌توانید بدون آن ادامه دهید.'),
+      () => {
+        setLocationState('error');
+        setLocationMessage(
+          coordinates
+            ? 'دریافت موقعیت جدید انجام نشد؛ موقعیت ثبت‌شده قبلی حفظ شد.'
+            : 'موقعیت دریافت نشد. می‌توانید بدون ثبت موقعیت ادامه دهید.',
+        );
+      },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
     );
   }
@@ -292,21 +316,65 @@ export function CheckoutForm() {
                 />
               </label>
             </div>
-            <div className="checkout-form__location">
+            <section
+              className="checkout-form__location"
+              aria-labelledby="checkout-location-heading"
+            >
+              <div className="checkout-form__location-intro">
+                <span className="checkout-form__location-symbol">
+                  <MapPinned aria-hidden="true" />
+                </span>
+                <div className="checkout-form__location-copy">
+                  <div className="checkout-form__location-title">
+                    <strong id="checkout-location-heading">موقعیت مکانی تحویل</strong>
+                    <span>اختیاری</span>
+                  </div>
+                  <p id="checkout-location-description">
+                    اگر اکنون در محل تحویل هستید، موقعیت دستگاه را برای سرویس‌هایی مانند تیپاکس ثبت
+                    کنید.
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
-                className="button"
+                className="ui-button ui-button--secondary checkout-form__location-action"
                 onClick={captureDeliveryLocation}
-                disabled={busy || cart.issues.length > 0 || belowMinimum}
+                disabled={
+                  busy || cart.issues.length > 0 || belowMinimum || locationState === 'loading'
+                }
+                aria-busy={locationState === 'loading'}
+                aria-describedby="checkout-location-description"
               >
-                {coordinates ? 'به‌روزرسانی موقعیت آدرس' : 'ثبت موقعیت این آدرس برای تیپاکس'}
+                {locationState === 'loading' ? (
+                  <LoaderCircle className="checkout-form__location-spinner" aria-hidden="true" />
+                ) : coordinates ? (
+                  <CheckCircle2 aria-hidden="true" />
+                ) : (
+                  <LocateFixed aria-hidden="true" />
+                )}
+                <span>
+                  {locationState === 'loading'
+                    ? 'در حال دریافت موقعیت…'
+                    : coordinates
+                      ? 'به‌روزرسانی موقعیت'
+                      : 'ثبت موقعیت فعلی'}
+                </span>
               </button>
-              <small>
-                فقط اگر آدرس تحویل همین موقعیت است استفاده کنید. بدون ثبت موقعیت، روش‌های دیگری مثل
-                پست همچنان قابل استفاده‌اند.
-              </small>
-              {locationMessage && <p role="status">{locationMessage}</p>}
-            </div>
+              <p className="checkout-form__location-note">
+                <Info aria-hidden="true" />
+                ثبت موقعیت برای ارسال با پست الزامی نیست.
+              </p>
+              {locationMessage && (
+                <p
+                  className="checkout-form__location-status"
+                  data-state={locationState}
+                  role="status"
+                >
+                  {locationState === 'success' && <CheckCircle2 aria-hidden="true" />}
+                  {locationMessage}
+                </p>
+              )}
+            </section>
           </fieldset>
         </div>
 
