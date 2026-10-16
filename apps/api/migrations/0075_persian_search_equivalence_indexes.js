@@ -5,16 +5,16 @@ import { sql } from 'kysely';
 export async function up(db) {
   await sql.raw(`
     create index if not exists search_document_fa_folded_vector_idx
-      on search_document using gin (to_tsvector('simple', translate(terms_alternate, 'آأإٱيكىـًٌٍَُِّْٰ۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', 'اااایکی01234567890123456789')))
+      on search_document using gin (to_tsvector('simple', translate(terms_alternate, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789')))
       where resource_kind='product' and visible;
     create index if not exists search_document_fa_folded_title_idx
-      on search_document ((translate(title_normalized, 'آأإٱيكىـًٌٍَُِّْٰ۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', 'اااایکی01234567890123456789')) text_pattern_ops)
+      on search_document ((translate(title_normalized, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789')) text_pattern_ops)
       where resource_kind='product' and visible;
     create index if not exists category_fa_folded_name_prefix_idx
-      on category ((lower(translate(name, 'آأإٱيكىـًٌٍَُِّْٰ۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', 'اااایکی01234567890123456789'))) text_pattern_ops)
+      on category ((lower(translate(name, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789'))) text_pattern_ops)
       where status='active';
     create index if not exists brand_fa_folded_name_prefix_idx
-      on brand ((lower(translate(name, 'آأإٱيكىـًٌٍَُِّْٰ۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', 'اااایکی01234567890123456789'))) text_pattern_ops)
+      on brand ((lower(translate(name, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789'))) text_pattern_ops)
       where status='active';
   `).execute(db);
 }
