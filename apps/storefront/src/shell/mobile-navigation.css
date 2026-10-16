@@ -164,6 +164,10 @@
   }
 
   .shell-search-wrap {
+    /* Remove the desktop grid-row: 2: absolute grid children otherwise anchor
+       against the implicit second row and overlap content below the header. */
+    grid-row: auto;
+    grid-column: auto;
     position: absolute;
     z-index: 4;
     inset-block-start: 50%;
@@ -210,6 +214,8 @@
     position: absolute;
     inset: 0;
     display: grid;
+    /* Search action on the right in RTL, as in the approved reference. */
+    grid-template-columns: 3.05rem minmax(0, 1fr);
     inline-size: 100%;
     block-size: 100%;
     border: 0;
@@ -233,11 +239,15 @@
   }
 
   .shell-search-wrap .shell-search input {
-    padding-inline: 1.1rem 0.3rem;
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline: 0.3rem 1.1rem;
     text-align: start;
   }
 
   .shell-search-wrap .shell-search button {
+    grid-column: 1;
+    grid-row: 1;
     min-inline-size: 3.05rem;
     padding: 0;
     background: transparent;
@@ -247,6 +257,24 @@
   .shell-search-wrap .shell-search button:hover {
     background: transparent;
     color: var(--color-brand);
+  }
+
+  /* The compact search is one pill, not a split input and button. */
+  .shell-search-wrap .shell-search:focus-within {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .shell-search-wrap .shell-search input:focus-visible,
+  .shell-search-wrap .shell-search button:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .shell-search-wrap:has(.shell-search :focus-visible) {
+    outline: 2px solid color-mix(in srgb, var(--color-brand) 40%, transparent);
+    outline-offset: 2px;
   }
 
   .shell-search-wrap .shell-search button svg {

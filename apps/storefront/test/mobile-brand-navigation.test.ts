@@ -51,6 +51,13 @@ await test('mobile search morph preserves accessible discovery and scroll stabil
   assert.match(css, /inline-size 360ms cubic-bezier/);
   assert.match(css, /inset-block-start: 50%;/);
   assert.match(css, /inset-block-end: auto;/);
+  // Absolute search must not retain shell.css's grid-row: 2, which anchors it
+  // below the actual header even when its CSS inset is set to 50%.
+  assert.match(css, /\.shell-search-wrap\s*\{[^}]*grid-row: auto;[^}]*grid-column: auto;/s);
+  assert.match(css, /grid-template-columns: 3\.05rem minmax\(0, 1fr\)/);
+  assert.match(css, /\.shell-search-wrap \.shell-search input\s*\{[^}]*grid-column: 2;/s);
+  assert.match(css, /\.shell-search-wrap \.shell-search button\s*\{[^}]*grid-column: 1;/s);
+  assert.match(css, /\.shell-search-wrap \.shell-search input:focus-visible,/);
   assert.match(search, /if \(event.key === 'Escape'\)/);
   assert.match(css, /inline-size: calc\(\s*100% - max\(var\(--layout-gutter\)/);
   assert.match(
