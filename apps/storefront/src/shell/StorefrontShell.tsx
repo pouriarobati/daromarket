@@ -5,6 +5,7 @@ import { StorefrontFooter } from './StorefrontFooter.tsx';
 import { HeaderCartAction } from './HeaderCartAction.tsx';
 import { HeaderSearch } from './HeaderSearch.tsx';
 import { MobileBottomNavigation } from './MobileBottomNavigation.tsx';
+import { MobileStickyBasket } from './MobileStickyBasket.tsx';
 
 function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined }) {
   return (
@@ -106,6 +107,7 @@ export function StorefrontShell({
       </main>
 
       <StorefrontFooter />
+      <MobileStickyBasket currentPath={currentPath} />
       <MobileBottomNavigation currentPath={currentPath} />
     </div>
   );

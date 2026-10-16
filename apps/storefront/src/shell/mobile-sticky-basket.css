@@ -1,0 +1,110 @@
+/* Mobile-only cart continuation. The flat navigation owns the bottom safe area. */
+.shell-mobile-basket {
+  display: none;
+}
+
+@media (max-width: 39.99rem) {
+  .storefront-shell:has(> .shell-mobile-basket) {
+    padding-block-end: calc(10.6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .shell-mobile-basket {
+    position: fixed;
+    z-index: calc(var(--layer-mobile-nav) - 1);
+    inset-inline: 0;
+    inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-block-size: 4.6rem;
+    padding: 0.6rem max(0.85rem, env(safe-area-inset-right, 0px))
+      0.6rem max(0.85rem, env(safe-area-inset-left, 0px));
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 -7px 22px rgb(16 33 31 / 9%);
+  }
+
+  .shell-mobile-basket__details {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .shell-mobile-basket__icon {
+    display: grid;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    place-items: center;
+    border-radius: var(--radius-control);
+    background: var(--color-trust-surface);
+    color: var(--color-brand-identity);
+  }
+
+  .shell-mobile-basket__icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .shell-mobile-basket__summary {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0.15rem;
+    color: var(--color-text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  .shell-mobile-basket__summary strong {
+    color: var(--color-text-primary);
+    font-size: 0.89rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shell-mobile-basket__action {
+    display: inline-flex;
+    flex: none;
+    min-block-size: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding-inline: 0.8rem;
+    border-radius: var(--radius-control);
+    background: var(--color-brand-identity);
+    color: var(--color-on-brand);
+    font-size: 0.79rem;
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .shell-mobile-basket__action:is(:hover, :focus-visible) {
+    color: var(--color-on-brand);
+    text-decoration: none;
+  }
+
+  .shell-mobile-basket__action:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .shell-mobile-basket__action svg {
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .shell-mobile-basket {
+    gap: 0.4rem;
+  }
+
+  .shell-mobile-basket__action {
+    padding-inline: 0.55rem;
+  }
+
+  .shell-mobile-basket__icon {
+    display: none;
+  }
+}
