@@ -2,6 +2,8 @@
 
 ## Project Quality
 
+**Current Git/release workflow (owner-approved 2026-10-16):** Follow [Git and local-preview workflow](docs/operations/git-workflow.md) for every future change. Develop on a dedicated feature/fix branch and worktree, update it by safe rebase onto the current integration baseline when appropriate, rerun impacted tests, fast-forward merge into the **local** `main` worktree at `D:\\Daromarket\\main`, push **that local `main`** to GitHub, and separately build/restart/verify the localhost preview before deleting the completed clean worktree. Never commit directly on `main`, push `HEAD:main` from a feature worktree, force-push `main`, or delete existing unmerged worktrees. Preserve running services and provider-disable settings during preview refresh. This supersedes historical branch/push instructions below.
+
 This is a production-grade commerce platform, not a prototype. Inspect existing files and approved decisions before changing anything. Preserve useful content and existing behavior; prefer small, reviewable changes. This repository concerns Daromarket commerce, not a clinic or therapy booking platform.
 
 ## Current phase

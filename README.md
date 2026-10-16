@@ -51,6 +51,7 @@ Resolve this design handoff using current approved architecture/ADRs, current do
 ## Documentation
 
 - [Project status](docs/project-status.md)
+- [Approved Git / Feature Branch / Rebase / Localhost release workflow](docs/operations/git-workflow.md)
 - [Current-state summary](docs/current-state.md), [business capabilities](docs/business-capabilities.md), and [requirements traceability](docs/requirements/traceability.md)
 - [Architecture](docs/architecture/README.md) and [decisions](docs/decisions/README.md)
 - [Domain model](docs/domain/domain-map.md), [relational model](docs/data/relational-model.md), [API contracts](docs/api/conventions.md), [events](docs/contracts/events.md) and [Search](docs/contracts/search.md)

@@ -45,6 +45,7 @@ async function main() {
         '--test',
         'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
         'scripts/foundation/ci-teardown.test.mjs',
+        'scripts/foundation/git-workflow.test.mjs',
       ]);
     return;
   }
