@@ -35,14 +35,31 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(navigation, /<span>دسته‌بندی‌ها<\/span>/);
 });
 
-await test('mobile search icon expands on scroll without replacing existing accessible suggestions', () => {
+await test('mobile search morph preserves accessible discovery and scroll stability', () => {
   const search = readFileSync('src/shell/HeaderSearch.tsx', 'utf8');
-  assert.match(search, /window\.scrollY > 88/);
-  assert.match(search, /addEventListener\('scroll', syncScroll, \{ passive: true \}\)/);
+  const css = readFileSync('src/shell/mobile-navigation.css', 'utf8');
+  assert.match(search, /window\.scrollY > \(current \? 64 : 96\)/);
+  assert.match(search, /requestAnimationFrame\(syncScroll\)/);
+  assert.match(search, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
   assert.match(search, /data-mobile-expanded=/);
+  assert.match(search, /scrolled \|\| manuallyOpen \|\| focused/);
+  assert.match(search, /tabIndex=\{mobileExpanded \? -1 : undefined\}/);
   assert.match(search, /aria-controls=\{formId\}/);
   assert.match(search, /role="combobox"/);
   assert.match(search, /aria-activedescendant=/);
+  assert.match(css, /block-size: 4\.35rem;\s*min-block-size: 4\.35rem;/);
+  assert.match(css, /inline-size 360ms cubic-bezier/);
+  assert.match(css, /inset-block-start: 50%;/);
+  assert.match(css, /inset-block-end: auto;/);
+  assert.match(search, /if \(event.key === 'Escape'\)/);
+  assert.match(css, /inline-size: calc\(\s*100% - max\(var\(--layout-gutter\)/);
+  assert.match(
+    css,
+    /shell-header__inner:has\(\.shell-search-wrap\[data-mobile-expanded='true'\]\)/,
+  );
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(css, /storefront-search-field-in|storefront-search-surface-in/);
+  assert.doesNotMatch(css, /shell-search \{\s*display: none;/);
 });
 
 await test('restock is hidden from PDP and account but not removed from service code', () => {
