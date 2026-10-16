@@ -299,7 +299,9 @@ export function CheckoutSummary({ id }: { id: string }) {
   function showLoadError(reason: unknown) {
     if (reason instanceof Error && reason.message === 'checkout-not-found') {
       setAttempt(undefined);
-      setError('این فرایند خرید در دسترس نیست یا مهلت آن پایان یافته است. از سبد خرید دوباره اقدام کنید.');
+      setError(
+        'این فرایند خرید در دسترس نیست یا مهلت آن پایان یافته است. از سبد خرید دوباره اقدام کنید.',
+      );
       return;
     }
     setError('دریافت اطلاعات خرید انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.');
@@ -426,13 +428,7 @@ export function CheckoutSummary({ id }: { id: string }) {
       {error && (
         <div role="alert" className="ui-feedback ui-feedback--warning">
           <p>{error}</p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              void load().catch(showLoadError)
-            }
-          >
+          <button type="button" disabled={busy} onClick={() => void load().catch(showLoadError)}>
             بررسی دوباره اطلاعات
           </button>
         </div>

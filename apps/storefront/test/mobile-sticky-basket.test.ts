@@ -8,7 +8,10 @@ await test('mobile basket uses only authoritative Cart state and hides outside b
   const layout = readFileSync('app/layout.tsx', 'utf8');
   assert.match(basket, /useCartState\(\)/);
   assert.match(basket, /hydrateCartState\(\)/);
-  assert.match(basket, /if \(!isShoppingJourney\(currentPath\) \|\| !hydrated \|\| !cart\) return null;/);
+  assert.match(
+    basket,
+    /if \(!isShoppingJourney\(currentPath\) \|\| !hydrated \|\| !cart\) return null;/,
+  );
   assert.match(basket, /if \(quantity <= 0\) return null;/);
   assert.match(basket, /totalCartQuantity\(cart\)/);
   assert.match(basket, /cart\.subtotalIrr/);
@@ -27,7 +30,10 @@ await test('basket stays above the navigation without blocking sheets or purchas
   assert.match(css, /storefront-shell:has\(> \.shell-mobile-basket\)/);
   assert.match(css, /min-block-size: 44px/);
   for (const page of ['cart', 'checkout', 'account', 'login', 'blog', 'product']) {
-    assert.doesNotMatch(source, new RegExp("path\\.startsWith\\('/" + page + "/'\\)|path === '/" + page + "'"));
+    assert.doesNotMatch(
+      source,
+      new RegExp("path\\.startsWith\\('/" + page + "/'\\)|path === '/" + page + "'"),
+    );
   }
   assert.match(css, /@media \(max-width: 39\.99rem\)/);
 });

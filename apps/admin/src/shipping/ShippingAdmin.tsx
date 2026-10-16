@@ -125,8 +125,8 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
         <div>
           <h1>ارسال و تحویل</h1>
           <p>
-            وضعیت سرویس‌های ارسال را مدیریت کنید. هزینه سرویس‌های متصل در Checkout از Tapin
-            استعلام می‌شود؛ تنظیمات فنی موجود در بخش پیشرفته قرار دارند.
+            وضعیت سرویس‌های ارسال را مدیریت کنید. هزینه سرویس‌های متصل در Checkout از Tapin استعلام
+            می‌شود؛ تنظیمات فنی موجود در بخش پیشرفته قرار دارند.
           </p>
         </div>
         {canWrite && showAdvanced && editing && (
@@ -152,9 +152,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           <div>
             <h2 id="shipping-services-title">سرویس‌های ارسال</h2>
             <p>
-              فعال یا غیرفعال بودن سرویس در این بخش، دسترسی آن را در Checkout کنترل می‌کند.
-              برای روش‌های متصل، قیمت به‌صورت لحظه‌ای از Tapin استعلام می‌شود؛ محدوده‌ها و
-              تنظیمات تکمیلی موجود هنوز به پیکربندی داخلی وابسته‌اند.
+              فعال یا غیرفعال بودن سرویس در این بخش، دسترسی آن را در Checkout کنترل می‌کند. برای
+              روش‌های متصل، قیمت به‌صورت لحظه‌ای از Tapin استعلام می‌شود؛ محدوده‌ها و تنظیمات تکمیلی
+              موجود هنوز به پیکربندی داخلی وابسته‌اند.
             </p>
           </div>
           <span className="shipping-services__provider-count">
@@ -221,7 +221,10 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
         <div className="shipping-services__heading">
           <div>
             <h2 id="shipping-rules-title">اطلاعات فنی روش‌های ارسال</h2>
-            <p>نمایش وضعیت Zone و تعرفه‌های داخلی. ویرایش فنی فقط در صورت نیاز در بخش پیشرفته در دسترس است.</p>
+            <p>
+              نمایش وضعیت Zone و تعرفه‌های داخلی. ویرایش فنی فقط در صورت نیاز در بخش پیشرفته در
+              دسترس است.
+            </p>
           </div>
           {canWrite && (
             <button
@@ -829,7 +832,10 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             <dl className="shipping-rule-card__details">
               <div>
                 <dt>محدوده</dt>
-                <dd>{rule.zoneName} · {rule.province}{rule.city ? ' / ' + rule.city : ' / همه شهرها'}</dd>
+                <dd>
+                  {rule.zoneName} · {rule.province}
+                  {rule.city ? ' / ' + rule.city : ' / همه شهرها'}
+                </dd>
               </div>
               <div>
                 <dt>هزینه ارسال</dt>
@@ -845,7 +851,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               </div>
               <div>
                 <dt>زمان تخمینی</dt>
-                <dd>{countFa(rule.etaMinDays)} تا {countFa(rule.etaMaxDays)} روز</dd>
+                <dd>
+                  {countFa(rule.etaMinDays)} تا {countFa(rule.etaMaxDays)} روز
+                </dd>
               </div>
             </dl>
             {canWrite && showAdvanced && (
@@ -952,7 +960,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           >
             صفحه قبل
           </button>
-          <span>صفحه {countFa(currentPage)} از {countFa(totalPages)}</span>
+          <span>
+            صفحه {countFa(currentPage)} از {countFa(totalPages)}
+          </span>
           <button
             type="button"
             className="button"

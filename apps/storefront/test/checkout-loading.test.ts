@@ -2,18 +2,24 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readCheckoutOrRecoveredOrder } from '../src/cart/checkout-loading.ts';
 
-function fixture(
-  replies: Array<{ status: number; body?: unknown }>,
-): { request: typeof fetch; calls: Array<{ url: string; cache: RequestCache | undefined }> } {
+function fixture(replies: Array<{ status: number; body?: unknown }>): {
+  request: typeof fetch;
+  calls: Array<{ url: string; cache: RequestCache | undefined }>;
+} {
   const calls: Array<{ url: string; cache: RequestCache | undefined }> = [];
   const request = ((url: RequestInfo | URL, init?: RequestInit) => {
-    calls.push({ url: typeof url === 'string' ? url : url instanceof URL ? url.href : url.url, cache: init?.cache });
+    calls.push({
+      url: typeof url === 'string' ? url : url instanceof URL ? url.href : url.url,
+      cache: init?.cache,
+    });
     const response = replies.shift();
     assert.ok(response, 'unexpected request');
-    return Promise.resolve(new Response(JSON.stringify(response.body ?? {}), {
-      status: response.status,
-      headers: { 'content-type': 'application/json' },
-    }));
+    return Promise.resolve(
+      new Response(JSON.stringify(response.body ?? {}), {
+        status: response.status,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
   }) as typeof fetch;
   return { request, calls };
 }

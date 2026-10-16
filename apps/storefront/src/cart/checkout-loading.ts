@@ -4,8 +4,7 @@ type Attempt = components['schemas']['CheckoutAttemptView'];
 type RecoveredOrder = components['schemas']['CustomerAccountOrder'];
 
 export type CheckoutInitialRead =
-  | { kind: 'checkout'; value: Attempt }
-  | { kind: 'recovered-order'; value: RecoveredOrder };
+  { kind: 'checkout'; value: Attempt } | { kind: 'recovered-order'; value: RecoveredOrder };
 
 // A 404 on an open Checkout is a normal authorization/scope boundary after the
 // cart converts to an Order. Check /result only in that case, not on every

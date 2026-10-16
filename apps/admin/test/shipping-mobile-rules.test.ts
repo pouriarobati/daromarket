@@ -14,7 +14,10 @@ await test('shipping rules paginate at ten and expose a readable mobile card ins
   assert.match(source, /aria-label="صفحه‌بندی قوانین ارسال"/);
   assert.match(source, /disabled=\{currentPage === 1\}/);
   assert.match(source, /disabled=\{currentPage === totalPages\}/);
-  assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.shipping-rules__desktop\s*\{\s*display: none;/);
+  assert.match(
+    css,
+    /@media \(max-width: 760px\)[\s\S]*\.shipping-rules__desktop\s*\{\s*display: none;/,
+  );
   assert.match(css, /\.shipping-rules__mobile\s*\{\s*display: grid;/);
   assert.match(css, /\.shipping-rule-card__details dd[\s\S]*overflow-wrap: anywhere;/);
 });
