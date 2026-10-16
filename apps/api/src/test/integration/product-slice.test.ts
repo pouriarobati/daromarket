@@ -2249,6 +2249,75 @@ await test(
       assert.equal(configuredShipping.icon?.assetId, upload.assetId);
       assert.equal(configuredShipping.sortOrder, 7);
       assert.equal(configuredShipping.pricingSource, 'static');
+
+      // An Admin can disable a provider method or its rate after a quote was
+      // displayed. Both GET and POST must re-check the current publication state.
+      await sql`update shipping_method set status='inactive',updated_at=now()
+        where id=${shippingMethodId}`.execute(db);
+      const disabledMethodOptions = await ok(
+        'ShippingOptionPage',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
+      );
+      assert.equal(
+        disabledMethodOptions.items.some((option) => option.rateId === shippingRateId),
+        false,
+        'Disabled shipping method must not remain publicly discoverable',
+      );
+      const disabledMethodSelection = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
+        { rateId: shippingRateId, quotedAmountIrr: configuredShipping.amountIrr },
+        checkoutAttempt.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(
+        disabledMethodSelection.statusCode,
+        404,
+        'Disabled method selection is rejected',
+      );
+      await sql`update shipping_method set status='active',updated_at=now()
+        where id=${shippingMethodId}`.execute(db);
+
+      await sql`update shipping_rate set status='inactive',updated_at=now()
+        where id=${shippingRateId}`.execute(db);
+      const disabledRateOptions = await ok(
+        'ShippingOptionPage',
+        'GET',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
+      );
+      assert.equal(
+        disabledRateOptions.items.some((option) => option.rateId === shippingRateId),
+        false,
+        'Disabled shipping rate must not remain publicly discoverable',
+      );
+      const disabledRateSelection = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
+        { rateId: shippingRateId, quotedAmountIrr: configuredShipping.amountIrr },
+        checkoutAttempt.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(disabledRateSelection.statusCode, 404, 'Disabled rate selection is rejected');
+      await sql`update shipping_rate set status='active',updated_at=now()
+        where id=${shippingRateId}`.execute(db);
+
+      // The rate can also change between displaying and selecting an option.
+      // The server must reject the stale quoted amount rather than silently
+      // charge an updated delivery price.
+      await sql`update shipping_rate set amount_irr=100000,updated_at=now()
+        where id=${shippingRateId}`.execute(db);
+      const changedPriceSelection = await request(
+        'POST',
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
+        { rateId: shippingRateId, quotedAmountIrr: configuredShipping.amountIrr },
+        checkoutAttempt.version,
+        { origin: security.publicOrigin },
+      );
+      assert.equal(changedPriceSelection.statusCode, 412, 'Stale shipping cost must fail closed');
+      await sql`update shipping_rate set amount_irr=0,updated_at=now()
+        where id=${shippingRateId}`.execute(db);
+
       const selectionResponse = await request(
         'POST',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-selection',
