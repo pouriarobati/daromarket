@@ -17,7 +17,11 @@ import {
   encrypt,
   decrypt,
 } from '../../modules/identity/crypto.js';
-import { normalizePersian, typoToleranceProfile } from '../../modules/search/application.js';
+import {
+  foldPersianForSearch,
+  normalizePersian,
+  typoToleranceProfile,
+} from '../../modules/search/application.js';
 import { normalizeRoute, productSlugFromTitle } from '../../modules/seo/application.js';
 import { detectImage } from '../../modules/media/application.js';
 import { cartCookie, cartCookieName, tokenFromCookie } from '../../modules/cart/application.js';
@@ -177,6 +181,13 @@ await test('Persian normalization, canonical path rejection and MIME spoofing', 
   });
   assert.equal(normalizePersian('ا\u0653').primary, 'آ');
   assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
+  assert.equal(foldPersianForSearch('اهن'), foldPersianForSearch('آهن'));
+  assert.equal(foldPersianForSearch('قران'), foldPersianForSearch('قرآن'));
+  assert.equal(foldPersianForSearch('أهن'), foldPersianForSearch('إهن'));
+  assert.equal(foldPersianForSearch('قُرص ١٢'), 'قرص 12');
+  assert.equal(foldPersianForSearch('كريم'), foldPersianForSearch('کریم'));
+  assert.notEqual(foldPersianForSearch('اهن'), foldPersianForSearch('روی'));
+
   assert.throws(() => normalizePersian('bad\u202etest'), /ValidationError/);
   assert.throws(() => normalizePersian('bad\u0000test'), /ValidationError/);
   assert.equal(

@@ -40,6 +40,19 @@ export function normalizePersian(input: string): { primary: string; alternate: s
     .trim();
   return { primary, alternate: primary.replaceAll('\u200c', ' ').replace(/\s+/gu, ' ').trim() };
 }
+// Search-only equivalences, separate from the versioned stored normalizer.
+// Keep these mappings identical to migration 0075's expression indexes.
+export function foldPersianForSearch(input: string): string {
+  return normalizePersian(input)
+    .primary.replace(/[آأإٱ]/gu, 'ا')
+    .replaceAll('ى', 'ی')
+    .replace(/[ـًٌٍَُِّْٰ]/gu, '');
+}
+
+function foldedSearchText(column: ReturnType<typeof sql.ref>) {
+  return sql`translate(${column}, 'آأإٱيكى۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩ـًٌٍَُِّْٰ', 'اااایکی01234567890123456789')`;
+}
+
 export async function discoveryBarrier(tx: TransactionContext): Promise<void> {
   requiredRow(
     (
@@ -121,6 +134,12 @@ export async function searchProductIds(
     throw new DomainError('ValidationError');
 
   const normalized = normalizePersian(input);
+  // Fold on reads to remain compatible with the active fa-search-v1 generation.
+  const matched = foldPersianForSearch(normalized.primary);
+  const matchedAlternate = foldPersianForSearch(normalized.alternate);
+  const foldedTitle = foldedSearchText(sql.ref('sd.title_normalized'));
+  const foldedTerms = foldedSearchText(sql.ref('sd.terms_alternate'));
+  const foldedVector = sql`to_tsvector('simple',${foldedTerms})`;
   if (!normalized.primary) {
     if (page !== 1) throw new DomainError('ResourceNotFound');
     return {
@@ -147,15 +166,15 @@ export async function searchProductIds(
   )
     throw new DomainError('ServiceUnavailable');
 
-  const titlePrefix = prefixPattern(normalized.primary);
-  const typo = typoToleranceProfile(normalized.primary);
+  const titlePrefix = prefixPattern(matched);
+  const typo = typoToleranceProfile(matched);
   const typoWordScore = sql`greatest(
-    word_similarity(${normalized.primary},sd.title_normalized),
-    word_similarity(${normalized.alternate},sd.terms_normalized)
+    word_similarity(${matched},${foldedTitle}),
+    word_similarity(${matchedAlternate},${foldedTerms})
   )`;
   const typoWholeScore = sql`greatest(
-    similarity(sd.title_normalized,${normalized.primary}),
-    similarity(sd.terms_normalized,${normalized.alternate})
+    similarity(${foldedTitle},${matched}),
+    similarity(${foldedTerms},${matchedAlternate})
   )`;
   const typoPredicate = typo.enabled
     ? sql`${typoWordScore}>=${typo.wordSimilarity} and ${typoWholeScore}>=${typo.wholeSimilarity}`
@@ -164,9 +183,9 @@ export async function searchProductIds(
     and sd.resource_kind='product' and sd.visible
     and p.active and r.status='active' and r.kind='product' and r.product_id=p.id
     and (
-      sd.title_normalized=${normalized.primary}
-      or sd.title_normalized like ${titlePrefix} escape '!'
-      or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
+      ${foldedTitle}=${matched}
+      or ${foldedTitle} like ${titlePrefix} escape '!'
+      or ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate})
       or (${typoPredicate})
     )`;
   const priceExpr = storefrontEffectiveProductPriceExpr();
@@ -238,15 +257,15 @@ export async function searchProductIds(
           (${priceExpr})::numeric price_irr,
           (${inStock}) in_stock,
           case
-            when sd.title_normalized=${normalized.primary} then 0
-            when sd.title_normalized like ${titlePrefix} escape '!' then 1
-            when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+            when ${foldedTitle}=${matched} then 0
+            when ${foldedTitle} like ${titlePrefix} escape '!' then 1
+            when ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate}) then 2
             else 3
           end relevance_class,
           greatest(
             ts_rank_cd(
-              sd.document_vector,
-              plainto_tsquery('simple',${normalized.alternate})
+              ${foldedVector},
+              plainto_tsquery('simple',${matchedAlternate})
             )::double precision,
             ${typoWordScore}::double precision,
             ${typoWholeScore}::double precision
@@ -413,6 +432,12 @@ export async function searchSuggestions(
     throw new DomainError('ValidationError');
 
   const normalized = normalizePersian(input);
+  // Fold on reads to remain compatible with the active fa-search-v1 generation.
+  const matched = foldPersianForSearch(normalized.primary);
+  const matchedAlternate = foldPersianForSearch(normalized.alternate);
+  const foldedTitle = foldedSearchText(sql.ref('sd.title_normalized'));
+  const foldedTerms = foldedSearchText(sql.ref('sd.terms_alternate'));
+  const foldedVector = sql`to_tsvector('simple',${foldedTerms})`;
   if (!normalized.primary) return { normalizedQuery: '', products: [], categories: [], brands: [] };
 
   const control = (
@@ -430,15 +455,15 @@ export async function searchSuggestions(
   )
     throw new DomainError('ServiceUnavailable');
 
-  const prefix = prefixPattern(normalized.primary);
-  const typo = typoToleranceProfile(normalized.primary);
+  const prefix = prefixPattern(matched);
+  const typo = typoToleranceProfile(matched);
   const productTypoWordScore = sql`greatest(
-    word_similarity(${normalized.primary},sd.title_normalized),
-    word_similarity(${normalized.alternate},sd.terms_normalized)
+    word_similarity(${matched},${foldedTitle}),
+    word_similarity(${matchedAlternate},${foldedTerms})
   )`;
   const productTypoWholeScore = sql`greatest(
-    similarity(sd.title_normalized,${normalized.primary}),
-    similarity(sd.terms_normalized,${normalized.alternate})
+    similarity(${foldedTitle},${matched}),
+    similarity(${foldedTerms},${matchedAlternate})
   )`;
   const productTypoPredicate = typo.enabled
     ? sql`${productTypoWordScore}>=${typo.wordSimilarity} and ${productTypoWholeScore}>=${typo.wholeSimilarity}`
@@ -455,20 +480,20 @@ export async function searchSuggestions(
         and sd.visible
         and p.active
         and (
-          sd.title_normalized=${normalized.primary}
-          or sd.title_normalized like ${prefix} escape '!'
-          or sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate})
+          ${foldedTitle}=${matched}
+          or ${foldedTitle} like ${prefix} escape '!'
+          or ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate})
           or (${productTypoPredicate})
         )
       order by
         case
-          when sd.title_normalized=${normalized.primary} then 0
-          when sd.title_normalized like ${prefix} escape '!' then 1
-          when sd.document_vector @@ plainto_tsquery('simple',${normalized.alternate}) then 2
+          when ${foldedTitle}=${matched} then 0
+          when ${foldedTitle} like ${prefix} escape '!' then 1
+          when ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate}) then 2
           else 3
         end,
         greatest(
-          ts_rank_cd(sd.document_vector,plainto_tsquery('simple',${normalized.alternate}))::double precision,
+          ts_rank_cd(${foldedVector},plainto_tsquery('simple',${matchedAlternate}))::double precision,
           ${productTypoWordScore}::double precision,
           ${productTypoWholeScore}::double precision
         ) desc,
@@ -477,15 +502,16 @@ export async function searchSuggestions(
     `.execute(tx)
   ).rows;
 
-  const plainPrefix = normalized.primary.replace(/[\\%_]/g, (value) => '\\' + value) + '%';
+  const plainPrefix = matched.replace(/[\\%_]/g, (value) => '\\' + value) + '%';
   const entityMatch = (column: ReturnType<typeof sql.ref>) => {
-    const wordScore = sql`word_similarity(${normalized.primary},${column})`;
-    const wholeScore = sql`similarity(${column},${normalized.primary})`;
+    const foldedColumn = sql`lower(${foldedSearchText(column)})`;
+    const wordScore = sql`word_similarity(${matched},${foldedColumn})`;
+    const wholeScore = sql`similarity(${foldedColumn},${matched})`;
     const typoMatch = typo.enabled
       ? sql`${wordScore}>=${typo.wordSimilarity} and ${wholeScore}>=${typo.wholeSimilarity}`
       : sql`false`;
     return sql`(
-      ${column} ilike ${plainPrefix} escape '\\'
+      ${foldedColumn} like ${plainPrefix} escape '\\'
       or (${typoMatch})
     )`;
   };
@@ -497,8 +523,8 @@ export async function searchSuggestions(
         and r.status='active' and r.kind='category'
       where c.status='active' and ${entityMatch(sql.ref('c.name'))}
       order by
-        case when c.name ilike ${plainPrefix} escape '\\' then 0 else 1 end,
-        similarity(c.name,${normalized.primary}) desc,
+        case when lower(${foldedSearchText(sql.ref('c.name'))}) like ${plainPrefix} escape '\\' then 0 else 1 end,
+        similarity(lower(${foldedSearchText(sql.ref('c.name'))}),${matched}) desc,
         c.position,
         c.id
       limit ${limitPerKind}
@@ -512,8 +538,8 @@ export async function searchSuggestions(
         and r.status='active' and r.kind='brand'
       where b.status='active' and ${entityMatch(sql.ref('b.name'))}
       order by
-        case when b.name ilike ${plainPrefix} escape '\\' then 0 else 1 end,
-        similarity(b.name,${normalized.primary}) desc,
+        case when lower(${foldedSearchText(sql.ref('b.name'))}) like ${plainPrefix} escape '\\' then 0 else 1 end,
+        similarity(lower(${foldedSearchText(sql.ref('b.name'))}),${matched}) desc,
         b.name,
         b.id
       limit ${limitPerKind}

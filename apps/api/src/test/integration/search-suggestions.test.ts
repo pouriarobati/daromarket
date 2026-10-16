@@ -35,8 +35,9 @@ await test(
     await provisionReferences(db, security.publicOrigin);
 
     const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
-    const uniqueTerm = 'داروتست' + suffix;
-    const typoTerm = 'داروتستت' + suffix;
+    const uniqueTerm = 'دآروتست' + suffix;
+    const plainTerm = 'داروتست' + suffix;
+    const typoTerm = 'دآروتستت' + suffix;
     const productId = randomUUID();
     const categoryId = randomUUID();
     const categoryPosition = 1_500_000 + (Number.parseInt(suffix, 16) % 1_000_000_000);
@@ -202,6 +203,23 @@ await test(
         assert.deepEqual(Object.keys(item).sort(), ['id', 'label', 'path']);
         assert.match(item.path, /^\/autocomplete-/);
       }
+
+      // The source/projected title contains آ, while user queries can use ا.
+      // Assertions cover all three suggestion kinds plus the full PLP retrieval path.
+      const unaccentedSuggestions = await readTransaction(db, (tx) =>
+        searchSuggestions(tx, plainTerm, 5),
+      );
+      assert.ok(unaccentedSuggestions.products.some((item) => item.id === productId));
+      assert.ok(unaccentedSuggestions.categories.some((item) => item.id === categoryId));
+      assert.ok(unaccentedSuggestions.brands.some((item) => item.id === brandId));
+      const unaccentedSearch = await readTransaction(db, (tx) =>
+        searchProductIds(tx, plainTerm + ' محصول', 1, 20),
+      );
+      assert.ok(unaccentedSearch.ids.includes(productId));
+      const diacriticSuggestions = await readTransaction(db, (tx) =>
+        searchSuggestions(tx, 'دَاروتست' + suffix, 5),
+      );
+      assert.ok(diacriticSuggestions.products.some((item) => item.id === productId));
 
       const typoQuery = typoTerm + ' محصول';
       const typoSuggestions = await readTransaction(db, (tx) =>

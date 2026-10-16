@@ -26,6 +26,30 @@ Technical basis: [Unicode normalization](https://www.unicode.org/reports/tr15/);
 
 These are normalizer test strings, not mock catalog fixtures or measured search quality. Acceptance corpus must also cover approved real SKU code/variant labels, no-match and typo expectations; suggestion scope remains SEARCH-004 gated.
 
+## Search-time Persian spelling equivalence (0075)
+
+The persisted projection normalizer remains **fa-search-v1**: this patch does not
+rewrite source names, SKU codes, search generation IDs or stored search documents.
+Search Product IDs and Product/Category/Brand suggestions apply the **same read-time
+folding** on the user query and the searched fields. The search match key considers
+`آ/ا/أ/إ/ٱ` equivalent, normalizes Arabic `ي/ك/ى`, Persian/Arabic digits,
+and removes the listed Arabic vowel marks/tatweel. The original normalized query
+is retained in the public response; source labels and canonical paths are unchanged.
+
+The read path evaluates folded prefix/title matches and a folded simple-text search
+vector for products; Category and Brand names use the same folded prefix and trigram
+matching. Migration 0075 adds matching PostgreSQL expression indexes. The two
+SQL translation tables (query and index definitions) must remain byte-for-byte
+identical. This is a bounded compatibility bridge for the existing active generation,
+not an in-place projection rewrite or permission to normalize identifiers. A future
+`fa-search-v2` projection must use the documented inactive-generation rebuild,
+catch-up and atomic cutover before switching storage normalization.
+
+This equivalence deliberately raises recall for ambiguous spellings. Search-quality
+evaluation must check precision and latency as the catalog grows; do not assume
+spellings with different semantics are always interchangeable. Operational
+autocomplete remains independently disableable by its existing kill switch.
+
 ## Projection transaction and freshness
 
 | Source change | Active projection action | Allowed committed lag / breach |
