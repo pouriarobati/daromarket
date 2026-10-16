@@ -429,6 +429,8 @@ export async function createSku(
 ): Promise<Schemas['SkuAdmin']> {
   const product = await lockProduct(tx, id);
   requireVersion(product.version, expected);
+  if (input.weightG !== undefined)
+    throw new DomainError('ValidationError', { reasonCode: 'ShippingWeightEvidenceRequired' });
   if (input.options.length || input.attributes?.length || product.variantAxisIds.length)
     throw new DomainError('PolicyUnresolved', { reasonCode: 'VariantConfigurationRequired' });
   const skuId = randomUUID();

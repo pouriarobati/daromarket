@@ -4,6 +4,11 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+const ShippingWeightBulk = lazy(() =>
+  import('./catalog/ShippingWeightBulk.js').then((module) => ({
+    default: module.ShippingWeightBulk,
+  })),
+);
 import { collectCursorPages } from './catalog/reference-pages.js';
 import { AdminShell } from './AdminShell.js';
 import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
@@ -1382,6 +1387,11 @@ function Catalog({
             }
           />
         )}
+        {section === 'products' && can('catalog.sku.manage') && (
+          <Suspense fallback={<p role="status">دریافت ابزار ورود وزن…</p>}>
+            <ShippingWeightBulk />
+          </Suspense>
+        )}
         {section === 'products' && can('catalog.product.read') && (
           <div className="bulk-toolbar" aria-label="فیلتر کانال فروش">
             <div>
@@ -2530,10 +2540,13 @@ function SkuEditor({
   refresh: () => Promise<void>;
 }) {
   const [price, setPrice] = useState<S['PriceCurrent']>(),
+    [weightHistory, setWeightHistory] = useState<S['SkuShippingWeightHistory']>(),
     [account, setAccount] = useState<S['InventoryBalance']>(),
     [error, setError] = useState('');
   const can = (c: string) => caps.includes(c);
   async function facts() {
+    if (can('catalog.product.read'))
+      setWeightHistory(await api.call('admin.sku.weight.history', { params: { id: sku.id } }));
     if (can('pricing.read'))
       setPrice(await api.call('admin.price.current', { params: { id: sku.id } }));
     if (can('inventory.read'))
@@ -2556,6 +2569,10 @@ function SkuEditor({
       {error && <p role="alert">{error}</p>}
       <div className="sku-facts">
         <div>
+          <span>وزن ارسال هر SKU</span>
+          <b>{sku.weightG ? Number(sku.weightG).toLocaleString('fa-IR') + ' گرم' : 'ثبت نشده'}</b>
+        </div>
+        <div>
           <span>قیمت فعلی</span>
           <b>{can('pricing.read') ? (price?.selling?.minor ?? 'تعیین نشده') : '—'}</b>
           {can('pricing.read') && <small>ریال</small>}
@@ -2569,6 +2586,57 @@ function SkuEditor({
           <b>{can('inventory.read') ? (account?.reserved ?? 'نامشخص') : '—'}</b>
         </div>
       </div>
+      {can('catalog.sku.manage') && sku.status !== 'archived' && (
+        <ActionForm
+          label="ذخیره وزن تأییدشده SKU"
+          action={async (d) => {
+            await api.call('admin.sku.weight.update', {
+              params: { id: sku.id },
+              version: sku.version,
+              body: {
+                weightG: text(d, 'weightG'),
+                evidenceSource: text(d, 'evidenceSource'),
+                reason: text(d, 'reason'),
+              },
+            });
+            await refresh();
+            await facts();
+          }}
+        >
+          <Field
+            name="weightG"
+            label="وزن ناخالص بسته (گرم)"
+            value={sku.weightG ? String(Number(sku.weightG)) : ''}
+          />
+          <Field
+            name="evidenceSource"
+            label="منبع معتبر (URL، سند تأمین‌کننده یا اندازه‌گیری انبار)"
+          />
+          <Field name="reason" label="دلیل ثبت یا اصلاح وزن" />
+          <small>
+            اندازه هر SKU را جداگانه وارد کنید. وزن محتویات، حجم میلی‌لیتر یا تخمین دسته‌ای وزن
+            ارسال نیست.
+          </small>
+        </ActionForm>
+      )}
+      {can('catalog.product.read') && weightHistory && weightHistory.items.length > 0 && (
+        <details>
+          <summary>
+            تاریخچه تأیید وزن ({weightHistory.items.length}
+            {weightHistory.hasMore ? '+' : ''})
+          </summary>
+          <ul>
+            {weightHistory.items.map((row) => (
+              <li key={row.id}>
+                <time>{new Date(row.verifiedAt).toLocaleString('fa-IR')}</time>
+                {' — '}
+                {row.previousWeightG ?? 'ثبت‌نشده'} → {row.verifiedWeightG} گرم {' — '}
+                {row.evidenceSource}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {can('catalog.sku.manage') && (
         <ActionForm
           label={sku.status === 'enabled' ? 'غیرفعال کردن SKU' : 'فعال کردن SKU'}

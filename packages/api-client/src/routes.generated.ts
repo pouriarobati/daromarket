@@ -1027,5 +1027,21 @@ export const operationRoutes = {
   "storefront.catalog.categories": {
     "method": "GET",
     "path": "/api/v1/storefront/catalog/categories"
+  },
+  "admin.sku.weight.update": {
+    "method": "PUT",
+    "path": "/api/v1/admin/skus/{id}/shipping-weight"
+  },
+  "admin.sku.weight.history": {
+    "method": "GET",
+    "path": "/api/v1/admin/skus/{id}/shipping-weight/history"
+  },
+  "admin.sku.weight.bulk": {
+    "method": "POST",
+    "path": "/api/v1/admin/skus/shipping-weight/import"
+  },
+  "admin.sku.weight.missing": {
+    "method": "GET",
+    "path": "/api/v1/admin/skus/shipping-weight/missing"
   }
 } as const;

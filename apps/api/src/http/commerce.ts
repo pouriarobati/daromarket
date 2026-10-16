@@ -19,6 +19,7 @@ import {
   type StaffContext,
 } from '../modules/identity/application.js';
 import * as catalog from '../modules/catalog/application.js';
+import * as shippingWeight from '../modules/catalog/shipping-weights.js';
 import * as catalogQuality from '../modules/catalog/quality.js';
 import * as catalogPresentation from '../modules/catalog/presentation.js';
 import { affectedProducts, adminProductIds } from '../modules/catalog/reads.js';
@@ -1406,6 +1407,36 @@ export function registerCommerce(
         await changed(id, ['sku']);
         return { body: result, ownerVersion: (await catalog.getProduct(tx, id)).version };
       }
+      case 'admin.sku.weight.update': {
+        const result = await shippingWeight.updateSkuShippingWeight(
+          tx,
+          actor,
+          id,
+          expected,
+          input('SkuShippingWeightUpdate'),
+        );
+        return {
+          body: result,
+          ownerVersion: (await catalog.getProduct(tx, result.productId)).version,
+        };
+      }
+      case 'admin.sku.weight.bulk':
+        return {
+          body: await shippingWeight.bulkSkuShippingWeights(
+            tx,
+            actor,
+            input('SkuShippingWeightBatch'),
+          ),
+        };
+      case 'admin.sku.weight.missing':
+        return {
+          body: await shippingWeight.missingShippingWeights(
+            tx,
+            typeof query['cursor'] === 'string' ? query['cursor'] : undefined,
+          ),
+        };
+      case 'admin.sku.weight.history':
+        return { body: await shippingWeight.listSkuShippingWeightHistory(tx, id) };
       case 'admin.sku.enable':
       case 'admin.sku.disable':
       case 'admin.sku.archive': {
