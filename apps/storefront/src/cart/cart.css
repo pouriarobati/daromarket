@@ -642,6 +642,20 @@
 }
 
 /* Checkout V2. */
+.checkout-summary__recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.checkout-summary__recovery-actions > :is(button, a) {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  padding-inline: var(--space-3);
+}
+
 .checkout-form__eyebrow,
 .checkout-summary__eyebrow {
   display: inline-block;

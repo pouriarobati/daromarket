@@ -5,6 +5,7 @@ import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
+import { readCheckoutOrRecoveredOrder } from './checkout-loading.ts';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -158,13 +159,7 @@ export function CheckoutSummary({ id }: { id: string }) {
     }
   }
 
-  async function recoverOrder(): Promise<boolean> {
-    const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
-      cache: 'no-store',
-    });
-    if (response.status === 404) return false;
-    if (!response.ok) throw new Error('order-recovery');
-    const recovered = (await response.json()) as OrderRecovery;
+  function acceptRecoveredOrder(recovered: OrderRecovery) {
     setOrder(recovered);
     publishCart(null);
     trackStorefrontEvent('checkout_step', {
@@ -172,17 +167,27 @@ export function CheckoutSummary({ id }: { id: string }) {
       dedupeKey: 'funnel:' + recovered.id + ':order_created',
       properties: { step: 'order_created', totalIrr: recovered.totalIrr },
     });
+  }
+
+  async function recoverOrder(): Promise<boolean> {
+    const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
+      cache: 'no-store',
+    });
+    if (response.status === 404) return false;
+    if (!response.ok) throw new Error('order-recovery');
+    acceptRecoveredOrder((await response.json()) as OrderRecovery);
     return true;
   }
 
   async function load() {
     setError('');
-    if (await recoverOrder()) return;
-    const checkoutResponse = await fetch('/api/checkout/' + encodeURIComponent(id) + '/', {
-      cache: 'no-store',
-    });
-    if (!checkoutResponse.ok) throw new Error('checkout');
-    const next = (await checkoutResponse.json()) as Attempt;
+    setOptions([]);
+    const initial = await readCheckoutOrRecoveredOrder(id);
+    if (initial.kind === 'recovered-order') {
+      acceptRecoveredOrder(initial.value);
+      return;
+    }
+    const next = initial.value;
     setAttempt(next);
     if (next.quote.status === 'ready') {
       trackStorefrontEvent('checkout_step', {
@@ -232,6 +237,11 @@ export function CheckoutSummary({ id }: { id: string }) {
           setError(
             'استعلام هزینه ارسال موقتاً در دسترس نیست. لطفاً چند دقیقه دیگر دوباره تلاش کنید.',
           );
+          return;
+        }
+        if (optionResponse.status === 404) {
+          // Fail closed: do not reveal whether another cart owns the Checkout.
+          setError('دسترسی به این فرایند خرید معتبر نیست. از سبد خرید دوباره اقدام کنید.');
           return;
         }
         throw new Error('shipping-options');
@@ -286,8 +296,17 @@ export function CheckoutSummary({ id }: { id: string }) {
     }
   }
 
+  function showLoadError(reason: unknown) {
+    if (reason instanceof Error && reason.message === 'checkout-not-found') {
+      setAttempt(undefined);
+      setError('این فرایند خرید در دسترس نیست یا مهلت آن پایان یافته است. از سبد خرید دوباره اقدام کنید.');
+      return;
+    }
+    setError('دریافت اطلاعات خرید انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.');
+  }
+
   useEffect(() => {
-    void load().catch(() => setError('اطلاعات فرایند خرید پیدا نشد.'));
+    void load().catch(showLoadError);
   }, [id]);
 
   if (order)
@@ -392,14 +411,12 @@ export function CheckoutSummary({ id }: { id: string }) {
       <div>
         <p role="status">{error || 'در حال دریافت اطلاعات خرید…'}</p>
         {error && (
-          <button
-            type="button"
-            onClick={() =>
-              void load().catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
-            }
-          >
-            تلاش دوباره
-          </button>
+          <div className="checkout-summary__recovery-actions">
+            <button type="button" onClick={() => void load().catch(showLoadError)}>
+              تلاش دوباره
+            </button>
+            <a href="/cart">بازگشت به سبد خرید</a>
+          </div>
         )}
       </div>
     );
@@ -413,7 +430,7 @@ export function CheckoutSummary({ id }: { id: string }) {
             type="button"
             disabled={busy}
             onClick={() =>
-              void load().catch(() => setError('دریافت اطلاعات انجام نشد؛ دوباره تلاش کنید.'))
+              void load().catch(showLoadError)
             }
           >
             بررسی دوباره اطلاعات
@@ -555,11 +572,11 @@ export function CheckoutSummary({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-          ) : (
+          ) : !error ? (
             <div className="ui-feedback ui-feedback--warning">
               برای این آدرس روش ارسال فعالی تعریف نشده است.
             </div>
-          )}
+          ) : null}
         </section>
       ) : (
         <div className="ui-feedback ui-feedback--success">
