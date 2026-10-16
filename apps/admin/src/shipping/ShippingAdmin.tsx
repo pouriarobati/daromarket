@@ -31,8 +31,23 @@ function mediaPreview(media: S['MediaView'] | null): string | null {
   return [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
 }
 
+function ShippingMethodIcon({ media }: { media: S['MediaView'] | null }) {
+  const url = mediaPreview(media);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  return (
+    <span className="shipping-admin__icon-shell">
+      {url && failedUrl !== url ? (
+        <img src={url} alt="" onError={() => setFailedUrl(url)} />
+      ) : (
+        <span aria-hidden="true">🚚</span>
+      )}
+    </span>
+  );
+}
+
 export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [rules, setRules] = useState<Rule[]>([]);
+  const [rulesPage, setRulesPage] = useState(1);
   const [services, setServices] = useState<ProviderService[]>([]);
   const [serviceBusy, setServiceBusy] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -43,6 +58,21 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [message, setMessage] = useState('');
   const canWrite = capabilities.includes('order.transition');
   const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
+  const rulesPerPage = 10;
+  const totalPages = Math.max(1, Math.ceil(rules.length / rulesPerPage));
+  const currentPage = Math.min(rulesPage, totalPages);
+  const visibleRules = rules.slice((currentPage - 1) * rulesPerPage, currentPage * rulesPerPage);
+  const countFa = (value: number) => value.toLocaleString('fa-IR');
+
+  function openAdvancedEditor(rule: Rule) {
+    setShowAdvanced(true);
+    setEditing(rule);
+    setPricingMode(rule.pricingMode);
+    setProviderServiceCode(rule.providerServiceCode ?? 'post');
+    setError('');
+    setMessage('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function load() {
     const [rulePage, servicePage] = await Promise.all([
@@ -772,7 +802,62 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
         </form>
       )}
 
-      <div className="data-table-wrap">
+      <p className="shipping-rules__count" role="status">
+        {rules.length
+          ? `نمایش ${countFa((currentPage - 1) * rulesPerPage + 1)} تا ${countFa(Math.min(currentPage * rulesPerPage, rules.length))} از ${countFa(rules.length)} قانون ارسال`
+          : 'هنوز قانونی برای ارسال ثبت نشده است.'}
+      </p>
+
+      <div className="shipping-rules__mobile" role="list" aria-label="قوانین ارسال">
+        {visibleRules.map((rule) => (
+          <article
+            className="shipping-rule-card"
+            role="listitem"
+            key={rule.rateId + ':' + rule.province + ':' + (rule.city ?? '')}
+          >
+            <div className="shipping-rule-card__header">
+              <div className="shipping-admin__method-cell">
+                <ShippingMethodIcon media={rule.methodIcon} />
+                <div>
+                  <h3>{rule.methodName}</h3>
+                  <small dir="ltr">{rule.methodCode}</small>
+                </div>
+              </div>
+              <StatusBadge status={rule.status} />
+            </div>
+            {rule.methodDescription && <p>{rule.methodDescription}</p>}
+            <dl className="shipping-rule-card__details">
+              <div>
+                <dt>محدوده</dt>
+                <dd>{rule.zoneName} · {rule.province}{rule.city ? ' / ' + rule.city : ' / همه شهرها'}</dd>
+              </div>
+              <div>
+                <dt>هزینه ارسال</dt>
+                <dd>
+                  {rule.pricingMode === 'provider'
+                    ? 'استعلام لحظه‌ای از Tapin'
+                    : toman(rule.amountIrr)}
+                </dd>
+              </div>
+              <div>
+                <dt>ارسال رایگان از</dt>
+                <dd>{toman(rule.freeOverIrr)}</dd>
+              </div>
+              <div>
+                <dt>زمان تخمینی</dt>
+                <dd>{countFa(rule.etaMinDays)} تا {countFa(rule.etaMaxDays)} روز</dd>
+              </div>
+            </dl>
+            {canWrite && showAdvanced && (
+              <button type="button" className="button" onClick={() => openAdvancedEditor(rule)}>
+                ویرایش فنی
+              </button>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <div className="data-table-wrap shipping-rules__desktop">
         <table className="data-table">
           <thead>
             <tr>
@@ -787,15 +872,12 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             </tr>
           </thead>
           <tbody>
-            {rules.map((rule) => {
-              const icon = mediaPreview(rule.methodIcon);
+            {visibleRules.map((rule) => {
               return (
                 <tr key={rule.rateId + ':' + rule.province + ':' + (rule.city ?? '')}>
                   <td>
                     <div className="shipping-admin__method-cell">
-                      <span className="shipping-admin__icon-shell">
-                        {icon ? <img src={icon} alt="" /> : <span aria-hidden="true">🚚</span>}
-                      </span>
+                      <ShippingMethodIcon media={rule.methodIcon} />
                       <span>
                         <strong>{rule.methodName}</strong>
                         <small>
@@ -837,14 +919,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                         <button
                           type="button"
                           className="button"
-                          onClick={() => {
-                            setEditing(rule);
-                            setPricingMode(rule.pricingMode);
-                            setProviderServiceCode(rule.providerServiceCode ?? 'post');
-                            setError('');
-                            setMessage('');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
+                          onClick={() => openAdvancedEditor(rule)}
                         >
                           ویرایش فنی
                         </button>
@@ -866,6 +941,28 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <nav className="pagination shipping-rules__pagination" aria-label="صفحه‌بندی قوانین ارسال">
+          <button
+            type="button"
+            className="button"
+            disabled={currentPage === 1}
+            onClick={() => setRulesPage(Math.max(1, currentPage - 1))}
+          >
+            صفحه قبل
+          </button>
+          <span>صفحه {countFa(currentPage)} از {countFa(totalPages)}</span>
+          <button
+            type="button"
+            className="button"
+            disabled={currentPage === totalPages}
+            onClick={() => setRulesPage(Math.min(totalPages, currentPage + 1))}
+          >
+            صفحه بعد
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

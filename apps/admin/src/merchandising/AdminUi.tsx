@@ -333,6 +333,7 @@ export function AsyncActionButton({
 
 const statusLabels: Record<string, string> = {
   active: 'فعال',
+  inactive: 'غیرفعال',
   draft: 'پیش‌نویس',
   published: 'منتشرشده',
   unpublished: 'منتشرنشده',

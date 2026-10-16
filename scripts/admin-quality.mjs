@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -18,8 +19,8 @@ import { analyzeVisualDiff } from './foundation/visual-diff.mjs';
 
 assertRuntime();
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const qaApiPort = process.env.DARO_ADMIN_QA_API_PORT ?? '3100';
-const qaAdminPort = process.env.DARO_ADMIN_QA_WEB_PORT ?? '4173';
+const qaApiPort = process.env.DARO_ADMIN_QA_API_PORT ?? '13100';
+const qaAdminPort = process.env.DARO_ADMIN_QA_WEB_PORT ?? '14173';
 if (
   ![qaApiPort, qaAdminPort].every((port) => /^\d{4,5}$/.test(port) && Number(port) <= 65535) ||
   qaApiPort === qaAdminPort
@@ -35,6 +36,20 @@ const baselineDir = resolve(root, 'apps/admin/test/visual-baselines');
 const visualAuditDir = resolve(root, 'test-results/admin-visual-audit');
 const visualAuditResults = [];
 const requireFromApi = createRequire(new URL('../apps/api/package.json', import.meta.url));
+
+async function assertPortAvailable(port) {
+  const server = createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', () => reject(new Error('Admin QA port ' + port + ' is in use')));
+    server.listen(Number(port), '127.0.0.1', resolve);
+  });
+  await new Promise((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()));
+  });
+}
+
+// Do not provision fixture staff or accidentally audit an existing local app.
+await Promise.all([assertPortAvailable(qaApiPort), assertPortAvailable(qaAdminPort)]);
 
 for (const workspace of [
   'packages/api-contracts',
@@ -189,8 +204,28 @@ async function auditPage(page, routeName, viewportName) {
 }
 
 async function assertMobileOperationalTable(page, routeName, viewportName) {
-  if (!['mobile', 'compact'].includes(viewportName) || !['jobs', 'products'].includes(routeName))
+  if (!['mobile', 'compact'].includes(viewportName)) return;
+  if (routeName === 'shipping') {
+    const issues = await page.evaluate(() => {
+      const table = document.querySelector('.shipping-rules__desktop');
+      const cards = [...document.querySelectorAll('.shipping-rule-card')];
+      const problems = [];
+      if (!table || getComputedStyle(table).display !== 'none')
+        problems.push('shipping-table-not-hidden');
+      if (cards.length > 10) problems.push('shipping-mobile-page-size');
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (rect.width < 1 || rect.left < -1 || rect.right > window.innerWidth + 1)
+          problems.push('shipping-card-offscreen');
+      }
+      if (document.documentElement.scrollWidth > window.innerWidth + 1)
+        problems.push('shipping-horizontal-overflow');
+      return problems;
+    });
+    assert.deepEqual(issues, [], 'Shipping mobile cards must be bounded and fully visible');
     return;
+  }
+  if (!['jobs', 'products'].includes(routeName)) return;
   const selector =
     routeName === 'jobs' ? '.data-table--job-operations' : '.data-table--catalog-products';
   const failures = await page.evaluate((tableSelector) => {
@@ -384,6 +419,19 @@ async function runViewport(browser, viewportName, viewport, targetRoutes = route
     await auditPage(page, route.name, viewportName);
     await assertMobileOperationalTable(page, route.name, viewportName);
     if (!skipVisualBaselines) await screenshot(page, route.name, viewportName);
+    if (route.name === 'shipping' && viewportName !== 'desktop') {
+      const pager = page.getByRole('navigation', { name: 'صفحه‌بندی قوانین ارسال' });
+      if ((await pager.count()) > 0) {
+        const next = pager.getByRole('button', { name: 'صفحه بعد' });
+        if (await next.isEnabled()) {
+          const first = await page.locator('.shipping-rule-card').first().textContent();
+          await next.click();
+          const updated = await page.locator('.shipping-rule-card').first().textContent();
+          assert.notEqual(updated, first, 'Shipping pagination must replace the first page of cards');
+          await assertMobileOperationalTable(page, route.name, viewportName);
+        }
+      }
+    }
   }
 
   if (runtimeErrors.length) throw new Error('Browser runtime errors: ' + runtimeErrors.join(' | '));
@@ -405,7 +453,7 @@ try {
       browser,
       'compact',
       { width: 320, height: 740 },
-      routes.filter((route) => ['jobs', 'products'].includes(route.name)),
+      routes.filter((route) => ['jobs', 'products', 'shipping'].includes(route.name)),
     );
   }
   if (visualAudit) {

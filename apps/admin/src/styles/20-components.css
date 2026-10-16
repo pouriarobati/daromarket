@@ -978,3 +978,106 @@ progress {
     padding: 16px;
   }
 }
+
+/* The operational desktop table stays intact; mobile reads short, paged cards. */
+.shipping-rules__mobile {
+  display: none;
+}
+
+.shipping-rules__count {
+  margin: 12px 0;
+  color: var(--color-text-muted, #687076);
+  font-size: 0.85rem;
+}
+
+.shipping-rules__pagination {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.shipping-rules__pagination button {
+  min-block-size: 44px;
+}
+
+@media (max-width: 760px) {
+  .shipping-rules__desktop {
+    display: none;
+  }
+
+  .shipping-rules__mobile {
+    display: grid;
+    gap: 12px;
+  }
+
+  .shipping-rule-card {
+    display: grid;
+    min-inline-size: 0;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--color-border, #e3e6e8);
+    border-radius: 14px;
+    background: var(--color-surface, #fff);
+  }
+
+  .shipping-rule-card__header {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .shipping-rule-card__header .shipping-admin__method-cell {
+    min-inline-size: 0;
+  }
+
+  .shipping-rule-card__header h3 {
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+  }
+
+  .shipping-rule-card small,
+  .shipping-rule-card > p {
+    color: var(--color-text-muted, #687076);
+    overflow-wrap: anywhere;
+  }
+
+  .shipping-rule-card > p {
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .shipping-rule-card__details {
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+
+  .shipping-rule-card__details > div {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 9px;
+    border-block-start: 1px solid var(--color-border, #e3e6e8);
+  }
+
+  .shipping-rule-card__details dt {
+    flex: 0 0 auto;
+    color: var(--color-text-muted, #687076);
+    font-size: 0.78rem;
+  }
+
+  .shipping-rule-card__details dd {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+    font-weight: 600;
+  }
+
+  .shipping-rule-card > .button {
+    min-block-size: 44px;
+  }
+}
