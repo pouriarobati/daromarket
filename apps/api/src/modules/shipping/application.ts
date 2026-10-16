@@ -976,7 +976,8 @@ export async function quotePreparedOptions(
       providerUnavailable = true;
     }
   }
-  if (!result.length && providerUnavailable) throw new DomainError('ServiceUnavailable');
+  // Surface actionable checkout input errors before provider transport failures.
+  // A disabled provider must not conceal an unsupported city or missing weight.
   if (!result.length && tipaxMinimumValueRejected)
     throw new DomainError('Conflict', { reasonCode: 'ShippingMinimumProductValue' });
   if (!result.length && prepared.providerIssue)
@@ -990,6 +991,7 @@ export async function quotePreparedOptions(
               ? 'ShippingDestinationUnsupported'
               : 'ShippingProductWeightMissing',
     });
+  if (!result.length && providerUnavailable) throw new DomainError('ServiceUnavailable');
   return result;
 }
 
