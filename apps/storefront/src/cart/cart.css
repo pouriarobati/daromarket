@@ -1081,28 +1081,32 @@
   .checkout-form__side {
     order: 0;
   }
+  /* Keep Checkout actions in the document flow: a sticky action tray masks
+     recipient/address inputs and competes with the fixed mobile navigation. */
   .checkout-form__actions {
-    position: sticky;
-    z-index: 5;
-    inset-block-end: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    position: static;
+    flex-direction: column-reverse;
     flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--layout-gutter));
-    padding: 0.7rem var(--layout-gutter);
-    border-radius: var(--radius-card);
-    box-shadow: 0 -6px 22px rgb(16 33 31 / 9%);
+    align-items: stretch;
+    gap: var(--space-2);
+    margin-inline: 0;
+    padding: var(--space-3);
+    box-shadow: none;
   }
   .checkout-form__actions .ui-button {
+    inline-size: 100%;
     min-inline-size: 0;
+    min-block-size: 3rem;
+    justify-content: center;
+    text-align: center;
   }
 }
 @media (max-width: 36rem) {
-  .checkout-form__actions .ui-button {
-    flex: 1 1 0;
-    inline-size: auto;
-    padding-inline: 0.7rem;
-  }
+  .checkout-form__actions .ui-button,
   .checkout-form__actions .ui-button[type='submit'] {
-    flex: 2 1 0;
+    flex: 0 0 auto;
+    inline-size: 100%;
+    padding-inline: var(--space-3);
   }
 }
 @media (prefers-reduced-motion: reduce) {
