@@ -17,7 +17,11 @@ import {
   encrypt,
   decrypt,
 } from '../../modules/identity/crypto.js';
-import { foldPersianForSearch, normalizePersian, typoToleranceProfile } from '../../modules/search/application.js';
+import {
+  foldPersianForSearch,
+  normalizePersian,
+  typoToleranceProfile,
+} from '../../modules/search/application.js';
 import { normalizeRoute, productSlugFromTitle } from '../../modules/seo/application.js';
 import { detectImage } from '../../modules/media/application.js';
 import { cartCookie, cartCookieName, tokenFromCookie } from '../../modules/cart/application.js';

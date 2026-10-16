@@ -43,8 +43,8 @@ export function normalizePersian(input: string): { primary: string; alternate: s
 // Search-only equivalences, separate from the versioned stored normalizer.
 // Keep these mappings identical to migration 0075's expression indexes.
 export function foldPersianForSearch(input: string): string {
-  return normalizePersian(input).primary
-    .replace(/[آأإٱ]/gu, 'ا')
+  return normalizePersian(input)
+    .primary.replace(/[آأإٱ]/gu, 'ا')
     .replaceAll('ى', 'ی')
     .replace(/[ـًٌٍَُِّْٰ]/gu, '');
 }
