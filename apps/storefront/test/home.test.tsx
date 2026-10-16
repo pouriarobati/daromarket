@@ -147,3 +147,48 @@ await test('responsive media deduplicates and orders candidates while keeping la
   assert.match(html, /loading="lazy"/);
   assert.match(html, /width="320" height="160"/);
 });
+
+await test('banner list renders a centered carousel with ordered marketing links and controls', () => {
+  const banner = (id: string, href: string) =>
+    ({
+      id,
+      targetPath: href,
+      ratio: '2:1',
+      media: {
+        assetId: id,
+        manifestVersion: '1',
+        alt: id,
+        derivatives: [
+          {
+            profile: 'home-wide-1200',
+            width: 1200,
+            height: 600,
+            mimeType: 'image/webp',
+            url: `https://media.example.test/${id}.webp`,
+          },
+        ],
+      },
+    }) as HomeSection['banners'][number];
+  const banners = [
+    banner('banner-one', '/first/'),
+    banner('banner-two', '/second/'),
+    banner('banner-three', '/third/'),
+  ];
+  const html = render({
+    evaluatedAt: '2026-10-16T12:00:00.000Z',
+    sections: [
+      { ...emptySection, sectionType: 'banner_list', title: null, banners },
+      { ...emptySection, sectionType: 'mega_banner', title: null, banners: banners.slice(0, 2) },
+    ],
+  });
+  assert.match(html, /home-banners--banner_list/);
+  assert.match(html, /home-banners__carousel/);
+  assert.match(html, /aria-roledescription="carousel"/);
+  assert.equal((html.match(/class="home-banners__dot(?: home-banners__dot--active)?"/g) ?? []).length, 3);
+  assert.ok(html.indexOf('href="/first/"') < html.indexOf('href="/second/"'));
+  assert.ok(html.indexOf('href="/second/"') < html.indexOf('href="/third/"'));
+  assert.match(html, /data-analytics-context="banner_list"/);
+  assert.match(html, /home-banners--mega_banner/);
+  assert.match(html, /home-banners__single/);
+  assert.equal((html.match(/home-banners__carousel/g) ?? []).length, 1);
+});
