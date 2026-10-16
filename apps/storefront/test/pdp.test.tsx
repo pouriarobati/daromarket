@@ -21,13 +21,15 @@ function withOffer(patch: Partial<S['OfferView']>): ProductPage {
   };
 }
 
-await test('PDP renders exact Toman base price, availability and purchase-disabled state', () => {
+await test('PDP renders exact Toman selling price, availability and purchase-disabled state', () => {
   const html = render(baseProduct);
-  assert.match(html, /قیمت پایه/);
+  assert.match(html, /قیمت و موجودی/);
+  assert.doesNotMatch(html, /قیمت پایه|قیمت مقایسه‌ای/);
   assert.match(html, /۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳/);
   assert.match(html, /تومان/);
   assert.doesNotMatch(html, /ریال/);
   assert.match(html, /ناموجود/);
+  assert.doesNotMatch(html, /ارسال سفارش/);
   assert.doesNotMatch(html, /وقتی موجود شد به من اطلاع بده/);
   assert.match(html, /افزودن به سبد خرید/);
   assert.match(html, /<button[^>]*type="button"[^>]*disabled=""/);
@@ -52,7 +54,7 @@ await test('PDP keeps availability visible when price is absent or invalid', () 
   assert.doesNotMatch(invalid, />۰<.*تومان/s);
 });
 
-await test('PDP shows only a truthful comparison amount greater than selling', () => {
+await test('PDP hides internal comparison prices regardless of their value', () => {
   const selling = { minor: '12350', currency: 'IRR', unit: 'rial', scale: 0 } as const;
   const valid = render(
     withOffer({
@@ -60,8 +62,8 @@ await test('PDP shows only a truthful comparison amount greater than selling', (
       comparison: { minor: '20000', currency: 'IRR', unit: 'rial', scale: 0 },
     }),
   );
-  assert.match(valid, /قیمت مقایسه‌ای/);
-  assert.match(valid, /۲٬۰۰۰/);
+  assert.doesNotMatch(valid, /قیمت پایه|قیمت مقایسه‌ای/);
+  assert.doesNotMatch(valid, /۲٬۰۰۰/);
   assert.doesNotMatch(valid, /تخفیف|درصد|صرفه/);
 
   const equal = render(withOffer({ selling, comparison: selling }));
@@ -254,6 +256,7 @@ await test('PDP renders in-store-only commerce with pharmacy details and no onli
   );
   assert.match(html, /موجود در داروخانه/);
   assert.match(html, /فقط خرید حضوری/);
+  assert.doesNotMatch(html, /ارسال سفارش/);
   assert.match(html, /داروخانه دکتر صومعه/);
   assert.match(html, /۰۵۱-۴۳۳۴۴۳۵۹/);
   assert.match(html, /مسیریابی/);
@@ -282,5 +285,90 @@ await test('PDP uses the server cart eligibility decision', () => {
   assert.doesNotMatch(allowed, /<button[^>]*type="button"[^>]*disabled=""/);
   assert.match(allowed, /pdp-mobile-purchase/);
   assert.match(allowed, /aria-label="خرید سریع"/);
+  assert.match(allowed, /ارسال سفارش/);
   assert.match(allowed, /افزودن به سبد/);
+});
+
+await test('PDP decodes imported character references and structures legacy feature bullets', () => {
+  const html = render({
+    ...baseProduct,
+    product: {
+      ...baseProduct.product,
+      shortDescription:
+        '&#8211; کاهش لکه&#8217;های پوست &#8211; مناسب پوست خشک &#8211; حاوی ویتامین',
+      body: {
+        schemaVersion: 1,
+        blocks: [
+          {
+            id: 'desc',
+            type: 'paragraph',
+            text: 'توضیح &amp; کاربرد &lt;script&gt;test&lt;/script&gt;',
+          },
+        ],
+      },
+    },
+  });
+  assert.match(html, /class="pdp__summary-list"/);
+  assert.match(html, /<li>کاهش لکه’های پوست<\/li>/);
+  assert.match(html, /<li>مناسب پوست خشک<\/li>/);
+  assert.match(html, /<li>حاوی ویتامین<\/li>/);
+  assert.doesNotMatch(html, /&amp;#8211;|&amp;#8217;|&#8211;|&#8217;/);
+  assert.match(html, /توضیح &amp; کاربرد &lt;script&gt;test&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script>test<\/script>/);
+});
+
+await test('PDP decodes double-encoded imported text without rendering untrusted markup', () => {
+  const html = render({
+    ...baseProduct,
+    product: {
+      ...baseProduct.product,
+      shortDescription: '&amp;#8211; نکته اول &amp;#8211; نکته دوم',
+    },
+  });
+  assert.match(html, /<li>نکته اول<\/li>/);
+  assert.match(html, /<li>نکته دوم<\/li>/);
+  assert.doesNotMatch(html, /&amp;#8211;/);
+});
+
+await test('PDP displays only validated Darotime discounts consistently on mobile and desktop', () => {
+  const money = (minor: string) => ({
+    minor,
+    currency: 'IRR' as const,
+    unit: 'rial' as const,
+    scale: 0 as const,
+  });
+  const promo: S['PromotionEffect'] = {
+    promotionId: 'promo',
+    campaignType: 'darotime',
+    label: 'داروتایم',
+    campaignName: 'promotion',
+    effectType: 'percentage',
+    percentageBps: 2000,
+    discountAmount: money('1600000'),
+    effectiveSelling: money('6400000'),
+    startsAt: '2026-10-01T00:00:00Z',
+    endsAt: '2026-11-01T00:00:00Z',
+  };
+  const good = render(
+    withOffer({
+      selling: money('8000000'),
+      comparison: money('10000000'),
+      promotion: promo,
+      availability: 'available',
+      cartEligible: true,
+    }),
+  );
+  assert.match(good, /<del><bdi>۸۰۰٬۰۰۰<\/bdi> تومان<\/del>/);
+  assert.match(good, /<bdi>۶۴۰٬۰۰۰<\/bdi>/);
+  assert.doesNotMatch(good, /قیمت پایه|قیمت مقایسه‌ای|۱٬۰۰۰٬۰۰۰/);
+  const invalid = render(
+    withOffer({
+      selling: money('8000000'),
+      promotion: { ...promo, effectiveSelling: money('9000000') },
+      availability: 'available',
+      cartEligible: true,
+    }),
+  );
+  assert.doesNotMatch(invalid, /pdp__promotion-badge|۹۰۰٬۰۰۰/);
+  assert.match(invalid, /<bdi>۸۰۰٬۰۰۰<\/bdi>/);
 });

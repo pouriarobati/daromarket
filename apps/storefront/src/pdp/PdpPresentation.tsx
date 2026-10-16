@@ -6,6 +6,7 @@ import { WishlistButton } from '../wishlist/WishlistButton.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
 import { STORE_PROFILE } from '../store/store-profile.ts';
+import { normalizeProductText, summaryContent } from './product-text.ts';
 
 type S = components['schemas'];
 type ProductPage = S['ProductPage'];
@@ -32,12 +33,15 @@ function validPrice(value: Offer['selling']): string | null {
     return null;
   }
 }
-function validComparison(offer: Offer): string | null {
-  if (offer.selling === null || offer.comparison === null) return null;
+function validPromotion(offer: Offer): string | null {
+  if (!offer.promotion || offer.selling === null) return null;
+  if (offer.promotion.campaignType !== 'darotime' || offer.promotion.label !== 'داروتایم')
+    return null;
   try {
-    formatSellableToman(offer.selling);
-    if (parseIrrMoney(offer.comparison) <= parseIrrMoney(offer.selling)) return null;
-    return formatSellableToman(offer.comparison);
+    const selling = parseIrrMoney(offer.selling);
+    const effective = parseIrrMoney(offer.promotion.effectiveSelling);
+    if (effective <= 0n || effective >= selling) return null;
+    return formatSellableToman(offer.promotion.effectiveSelling);
   } catch {
     return null;
   }
@@ -45,8 +49,7 @@ function validComparison(offer: Offer): string | null {
 
 function OfferFacts({ offer }: { offer: Offer }) {
   const selling = validPrice(offer.selling);
-  const comparison = validComparison(offer);
-  const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
+  const promotion = validPromotion(offer);
   const inStoreOnly = offer.saleChannel === 'in_store_only';
   return (
     <section
@@ -77,14 +80,13 @@ function OfferFacts({ offer }: { offer: Offer }) {
                 : ''}
             </p>
             <p className="pdp__price">
-              <span>قیمت داروتایم</span>
+              <span>قیمت</span>
               <strong>
                 <bdi>{promotion}</bdi> <small>تومان</small>
               </strong>
             </p>
             {selling && (
               <p className="pdp__base-price">
-                قیمت پایه:{' '}
                 <del>
                   <bdi>{selling}</bdi> تومان
                 </del>
@@ -93,7 +95,7 @@ function OfferFacts({ offer }: { offer: Offer }) {
           </>
         ) : selling ? (
           <p className="pdp__price">
-            <span>قیمت پایه</span>
+            <span>قیمت</span>
             <strong>
               <bdi>{selling}</bdi> <small>تومان</small>
             </strong>
@@ -101,17 +103,14 @@ function OfferFacts({ offer }: { offer: Offer }) {
         ) : (
           <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>
         )}
-        {comparison && (
-          <p className="pdp__comparison">
-            قیمت مقایسه‌ای: <bdi>{comparison}</bdi> تومان
-          </p>
-        )}
       </div>
 
-      <div className="pdp__delivery-note">
-        <strong>ارسال سفارش</strong>
-        <span>جزئیات زمان و هزینه ارسال در مرحله ارسال و مرور سفارش نمایش داده می‌شود.</span>
-      </div>
+      {offer.availability === 'available' && !inStoreOnly && offer.cartEligible === true && (
+        <div className="pdp__delivery-note">
+          <strong>ارسال سفارش</strong>
+          <span>جزئیات زمان و هزینه ارسال در مرحله ارسال و مرور سفارش نمایش داده می‌شود.</span>
+        </div>
+      )}
     </section>
   );
 }
@@ -156,6 +155,21 @@ function Gallery({ media }: { media: Media[] }) {
     </section>
   );
 }
+function ProductSummary({ text }: { text: string | null }) {
+  if (!nonblank(text)) return null;
+  const content = summaryContent(text);
+  if (!content.text) return null;
+  return content.bullets ? (
+    <ul className="pdp__summary-list">
+      {content.bullets.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  ) : (
+    <p className="pdp__summary">{content.text}</p>
+  );
+}
+
 function BodyContent({ body }: { body: ProductPage['product']['body'] }) {
   if (!body?.blocks.length) return null;
   return (
@@ -168,18 +182,22 @@ function BodyContent({ body }: { body: ProductPage['product']['body'] }) {
             return (
               <ul key={block.id}>
                 {block.items.map((item, index) => (
-                  <li key={index}>{item}</li>
+                  <li key={index}>{normalizeProductText(item)}</li>
                 ))}
               </ul>
             );
           }
           if (block.type === 'heading') {
             if (!nonblank(block.text ?? null)) return null;
-            if (block.level === 3) return <h3 key={block.id}>{block.text}</h3>;
-            if (block.level === 4) return <h4 key={block.id}>{block.text}</h4>;
-            return <h2 key={block.id}>{block.text}</h2>;
+            if (block.level === 3)
+              return <h3 key={block.id}>{normalizeProductText(block.text ?? '')}</h3>;
+            if (block.level === 4)
+              return <h4 key={block.id}>{normalizeProductText(block.text ?? '')}</h4>;
+            return <h2 key={block.id}>{normalizeProductText(block.text ?? '')}</h2>;
           }
-          return nonblank(block.text ?? null) ? <p key={block.id}>{block.text}</p> : null;
+          return nonblank(block.text ?? null) ? (
+            <p key={block.id}>{normalizeProductText(block.text ?? '')}</p>
+          ) : null;
         })}
       </div>
     </section>
@@ -358,7 +376,7 @@ function MobilePurchaseAction({
   productId: string;
 }) {
   const selling = validPrice(offer.selling);
-  const promotion = offer.promotion ? validPrice(offer.promotion.effectiveSelling) : null;
+  const promotion = validPromotion(offer);
   if (offer.availability !== 'available' || selling === null) return null;
   if (offer.saleChannel === 'in_store_only')
     return (
@@ -418,9 +436,7 @@ export function ProductDetail({ data }: { data: ProductPage }) {
             </div>
           </header>
 
-          {nonblank(data.product.shortDescription) && (
-            <p className="pdp__summary">{data.product.shortDescription}</p>
-          )}
+          <ProductSummary text={data.product.shortDescription} />
 
           <div className="pdp__purchase">
             <OfferFacts offer={offer} />

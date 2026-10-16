@@ -128,11 +128,29 @@
   color: var(--color-brand-hover);
 }
 
-.pdp__summary {
+.pdp__summary,
+.pdp__summary-list {
   max-inline-size: 52rem;
+  margin: 0;
   color: var(--color-text-secondary);
   font-size: 0.98rem;
   line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+
+.pdp__summary {
+  white-space: pre-line;
+}
+
+.pdp__summary-list {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+  list-style: disc;
+}
+
+.pdp__summary-list > li {
+  padding-inline-start: var(--space-1);
 }
 
 .pdp__purchase {
@@ -235,13 +253,11 @@
 }
 
 .pdp__price bdi,
-.pdp__comparison bdi,
 .pdp__base-price bdi {
   overflow-wrap: anywhere;
 }
 
-.pdp__base-price,
-.pdp__comparison {
+.pdp__base-price {
   font-family: var(--font-numeric);
   font-feature-settings: 'tnum' 1;
   color: var(--color-text-muted);
@@ -333,6 +349,10 @@
 
 .pdp__prose > * {
   margin: 0;
+}
+
+.pdp__prose > p {
+  white-space: pre-line;
 }
 
 .pdp__prose h2,
