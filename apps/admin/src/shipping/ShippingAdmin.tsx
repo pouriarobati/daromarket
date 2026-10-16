@@ -35,6 +35,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
   const [rules, setRules] = useState<Rule[]>([]);
   const [services, setServices] = useState<ProviderService[]>([]);
   const [serviceBusy, setServiceBusy] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [editing, setEditing] = useState<Rule | null>(null);
   const [pricingMode, setPricingMode] = useState<'static' | 'provider'>('static');
   const [providerServiceCode, setProviderServiceCode] = useState<'post' | 'tipax'>('post');
@@ -94,11 +95,11 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
         <div>
           <h1>ارسال و تحویل</h1>
           <p>
-            سرویس‌های حمل‌ونقل را فعال یا غیرفعال کنید و قوانین محدوده، هزینه و نمایش Checkout را
-            مدیریت کنید.
+            وضعیت سرویس‌های ارسال را مدیریت کنید. هزینه سرویس‌های متصل در Checkout از Tapin
+            استعلام می‌شود؛ تنظیمات فنی موجود در بخش پیشرفته قرار دارند.
           </p>
         </div>
-        {canWrite && editing && (
+        {canWrite && showAdvanced && editing && (
           <button
             type="button"
             className="button"
@@ -121,8 +122,9 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           <div>
             <h2 id="shipping-services-title">سرویس‌های ارسال</h2>
             <p>
-              فعال یا غیرفعال بودن سرویس در این بخش، دسترسی آن سرویس به جریان انتخاب روش ارسال را
-              کنترل می‌کند. محدوده و هزینه هر روش همچنان از قوانین پایین صفحه تعیین می‌شود.
+              فعال یا غیرفعال بودن سرویس در این بخش، دسترسی آن را در Checkout کنترل می‌کند.
+              برای روش‌های متصل، قیمت به‌صورت لحظه‌ای از Tapin استعلام می‌شود؛ محدوده‌ها و
+              تنظیمات تکمیلی موجود هنوز به پیکربندی داخلی وابسته‌اند.
             </p>
           </div>
           <span className="shipping-services__provider-count">
@@ -137,6 +139,13 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
             const key = service.providerCode + ':' + service.serviceCode;
             const active = service.status === 'active';
             const isBusy = serviceBusy === key;
+            const configuredRuleCount = rules.filter(
+              (rule) =>
+                rule.pricingMode === 'provider' &&
+                rule.providerCode === service.providerCode &&
+                rule.providerServiceCode === service.serviceCode &&
+                rule.status === 'active',
+            ).length;
             return (
               <article className="shipping-service-card" key={key}>
                 <div className="shipping-service-card__identity">
@@ -149,6 +158,11 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   </div>
                 </div>
                 <p>{service.description || '—'}</p>
+                <p className="shipping-service-card__readiness">
+                  {configuredRuleCount
+                    ? `${configuredRuleCount.toLocaleString('fa-IR')} قانون فعال داخلی · هزینه از Tapin`
+                    : 'قانون فعال داخلی برای این سرویس تعریف نشده است؛ فعال‌سازی به‌تنهایی آن را به Checkout اضافه نمی‌کند.'}
+                </p>
                 <div className="shipping-service-card__footer">
                   <StatusBadge status={service.status} />
                   <button
@@ -176,14 +190,31 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
       <section className="shipping-rules" aria-labelledby="shipping-rules-title">
         <div className="shipping-services__heading">
           <div>
-            <h2 id="shipping-rules-title">قوانین ارسال</h2>
-            <p>زون، استان و شهر، هزینه، زمان تحویل و تنظیمات روش‌های قابل نمایش در Checkout.</p>
+            <h2 id="shipping-rules-title">اطلاعات فنی روش‌های ارسال</h2>
+            <p>نمایش وضعیت Zone و تعرفه‌های داخلی. ویرایش فنی فقط در صورت نیاز در بخش پیشرفته در دسترس است.</p>
           </div>
+          {canWrite && (
+            <button
+              type="button"
+              className="button"
+              aria-expanded={showAdvanced}
+              aria-controls={showAdvanced ? 'shipping-advanced-editor' : undefined}
+              onClick={() => {
+                setShowAdvanced((visible) => !visible);
+                setEditing(null);
+                setPricingMode('static');
+                setProviderServiceCode('post');
+              }}
+            >
+              {showAdvanced ? 'بستن تنظیمات پیشرفته' : 'تنظیمات فنی پیشرفته'}
+            </button>
+          )}
         </div>
       </section>
 
-      {canWrite && (
+      {canWrite && showAdvanced && (
         <form
+          id="shipping-advanced-editor"
           key={editing?.rateId ?? 'create'}
           className="editor-form shipping-admin__form"
           onSubmit={(event) => {
@@ -333,7 +364,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
         >
           <div className="shipping-admin__form-heading">
             <div>
-              <h2>{editing ? 'ویرایش روش ارسال' : 'تعریف روش ارسال'}</h2>
+              <h2>{editing ? 'ویرایش پیکربندی فنی' : 'پیکربندی فنی روش ارسال'}</h2>
               <p>
                 مشخصات نمایشی روی روش ارسال ذخیره می‌شود؛ هزینه می‌تواند ثابت باشد یا در لحظه
                 Checkout از Tapin استعلام شود.
@@ -750,7 +781,7 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               <th>محدوده</th>
               <th>هزینه</th>
               <th>رایگان از</th>
-              <th>ETA</th>
+              <th>زمان تخمینی</th>
               <th>وضعیت</th>
               {canWrite && <th>عملیات</th>}
             </tr>
@@ -802,20 +833,24 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
                   </td>
                   {canWrite && (
                     <td>
-                      <button
-                        type="button"
-                        className="button"
-                        onClick={() => {
-                          setEditing(rule);
-                          setPricingMode(rule.pricingMode);
-                          setProviderServiceCode(rule.providerServiceCode ?? 'post');
-                          setError('');
-                          setMessage('');
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                      >
-                        ویرایش
-                      </button>
+                      {showAdvanced ? (
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() => {
+                            setEditing(rule);
+                            setPricingMode(rule.pricingMode);
+                            setProviderServiceCode(rule.providerServiceCode ?? 'post');
+                            setError('');
+                            setMessage('');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                        >
+                          ویرایش فنی
+                        </button>
+                      ) : (
+                        <span className="muted">فقط در تنظیمات پیشرفته</span>
+                      )}
                     </td>
                   )}
                 </tr>

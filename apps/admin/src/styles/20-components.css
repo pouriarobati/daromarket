@@ -912,6 +912,12 @@ progress {
   color: var(--color-text-muted, #687076);
   line-height: 1.8;
 }
+.shipping-service-card .shipping-service-card__readiness {
+  min-block-size: 0;
+  padding-block: 6px;
+  border-block-start: 1px solid var(--color-border, #e3e6e8);
+  font-size: 0.83rem;
+}
 .shipping-service-toggle {
   display: inline-flex;
   align-items: center;
