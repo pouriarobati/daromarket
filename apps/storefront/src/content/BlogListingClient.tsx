@@ -48,5 +48,11 @@ export function BlogListingClient({
     ? 'خواندنی‌های ' +
       (data.items[0]?.categories.find((item) => item.slug === category)?.name ?? category)
     : heading;
-  return <BlogListing page={data} heading={resolvedHeading} basePath={basePath} />;
+  return (
+    <BlogListing
+      page={data}
+      heading={resolvedHeading ?? 'خواندنی‌های دارومارکت'}
+      basePath={basePath ?? '/blog'}
+    />
+  );
 }
