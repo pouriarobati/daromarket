@@ -644,9 +644,6 @@
   border: 0;
 }
 @media (max-width: 39.99rem) {
-  .home > .home__categories:first-child {
-    display: none;
-  }
   .home {
     gap: clamp(1.6rem, 7vw, 2.8rem);
   }
@@ -762,9 +759,6 @@
   outline-offset: 3px;
 }
 @media (max-width: 39.99rem) {
-  .home > .home__categories:first-of-type {
-    display: none;
-  }
   .home-products--golden .home-products__lead--golden {
     min-block-size: 20rem;
   }

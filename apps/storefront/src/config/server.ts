@@ -42,7 +42,9 @@ export function loadStorefrontConfig(
     env['DARO_ENV'] ?? (env['NODE_ENV'] === 'production' ? 'production' : 'development');
   if (!['development', 'test', 'production'].includes(environment))
     throw new Error('Invalid DARO_ENV');
-  const renderMode = env['DARO_STOREFRONT_RENDER_MODE'] ?? 'server';
+  // Browser-visible API requests by default in local development; SSR remains mandatory in production.
+  const renderMode =
+    env['DARO_STOREFRONT_RENDER_MODE'] ?? (environment === 'development' ? 'client' : 'server');
   if (
     !['server', 'client'].includes(renderMode) ||
     (environment === 'production' && renderMode !== 'server')

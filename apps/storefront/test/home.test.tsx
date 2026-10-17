@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import type { components } from '@daromarket/api-client';
 import { Homepage } from '../src/home/Homepage.js';
 import { ResponsiveMedia } from '../src/ui/ResponsiveMedia.js';
@@ -146,4 +147,29 @@ await test('responsive media deduplicates and orders candidates while keeping la
   assert.match(html, /decoding="async"/);
   assert.match(html, /loading="lazy"/);
   assert.match(html, /width="320" height="160"/);
+});
+
+await test('mobile homepage never hides an admin-ordered category section', () => {
+  const css = readFileSync(new URL('../src/home/homepage.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(
+    css,
+    /\.home\s*>\s*\.home__categories(?::first-child|:first-of-type)\s*\{[^}]*display\s*:\s*none/s,
+  );
+  const html = render({
+    evaluatedAt: '2026-10-17T00:00:00.000Z',
+    sections: [
+      { ...emptySection, sectionType: 'category_row', title: 'اولین کتگوری', categories: [
+        { id: 'c1', name: 'اول', path: '/category/one/', parentId: null, media: null },
+      ] },
+      { ...emptySection, sectionType: 'brand_row', title: 'برندهای ما', brands: [
+        { id: 'b1', name: 'برند', path: '/brand/one/', media: null },
+      ] },
+      { ...emptySection, sectionType: 'category_row', title: 'دومین کتگوری', categories: [
+        { id: 'c2', name: 'دوم', path: '/category/two/', parentId: null, media: null },
+      ] },
+    ],
+  });
+  assert.equal((html.match(/data-section-type="category_row"/g) ?? []).length, 2);
+  assert.ok(html.indexOf('اولین کتگوری') < html.indexOf('برندهای ما'));
+  assert.ok(html.indexOf('برندهای ما') < html.indexOf('دومین کتگوری'));
 });

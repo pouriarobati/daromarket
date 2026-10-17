@@ -44,6 +44,15 @@ await test('staging renders the server path independently of indexing', async ()
   assert.throws(() =>
     loadStorefrontConfig({ ...env, DARO_STOREFRONT_CART_QUANTITY_CONTROLS: 'yes' }),
   );
-  assert.equal(loadStorefrontConfig({ DARO_ENV: 'development' }).renderMode, 'server');
+  assert.equal(loadStorefrontConfig({ DARO_ENV: 'development' }).renderMode, 'client');
+  assert.equal(loadStorefrontConfig({ DARO_ENV: 'test' }).renderMode, 'server');
+  assert.equal(
+    loadStorefrontConfig({ DARO_ENV: 'development', DARO_STOREFRONT_RENDER_MODE: 'server' }).renderMode,
+    'server',
+  );
+  assert.equal(
+    loadStorefrontConfig({ DARO_ENV: 'development', DARO_STOREFRONT_RENDER_MODE: 'client' }).indexable,
+    false,
+  );
   assert.throws(() => loadStorefrontConfig({ ...env, DARO_STOREFRONT_RENDER_MODE: 'client' }));
 });
