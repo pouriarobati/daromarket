@@ -150,7 +150,7 @@ await test('responsive media deduplicates and orders candidates while keeping la
 });
 
 await test('mobile homepage never hides an admin-ordered category section', () => {
-  const css = readFileSync(new URL('../src/home/homepage.css', import.meta.url), 'utf8');
+  const css = readFileSync('src/home/homepage.css', 'utf8');
   assert.doesNotMatch(
     css,
     /\.home\s*>\s*\.home__categories(?::first-child|:first-of-type)\s*\{[^}]*display\s*:\s*none/s,
