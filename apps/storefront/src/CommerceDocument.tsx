@@ -1,5 +1,9 @@
 import type { components } from '@daromarket/api-client';
-import { DiscoverySort, type DiscoveryPriceSort } from './product-discovery/DiscoverySort.tsx';
+import {
+  DiscoverySort,
+  DiscoverySortChoices,
+  type DiscoveryPriceSort,
+} from './product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from './product-discovery/BrandFacet.tsx';
 import { CommerceFacetFilter } from './product-discovery/CommerceFacetFilter.tsx';
 import { MobileSheetDetails } from './product-discovery/MobileSheetDetails.tsx';
@@ -126,9 +130,9 @@ export function CategoryContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <MobileSheetDetails className="plp-filter-panel" title="فیلترها">
+          <MobileSheetDetails className="plp-filter-panel" title="فیلتر و مرتب‌سازی">
             <summary>
-              <span>فیلترها</span>
+              <span>فیلتر و مرتب‌سازی</span>
               {activeFilterCount > 0 && (
                 <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
                   {formatFaInteger(activeFilterCount)}
@@ -136,6 +140,16 @@ export function CategoryContent({
               )}
             </summary>
             <div className="plp-filter-panel__body">
+              {total > 0 && (
+                <DiscoverySortChoices
+                  active={sort}
+                  defaultHref={href({ sort: '' })}
+                  ascendingHref={href({ sort: 'priceAsc' })}
+                  descendingHref={href({ sort: 'priceDesc' })}
+                  newestHref={href({ sort: 'newest' })}
+                  bestSellingHref={href({ sort: 'bestSelling' })}
+                />
+              )}
               <BrandFacet
                 facet={data.brandFacet}
                 activeBrandId={brandId}
@@ -263,9 +277,9 @@ export function BrandContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <MobileSheetDetails className="plp-filter-panel" title="فیلترها">
+          <MobileSheetDetails className="plp-filter-panel" title="فیلتر و مرتب‌سازی">
             <summary>
-              <span>فیلترها</span>
+              <span>فیلتر و مرتب‌سازی</span>
               {activeFilterCount > 0 && (
                 <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
                   {formatFaInteger(activeFilterCount)}
@@ -273,6 +287,16 @@ export function BrandContent({
               )}
             </summary>
             <div className="plp-filter-panel__body">
+              {total > 0 && (
+                <DiscoverySortChoices
+                  active={sort}
+                  defaultHref={href({ sort: '' })}
+                  ascendingHref={href({ sort: 'priceAsc' })}
+                  descendingHref={href({ sort: 'priceDesc' })}
+                  newestHref={href({ sort: 'newest' })}
+                  bestSellingHref={href({ sort: 'bestSelling' })}
+                />
+              )}
               <CommerceFacetFilter
                 action={data.seo.path}
                 hidden={commerceHidden(base, false)}

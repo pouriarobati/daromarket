@@ -78,3 +78,29 @@ export function DiscoverySort(props: Props) {
     </>
   );
 }
+
+export function DiscoverySortChoices(props: Props) {
+  const visible = options.filter((option) =>
+    option.href === 'newestHref'
+      ? Boolean(props.newestHref)
+      : option.href === 'bestSellingHref'
+        ? Boolean(props.bestSellingHref)
+        : true,
+  );
+  return (
+    <nav className="discovery-sort-choices" aria-label="مرتب‌سازی محصولات">
+      <strong>مرتب‌سازی</strong>
+      <ul role="list">
+        {visible.map((option) => (
+          <li key={option.value || 'default'}>
+            {props.active === option.value ? (
+              <span aria-current="true">{option.label}</span>
+            ) : (
+              <a href={props[option.href]}>{option.label}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

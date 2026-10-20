@@ -159,11 +159,6 @@ function ProductCollectionSection({
           </li>
         ))}
       </ul>
-      {section.products.length + Number(Boolean(visual?.leadMedia || isGolden)) > 2 && (
-        <p className="home-scroll-hint" aria-hidden="true">
-          <span aria-hidden="true">←</span> برای دیدن محصولات بیشتر ورق بزنید
-        </p>
-      )}
     </section>
   );
 }
@@ -227,11 +222,6 @@ function BrandSection({ section }: { section: HomeSection }) {
           ))}
         </ul>
       </nav>
-      {section.brands.length > 2 && (
-        <p className="home-scroll-hint" aria-hidden="true">
-          <span aria-hidden="true">←</span> برندهای بیشتری در این ردیف وجود دارد
-        </p>
-      )}
     </section>
   );
 }
@@ -287,11 +277,6 @@ function CategorySection({ section }: { section: HomeSection }) {
           ))}
         </ul>
       </nav>
-      {section.categories.length > 2 && (
-        <p className="home-scroll-hint" aria-hidden="true">
-          <span aria-hidden="true">←</span> برای دیدن دسته‌های بیشتر ورق بزنید
-        </p>
-      )}
     </section>
   );
 }

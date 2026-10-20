@@ -89,7 +89,7 @@ await test('Brand empty state is explicit without a product grid or sort control
 
 await test('Brand PLP exposes price and availability facets without adding a brand filter', () => {
   const html = render(base, 'priceAsc', '2000', '', true);
-  assert.match(html, /بازه نتایج:/);
+  assert.doesNotMatch(html, /بازه نتایج:|حداقل قیمت \(تومان\)|حداکثر قیمت \(تومان\)/);
   assert.match(html, /۳ محصول/);
   assert.match(html, /minPriceToman=2000/);
   assert.match(html, /availability=inStock/);

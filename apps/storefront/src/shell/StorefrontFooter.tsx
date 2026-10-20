@@ -20,7 +20,7 @@ export function StorefrontFooter() {
             <div className="shell-footer__brand">
               <img
                 className="shell-footer__logo"
-                src="/brand/approved-horizontal.webp"
+                src="/brand/approved-horizontal-transparent.png"
                 width={920}
                 height={255}
                 alt="دارومارکت"

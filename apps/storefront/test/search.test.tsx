@@ -149,8 +149,9 @@ await test('Search filtered no-results keeps Brand recovery control', () => {
   assert.match(html, /aria-current="true">Example Brand \(۲۰\)/);
 });
 
-await test('Search commerce facets expose authoritative price range and in-stock count', () => {
+await test('Search shows in-stock facet without exposing the deferred price range UI', () => {
   const html = render(base);
-  assert.match(html, /بازه نتایج: ۱٬۰۰۰ تومان تا ۹۰۰٬۰۰۰ تومان/);
+  assert.doesNotMatch(html, /بازه نتایج:|حداقل قیمت \(تومان\)|حداکثر قیمت \(تومان\)/);
   assert.match(html, /۱۹ محصول/);
+  assert.match(html, /فیلتر و مرتب‌سازی/);
 });

@@ -113,7 +113,7 @@ await test('PLP filtered zero state keeps Brand recovery controls', () => {
 
 await test('PLP commerce facets preserve deterministic URL state and expose authoritative counts', () => {
   const html = render(productDiscoveryCategory, 'newest', 'brand', '1000', '500000', true);
-  assert.match(html, /بازه نتایج:/);
+  assert.doesNotMatch(html, /بازه نتایج:|حداقل قیمت \(تومان\)|حداکثر قیمت \(تومان\)/);
   assert.match(html, /۳ محصول/);
   assert.match(html, /name="minPriceToman"[^>]*value="1000"/);
   assert.match(html, /name="maxPriceToman"[^>]*value="500000"/);

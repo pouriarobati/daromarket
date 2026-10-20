@@ -14,7 +14,7 @@ await test('search result and no-results filter panels share mobile sheet contra
   assert.match(search, /className="search-filter-panel search-filter-panel--standalone"/);
   assert.match(
     search,
-    /<MobileSheetDetails className="search-filter-panel" title="فیلترهای جستجو">/,
+    /<MobileSheetDetails className="search-filter-panel" title="فیلتر و مرتب‌سازی">/,
   );
   assert.match(sheetCss, /\.mobile-sheet\[open\] > \.search-filters/);
   assert.match(sheetCss, /overscroll-behavior: contain/);

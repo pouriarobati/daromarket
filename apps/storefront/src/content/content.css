@@ -297,6 +297,9 @@
   .home-readings__grid {
     display: flex;
     overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     scroll-snap-type: x mandatory;
     padding-block-end: 0.5rem;
   }
@@ -410,4 +413,9 @@
   .reading-card__link:hover .reading-card__image {
     transform: none;
   }
+}
+
+/* Keep swipe access without exposing native horizontal scrollbars. */
+.home-readings__grid::-webkit-scrollbar {
+  display: none;
 }

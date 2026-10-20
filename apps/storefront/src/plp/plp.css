@@ -481,3 +481,56 @@
     inline-size: 100%;
   }
 }
+
+/* Mobile discovery uses one filter + sort bottom sheet, with the same sort options as desktop. */
+.discovery-sort-choices {
+  display: none;
+}
+@media (max-width: 63.99rem) {
+  .discovery-sort-choices {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-card);
+    background: var(--color-trust-surface);
+  }
+  .discovery-sort-choices > strong {
+    font-size: var(--type-label);
+  }
+  .discovery-sort-choices ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .discovery-sort-choices a,
+  .discovery-sort-choices [aria-current='true'] {
+    display: grid;
+    min-block-size: var(--control-min-block-size);
+    place-items: center;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    text-align: center;
+    text-decoration: none;
+  }
+  .discovery-sort-choices [aria-current='true'] {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+    font-weight: var(--weight-semibold);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .plp__filters > .plp-filter-panel {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  .plp__results .discovery-sort-mobile {
+    display: none;
+  }
+}

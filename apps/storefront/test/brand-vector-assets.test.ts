@@ -17,9 +17,12 @@ await test('site header, footer and bottom navigation all reference the approved
   const footer = readFileSync('src/shell/StorefrontFooter.tsx', 'utf8');
   const navigation = readFileSync('src/shell/MobileBottomNavigation.tsx', 'utf8');
   assert.match(shell, /src="\/brand\/approved-horizontal\.webp"/);
-  assert.match(footer, /src="\/brand\/approved-horizontal\.webp"/);
+  assert.match(footer, /src="\/brand\/approved-horizontal-transparent\.png"/);
   assert.match(navigation, /src="\/brand\/approved-mark\.webp"/);
   assert.doesNotMatch(shell + footer + navigation, /src="\/brand\/daromarket-emblem/);
+  const footerLogo = readFileSync('public/brand/approved-horizontal-transparent.png');
+  assert.equal(footerLogo.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(footerLogo.readUInt8(25), 6, 'footer logo should contain an alpha channel');
 });
 
 await test('Next icon and apple touch icon are derived PNG and sized correctly', () => {

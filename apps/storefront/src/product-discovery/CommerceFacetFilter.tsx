@@ -3,19 +3,12 @@ import type { components } from '@daromarket/api-client';
 type PriceFacet = components['schemas']['DiscoveryPriceFacet'];
 type AvailabilityFacet = components['schemas']['DiscoveryAvailabilityFacet'];
 
-function tomanHint(value: string | null): string {
-  if (!value) return '—';
-  const toman = BigInt(value) / 10n;
-  return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(toman) + ' تومان';
-}
-
 export function CommerceFacetFilter({
   action,
   hidden = {},
   minPriceToman = '',
   maxPriceToman = '',
   inStockOnly = false,
-  priceFacet,
   availabilityFacet,
 }: {
   action: string;
@@ -31,32 +24,8 @@ export function CommerceFacetFilter({
       {Object.entries(hidden).map(([name, value]) =>
         value ? <input key={name} type="hidden" name={name} value={value} /> : null,
       )}
-      <fieldset>
-        <legend>بازه قیمت</legend>
-        <p className="commerce-facet-filter__range">
-          بازه نتایج: {tomanHint(priceFacet.minIrr)} تا {tomanHint(priceFacet.maxIrr)}
-        </p>
-        <label>
-          حداقل قیمت (تومان)
-          <input
-            name="minPriceToman"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            defaultValue={minPriceToman}
-          />
-        </label>
-        <label>
-          حداکثر قیمت (تومان)
-          <input
-            name="maxPriceToman"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            defaultValue={maxPriceToman}
-          />
-        </label>
-      </fieldset>
+      {minPriceToman && <input type="hidden" name="minPriceToman" value={minPriceToman} />}
+      {maxPriceToman && <input type="hidden" name="maxPriceToman" value={maxPriceToman} />}
       <label className="commerce-facet-filter__stock">
         <input type="checkbox" name="availability" value="inStock" defaultChecked={inStockOnly} />
         <span>فقط کالاهای موجود</span>

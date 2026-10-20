@@ -33,3 +33,10 @@ The Production contact page displays `43344359-051` in its explicit telephone bl
 ## Verification
 
 Run typecheck, tests, production build, screenshot parity and phone-link check on mobile and desktop. Preserve origin/CSRF protection on Checkout. Production launch is separate.
+
+## Footer transparency (2026-10-20)
+
+The header still uses `approved-horizontal.webp` on its light surface. The footer uses
+`approved-horizontal-transparent.png`, derived from the **same approved composition**
+by removing only the border-connected external white matte. No icon or wordmark is
+redrawn. Do not revert to the deprecated hand-authored SVG or substitute another logo.

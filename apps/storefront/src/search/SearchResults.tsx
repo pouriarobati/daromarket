@@ -1,6 +1,10 @@
 import type { components } from '@daromarket/api-client';
 import { MobileSheetDetails } from '../product-discovery/MobileSheetDetails.tsx';
-import { DiscoverySort, type DiscoveryPriceSort } from '../product-discovery/DiscoverySort.tsx';
+import {
+  DiscoverySort,
+  DiscoverySortChoices,
+  type DiscoveryPriceSort,
+} from '../product-discovery/DiscoverySort.tsx';
 import { BrandFacet } from '../product-discovery/BrandFacet.tsx';
 import { CategoryFacet } from '../product-discovery/CategoryFacet.tsx';
 import { ProgressiveProductGrid } from '../product-discovery/ProgressiveProductGrid.tsx';
@@ -21,14 +25,6 @@ interface SearchState {
 
 function formatFaInteger(value: number): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value);
-}
-
-function formatTomanFromIrr(value: string | null): string {
-  if (!value) return '—';
-  return (
-    new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(BigInt(value) / 10n) +
-    ' تومان'
-  );
 }
 
 function searchStateHref(state: SearchState): string {
@@ -88,6 +84,16 @@ export function SearchResults({
 
   const filters = (
     <div className="search-filters">
+      {data.queryState === 'results' && (
+        <DiscoverySortChoices
+          active={sort}
+          defaultHref={href({ sort: '' })}
+          ascendingHref={href({ sort: 'priceAsc' })}
+          descendingHref={href({ sort: 'priceDesc' })}
+          newestHref={href({ sort: 'newest' })}
+          bestSellingHref={href({ sort: 'bestSelling' })}
+        />
+      )}
       <BrandFacet
         facet={data.brandFacet}
         activeBrandId={brandId}
@@ -102,31 +108,8 @@ export function SearchResults({
       />
       <form className="search-price-filter" method="get" action="/search">
         <input type="hidden" name="q" value={data.query} />
-        <p className="search-price-filter__range">
-          بازه نتایج: {formatTomanFromIrr(data.priceFacet.minIrr)} تا{' '}
-          {formatTomanFromIrr(data.priceFacet.maxIrr)}
-        </p>
-        {brandId && <input type="hidden" name="brandId" value={brandId} />}
-        {categoryId && <input type="hidden" name="categoryId" value={categoryId} />}
-        {sort && <input type="hidden" name="sort" value={sort} />}
-        <label>
-          حداقل قیمت (تومان)
-          <input
-            name="minPriceToman"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            defaultValue={minPriceToman}
-          />
-        </label>
-        <label>
-          حداکثر قیمت (تومان)
-          <input
-            name="maxPriceToman"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            defaultValue={maxPriceToman}
-          />
-        </label>
+        {minPriceToman && <input type="hidden" name="minPriceToman" value={minPriceToman} />}
+        {maxPriceToman && <input type="hidden" name="maxPriceToman" value={maxPriceToman} />}
         <label className="search-price-filter__stock">
           <input type="checkbox" name="availability" value="inStock" defaultChecked={inStockOnly} />
           <span>فقط کالاهای موجود</span>
@@ -217,18 +200,18 @@ export function SearchResults({
       {data.queryState === 'no_results' && (
         <MobileSheetDetails
           className="search-filter-panel search-filter-panel--standalone"
-          title="فیلترهای جستجو"
+          title="فیلتر و مرتب‌سازی"
         >
-          <summary>ویرایش فیلترها ({formatFaInteger(activeFilterCount)})</summary>
+          <summary>فیلتر و مرتب‌سازی ({formatFaInteger(activeFilterCount)})</summary>
           {filters}
         </MobileSheetDetails>
       )}
       {data.queryState === 'results' && (
         <div className="search-page__workspace">
           <aside className="search-page__sidebar" aria-label="فیلترهای جستجو">
-            <MobileSheetDetails className="search-filter-panel" title="فیلترهای جستجو">
+            <MobileSheetDetails className="search-filter-panel" title="فیلتر و مرتب‌سازی">
               <summary>
-                <span>فیلترها</span>
+                <span>فیلتر و مرتب‌سازی</span>
                 <small>{formatFaInteger(activeFilterCount)} فعال</small>
               </summary>
               {filters}
