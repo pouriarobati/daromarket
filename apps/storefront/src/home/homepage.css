@@ -892,3 +892,10 @@
     padding: 0.65rem;
   }
 }
+
+/* Category grids fit entirely on desktop; do not imply hidden items. */
+@media (min-width: 40rem) {
+  .home__categories > .home-scroll-hint {
+    display: none;
+  }
+}
