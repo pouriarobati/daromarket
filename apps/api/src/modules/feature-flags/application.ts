@@ -400,12 +400,14 @@ function pathMatches(path: string, prefixes: readonly string[]): boolean {
 function bucket(
   securityKey: Buffer,
   flagKey: string,
-  version: string,
+  _version: string,
   kind: 'customer' | 'anonymous',
   subject: string,
 ): number {
+  // Rollout cohort must survive configuration version bumps. Retain the original
+  // version-1 bucket for backward-compatible assignments on initial flags.
   const digest = createHmac('sha256', securityKey)
-    .update('feature-flag-bucket-v1\0' + flagKey + '\0' + version + '\0' + kind + '\0' + subject)
+    .update('feature-flag-bucket-v1\0' + flagKey + '\0' + '1' + '\0' + kind + '\0' + subject)
     .digest();
   return digest.readUInt32BE(0) % 10_000;
 }

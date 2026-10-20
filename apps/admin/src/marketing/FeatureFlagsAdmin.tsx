@@ -22,6 +22,17 @@ function operationalKillKey(value: string): value is OperationalKillKey {
   );
 }
 
+const consumedKeys: Readonly<Record<string, string>> = {
+  'ops.kill.storefront.recommendations': 'Kill Switch پیشنهاد محصولات',
+  'ops.kill.storefront.search_autocomplete': 'Kill Switch پیشنهادهای جستجو',
+  'ops.kill.storefront.cart_quantity_controls': 'Kill Switch کنترل تعداد سبد',
+  'storefront.cart.quantity_controls': 'کنترل تعداد سبد خرید',
+};
+
+function consumerLabel(key: string): string | null {
+  return consumedKeys[key] ?? null;
+}
+
 const environmentLabels = {
   development: 'Development',
   test: 'Test / Staging',
@@ -248,7 +259,14 @@ export function FeatureFlagsAdmin({
           <div className="panel-card__heading">
             <div>
               <h2>Flagها</h2>
-              <p>Rollout با basis point ذخیره می‌شود و assignment تا تغییر Version پایدار است.</p>
+              <p>
+                Rollout با basis point ذخیره می‌شود و عضویت کاربران هنگام تغییر Version ثابت
+                می‌ماند.
+              </p>
+              <p>
+                ایجاد Flag به‌تنهایی Feature را تغییر نمی‌دهد؛ فقط کلیدهای دارای مصرف‌کننده در کد
+                Storefront یا Backend اثر اجرایی دارند.
+              </p>
             </div>
             <button
               type="button"
@@ -267,6 +285,7 @@ export function FeatureFlagsAdmin({
                   <th>Environment</th>
                   <th>Targetها</th>
                   <th>Owner</th>
+                  <th>اتصال به فیچر</th>
                   <th>آخرین تغییر</th>
                   <th></th>
                 </tr>
@@ -286,6 +305,7 @@ export function FeatureFlagsAdmin({
                     <td>{item.environments.join(', ')}</td>
                     <td>{new Intl.NumberFormat('fa-IR').format(targetCount(item))}</td>
                     <td>{item.owner}</td>
+                    <td>{consumerLabel(item.key) ?? 'مصرف‌کننده شناخته‌شده ندارد'}</td>
                     <td>{formatPersianDateTime(item.updatedAt)}</td>
                     <td>
                       <Link className="table-action" to={'/marketing/feature-flags/' + item.id}>
@@ -296,7 +316,7 @@ export function FeatureFlagsAdmin({
                 ))}
                 {!items.length && (
                   <tr>
-                    <td colSpan={8} className="table-empty">
+                    <td colSpan={9} className="table-empty">
                       Feature Flagی تعریف نشده است.
                     </td>
                   </tr>
@@ -386,6 +406,12 @@ export function FeatureFlagsAdmin({
         </div>
       </div>
       {error && <p role="alert">{error}</p>}
+      {current && !consumerLabel(current.key) && (
+        <p className="info-banner" role="status">
+          این کلید در مصرف‌کننده‌های شناخته‌شده پروژه ثبت نشده است. تغییر Enabled، Target یا Rollout
+          آن لزوماً رفتار Storefront را عوض نمی‌کند؛ ابتدا اتصال فیچر در کد را بررسی کنید.
+        </p>
+      )}
       {!canManage ? (
         <p className="empty-state">برای تغییر Feature Flag دسترسی feature_flag.manage لازم است.</p>
       ) : (
@@ -412,7 +438,7 @@ export function FeatureFlagsAdmin({
                   disabled={Boolean(current)}
                   pattern="[a-z][a-z0-9._-]{2,63}"
                   defaultValue={current?.key ?? ''}
-                  placeholder="storefront.new_checkout"
+                  placeholder="storefront.cart.quantity_controls"
                 />
               </label>
               <label>

@@ -16,6 +16,16 @@ await test('feature flag bucketing is deterministic and bounded', () => {
   const second = deterministicRolloutBucket(key, 'checkout.new', '1', 'anonymous', subject);
   assert.equal(first, second);
   assert.equal(first, 8645);
+  assert.equal(
+    deterministicRolloutBucket(key, 'checkout.new', '27', 'anonymous', subject),
+    first,
+    'metadata updates must not reshuffle an anonymous rollout cohort',
+  );
+  assert.equal(
+    deterministicRolloutBucket(key, 'checkout.new', '3', 'customer', subject),
+    deterministicRolloutBucket(key, 'checkout.new', '1', 'customer', subject),
+    'authenticated cohort assignment must remain stable too',
+  );
   assert.ok(first >= 0 && first < 10_000);
 });
 
