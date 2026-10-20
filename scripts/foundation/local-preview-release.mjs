@@ -192,9 +192,7 @@ function build(target) {
     const args =
       pkg === 'packages/tooling'
         ? ['verify.mjs']
-        : pkg === 'packages/api-contracts'
-          ? ['scripts/generate.mjs', '--check']
-          : ['../../scripts/foundation/workspace.mjs', 'build'];
+        : ['../../scripts/foundation/workspace.mjs', 'build'];
     command(process.execPath, args, resolve(target, pkg));
   }
   console.log('BUILD apps/admin');
