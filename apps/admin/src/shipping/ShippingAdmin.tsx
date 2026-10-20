@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminMediaUrl } from '../media-url.js';
 import { formText } from '../form.js';
 import { AdminFileInput, StatusBadge, uploadReadyMedia } from '../merchandising/AdminUi.js';
 
@@ -28,7 +29,8 @@ function irrFromToman(value: string, optional = false): string | null {
 
 function mediaPreview(media: S['MediaView'] | null): string | null {
   if (!media) return null;
-  return [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+  const url = [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url;
+  return url ? adminMediaUrl(url) : null;
 }
 
 function ShippingMethodIcon({ media }: { media: S['MediaView'] | null }) {

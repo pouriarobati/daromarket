@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminMediaUrl } from '../media-url.js';
 import { allBanners, allLandings } from './data.js';
 import {
   AdminFileInput,
@@ -19,12 +20,14 @@ type S = components['schemas'];
 
 function previewUrl(media: S['MediaView'] | null): string | null {
   if (!media) return null;
-  return [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+  const url = [...media.derivatives].sort((a, b) => b.width - a.width)[0]?.url;
+  return url ? adminMediaUrl(url) : null;
 }
 
 function adminMediaPreviewUrl(media: S['MediaAdmin'] | null): string | null {
   if (!media?.manifest) return null;
-  return [...media.manifest.derivatives].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+  const url = [...media.manifest.derivatives].sort((a, b) => b.width - a.width)[0]?.url;
+  return url ? adminMediaUrl(url) : null;
 }
 
 function dateFa(value: string) {

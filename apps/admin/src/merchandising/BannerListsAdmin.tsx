@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminMediaUrl } from '../media-url.js';
 import {
   AdminForm,
   AdminInput,
@@ -34,7 +35,9 @@ function BannerListPreview({
             ?.url;
           return (
             <div className="selection-list__item" key={id}>
-              {src ? <img className="table-thumbnail" src={src} alt={banner.altText} /> : null}
+              {src ? (
+                <img className="table-thumbnail" src={adminMediaUrl(src)} alt={banner.altText} />
+              ) : null}
               <span>{banner.title || banner.adminName}</span>
             </div>
           );

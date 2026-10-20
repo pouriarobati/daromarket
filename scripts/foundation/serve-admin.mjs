@@ -34,7 +34,7 @@ const server = createServer((request, response) => {
   response.setHeader('X-Robots-Tag', 'noindex, nofollow');
   response.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",
   );
   void (async () => {
     const url = new URL(request.url ?? '/', 'http://localhost');

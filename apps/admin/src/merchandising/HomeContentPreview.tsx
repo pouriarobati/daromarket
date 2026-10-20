@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { components } from '@daromarket/api-client';
+import { adminMediaUrl } from '../media-url.js';
 
 type Home = components['schemas']['HomePageView'];
 export function HomeContentPreview({ home }: { home: Home }) {
@@ -41,7 +42,7 @@ export function HomeContentPreview({ home }: { home: Home }) {
                 return (
                   <div key={banner.id}>
                     <img
-                      src={selected?.url}
+                      src={selected ? adminMediaUrl(selected.url) : undefined}
                       alt={banner.media.alt}
                       style={{
                         width: '100%',
