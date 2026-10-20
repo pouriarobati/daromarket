@@ -14,6 +14,7 @@ import { resolve, dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { assertRuntime, root } from './process.mjs';
 import { verifiedSupervisor } from './local-preview-policy.mjs';
+import { cleanupRetiredReleases } from './local-preview-retention.mjs';
 
 const mode = process.argv[2];
 if (!['--check', '--prepare', '--deploy', '--publish'].includes(mode))
@@ -356,8 +357,25 @@ try {
       if (remote !== head) throw new Error('Published main SHA does not match local main');
       console.log('GITHUB_MAIN_PUBLISHED ' + head);
     }
-    if (mode === '--deploy' || mode === '--publish') await deploy(target, head);
-    else console.log('PREPARE_OK (no live process modified); candidate=' + target);
+    if (mode === '--deploy' || mode === '--publish') {
+      await deploy(target, head);
+      // Retain only current + one rollback snapshot. Cleanup failures are nonfatal
+      // after a healthy cutover and never remove a dirty/running/unknown worktree.
+      try {
+        const state = JSON.parse(await readFile(stateFile, 'utf8'));
+        const retention = await cleanupRetiredReleases({
+          main: root,
+          releases,
+          registry,
+          protectedPaths: [state.current?.path, state.previous?.path],
+        });
+        console.log('LOCAL_RELEASE_RETENTION_REMOVED ' + retention.removed.length);
+        for (const skipped of retention.skipped)
+          console.warn('LOCAL_RELEASE_RETENTION_SKIPPED ' + skipped.path + ': ' + skipped.reason);
+      } catch (error) {
+        console.warn('LOCAL_RELEASE_RETENTION_UNAVAILABLE ' + error.message);
+      }
+    } else console.log('PREPARE_OK (no live process modified); candidate=' + target);
   }
 } finally {
   if (lock) {
