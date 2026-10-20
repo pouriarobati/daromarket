@@ -4678,7 +4678,7 @@ export interface components {
             adminName: string;
             displayName?: string | null;
             /** @enum {string} */
-            sortMode?: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "name_asc";
+            sortMode?: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "discount_asc" | "best_selling" | "name_asc";
             minDiscountPercent?: number | null;
             maxDiscountPercent?: number | null;
             includeDescendantCategories?: boolean;
@@ -4699,7 +4699,7 @@ export interface components {
             adminName?: string;
             displayName?: string | null;
             /** @enum {string} */
-            sortMode?: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "name_asc";
+            sortMode?: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "discount_asc" | "best_selling" | "name_asc";
             minDiscountPercent?: number | null;
             maxDiscountPercent?: number | null;
             includeDescendantCategories?: boolean;
@@ -4730,7 +4730,7 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             /** @enum {string} */
-            sortMode: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "name_asc";
+            sortMode: "manual" | "newest" | "price_asc" | "price_desc" | "discount_desc" | "discount_asc" | "best_selling" | "name_asc";
             minDiscountPercent: number | null;
             maxDiscountPercent: number | null;
             includeDescendantCategories: boolean;

@@ -43818,7 +43818,7 @@
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "discount_asc", "best_selling", "name_asc"]
           },
           "minDiscountPercent": {
             "anyOf": [
@@ -43979,7 +43979,7 @@
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "discount_asc", "best_selling", "name_asc"]
           },
           "minDiscountPercent": {
             "anyOf": [
@@ -44180,7 +44180,7 @@
           },
           "sortMode": {
             "type": "string",
-            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "name_asc"]
+            "enum": ["manual", "newest", "price_asc", "price_desc", "discount_desc", "discount_asc", "best_selling", "name_asc"]
           },
           "minDiscountPercent": {
             "anyOf": [

@@ -740,9 +740,13 @@ async function resolveCollectionProductIdsInternal(
           ? sql`selling_minor desc nulls last,p.id asc`
           : collection.sort_mode === 'discount_desc'
             ? sql`discount_ratio desc nulls last,p.id asc`
-            : collection.sort_mode === 'name_asc'
-              ? sql`lower(p.title) asc,p.id asc`
-              : sql`p.updated_at desc,p.id desc`;
+            : collection.sort_mode === 'discount_asc'
+              ? sql`coalesce(discount_ratio,0) asc,p.id asc`
+              : collection.sort_mode === 'best_selling'
+                ? sql`coalesce(sold_units,0) desc,p.updated_at desc,p.id desc`
+                : collection.sort_mode === 'name_asc'
+                  ? sql`lower(p.title) asc,p.id asc`
+                  : sql`p.updated_at desc,p.id desc`;
   const order = merchandisingRevision
     ? sql`
         case when merchandising_rule.action='pin' then 0
@@ -819,6 +823,14 @@ async function resolveCollectionProductIdsInternal(
         order by pp.selling_minor asc,s.id asc
         limit 1
       ) commercial on true
+      left join lateral (
+        select coalesce(sum(ol.quantity),0)::bigint sold_units
+        from commerce_order_line ol
+        join commerce_order o on o.id=ol.order_id
+        where ol.product_id=p.id and o.payment_status='paid'
+          and o.status<>'cancelled'
+          and o.created_at>=now()-interval '30 days'
+      ) sales on ${collection.sort_mode === 'best_selling'}
       where (
         ${min === null} or (
           commercial.comparison_minor is not null and commercial.comparison_minor>commercial.selling_minor

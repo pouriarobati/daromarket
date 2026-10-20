@@ -59,6 +59,8 @@ const sortModeLabels: Record<string, string> = {
   price_asc: 'قیمت کم به زیاد',
   price_desc: 'قیمت زیاد به کم',
   discount_desc: 'بیشترین درصد تخفیف',
+  discount_asc: 'کمترین درصد تخفیف (شامل صفر)',
+  best_selling: 'پرفروش‌ترین در ۳۰ روز',
   name_asc: 'نام محصول',
 };
 
@@ -252,6 +254,8 @@ export function CollectionsAdmin({
                     <option value="price_asc">قیمت کم به زیاد</option>
                     <option value="price_desc">قیمت زیاد به کم</option>
                     <option value="discount_desc">بیشترین درصد تخفیف</option>
+                    <option value="discount_asc">کمترین درصد تخفیف (شامل صفر)</option>
+                    <option value="best_selling">پرفروش‌ترین در ۳۰ روز</option>
                     <option value="name_asc">نام محصول</option>
                   </select>
                 </label>
@@ -970,6 +974,8 @@ export function CollectionsAdmin({
                 <option value="price_asc">قیمت صعودی</option>
                 <option value="price_desc">قیمت نزولی</option>
                 <option value="discount_desc">بیشترین درصد تخفیف</option>
+                <option value="discount_asc">کمترین درصد تخفیف (شامل صفر)</option>
+                <option value="best_selling">پرفروش‌ترین در ۳۰ روز</option>
                 <option value="name_asc">نام محصول</option>
               </select>
             </label>
@@ -1104,7 +1110,7 @@ export function CollectionsAdmin({
         </AdminForm>
       )}
 
-      <section className="panel-card">
+      <section id="collection-sources" className="panel-card collection-anchor-target">
         <div className="panel-card__heading">
           <div>
             <h2>انتخاب محصولات</h2>
@@ -1386,6 +1392,7 @@ export function CollectionsAdmin({
         )}
       </section>
 
+      <div id="collection-lifecycle" className="collection-anchor-target" />
       {collection.status === 'draft' && canPublish && (
         <AdminForm
           label="فعال کردن کالکشن"

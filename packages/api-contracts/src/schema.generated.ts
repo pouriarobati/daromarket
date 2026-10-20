@@ -44995,6 +44995,8 @@ export const document = {
               "price_asc",
               "price_desc",
               "discount_desc",
+              "discount_asc",
+              "best_selling",
               "name_asc"
             ]
           },
@@ -45168,6 +45170,8 @@ export const document = {
               "price_asc",
               "price_desc",
               "discount_desc",
+              "discount_asc",
+              "best_selling",
               "name_asc"
             ]
           },
@@ -45391,6 +45395,8 @@ export const document = {
               "price_asc",
               "price_desc",
               "discount_desc",
+              "discount_asc",
+              "best_selling",
               "name_asc"
             ]
           },

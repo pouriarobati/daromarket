@@ -372,3 +372,7 @@
     padding-inline: 0;
   }
 }
+
+.collection-anchor-target {
+  scroll-margin-block-start: 7rem;
+}
