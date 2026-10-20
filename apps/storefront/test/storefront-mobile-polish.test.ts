@@ -20,6 +20,12 @@ await test('mobile PLP progressively loads the next page while retaining crawlab
   assert.match(source, /rootMargin: '600px 0px'/);
   assert.match(source, /rel="next"/);
   assert.match(source, /progressive-pagination__sentinel/);
+  const styles = readFileSync('src/product-discovery/progressive-product-grid.css', 'utf8');
+  assert.match(source, /progressive-pagination--auto/);
+  assert.match(source, /progressive-pagination--enhanced/);
+  assert.match(styles, /progressive-pagination--enhanced \.progressive-pagination__secondary/);
+  assert.match(styles, /progressive-pagination--auto:not\(\.progressive-pagination--error\)/);
+  assert.match(source, /'IntersectionObserver' in window/);
 });
 
 await test('PLP keeps deterministic responsive product columns and a desktop filter rail', () => {

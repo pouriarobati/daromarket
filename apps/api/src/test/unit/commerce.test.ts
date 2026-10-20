@@ -19,6 +19,7 @@ import {
 } from '../../modules/identity/crypto.js';
 import {
   foldPersianForSearch,
+  productTokenPrefixQuery,
   normalizePersian,
   typoToleranceProfile,
 } from '../../modules/search/application.js';
@@ -182,6 +183,15 @@ await test('Persian normalization, canonical path rejection and MIME spoofing', 
   assert.equal(normalizePersian('ا\u0653').primary, 'آ');
   assert.notEqual(normalizePersian('آ').primary, normalizePersian('ا').primary);
   assert.equal(foldPersianForSearch('اهن'), foldPersianForSearch('آهن'));
+
+  assert.equal(productTokenPrefixQuery('اه'), 'اه:*');
+  assert.equal(productTokenPrefixQuery('آهن'), 'اهن:*');
+  assert.equal(productTokenPrefixQuery('قرص آه'), 'قرص & اه:*');
+  assert.equal(productTokenPrefixQuery('آ'), null);
+  assert.equal(productTokenPrefixQuery('اه:*'), null);
+  assert.equal(productTokenPrefixQuery('اه | دارو'), null);
+  assert.equal(productTokenPrefixQuery('اه & ! دارو'), null);
+  assert.equal(productTokenPrefixQuery('aa '.repeat(7).trim()), null);
   assert.equal(foldPersianForSearch('قران'), foldPersianForSearch('قرآن'));
   assert.equal(foldPersianForSearch('أهن'), foldPersianForSearch('إهن'));
   assert.equal(foldPersianForSearch('قُرص ١٢'), 'قرص 12');

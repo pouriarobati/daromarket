@@ -39,3 +39,9 @@ Against the 1,765 visible \`search_document\` rows, after folding آ → ا for 
 - Empty/no-result telemetry and noindex/canonical semantics stay intact.
 
 **Status:** awaiting Product acceptance of short-prefix length, ranking bands and tie-breaks.
+
+## Resolution accepted and implemented (2026-10-20)
+
+The user approved **relevance-class-first, availability-within-class** default ranking. The implementation and isolated PostgreSQL integration are recorded in [`adr-search-prefix-ranking-2026-10-20.md`](../architecture/adr-search-prefix-ranking-2026-10-20.md). Product Search and Suggestions now use indexed two-character-and-longer token prefixes, with strict bounded safe-token grammar and unchanged `fa-search-v1` projection. Default ordering advances to `fa-relevance-v3`. Local GIN index `EXPLAIN ANALYZE` for `اه:*` returned 26 rows and about 0.242 ms at the isolated predicate level; this is not a production API latency claim.
+
+Full mobile/desktop visual acceptance and production-sized benchmark remain post-implementation acceptance tasks.

@@ -74,3 +74,18 @@
     padding-block-start: var(--space-4);
   }
 }
+
+/* Once hydrated, browser Back/Forward replaces the visually redundant previous-page link.
+   Keep server-rendered anchors for crawlers and visitors without JavaScript. */
+.progressive-pagination--enhanced .progressive-pagination__secondary {
+  display: none;
+}
+
+/* Auto-loading on mobile: do not show a redundant next-page action.
+   Restore the link for errors, unsupported IntersectionObserver and no-JS fallback. */
+@media (max-width: 39.99rem) {
+  .progressive-pagination--auto:not(.progressive-pagination--error)
+    .progressive-pagination__actions {
+    display: none;
+  }
+}

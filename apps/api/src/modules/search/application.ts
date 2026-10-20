@@ -5,7 +5,7 @@ import { DomainError, requiredRow } from '../../foundation/domain-error.js';
 import { storefrontEffectiveProductPriceExpr } from '../promotion/effective-price.js';
 
 export const SEARCH_NORMALIZATION_VERSION = 'fa-search-v1' as const;
-export const SEARCH_RELEVANCE_VERSION = 'fa-relevance-v2' as const;
+export const SEARCH_RELEVANCE_VERSION = 'fa-relevance-v3' as const;
 
 function prefixPattern(value: string): string {
   return value.replace(/[!%_]/g, (character) => '!' + character) + '%';
@@ -47,6 +47,24 @@ export function foldPersianForSearch(input: string): string {
     .primary.replace(/[آأإٱ]/gu, 'ا')
     .replaceAll('ى', 'ی')
     .replace(/[ـًٌٍَُِّْٰ]/gu, '');
+}
+
+/**
+ * Indexed lexeme-prefix search for incomplete Persian words (for example اه → اهن).
+ * Keep punctuation/operator characters out of tsquery; the entire payload is still
+ * bound as a SQL parameter. Never enable one-letter or unbounded wildcard searches.
+ */
+export function productTokenPrefixQuery(query: string): string | null {
+  const parts = foldPersianForSearch(query).split(/\s+/u);
+  if (
+    parts.length > 6 ||
+    parts.some((part) => !/^[\p{L}\p{N}]+$/u.test(part)) ||
+    parts.some((part) => [...part].length < 2 || [...part].length > 40)
+  )
+    return null;
+  const last = parts.at(-1);
+  if (!last) return null;
+  return [...parts.slice(0, -1), last + ':*'].join(' & ');
 }
 
 function foldedSearchText(column: ReturnType<typeof sql.ref>) {
@@ -167,6 +185,10 @@ export async function searchProductIds(
     throw new DomainError('ServiceUnavailable');
 
   const titlePrefix = prefixPattern(matched);
+  const tokenPrefix = productTokenPrefixQuery(normalized.alternate);
+  const tokenPrefixPredicate = tokenPrefix
+    ? sql`${foldedVector} @@ to_tsquery('simple',${tokenPrefix})`
+    : sql`false`;
   const typo = typoToleranceProfile(matched);
   const typoWordScore = sql`greatest(
     word_similarity(${matched},${foldedTitle}),
@@ -186,6 +208,7 @@ export async function searchProductIds(
       ${foldedTitle}=${matched}
       or ${foldedTitle} like ${titlePrefix} escape '!'
       or ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate})
+      or ${tokenPrefixPredicate}
       or (${typoPredicate})
     )`;
   const priceExpr = storefrontEffectiveProductPriceExpr();
@@ -226,7 +249,7 @@ export async function searchProductIds(
           ? sql`b.created_at desc,b.product_id desc`
           : sort === 'bestSelling'
             ? sql`recent_sales.sold_units desc,b.updated_at desc,b.product_id desc`
-            : sql`b.relevance_class asc,b.relevance_score desc,b.product_id`;
+            : sql`b.relevance_class asc,b.in_stock desc,b.relevance_score desc,b.product_id`;
   const salesJoin =
     sort === 'bestSelling'
       ? sql`left join lateral (
@@ -260,7 +283,8 @@ export async function searchProductIds(
             when ${foldedTitle}=${matched} then 0
             when ${foldedTitle} like ${titlePrefix} escape '!' then 1
             when ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate}) then 2
-            else 3
+            when ${tokenPrefixPredicate} then 3
+            else 4
           end relevance_class,
           greatest(
             ts_rank_cd(
@@ -456,6 +480,10 @@ export async function searchSuggestions(
     throw new DomainError('ServiceUnavailable');
 
   const prefix = prefixPattern(matched);
+  const tokenPrefix = productTokenPrefixQuery(normalized.alternate);
+  const tokenPrefixPredicate = tokenPrefix
+    ? sql`${foldedVector} @@ to_tsquery('simple',${tokenPrefix})`
+    : sql`false`;
   const typo = typoToleranceProfile(matched);
   const productTypoWordScore = sql`greatest(
     word_similarity(${matched},${foldedTitle}),
@@ -483,6 +511,7 @@ export async function searchSuggestions(
           ${foldedTitle}=${matched}
           or ${foldedTitle} like ${prefix} escape '!'
           or ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate})
+          or ${tokenPrefixPredicate}
           or (${productTypoPredicate})
         )
       order by
@@ -490,7 +519,8 @@ export async function searchSuggestions(
           when ${foldedTitle}=${matched} then 0
           when ${foldedTitle} like ${prefix} escape '!' then 1
           when ${foldedVector} @@ plainto_tsquery('simple',${matchedAlternate}) then 2
-          else 3
+          when ${tokenPrefixPredicate} then 3
+          else 4
         end,
         greatest(
           ts_rank_cd(${foldedVector},plainto_tsquery('simple',${matchedAlternate}))::double precision,

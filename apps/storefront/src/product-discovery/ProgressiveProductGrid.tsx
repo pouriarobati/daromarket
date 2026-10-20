@@ -238,6 +238,9 @@ export function ProgressiveProductGrid({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  // SSR/no-JS must retain ordinary pagination links. Enhance only in the browser.
+  const [enhanced, setEnhanced] = useState(false);
+  const [autoPaging, setAutoPaging] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
   const pageEntriesRef = useRef<Map<number, Entry[]>>(new Map());
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -310,6 +313,17 @@ export function ProgressiveProductGrid({
   }, [currentPage, historyKey, initialPage, pageHref]);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 39.99rem)');
+    const sync = () => {
+      setEnhanced(true);
+      setAutoPaging(mobile.matches && 'IntersectionObserver' in window);
+    };
+    sync();
+    mobile.addEventListener('change', sync);
+    return () => mobile.removeEventListener('change', sync);
+  }, []);
 
   const renderedCount = entries.length;
   const progress = useMemo(
@@ -413,7 +427,7 @@ export function ProgressiveProductGrid({
       if (controller.signal.aborted) return;
       setError(
         reason instanceof Error
-          ? 'بارگذاری محصولات بیشتر انجام نشد. می‌توانید مستقیماً به صفحه بعد بروید.'
+          ? 'بارگذاری محصولات بیشتر انجام نشد. برای ادامه، «نمایش محصولات بیشتر» را انتخاب کنید.'
           : 'بارگذاری محصولات بیشتر انجام نشد.',
       );
     } finally {
@@ -451,7 +465,12 @@ export function ProgressiveProductGrid({
 
       {(previousHref || hasNext) && (
         <nav
-          className={'progressive-pagination' + (error ? ' progressive-pagination--error' : '')}
+          className={
+            'progressive-pagination' +
+            (error ? ' progressive-pagination--error' : '') +
+            (enhanced ? ' progressive-pagination--enhanced' : '') +
+            (autoPaging && !error ? ' progressive-pagination--auto' : '')
+          }
           aria-label="بارگذاری محصولات"
         >
           <span className="progressive-pagination__progress">{progress} محصول</span>
