@@ -293,6 +293,8 @@ try {
   await page.locator('select[name="brandId"]').selectOption({ label: 'Brand ' + suffix });
   await page.locator('input[name="priceToman"]').fill('1235');
   await page.locator('input[name="initialStock"]').fill('0');
+  await page.locator('input[name="weightG"]').fill('450');
+  await page.locator('input[name="weightEvidenceSource"]').fill('E2E fixture warehouse gross package measurement: 450 grams');
   await page.locator('select[name="saleChannelMode"]').selectOption('online_and_in_store');
   await page
     .locator('select[name="subcategoryId"]')
