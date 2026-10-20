@@ -333,6 +333,12 @@ export function CheckoutSummary({ id }: { id: string }) {
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
+          {attempt?.quote.shippingMethodCode === 'manual_weight_review' && (
+            <p role="status">
+              هزینه ارسال در مبلغ پرداختی لحاظ نشده است و تیم پشتیبانی پیش از ارسال، آن را به‌صورت
+              جداگانه با شما هماهنگ خواهد کرد.
+            </p>
+          )}
           {digipayAvailable &&
             order.paymentStatus !== 'paid' &&
             order.paymentStatus !== 'refunded' && (
@@ -492,7 +498,12 @@ export function CheckoutSummary({ id }: { id: string }) {
           </p>
         )}
         <p>
-          ارسال <strong>{toman(attempt.quote.shippingIrr)}</strong>
+          ارسال{' '}
+          <strong>
+            {attempt.quote.shippingMethodCode === 'manual_weight_review'
+              ? 'بعداً با هماهنگی'
+              : toman(attempt.quote.shippingIrr)}
+          </strong>
         </p>
         <p>
           مالیات <strong>{toman(attempt.quote.taxIrr)}</strong>
@@ -562,7 +573,13 @@ export function CheckoutSummary({ id }: { id: string }) {
                       </span>
                     )}
                     <span className="checkout-summary__shipping-meta">
-                      {toman(option.amountIrr)} · {option.etaMinDays} تا {option.etaMaxDays} روز
+                      {option.code === 'manual_weight_review' ? (
+                        'هزینه ارسال: پس از هماهنگی، جدا از مبلغ سفارش'
+                      ) : (
+                        <>
+                          {toman(option.amountIrr)} · {option.etaMinDays} تا {option.etaMaxDays} روز
+                        </>
+                      )}
                     </span>
                   </span>
                 </button>
@@ -582,13 +599,21 @@ export function CheckoutSummary({ id }: { id: string }) {
               {' · ' + attempt.quote.shippingMethodDescription}
             </span>
           )}
-          {attempt.quote.shippingEtaMinDays !== null &&
+          {attempt.quote.shippingMethodCode !== 'manual_weight_review' &&
+            attempt.quote.shippingEtaMinDays !== null &&
             attempt.quote.shippingEtaMaxDays !== null &&
             ' · ' +
               attempt.quote.shippingEtaMinDays +
               ' تا ' +
               attempt.quote.shippingEtaMaxDays +
               ' روز'}
+        </div>
+      )}
+      {attempt.quote.shippingMethodCode === 'manual_weight_review' && (
+        <div className="ui-feedback ui-feedback--warning" role="status">
+          سفارش شما با روش «هماهنگی دستی ارسال» ثبت می‌شود. هزینه ارسال هنوز تعیین نشده و در مبلغ
+          قابل پرداخت فعلی نیست؛ تیم پشتیبانی پیش از ارسال، وزن و هزینه نهایی را با شما هماهنگ
+          می‌کند. پرداخت این سفارش به‌معنای پرداخت هزینه ارسال نیست.
         </div>
       )}
       <div className="checkout-form__actions">

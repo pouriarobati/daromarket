@@ -1146,6 +1146,7 @@ export function registerCommerce(
       }
       case 'admin.product.onboard': {
         const i = input('ProductOnboardingCreate');
+        shippingWeight.checkedShippingWeight(i.weightG, i.weightEvidenceSource);
         if (i.subcategoryId) {
           const subcategory = await taxonomy.getCategory(tx, i.subcategoryId);
           if (subcategory.parentId === null || subcategory.status !== 'active')
@@ -1182,6 +1183,17 @@ export function registerCommerce(
           code: 'DM-' + product.id.replaceAll('-', '').slice(0, 16).toUpperCase(),
           options: [],
         });
+        const verifiedSku = await shippingWeight.updateSkuShippingWeight(
+          tx,
+          actor,
+          sku.id,
+          sku.version,
+          {
+            weightG: i.weightG,
+            evidenceSource: i.weightEvidenceSource,
+            reason: 'Verified shipping weight during product creation',
+          },
+        );
         const policy = await pricing.pricingPolicy(tx);
         const effectiveAt = await pricing.pricingNow(tx);
         const price = await pricing.setPrice(tx, actor, sku.id, null, undefined, {
@@ -1210,7 +1222,7 @@ export function registerCommerce(
         return {
           body: {
             product: await catalog.getProduct(tx, product.id),
-            sku,
+            sku: verifiedSku,
             price,
             inventory: initialInventory,
           },
@@ -1366,6 +1378,7 @@ export function registerCommerce(
       case 'admin.product.get':
         return { body: await catalog.getProduct(tx, id) };
       case 'admin.product.update': {
+        await shippingWeight.assertProductShippingWeights(tx, id);
         const result = await catalog.updateProduct(tx, actor, id, expected, input('ProductPatch'));
         await changed(id, Object.keys(input('ProductPatch')));
         return { body: result };

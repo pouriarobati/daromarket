@@ -4997,6 +4997,8 @@ export interface components {
             subcategoryId?: string | null;
             priceToman: string;
             initialStock: string;
+            weightG: string;
+            weightEvidenceSource: string;
             active?: boolean;
             quickView?: components["schemas"]["ProductQuickViewPresentation"];
             saleChannelMode: components["schemas"]["SaleChannelMode"];

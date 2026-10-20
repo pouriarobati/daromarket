@@ -62,3 +62,30 @@ await test('missing shipping product weight returns actionable conflict', async 
     expectDomain('Conflict', 'ShippingProductWeightMissing'),
   );
 });
+
+await test('manual weight-review shipping is selectable without inventing carrier data', async () => {
+  const prepared = providerOnly('weight');
+  prepared.products = null;
+  prepared.rows.unshift({
+    rate_id: 'manual-rate',
+    method_id: 'manual-method',
+    method_code: 'manual_weight_review',
+    method_name: 'هماهنگی دستی ارسال',
+    method_description: 'هزینه بعد از هماهنگی',
+    method_icon_media_asset_id: null,
+    method_sort_order: 9999,
+    pricing_mode: 'static',
+    amount_irr: '0',
+    free_over_irr: null,
+    tracking_enabled: false,
+    eta_min_days: 1,
+    eta_max_days: 30,
+    rate_updated_at: new Date('2026-10-20T00:00:00Z'),
+    method_updated_at: new Date('2026-10-20T00:00:00Z'),
+  } as Prepared['rows'][number]);
+  const quoted = await quotePreparedOptions(prepared, null);
+  assert.equal(quoted.length, 1);
+  assert.equal(quoted[0]?.option.code, 'manual_weight_review');
+  assert.equal(quoted[0]?.option.amountIrr, '0');
+  assert.equal(quoted[0]?.provider, null);
+});

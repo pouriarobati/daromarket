@@ -8,6 +8,7 @@ import * as checkoutPolicy from '../modules/cart/policy.js';
 import { holdReservation } from '../modules/inventory/reservations.js';
 import * as order from '../modules/order/application.js';
 import { enqueueSms } from '../modules/notification/sms-outbox.js';
+import { createNotification } from '../modules/notification/application.js';
 import { recordCheckoutOrderAttribution } from '../modules/analytics/checkout-attribution.js';
 
 /* persistence for checkout/order snapshots is owned by their application modules */
@@ -218,6 +219,17 @@ export async function createOrderFromCheckout(
       position: line.position,
     })),
   );
+  if (quote.shippingMethodCode === 'manual_weight_review') {
+    await createNotification(tx, {
+      dedupeKey: 'manual-shipping-weight:' + orderId,
+      severity: 'warning',
+      title: 'سفارش نیازمند تأیید وزن و هماهنگی هزینه ارسال',
+      body: 'این سفارش ثبت شده است، اما وزن یک یا چند قلم تأیید نشده و هزینه ارسال هنوز تعیین نشده است. وزن ناخالص همه اقلام و هزینه ارسال را پیش از تحویل به سرویس‌دهنده با مشتری هماهنگ کنید. هیچ ثبت خودکاری در Tapin/Tipax انجام نمی‌شود.',
+      audienceCapability: 'order.transition',
+      resourceType: 'Order',
+      resourceId: orderId,
+    });
+  }
   await recordCheckoutOrderAttribution(tx, orderId, measurementSessionId);
 
   const reservation = await holdReservation(

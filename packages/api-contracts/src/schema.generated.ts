@@ -47197,6 +47197,16 @@ export const document = {
             "pattern": "^(0|[1-9][0-9]{0,18})$",
             "maxLength": 19
           },
+          "weightG": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,4}(?:[.][0-9]{1,3})?$",
+            "maxLength": 9
+          },
+          "weightEvidenceSource": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500
+          },
           "active": {
             "type": "boolean"
           },
@@ -47211,6 +47221,8 @@ export const document = {
           "title",
           "priceToman",
           "initialStock",
+          "weightG",
+          "weightEvidenceSource",
           "saleChannelMode"
         ]
       },

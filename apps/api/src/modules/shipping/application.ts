@@ -782,7 +782,21 @@ export async function prepareOptions(
   rateId?: string,
 ): Promise<PreparedOptions> {
   const attempt = await checkout.getCheckout(tx, key, token, attemptId);
-  const rows = await optionRows(tx, attempt.address.province, attempt.address.city, rateId);
+  const missingWeight =
+    (
+      await sql<{ required: boolean }>`
+      select exists(
+        select 1 from checkout_quote_line
+        where quote_id=${attempt.quote.id}
+          and (shipping_weight_g is null or shipping_weight_g<=0)
+      ) required
+    `.execute(tx)
+    ).rows[0]?.required ?? false;
+  // The manual option is visible only when a quote contains legacy missing weights.
+  // It is a real persisted static method, not a guessed Tapin shipping price.
+  const rows = (
+    await optionRows(tx, attempt.address.province, attempt.address.city, rateId)
+  ).filter((row) => row.method_code !== 'manual_weight_review' || missingWeight);
   const icons = await optionMedia(tx, rows, origin);
   if (!rows.some((row) => row.pricing_mode === 'provider'))
     return {

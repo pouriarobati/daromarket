@@ -625,6 +625,8 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   title: text(d, 'title'),
                   priceToman: text(d, 'priceToman'),
                   initialStock: text(d, 'initialStock'),
+                  weightG: text(d, 'weightG'),
+                  weightEvidenceSource: text(d, 'weightEvidenceSource'),
                   description: text(d, 'description') || null,
                   quickView: quickViewFromForm(d, presentationDefinitions),
                   brandId: brandId || null,
@@ -688,6 +690,30 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                     required
                   />
                   <small>صفر مجاز است؛ بعد از فروش به‌صورت خودکار به‌روزرسانی می‌شود.</small>
+                </label>
+                <label>
+                  وزن ناخالص بسته (گرم)
+                  <input
+                    name="weightG"
+                    type="number"
+                    min="0.001"
+                    max="30000"
+                    step="0.001"
+                    required
+                  />
+                  <small>اجباری، بیشتر از صفر؛ وزن خود کالا به‌همراه بسته‌بندی</small>
+                </label>
+                <label>
+                  منبع تأیید وزن
+                  <input
+                    name="weightEvidenceSource"
+                    type="text"
+                    minLength={8}
+                    maxLength={500}
+                    placeholder="اندازه‌گیری انبار یا سند تأمین‌کننده"
+                    required
+                  />
+                  <small>اجباری؛ وزن تخمینی یا وزن محتویات جایگزین وزن ارسال نیست.</small>
                 </label>
                 <label>
                   کانال فروش
@@ -1977,7 +2003,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               <div>
                 <h2>اطلاعات اصلی</h2>
                 <p>
-                  موارد روزمره محصول را اینجا ویرایش کنید. فروش، رسانه و SEO در بخش‌های جدا هستند.
+                  برای ویرایش مشخصات محصول، ابتدا وزن ناخالص تمام SKUهای آن را در بخش «وزن ارسال هر
+                  SKU» ثبت و تأیید کنید. محصولات قدیمی فاقد وزن از این قاعده مستثنی نیستند.
                 </p>
               </div>
             </div>
@@ -2603,11 +2630,18 @@ function SkuEditor({
             await facts();
           }}
         >
-          <Field
-            name="weightG"
-            label="وزن ناخالص بسته (گرم)"
-            value={sku.weightG ? String(Number(sku.weightG)) : ''}
-          />
+          <label>
+            وزن ناخالص بسته (گرم)
+            <input
+              name="weightG"
+              type="number"
+              min="0.001"
+              max="30000"
+              step="0.001"
+              defaultValue={sku.weightG ? String(Number(sku.weightG)) : ''}
+              required
+            />
+          </label>
           <Field
             name="evidenceSource"
             label="منبع معتبر (URL، سند تأمین‌کننده یا اندازه‌گیری انبار)"
