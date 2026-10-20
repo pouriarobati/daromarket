@@ -135,18 +135,20 @@ export function SearchResults({
           ...(inStockOnly ? { availability: 'inStock' } : {}),
         }}
       />
-      <header className="search-page__header">
-        <div>
-          <span className="search-page__eyebrow">جستجوی هوشمند دارومارکت</span>
-          <h1>{displayQuery ? 'نتایج «' + displayQuery + '»' : 'جستجوی محصولات'}</h1>
+      {data.queryState !== 'empty' && (
+        <header className="search-page__header">
+          <div>
+            <span className="search-page__eyebrow">جستجوی هوشمند دارومارکت</span>
+            <h1>{displayQuery ? 'نتایج «' + displayQuery + '»' : 'جستجوی محصولات'}</h1>
+            {data.queryState === 'results' && (
+              <p>{formatFaInteger(total)} محصول مطابق جستجو و فیلترهای شما</p>
+            )}
+          </div>
           {data.queryState === 'results' && (
-            <p>{formatFaInteger(total)} محصول مطابق جستجو و فیلترهای شما</p>
+            <span className="search-page__result-count">{formatFaInteger(total)} نتیجه</span>
           )}
-        </div>
-        {data.queryState === 'results' && (
-          <span className="search-page__result-count">{formatFaInteger(total)} نتیجه</span>
-        )}
-      </header>
+        </header>
+      )}
       {activeFilterCount > 0 && (
         <nav className="search-active-filters" aria-label="فیلترهای فعال">
           <span>فیلترهای فعال:</span>
@@ -171,10 +173,46 @@ export function SearchResults({
       )}
 
       {data.queryState === 'empty' && (
-        <section className="search-page__state" aria-labelledby="search-empty-heading">
-          <h2 id="search-empty-heading">دنبال چه محصولی هستید؟</h2>
-          <p>نام محصول، برند، کتگوری یا کد SKU را در کادر جستجو وارد کنید.</p>
-          <a href="/">بازگشت به صفحه اصلی</a>
+        <section className="search-discovery" aria-labelledby="search-discovery-heading">
+          <div className="search-discovery__introduction">
+            <span className="search-discovery__eyebrow">جستجو در دارومارکت</span>
+            <h1 id="search-discovery-heading">دنبال چه محصولی هستید؟</h1>
+            <p>
+              نام محصول، برند یا حتی بخشی از آن را وارد کنید. برای پیدا کردن نتیجه لازم نیست نام
+              کامل محصول را بدانید.
+            </p>
+          </div>
+          <form className="search-discovery__form" method="get" action="/search" role="search">
+            <label htmlFor="search-discovery-query">جستجوی محصولات</label>
+            <div className="search-discovery__input-row">
+              <input
+                id="search-discovery-query"
+                type="search"
+                name="q"
+                autoComplete="off"
+                minLength={2}
+                maxLength={200}
+                required
+                placeholder="مثلاً ضد آفتاب یا آهن"
+                aria-describedby="search-discovery-help"
+              />
+              <button type="submit">جستجو</button>
+            </div>
+            <small id="search-discovery-help">از دو حرف به بالا جستجو کنید.</small>
+          </form>
+          <div className="search-discovery__suggested">
+            <h2>برای شروع می‌توانید این‌ها را جستجو کنید</h2>
+            <nav aria-label="عبارت‌های پیشنهادی جستجو">
+              {['ضد آفتاب', 'آهن', 'ویتامین C', 'شامپو', 'کرم مرطوب کننده'].map((query) => (
+                <a href={searchStateHref({ ...base, query })} key={query}>
+                  {query}
+                </a>
+              ))}
+            </nav>
+          </div>
+          <a className="search-discovery__home-link" href="/">
+            بازگشت به صفحه اصلی
+          </a>
         </section>
       )}
 
@@ -182,6 +220,26 @@ export function SearchResults({
         <section className="search-page__state" aria-labelledby="search-no-results-heading">
           <h2 id="search-no-results-heading">محصولی پیدا نشد</h2>
           <p>برای «{displayQuery}» با فیلترهای فعلی نتیجه‌ای پیدا نشد.</p>
+          <form
+            method="get"
+            action="/search"
+            role="search"
+            className="search-discovery__form search-discovery__form--retry"
+          >
+            <label htmlFor="search-retry-query">عبارت دیگری را امتحان کنید</label>
+            <div className="search-discovery__input-row">
+              <input
+                id="search-retry-query"
+                name="q"
+                type="search"
+                defaultValue={data.query}
+                minLength={2}
+                maxLength={200}
+                required
+              />
+              <button type="submit">جستجوی مجدد</button>
+            </div>
+          </form>
           <a
             href={href({
               brandId: '',

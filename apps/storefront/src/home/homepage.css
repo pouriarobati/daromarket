@@ -847,8 +847,9 @@
   /* ~2.25 visible tiles: the partial next tile announces horizontal continuation. */
   .home-products--golden .home-products__grid > li,
   .home-products--golden .home-products__grid > .home-products__lead {
-    flex: 0 0 calc((100% - 0.9rem) / 2.25) !important;
-    max-inline-size: calc((100% - 0.9rem) / 2.25);
+    /* Keep controls usable; still reveal the beginning of the next item. */
+    flex: 0 0 max(10.75rem, calc((100% - 0.9rem) / 2.25)) !important;
+    max-inline-size: max(10.75rem, calc((100% - 0.9rem) / 2.25));
   }
 
   .home__brand-grid > li {

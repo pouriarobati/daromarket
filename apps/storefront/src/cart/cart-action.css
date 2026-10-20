@@ -68,7 +68,9 @@
 }
 
 .cart-action--compact {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  inline-size: 100%;
   margin-block-start: auto;
   padding-block-start: 0.45rem;
 }
@@ -119,7 +121,10 @@
 .cart-action__stepper {
   display: grid;
   min-block-size: var(--control-min-block-size);
-  grid-template-columns: minmax(2.75rem, auto) minmax(2.5rem, 1fr) minmax(2.75rem, auto);
+  grid-template-columns: minmax(2.75rem, 1fr) minmax(2rem, 0.75fr) minmax(2.75rem, 1fr);
+  min-inline-size: 0;
+  inline-size: 100%;
+  box-sizing: border-box;
   align-items: stretch;
   overflow: hidden;
   border: var(--border-width) solid color-mix(in srgb, var(--color-brand) 28%, var(--color-border));
@@ -163,7 +168,8 @@
 
 .cart-action__quantity {
   display: grid;
-  min-inline-size: 2.5rem;
+  min-inline-size: 0;
+  overflow: hidden;
   place-items: center;
   padding-inline: 0.35rem;
   color: var(--color-text-primary);

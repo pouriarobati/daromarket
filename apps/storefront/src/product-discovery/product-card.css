@@ -499,3 +499,16 @@
   font-size: 0.7rem;
   font-weight: var(--weight-semibold);
 }
+
+/* Constrain every cart state to the ProductCard content box in narrow rails. */
+.product-card__action-slot,
+.product-card__action-slot .cart-action,
+.product-card__action-slot .cart-action__stepper {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.product-card__action-slot .cart-action__stepper {
+  grid-template-columns: minmax(2.75rem, 1fr) minmax(2rem, 0.75fr) minmax(2.75rem, 1fr);
+}
