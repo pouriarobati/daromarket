@@ -251,7 +251,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
         <div>
           <p className="breadcrumb">مدیریت صفحه اصلی / چیدمان</p>
           <h1>تمپلیت هوم‌پیج</h1>
-          <p>چیدمان صفحه اصلی ابتدا به‌صورت پیش‌نویس ساخته می‌شود و سپس یک‌جا منتشر می‌شود.</p>
+          <p>سکشن اضافه کنید، ترتیب آن‌ها را جابه‌جا کنید و در پایان چیدمان را منتشر کنید.</p>
           <div className="status-row">
             <StatusBadge status={'draft-' + template.draftRevisionNumber} />
             <span className="status-badge status-badge--published">
@@ -272,27 +272,33 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
       {message && <p role="status">{message}</p>}
 
-      <div className="status-row" aria-label="بودجه انتشار هوم‌پیج">
-        <span className="status-badge">
-          سکشن {compositionUsage.enabledSections}/{HOMEPAGE_COMPOSITION_POLICY.maxEnabledSections}
-        </span>
-        <span className="status-badge">
-          کارت محصول {compositionUsage.productCards}/{HOMEPAGE_COMPOSITION_POLICY.maxProductCards}
-        </span>
-        <span className="status-badge">
-          آیتم تصویری {compositionUsage.mediaItems}/{HOMEPAGE_COMPOSITION_POLICY.maxMediaItems}
-        </span>
-        <span className="status-badge">
-          کتگوری/برند {compositionUsage.navigationItems}/
-          {HOMEPAGE_COMPOSITION_POLICY.maxNavigationItems}
-        </span>
-        {compositionExcess && (
-          <span className="status-badge status-badge--draft" role="alert">
-            بودجه {compositionExcessLabel} بیش از حد مجاز است ({compositionExcess.requested}/
-            {compositionExcess.maximum})
+      <details className="home-template-budget">
+        <summary>
+          بررسی محدودیت‌های چیدمان
+          {compositionExcess && <strong role="alert"> — محدودیت انتشار رعایت نشده است</strong>}
+        </summary>
+        <div className="status-row" aria-label="بودجه انتشار هوم‌پیج">
+          <span className="status-badge">
+            سکشن {compositionUsage.enabledSections}/{HOMEPAGE_COMPOSITION_POLICY.maxEnabledSections}
           </span>
-        )}
-      </div>
+          <span className="status-badge">
+            کارت محصول {compositionUsage.productCards}/{HOMEPAGE_COMPOSITION_POLICY.maxProductCards}
+          </span>
+          <span className="status-badge">
+            آیتم تصویری {compositionUsage.mediaItems}/{HOMEPAGE_COMPOSITION_POLICY.maxMediaItems}
+          </span>
+          <span className="status-badge">
+            کتگوری/برند {compositionUsage.navigationItems}/
+            {HOMEPAGE_COMPOSITION_POLICY.maxNavigationItems}
+          </span>
+          {compositionExcess && (
+            <span className="status-badge status-badge--draft" role="alert">
+              بودجه {compositionExcessLabel} بیش از حد مجاز است ({compositionExcess.requested}/
+              {compositionExcess.maximum})
+            </span>
+          )}
+        </div>
+      </details>
 
       {publicationWarnings.length > 0 && (
         <section className="panel-card" aria-labelledby="home-publication-warnings">
@@ -309,10 +315,11 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
         </section>
       )}
 
-      <section className="panel-card">
+      <details className="panel-card template-publishing-tools">
+        <summary>پیش‌نمایش، زمان‌بندی و تاریخچه نسخه‌ها</summary>
         <div className="panel-card__heading">
           <div>
-            <h2>پیش‌نمایش و انتشار</h2>
+            <h2>ابزارهای انتشار</h2>
             <p>
               پیش‌نویس را قبل از انتشار بررسی کنید، نسخه‌های قبلی را برگردانید یا انتشار را
               زمان‌بندی کنید.
@@ -565,7 +572,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             ))}
           </div>
         )}
-      </section>
+      </details>
 
       {canEdit && (
         <section className="panel-card template-add">
@@ -617,8 +624,19 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               <span className="template-section-card__index">{index + 1}</span>
               <div>
                 <b>{sectionLabels[section.sectionType]}</b>
-                <span className="section-type-token">{section.sectionType}</span>
-                <small>{section.enabled ? 'فعال در انتشار بعدی' : 'غیرفعال'}</small>
+                <small>
+                  {section.enabled ? 'فعال' : 'غیرفعال'}
+                  {section.title ? ' · ' + section.title : ''}
+                  {section.productCollectionId
+                    ? ' · ' +
+                      (activeCollections.find((item) => item.id === section.productCollectionId)
+                        ?.adminName ?? 'کالکشن انتخاب‌شده')
+                    : section.bannerListId
+                      ? ' · ' +
+                        (activeBannerLists.find((item) => item.id === section.bannerListId)
+                          ?.adminName ?? 'بنر لیست انتخاب‌شده')
+                      : null}
+                </small>
               </div>
               {canEdit && (
                 <div className="template-section-card__actions">
@@ -669,372 +687,387 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               )}
             </header>
 
-            <div className="form-grid">
-              <label>
-                عنوان سکشن (اختیاری)
-                <input
-                  value={section.title ?? ''}
-                  disabled={!canEdit}
-                  onChange={(event) => patch(index, { title: event.target.value || null })}
-                />
-              </label>
-              <label>
-                حداکثر آیتم
-                <input
-                  type="number"
-                  min={1}
-                  max={HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
-                  placeholder={String(
-                    HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems,
-                  )}
-                  value={section.maxItems ?? ''}
-                  disabled={!canEdit}
-                  onChange={(event) =>
-                    patch(index, {
-                      maxItems: event.target.value ? Number(event.target.value) : null,
-                    })
-                  }
-                />
-                <small>
-                  پیش‌فرض {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems}،
-                  حداکثر {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
-                </small>
-              </label>
-              <label className="checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={section.enabled}
-                  disabled={!canEdit}
-                  onChange={(event) => patch(index, { enabled: event.target.checked })}
-                />
-                فعال
-              </label>
-            </div>
+            <details className="template-section-card__editor">
+              <summary>ویرایش محتوا و تنظیمات</summary>
+              <div className="template-section-card__body">
+                <div className="form-grid">
+                  <label>
+                    عنوان سکشن (اختیاری)
+                    <input
+                      value={section.title ?? ''}
+                      disabled={!canEdit}
+                      onChange={(event) => patch(index, { title: event.target.value || null })}
+                    />
+                  </label>
+                  <label>
+                    حداکثر آیتم
+                    <input
+                      type="number"
+                      min={1}
+                      max={HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
+                      placeholder={String(
+                        HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems,
+                      )}
+                      value={section.maxItems ?? ''}
+                      disabled={!canEdit}
+                      onChange={(event) =>
+                        patch(index, {
+                          maxItems: event.target.value ? Number(event.target.value) : null,
+                        })
+                      }
+                    />
+                    <small>
+                      پیش‌فرض{' '}
+                      {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems}،
+                      حداکثر {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
+                    </small>
+                  </label>
+                  <label className="checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={section.enabled}
+                      disabled={!canEdit}
+                      onChange={(event) => patch(index, { enabled: event.target.checked })}
+                    />
+                    فعال
+                  </label>
+                </div>
 
-            {section.sectionType === 'banner' && (
-              <label>
-                بنر
-                <select
-                  disabled={!canEdit}
-                  value={section.bannerIds[0] ?? ''}
-                  onChange={(event) =>
-                    patch(index, { bannerIds: event.target.value ? [event.target.value] : [] })
-                  }
-                >
-                  <option value="">انتخاب کنید</option>
-                  {activeBanners.map((banner) => (
-                    <option key={banner.id} value={banner.id}>
-                      {banner.adminName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {section.sectionType === 'mega_banner' && (
-              <div className="source-picker">
-                <label>
-                  افزودن اسلاید به بنر اصلی
-                  <select
-                    disabled={
-                      !canEdit ||
-                      section.bannerIds.length >=
-                        HOMEPAGE_COMPOSITION_POLICY.sections.mega_banner.maxItems
-                    }
-                    value=""
-                    onChange={(event) => {
-                      const bannerId = event.target.value;
-                      if (bannerId && !section.bannerIds.includes(bannerId))
-                        patch(index, { bannerIds: [...section.bannerIds, bannerId] });
-                    }}
-                  >
-                    <option value="">انتخاب کنید</option>
-                    {activeBanners
-                      .filter((banner) => !section.bannerIds.includes(banner.id))
-                      .map((banner) => (
+                {section.sectionType === 'banner' && (
+                  <label>
+                    بنر
+                    <select
+                      disabled={!canEdit}
+                      value={section.bannerIds[0] ?? ''}
+                      onChange={(event) =>
+                        patch(index, { bannerIds: event.target.value ? [event.target.value] : [] })
+                      }
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeBanners.map((banner) => (
                         <option key={banner.id} value={banner.id}>
                           {banner.adminName}
                         </option>
                       ))}
-                  </select>
-                </label>
-                <div className="selection-list">
-                  {section.bannerIds.map((bannerId, bannerIndex) => (
-                    <div className="selection-list__item" key={bannerId}>
-                      <span>
-                        {activeBanners.find((item) => item.id === bannerId)?.adminName ?? bannerId}
-                      </span>
-                      <div>
-                        <button
-                          type="button"
-                          disabled={!canEdit || bannerIndex === 0}
-                          onClick={() =>
-                            patch(index, { bannerIds: move(section.bannerIds, bannerIndex, -1) })
-                          }
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!canEdit || bannerIndex === section.bannerIds.length - 1}
-                          onClick={() =>
-                            patch(index, { bannerIds: move(section.bannerIds, bannerIndex, 1) })
-                          }
-                        >
-                          ↓
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!canEdit}
-                          onClick={() =>
-                            patch(index, {
-                              bannerIds: section.bannerIds.filter((value) => value !== bannerId),
-                            })
-                          }
-                        >
-                          حذف
-                        </button>
-                      </div>
+                    </select>
+                  </label>
+                )}
+
+                {section.sectionType === 'mega_banner' && (
+                  <div className="source-picker">
+                    <label>
+                      افزودن اسلاید به بنر اصلی
+                      <select
+                        disabled={
+                          !canEdit ||
+                          section.bannerIds.length >=
+                            HOMEPAGE_COMPOSITION_POLICY.sections.mega_banner.maxItems
+                        }
+                        value=""
+                        onChange={(event) => {
+                          const bannerId = event.target.value;
+                          if (bannerId && !section.bannerIds.includes(bannerId))
+                            patch(index, { bannerIds: [...section.bannerIds, bannerId] });
+                        }}
+                      >
+                        <option value="">انتخاب کنید</option>
+                        {activeBanners
+                          .filter((banner) => !section.bannerIds.includes(banner.id))
+                          .map((banner) => (
+                            <option key={banner.id} value={banner.id}>
+                              {banner.adminName}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <div className="selection-list">
+                      {section.bannerIds.map((bannerId, bannerIndex) => (
+                        <div className="selection-list__item" key={bannerId}>
+                          <span>
+                            {activeBanners.find((item) => item.id === bannerId)?.adminName ??
+                              bannerId}
+                          </span>
+                          <div>
+                            <button
+                              type="button"
+                              disabled={!canEdit || bannerIndex === 0}
+                              onClick={() =>
+                                patch(index, {
+                                  bannerIds: move(section.bannerIds, bannerIndex, -1),
+                                })
+                              }
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canEdit || bannerIndex === section.bannerIds.length - 1}
+                              onClick={() =>
+                                patch(index, { bannerIds: move(section.bannerIds, bannerIndex, 1) })
+                              }
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canEdit}
+                              onClick={() =>
+                                patch(index, {
+                                  bannerIds: section.bannerIds.filter(
+                                    (value) => value !== bannerId,
+                                  ),
+                                })
+                              }
+                            >
+                              حذف
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <small>اسلایدها به همین ترتیب در فروشگاه نمایش داده می‌شوند.</small>
-              </div>
-            )}
+                    <small>اسلایدها به همین ترتیب در فروشگاه نمایش داده می‌شوند.</small>
+                  </div>
+                )}
 
-            {section.sectionType === 'banner_list' && (
-              <label>
-                بنر لیست
-                <select
-                  disabled={!canEdit}
-                  value={section.bannerListId ?? ''}
-                  onChange={(event) => patch(index, { bannerListId: event.target.value || null })}
-                >
-                  <option value="">انتخاب کنید</option>
-                  {activeBannerLists.map((list) => (
-                    <option key={list.id} value={list.id}>
-                      {list.adminName}
-                      {list.displayName ? ' — ' + list.displayName : ''}
-                    </option>
-                  ))}
-                </select>
-                <small>ترتیب بنرها داخل بخش مستقل «بنر لیست‌ها» مدیریت می‌شود.</small>
-              </label>
-            )}
-
-            {section.sectionType === 'product_collection' && (
-              <label>
-                پروداکت کالکشن
-                <select
-                  disabled={!canEdit}
-                  value={section.productCollectionId ?? ''}
-                  onChange={(event) =>
-                    patch(index, { productCollectionId: event.target.value || null })
-                  }
-                >
-                  <option value="">انتخاب کنید</option>
-                  {activeCollections.map((collection) => (
-                    <option key={collection.id} value={collection.id}>
-                      {collection.adminName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {section.sectionType === 'landing_row' && (
-              <div className="source-picker">
-                <label>
-                  افزودن لندینگ
-                  <select
-                    disabled={!canEdit}
-                    value=""
-                    onChange={(event) => {
-                      const landingId = event.target.value;
-                      if (landingId && !section.landingIds.includes(landingId))
-                        patch(index, { landingIds: [...section.landingIds, landingId] });
-                    }}
-                  >
-                    <option value="">انتخاب کنید</option>
-                    {activeLandings
-                      .filter((landing) => !section.landingIds.includes(landing.id))
-                      .map((landing) => (
-                        <option key={landing.id} value={landing.id}>
-                          {landing.adminName}
+                {section.sectionType === 'banner_list' && (
+                  <label>
+                    بنر لیست
+                    <select
+                      disabled={!canEdit}
+                      value={section.bannerListId ?? ''}
+                      onChange={(event) =>
+                        patch(index, { bannerListId: event.target.value || null })
+                      }
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeBannerLists.map((list) => (
+                        <option key={list.id} value={list.id}>
+                          {list.adminName}
+                          {list.displayName ? ' — ' + list.displayName : ''}
                         </option>
                       ))}
-                  </select>
-                </label>
-                <div className="selection-list">
-                  {section.landingIds.map((landingId, landingIndex) => {
-                    const landing = activeLandings.find((item) => item.id === landingId);
-                    return (
-                      <div className="selection-list__item" key={landingId}>
-                        <span>{landing?.adminName ?? landingId}</span>
-                        <div>
-                          <button
-                            type="button"
-                            disabled={!canEdit || landingIndex === 0}
-                            onClick={() =>
-                              patch(index, {
-                                landingIds: move(section.landingIds, landingIndex, -1),
-                              })
-                            }
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canEdit || landingIndex === section.landingIds.length - 1}
-                            onClick={() =>
-                              patch(index, {
-                                landingIds: move(section.landingIds, landingIndex, 1),
-                              })
-                            }
-                          >
-                            ↓
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canEdit}
-                            onClick={() =>
-                              patch(index, {
-                                landingIds: section.landingIds.filter(
-                                  (value) => value !== landingId,
-                                ),
-                              })
-                            }
-                          >
-                            حذف
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+                    </select>
+                    <small>ترتیب بنرها داخل بخش مستقل «بنر لیست‌ها» مدیریت می‌شود.</small>
+                  </label>
+                )}
 
-            {section.sectionType === 'brand_row' && (
-              <label>
-                برندها
-                <MultiSelect
-                  disabled={!canEdit}
-                  value={section.brandIds}
-                  options={activeBrands.map((brand) => ({ id: brand.id, label: brand.name }))}
-                  onChange={(brandIds) => patch(index, { brandIds })}
-                />
-                <small>انتخاب خالی یعنی همه برندهای فعال.</small>
-              </label>
-            )}
-
-            {section.sectionType === 'category_row' && (
-              <label>
-                کتگوری / ساب‌کتگوری‌ها
-                <MultiSelect
-                  disabled={!canEdit}
-                  value={section.categoryIds}
-                  options={activeCategories.map((category) => ({
-                    id: category.id,
-                    label: category.name,
-                  }))}
-                  onChange={(categoryIds) => patch(index, { categoryIds })}
-                />
-                <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های فعال.</small>
-              </label>
-            )}
-
-            {section.sectionType === 'readings' && (
-              <div className="source-picker">
-                <label>
-                  منبع خواندنی‌ها
-                  <select
-                    disabled={!canEdit}
-                    value={section.readingsSource ?? 'latest'}
-                    onChange={(event) =>
-                      patch(index, {
-                        readingsSource: event.target.value as ReadingsSource,
-                        readingArticleIds: [],
-                        readingCategoryId: null,
-                        readingTagId: null,
-                      })
-                    }
-                  >
-                    <option value="latest">آخرین مطالب</option>
-                    <option value="featured">مطالب ویژه</option>
-                    <option value="manual">انتخاب دستی</option>
-                    <option value="category">دسته‌بندی محتوایی</option>
-                    <option value="tag">تگ محتوایی</option>
-                  </select>
-                </label>
-
-                {section.readingsSource === 'manual' && (
+                {section.sectionType === 'product_collection' && (
                   <label>
-                    مقالات
+                    پروداکت کالکشن
+                    <select
+                      disabled={!canEdit}
+                      value={section.productCollectionId ?? ''}
+                      onChange={(event) =>
+                        patch(index, { productCollectionId: event.target.value || null })
+                      }
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeCollections.map((collection) => (
+                        <option key={collection.id} value={collection.id}>
+                          {collection.adminName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {section.sectionType === 'landing_row' && (
+                  <div className="source-picker">
+                    <label>
+                      افزودن لندینگ
+                      <select
+                        disabled={!canEdit}
+                        value=""
+                        onChange={(event) => {
+                          const landingId = event.target.value;
+                          if (landingId && !section.landingIds.includes(landingId))
+                            patch(index, { landingIds: [...section.landingIds, landingId] });
+                        }}
+                      >
+                        <option value="">انتخاب کنید</option>
+                        {activeLandings
+                          .filter((landing) => !section.landingIds.includes(landing.id))
+                          .map((landing) => (
+                            <option key={landing.id} value={landing.id}>
+                              {landing.adminName}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <div className="selection-list">
+                      {section.landingIds.map((landingId, landingIndex) => {
+                        const landing = activeLandings.find((item) => item.id === landingId);
+                        return (
+                          <div className="selection-list__item" key={landingId}>
+                            <span>{landing?.adminName ?? landingId}</span>
+                            <div>
+                              <button
+                                type="button"
+                                disabled={!canEdit || landingIndex === 0}
+                                onClick={() =>
+                                  patch(index, {
+                                    landingIds: move(section.landingIds, landingIndex, -1),
+                                  })
+                                }
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                disabled={
+                                  !canEdit || landingIndex === section.landingIds.length - 1
+                                }
+                                onClick={() =>
+                                  patch(index, {
+                                    landingIds: move(section.landingIds, landingIndex, 1),
+                                  })
+                                }
+                              >
+                                ↓
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!canEdit}
+                                onClick={() =>
+                                  patch(index, {
+                                    landingIds: section.landingIds.filter(
+                                      (value) => value !== landingId,
+                                    ),
+                                  })
+                                }
+                              >
+                                حذف
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {section.sectionType === 'brand_row' && (
+                  <label>
+                    برندها
                     <MultiSelect
                       disabled={!canEdit}
-                      value={section.readingArticleIds ?? []}
-                      options={availableArticles.map((article) => ({
-                        id: article.id,
-                        label:
-                          article.title +
-                          (article.status === 'published'
-                            ? ' — منتشرشده'
-                            : article.status === 'scheduled'
-                              ? ' — زمان‌بندی‌شده'
-                              : ' — پیش‌نویس'),
-                      }))}
-                      onChange={(readingArticleIds) => patch(index, { readingArticleIds })}
+                      value={section.brandIds}
+                      options={activeBrands.map((brand) => ({ id: brand.id, label: brand.name }))}
+                      onChange={(brandIds) => patch(index, { brandIds })}
                     />
-                    <small>ترتیب انتخاب فعلی برای نمایش دستی حفظ می‌شود.</small>
+                    <small>انتخاب خالی یعنی همه برندهای فعال.</small>
                   </label>
                 )}
 
-                {section.readingsSource === 'category' && (
+                {section.sectionType === 'category_row' && (
                   <label>
-                    دسته‌بندی محتوا
-                    <select
+                    کتگوری / ساب‌کتگوری‌ها
+                    <MultiSelect
                       disabled={!canEdit}
-                      value={section.readingCategoryId ?? ''}
-                      onChange={(event) =>
-                        patch(index, { readingCategoryId: event.target.value || null })
-                      }
-                    >
-                      <option value="">انتخاب کنید</option>
-                      {activeContentCategories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.name}
-                        </option>
-                      ))}
-                    </select>
+                      value={section.categoryIds}
+                      options={activeCategories.map((category) => ({
+                        id: category.id,
+                        label: category.name,
+                      }))}
+                      onChange={(categoryIds) => patch(index, { categoryIds })}
+                    />
+                    <small>انتخاب خالی یعنی همه کتگوری‌ها و ساب‌کتگوری‌های فعال.</small>
                   </label>
                 )}
 
-                {section.readingsSource === 'tag' && (
-                  <label>
-                    تگ محتوا
-                    <select
-                      disabled={!canEdit}
-                      value={section.readingTagId ?? ''}
-                      onChange={(event) =>
-                        patch(index, { readingTagId: event.target.value || null })
-                      }
-                    >
-                      <option value="">انتخاب کنید</option>
-                      {activeContentTags.map((tag) => (
-                        <option key={tag.id} value={tag.id}>
-                          {tag.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                {section.sectionType === 'readings' && (
+                  <div className="source-picker">
+                    <label>
+                      منبع خواندنی‌ها
+                      <select
+                        disabled={!canEdit}
+                        value={section.readingsSource ?? 'latest'}
+                        onChange={(event) =>
+                          patch(index, {
+                            readingsSource: event.target.value as ReadingsSource,
+                            readingArticleIds: [],
+                            readingCategoryId: null,
+                            readingTagId: null,
+                          })
+                        }
+                      >
+                        <option value="latest">آخرین مطالب</option>
+                        <option value="featured">مطالب ویژه</option>
+                        <option value="manual">انتخاب دستی</option>
+                        <option value="category">دسته‌بندی محتوایی</option>
+                        <option value="tag">تگ محتوایی</option>
+                      </select>
+                    </label>
 
-                <small>
-                  فقط مقالاتی که در زمان نمایش واقعاً منتشر شده باشند وارد هوم‌پیج می‌شوند.
-                </small>
+                    {section.readingsSource === 'manual' && (
+                      <label>
+                        مقالات
+                        <MultiSelect
+                          disabled={!canEdit}
+                          value={section.readingArticleIds ?? []}
+                          options={availableArticles.map((article) => ({
+                            id: article.id,
+                            label:
+                              article.title +
+                              (article.status === 'published'
+                                ? ' — منتشرشده'
+                                : article.status === 'scheduled'
+                                  ? ' — زمان‌بندی‌شده'
+                                  : ' — پیش‌نویس'),
+                          }))}
+                          onChange={(readingArticleIds) => patch(index, { readingArticleIds })}
+                        />
+                        <small>ترتیب انتخاب فعلی برای نمایش دستی حفظ می‌شود.</small>
+                      </label>
+                    )}
+
+                    {section.readingsSource === 'category' && (
+                      <label>
+                        دسته‌بندی محتوا
+                        <select
+                          disabled={!canEdit}
+                          value={section.readingCategoryId ?? ''}
+                          onChange={(event) =>
+                            patch(index, { readingCategoryId: event.target.value || null })
+                          }
+                        >
+                          <option value="">انتخاب کنید</option>
+                          {activeContentCategories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                              {category.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    {section.readingsSource === 'tag' && (
+                      <label>
+                        تگ محتوا
+                        <select
+                          disabled={!canEdit}
+                          value={section.readingTagId ?? ''}
+                          onChange={(event) =>
+                            patch(index, { readingTagId: event.target.value || null })
+                          }
+                        >
+                          <option value="">انتخاب کنید</option>
+                          {activeContentTags.map((tag) => (
+                            <option key={tag.id} value={tag.id}>
+                              {tag.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    <small>
+                      فقط مقالاتی که در زمان نمایش واقعاً منتشر شده باشند وارد هوم‌پیج می‌شوند.
+                    </small>
+                  </div>
+                )}
               </div>
-            )}
+            </details>
           </section>
         ))}
 

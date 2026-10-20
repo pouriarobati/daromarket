@@ -124,7 +124,12 @@ function ProductCollectionSection({
       style={background ? { background } : undefined}
     >
       <SectionHeading section={section} />
-      <ul className="product-grid home-products__grid" role="list">
+      <ul
+        className="product-grid home-products__grid"
+        role="list"
+        aria-label={section.title ?? 'محصولات پیشنهادی'}
+        tabIndex={section.products.length > 1 ? 0 : undefined}
+      >
         {(visual?.leadMedia || isGolden) && (
           <li className={'home-products__lead' + (isGolden ? ' home-products__lead--golden' : '')}>
             {visual?.leadMedia ? (
@@ -154,6 +159,11 @@ function ProductCollectionSection({
           </li>
         ))}
       </ul>
+      {section.products.length + Number(Boolean(visual?.leadMedia || isGolden)) > 2 && (
+        <p className="home-scroll-hint" aria-hidden="true">
+          <span aria-hidden="true">←</span> برای دیدن محصولات بیشتر ورق بزنید
+        </p>
+      )}
     </section>
   );
 }
@@ -190,7 +200,12 @@ function BrandSection({ section }: { section: HomeSection }) {
     <section className="home-section home__brands" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'برندها'}>
-        <ul className="home__brand-grid" role="list">
+        <ul
+          className="home__brand-grid"
+          role="list"
+          aria-label={section.title ?? 'فهرست برندها'}
+          tabIndex={section.brands.length > 2 ? 0 : undefined}
+        >
           {section.brands.map((brand) => (
             <li key={brand.id}>
               <a className="home__brand-link" href={brand.path}>
@@ -212,6 +227,11 @@ function BrandSection({ section }: { section: HomeSection }) {
           ))}
         </ul>
       </nav>
+      {section.brands.length > 2 && (
+        <p className="home-scroll-hint" aria-hidden="true">
+          <span aria-hidden="true">←</span> برندهای بیشتری در این ردیف وجود دارد
+        </p>
+      )}
     </section>
   );
 }
@@ -241,7 +261,12 @@ function CategorySection({ section }: { section: HomeSection }) {
     <section className="home-section home__categories" data-section-type={section.sectionType}>
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'دسته‌بندی‌ها'}>
-        <ul className="home__category-grid" role="list">
+        <ul
+          className="home__category-grid"
+          role="list"
+          aria-label={section.title ?? 'فهرست دسته‌بندی‌ها'}
+          tabIndex={section.categories.length > 2 ? 0 : undefined}
+        >
           {section.categories.map((category) => (
             <li key={category.id}>
               <a className="home__category-link" href={category.path}>
@@ -262,6 +287,11 @@ function CategorySection({ section }: { section: HomeSection }) {
           ))}
         </ul>
       </nav>
+      {section.categories.length > 2 && (
+        <p className="home-scroll-hint" aria-hidden="true">
+          <span aria-hidden="true">←</span> برای دیدن دسته‌های بیشتر ورق بزنید
+        </p>
+      )}
     </section>
   );
 }

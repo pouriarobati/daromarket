@@ -309,3 +309,66 @@
     padding: 17px 12px 32px;
   }
 }
+
+/* Progressive disclosure: frequent homepage tasks first, advanced controls on demand. */
+.home-template-budget {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--admin-border-soft);
+  border-radius: 0.6rem;
+}
+
+.home-template-budget > summary,
+.template-publishing-tools > summary,
+.template-section-card__editor > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.4rem;
+  line-height: 1.6;
+}
+
+.home-template-budget > .status-row {
+  margin-top: 0.75rem;
+}
+
+.template-publishing-tools {
+  padding: 0.9rem;
+  margin-block-end: 1rem;
+}
+
+.template-publishing-tools[open] > summary {
+  margin-block-end: 0.8rem;
+}
+
+.template-section-card__editor {
+  padding: 0.45rem 0.9rem 0.7rem;
+}
+
+.template-section-card__body {
+  display: grid;
+  gap: 0.8rem;
+  padding-block: 0.8rem;
+}
+
+.template-section-card__body > .form-grid,
+.template-section-card__body > label,
+.template-section-card__body > .source-picker {
+  margin: 0;
+}
+
+.template-section-card__editor > summary:focus-visible,
+.template-publishing-tools > summary:focus-visible,
+.home-template-budget > summary:focus-visible {
+  outline: 2px solid var(--admin-primary, #36576b);
+  outline-offset: 3px;
+}
+
+.template-section-card__actions {
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .template-section-card__body {
+    padding-inline: 0;
+  }
+}
