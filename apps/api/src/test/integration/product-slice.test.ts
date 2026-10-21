@@ -136,12 +136,21 @@ await test(
       const time = (await sql<{ time: Date }>`select now() as time`.execute(db)).rows[0]!.time;
       return BigInt(Math.floor(time.getTime() / 30000));
     }
+    // Enrollment submits the oldest accepted step (counter - 1) so the later challenge
+    // code is strictly newer. provisionStaff hashes the password before reading the
+    // database clock, so do not enroll within the last seconds of a 30 s step.
+    async function enrollmentTotpCounter() {
+      const time = (await sql<{ time: Date }>`select now() as time`.execute(db)).rows[0]!.time;
+      const remaining = 30000 - (time.getTime() % 30000);
+      if (remaining < 5000) await delay(remaining + 100);
+      return databaseTotpCounter();
+    }
     async function login(caps: string[]) {
       cookies.clear();
       csrf = '';
       const seed = randomBytes(20),
         identifier = 'test-' + randomUUID().slice(0, 16);
-      const enrollmentCounter = await databaseTotpCounter();
+      const enrollmentCounter = await enrollmentTotpCounter();
       const principal = await provisionStaff(db, security, {
         identifier,
         displayName: 'Isolated test operator',
@@ -229,7 +238,7 @@ await test(
           displayName: 'Access target',
           password,
           totpSeed: targetSeed,
-          enrollmentCode: totp(targetSeed, BigInt(Math.floor(Date.now() / 30000)) - 1n),
+          enrollmentCode: totp(targetSeed, (await enrollmentTotpCounter()) - 1n),
           roles: [],
           additionalCapabilities: ['staff.read'],
           grantScope: [],
