@@ -58,7 +58,6 @@ The authenticated page Suspense boundary now keys by pathname, synchronously rep
 
 Evidence: four browser scenarios (Order/Product late success, hidden old forms and late failure) now pass; the two Order scenarios failed before the fix. Admin unit tests pass 33/33, including out-of-order success, stale failure, unmount invalidation and current-error propagation. Admin typecheck, full lint/architecture and Admin build pass; entry budget reports 450.0 KiB within the 450 KiB threshold. Browser harness is loopback-only with external/API network requests blocked, and uses synthetic fixtures rather than a live API. pnpm test:admin:browser is included in pnpm check, including the existing CI browser container. Other inspected detail pages receive the shared identity boundary; exhaustive browser coverage of every Admin page is not claimed.
 
-
 ## A3 - Recoverable Admin session bootstrap
 
 Branch: fix/phase-a-admin-session-20261021.

@@ -9,12 +9,13 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { assertRuntime, root } from './process.mjs';
 import { verifiedSupervisor } from './local-preview-policy.mjs';
 import { cleanupRetiredReleases } from './local-preview-retention.mjs';
+import { installReleaseDependencies } from './local-preview-dependencies.mjs';
 
 const mode = process.argv[2];
 if (!['--check', '--prepare', '--deploy', '--publish'].includes(mode))
@@ -27,15 +28,6 @@ const releases = resolve(workspace, 'releases');
 const local = resolve(registry, '.local');
 const stateFile = resolve(local, 'preview-release-state.json');
 const lockFile = resolve(local, 'preview-release.lock');
-const dependencies = [
-  'node_modules',
-  'packages/api-contracts/node_modules',
-  'packages/api-client/node_modules',
-  'packages/tooling/node_modules',
-  'apps/api/node_modules',
-  'apps/storefront/node_modules',
-  'apps/admin/node_modules',
-];
 
 function git(cwd, ...args) {
   return execFileSync('git', ['-C', cwd, ...args], {
@@ -82,76 +74,6 @@ function inside(candidate, directory) {
   if (!normalized.startsWith(prefix))
     throw new Error('Path is outside approved preview release directory');
 }
-// Link only immutable external dependencies from the shared pnpm installation.
-// Each local @daromarket package must resolve inside this *release* worktree.
-// Linking entire app node_modules directories to an older worktree causes stale
-// API schema resolution and breaks atomic release/rollback isolation.
-async function linkReleaseDependencies(target) {
-  const rootLink = resolve(target, 'node_modules');
-  const rootSource = resolve(registry, 'node_modules');
-  if (!existsSync(rootSource)) throw new Error('Shared dependencies missing: node_modules');
-  if (!existsSync(rootLink)) {
-    command('cmd.exe', ['/d', '/s', '/c', 'mklink', '/J', rootLink, rootSource], target);
-  } else if (realpathSync(rootLink).toLowerCase() !== realpathSync(rootSource).toLowerCase()) {
-    throw new Error('Release root dependencies do not reference the pinned shared store');
-  }
-
-  for (const relative of dependencies.slice(1)) {
-    const destination = resolve(target, relative);
-    const shared = resolve(registry, relative);
-    if (!existsSync(shared)) throw new Error('Shared dependency missing: ' + relative);
-    await mkdir(dirname(destination), { recursive: true });
-    if (existsSync(destination) && lstatSync(destination).isSymbolicLink()) {
-      if (realpathSync(destination).toLowerCase() !== realpathSync(shared).toLowerCase())
-        throw new Error('Unexpected existing release dependency junction: ' + relative);
-      // Remove only the worktree-local junction, never its shared destination.
-      command('cmd.exe', ['/d', '/s', '/c', 'rmdir', destination], target);
-    }
-    await mkdir(destination, { recursive: true });
-    for (const entry of readdirSync(shared, { withFileTypes: true })) {
-      // Vite temporary build files belong to the release itself, not another worktree.
-      if (entry.name === '.vite-temp') continue;
-      if (entry.name === '@daromarket') {
-        const scope = resolve(destination, entry.name);
-        await mkdir(scope, { recursive: true });
-        for (const localPackage of readdirSync(resolve(shared, entry.name), {
-          withFileTypes: true,
-        })) {
-          const name = localPackage.name;
-          const releasePackage = resolve(target, 'packages', name);
-          if (
-            !existsSync(releasePackage) ||
-            JSON.parse(await readFile(resolve(releasePackage, 'package.json'), 'utf8')).name !==
-              '@daromarket/' + name
-          )
-            throw new Error('Unknown internal workspace dependency: ' + name);
-          const packageLink = resolve(scope, name);
-          if (!existsSync(packageLink)) {
-            command(
-              'cmd.exe',
-              ['/d', '/s', '/c', 'mklink', '/J', packageLink, releasePackage],
-              target,
-            );
-          }
-          if (
-            realpathSync(packageLink).toLowerCase() !== realpathSync(releasePackage).toLowerCase()
-          )
-            throw new Error('Release dependency escaped its worktree: ' + name);
-        }
-        continue;
-      }
-      const targetLink = resolve(destination, entry.name);
-      const sourceLink = resolve(shared, entry.name);
-      if (!existsSync(targetLink)) {
-        if (!entry.isDirectory() && !entry.isSymbolicLink())
-          throw new Error('Unexpected non-directory dependency: ' + sourceLink);
-        command('cmd.exe', ['/d', '/s', '/c', 'mklink', '/J', targetLink, sourceLink], target);
-      }
-      if (realpathSync(targetLink).toLowerCase() !== realpathSync(sourceLink).toLowerCase())
-        throw new Error('Release external dependency changed unexpectedly: ' + entry.name);
-    }
-  }
-}
 
 async function prepareDirectory(sha) {
   await mkdir(releases, { recursive: true });
@@ -168,7 +90,7 @@ async function prepareDirectory(sha) {
     );
   }
   // Next Turbopack cannot build through cross-worktree junctions on Windows; use webpack.
-  await linkReleaseDependencies(target);
+  await installReleaseDependencies(target, command);
   const envLink = resolve(target, '.local');
   if (!existsSync(envLink))
     command('cmd.exe', ['/d', '/s', '/c', 'mklink', '/J', envLink, local], target);
@@ -206,7 +128,7 @@ function build(target) {
   // Webpack avoids invalid cross-worktree junctions under the Turbopack root.
   command(
     process.execPath,
-    [resolve(registry, 'apps/storefront/node_modules/next/dist/bin/next'), 'build', '--webpack'],
+    [resolve(target, 'apps/storefront/node_modules/next/dist/bin/next'), 'build', '--webpack'],
     resolve(target, 'apps/storefront'),
     { timeout: 300000 },
   );
