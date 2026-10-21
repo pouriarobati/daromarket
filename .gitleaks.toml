@@ -38,6 +38,7 @@ condition = "AND"
 commits = [
   "f4b9e6c4715124847a0ce837e55bf5b5d030ed2c",
   "e362f155640c947d0143921f64960f44d873f35d",
+  "617786a6585dc62eada88df05253c86bb2828464",
 ]
 paths = ['''^apps/api/scripts/import-wordpress-blog\.mjs$''']
 
