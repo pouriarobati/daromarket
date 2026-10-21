@@ -45,3 +45,5 @@ Release receipt and subsequent Admin work will be recorded after their actual ve
 Additional gates: pnpm test:e2e passed on pinned Chromium 153.0.8010.12; pnpm accessibility:check passed its existing 14-viewport scope. pnpm format:check initially failed on two baseline files (openapi.json and e2e.mjs); formatting-only corrections preserve parsed OpenAPI JSON equality and contracts:check passes. Final format gate passes.
 
 pnpm audit currently fails: six existing advisories (one high, four moderate, one low) in pinned Vite/sanitize-html. Merge/push/preview promotion is blocked pending resolution, rather than bypassing this gate. A scoped security-update decision was requested; Admin reliability work continues independently.
+
+Formatting exposed two existing Admin tests that matched JSON whitespace instead of contract fields. They now assert parsed schema enum/required values; no API meaning changed. The full unit gate is rerun after this correction.

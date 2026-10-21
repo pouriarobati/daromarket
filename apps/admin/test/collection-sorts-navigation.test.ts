@@ -4,10 +4,20 @@ import { readFileSync } from 'node:fs';
 
 await test('collection sort modes expose zero-percent discounts and thirty-day sales', () => {
   const collection = readFileSync('src/merchandising/CollectionsAdmin.tsx', 'utf8');
-  const openapi = readFileSync('../../packages/api-contracts/openapi.json', 'utf8');
+  const openapi = JSON.parse(readFileSync('../../packages/api-contracts/openapi.json', 'utf8')) as {
+    components: { schemas: Record<string, { properties: { sortMode: { enum: string[] } } }> };
+  };
   assert.equal((collection.match(/<option value="discount_asc">/g) ?? []).length, 2);
   assert.equal((collection.match(/<option value="best_selling">/g) ?? []).length, 2);
-  assert.equal((openapi.match(/"discount_asc", "best_selling"/g) ?? []).length, 3);
+  for (const schema of [
+    'ProductCollectionCreate',
+    'ProductCollectionPatch',
+    'ProductCollectionAdmin',
+  ]) {
+    const modes = openapi.components.schemas[schema]!.properties.sortMode.enum;
+    assert.ok(modes.includes('discount_asc'));
+    assert.ok(modes.includes('best_selling'));
+  }
 });
 
 await test('collection editor anchors reference real target elements', () => {
