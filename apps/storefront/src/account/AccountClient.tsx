@@ -287,7 +287,7 @@ export function LoginForm() {
               required
             />
           </label>
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="ui-button" disabled={busy}>
             {busy ? 'در حال ارسال…' : 'دریافت کد ورود'}
           </button>
         </form>
@@ -309,12 +309,12 @@ export function LoginForm() {
               کد محیط توسعه: <b>{challenge.developmentCode}</b>
             </p>
           )}
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="ui-button" disabled={busy}>
             {busy ? 'در حال بررسی…' : 'ورود'}
           </button>
           <button
             type="button"
-            className="button-secondary"
+            className="ui-button ui-button--secondary"
             onClick={() => setChallenge(undefined)}
           >
             تغییر شماره موبایل

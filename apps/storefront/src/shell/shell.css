@@ -1082,19 +1082,26 @@
   }
 }
 
-@media (min-width: 40rem) {
-  .shell-footer__group > summary {
-    min-block-size: auto;
-    cursor: default;
-    pointer-events: none;
-  }
+/* From 40rem the footer groups are static link columns. A closed <details>
+   hides its content slot whatever the list's own display is, so the slot
+   itself is revealed. Browsers without ::details-content keep a working
+   disclosure instead of a heading that can never be opened. */
+@supports selector(::details-content) {
+  @media (min-width: 40rem) {
+    .shell-footer__group > summary {
+      min-block-size: auto;
+      cursor: default;
+      pointer-events: none;
+    }
 
-  .shell-footer__group > summary::after {
-    display: none;
-  }
+    .shell-footer__group > summary::after {
+      display: none;
+    }
 
-  .shell-footer__group:not([open]) > ul {
-    display: grid;
+    .shell-footer__group::details-content {
+      content-visibility: visible;
+      display: contents;
+    }
   }
 }
 

@@ -12,9 +12,9 @@
   display: grid;
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  background: var(--ui-surface);
+  background: var(--color-surface);
 }
 .account-panel--narrow {
   max-width: 520px;
@@ -31,7 +31,7 @@
 .account-panel input {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
 }
 .account-grid {
@@ -61,7 +61,7 @@
   display: grid;
   gap: 6px;
   padding: 14px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
 .account-order {
@@ -75,7 +75,7 @@
 .account-dev-code {
   padding: 10px;
   border-radius: 8px;
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
 }
 .account-error {
   color: #a21d1d;
@@ -85,7 +85,7 @@
 }
 .button-secondary {
   background: transparent;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
 }
 @media (max-width: 700px) {
   .account-grid {
@@ -127,7 +127,7 @@
 .account-order__summary > span {
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
 }
 .account-order__status {
   font-weight: 700;
@@ -155,7 +155,7 @@
   inset-inline-start: calc(50% + 8px);
   width: calc(100% - 16px);
   height: 2px;
-  background: var(--ui-border);
+  background: var(--color-border);
   content: '';
 }
 .order-timeline li:last-child::before {
@@ -166,24 +166,24 @@
   z-index: 1;
   width: 14px;
   height: 14px;
-  border: 2px solid var(--ui-border);
+  border: 2px solid var(--color-border);
   border-radius: 50%;
-  background: var(--ui-surface);
+  background: var(--color-surface);
 }
 .order-timeline li[data-state='complete'],
 .order-timeline li[data-state='current'] {
   color: var(--color-text-primary);
 }
 .order-timeline li[data-state='complete'] .order-timeline__dot {
-  border-color: var(--ui-success, #176b3a);
-  background: var(--ui-success, #176b3a);
+  border-color: var(--color-success);
+  background: var(--color-success);
 }
 .order-timeline li[data-state='complete']::before {
-  background: var(--ui-success, #176b3a);
+  background: var(--color-success);
 }
 .order-timeline li[data-state='current'] .order-timeline__dot {
   border-color: currentColor;
-  box-shadow: 0 0 0 3px var(--ui-surface-muted);
+  box-shadow: 0 0 0 3px var(--color-surface-subtle);
 }
 .order-timeline small {
   font-size: 0.72rem;
@@ -196,7 +196,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
 }
 
 @media (max-width: 700px) {
@@ -231,9 +231,9 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: var(--ui-surface);
+  background: var(--color-surface);
 }
 .account-nav a {
   min-height: 44px;
@@ -245,7 +245,7 @@
 }
 .account-nav a:hover,
 .account-nav a:focus-visible {
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
 }
 .account-security-heading,
 .account-session,
@@ -268,7 +268,7 @@
 }
 .account-session {
   padding: 14px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
 .account-session__title {
@@ -277,7 +277,7 @@
 .account-session__badge {
   padding: 4px 8px;
   border-radius: 999px;
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -313,9 +313,9 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--ui-surface-muted);
+  background: var(--color-surface-subtle);
 }
 .account-reorder-result p,
 .account-reorder-result ul {
@@ -752,9 +752,22 @@
 }
 .account-panel--narrow input {
   inline-size: 100%;
-  border-color: var(--color-control-border);
+  min-block-size: 48px;
+  border: var(--border-width) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+.account-panel--narrow input:focus-visible {
+  border-color: var(--color-brand);
+}
+.account-panel--narrow label {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
 }
 .account-panel--narrow button {
+  inline-size: 100%;
   min-block-size: 44px;
 }
 @media (max-width: 63.99rem) {
