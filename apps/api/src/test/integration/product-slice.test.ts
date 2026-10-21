@@ -666,6 +666,8 @@ await test(
           subcategoryId: null,
           priceToman: '5432',
           initialStock: '7',
+          weightG: '500',
+          weightEvidenceSource: 'Integration fixture: measured gross parcel 500g',
           saleChannelMode: 'online_and_in_store',
         },
       );
@@ -705,6 +707,8 @@ await test(
             title: onboardingFailureTitle,
             priceToman: '1000',
             initialStock: '9223372036854775808',
+            weightG: '500',
+            weightEvidenceSource: 'Integration fixture: measured gross parcel 500g',
             saleChannelMode: 'online_and_in_store',
           })
         ).statusCode,
@@ -988,6 +992,18 @@ await test(
         { reason: 'Enable test SKU' },
         sku.version,
       );
+      sku = await ok(
+        'SkuAdmin',
+        'PUT',
+        '/api/v1/admin/skus/' + sku.id + '/shipping-weight',
+        {
+          weightG: '500',
+          evidenceSource: 'Integration fixture verified gross package weight: 500g',
+          reason: 'Integration product editing requires verified weight',
+        },
+        sku.version,
+      );
+      assert.equal(Number(sku.weightG), 500, 'Admin SKU weight edit must persist verified weight');
       assert.equal(
         (
           await request(
@@ -2024,6 +2040,11 @@ await test(
       assert.equal(addedCart.issues.length, 0);
       assert.equal(addedCart.items[0]?.skuId, sku.id);
 
+      // Simulate a pre-existing migrated SKU with absent gross weight. The quote
+      // snapshots null, while the manual shipping method must allow the order to
+      // progress without silently inventing carrier weight or transport charges.
+      await sql`update sku set weight_g=null where id=${sku.id}`.execute(db);
+
       const invalidLocation = await request(
         'POST',
         '/api/v1/storefront/checkout',
@@ -2231,6 +2252,15 @@ await test(
         'GET',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',
       );
+      // This legacy test SKU intentionally has no gross shipping weight.
+      // Active overlapping shipping zones must surface one, not dozens, of the
+      // explicit customer-approved manual handling choice.
+      const manualReviewOptions = shippingOptions.items.filter(
+        (option) => option.code === 'manual_weight_review',
+      );
+      assert.equal(manualReviewOptions.length, 1, 'manual review fallback must be unique');
+      assert.equal(manualReviewOptions[0]?.pricingSource, 'static');
+      assert.equal(manualReviewOptions[0]?.amountIrr, '0');
       const configuredShipping = shippingOptions.items.find(
         (option) => option.rateId === shippingRateId,
       );

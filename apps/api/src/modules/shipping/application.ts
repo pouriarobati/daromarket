@@ -773,6 +773,21 @@ export type ResolvedShippingOption = {
   provider: checkout.ShippingSelectionSnapshot['provider'] | null;
 };
 
+/**
+ * Multiple active geographic zones can match one delivery address. Collapse only
+ * the zero-price *manual review* fallback, never distinct carrier/rate offers.
+ * prepareSelection still resolves the selected rate ID authoritatively.
+ */
+export function eligibleShippingRows(rows: OptionRow[], missingWeight: boolean): OptionRow[] {
+  let hasManualReview = false;
+  return rows.filter((row) => {
+    if (row.method_code !== 'manual_weight_review') return true;
+    if (!missingWeight || hasManualReview) return false;
+    hasManualReview = true;
+    return true;
+  });
+}
+
 export async function prepareOptions(
   tx: TransactionContext,
   key: Buffer,
@@ -794,9 +809,10 @@ export async function prepareOptions(
     ).rows[0]?.required ?? false;
   // The manual option is visible only when a quote contains legacy missing weights.
   // It is a real persisted static method, not a guessed Tapin shipping price.
-  const rows = (
-    await optionRows(tx, attempt.address.province, attempt.address.city, rateId)
-  ).filter((row) => row.method_code !== 'manual_weight_review' || missingWeight);
+  const rows = eligibleShippingRows(
+    await optionRows(tx, attempt.address.province, attempt.address.city, rateId),
+    missingWeight,
+  );
   const icons = await optionMedia(tx, rows, origin);
   if (!rows.some((row) => row.pricing_mode === 'provider'))
     return {

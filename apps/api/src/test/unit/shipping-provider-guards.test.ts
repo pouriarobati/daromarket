@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { quotePreparedOptions } from '../../modules/shipping/application.js';
+import { eligibleShippingRows, quotePreparedOptions } from '../../modules/shipping/application.js';
 import { DomainError } from '../../foundation/domain-error.js';
 
 type Prepared = Parameters<typeof quotePreparedOptions>[0];
@@ -88,4 +88,19 @@ await test('manual weight-review shipping is selectable without inventing carrie
   assert.equal(quoted[0]?.option.code, 'manual_weight_review');
   assert.equal(quoted[0]?.option.amountIrr, '0');
   assert.equal(quoted[0]?.provider, null);
+});
+
+await test('overlapping shipping zones expose one manual fallback and retain carrier options', () => {
+  const manual = { method_code: 'manual_weight_review', rate_id: 'manual-a' };
+  const otherManual = { method_code: 'manual_weight_review', rate_id: 'manual-b' };
+  const carrier = { method_code: 'tapin_post_express', rate_id: 'post-a' };
+  const entries = [manual, otherManual, carrier] as Parameters<typeof eligibleShippingRows>[0];
+  assert.deepEqual(
+    eligibleShippingRows(entries, true).map((row) => row.rate_id),
+    ['manual-a', 'post-a'],
+  );
+  assert.deepEqual(
+    eligibleShippingRows(entries, false).map((row) => row.rate_id),
+    ['post-a'],
+  );
 });
