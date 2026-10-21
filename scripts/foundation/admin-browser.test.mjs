@@ -18,7 +18,7 @@ await test('Admin record ownership under delayed requests', async (t) => {
     browser = await chromium.launch({ headless: true });
     const origin = server.resolvedUrls.local[0];
     const fixture = origin + 'test/browser/fixture.html';
-    async function open() {
+    async function open(mode) {
       const page = await browser.newPage();
       await page.route('**/*', (route) => {
         const url = new URL(route.request().url());
@@ -26,7 +26,11 @@ await test('Admin record ownership under delayed requests', async (t) => {
           return route.abort();
         return route.continue();
       });
-      await page.goto(fixture);
+      await page.goto(fixture + (mode ? '?mode=' + mode : ''));
+      if (mode) {
+        await page.waitForFunction(() => Boolean(window.reliability));
+        return page;
+      }
       await page.waitForFunction(() =>
         window.reliability?.calls.some((c) => c.op === 'admin.order.get' && c.id === 'A'),
       );
@@ -57,6 +61,60 @@ await test('Admin record ownership under delayed requests', async (t) => {
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       );
     }
+    for (const mode of ['csrf-failure', 'session-failure']) {
+      await t.test(mode + ': recoverable error has bounded explicit retry', async () => {
+        const page = await open(mode);
+        try {
+          await expect(page.getByRole('alert')).toBeVisible();
+          await expect(page.getByRole('button', { name: 'تلاش مجدد' })).toBeVisible();
+          expect(
+            await page.evaluate(
+              () =>
+                window.reliability.calls.filter((c) => c.op === 'admin.identity.session').length,
+            ),
+          ).toBe(1);
+          await page.evaluate(() => window.reliability.recover());
+          await page.getByRole('button', { name: 'تلاش مجدد' }).click();
+          await page.waitForFunction(() =>
+            window.reliability.calls.some((c) => c.op === 'admin.order.get'),
+          );
+          await settle(page, 'orders', 'A');
+          await expect(page.locator('h1')).toContainText('ORDER-A');
+          expect(
+            await page.evaluate(
+              () =>
+                window.reliability.calls.filter((c) => c.op === 'admin.identity.session').length,
+            ),
+          ).toBe(2);
+          await expect(page.getByRole('alert')).toHaveCount(0);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+    for (const mode of ['signed-out', 'signed-out-totp'])
+      await t.test(mode + ': login and logout remain usable', async () => {
+        const page = await open(mode);
+        try {
+          await expect(page.getByText('ورود کارکنان', { exact: true })).toBeVisible();
+          await page.locator('input[name="identifier"]').fill('synthetic-staff');
+          await page.locator('input[name="password"]').fill('synthetic-password');
+          await page.getByRole('button', { name: 'ادامه ورود', exact: true }).click();
+          if (mode === 'signed-out-totp') {
+            await page.locator('input[name="totp"]').fill('123456');
+            await page.getByRole('button', { name: 'تأیید کد', exact: true }).click();
+          }
+          await page.waitForFunction(() =>
+            window.reliability.calls.some((c) => c.op === 'admin.order.get'),
+          );
+          await settle(page, 'orders', 'A');
+          await expect(page.locator('h1')).toContainText('ORDER-A');
+          await page.getByRole('button', { name: 'خروج', exact: true }).click();
+          await expect(page.getByText('ورود کارکنان', { exact: true })).toBeVisible();
+        } finally {
+          await page.close();
+        }
+      });
     for (const kind of ['orders', 'products']) {
       await t.test(kind + ': late success cannot overwrite the latest record', async () => {
         const page = await open();

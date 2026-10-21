@@ -4,6 +4,10 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { loadAdminSession, type AdminSessionState } from './auth/session.js';
+const AdminLogin = lazy(() =>
+  import('./auth/AdminLogin.js').then((module) => ({ default: module.AdminLogin })),
+);
 const ShippingWeightBulk = lazy(() =>
   import('./catalog/ShippingWeightBulk.js').then((module) => ({
     default: module.ShippingWeightBulk,
@@ -217,94 +221,62 @@ function productSlugFromPath(path: string) {
   }
 }
 export function CommerceApp() {
-  const [session, setSession] = useState<S['SessionView'] | null | undefined>(undefined),
-    [challenge, setChallenge] = useState<string | null>(null),
-    [failure, setFailure] = useState('');
+  const [sessionState, setSessionState] = useState<AdminSessionState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState('');
   const { id } = useParams();
   const location = useLocation();
   useEffect(() => {
-    void api.call('admin.identity.session').then(
-      async (s) => {
-        await api.csrf();
-        setSession(s);
-      },
-      () => setSession(null),
-    );
-  }, []);
-  if (session === undefined)
+    let active = true;
+    setSessionState({ status: 'loading' });
+    void loadAdminSession(
+      () => api.call('admin.identity.session'),
+      () => api.csrf(),
+    ).then((next) => {
+      if (active) setSessionState(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+  if (sessionState.status === 'loading')
     return (
       <main>
         <h1>Daromarket Admin</h1>
         <p role="status">در حال بررسی نشست…</p>
       </main>
     );
-  if (!session)
+  if (sessionState.status === 'error')
     return (
       <main>
         <h1>Daromarket Admin</h1>
-        <p>ورود کارکنان</p>
-        {!challenge ? (
-          <ActionForm
-            label="ادامه ورود"
-            action={async (data) => {
-              await api.csrf();
-              const r = await api.call('admin.identity.challenge', {
-                body: {
-                  identifier: text(data, 'identifier'),
-                  password:
-                    typeof data.get('password') === 'string'
-                      ? (data.get('password') as string)
-                      : '',
-                },
-              });
-              if (r.nextAction === 'complete_password_login') {
-                const s = await api.call('admin.identity.verify', {
-                  body: { challengeId: r.challengeId },
-                });
-                await api.csrf();
-                setSession(s);
-                setChallenge(null);
-              } else setChallenge(r.challengeId);
-            }}
-          >
-            <Field name="identifier" label="شناسه کاربری" />
-            <label>
-              گذرواژه
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                maxLength={1024}
-              />
-            </label>
-          </ActionForm>
-        ) : (
-          <ActionForm
-            label="تأیید کد"
-            action={async (data) => {
-              const s = await api.call('admin.identity.verify', {
-                body: { challengeId: challenge, totp: text(data, 'totp') },
-              });
-              await api.csrf();
-              setSession(s);
-            }}
-          >
-            <label>
-              کد یک‌بارمصرف
-              <input
-                name="totp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                required
-                maxLength={6}
-              />
-            </label>
-          </ActionForm>
-        )}
+        <p role="alert">بررسی نشست انجام نشد. لطفاً دوباره تلاش کنید.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setSessionState({ status: 'loading' });
+            setAttempt((value) => value + 1);
+          }}
+        >
+          تلاش مجدد
+        </button>
       </main>
     );
+  if (sessionState.status === 'unauthenticated')
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <p role="status">در حال بارگذاری…</p>
+          </main>
+        }
+      >
+        <AdminLogin
+          onAuthenticated={(session) => setSessionState({ status: 'authenticated', session })}
+        />
+      </Suspense>
+    );
+  const session = sessionState.session;
   const page =
     location.pathname === '/operations/import-export' ? (
       <ImportExportCenter capabilities={session.capabilities} />
@@ -434,8 +406,7 @@ export function CommerceApp() {
       onLogout={() =>
         void api.call('admin.identity.logout', { body: {} }).then(
           () => {
-            setSession(null);
-            setChallenge(null);
+            setSessionState({ status: 'unauthenticated' });
           },
           () => setFailure('خروج انجام نشد؛ دوباره تلاش کنید.'),
         )
