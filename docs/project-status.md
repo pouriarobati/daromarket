@@ -4,6 +4,8 @@ Updated: 2026-10-21.
 
 ## Current Phase
 
+Phase A closeout recheck found a fresh-CI shipping fixture failure; the scoped correction and release evidence are tracked in [closeout](implementation/phase-a-closeout-2026-10-21.md). Phase B1 is gated on confirmed successful publication/CI.
+
 Phase A reliability implementation (2026-10-21) is complete on isolated fix branches, with the full Windows `pnpm check` passing before the approved local-main release workflow. See [implementation and validation](implementation/phase-a-reliability-2026-10-21.md) for evidence; production launch gates remain separate.
 
 SF-BL-061 authoritative Iran location selection is implemented: migration 0043 adds a pinned 1404 Province/County/City reference projection (31 provinces, 484 counties, 1,481 filtered real cities), Checkout and Customer Address writes use canonical Province/City IDs, Storefront provides cascading native Province/City selects without free-text search, and the backend rejects cross-province City IDs while retaining immutable text snapshots for Orders and backward-compatible legacy address reads. Shipping coverage/fee/ETA policy remains Q-FUL-01 rather than being inferred from the reference dataset. See [implementation](implementation/iran-geo-delivery-address.md).

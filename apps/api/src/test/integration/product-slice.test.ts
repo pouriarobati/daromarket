@@ -2247,6 +2247,23 @@ await test(
         insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
         values(${shippingRateId},${shippingZoneId},${shippingMethodId},0,'active')
       `.execute(db);
+      // Migration 0077 seeds rates only for zones present at migration time.
+      // A fresh CI database has none: own both overlapping fallback rates here.
+      const overlappingZoneId = randomUUID();
+      await sql`insert into shipping_zone(id,name)
+        values(${overlappingZoneId},${'Integration Tehran overlap ' + suffix})`.execute(db);
+      await sql`insert into shipping_zone_location(id,zone_id,province,city)
+        select ${randomUUID()},${overlappingZoneId},province,city
+        from shipping_zone_location where zone_id=${shippingZoneId}`.execute(db);
+      for (const zoneId of [shippingZoneId, overlappingZoneId]) {
+        const manualRate = await sql<{ id: string }>`
+          insert into shipping_rate(id,zone_id,method_id,amount_irr,status)
+          select ${randomUUID()},${zoneId},id,0,'active'
+          from shipping_method where code='manual_weight_review' and status='active'
+          returning id
+        `.execute(db);
+        assert.equal(manualRate.rows.length, 1, 'manual shipping fixture must exist');
+      }
       const shippingOptions = await ok(
         'ShippingOptionPage',
         'GET',
