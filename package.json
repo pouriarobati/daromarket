@@ -75,7 +75,7 @@
     "@daromarket/tooling": "workspace:*",
     "typescript": "6.0.3",
     "@types/node": "24.13.4",
-    "eslint": "10.10.0",
+    "eslint": "10.13.0",
     "typescript-eslint": "8.71.1",
     "prettier": "3.9.9",
     "@playwright/test": "1.63.0"
