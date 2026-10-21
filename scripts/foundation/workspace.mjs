@@ -2,6 +2,7 @@ import { resolve, relative } from 'node:path';
 import { access, cp, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { root, assertRuntime, runNode, runTool } from './process.mjs';
+import { runnerFiles } from './test-discovery.mjs';
 export const workspaces = [
   'packages/tooling',
   'packages/api-contracts',
@@ -37,13 +38,10 @@ export async function runWorkspace(workspace, task) {
     if (workspace === 'apps/storefront' || workspace === 'apps/admin') {
       if (workspace === 'apps/storefront') await runTool('next', 'next', ['typegen'], cwd);
       await runTool('typescript', 'tsc', ['-p', 'tsconfig.test.json'], cwd);
-      await runNode(['--test', '.test-build/test/*.test.js'], { cwd });
+      await runNode(['--test', ...(await runnerFiles(root, workspace))], { cwd });
     } else {
       await runTool('typescript', 'tsc', ['-p', 'tsconfig.json'], cwd);
-      await runNode(
-        ['--test', workspace === 'apps/api' ? 'dist/test/unit/*.test.js' : 'dist/test/*.test.js'],
-        { cwd },
-      );
+      await runNode(['--test', ...(await runnerFiles(root, workspace))], { cwd });
     }
     return;
   }

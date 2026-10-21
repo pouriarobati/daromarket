@@ -36,6 +36,7 @@ jobs:
           package-manager-cache: false
       - run: npm install --global pnpm@12.3.4
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test:discovery
       - run: pnpm env:init
       - name: Remove stale CI infrastructure
         run: pnpm infra:down

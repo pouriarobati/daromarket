@@ -2,6 +2,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import { rm } from 'node:fs/promises';
 import { root, assertRuntime, runNode, runTool, runPnpm, localEnvironment } from './process.mjs';
 import { workspaces, runWorkspace } from './workspace.mjs';
+import { discoverTests, runnerFiles } from './test-discovery.mjs';
 async function shared() {
   for (const workspace of workspaces.filter((x) => x.startsWith('packages/')))
     await runWorkspace(workspace, 'build');
@@ -38,16 +39,10 @@ async function main() {
     return;
   }
   if (task === 'typecheck' || task === 'test') {
+    if (task === 'test') await discoverTests(root);
     await shared();
     for (const workspace of workspaces) await runWorkspace(workspace, task);
-    if (task === 'test')
-      await runNode([
-        '--test',
-        'scripts/foundation/product-presentation-enrichment-rules.test.mjs',
-        'scripts/foundation/ci-teardown.test.mjs',
-        'scripts/foundation/git-workflow.test.mjs',
-        'scripts/foundation/local-preview-policy.test.mjs',
-      ]);
+    if (task === 'test') await runNode(['--test', ...(await runnerFiles(root, 'scripts'))]);
     return;
   }
   if (task === 'lint') {
@@ -120,9 +115,16 @@ async function main() {
     await runWorkspace('apps/api', 'build');
     // Integration files share one hardened local test database and intentionally exercise
     // privilege boundaries. Run files serially so fixture cleanup and privilege tests cannot race.
-    await runNode(['--test', '--test-concurrency=1', 'apps/api/dist/test/integration/*.test.js'], {
-      env: await localEnvironment('test'),
-    });
+    await runNode(
+      [
+        '--test',
+        '--test-concurrency=1',
+        ...(await runnerFiles(root, 'integration')).map((file) => 'apps/api/' + file),
+      ],
+      {
+        env: await localEnvironment('test'),
+      },
+    );
     await runNode(['scripts/foundation/validate-migrations.mjs'], {
       env: await localEnvironment('test'),
     });

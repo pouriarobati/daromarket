@@ -4,6 +4,8 @@ Updated: 2026-10-07.
 
 ## Current Phase
 
+Phase A reliability work (2026-10-21) is in progress on isolated fix branches. See [implementation and validation](implementation/phase-a-reliability-2026-10-21.md) for evidence; production launch gates remain separate.
+
 SF-BL-061 authoritative Iran location selection is implemented: migration 0043 adds a pinned 1404 Province/County/City reference projection (31 provinces, 484 counties, 1,481 filtered real cities), Checkout and Customer Address writes use canonical Province/City IDs, Storefront provides cascading native Province/City selects without free-text search, and the backend rejects cross-province City IDs while retaining immutable text snapshots for Orders and backward-compatible legacy address reads. Shipping coverage/fee/ETA policy remains Q-FUL-01 rather than being inferred from the reference dataset. See [implementation](implementation/iran-geo-delivery-address.md).
 
 Review-backlog reconciliation (2026-10-07): SF-BL-054 through SF-BL-066 have been rechecked against current `main`. Effective discovery pricing, durable order/guest recovery, non-blocking telemetry, experiment identity/exposure integration, sequential funnel semantics, Persian/Arabic numeric normalization, authoritative Iran locations and the module-ownership baseline are implemented. Late-payment reconciliation, retention cleanup, discovery performance measurement, RUM release gating and worker backlog monitoring have owner-independent foundations implemented but retain explicit provider/policy/environment acceptance gates. Runtime acceptance, provider/business policy and all eight Class-D production gates remain separate.
