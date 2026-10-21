@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   codeql:
-    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.repository.visibility == 'public' || vars.DARO_CODE_SECURITY == 'enabled' || github.repository_owner == 'robatec')
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -36,8 +36,8 @@ jobs:
       - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
 
   dependency-review:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.repository.visibility == 'public' || vars.GITHUB_CODE_SECURITY == 'enabled')
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.repository.visibility == 'public' || vars.DARO_CODE_SECURITY == 'enabled' || github.repository_owner == 'robatec')
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +49,7 @@ jobs:
 
   dependency-audit:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,7 +65,7 @@ jobs:
 
   sast:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,7 +80,7 @@ jobs:
 
   secret-scan:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,7 +103,7 @@ jobs:
 
   sbom:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
