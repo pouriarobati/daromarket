@@ -1,4 +1,4 @@
-# Phase A ? Reliability and test foundation
+# Phase A - Reliability and test foundation
 
 Date: 2026-10-21. Scope: owner-requested Phase A only; no Phase B, production operation or schema change.
 
@@ -8,7 +8,7 @@ Audit baseline c504616 was rechecked against clean local/published main 44793cb.
 
 The Windows default Node changed to 24.22.0. Validation uses separately cached Node 24.21.0 and pnpm 12.3.4; no runtime guard was changed. A fresh frozen-lockfile install succeeded in the isolated feature worktree (offline installation lacked tarballs; normal frozen installation completed).
 
-## A1 ? Standard test discovery
+## A1 - Standard test discovery
 
 Branch: fix/phase-a-test-foundation-20261021.
 
@@ -44,11 +44,11 @@ Release receipt and subsequent Admin work will be recorded after their actual ve
 
 Additional gates: pnpm test:e2e passed on pinned Chromium 153.0.8010.12; pnpm accessibility:check passed its existing 14-viewport scope. pnpm format:check initially failed on two baseline files (openapi.json and e2e.mjs); formatting-only corrections preserve parsed OpenAPI JSON equality and contracts:check passes. Final format gate passes.
 
-pnpm audit currently fails: six existing advisories (one high, four moderate, one low) in pinned Vite/sanitize-html. Merge/push/preview promotion is blocked pending resolution, rather than bypassing this gate. A scoped security-update decision was requested; Admin reliability work continues independently.
+Historical initial gate (resolved by the approved patch below): pnpm audit failed: six existing advisories (one high, four moderate, one low) in pinned Vite/sanitize-html. Merge/push/preview promotion was held pending resolution. The owner subsequently approved the scoped security update; no audit gate was bypassed.
 
 Formatting exposed two existing Admin tests that matched JSON whitespace instead of contract fields. They now assert parsed schema enum/required values; no API meaning changed. The full unit gate is rerun after this correction.
 
-## A2 ? Admin request ownership
+## A2 - Admin request ownership
 
 Branch: fix/phase-a-admin-races-20261021 (stacked on A1 until release gates close).
 
@@ -65,3 +65,39 @@ Branch: fix/phase-a-admin-session-20261021.
 The browser harness reproduced both session-read and CSRF bootstrap failures against the pre-change CommerceApp: neither offered usable recovery. Bootstrap now distinguishes loading, authenticated, unauthenticated (session endpoint 401 only), and recoverable error. Failed bootstrap exposes a localized explicit retry; it does not loop or replay mutations. Effect cleanup ignores completion after unmount. Password/TOTP login and logout remain supported. Login was extracted into a lazy AdminLogin component to preserve the existing Admin entry budget.
 
 Validation: Admin unit tests pass 35/35; browser harness passes all eight scenarios (nine Node test results including the parent), covering both bootstrap failures/retry, password and TOTP login/logout, and all four record-race regressions. Corrected pre-fix reproduction is recorded in session-before-corrected.log; session-after.log records the passing implementation. Admin build passes the unchanged 450 KiB entry budget at 449.9 KiB. These are synthetic loopback browser tests; live authentication providers are not contacted.
+
+## Combined Phase A validation and release handoff
+
+On 2026-10-21, the complete `pnpm check` exited 0 on Windows with Node 24.21.0 and pnpm 12.3.4 after combining A1/A2/A3 and the [approved security fixes](phase-a-security-patches-2026-10-21.md). Validation log: ignored `test-results/phase-a/combined-check.log` (archived under main before task-worktree cleanup).
+
+| Command / gate                                                 | Observed result                                                                                                                               |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`                               | Exit 0; shared content store, independent worktree installation                                                                               |
+| `pnpm check`                                                   | Exit 0, complete sequence below                                                                                                               |
+| `pnpm contracts:check`                                         | Generated contracts match source                                                                                                              |
+| `pnpm lint`                                                    | Includes workspace/import/environment architecture checks; passed                                                                             |
+| `pnpm typecheck`                                               | All workspaces passed                                                                                                                         |
+| `pnpm test`                                                    | 446 passed, one existing Linux-only shell test skipped on Windows: tooling 8, client 2, API 149, Storefront 148, Admin 35, scripts 104 passed |
+| `pnpm test:integration`                                        | 34 passed; clean/partial upgrade/replay/application-boot migration validation passed in isolated test namespace                               |
+| `pnpm build`                                                   | All applications and shared packages passed                                                                                                   |
+| `pnpm test:e2e`                                                | Existing Admin/catalog/media/price/inventory/SSR journey passed with pinned Chromium                                                          |
+| `pnpm test:admin:browser`                                      | Eight scenarios passed, nine Node test results including parent                                                                               |
+| `pnpm accessibility:check`                                     | Existing 14-viewport checks passed; Chromium 153.0.8010.12; minimum resting text contrast 4.87:1                                              |
+| `pnpm format:check`                                            | Passed                                                                                                                                        |
+| `pnpm audit`                                                   | No known vulnerabilities found at validation time                                                                                             |
+| `pnpm test:discovery`                                          | 154 source test files classified across eight owners; no orphan                                                                               |
+| `node scripts/foundation/check-admin-entry-budget.mjs`         | 449.9 KiB, below unchanged 450 KiB limit                                                                                                      |
+| `python scripts/validate-repository.py` and `git diff --check` | Repository/link/workspace/diff integrity passed                                                                                               |
+
+### Changes and commit trace
+
+- `fix/phase-a-test-foundation-20261021`: 42f6727, 052bd8a. Discovery/runner/CI and discovery regression tests; parsed-schema assertions in two existing Admin tests. OpenAPI JSON and e2e.mjs formatting only.
+- `fix/phase-a-admin-races-20261021`: 5446ee6. CommerceApp pathname boundary, OrdersAdmin latest-request helper, unit/browser regressions and browser fixture/runner.
+- `fix/phase-a-admin-session-20261021`: a8c5703. Explicit session state/retry, extracted lazy AdminLogin, unit/browser recovery and password/TOTP/logout tests.
+- `fix/phase-a-security-patches-20261021`: 3213556 and e75c44a. Exact Vite/sanitize-html patch pins and lockfile; candidate-owned preview dependency installation, direct-pin checks and two regression tests. Security branch was safely rebased onto A3 without rewriting published history.
+
+All changes are stacked above the unchanged published baseline 44793cb. Integration uses fast-forward into local main and publication from that main only; the final task receipt and ignored preview state record the actual resulting publication/runtime commit. Preflight builds and checks the candidate while the old healthy preview stays online. Production, business rules, API semantics and database schema are unchanged. Phase B is not started.
+
+### Remaining limits and risks
+
+This validates Windows and pinned Chromium, not a fresh Linux CI result, manual screen-reader/device review or owner visual approval. The Linux-only skip remains explicit. Browser race coverage targets Order/Product; the inspected Payment/Customer/Review pages share the pathname reset but do not each have new end-to-end scenarios. Navigation intentionally discards the prior page's unsaved form state. Mutation responses are never replayed or cancelled. The Admin entry bundle is close to its existing limit. The sandbox EPERM boundary is reproduced and documented; its underlying enforcement rule is outside repository control. Preview installation requires registry/store availability and fails before live cutover if unavailable. Production launch gates and real provider acceptance remain unchanged.
