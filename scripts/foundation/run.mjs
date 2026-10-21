@@ -130,6 +130,11 @@ async function main() {
     });
     return;
   }
+  if (task === 'test:admin:browser') {
+    await shared();
+    await runNode(['--test', ...(await runnerFiles(root, 'admin-browser'))]);
+    return;
+  }
   if (task === 'test:e2e') {
     await runNode(['scripts/foundation/e2e.mjs', ...process.argv.slice(3)]);
     return;
@@ -220,6 +225,7 @@ async function main() {
       'test:integration',
       'build',
       'test:e2e',
+      'test:admin:browser',
       'accessibility:check',
       'format:check',
       'audit',

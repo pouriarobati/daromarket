@@ -442,6 +442,7 @@ export function CommerceApp() {
       }
     >
       <Suspense
+        key={location.pathname}
         fallback={
           <div className="empty-state" role="status" aria-live="polite">
             در حال بارگذاری بخش مدیریت…

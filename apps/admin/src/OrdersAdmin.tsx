@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { createLatestRequest } from './latest-request.js';
 import {
   ListFilterToolbar,
   PaginationControls,
@@ -45,6 +46,8 @@ function errorText(error: unknown) {
 }
 
 export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: string[] }) {
+  const [requests] = useState(createLatestRequest);
+  useEffect(() => () => requests.invalidate(), [requests]);
   const [orders, setOrders] = useState<S['OrderAdmin'][]>([]);
   const [detail, setDetail] = useState<S['OrderDetailAdmin']>();
   const [shipment, setShipment] = useState<S['ShipmentView'] | null>(null);
@@ -68,21 +71,26 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
     filterQuery = appliedQuery,
     filterStatus: S['OrderAdmin']['status'] | '' = appliedStatus,
   ) {
-    const result = await api.call('admin.order.list', {
-      query: {
-        limit: 25,
-        ...(filterQuery ? { q: filterQuery } : {}),
-        ...(filterStatus ? { status: filterStatus } : {}),
-        ...(nextStart ? { cursor: nextStart } : {}),
+    return requests.run(
+      () =>
+        api.call('admin.order.list', {
+          query: {
+            limit: 25,
+            ...(filterQuery ? { q: filterQuery } : {}),
+            ...(filterStatus ? { status: filterStatus } : {}),
+            ...(nextStart ? { cursor: nextStart } : {}),
+          },
+        }),
+      (result) => {
+        setOrders(result.items);
+        setCursor(nextStart);
+        setCursorHistory(history);
+        setPage(nextPage);
+        setNextCursor(result.pageInfo.nextCursor);
+        setAppliedQuery(filterQuery);
+        setAppliedStatus(filterStatus);
       },
-    });
-    setOrders(result.items);
-    setCursor(nextStart);
-    setCursorHistory(history);
-    setPage(nextPage);
-    setNextCursor(result.pageInfo.nextCursor);
-    setAppliedQuery(filterQuery);
-    setAppliedStatus(filterStatus);
+    );
   }
 
   async function nextPage() {
@@ -99,15 +107,25 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
 
   async function loadDetail() {
     if (!id) return;
-    const orderView = await api.call('admin.order.get', { params: { id } });
-    setDetail(orderView);
-    try {
-      setShipment(await api.call('admin.shipment.get', { params: { id } }));
-    } catch (failure) {
-      if (failure instanceof CommerceError && failure.code === 'ResourceNotFound')
-        setShipment(null);
-      else throw failure;
-    }
+    return requests.run(
+      async () => {
+        const orderView = await api.call('admin.order.get', { params: { id } });
+        let shipmentView: S['ShipmentView'] | null;
+        try {
+          shipmentView = await api.call('admin.shipment.get', { params: { id } });
+        } catch (failure) {
+          if (failure instanceof CommerceError && failure.code === 'ResourceNotFound')
+            shipmentView = null;
+          else throw failure;
+        }
+        return { orderView, shipmentView };
+      },
+      ({ orderView, shipmentView }) => {
+        setDetail(orderView);
+        setShipment(shipmentView);
+        setError('');
+      },
+    );
   }
 
   useEffect(() => {

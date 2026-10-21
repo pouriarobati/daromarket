@@ -47,3 +47,13 @@ Additional gates: pnpm test:e2e passed on pinned Chromium 153.0.8010.12; pnpm ac
 pnpm audit currently fails: six existing advisories (one high, four moderate, one low) in pinned Vite/sanitize-html. Merge/push/preview promotion is blocked pending resolution, rather than bypassing this gate. A scoped security-update decision was requested; Admin reliability work continues independently.
 
 Formatting exposed two existing Admin tests that matched JSON whitespace instead of contract fields. They now assert parsed schema enum/required values; no API meaning changed. The full unit gate is rerun after this correction.
+
+## A2 ? Admin request ownership
+
+Branch: fix/phase-a-admin-races-20261021 (stacked on A1 until release gates close).
+
+Browser reproduction against the real CommerceApp with injected API promises confirmed both Order failures: late A replaced displayed B, and three old mutation forms remained usable while B loaded. Product cross-record scenarios already passed because ProductEditor has key={id}; that existing protection was preserved, not reimplemented.
+
+The authenticated page Suspense boundary now keys by pathname, synchronously replacing old page data/loading/errors/forms on navigation. This also isolates the inspected Payment, Customer and Review detail pages that share component instances across IDs. Session state stays outside this boundary. Order reads additionally use a latest-request identity guard, invalidated on unmount, for same-page overlapping reads and stale errors. Order and shipment responses publish together. No mutation is retried or cancelled, no API or transaction contract changes, and no CSS change.
+
+Evidence: four browser scenarios (Order/Product late success, hidden old forms and late failure) now pass; the two Order scenarios failed before the fix. Admin unit tests pass 33/33, including out-of-order success, stale failure, unmount invalidation and current-error propagation. Admin typecheck, full lint/architecture and Admin build pass; entry budget reports 450.0 KiB within the 450 KiB threshold. Browser harness is loopback-only with external/API network requests blocked, and uses synthetic fixtures rather than a live API. pnpm test:admin:browser is included in pnpm check, including the existing CI browser container. Other inspected detail pages receive the shared identity boundary; exhaustive browser coverage of every Admin page is not claimed.

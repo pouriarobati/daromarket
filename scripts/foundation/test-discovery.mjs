@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const ignored = new Set(['node_modules', 'dist', '.next', '.test-build', '.pnpm-store', '.git']);
 export function testOwner(file) {
+  if (file === 'scripts/foundation/admin-browser.test.mjs') return 'admin-browser';
   if (/^apps\/api\/src\/test\/integration\/.+\.test\.ts$/.test(file)) return 'integration';
   if (/^apps\/api\/src\/(test\/unit|modules)\/.+\.test\.ts$/.test(file)) return 'apps/api';
   if (/^apps\/(admin|storefront)\/test\/.+\.test\.tsx?$/.test(file))
@@ -33,15 +34,16 @@ export async function runnerFiles(root, owner) {
   const tests = (await discoverTests(root)).filter((test) => test.owner === owner);
   if (!tests.length) throw new Error('Required test suite is empty: ' + owner);
   const files = tests.map(({ file }) => {
-    if (owner === 'scripts') return file;
+    if (owner === 'scripts' || owner === 'admin-browser') return file;
     const workspace = owner === 'integration' ? 'apps/api' : owner;
     const local = relative(resolve(root, workspace), resolve(root, file)).replaceAll('\\', '/');
     return local.startsWith('src/')
       ? local.replace(/^src\//, 'dist/').replace(/\.ts$/, '.js')
       : '.test-build/' + local.replace(/\.tsx?$/, '.js');
   });
-  const cwd =
-    owner === 'scripts' ? root : resolve(root, owner === 'integration' ? 'apps/api' : owner);
+  const cwd = ['scripts', 'admin-browser'].includes(owner)
+    ? root
+    : resolve(root, owner === 'integration' ? 'apps/api' : owner);
   for (const file of files) await access(resolve(cwd, file));
   return files;
 }
