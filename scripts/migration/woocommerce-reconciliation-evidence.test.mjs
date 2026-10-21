@@ -144,12 +144,13 @@ test('catalog permalink provenance retains only a same-origin pathname, no query
   assert.throws(() => normalizeSourceProductPath('http://daromarket.com/product/a'), /Untrusted/);
 });
 test('operator review packets fail closed when output directory has existing files', async () => {
-  const { mkdtemp, writeFile, readFile, rm } = await import('node:fs/promises');
+  const { mkdtemp, writeFile, readFile, rm, realpath } = await import('node:fs/promises');
   const { join } = await import('node:path');
   const { mkdir } = await import('node:fs/promises');
-  await mkdir(join(process.cwd(), '.local'), { recursive: true });
-  const base = await mkdtemp(join(process.cwd(), '.local', 'daro-packets-'));
-  const local = join(base, 'reviews');
+  // The portable CI gate mounts the repository .local read-only, so exercise the
+  // same ignored-.local constraint against a disposable repository root.
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'daro-packets-')));
+  const local = join(base, '.local', 'reviews');
   await mkdir(local, { recursive: true });
   await writeFile(join(local, 'overview.json'), 'user-reviewed data must stay');
   const report = {
@@ -165,7 +166,7 @@ test('operator review packets fail closed when output directory has existing fil
     catalog: { simpleMissing: [], variableParents: [], variants: [] },
   };
   try {
-    await assert.rejects(writeEvidencePackets(report, local), /Evidence file already exists/);
+    await assert.rejects(writeEvidencePackets(report, local, base), /Evidence file already exists/);
     assert.equal(
       await readFile(join(local, 'overview.json'), 'utf8'),
       'user-reviewed data must stay',

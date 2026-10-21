@@ -262,8 +262,8 @@ export async function createEvidenceFromStage(client, plan) {
   ).rows;
   return prepareEvidence(plan, handover, maps, variations, statuses);
 }
-export async function writeEvidencePackets(report, outputDirectory) {
-  const dir = assertIgnoredOutputDirectory(outputDirectory);
+export async function writeEvidencePackets(report, outputDirectory, allowedRoot = root) {
+  const dir = assertIgnoredOutputDirectory(outputDirectory, allowedRoot);
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const actual = await realpath(dir);
   if (actual !== dir) throw new Error('Evidence destination cannot traverse directory symlinks');
