@@ -56,6 +56,11 @@ export async function runWorkspace(workspace, task) {
         resolve(cwd, '.next/standalone/apps/storefront/.next/static'),
         { recursive: true },
       );
+      // Next standalone output does not include public/; serve-storefront uses this
+      // renderer on Linux, so copy it as the runtime image does.
+      await cp(resolve(cwd, 'public'), resolve(cwd, '.next/standalone/apps/storefront/public'), {
+        recursive: true,
+      });
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
     }
