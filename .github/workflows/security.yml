@@ -24,6 +24,7 @@ jobs:
     runs-on: ${{ (vars.DARO_CI_RUNNER == 'self-hosted' || (vars.DARO_CI_RUNNER != 'hosted' && github.repository_owner != 'robatec' && github.event.repository.private)) && fromJSON('["self-hosted","linux","x64","daromarket"]') || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
+      actions: read
       contents: read
       security-events: write
     steps:
