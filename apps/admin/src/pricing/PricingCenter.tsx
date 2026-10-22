@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { latinDigits } from '../digits.js';
 import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { PaginationControls } from '../merchandising/AdminUi.js';
@@ -378,7 +379,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                       required
                       disabled={busy}
                       value={draftSellingToman}
-                      onChange={(event) => setDraftSellingToman(event.currentTarget.value)}
+                      onChange={(event) =>
+                        setDraftSellingToman(latinDigits(event.currentTarget.value.trim()))
+                      }
                     />
                   </label>
                   <label>
@@ -389,7 +392,9 @@ export function PricingCenter({ capabilities }: { capabilities: string[] }) {
                       pattern="[1-9][0-9]*"
                       disabled={busy}
                       value={draftComparisonToman}
-                      onChange={(event) => setDraftComparisonToman(event.currentTarget.value)}
+                      onChange={(event) =>
+                        setDraftComparisonToman(latinDigits(event.currentTarget.value.trim()))
+                      }
                       aria-describedby="pricing-comparison-help"
                     />
                     <small id="pricing-comparison-help">

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { latinDigits } from '../digits.js';
 
 type Policy = components['schemas']['CheckoutPolicyView'];
 const tomanFormat = new Intl.NumberFormat('fa-IR');
@@ -30,13 +31,7 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
     const form = new FormData(event.currentTarget);
     const amountValue = form.get('minimumToman');
     const reasonValue = form.get('reason');
-    const text =
-      typeof amountValue === 'string'
-        ? amountValue
-            .trim()
-            .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-            .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-        : '';
+    const text = typeof amountValue === 'string' ? latinDigits(amountValue.trim()) : '';
     const reason = typeof reasonValue === 'string' ? reasonValue.trim() : '';
     if (!/^(0|[1-9][0-9]*)$/.test(text) || BigInt(text) > 1000000000000000n) {
       setError('مبلغ را به عدد صحیح غیرمنفی و به تومان وارد کنید.');
