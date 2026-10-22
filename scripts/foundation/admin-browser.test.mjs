@@ -229,6 +229,54 @@ await test('Admin record ownership under delayed requests', async (t) => {
         await page.close();
       }
     });
+    async function draftPromotion(effectType, value) {
+      const page = await openPage('/marketing/promotions/new');
+      await page.locator('input[name="name"]').fill('DaroTime test');
+      await page.locator('select[name="effectType"]').selectOption(effectType);
+      await page.locator('input[name="value"]').fill(value);
+      await page.locator('textarea[name="skuIds"]').fill('sku-1');
+      await page.locator('input[name="reason"]').fill('Campaign setup');
+      await page.getByRole('button', { name: 'ایجاد Draft', exact: true }).click();
+      return page;
+    }
+    await t.test('promotions: a Persian percentage is sent as exact basis points', async () => {
+      const page = await draftPromotion('percentage', '۱۲٫۵');
+      try {
+        await expect.poll(() => sent(page, 'admin.promotion.create')).toHaveLength(1);
+        const [call] = await sent(page, 'admin.promotion.create');
+        expect(call.body).toMatchObject({
+          effectType: 'percentage',
+          percentageBps: 1250,
+          fixedAmount: null,
+          skuIds: ['sku-1'],
+        });
+      } finally {
+        await page.close();
+      }
+    });
+    await t.test('promotions: a Persian fixed amount is sent as Latin Toman', async () => {
+      const page = await draftPromotion('fixed_amount', '۵۰۰۰۰');
+      try {
+        await expect.poll(() => sent(page, 'admin.promotion.create')).toHaveLength(1);
+        const [call] = await sent(page, 'admin.promotion.create');
+        expect(call.body).toMatchObject({
+          effectType: 'fixed_amount',
+          percentageBps: null,
+          fixedAmount: { amount: '50000', unit: 'toman' },
+        });
+      } finally {
+        await page.close();
+      }
+    });
+    await t.test('promotions: a percentage outside 0.01-99 is never sent', async () => {
+      const page = await draftPromotion('percentage', '100');
+      try {
+        await expect(page.getByRole('alert')).toContainText('درصد باید بین');
+        expect(await sent(page, 'admin.promotion.create')).toHaveLength(0);
+      } finally {
+        await page.close();
+      }
+    });
     await t.test('checkout policy: a non-integer amount is never sent', async () => {
       const page = await openPage('/settings/checkout');
       try {

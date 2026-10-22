@@ -126,6 +126,7 @@ const session = {
     'customer.read',
     'content.review',
     'pricing.change',
+    'promotion.manage',
   ],
   principalId: 'test',
   expiresAt: '2099-01-01T00:00:00Z',
@@ -169,6 +170,7 @@ api.call = async (op, options = {}) => {
       version: '8',
       minimumOrderSubtotalIrr: options.body.minimumOrderSubtotalIrr,
     };
+  if (op === 'admin.promotion.create') return { id: 'promotion-1' };
   if (op === 'admin.shipment.get') throw new CommerceError(404, 'ResourceNotFound', 'test');
   if (op === 'admin.sku.list' || op === 'admin.catalog-presentation.list') return { items: [] };
   return { items: [], pageInfo: { hasNextPage: false, nextCursor: null } };
@@ -211,6 +213,7 @@ function Harness() {
       '/content/reviews/:id',
       '/pricing',
       '/settings/checkout',
+      '/marketing/promotions/new',
     ].map((path) =>
       React.createElement(Route, { key: path, path, element: React.createElement(CommerceApp) }),
     ),
