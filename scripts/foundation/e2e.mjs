@@ -229,6 +229,18 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Requests still open at a failure point (with age) explain stalls that a timeout hides.
+  const openRequests = new Map();
+  page.on('request', (request) =>
+    openRequests.set(request, {
+      at: Date.now(),
+      name: request.method() + ' ' + new URL(request.url()).pathname,
+    }),
+  );
+  page.on('requestfinished', (request) => openRequests.delete(request));
+  page.on('requestfailed', (request) => openRequests.delete(request));
+  const stillOpen = () =>
+    [...openRequests.values()].map(({ at, name }) => name + ' (' + (Date.now() - at) + 'ms)');
   await page.goto(storefrontOrigin + '/foundation/');
   await page.getByRole('heading', { name: 'Daromarket foundation' }).waitFor();
   await page.getByText('Service available', { exact: true }).waitFor();
@@ -789,23 +801,36 @@ try {
   let lostOrder;
   let lostOrderStatus = null;
   const recoveryStatuses = [];
+  // Timings and still-open browser requests explain a recovery that never completes.
+  const clickedAt = Date.now();
+  const timeline = [];
+  const mark = (event) => timeline.push(event + '@' + (Date.now() - clickedAt) + 'ms');
   const orderRoute = /\/api\/checkout\/[0-9a-f-]+\/order\/?$/i;
   await page.route(
     orderRoute,
     async (route) => {
+      mark('order-intercepted');
       const response = await route.fetch();
       lostOrderStatus = response.status();
+      mark('order-' + lostOrderStatus);
       // An unexpected status must reach the page instead of throwing inside the
       // handler, which would leave the request pending and hide the cause.
       if (lostOrderStatus !== 201) return route.fulfill({ response });
       lostOrder = await response.json();
       await route.abort('failed');
+      mark('order-aborted');
     },
     { times: 1 },
   );
+  const resultPath = /\/api\/checkout\/[0-9a-f-]+\/result\/?$/i;
+  page.on('request', (request) => {
+    if (resultPath.test(new URL(request.url()).pathname)) mark('result-requested');
+  });
   page.on('response', (response) => {
-    if (/\/api\/checkout\/[0-9a-f-]+\/result\/?$/i.test(new URL(response.url()).pathname))
+    if (resultPath.test(new URL(response.url()).pathname)) {
       recoveryStatuses.push(response.status());
+      mark('result-' + response.status());
+    }
   });
   await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
   await page
@@ -818,6 +843,8 @@ try {
             url: page.url(),
             lostOrderStatus,
             recoveryStatuses,
+            timeline,
+            openRequests: stillOpen(),
             alerts: (await page.locator('[role="alert"]').allTextContents()).slice(0, 4),
             headings: (await page.getByRole('heading').allTextContents()).slice(0, 8),
           }),
