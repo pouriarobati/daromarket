@@ -15,7 +15,15 @@ const ShippingWeightBulk = lazy(() =>
 );
 import { collectCursorPages } from './catalog/reference-pages.js';
 import { AdminShell } from './AdminShell.js';
-import { AnalyticsDashboard, MarketingDashboard, OverviewDashboard } from './Dashboards.js';
+const OverviewDashboard = lazy(() =>
+  import('./Dashboards.js').then((module) => ({ default: module.OverviewDashboard })),
+);
+const AnalyticsDashboard = lazy(() =>
+  import('./Dashboards.js').then((module) => ({ default: module.AnalyticsDashboard })),
+);
+const MarketingDashboard = lazy(() =>
+  import('./Dashboards.js').then((module) => ({ default: module.MarketingDashboard })),
+);
 const ProductQuickViewPreview = lazy(() =>
   import('./catalog/ProductQuickViewPreview.js').then((module) => ({
     default: module.ProductQuickViewPreview,
