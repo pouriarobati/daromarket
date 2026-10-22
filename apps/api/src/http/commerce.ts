@@ -1890,7 +1890,8 @@ export function registerCommerce(
               op.startsWith('storefront.customer.') ||
               op === 'storefront.customer.session' ||
               op.startsWith('storefront.wishlist.') ||
-              op.startsWith('storefront.back-in-stock.')
+              op.startsWith('storefront.back-in-stock.') ||
+              op.startsWith('storefront.customer-review.')
             )
               reply.header('Cache-Control', 'no-store');
             if (op === 'storefront.feature-flags.evaluate')
@@ -2176,6 +2177,45 @@ export function registerCommerce(
                     return r.value;
                   })
                 : await writeTransaction(db, execute);
+            } else if (op.startsWith('storefront.customer-review.')) {
+              const execute = async (tx: TransactionContext, customerId: string) => {
+                const productId = request.params['id']!;
+                if (op === 'storefront.customer-review.get')
+                  return { body: await reviews.customerReview(tx, customerId, productId) };
+                if (op === 'storefront.customer-review.submit')
+                  return {
+                    body: await reviews.submitCustomerReview(
+                      tx,
+                      customerId,
+                      productId,
+                      request.body as Schemas['CustomerReviewWrite'],
+                    ),
+                  };
+                throw new DomainError('ResourceNotFound');
+              };
+              result = await writeTransaction(db, async (tx) => {
+                const account = await customerAuth.authenticateSession(
+                  tx,
+                  security.key,
+                  browserProof.cookie,
+                  security.publicOrigin,
+                );
+                if (!account) throw new DomainError('AuthenticationRequired');
+                if (!unsafe) return execute(tx, account.customerId);
+                const mutation = await idempotent(
+                  tx,
+                  security.key,
+                  account.customerId,
+                  op,
+                  idempotencyKey,
+                  { params: request.params, body: request.body },
+                  () => execute(tx, account.customerId),
+                  status,
+                  'customer',
+                );
+                if (mutation.replayed) reply.header('Idempotency-Replayed', 'true');
+                return mutation.value;
+              });
             } else if (op.startsWith('storefront.back-in-stock.')) {
               const execute = async (tx: TransactionContext) => {
                 const account = await customerAuth.authenticateSession(

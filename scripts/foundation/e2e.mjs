@@ -872,6 +872,68 @@ try {
     .where('order_id', '=', lostOrder.orderId)
     .executeTakeFirstOrThrow();
   assert.equal(reservation.state, 'released');
+
+  // Customer reviews: a delivered buyer submits through the PDP form; it waits for moderation.
+  const purchase = await commerceDatabase.db
+    .selectFrom('commerce_order as o')
+    .innerJoin('commerce_order_line as l', 'l.order_id', 'o.id')
+    .select(['o.customer_id', 'l.product_id'])
+    .where('o.id', '=', lostOrder.orderId)
+    .executeTakeFirstOrThrow();
+  const deliveredOrderId = randomUUID();
+  await commerceDatabase.db
+    .insertInto('commerce_order')
+    .values({
+      id: deliveredOrderId,
+      order_number: 'E2E-REVIEW-' + suffix.toUpperCase().replace(/[^A-Z0-9]/g, ''),
+      customer_id: purchase.customer_id,
+      status: 'delivered',
+      payment_status: 'paid',
+      fulfillment_status: 'delivered',
+      subtotal_irr: '100000',
+      total_irr: '100000',
+    })
+    .execute();
+  await commerceDatabase.db
+    .insertInto('commerce_order_line')
+    .values({
+      id: randomUUID(),
+      order_id: deliveredOrderId,
+      product_id: purchase.product_id,
+      title: 'E2E delivered review item',
+      quantity: 1,
+      unit_price_irr: '100000',
+      line_total_irr: '100000',
+      position: 0,
+    })
+    .execute();
+  await page.goto(productUrl);
+  const reviewForm = page.locator('form.customer-review');
+  await reviewForm.getByRole('heading', { name: 'نظر خود را بنویسید', exact: true }).waitFor();
+  await reviewForm.getByRole('radio', { name: /عالی/ }).check();
+  await reviewForm.getByLabel('متن نظر', { exact: true }).fill('بسته‌بندی سالم بود و زود رسید.');
+  await reviewForm.getByLabel('نام نمایشی', { exact: true }).fill('خریدار آزمون');
+  const reviewResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.startsWith('/api/customer-reviews/'),
+  );
+  await reviewForm.getByRole('button', { name: 'ثبت نظر', exact: true }).click();
+  assert.equal((await reviewResponsePromise).status(), 200);
+  await reviewForm.getByText(/پس از تأیید کارشناسان نمایش داده می‌شود/).waitFor();
+  await reviewForm.getByRole('button', { name: 'ذخیره تغییرات', exact: true }).waitFor();
+  const storedReview = await commerceDatabase.db
+    .selectFrom('product_review')
+    .select(['publication_status', 'rating', 'reviewer_display_name', 'verified_purchase'])
+    .where('product_id', '=', purchase.product_id)
+    .where('customer_id', '=', purchase.customer_id)
+    .executeTakeFirstOrThrow();
+  assert.deepEqual(storedReview, {
+    publication_status: 'pending',
+    rating: 5,
+    reviewer_display_name: 'خریدار آزمون',
+    verified_purchase: true,
+  });
   await commerceDatabase.close();
 
   await page.goto(adminProductUrl);

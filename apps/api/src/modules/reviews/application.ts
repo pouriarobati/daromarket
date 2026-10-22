@@ -380,3 +380,170 @@ export async function createStaffReply(
   );
   return replyAdminView(row);
 }
+
+// Customer-authored reviews: delivered buyers only, always moderated, editable while pending.
+type CustomerReviewRow = {
+  id: string;
+  version: string;
+  rating: number;
+  review_text: string;
+  reviewer_display_name: string;
+  publication_status: ReviewStatus;
+  created_at: Date;
+  updated_at: Date;
+};
+
+const customerReviewSelect = sql<CustomerReviewRow>`
+  select id,version::text,rating,review_text,reviewer_display_name,publication_status,
+    created_at,updated_at
+  from product_review
+`;
+
+function customerReviewView(row: CustomerReviewRow): Schemas['CustomerReview'] {
+  return {
+    id: row.id,
+    version: row.version,
+    rating: row.rating,
+    text: row.review_text,
+    displayName: row.reviewer_display_name,
+    status: row.publication_status,
+    editable: row.publication_status === 'pending',
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+async function assertActiveProduct(tx: TransactionContext, productId: string): Promise<void> {
+  const product = (
+    await sql<{ id: string }>`select id from product where id=${productId} and active`.execute(tx)
+  ).rows[0];
+  if (!product) throw new DomainError('ResourceNotFound');
+}
+
+async function deliveredOrderLine(
+  tx: TransactionContext,
+  customerId: string,
+  productId: string,
+): Promise<string | null> {
+  return (
+    (
+      await sql<{ id: string }>`
+        select l.id
+        from commerce_order_line l
+        join commerce_order o on o.id=l.order_id
+        where o.customer_id=${customerId} and o.status='delivered' and l.product_id=${productId}
+        order by o.created_at desc,l.id
+        limit 1
+      `.execute(tx)
+    ).rows[0]?.id ?? null
+  );
+}
+
+function boundedText(value: unknown, min: number, max: number): string {
+  if (typeof value !== 'string') throw new DomainError('ValidationError');
+  const text = value.replace(/\r\n?/g, '\n').trim();
+  if ([...text].length < min || [...text].length > max) throw new DomainError('ValidationError');
+  return text;
+}
+
+export function normalizeCustomerReview(input: Schemas['CustomerReviewWrite']): {
+  rating: number;
+  text: string;
+  displayName: string;
+} {
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5)
+    throw new DomainError('ValidationError');
+  return {
+    rating: input.rating,
+    text: boundedText(input.text, 10, 2000),
+    displayName: boundedText(
+      typeof input.displayName === 'string' ? input.displayName.replace(/\s+/g, ' ') : null,
+      2,
+      40,
+    ),
+  };
+}
+
+export async function customerReview(
+  tx: TransactionContext,
+  customerId: string,
+  productId: string,
+): Promise<Schemas['CustomerReviewView']> {
+  await assertActiveProduct(tx, productId);
+  const [row, line, profile] = await Promise.all([
+    sql<CustomerReviewRow>`
+      ${customerReviewSelect}
+      where product_id=${productId} and customer_id=${customerId}
+        and source_kind='native_customer'
+    `.execute(tx),
+    deliveredOrderLine(tx, customerId, productId),
+    sql<{ display_name: string | null }>`
+      select display_name from customer_profile where principal_id=${customerId}
+    `.execute(tx),
+  ]);
+  const name = profile.rows[0]?.display_name?.replace(/\s+/g, ' ').trim() ?? '';
+  const review = row.rows[0];
+  return {
+    productId,
+    eligible: line !== null,
+    suggestedDisplayName: [...name].length >= 2 ? [...name].slice(0, 40).join('') : null,
+    review: review ? customerReviewView(review) : null,
+  };
+}
+
+export async function submitCustomerReview(
+  tx: TransactionContext,
+  customerId: string,
+  productId: string,
+  input: Schemas['CustomerReviewWrite'],
+): Promise<Schemas['CustomerReviewView']> {
+  const value = normalizeCustomerReview(input);
+  await assertActiveProduct(tx, productId);
+  const line = await deliveredOrderLine(tx, customerId, productId);
+  if (!line)
+    throw new DomainError('PermissionDenied', { reasonCode: 'ReviewRequiresDeliveredPurchase' });
+  const current = (
+    await sql<{ id: string; version: string; publication_status: ReviewStatus }>`
+      select id,version::text,publication_status
+      from product_review
+      where product_id=${productId} and customer_id=${customerId}
+        and source_kind='native_customer'
+      for update
+    `.execute(tx)
+  ).rows[0];
+  const id = current?.id ?? randomUUID();
+  if (current) {
+    if (current.publication_status !== 'pending')
+      throw new DomainError('InvalidStateTransition', {
+        reasonCode: 'ReviewLockedAfterModeration',
+      });
+    if (input.version !== current.version)
+      throw new DomainError('PreconditionFailed', { currentVersion: current.version });
+    await sql`
+      update product_review
+      set rating=${value.rating},review_text=${value.text},
+        reviewer_display_name=${value.displayName},verified_order_line_id=${line},
+        version=version+1,updated_at=now()
+      where id=${id}
+    `.execute(tx);
+  } else {
+    await sql`
+      insert into product_review(
+        id,product_id,source_kind,publication_status,reviewer_display_name,rating,
+        verified_purchase,verified_purchase_evidence,verified_order_line_id,review_text,customer_id
+      ) values(
+        ${id},${productId},'native_customer','pending',${value.displayName},${value.rating},
+        true,'order_line',${line},${value.text},${customerId}
+      )
+    `.execute(tx);
+  }
+  await sql`
+    insert into product_review_moderation_history(
+      id,review_id,from_status,to_status,reason,actor_principal_id,actor_service_code
+    ) values(
+      ${randomUUID()},${id},${current ? 'pending' : null},'pending',
+      ${current ? 'Customer edited review' : 'Customer submitted review'},null,'storefront_customer'
+    )
+  `.execute(tx);
+  return customerReview(tx, customerId, productId);
+}

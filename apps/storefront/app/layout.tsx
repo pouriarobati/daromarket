@@ -23,6 +23,7 @@ import '../src/ui/storefront-theme.css';
 import '../src/cart/cart-action.css';
 import '../src/wishlist/wishlist.css';
 import '../src/back-in-stock/back-in-stock.css';
+import '../src/reviews/customer-review.css';
 import '../src/product-discovery/product-card.css';
 import '../src/product-discovery/product-quick-view.css';
 import '../src/plp/plp.css';

@@ -3,6 +3,7 @@ import { formatSellableToman, parseIrrMoney } from '../product-discovery/money.t
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { AddToCart } from '../cart/AddToCart.tsx';
 import { WishlistButton } from '../wishlist/WishlistButton.tsx';
+import { CustomerReviewForm } from '../reviews/CustomerReviewForm.tsx';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
 import { STORE_PROFILE } from '../store/store-profile.ts';
@@ -218,7 +219,7 @@ function formatFaNumber(value: number, maximumFractionDigits = 0): string {
   return new Intl.NumberFormat('fa-IR', { maximumFractionDigits }).format(value);
 }
 
-function Reviews({ reviews }: { reviews: ProductPage['reviews'] }) {
+function Reviews({ reviews, productId }: { reviews: ProductPage['reviews']; productId: string }) {
   const { summary, items } = reviews;
   return (
     <section className="pdp-reviews" id="reviews" aria-labelledby="pdp-reviews-heading">
@@ -311,6 +312,7 @@ function Reviews({ reviews }: { reviews: ProductPage['reviews'] }) {
           </ol>
         </>
       )}
+      <CustomerReviewForm productId={productId} />
     </section>
   );
 }
@@ -492,7 +494,7 @@ export function ProductDetail({ data }: { data: ProductPage }) {
       </div>
 
       <BodyContent body={data.product.body} />
-      <Reviews reviews={data.reviews} />
+      <Reviews reviews={data.reviews} productId={data.product.id} />
       <RelatedProducts recommendations={data.recommendations} />
 
       <MobilePurchaseAction offer={offer} skuId={data.skus[0]!.id} productId={data.product.id} />

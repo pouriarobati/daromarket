@@ -95,6 +95,8 @@ Historical sales migration remains independently source-gated.
 
 ## Deliberate scope boundary
 
+Update 2026-10-23: customer submission is now implemented under owner-approved rules; see [Customer review submission](storefront-customer-review-submission.md). The paragraph below records the original boundary.
+
 This slice does **not** activate new customer review submission/editing. Native review storage and order-line evidence are modeled so a later authenticated submission flow can be added without changing public/moderation semantics. Enabling user-generated review writes requires a separate abuse/rate-limit/eligibility UX contract and is intentionally not inferred from legacy migration requirements.
 
 ## Validation

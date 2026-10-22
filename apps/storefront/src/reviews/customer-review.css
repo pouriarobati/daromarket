@@ -1,0 +1,103 @@
+.customer-review {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.customer-review h3 {
+  margin: 0;
+  font-size: var(--type-subheading);
+}
+
+.customer-review__note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.customer-review .customer-review__note {
+  margin: 0;
+}
+
+.customer-review__note a {
+  font-weight: var(--weight-semibold);
+}
+
+.customer-review__rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.customer-review__rating legend {
+  margin-block-end: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.customer-review__rating label {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.customer-review__rating label:has(input:checked) {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.customer-review__rating label:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.customer-review__rating-label {
+  font-size: var(--type-caption);
+}
+
+.customer-review__field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.customer-review__field textarea,
+.customer-review__field input {
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.customer-review__field small {
+  color: var(--color-text-muted);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-regular);
+}
+
+.customer-review__error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.customer-review__saved {
+  margin: 0;
+  color: var(--color-success);
+}
+
+.customer-review button[type='submit'] {
+  justify-self: start;
+}

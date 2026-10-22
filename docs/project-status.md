@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 2026-10-22.
+Updated: 2026-10-23.
 
 ## Current Phase
+
+Customer review submission (2026-10-23): signed-in customers with a delivered Order can review that Product from the PDP; every review waits for staff approval and is editable only while pending. Validated by a new integration test, the full integration suite and the browser E2E. See [implementation](implementation/storefront-customer-review-submission.md). Launch gates are unchanged.
 
 UI/UX audit remediation (2026-10-22): the supplied 34-finding report is reconciled with Storefront, customer account/checkout, receipt authorization, Admin order/shipping workflows and responsive presentation. Local pinned Windows `pnpm check` passes, including the new built-Storefront audit browser gate; Fastify 5.12.6 closes the audit advisory discovered during validation. Approved product content, banner wording and merchandising/reference data remain explicit source requirements. See [implementation, dispositions and validation](implementation/ui-ux-audit-remediation-2026-10-22.md). Production launch gates and human visual acceptance remain separate.
 

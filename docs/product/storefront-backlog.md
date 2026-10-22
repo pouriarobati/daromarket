@@ -8,7 +8,6 @@ This backlog records approved product/UX work requests and requested technical, 
 
 **2026-10-11 Founder Council addendum:** [Final Cross-Functional Decisions and Execution Backlog](founder-council-final-backlog-2026-10-11.md) reconciles the Founder design, color, detailed UX, feature and architecture councils, including the later approved five-destination mobile bottom navigation. It records 22 evidence/acceptance work packages FC-01..FC-22 (P0/P1/P2). These are **not 22 newly missing implementation features**: the existing 66-item SF-BL numbering/count/status remain unchanged, and all eight machine-enforced launch gates stay open pending acceptance.
 
-
 Priority convention: **P0 = critical flow / correctness**, **P1 = high-value UX/product**, **P2 = improvement**.
 
 ### Current implementation status
@@ -342,7 +341,7 @@ The user explicitly approved adding all previously proposed improvement ideas to
 
 ## SF-BL-025 — Reviews & Ratings domain
 
-- **Status:** Implemented for domain/moderation/public-read scope; see [Reviews & Ratings Domain](../implementation/storefront-reviews-ratings-domain.md).
+- **Status:** Implemented for domain/moderation/public-read scope; see [Reviews & Ratings Domain](../implementation/storefront-reviews-ratings-domain.md). Customer submission (delivered buyers, moderated, editable while pending) implemented 2026-10-23; see [Customer review submission](../implementation/storefront-customer-review-submission.md).
 - **Priority:** P1.
 - **Requirement:** define Review, Rating, moderation state, verified-purchase evidence, replies, aggregates and audit/provenance ownership before live legacy review application.
 - **Requirement:** provide Admin moderation workflow and safe public read models.

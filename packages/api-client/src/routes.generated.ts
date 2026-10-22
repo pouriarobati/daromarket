@@ -1043,5 +1043,13 @@ export const operationRoutes = {
   "admin.sku.weight.missing": {
     "method": "GET",
     "path": "/api/v1/admin/skus/shipping-weight/missing"
+  },
+  "storefront.customer-review.get": {
+    "method": "GET",
+    "path": "/api/v1/storefront/customer-reviews/products/{id}"
+  },
+  "storefront.customer-review.submit": {
+    "method": "POST",
+    "path": "/api/v1/storefront/customer-reviews/products/{id}"
   }
 } as const;
