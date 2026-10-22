@@ -852,6 +852,7 @@ try {
     });
   assert.equal(lostOrderStatus, 201, 'server committed order before the response was lost');
   assert.ok(lostOrder, 'server committed order before the response was lost');
+  console.log('Lost-response recovery timeline: ' + timeline.join(', '));
   await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
 
   // Reload proves the recovery cookie can restore the committed result without replaying POST.
