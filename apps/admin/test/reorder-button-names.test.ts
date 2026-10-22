@@ -28,6 +28,6 @@ await test('arrow-only Admin buttons have an accessible name', () => {
         unnamed.push(file + ':' + (index + 1));
     });
   }
-  assert.ok(arrows >= 16, 'expected the existing reorder controls to be scanned');
+  assert.ok(arrows >= 12, 'expected the existing reorder controls to be scanned');
   assert.deepEqual(unnamed, []);
 });

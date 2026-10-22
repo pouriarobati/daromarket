@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
@@ -55,6 +55,76 @@ function move(values: string[], index: number, delta: -1 | 1) {
   if (!value) return values;
   next.splice(target, 0, value);
   return next;
+}
+
+function BannerSelection({
+  selected,
+  setSelected,
+  banners,
+}: {
+  selected: string[];
+  setSelected: Dispatch<SetStateAction<string[]>>;
+  banners: S['MerchandisingBannerListItem'][];
+}) {
+  const labels = new Map(banners.map((banner) => [banner.id, banner.adminName]));
+  return (
+    <>
+      <label>
+        افزودن بنر
+        <select
+          defaultValue=""
+          onChange={(event) => {
+            const bannerId = event.target.value;
+            if (bannerId && !selected.includes(bannerId))
+              setSelected((current) => [...current, bannerId]);
+            event.target.value = '';
+          }}
+        >
+          <option value="">انتخاب کنید</option>
+          {banners
+            .filter((banner) => banner.status === 'active' && !selected.includes(banner.id))
+            .map((banner) => (
+              <option key={banner.id} value={banner.id}>
+                {banner.adminName}
+              </option>
+            ))}
+        </select>
+      </label>
+      <div className="selection-list">
+        {selected.map((bannerId, index) => {
+          const label = labels.get(bannerId) ?? bannerId;
+          return (
+            <div className="selection-list__item" key={bannerId}>
+              <span>{label}</span>
+              <div>
+                <button
+                  type="button"
+                  aria-label={`انتقال «${label}» به بالا`}
+                  onClick={() => setSelected((v) => move(v, index, -1))}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  aria-label={`انتقال «${label}» به پایین`}
+                  onClick={() => setSelected((v) => move(v, index, 1))}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  aria-label={`حذف «${label}»`}
+                  onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
+                >
+                  حذف
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
 }
 
 export function BannerListsAdmin({
@@ -154,9 +224,6 @@ export function BannerListsAdmin({
       </>
     );
 
-  const activeBanners = banners.filter((banner) => banner.status === 'active');
-  const labels = new Map(banners.map((banner) => [banner.id, banner.adminName]));
-
   if (create)
     return (
       <>
@@ -190,56 +257,7 @@ export function BannerListsAdmin({
             <AdminInput name="adminName" label="نام در پنل ادمین" />
             <AdminInput name="displayName" label="نام نمایشی (اختیاری)" required={false} />
           </div>
-          <label>
-            افزودن بنر
-            <select
-              defaultValue=""
-              onChange={(event) => {
-                const id = event.target.value;
-                if (id && !selected.includes(id)) setSelected((current) => [...current, id]);
-                event.target.value = '';
-              }}
-            >
-              <option value="">انتخاب کنید</option>
-              {activeBanners
-                .filter((banner) => !selected.includes(banner.id))
-                .map((banner) => (
-                  <option key={banner.id} value={banner.id}>
-                    {banner.adminName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <div className="selection-list">
-            {selected.map((bannerId, index) => (
-              <div className="selection-list__item" key={bannerId}>
-                <span>{labels.get(bannerId) ?? bannerId}</span>
-                <div>
-                  <button
-                    type="button"
-                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به بالا`}
-                    onClick={() => setSelected((v) => move(v, index, -1))}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به پایین`}
-                    onClick={() => setSelected((v) => move(v, index, 1))}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`حذف «${labels.get(bannerId) ?? bannerId}»`}
-                    onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
-                  >
-                    حذف
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <BannerSelection selected={selected} setSelected={setSelected} banners={banners} />
         </AdminForm>
         <BannerListPreview selected={selected} banners={banners} />
       </>
@@ -289,57 +307,7 @@ export function BannerListsAdmin({
               required={false}
             />
           </div>
-          <label>
-            افزودن بنر
-            <select
-              defaultValue=""
-              onChange={(event) => {
-                const bannerId = event.target.value;
-                if (bannerId && !selected.includes(bannerId))
-                  setSelected((current) => [...current, bannerId]);
-                event.target.value = '';
-              }}
-            >
-              <option value="">انتخاب کنید</option>
-              {activeBanners
-                .filter((banner) => !selected.includes(banner.id))
-                .map((banner) => (
-                  <option key={banner.id} value={banner.id}>
-                    {banner.adminName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <div className="selection-list">
-            {selected.map((bannerId, index) => (
-              <div className="selection-list__item" key={bannerId}>
-                <span>{labels.get(bannerId) ?? bannerId}</span>
-                <div>
-                  <button
-                    type="button"
-                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به بالا`}
-                    onClick={() => setSelected((v) => move(v, index, -1))}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به پایین`}
-                    onClick={() => setSelected((v) => move(v, index, 1))}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`حذف «${labels.get(bannerId) ?? bannerId}»`}
-                    onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
-                  >
-                    حذف
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <BannerSelection selected={selected} setSelected={setSelected} banners={banners} />
         </AdminForm>
       )}
       <BannerListPreview selected={selected} banners={banners} />
