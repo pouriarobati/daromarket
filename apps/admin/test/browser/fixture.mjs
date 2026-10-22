@@ -107,6 +107,14 @@ const pricingItem = {
   version: '3',
   revisionCount: 1,
 };
+const stockSku = {
+  id: 'sku-stock',
+  code: 'SKU-STOCK',
+  status: 'enabled',
+  version: '2',
+  weightG: '250',
+};
+const stockAccount = { id: 'account-1', version: '4', available: '10', reserved: '0' };
 const checkoutPolicy = {
   version: '7',
   minimumOrderSubtotalIrr: '0',
@@ -127,6 +135,8 @@ const session = {
     'content.review',
     'pricing.change',
     'promotion.manage',
+    'inventory.read',
+    'inventory.adjust',
   ],
   principalId: 'test',
   expiresAt: '2099-01-01T00:00:00Z',
@@ -171,6 +181,13 @@ api.call = async (op, options = {}) => {
       minimumOrderSubtotalIrr: options.body.minimumOrderSubtotalIrr,
     };
   if (op === 'admin.promotion.create') return { id: 'promotion-1' };
+  // Product STOCK has one SKU with a stock account and a current price.
+  if (op === 'admin.sku.list' && id === 'STOCK') return { items: [stockSku] };
+  if (op === 'admin.inventory.read') return { items: [stockAccount] };
+  if (op === 'admin.pricing.policy')
+    return { moneyUnitId: 'money-unit-1', financePolicyVersion: 'consumer-price-v1' };
+  if (op === 'admin.price.current')
+    return { timelineId: 'timeline-sku-1', version: '5', selling: { minor: '1000000' } };
   if (op === 'admin.shipment.get') throw new CommerceError(404, 'ResourceNotFound', 'test');
   if (op === 'admin.sku.list' || op === 'admin.catalog-presentation.list') return { items: [] };
   return { items: [], pageInfo: { hasNextPage: false, nextCursor: null } };

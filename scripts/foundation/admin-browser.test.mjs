@@ -277,6 +277,47 @@ await test('Admin record ownership under delayed requests', async (t) => {
         await page.close();
       }
     });
+    async function openSkuEditor() {
+      const page = await open();
+      await navigate(page, 'products', 'STOCK');
+      await settle(page, 'products', 'STOCK');
+      await page.getByRole('button', { name: 'ثبت اصلاح موجودی', exact: true }).waitFor();
+      return page;
+    }
+    const actionForm = (page, label) =>
+      page.locator('form', { has: page.getByRole('button', { name: label, exact: true }) });
+    await t.test('stock: a Persian adjustment is sent as a Latin signed delta', async () => {
+      const page = await openSkuEditor();
+      try {
+        const form = actionForm(page, 'ثبت اصلاح موجودی');
+        await form.locator('[name="quantity"]').fill('-۲');
+        await form.locator('[name="reason"]').fill('Cycle count');
+        await form.getByRole('button', { name: 'ثبت اصلاح موجودی', exact: true }).click();
+        await expect.poll(() => sent(page, 'admin.inventory.adjust')).toHaveLength(1);
+        const [call] = await sent(page, 'admin.inventory.adjust');
+        expect(call.id).toBe('account-1');
+        expect(call.version).toBe('4');
+        expect(call.body).toMatchObject({ onHandDelta: '-2', reasonCode: 'manual_count' });
+      } finally {
+        await page.close();
+      }
+    });
+    await t.test('sku price: a Persian base price is sent as Latin Toman', async () => {
+      const page = await openSkuEditor();
+      try {
+        const form = actionForm(page, 'ثبت قیمت');
+        await form.locator('[name="amount"]').fill('۱۲۵۰۰۰');
+        await form.locator('[name="reason"]').fill('Base price');
+        await form.getByRole('button', { name: 'ثبت قیمت', exact: true }).click();
+        await expect.poll(() => sent(page, 'admin.price.change')).toHaveLength(1);
+        const [call] = await sent(page, 'admin.price.change');
+        expect(call.id).toBe('timeline-sku-1');
+        expect(call.version).toBe('5');
+        expect(call.body.periods[0].selling).toEqual({ amount: '125000', unit: 'toman' });
+      } finally {
+        await page.close();
+      }
+    });
     await t.test('checkout policy: a non-integer amount is never sent', async () => {
       const page = await openPage('/settings/checkout');
       try {
