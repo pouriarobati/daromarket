@@ -13,6 +13,10 @@ updates:
       # migration plan (docs/maintenance/dependency-review-2026-10-07.md). pnpm audit in
       # CI still fails on any pg-boss advisory.
       - dependency-name: pg-boss
+      # @nestjs/platform-fastify pins its own fastify and the server runs on that copy;
+      # a separate direct bump installs a second fastify and breaks the API types.
+      # fastify follows @nestjs/platform-fastify updates instead.
+      - dependency-name: fastify
     groups:
       production-security:
         dependency-type: production
