@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { latinDigits } from '../digits.js';
 import {
   PaginationControls,
   StatusBadge,
@@ -16,9 +17,12 @@ type Promotion = S['PromotionAdmin'];
 type Product = S['ProductAdmin'];
 type Sku = S['SkuAdmin'];
 
+/** A form value the operator must correct; nothing has been sent to the API. */
+class FormInputError extends Error {}
+
 function percentToBps(value: string): number {
   if (!/^(?:[1-9][0-9]?)(?:\.[0-9]{1,2})?$|^0\.(?:0[1-9]|[1-9][0-9]?)$/.test(value))
-    throw new Error('درصد باید بین ۰٫۰۱ تا ۹۹ با حداکثر دو رقم اعشار باشد.');
+    throw new FormInputError('درصد باید بین ۰٫۰۱ تا ۹۹ با حداکثر دو رقم اعشار باشد.');
   const [whole, fraction = ''] = value.split('.');
   return Number(whole) * 100 + Number((fraction + '00').slice(0, 2));
 }
@@ -32,7 +36,7 @@ function skuIds(value: string): string[] {
         .filter(Boolean),
     ),
   ];
-  if (!ids.length) throw new Error('حداقل یک SKU ID وارد کنید.');
+  if (!ids.length) throw new FormInputError('حداقل یک SKU ID وارد کنید.');
   return ids;
 }
 function toman(value: S['Money'] | null): string {
@@ -169,7 +173,8 @@ export function PromotionsAdmin({
     setError('');
     const data = new FormData(event.currentTarget);
     const effectType = fieldText(data, 'effectType') as 'percentage' | 'fixed_amount';
-    const value = fieldText(data, 'value');
+    // Persian keyboards produce Persian digits and the Persian decimal separator.
+    const value = latinDigits(fieldText(data, 'value')).replaceAll('٫', '.');
     const body: S['PromotionWrite'] = {
       name: fieldText(data, 'name'),
       effectType,
@@ -180,7 +185,7 @@ export function PromotionsAdmin({
       skuIds: skuIds(fieldText(data, 'skuIds')),
       reason: fieldText(data, 'reason'),
     };
-    if (!body.name || !body.reason) throw new Error('نام کمپین و دلیل تغییر اجباری است.');
+    if (!body.name || !body.reason) throw new FormInputError('نام کمپین و دلیل تغییر اجباری است.');
     if (promotion && id) {
       setPromotion(
         await api.call('admin.promotion.update', {
@@ -315,7 +320,11 @@ export function PromotionsAdmin({
       {canManage && (
         <form
           className="editor-form"
-          onSubmit={(event) => void save(event).catch((reason) => setError(errorMessage(reason)))}
+          onSubmit={(event) =>
+            void save(event).catch((reason) =>
+              setError(reason instanceof FormInputError ? reason.message : errorMessage(reason)),
+            )
+          }
         >
           <div className="form-grid">
             <label>
