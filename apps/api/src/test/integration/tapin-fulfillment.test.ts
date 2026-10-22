@@ -25,6 +25,7 @@ type Case = {
   registrationState: 'pending' | 'registering';
   leaseExpired?: boolean;
   weightG: number | null;
+  postalCode?: string;
   outcome?: () => TapinRegistration;
 };
 
@@ -54,6 +55,13 @@ await test(
       },
       UNPAID: { paymentStatus: 'unpaid', registrationState: 'pending', weightG: 250 },
       NOWEIGHT: { paymentStatus: 'paid', registrationState: 'pending', weightG: null },
+      // Invalid locally (postal code), so nothing may be sent to the carrier.
+      BADPOSTAL: {
+        paymentStatus: 'paid',
+        registrationState: 'pending',
+        weightG: 250,
+        postalCode: '123',
+      },
       STUCK: {
         paymentStatus: 'paid',
         registrationState: 'registering',
@@ -151,7 +159,7 @@ await test(
             ${row.orderId},${row.orderNumber},'confirmed',${spec.paymentStatus},'unfulfilled',
             'Integration Receiver','09120000000',null,
             500000,0,0,0,500000,
-            'Tehran','Tehran','Test street 1','1234567890'
+            'Tehran','Tehran','Test street 1',${spec.postalCode ?? '1234567890'}
           )
         `.execute(fixtureDb);
         await sql`
@@ -195,6 +203,7 @@ await test(
       assert.equal((await shipment('UNPAID')).registration_attempts, 0);
       for (const [key, code] of [
         ['NOWEIGHT', 'ShippingProductWeightMissing'],
+        ['BADPOSTAL', 'TapinRegistrationDataInvalid'],
         ['STUCK', 'TapinRegistrationOutcomeUnknown'],
         ['OUTAGE', 'TapinRegistrationOutcomeUnknown'],
         ['REJECTED', 'TapinRejected:42'],

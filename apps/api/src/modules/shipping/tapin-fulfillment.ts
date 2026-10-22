@@ -14,6 +14,7 @@ import {
   tapinReceiver,
   type TapinMethodConfig,
   type TapinProduct,
+  type TapinRegistration,
   type TipaxMethodConfig,
 } from './tapin.js';
 
@@ -265,17 +266,62 @@ async function claimRegistration(db: Database): Promise<RegistrationJob | 'skipp
   });
 }
 
+/** Validates the job locally; throwing here means nothing has been sent to the carrier. */
+function registrationRequest(
+  job: RegistrationJob,
+  tapin: TapinClient,
+): () => Promise<TapinRegistration> {
+  if (!job.customer_name || !job.customer_phone) throw new TapinError('InvalidResponse');
+  const receiver = tapinReceiver({
+    name: job.customer_name,
+    mobile: job.customer_phone,
+    email: job.customer_email,
+    province: job.delivery_province,
+    city: job.delivery_city,
+    addressLine1: job.delivery_address_line1,
+    addressLine2: job.delivery_address_line2,
+    postalCode: job.delivery_postal_code,
+  });
+  if (job.provider_service_code === 'tipax') {
+    if (job.delivery_latitude === null || job.delivery_longitude === null)
+      throw new TapinError('InvalidResponse');
+    const request = {
+      manualId: job.order_number,
+      receiver,
+      latitude: job.delivery_latitude,
+      longitude: job.delivery_longitude,
+      method: tipaxMethodConfig(job.provider_metadata),
+      products: job.products,
+      provinceCode: job.provider_province_code,
+      cityCode: job.provider_city_code,
+    };
+    return () => tapin.registerTipaxOrder(request);
+  }
+  const request = {
+    manualId: job.order_number,
+    receiver,
+    method: postMethodConfig(job),
+    products: job.products,
+    provinceCode: job.provider_province_code,
+    cityCode: job.provider_city_code,
+  };
+  return () => tapin.registerOrder(request);
+}
+
 async function markRegistrationFailure(
   db: Database,
   job: RegistrationJob,
   error: unknown,
+  sent = true,
 ): Promise<void> {
   // A failed fetch, invalid response or database write can follow a successful
   // carrier registration. Retrying without reconciliation can bill twice.
-  const rejected = error instanceof TapinError && error.code === 'Rejected';
-  const code = rejected
-    ? 'TapinRejected' + (error.providerStatus ? ':' + error.providerStatus : '')
-    : 'TapinRegistrationOutcomeUnknown';
+  const rejected = sent && error instanceof TapinError && error.code === 'Rejected';
+  const code = !sent
+    ? 'TapinRegistrationDataInvalid'
+    : rejected
+      ? 'TapinRejected' + (error.providerStatus ? ':' + error.providerStatus : '')
+      : 'TapinRegistrationOutcomeUnknown';
   await writeTransaction(db, async (tx) => {
     await sql`
       update shipment
@@ -289,10 +335,16 @@ async function markRegistrationFailure(
     await createNotification(tx, {
       dedupeKey: 'tapin-registration-attention:' + job.shipment_id + ':' + code,
       severity: 'error',
-      title: rejected ? 'ثبت مرسوله رد شد' : 'نتیجه ثبت مرسوله نامشخص است',
-      body: rejected
-        ? 'Tapin اطلاعات مرسوله را نپذیرفت؛ اصلاح اطلاعات لازم است.'
-        : 'قبل از هر ثبت مجدد، وجود مرسوله را در Tapin/Tipax بررسی کنید.',
+      title: !sent
+        ? 'اطلاعات ثبت مرسوله ناقص است'
+        : rejected
+          ? 'ثبت مرسوله رد شد'
+          : 'نتیجه ثبت مرسوله نامشخص است',
+      body: !sent
+        ? 'اطلاعات گیرنده یا روش ارسال معتبر نیست و چیزی به Tapin/Tipax ارسال نشد؛ پس از اصلاح اطلاعات دوباره ثبت کنید.'
+        : rejected
+          ? 'Tapin اطلاعات مرسوله را نپذیرفت؛ اصلاح اطلاعات لازم است.'
+          : 'قبل از هر ثبت مجدد، وجود مرسوله را در Tapin/Tipax بررسی کنید.',
       audienceCapability: 'order.transition',
       resourceType: 'Order',
       resourceId: job.order_id,
@@ -311,42 +363,15 @@ export async function processTapinRegistrations(
     const job = await claimRegistration(db);
     if (!job) break;
     if (job === 'skipped') continue;
+    let send: () => Promise<TapinRegistration>;
     try {
-      if (!job.customer_name || !job.customer_phone) throw new TapinError('InvalidResponse');
-      const receiver = tapinReceiver({
-        name: job.customer_name,
-        mobile: job.customer_phone,
-        email: job.customer_email,
-        province: job.delivery_province,
-        city: job.delivery_city,
-        addressLine1: job.delivery_address_line1,
-        addressLine2: job.delivery_address_line2,
-        postalCode: job.delivery_postal_code,
-      });
-      const registered =
-        job.provider_service_code === 'tipax'
-          ? await (async () => {
-              if (job.delivery_latitude === null || job.delivery_longitude === null)
-                throw new TapinError('InvalidResponse');
-              return tapin.registerTipaxOrder({
-                manualId: job.order_number,
-                receiver,
-                latitude: job.delivery_latitude,
-                longitude: job.delivery_longitude,
-                method: tipaxMethodConfig(job.provider_metadata),
-                products: job.products,
-                provinceCode: job.provider_province_code,
-                cityCode: job.provider_city_code,
-              });
-            })()
-          : await tapin.registerOrder({
-              manualId: job.order_number,
-              receiver,
-              method: postMethodConfig(job),
-              products: job.products,
-              provinceCode: job.provider_province_code,
-              cityCode: job.provider_city_code,
-            });
+      send = registrationRequest(job, tapin);
+    } catch (error) {
+      await markRegistrationFailure(db, job, error, false);
+      continue;
+    }
+    try {
+      const registered = await send();
       await writeTransaction(db, async (tx) => {
         const current = (
           await sql<{ status: ShipmentStatus }>`
