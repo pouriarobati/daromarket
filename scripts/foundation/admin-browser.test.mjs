@@ -330,6 +330,35 @@ await test('Admin record ownership under delayed requests', async (t) => {
         await page.close();
       }
     });
+    await t.test(
+      'banner list: reorder buttons stop at the ends and the order is sent',
+      async () => {
+        const page = await openPage('/merchandising/banner-lists/new');
+        try {
+          const picker = page.getByLabel('افزودن بنر');
+          for (const id of ['banner-1', 'banner-2', 'banner-3']) await picker.selectOption(id);
+          const button = (name) => page.getByRole('button', { name, exact: true });
+          await expect(button('انتقال «بنر اول» به بالا')).toBeDisabled();
+          await expect(button('انتقال «بنر سوم» به پایین')).toBeDisabled();
+          await button('انتقال «بنر اول» به پایین').click();
+          await expect(button('انتقال «بنر دوم» به بالا')).toBeDisabled();
+          await expect(button('انتقال «بنر اول» به بالا')).toBeEnabled();
+          await button('حذف «بنر سوم»').click();
+          await expect(button('انتقال «بنر اول» به پایین')).toBeDisabled();
+          await page.locator('input[name="adminName"]').fill('Homepage hero');
+          await button('ایجاد بنر لیست').click();
+          await expect.poll(() => sent(page, 'admin.bannerList.create')).toHaveLength(1);
+          const [call] = await sent(page, 'admin.bannerList.create');
+          expect(call.body).toEqual({
+            adminName: 'Homepage hero',
+            displayName: null,
+            bannerIds: ['banner-2', 'banner-1'],
+          });
+        } finally {
+          await page.close();
+        }
+      },
+    );
   } finally {
     await browser?.close();
     await server.close();

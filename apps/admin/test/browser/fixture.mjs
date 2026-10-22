@@ -120,6 +120,15 @@ const checkoutPolicy = {
   minimumOrderSubtotalIrr: '0',
   updatedAt: at,
 };
+// Reorderable selection: three active banners for a new banner list.
+const banners = ['اول', 'دوم', 'سوم'].map((name, index) => ({
+  id: 'banner-' + (index + 1),
+  adminName: 'بنر ' + name,
+  title: '',
+  altText: '',
+  status: 'active',
+  media: null,
+}));
 const mode = new URLSearchParams(location.search).get('mode');
 let csrfFails = mode === 'csrf-failure';
 let sessionFails = mode === 'session-failure';
@@ -137,6 +146,7 @@ const session = {
     'promotion.manage',
     'inventory.read',
     'inventory.adjust',
+    'content.edit',
   ],
   principalId: 'test',
   expiresAt: '2099-01-01T00:00:00Z',
@@ -181,6 +191,9 @@ api.call = async (op, options = {}) => {
       minimumOrderSubtotalIrr: options.body.minimumOrderSubtotalIrr,
     };
   if (op === 'admin.promotion.create') return { id: 'promotion-1' };
+  if (op === 'admin.banner.list')
+    return { items: banners, pageInfo: { hasNextPage: false, nextCursor: null } };
+  if (op === 'admin.bannerList.create') return { id: 'banner-list-1' };
   // Product STOCK has one SKU with a stock account and a current price.
   if (op === 'admin.sku.list' && id === 'STOCK') return { items: [stockSku] };
   if (op === 'admin.inventory.read') return { items: [stockAccount] };
@@ -231,6 +244,7 @@ function Harness() {
       '/pricing',
       '/settings/checkout',
       '/marketing/promotions/new',
+      '/merchandising/banner-lists/new',
     ].map((path) =>
       React.createElement(Route, { key: path, path, element: React.createElement(CommerceApp) }),
     ),

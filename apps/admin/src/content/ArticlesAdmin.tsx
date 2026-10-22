@@ -10,6 +10,7 @@ import {
 } from '../merchandising/AdminUi.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
+import { move } from '../reorder.js';
 
 type S = components['schemas'];
 type Block = S['ArticleBlock'];
@@ -89,17 +90,6 @@ function newBlock(type: Block['type']): Block {
     text: type === 'bulleted_list' ? '' : 'متن جدید',
     items: type === 'bulleted_list' ? ['آیتم جدید'] : [],
   };
-}
-
-function move<T>(items: T[], index: number, delta: -1 | 1): T[] {
-  const target = index + delta;
-  if (target < 0 || target >= items.length) return items;
-  const next = [...items];
-  const current = next[index];
-  if (current === undefined) return items;
-  next[index] = next[target]!;
-  next[target] = current;
-  return next;
 }
 
 function MultiChoice({

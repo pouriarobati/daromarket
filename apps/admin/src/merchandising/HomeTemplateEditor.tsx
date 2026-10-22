@@ -20,6 +20,7 @@ import {
   allLandings,
 } from './data.js';
 import { errorMessage, StatusBadge } from './AdminUi.js';
+import { move, moveTo } from '../reorder.js';
 
 type S = components['schemas'];
 type SectionType = S['HomeSectionWrite']['sectionType'];
@@ -53,22 +54,6 @@ function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
     readingCategoryId: null,
     readingTagId: null,
   };
-}
-
-function move<T>(values: T[], index: number, direction: -1 | 1) {
-  const target = index + direction;
-  if (target < 0 || target >= values.length) return values;
-  return moveTo(values, index, target);
-}
-
-function moveTo<T>(values: T[], from: number, to: number) {
-  if (from === to || from < 0 || to < 0 || from >= values.length || to >= values.length)
-    return values;
-  const next = [...values];
-  const [item] = next.splice(from, 1);
-  if (item === undefined) return values;
-  next.splice(to, 0, item);
-  return next;
 }
 
 function MultiSelect({
@@ -643,6 +628,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   <button
                     type="button"
                     aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به بالا`}
+                    disabled={index === 0}
                     onClick={() => replaceSections(move(sections, index, -1))}
                   >
                     ↑
@@ -650,6 +636,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   <button
                     type="button"
                     aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به پایین`}
+                    disabled={index === sections.length - 1}
                     onClick={() => replaceSections(move(sections, index, 1))}
                   >
                     ↓

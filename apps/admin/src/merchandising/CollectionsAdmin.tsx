@@ -14,6 +14,7 @@ import {
   nullablePercent,
   uploadReadyMedia,
 } from './AdminUi.js';
+import { ReorderList } from './ReorderList.js';
 
 type S = components['schemas'];
 
@@ -63,18 +64,6 @@ const sortModeLabels: Record<string, string> = {
   best_selling: 'پرفروش‌ترین در ۳۰ روز',
   name_asc: 'نام محصول',
 };
-
-function move<T>(values: T[], index: number, direction: -1 | 1) {
-  const next = [...values];
-  const target = index + direction;
-  if (target < 0 || target >= next.length) return next;
-  const sourceValue = next[index];
-  const targetValue = next[target];
-  if (sourceValue === undefined || targetValue === undefined) return next;
-  next[index] = targetValue;
-  next[target] = sourceValue;
-  return next;
-}
 
 function CsvImporter({ onProducts }: { onProducts: (ids: string[]) => void }) {
   const [message, setMessage] = useState('');
@@ -485,38 +474,11 @@ export function CollectionsAdmin({
                           </button>
                         ))}
                     </div>
-                    <div className="selection-list">
-                      {productIds.map((productId, index) => (
-                        <div className="selection-list__item" key={productId}>
-                          <span>{productLabels[productId] ?? productId}</span>
-                          <div>
-                            <button
-                              type="button"
-                              aria-label={`انتقال «${productLabels[productId] ?? productId}» به بالا`}
-                              onClick={() => setProductIds((v) => move(v, index, -1))}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`انتقال «${productLabels[productId] ?? productId}» به پایین`}
-                              onClick={() => setProductIds((v) => move(v, index, 1))}
-                            >
-                              ↓
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`حذف «${productLabels[productId] ?? productId}»`}
-                              onClick={() =>
-                                setProductIds((v) => v.filter((id) => id !== productId))
-                              }
-                            >
-                              حذف
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <ReorderList
+                      ids={productIds}
+                      label={(productId) => productLabels[productId] ?? productId}
+                      onChange={setProductIds}
+                    />
                   </>
                 )}
 
@@ -1168,38 +1130,11 @@ export function CollectionsAdmin({
               }
             />
 
-            <div className="selection-list">
-              {productIds.map((productId, index) => (
-                <div key={productId} className="selection-list__item">
-                  <span>{productLabels[productId] || productId}</span>
-                  <div>
-                    <button
-                      type="button"
-                      aria-label={`انتقال «${productLabels[productId] || productId}» به بالا`}
-                      onClick={() => setProductIds((values) => move(values, index, -1))}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`انتقال «${productLabels[productId] || productId}» به پایین`}
-                      onClick={() => setProductIds((values) => move(values, index, 1))}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`حذف «${productLabels[productId] || productId}»`}
-                      onClick={() =>
-                        setProductIds((values) => values.filter((value) => value !== productId))
-                      }
-                    >
-                      حذف
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ReorderList
+              ids={productIds}
+              label={(productId) => productLabels[productId] ?? productId}
+              onChange={setProductIds}
+            />
 
             <div className="collection-source-grid">
               <section className="source-picker">

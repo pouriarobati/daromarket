@@ -12,6 +12,7 @@ import {
   fieldText,
 } from './AdminUi.js';
 import { allBannerLists, allBanners } from './data.js';
+import { ReorderList } from './ReorderList.js';
 
 type S = components['schemas'];
 
@@ -47,16 +48,6 @@ function BannerListPreview({
   );
 }
 
-function move(values: string[], index: number, delta: -1 | 1) {
-  const target = index + delta;
-  if (target < 0 || target >= values.length) return values;
-  const next = [...values];
-  const [value] = next.splice(index, 1);
-  if (!value) return values;
-  next.splice(target, 0, value);
-  return next;
-}
-
 function BannerSelection({
   selected,
   setSelected,
@@ -90,39 +81,11 @@ function BannerSelection({
             ))}
         </select>
       </label>
-      <div className="selection-list">
-        {selected.map((bannerId, index) => {
-          const label = labels.get(bannerId) ?? bannerId;
-          return (
-            <div className="selection-list__item" key={bannerId}>
-              <span>{label}</span>
-              <div>
-                <button
-                  type="button"
-                  aria-label={`انتقال «${label}» به بالا`}
-                  onClick={() => setSelected((v) => move(v, index, -1))}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  aria-label={`انتقال «${label}» به پایین`}
-                  onClick={() => setSelected((v) => move(v, index, 1))}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  aria-label={`حذف «${label}»`}
-                  onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
-                >
-                  حذف
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <ReorderList
+        ids={selected}
+        label={(bannerId) => labels.get(bannerId) ?? bannerId}
+        onChange={setSelected}
+      />
     </>
   );
 }
