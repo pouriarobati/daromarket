@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readCheckoutOrRecoveredOrder } from '../src/cart/checkout-loading.ts';
+import {
+  readCheckoutOrRecoveredOrder,
+  recoverCommittedOrder,
+} from '../src/cart/checkout-loading.ts';
 
 function fixture(replies: Array<{ status: number; body?: unknown }>): {
   request: typeof fetch;
@@ -73,4 +76,54 @@ await test('invalid path data is always encoded as a single route parameter', as
   const transport = fixture([{ status: 200 }]);
   await readCheckoutOrRecoveredOrder('id/with?segments', transport.request);
   assert.equal(transport.calls[0]?.url, '/api/checkout/id%2Fwith%3Fsegments/');
+});
+
+// Each reply is a status, or 'stall' for a request that only ends when its signal aborts.
+function recoveryTransport(replies: Array<number | 'stall'>) {
+  let calls = 0;
+  const request = ((_url: RequestInfo | URL, init?: RequestInit) => {
+    calls += 1;
+    const reply = replies.shift();
+    assert.ok(reply !== undefined, 'unexpected request');
+    if (reply === 'stall')
+      return new Promise<Response>((_resolve, reject) => {
+        const signal = init?.signal;
+        assert.ok(signal, 'recovery requests must be bounded');
+        // AbortSignal.timeout does not keep Node alive; hold the loop until it fires.
+        const alive = setTimeout(() => {}, 5_000);
+        signal.addEventListener('abort', () => {
+          clearTimeout(alive);
+          reject(new Error('stalled request aborted'));
+        });
+      });
+    return Promise.resolve(
+      new Response(JSON.stringify({ id: 'order-1', orderNumber: 'ORD-001' }), { status: reply }),
+    );
+  }) as typeof fetch;
+  return { request, calls: () => calls };
+}
+const fast = { timeoutMs: 20, retryDelaysMs: [1, 1] };
+
+await test('a stalled recovery request times out and is retried until the Order is found', async () => {
+  const transport = recoveryTransport(['stall', 200]);
+  const recovered = await recoverCommittedOrder('attempt-1', transport.request, fast);
+  assert.equal(recovered?.orderNumber, 'ORD-001');
+  assert.equal(transport.calls(), 2);
+});
+
+await test('temporary recovery failures are retried a bounded number of times', async () => {
+  const recovered = recoveryTransport([503, 'stall', 200]);
+  assert.equal((await recoverCommittedOrder('attempt-1', recovered.request, fast))?.id, 'order-1');
+  const exhausted = recoveryTransport([503, 'stall', 503]);
+  await assert.rejects(
+    recoverCommittedOrder('attempt-1', exhausted.request, fast),
+    /order-recovery/,
+  );
+  assert.equal(exhausted.calls(), 3);
+});
+
+await test('recovery reports no committed Order on 404 without retrying', async () => {
+  const transport = recoveryTransport([404]);
+  assert.equal(await recoverCommittedOrder('attempt-1', transport.request, fast), null);
+  assert.equal(transport.calls(), 1);
 });

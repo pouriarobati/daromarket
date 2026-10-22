@@ -4,6 +4,8 @@ Updated: 2026-10-23.
 
 ## Current Phase
 
+Checkout lost-response hardening (2026-10-23): browser order and recovery requests are now bounded (20 s / 8 s) and recovery retries twice before reporting an unknown status, so a stalled connection no longer leaves a customer waiting indefinitely after placing an order. See [record](implementation/checkout-lost-response-recovery-2026-10-23.md).
+
 Customer review submission (2026-10-23): signed-in customers with a delivered Order can review that Product from the PDP; every review waits for staff approval and is editable only while pending. Validated by a new integration test, the full integration suite and the browser E2E. See [implementation](implementation/storefront-customer-review-submission.md). Launch gates are unchanged.
 
 UI/UX audit remediation (2026-10-22): the supplied 34-finding report is reconciled with Storefront, customer account/checkout, receipt authorization, Admin order/shipping workflows and responsive presentation. Local pinned Windows `pnpm check` passes, including the new built-Storefront audit browser gate; Fastify 5.12.6 closes the audit advisory discovered during validation. Approved product content, banner wording and merchandising/reference data remain explicit source requirements. See [implementation, dispositions and validation](implementation/ui-ux-audit-remediation-2026-10-22.md). Production launch gates and human visual acceptance remain separate.

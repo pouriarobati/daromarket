@@ -5,7 +5,11 @@ import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
-import { readCheckoutOrRecoveredOrder } from './checkout-loading.ts';
+import {
+  ORDER_REQUEST_TIMEOUT_MS,
+  readCheckoutOrRecoveredOrder,
+  recoverCommittedOrder,
+} from './checkout-loading.ts';
 
 type Attempt = components['schemas']['CheckoutAttemptView'];
 type ShippingOption = components['schemas']['ShippingOptionView'];
@@ -170,12 +174,9 @@ export function CheckoutSummary({ id }: { id: string }) {
   }
 
   async function recoverOrder(): Promise<boolean> {
-    const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/result/', {
-      cache: 'no-store',
-    });
-    if (response.status === 404) return false;
-    if (!response.ok) throw new Error('order-recovery');
-    acceptRecoveredOrder((await response.json()) as OrderRecovery);
+    const recovered = await recoverCommittedOrder(id);
+    if (!recovered) return false;
+    acceptRecoveredOrder(recovered);
     return true;
   }
 
@@ -271,6 +272,7 @@ export function CheckoutSummary({ id }: { id: string }) {
           'idempotency-key': key,
         },
         body: JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
+        signal: AbortSignal.timeout(ORDER_REQUEST_TIMEOUT_MS),
       });
       if (!response.ok) throw new Error('order');
       const created = (await response.json()) as OrderResult;
