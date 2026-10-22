@@ -33,7 +33,10 @@ await test('account styles only use defined design tokens', () => {
 
 await test('login form uses the shared button primitives and a bordered field', () => {
   const client = read('src/account/AccountClient.tsx');
-  const login = client.slice(client.indexOf('export function LoginForm'));
+  const login = client.slice(
+    client.indexOf('export function LoginForm'),
+    client.indexOf('export function AccountPage'),
+  );
   const account = read('src/account/account.css');
 
   assert.equal(login.match(/<button type="submit" className="ui-button"/g)?.length, 2);

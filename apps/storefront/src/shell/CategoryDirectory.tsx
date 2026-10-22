@@ -65,20 +65,23 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
                   <ProductCount count={root.count} />
                 </a>
                 {children.length > 0 && (
-                  <ul className="category-directory__children" role="list">
-                    {children.map(({ category, depth }) => (
-                      <li
-                        key={category.id}
-                        data-depth={depth}
-                        className="category-directory__child"
-                      >
-                        <a href={category.path}>
-                          <span>{category.name}</span>
-                          <ProductCount count={category.count} />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <details className="category-directory__disclosure">
+                    <summary>زیرشاخه‌های {root.name}</summary>
+                    <ul className="category-directory__children" role="list">
+                      {children.map(({ category, depth }) => (
+                        <li
+                          key={category.id}
+                          data-depth={depth}
+                          className="category-directory__child"
+                        >
+                          <a href={category.path}>
+                            <span>{category.name}</span>
+                            <ProductCount count={category.count} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
               </li>
             ))}

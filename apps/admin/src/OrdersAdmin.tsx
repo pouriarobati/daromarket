@@ -61,6 +61,8 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [noteStatus, setNoteStatus] = useState('');
+  const [noteBusy, setNoteBusy] = useState(false);
   const canTransition = capabilities.includes('order.transition');
   const canRefund = capabilities.includes('payment.reconcile');
 
@@ -172,7 +174,11 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
             </div>
             <div>
               <span>ارسال</span>
-              <b>{toman(detail.shippingIrr)}</b>
+              <b>
+                {detail.shippingMethodCode === 'manual_weight_review'
+                  ? 'تعیین و دریافت جداگانه با هماهنگی'
+                  : toman(detail.shippingIrr)}
+              </b>
             </div>
             <div>
               <span>مبلغ نهایی</span>
@@ -183,6 +189,27 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
 
         <section className="admin-card">
           <h2>ارسال و رهگیری</h2>
+          {detail.deliveryAddress && (
+            <div className="order-delivery-address">
+              <h3>نشانی ثبت‌شده سفارش</h3>
+              <p>
+                {detail.customerName} · {detail.customerPhone}
+              </p>
+              <p>
+                {[
+                  detail.deliveryAddress.province,
+                  detail.deliveryAddress.city,
+                  detail.deliveryAddress.addressLine1,
+                  detail.deliveryAddress.addressLine2,
+                ]
+                  .filter(Boolean)
+                  .join('، ')}
+              </p>
+              <p>
+                کد پستی: <bdi>{detail.deliveryAddress.postalCode || 'ثبت نشده'}</bdi>
+              </p>
+            </div>
+          )}
           {shipment ? (
             <>
               <div className="metric-grid">
@@ -208,7 +235,8 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                   className="inline-controls"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    const form = new FormData(event.currentTarget);
+                    const formElement = event.currentTarget;
+                    const form = new FormData(formElement);
                     const nextStatus = formText(form, 'status') as S['ShipmentView']['status'];
                     const reason = formText(form, 'reason');
                     if (!reason) return;
@@ -300,7 +328,8 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
               className="inline-controls"
               onSubmit={(event) => {
                 event.preventDefault();
-                const form = new FormData(event.currentTarget);
+                const formElement = event.currentTarget;
+                const form = new FormData(formElement);
                 const target = formText(form, 'target') as S['OrderAdmin']['status'];
                 const reason = formText(form, 'reason');
                 if (!reason || !transitions[detail.status].includes(target)) return;
@@ -313,7 +342,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                     body: { status: target, reason },
                   })
                   .then((next) => {
-                    event.currentTarget.reset();
+                    formElement.reset();
                     setDetail(next);
                     setMessage('وضعیت سفارش به‌روزرسانی شد.');
                   })
@@ -365,7 +394,8 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
               className="destructive-action-form"
               onSubmit={(event) => {
                 event.preventDefault();
-                const form = new FormData(event.currentTarget);
+                const formElement = event.currentTarget;
+                const form = new FormData(formElement);
                 const reason = formText(form, 'reason');
                 if (!reason) return;
                 setError('');
@@ -377,7 +407,7 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
                     body: { reason },
                   })
                   .then((result) => {
-                    event.currentTarget.reset();
+                    formElement.reset();
                     setDetail(result.order);
                     setMessage(
                       result.refund
@@ -427,26 +457,34 @@ export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: s
 
         <section className="admin-card">
           <h2>یادداشت‌های داخلی</h2>
+          <p role="status">{noteStatus}</p>
           {canTransition && (
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                const form = new FormData(event.currentTarget);
+                const formElement = event.currentTarget;
+                const form = new FormData(formElement);
                 const body = formText(form, 'body');
                 if (!body) return;
+                if (noteBusy) return;
+                setNoteBusy(true);
+                setNoteStatus('');
                 setError('');
                 void api
                   .call('admin.order.note', { params: { id: detail.id }, body: { body } })
                   .then(async () => {
-                    event.currentTarget.reset();
+                    formElement.reset();
                     await loadDetail();
-                    setMessage('یادداشت ثبت شد.');
+                    setNoteStatus('یادداشت ثبت شد.');
                   })
-                  .catch((failure) => setError(errorText(failure)));
+                  .catch((failure) => setNoteStatus(errorText(failure)))
+                  .finally(() => setNoteBusy(false));
               }}
             >
               <textarea name="body" rows={3} maxLength={4000} required />
-              <button type="submit">ثبت یادداشت</button>
+              <button type="submit" disabled={noteBusy}>
+                {noteBusy ? 'در حال ثبت…' : 'ثبت یادداشت'}
+              </button>
             </form>
           )}
           <ul className="timeline-list">

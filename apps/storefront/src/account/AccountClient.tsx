@@ -20,6 +20,7 @@ import { publishCart } from '../cart/state.ts';
 import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
 import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
+import { latinDigits, validMobile } from '../ui/form-validation.ts';
 
 type S = components['schemas'];
 
@@ -143,6 +144,16 @@ function OrderTrackingCard({ order }: { order: S['CustomerAccountOrder'] }) {
       </ol>
 
       <div className="account-order__facts">
+        {order.checkoutId && (
+          <a className="ui-button ui-button--secondary" href={'/checkout/' + order.checkoutId}>
+            {['unpaid', 'failed'].includes(order.paymentStatus) && order.status !== 'cancelled'
+              ? 'جزئیات و ادامه پرداخت'
+              : 'مشاهده رسید سفارش'}
+          </a>
+        )}
+        {order.shippingMethodCode === 'manual_weight_review' && (
+          <p>هزینه ارسال جداگانه و پیش از ارسال با شما هماهنگ می‌شود.</p>
+        )}
         {eta && <span>{eta}</span>}
         {order.shippedAt && <span>زمان ارسال: {dateTime(order.shippedAt)}</span>}
         {order.deliveredAt && <span>زمان تحویل: {dateTime(order.deliveredAt)}</span>}
@@ -232,14 +243,18 @@ export function LoginForm() {
 
   async function requestOtp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const mobile = latinDigits(text(new FormData(event.currentTarget), 'mobile'));
+    if (!validMobile(mobile)) {
+      setError('شماره موبایل معتبر وارد کنید؛ مانند ۰۹۱۲۱۲۳۴۵۶۷.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
-      const form = new FormData(event.currentTarget);
       const response = await fetch('/api/account/otp/request/', {
         method: 'POST',
         headers: mutationHeaders(),
-        body: JSON.stringify({ mobile: text(form, 'mobile') }),
+        body: JSON.stringify({ mobile }),
       });
       setChallenge(await json<S['CustomerOtpChallenge']>(response));
     } catch {
@@ -259,7 +274,10 @@ export function LoginForm() {
       const response = await fetch('/api/account/otp/verify/', {
         method: 'POST',
         headers: mutationHeaders(),
-        body: JSON.stringify({ challengeId: challenge.challengeId, code: text(form, 'code') }),
+        body: JSON.stringify({
+          challengeId: challenge.challengeId,
+          code: latinDigits(text(form, 'code')),
+        }),
       });
       await json<S['CustomerAccountView']>(response);
       router.replace('/account');
@@ -299,7 +317,7 @@ export function LoginForm() {
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
-              pattern="[0-9]{6}"
+              pattern="[0-9۰-۹٠-٩]{6}"
               maxLength={6}
               required
             />
@@ -342,6 +360,10 @@ export function AccountPage() {
   const [addressFormOpen, setAddressFormOpen] = useState(false);
   const [addressDeleting, setAddressDeleting] = useState<string | null>(null);
   const [addressSaving, setAddressSaving] = useState(false);
+  const [addressStatus, setAddressStatus] = useState('');
+  const [editingAddress, setEditingAddress] = useState<S['CustomerAddressView']>();
+  const [profileStatus, setProfileStatus] = useState('');
+  const [profileBusy, setProfileBusy] = useState(false);
   const [refreshingOrders, setRefreshingOrders] = useState(false);
   const [activeSection, setActiveSection] = useState('#overview');
   useEffect(() => {
@@ -574,14 +596,18 @@ export function AccountPage() {
                 className="ui-button ui-button--secondary account-add-address"
                 aria-expanded={addressFormOpen}
                 aria-controls={addressFormOpen ? 'account-address-form' : undefined}
-                onClick={() => setAddressFormOpen((open) => !open)}
+                onClick={() => {
+                  setEditingAddress(undefined);
+                  setAddressFormOpen((open) => !open);
+                }}
               >
                 <Plus size={18} aria-hidden="true" />
                 {addressFormOpen ? 'بستن فرم' : 'افزودن آدرس'}
               </button>
             </div>
+            <p role="status">{addressStatus}</p>
             <div className="account-addresses">
-              {!addresses.length && (
+              {!addresses.length && !addressFormOpen && (
                 <div className="account-empty">
                   <MapPin size={26} aria-hidden="true" />
                   <strong>هنوز آدرسی ثبت نکرده‌اید</strong>
@@ -606,6 +632,16 @@ export function AccountPage() {
                   </span>
                   {address.isDefault && <small>آدرس پیش‌فرض</small>}
                   <div className="account-address__actions">
+                    <button
+                      className="ui-button ui-button--secondary"
+                      type="button"
+                      onClick={() => {
+                        setEditingAddress(address);
+                        setAddressFormOpen(true);
+                      }}
+                    >
+                      ویرایش آدرس
+                    </button>
                     {addressDeleting === address.id ? (
                       <>
                         <span>این آدرس حذف شود؟</span>
@@ -654,6 +690,7 @@ export function AccountPage() {
             </div>
             {addressFormOpen && (
               <form
+                key={editingAddress?.id ?? 'new'}
                 id="account-address-form"
                 className="account-grid account-address-form"
                 onSubmit={(event) => {
@@ -663,63 +700,111 @@ export function AccountPage() {
                   const form = new FormData(formElement);
                   setAddressSaving(true);
                   setError('');
-                  void fetch('/api/account/addresses/', {
-                    method: 'POST',
-                    headers: mutationHeaders(),
-                    body: JSON.stringify({
-                      label: text(form, 'label') || null,
-                      recipientName: text(form, 'recipientName'),
-                      recipientPhone: text(form, 'recipientPhone'),
-                      provinceId: text(form, 'provinceId'),
-                      cityId: text(form, 'cityId'),
-                      addressLine1: text(form, 'addressLine1'),
-                      addressLine2: text(form, 'addressLine2') || null,
-                      postalCode: text(form, 'postalCode') || null,
-                      latitude: null,
-                      longitude: null,
-                      isDefault: form.get('isDefault') === 'on',
-                    }),
-                  })
+                  setMessage('');
+                  setAddressStatus('');
+                  void fetch(
+                    '/api/account/addresses/' + (editingAddress ? editingAddress.id + '/' : ''),
+                    {
+                      method: editingAddress ? 'PUT' : 'POST',
+                      headers: mutationHeaders(
+                        editingAddress ? { 'if-match': '"v' + editingAddress.version + '"' } : {},
+                      ),
+                      body: JSON.stringify({
+                        label: text(form, 'label') || null,
+                        recipientName: text(form, 'recipientName'),
+                        recipientPhone: text(form, 'recipientPhone'),
+                        provinceId: text(form, 'provinceId'),
+                        cityId: text(form, 'cityId'),
+                        addressLine1: text(form, 'addressLine1'),
+                        addressLine2: text(form, 'addressLine2') || null,
+                        postalCode: text(form, 'postalCode') || null,
+                        latitude:
+                          editingAddress &&
+                          text(form, 'provinceId') === editingAddress.provinceId &&
+                          text(form, 'cityId') === editingAddress.cityId &&
+                          text(form, 'addressLine1') === editingAddress.addressLine1
+                            ? editingAddress.latitude
+                            : null,
+                        longitude:
+                          editingAddress &&
+                          text(form, 'provinceId') === editingAddress.provinceId &&
+                          text(form, 'cityId') === editingAddress.cityId &&
+                          text(form, 'addressLine1') === editingAddress.addressLine1
+                            ? editingAddress.longitude
+                            : null,
+                        isDefault: form.get('isDefault') === 'on',
+                      }),
+                    },
+                  )
                     .then(json<S['CustomerAddressView']>)
                     .then(async () => {
                       formElement.reset();
                       await load();
                       setAddressFormOpen(false);
-                      setMessage('آدرس با موفقیت ذخیره شد.');
+                      setEditingAddress(undefined);
+                      setAddressStatus('آدرس با موفقیت ذخیره شد.');
                     })
-                    .catch(() => setError('ذخیره آدرس انجام نشد. اطلاعات را بررسی کنید.'))
+                    .catch(() => setAddressStatus('ذخیره آدرس انجام نشد. اطلاعات را بررسی کنید.'))
                     .finally(() => setAddressSaving(false));
                 }}
               >
                 <label>
                   عنوان آدرس
-                  <input name="label" placeholder="خانه" />
+                  <input
+                    name="label"
+                    placeholder="خانه"
+                    defaultValue={editingAddress?.label ?? ''}
+                  />
                 </label>
                 <label>
                   نام تحویل‌گیرنده
-                  <input name="recipientName" required />
+                  <input
+                    name="recipientName"
+                    required
+                    defaultValue={editingAddress?.recipientName ?? account.displayName ?? ''}
+                  />
                 </label>
                 <label>
                   موبایل تحویل‌گیرنده
-                  <input name="recipientPhone" defaultValue={account.phone ?? ''} required />
+                  <input
+                    name="recipientPhone"
+                    defaultValue={editingAddress?.recipientPhone ?? account.phone ?? ''}
+                    required
+                  />
                 </label>
-                <GeoLocationFields />
+                <GeoLocationFields
+                  initialProvinceId={editingAddress?.provinceId ?? ''}
+                  initialCityId={editingAddress?.cityId ?? ''}
+                />
                 <label className="account-grid__wide">
                   آدرس
-                  <input name="addressLine1" required />
+                  <input
+                    name="addressLine1"
+                    required
+                    defaultValue={editingAddress?.addressLine1 ?? ''}
+                  />
                 </label>
                 <label className="account-grid__wide">
                   ادامه آدرس
-                  <input name="addressLine2" />
+                  <input name="addressLine2" defaultValue={editingAddress?.addressLine2 ?? ''} />
                 </label>
                 <label>
                   کد پستی
-                  <input name="postalCode" inputMode="numeric" />
+                  <input
+                    name="postalCode"
+                    inputMode="numeric"
+                    defaultValue={editingAddress?.postalCode ?? ''}
+                  />
                 </label>
                 <label className="account-check">
-                  <input name="isDefault" type="checkbox" /> آدرس پیش‌فرض
+                  <input
+                    name="isDefault"
+                    type="checkbox"
+                    defaultChecked={editingAddress?.isDefault ?? false}
+                  />{' '}
+                  آدرس پیش‌فرض
                 </label>
-                <button type="submit" disabled={addressSaving}>
+                <button type="submit" className="ui-button" disabled={addressSaving}>
                   {addressSaving ? 'در حال ذخیره…' : 'ذخیره آدرس'}
                 </button>
               </form>
@@ -772,6 +857,10 @@ export function AccountPage() {
               onSubmit={(event) => {
                 event.preventDefault();
                 const form = new FormData(event.currentTarget);
+                if (profileBusy) return;
+                setProfileBusy(true);
+                setProfileStatus('');
+                setMessage('');
                 void fetch('/api/account/profile/', {
                   method: 'PATCH',
                   headers: mutationHeaders(),
@@ -784,9 +873,10 @@ export function AccountPage() {
                   .then(json<S['CustomerAccountView']>)
                   .then((value) => {
                     setAccount(value);
-                    setMessage('پروفایل ذخیره شد.');
+                    setProfileStatus('پروفایل ذخیره شد.');
                   })
-                  .catch(() => setError('ذخیره پروفایل انجام نشد.'));
+                  .catch(() => setProfileStatus('ذخیره انجام نشد. دوباره تلاش کنید.'))
+                  .finally(() => setProfileBusy(false));
               }}
             >
               <label>
@@ -805,7 +895,10 @@ export function AccountPage() {
                 />{' '}
                 دریافت پیام‌های بازاریابی
               </label>
-              <button type="submit">ذخیره پروفایل</button>
+              <button type="submit" className="ui-button" disabled={profileBusy}>
+                {profileBusy ? 'در حال ذخیره…' : 'ذخیره پروفایل'}
+              </button>
+              <p role="status">{profileStatus}</p>
             </form>
           </section>
 

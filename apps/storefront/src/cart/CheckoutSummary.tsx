@@ -275,6 +275,7 @@ export function CheckoutSummary({ id }: { id: string }) {
       if (!response.ok) throw new Error('order');
       const created = (await response.json()) as OrderResult;
       setOrder(created);
+      void recoverOrder().catch(() => {});
       publishCart(null);
       trackStorefrontEvent('checkout_step', {
         resourceId: created.orderId,
@@ -311,6 +312,10 @@ export function CheckoutSummary({ id }: { id: string }) {
     void load().catch(showLoadError);
   }, [id]);
 
+  const payable =
+    order &&
+    ('status' in order ? order.status : order.orderStatus) !== 'cancelled' &&
+    ['unpaid', 'failed'].includes(order.paymentStatus);
   if (order)
     return (
       <section className="checkout-summary">
@@ -333,43 +338,100 @@ export function CheckoutSummary({ id }: { id: string }) {
             </strong>
           </p>
           <p>برای پیگیری امن همین سفارش می‌توانید این صفحه را دوباره باز یا تازه‌سازی کنید.</p>
-          {attempt?.quote.shippingMethodCode === 'manual_weight_review' && (
+          <p>
+            مبلغ سفارش: <strong>{toman(order.totalIrr)}</strong>
+          </p>
+          {'deliveryAddress' in order && order.deliveryAddress && (
+            <p>
+              نشانی تحویل:{' '}
+              {[
+                order.deliveryAddress.province,
+                order.deliveryAddress.city,
+                order.deliveryAddress.addressLine1,
+                order.deliveryAddress.addressLine2,
+              ]
+                .filter(Boolean)
+                .join('، ')}{' '}
+              — کد پستی: {order.deliveryAddress.postalCode || 'ثبت نشده'}
+            </p>
+          )}
+          {('lines' in order ? order.lines : attempt?.quote.lines) && (
+            <ul>
+              {('lines' in order ? order.lines : attempt?.quote.lines)?.map((line, index) => (
+                <li key={index}>
+                  {line.title} × {new Intl.NumberFormat('fa-IR').format(line.quantity)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {'paymentProvider' in order && order.paymentProvider && (
+            <p>
+              روش پرداخت:{' '}
+              {order.paymentProvider === 'zibal'
+                ? 'زیبال'
+                : order.paymentProvider === 'digipay'
+                  ? 'دیجی‌پی'
+                  : order.paymentProvider === 'local-simulator'
+                    ? 'شبیه‌ساز محلی'
+                    : 'درگاه پرداخت'}
+            </p>
+          )}
+          {'shipmentStatus' in order && (
+            <p>
+              وضعیت ارسال:{' '}
+              {order.shipmentStatus === 'delivered'
+                ? 'تحویل‌شده'
+                : order.shipmentStatus === 'shipped'
+                  ? 'ارسال‌شده'
+                  : order.shipmentStatus === 'cancelled'
+                    ? 'لغوشده'
+                    : 'در انتظار آماده‌سازی و ارسال'}
+            </p>
+          )}
+          <a className="ui-button ui-button--secondary" href="/account#orders">
+            پیگیری سفارش در حساب
+          </a>
+          {!zibalAvailable && !digipayAvailable && !localVisible && payable && (
+            <p role="status">
+              در حال حاضر درگاه پرداخت در دسترس نیست. سفارش شما ثبت شده است؛ برای ادامه بعداً از
+              حساب خود اقدام کنید یا با پشتیبانی تماس بگیرید.
+            </p>
+          )}
+          {(attempt?.quote.shippingMethodCode === 'manual_weight_review' ||
+            ('shippingMethodCode' in order &&
+              order.shippingMethodCode === 'manual_weight_review')) && (
             <p role="status">
               هزینه ارسال در مبلغ پرداختی لحاظ نشده است و تیم پشتیبانی پیش از ارسال، آن را به‌صورت
               جداگانه با شما هماهنگ خواهد کرد.
             </p>
           )}
-          {digipayAvailable &&
-            order.paymentStatus !== 'paid' &&
-            order.paymentStatus !== 'refunded' && (
-              <section aria-label="پرداخت اعتباری و اقساطی دیجی‌پی">
-                <button
-                  className="ui-button"
-                  type="button"
-                  disabled={digipayBusy}
-                  onClick={() => void startDigipayPayment()}
-                >
-                  {digipayBusy ? 'در حال اتصال به دیجی‌پی…' : 'پرداخت اقساطی با دیجی‌پی'}
-                </button>
-                {digipayError && <p role="alert">{digipayError}</p>}
-              </section>
-            )}
-          {zibalAvailable &&
-            order.paymentStatus !== 'paid' &&
-            order.paymentStatus !== 'refunded' && (
-              <section aria-label="درگاه پرداخت زیبال">
-                <button
-                  type="button"
-                  className="ui-button"
-                  disabled={zibalBusy}
-                  onClick={() => void startZibalPayment()}
-                >
-                  {zibalBusy ? 'در حال اتصال به درگاه…' : 'پرداخت آنلاین با زیبال'}
-                </button>
-                {zibalError && <p role="alert">{zibalError}</p>}
-              </section>
-            )}
-          {localVisible && order.paymentStatus !== 'paid' && order.paymentStatus !== 'refunded' && (
+          {digipayAvailable && payable && (
+            <section aria-label="پرداخت اعتباری و اقساطی دیجی‌پی">
+              <button
+                className="ui-button"
+                type="button"
+                disabled={digipayBusy}
+                onClick={() => void startDigipayPayment()}
+              >
+                {digipayBusy ? 'در حال اتصال به دیجی‌پی…' : 'پرداخت اقساطی با دیجی‌پی'}
+              </button>
+              {digipayError && <p role="alert">{digipayError}</p>}
+            </section>
+          )}
+          {zibalAvailable && payable && (
+            <section aria-label="درگاه پرداخت زیبال">
+              <button
+                type="button"
+                className="ui-button"
+                disabled={zibalBusy}
+                onClick={() => void startZibalPayment()}
+              >
+                {zibalBusy ? 'در حال اتصال به درگاه…' : 'پرداخت آنلاین با زیبال'}
+              </button>
+              {zibalError && <p role="alert">{zibalError}</p>}
+            </section>
+          )}
+          {localVisible && payable && (
             <section
               aria-label="شبیه‌ساز پرداخت لوکال"
               className="ui-feedback ui-feedback--warning"

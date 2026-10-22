@@ -900,3 +900,28 @@
     display: none;
   }
 }
+
+@media (max-width: 39.99rem) {
+  .home-products--golden .home-products__lead {
+    inline-size: 7rem;
+    min-inline-size: 7rem;
+  }
+  .home-products--golden .home-products__grid {
+    grid-auto-columns: minmax(10rem, 64vw);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .home-products--golden .home-products__grid > .home-products__lead {
+    flex: 0 0 7rem !important;
+    max-inline-size: 7rem;
+  }
+}
+.home-banner__caption {
+  display: block;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}

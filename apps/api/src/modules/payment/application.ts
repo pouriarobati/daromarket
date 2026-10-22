@@ -41,12 +41,14 @@ export async function createAttempt(
 ): Promise<Schemas['PaymentAttemptAdmin']> {
   if (!/^[a-z][a-z0-9_.-]{1,63}$/.test(providerCode)) throw new DomainError('ValidationError');
   const order = (
-    await sql<{ total_irr: string; payment_status: string }>`
-      select total_irr::text,payment_status
+    await sql<{ total_irr: string; payment_status: string; status: string }>`
+      select total_irr::text,payment_status,status
       from commerce_order where id=${orderId} for update
     `.execute(tx)
   ).rows[0];
   if (!order) throw new DomainError('ResourceNotFound');
+  if (order.status === 'cancelled')
+    throw new DomainError('Conflict', { reasonCode: 'OrderCancelled' });
   if (order.payment_status === 'paid' || order.payment_status === 'refunded')
     throw new DomainError('Conflict', { reasonCode: 'OrderAlreadyPaid' });
 

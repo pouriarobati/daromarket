@@ -171,7 +171,17 @@ function ProductSummary({ text }: { text: string | null }) {
 }
 
 function BodyContent({ body }: { body: ProductPage['product']['body'] }) {
-  if (!body?.blocks.length) return null;
+  if (!body?.blocks.length)
+    return (
+      <section className="pdp__content" aria-labelledby="pdp-content-heading">
+        <h2 id="pdp-content-heading">اطلاعات محصول</h2>
+        <p>
+          اطلاعات تکمیلی این محصول هنوز منتشر نشده است. برای بررسی مشخصات پیش از خرید، با داروخانه
+          تماس بگیرید.
+        </p>
+        <a href={STORE_PROFILE.phoneHref}>تماس با داروخانه</a>
+      </section>
+    );
   return (
     <section className="pdp__content" aria-labelledby="pdp-content-heading">
       <h2 id="pdp-content-heading">اطلاعات محصول</h2>
@@ -315,6 +325,7 @@ function RelatedProducts({ recommendations }: { recommendations: ProductPage['re
   return (
     <section
       className="pdp__recommendations"
+      id="related-products"
       aria-labelledby="pdp-related-heading"
       data-recommendation-strategy={recommendations.strategyVersion}
       data-recommendation-basis={recommendations.basis}
@@ -460,6 +471,10 @@ export function ProductDetail({ data }: { data: ProductPage }) {
                       validPrice(offer.selling) === null
                     }
                   />
+                  {offer.availability !== 'available' &&
+                    Boolean(data.recommendations?.items.length) && (
+                      <a href="#related-products">مشاهده محصولات مرتبط</a>
+                    )}
                   {offer.cartEligible !== true && (
                     <p className="pdp__purchase-status" role="status">
                       {offer.availability !== 'available'

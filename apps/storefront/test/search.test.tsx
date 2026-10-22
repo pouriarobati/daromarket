@@ -117,6 +117,8 @@ await test('Search no-results preserves the user query and no pagination', () =>
   assert.match(html, /دارومارکتناموجودzzq987/);
   assert.doesNotMatch(html, /صفحه‌بندی نتایج جستجو/);
   assert.doesNotMatch(html, /class="product-grid"/);
+  assert.doesNotMatch(html, /حذف همه فیلترها/);
+  assert.match(html, /href="\/search">مشاهده همه محصولات/);
 });
 
 await test('Search Brand facet preserves query, sort and pagination state', () => {

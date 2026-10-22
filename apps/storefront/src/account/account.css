@@ -884,3 +884,20 @@
 .account-page .account-grid > label {
   align-content: start;
 }
+
+.account-wishlist.product-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.account-wishlist .product-card {
+  max-inline-size: 24rem;
+  margin-inline: auto;
+  inline-size: 100%;
+}
+.account-wishlist .product-card__title {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.account-wishlist .product-card__media {
+  max-block-size: 14rem;
+}

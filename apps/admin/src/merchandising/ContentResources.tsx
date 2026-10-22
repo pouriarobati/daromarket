@@ -628,6 +628,11 @@ export function LandingAdmin({
                   </td>
                 </tr>
               ))}
+              {!items.length && !error && (
+                <tr>
+                  <td colSpan={6}>لندینگی یافت نشد. برای شروع، یک لندینگ جدید بسازید.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

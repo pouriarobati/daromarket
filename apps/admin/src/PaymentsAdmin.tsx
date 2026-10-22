@@ -70,9 +70,7 @@ export function PaymentsAdmin({ id }: { id?: string }) {
               <Link to="/payments">پرداخت‌ها</Link> / {detail.orderNumber}
             </p>
             <h1>پرداخت سفارش {detail.orderNumber}</h1>
-            <p>
-              {toman(detail.amountIrr)} · {detail.currency}
-            </p>
+            <p>{toman(detail.amountIrr)}</p>
           </div>
           <StatusBadge status={detail.state} />
         </div>
@@ -81,7 +79,7 @@ export function PaymentsAdmin({ id }: { id?: string }) {
           <h2>خلاصه پرداخت</h2>
           <div className="definition-grid">
             <div>
-              <dt>Payment ID</dt>
+              <dt>شناسه پرداخت</dt>
               <dd>
                 <code>{detail.id}</code>
               </dd>
@@ -111,10 +109,10 @@ export function PaymentsAdmin({ id }: { id?: string }) {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Provider</th>
+                  <th>درگاه</th>
                   <th>وضعیت</th>
-                  <th>Reference</th>
-                  <th>Failure</th>
+                  <th>مرجع پرداخت</th>
+                  <th>علت عدم موفقیت</th>
                   <th>زمان</th>
                 </tr>
               </thead>
@@ -149,8 +147,8 @@ export function PaymentsAdmin({ id }: { id?: string }) {
                   <th>وضعیت</th>
                   <th>مبلغ</th>
                   <th>دلیل</th>
-                  <th>Reference</th>
-                  <th>Failure</th>
+                  <th>مرجع بازپرداخت</th>
+                  <th>علت عدم موفقیت</th>
                 </tr>
               </thead>
               <tbody>
@@ -176,10 +174,10 @@ export function PaymentsAdmin({ id }: { id?: string }) {
         </section>
 
         <div className="admin-card">
-          <b>PSP Adapter</b>
+          <b>پیگیری درگاه پرداخت</b>
           <p>
-            هسته پرداخت مستقل از PSP است. اتصال درگاه واقعی بعد از انتخاب PSP و اضافه‌شدن
-            verification adapter فعال می‌شود.
+            وضعیت نهایی پرداخت و بازپرداخت پس از تأیید سرور از درگاه ثبت می‌شود. برای نتیجه نامشخص،
+            ابتدا سوابق تلاش‌ها و عملیات تطبیق را بررسی کنید.
           </p>
         </div>
       </div>

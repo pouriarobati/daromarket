@@ -17,6 +17,7 @@ import {
   createOtpChallenge,
   verifyOtpChallenge,
   authenticateSession,
+  readSessionPrincipal,
   sessionCookie,
   updateAccount,
   createAddress,
@@ -122,6 +123,18 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       authenticateSession(tx, security.key, cookie, security.publicOrigin),
     );
     assert.equal(authenticated?.phone, mobile);
+    assert.equal(
+      await writeTransaction(db.db, (tx) =>
+        readSessionPrincipal(tx, security.key, cookie, security.publicOrigin),
+      ),
+      verified.account.customerId,
+    );
+    assert.equal(
+      await writeTransaction(db.db, (tx) =>
+        readSessionPrincipal(tx, security.key, '', security.publicOrigin),
+      ),
+      null,
+    );
 
     const initialSessions = await writeTransaction(db.db, (tx) =>
       listSessions(tx, security.key, cookie, security.publicOrigin, verified.account.customerId),
@@ -212,6 +225,8 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       }),
     );
     assert.equal(created.isDefault, true);
+    assert.equal(created.provinceId, '123');
+    assert.equal(created.cityId, '1230001001576');
     assert.equal(created.recipientPhone, mobile);
     assert.equal(created.province, 'تهران');
     assert.equal(created.city, 'تهران');
@@ -225,6 +240,7 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       }),
     );
     assert.equal(updated.label, 'آدرس اصلی');
+    assert.equal(updated.cityId, created.cityId);
     assert.equal(
       (await writeTransaction(db.db, (tx) => listAddresses(tx, verified.account.customerId))).items
         .length,
@@ -243,6 +259,15 @@ await test('customer OTP session, profile and addresses', { timeout: 20000 }, as
       (await writeTransaction(db.db, (tx) => listAddresses(tx, verified.account.customerId))).items
         .length,
       0,
+    );
+    await sql`update customer_session set revoked_at=now() where principal_id=${verified.account.customerId}`.execute(
+      db.db,
+    );
+    assert.equal(
+      await writeTransaction(db.db, (tx) =>
+        readSessionPrincipal(tx, security.key, cookie, security.publicOrigin),
+      ),
+      null,
     );
   } finally {
     await db.close();

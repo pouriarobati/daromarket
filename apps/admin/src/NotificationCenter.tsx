@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
 import { PaginationControls, statusLabel } from './merchandising/AdminUi.js';
@@ -110,6 +111,12 @@ export function NotificationCenter() {
               <small>{new Date(item.createdAt).toLocaleString('fa-IR')}</small>
             </div>
             <div className="inline-controls">
+              {item.resourceType === 'Order' && item.resourceId && (
+                <Link to={'/orders/' + item.resourceId}>رسیدگی به سفارش مرتبط</Link>
+              )}
+              {!item.resourceId && item.severity === 'error' && (
+                <Link to="/operations/jobs">بررسی عملیات پس‌زمینه</Link>
+              )}
               {!item.readAt && (
                 <button type="button" onClick={() => void update(item.id, 'read')}>
                   خواندم

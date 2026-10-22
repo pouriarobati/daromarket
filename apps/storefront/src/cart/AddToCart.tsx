@@ -104,8 +104,11 @@ export function AddToCart({
         </button>
       )}
       {!compact && (
-        <a className="cart-action__secondary" href="/cart">
-          مشاهده سبد خرید
+        <a
+          className="cart-action__secondary"
+          href={disabled ? '/search?inStockOnly=true' : '/cart'}
+        >
+          {disabled ? 'جستجوی محصولات موجود' : 'مشاهده سبد خرید'}
         </a>
       )}
       {message && (

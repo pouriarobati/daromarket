@@ -20599,6 +20599,30 @@ export const document = {
               "minLength": 1,
               "maxLength": 2000
             }
+          },
+          {
+            "name": "shipmentQuery",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "shipmentStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "pending",
+                "ready",
+                "shipped",
+                "delivered",
+                "failed",
+                "cancelled"
+              ]
+            }
           }
         ],
         "security": [
@@ -49413,6 +49437,55 @@ export const document = {
           "taxIrr": {
             "type": "string",
             "pattern": "^[0-9]{1,38}$"
+          },
+          "deliveryAddress": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "province",
+              "city",
+              "addressLine1",
+              "addressLine2",
+              "postalCode"
+            ],
+            "properties": {
+              "province": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "addressLine1": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "addressLine2": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "postalCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "shippingMethodCode": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -51459,6 +51532,18 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "provinceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cityId": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -51618,6 +51703,94 @@ export const document = {
               {
                 "type": "null"
               }
+            ]
+          },
+          "checkoutId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "deliveryAddress": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "province",
+              "city",
+              "addressLine1",
+              "addressLine2",
+              "postalCode"
+            ],
+            "properties": {
+              "province": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "addressLine1": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "addressLine2": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "postalCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "shippingMethodCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "quantity",
+                "lineTotalIrr"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "lineTotalIrr": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          },
+          "paymentProvider": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },

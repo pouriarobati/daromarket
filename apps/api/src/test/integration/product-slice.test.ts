@@ -23,7 +23,15 @@ import { readTransaction, serviceActor, writeTransaction } from '../../foundatio
 import { createProduct } from '../../modules/catalog/application.js';
 import { appendEvent } from '../../foundation/records.js';
 import { parseStrictJson } from '../../http/json.js';
-import { revokeCheckoutRecoveryProof } from '../../modules/checkout/application.js';
+import {
+  getCheckoutOrderResult,
+  revokeCheckoutRecoveryProof,
+} from '../../modules/checkout/application.js';
+import {
+  createOtpChallenge,
+  verifyOtpChallenge,
+  sessionCookie,
+} from '../../modules/customer-auth/application.js';
 import { processDueHomeTemplatePublications } from '../../modules/merchandising/application.js';
 import {
   createAttempt as createPaymentAttempt,
@@ -2434,6 +2442,78 @@ await test(
       assert.equal(recoveredOrder.id, orderCreated.orderId);
       assert.equal(recoveredOrder.orderNumber, orderCreated.orderNumber);
       assert.equal(recoveredOrder.totalIrr, orderCreated.totalIrr);
+      assert.equal(recoveredOrder.checkoutId, checkoutAttempt.id);
+      assert.equal(recoveredOrder.lines?.[0]?.title, readyCheckout.quote.lines[0]?.title);
+      assert.equal(
+        recoveredOrder.deliveryAddress?.addressLine1,
+        checkoutAttempt.address.addressLine1,
+      );
+      const adminOrder = await ok(
+        'OrderDetailAdmin',
+        'GET',
+        '/api/v1/admin/orders/' + orderCreated.orderId,
+      );
+      assert.equal(adminOrder.deliveryAddress?.postalCode, checkoutAttempt.address.postalCode);
+      const shipmentSearch = await ok(
+        'OrderAdminPage',
+        'GET',
+        '/api/v1/admin/orders?shipmentStatus=all&shipmentQuery=' +
+          encodeURIComponent(orderCreated.orderNumber),
+      );
+      assert.deepEqual(
+        shipmentSearch.items.map((item) => item.id),
+        [orderCreated.orderId],
+      );
+      const missingShipment = await ok(
+        'OrderAdminPage',
+        'GET',
+        '/api/v1/admin/orders?shipmentStatus=all&shipmentQuery=' + randomUUID(),
+      );
+      assert.equal(missingShipment.items.length, 0);
+      // A valid customer session can recover its own order without the guest cookie.
+      // Restore the guest fixture's owner in the same transaction after the assertions.
+      const issuedCustomer = await writeTransaction(db, (tx) =>
+        createOtpChallenge(
+          tx,
+          security.key,
+          '091' + String((randomBytes(4).readUInt32BE() % 90000000) + 10000000),
+        ),
+      );
+      const verifiedCustomer = await writeTransaction(db, (tx) =>
+        verifyOtpChallenge(tx, security.key, issuedCustomer.view.challengeId, issuedCustomer.code),
+      );
+      assert.equal(verifiedCustomer.ok, true);
+      if (!verifiedCustomer.ok) throw new Error('Customer fixture was not verified');
+      const customerCookie = sessionCookie(verifiedCustomer.token, security.publicOrigin);
+      await assert.rejects(
+        readTransaction(db, (tx) =>
+          getCheckoutOrderResult(
+            tx,
+            security.key,
+            customerCookie,
+            security.publicOrigin,
+            checkoutAttempt.id,
+          ),
+        ),
+        (error: unknown) =>
+          error instanceof Error && 'code' in error && error.code === 'ResourceNotFound',
+      );
+      await writeTransaction(db, async (tx) => {
+        await sql`update commerce_order set customer_id=${verifiedCustomer.account.customerId} where id=${orderCreated.orderId}`.execute(
+          tx,
+        );
+        const own = await getCheckoutOrderResult(
+          tx,
+          security.key,
+          customerCookie,
+          security.publicOrigin,
+          checkoutAttempt.id,
+        );
+        assert.equal(own.id, orderCreated.orderId);
+        await sql`update commerce_order set customer_id=null where id=${orderCreated.orderId}`.execute(
+          tx,
+        );
+      });
       assert.equal(
         (
           await request(

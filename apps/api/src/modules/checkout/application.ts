@@ -10,6 +10,7 @@ import * as geo from '../geo/application.js';
 import * as checkoutPolicy from '../cart/policy.js';
 import { hash, opaque, same } from '../identity/crypto.js';
 import { normalizeIranMobile } from '../../foundation/locale-input.js';
+import { readSessionPrincipal } from '../customer-auth/application.js';
 
 const quoteTtlMinutes = 10;
 // Temporary bounded rollout policy: Product/Support must approve the lifetime
@@ -711,8 +712,17 @@ export async function getCheckoutOrderResult(
   attemptId: string,
 ): Promise<Schemas['CustomerAccountOrder']> {
   const token = recoveryTokenFromCookie(cookieHeader, publicOrigin);
-  if (!token) throw new DomainError('ResourceNotFound');
-  const candidate = recoveryDigest(key, token);
+  const principal = await readSessionPrincipal(tx, key, cookieHeader, publicOrigin);
+  const owned = principal
+    ? (
+        await sql<{
+          id: string;
+        }>`select id from commerce_order where checkout_attempt_id=${attemptId} and customer_id=${principal}`.execute(
+          tx,
+        )
+      ).rows.length > 0
+    : false;
+  const candidate = token ? recoveryDigest(key, token) : null;
   const active = (
     await sql<{ token_hash: Buffer }>`
       select token_hash from checkout_recovery_proof
@@ -720,7 +730,7 @@ export async function getCheckoutOrderResult(
         and expires_at > transaction_timestamp()
     `.execute(tx)
   ).rows[0];
-  if (!active || !same(Buffer.from(active.token_hash), candidate))
+  if (!owned && (!active || !candidate || !same(Buffer.from(active.token_hash), candidate)))
     throw new DomainError('ResourceNotFound');
 
   const row = (
@@ -738,8 +748,14 @@ export async function getCheckoutOrderResult(
       shipping_eta_max_days: number | null;
       shipped_at: Date | null;
       delivered_at: Date | null;
+      shipping_method_code: string | null;
+      delivery_province: string | null;
+      delivery_city: string | null;
+      delivery_address_line1: string | null;
+      delivery_address_line2: string | null;
+      delivery_postal_code: string | null;
     }>`
-      select o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
+      select o.shipping_method_code,o.delivery_province,o.delivery_city,o.delivery_address_line1,o.delivery_address_line2,o.delivery_postal_code,o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
         s.status shipment_status,o.shipping_method_name,s.tracking_code,
         o.shipping_eta_min_days,o.shipping_eta_max_days,s.shipped_at,s.delivered_at
       from checkout_attempt a
@@ -749,9 +765,41 @@ export async function getCheckoutOrderResult(
     `.execute(tx)
   ).rows[0];
   if (!row) throw new DomainError('ResourceNotFound');
+  const lines = (
+    await sql<{
+      title: string;
+      quantity: number;
+      line_total_irr: string;
+    }>`select title,quantity,line_total_irr::text from commerce_order_line where order_id=${row.id} order by position,id`.execute(
+      tx,
+    )
+  ).rows;
+  const provider =
+    (
+      await sql<{
+        provider_code: string;
+      }>`select pa.provider_code from payment_attempt pa join payment p on p.id=pa.payment_id where p.order_id=${row.id} and pa.state='captured' order by pa.attempt_no desc limit 1`.execute(
+        tx,
+      )
+    ).rows[0]?.provider_code ?? null;
   return {
     id: row.id,
     orderNumber: row.order_number,
+    lines: lines.map((line) => ({
+      title: line.title,
+      quantity: line.quantity,
+      lineTotalIrr: line.line_total_irr,
+    })),
+    paymentProvider: provider,
+    checkoutId: attemptId,
+    shippingMethodCode: row.shipping_method_code,
+    deliveryAddress: {
+      province: row.delivery_province,
+      city: row.delivery_city,
+      addressLine1: row.delivery_address_line1,
+      addressLine2: row.delivery_address_line2,
+      postalCode: row.delivery_postal_code,
+    },
     status: row.status,
     paymentStatus: row.payment_status,
     totalIrr: row.total_irr,

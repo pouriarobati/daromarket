@@ -59,7 +59,7 @@ await test(
         id,order_number,status,payment_status,fulfillment_status,subtotal_irr,total_irr
       ) values(
         ${orderId},${'LATE-' + orderId.replaceAll('-', '').slice(0, 12).toUpperCase()},
-        'cancelled','unpaid','cancelled',100000,100000
+        'pending','unpaid','unfulfilled',100000,100000
       )
     `.execute(db);
     await sql`
@@ -74,18 +74,36 @@ await test(
       insert into inventory_reservation(
         id,checkout_attempt_id,order_id,state,expires_at,created_at
       ) values(
-        ${reservationId},${checkoutId},${orderId},'expired',
-        now()-interval '1 minute',now()-interval '2 minutes'
+        ${reservationId},${checkoutId},${orderId},'held',
+        now()+interval '1 minute',now()-interval '2 minutes'
       )
     `.execute(db);
     await sql`update commerce_order set reservation_id=${reservationId} where id=${orderId}`.execute(
       db,
     );
 
+    await assert.rejects(
+      writeTransaction(db, async (tx) => {
+        await sql`update commerce_order set status='cancelled' where id=${orderId}`.execute(tx);
+        await createAttempt(tx, orderId, 'test_provider', 'cancelled-' + randomUUID());
+      }),
+      (error: unknown) => error instanceof Error && 'code' in error && error.code === 'Conflict',
+    );
+
     const attempt = await writeTransaction(db, (tx) =>
       createAttempt(tx, orderId, 'test_provider', 'late-capture-' + randomUUID()),
     );
     paymentId = attempt.paymentId;
+    // The attempt starts while the order is payable; cancellation/expiry happens
+    // before the provider's delayed capture arrives.
+    await writeTransaction(db, async (tx) => {
+      await sql`update commerce_order set status='cancelled',fulfillment_status='cancelled' where id=${orderId}`.execute(
+        tx,
+      );
+      await sql`update inventory_reservation set state='expired',expires_at=now()-interval '1 minute' where id=${reservationId}`.execute(
+        tx,
+      );
+    });
 
     const captured = await writeTransaction(db, (tx) =>
       applyProviderEvent(tx, {

@@ -1,5 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
+
+/** Owner-controlled correlated filter used by the paginated Order read. */
+export function shipmentOrderFilter(query: string, status: string) {
+  return sql`exists (select 1 from shipment shipment_filter
+    where shipment_filter.order_id=commerce_order.id
+      and (${status}='all' or ${status}='' or shipment_filter.status=${status})
+      and (${query}='' or commerce_order.order_number ilike '%' || ${query} || '%'
+        or coalesce(shipment_filter.tracking_code,'') ilike '%' || ${query} || '%'
+        or coalesce(shipment_filter.provider_order_id,'') ilike '%' || ${query} || '%'))`;
+}
 import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { audit, type Schemas } from '../../foundation/records.js';
 import type { Actor, TransactionContext } from '../../foundation/transaction.js';

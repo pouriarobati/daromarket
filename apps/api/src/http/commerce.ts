@@ -4,7 +4,7 @@ import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
 import { DomainError, requireVersion } from '../foundation/domain-error.js';
 import { appendEvent, audit, type Schemas } from '../foundation/records.js';
-import { idempotent } from '../foundation/idempotency.js';
+import { canonicalJson, idempotent } from '../foundation/idempotency.js';
 import { cursorCodec } from '../foundation/cursor.js';
 import {
   readTransaction,
@@ -602,7 +602,18 @@ export function registerCommerce(
         const status = typeof query['status'] === 'string' ? query['status'] : '';
         const codec = cursorCodec(
           security.key,
-          context.principalId + ':admin.order.list:' + q + ':' + status + ':' + limit,
+          context.principalId +
+            ':admin.order.list:' +
+            q +
+            ':' +
+            status +
+            ':' +
+            limit +
+            ':' +
+            canonicalJson({
+              shipmentQuery: query['shipmentQuery'] ?? null,
+              shipmentStatus: query['shipmentStatus'] ?? null,
+            }),
         );
         const listed = await order.listOrders(tx, query, codec.decode(query['cursor']));
         return {

@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { LegacyArticle } from './LegacyArticle.tsx';
 
 type Detail = components['schemas']['PublicArticleDetail'];
 type Block = components['schemas']['ArticleBlock'];
@@ -106,11 +107,7 @@ export function ArticlePage({ detail }: { detail: Detail }) {
 
           <div className="article-content">
             {detail.legacyHtml ? (
-              <div
-                className="article-legacy-html"
-                // The migration stores only allowlist-sanitized WordPress HTML here.
-                dangerouslySetInnerHTML={{ __html: detail.legacyHtml }}
-              />
+              <LegacyArticle html={detail.legacyHtml} />
             ) : (
               detail.blocks.map((block, index) => (
                 <BlockView key={index} block={block} index={index} />

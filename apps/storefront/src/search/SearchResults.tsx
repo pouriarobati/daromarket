@@ -240,18 +240,22 @@ export function SearchResults({
               <button type="submit">جستجوی مجدد</button>
             </div>
           </form>
-          <a
-            href={href({
-              brandId: '',
-              categoryId: '',
-              minPriceToman: '',
-              maxPriceToman: '',
-              inStockOnly: false,
-              sort: '',
-            })}
-          >
-            حذف همه فیلترها
-          </a>
+          {activeFilterCount > 0 ? (
+            <a
+              href={href({
+                brandId: '',
+                categoryId: '',
+                minPriceToman: '',
+                maxPriceToman: '',
+                inStockOnly: false,
+                sort: '',
+              })}
+            >
+              حذف همه فیلترها
+            </a>
+          ) : (
+            <a href="/search">مشاهده همه محصولات</a>
+          )}
         </section>
       )}
 

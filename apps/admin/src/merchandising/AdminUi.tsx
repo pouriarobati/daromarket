@@ -332,6 +332,14 @@ export function AsyncActionButton({
 }
 
 const statusLabels: Record<string, string> = {
+  captured: 'پرداخت قطعی',
+  redirect_pending: 'در انتظار بازگشت از درگاه',
+  created: 'ایجادشده',
+  retired: 'متوقف‌شده',
+  expired: 'پایان‌یافته',
+  scheduled: 'زمان‌بندی‌شده',
+  registered: 'ثبت‌شده در سرویس ارسال',
+  not_required: 'بدون نیاز به ثبت بیرونی',
   active: 'فعال',
   inactive: 'غیرفعال',
   draft: 'پیش‌نویس',

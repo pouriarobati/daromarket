@@ -304,6 +304,25 @@ export async function authenticateSession(
   return accountView(row);
 }
 
+/** Read-only authorization for checkout result/payment reads; never trusts a supplied customer id. */
+export async function readSessionPrincipal(
+  tx: TransactionContext,
+  key: Buffer,
+  cookie: string,
+  publicOrigin: string,
+): Promise<string | null> {
+  const token = sessionTokenFromCookie(cookie, publicOrigin);
+  if (!token) return null;
+  const tokenHash = hash(key, 'customer-session-v1', token);
+  const result = await sql<{ principal_id: string }>`select s.principal_id from customer_session s
+    join customer_profile p on p.principal_id=s.principal_id
+    join identity_principal ip on ip.id=s.principal_id
+    where s.token_hash=${tokenHash} and s.revoked_at is null
+      and s.absolute_expires_at>transaction_timestamp() and s.idle_expires_at>transaction_timestamp()
+      and p.status='active' and ip.status='active'`.execute(tx);
+  return result.rows[0]?.principal_id ?? null;
+}
+
 export async function logoutSession(
   tx: TransactionContext,
   key: Buffer,
@@ -410,6 +429,8 @@ export async function updateAccount(
 }
 
 type AddressRow = {
+  province_id: string | null;
+  city_id: string | null;
   id: string;
   version: string;
   label: string | null;
@@ -448,6 +469,8 @@ function addressView(row: AddressRow): Schemas['CustomerAddressView'] {
     label: row.label,
     recipientName: row.recipient_name,
     recipientPhone: row.recipient_phone,
+    provinceId: row.province_id,
+    cityId: row.city_id,
     province: row.province,
     city: row.city,
     addressLine1: row.address_line1,
@@ -462,7 +485,7 @@ function addressView(row: AddressRow): Schemas['CustomerAddressView'] {
 export async function listAddresses(tx: TransactionContext, customerId: string) {
   const rows = (
     await sql<AddressRow>`
-      select id,version::text,label,recipient_name,recipient_phone,province,city,
+      select id,version::text,label,recipient_name,recipient_phone,province,city,province_id,city_id,
         address_line1,address_line2,postal_code,latitude,longitude,is_default
       from customer_address
       where customer_id=${customerId} and archived_at is null
@@ -495,7 +518,7 @@ export async function createAddress(
         ${input.addressLine2?.trim() || null},${input.postalCode?.trim() || null},
         ${coordinates.latitude},${coordinates.longitude},${input.isDefault}
       )
-      returning id,version::text,label,recipient_name,recipient_phone,province,city,
+      returning id,version::text,label,recipient_name,recipient_phone,province,city,province_id,city_id,
         address_line1,address_line2,postal_code,latitude,longitude,is_default
     `.execute(tx)
   ).rows[0]!;
@@ -535,7 +558,7 @@ export async function updateAddress(
         postal_code=${input.postalCode?.trim() || null},latitude=${coordinates.latitude},
         longitude=${coordinates.longitude},is_default=${input.isDefault},version=version+1,updated_at=now()
       where id=${id}
-      returning id,version::text,label,recipient_name,recipient_phone,province,city,
+      returning id,version::text,label,recipient_name,recipient_phone,province,city,province_id,city_id,
         address_line1,address_line2,postal_code,latitude,longitude,is_default
     `.execute(tx)
   ).rows[0]!;
@@ -602,6 +625,8 @@ export async function accountOrders(
   const rows = (
     await sql<{
       id: string;
+      checkout_attempt_id: string | null;
+      shipping_method_code: string | null;
       order_number: string;
       status: Schemas['CustomerAccountOrder']['status'];
       payment_status: Schemas['CustomerAccountOrder']['paymentStatus'];
@@ -615,7 +640,7 @@ export async function accountOrders(
       shipped_at: Date | null;
       delivered_at: Date | null;
     }>`
-      select o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
+      select o.checkout_attempt_id,o.shipping_method_code,o.id,o.order_number,o.status,o.payment_status,o.total_irr::text,o.created_at,
         s.status shipment_status,o.shipping_method_name,s.tracking_code,
         o.shipping_eta_min_days,o.shipping_eta_max_days,s.shipped_at,s.delivered_at
       from commerce_order o
@@ -627,6 +652,8 @@ export async function accountOrders(
   return {
     items: rows.map((row) => ({
       id: row.id,
+      checkoutId: row.checkout_attempt_id,
+      shippingMethodCode: row.shipping_method_code,
       orderNumber: row.order_number,
       status: row.status,
       paymentStatus: row.payment_status,

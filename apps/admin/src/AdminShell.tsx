@@ -356,6 +356,16 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
         پرش به محتوای اصلی
       </a>
       <aside ref={sidebarRef} id="admin-sidebar" className="admin-sidebar" aria-label="راهبری پنل">
+        {open && (
+          <button
+            type="button"
+            className="admin-menu-close"
+            onClick={() => setOpen(false)}
+            aria-label="بستن منوی مدیریت"
+          >
+            بستن منو ×
+          </button>
+        )}
         <div className="admin-brand">
           <img
             className="admin-brand__approved-logo"

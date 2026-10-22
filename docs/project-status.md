@@ -4,6 +4,8 @@ Updated: 2026-10-22.
 
 ## Current Phase
 
+UI/UX audit remediation (2026-10-22): the supplied 34-finding report is reconciled with Storefront, customer account/checkout, receipt authorization, Admin order/shipping workflows and responsive presentation. Local pinned Windows `pnpm check` passes, including the new built-Storefront audit browser gate; Fastify 5.12.6 closes the audit advisory discovered during validation. Approved product content, banner wording and merchandising/reference data remain explicit source requirements. See [implementation, dispositions and validation](implementation/ui-ux-audit-remediation-2026-10-22.md). Production launch gates and human visual acceptance remain separate.
+
 Phase A follow-up (2026-10-22): CI moved to `robatec/daromarket` (primary; `pouriarobati/daromarket` kept as mirror), eight defects fixed with failing-first tests (Storefront standalone assets, Tapin batch/labeling, Admin Persian-digit inputs, promotion validation messages, reorder accessibility and dead end-arrows), new API integration/Admin browser coverage, Admin entry bundle back to 423 KiB, and dependency updates. Foundation and Security pass on `6f0ed73`. Open: intermittent checkout lost-response E2E failure, stale Admin visual baselines, unregistered standby runner. See [follow-up record](implementation/phase-a-followup-2026-10-22.md). Launch gates are unchanged.
 
 Phase A closeout recheck found a fresh-CI shipping fixture failure; the scoped correction and release evidence are tracked in [closeout](implementation/phase-a-closeout-2026-10-21.md). Phase B1 is gated on confirmed successful publication/CI.

@@ -135,6 +135,10 @@ async function main() {
     await runNode(['--test', ...(await runnerFiles(root, 'admin-browser'))]);
     return;
   }
+  if (task === 'test:ux:audit') {
+    await runNode(['scripts/foundation/test-ui-ux-audit.mjs']);
+    return;
+  }
   if (task === 'test:e2e') {
     await runNode(['scripts/foundation/e2e.mjs', ...process.argv.slice(3)]);
     return;
@@ -226,6 +230,7 @@ async function main() {
       'build',
       'test:e2e',
       'test:admin:browser',
+      'test:ux:audit',
       'accessibility:check',
       'format:check',
       'audit',

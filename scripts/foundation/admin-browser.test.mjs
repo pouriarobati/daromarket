@@ -66,6 +66,49 @@ await test('Admin record ownership under delayed requests', async (t) => {
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       );
     }
+    await t.test(
+      'order note survives the async form boundary and appears after refresh',
+      async () => {
+        const page = await open();
+        try {
+          await settle(page, 'orders', 'A');
+          await page.locator('textarea[name="body"]').fill('Synthetic operational note');
+          await page.getByRole('button', { name: 'ثبت یادداشت', exact: true }).click();
+          await page.waitForFunction(
+            () =>
+              window.reliability.calls.filter((call) => call.op === 'admin.order.get').length === 2,
+          );
+          await settle(page, 'orders', 'A');
+          await expect(
+            page.getByRole('status').filter({ hasText: 'یادداشت ثبت شد.' }),
+          ).toBeVisible();
+          await expect(page.locator('.timeline-list')).toContainText([
+            'Synthetic operational note',
+          ]);
+          await expect(page.locator('textarea[name="body"]')).toHaveValue('');
+        } finally {
+          await page.close();
+        }
+      },
+    );
+    await t.test(
+      'order note permission failure remains beside the form and preserves the draft',
+      async () => {
+        const page = await open('note-denied');
+        try {
+          await page.waitForFunction(() =>
+            window.reliability.calls.some((call) => call.op === 'admin.order.get'),
+          );
+          await settle(page, 'orders', 'A');
+          await page.locator('textarea[name="body"]').fill('Unsubmitted draft');
+          await page.getByRole('button', { name: 'ثبت یادداشت', exact: true }).click();
+          await expect(page.getByRole('status').filter({ hasText: 'اجازه' })).toBeVisible();
+          await expect(page.locator('textarea[name="body"]')).toHaveValue('Unsubmitted draft');
+        } finally {
+          await page.close();
+        }
+      },
+    );
     for (const mode of ['csrf-failure', 'session-failure']) {
       await t.test(mode + ': recoverable error has bounded explicit retry', async () => {
         const page = await open(mode);

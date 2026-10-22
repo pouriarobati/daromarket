@@ -6,6 +6,7 @@ import { api } from '../../src/api.ts';
 import { CommerceError } from '@daromarket/api-client';
 const pending = new Map();
 const calls = [];
+const orderNotes = new Map();
 const detailOps = new Set([
   'admin.order.get',
   'admin.product.get',
@@ -28,7 +29,7 @@ function detail(op, id) {
       shippingIrr: '0',
       totalIrr: '10000',
       lines: [],
-      notes: [],
+      notes: orderNotes.get(id) ?? [],
       history: [],
     };
   if (op === 'admin.payment.get')
@@ -154,6 +155,12 @@ const session = {
 api.call = async (op, options = {}) => {
   const id = options.params?.id;
   calls.push({ op, id, version: options.version, body: options.body });
+  if (op === 'admin.order.note') {
+    if (mode === 'note-denied') throw new CommerceError(403, 'PermissionDenied', 'test');
+    const note = { id: 'note-1', body: options.body.body, createdAt: at };
+    orderNotes.set(id, [...(orderNotes.get(id) ?? []), note]);
+    return note;
+  }
   if (op === 'admin.identity.session') {
     if (sessionFails) throw new Error('Injected session network failure');
     if (signedOut) throw new CommerceError(401, 'AuthenticationRequired', 'test');

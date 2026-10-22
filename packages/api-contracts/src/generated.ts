@@ -5427,6 +5427,14 @@ export interface components {
             history: components["schemas"]["OrderHistoryAdmin"][];
             notes: components["schemas"]["OrderNoteAdmin"][];
             taxIrr: string;
+            deliveryAddress?: {
+                province: string | null;
+                city: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                postalCode: string | null;
+            };
+            shippingMethodCode?: string | null;
         };
         OrderAdminPage: {
             items: components["schemas"]["OrderAdmin"][];
@@ -5813,6 +5821,8 @@ export interface components {
             isDefault: boolean;
             latitude: number | null;
             longitude: number | null;
+            provinceId?: string | null;
+            cityId?: string | null;
         };
         CustomerAddressPage: {
             items: components["schemas"]["CustomerAddressView"][];
@@ -5835,6 +5845,22 @@ export interface components {
             shippingEtaMaxDays: number | null;
             shippedAt: string | null;
             deliveredAt: string | null;
+            /** Format: uuid */
+            checkoutId?: string | null;
+            deliveryAddress?: {
+                province: string | null;
+                city: string | null;
+                addressLine1: string | null;
+                addressLine2: string | null;
+                postalCode: string | null;
+            };
+            shippingMethodCode?: string | null;
+            lines?: {
+                title: string;
+                quantity: number;
+                lineTotalIrr: string;
+            }[];
+            paymentProvider?: string | null;
         };
         CustomerAccountOrderPage: {
             items: components["schemas"]["CustomerAccountOrder"][];
@@ -21996,6 +22022,8 @@ export interface operations {
                 status?: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
                 limit?: number;
                 cursor?: string;
+                shipmentQuery?: string;
+                shipmentStatus?: "all" | "pending" | "ready" | "shipped" | "delivered" | "failed" | "cancelled";
             };
             header?: never;
             path?: never;

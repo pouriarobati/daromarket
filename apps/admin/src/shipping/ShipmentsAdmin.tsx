@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { StatusBadge } from '../merchandising/AdminUi.js';
+import { StatusBadge, statusLabel } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
 type Item = { order: S['OrderAdmin']; shipment: S['ShipmentView'] };
@@ -12,18 +12,29 @@ export function ShipmentsAdmin() {
   const [items, setItems] = useState<Item[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
+  const [applied, setApplied] = useState<{ search: string; filter: Filter }>({
+    search: '',
+    filter: 'all',
+  });
   const [cursor, setCursor] = useState<string | undefined>();
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [history, setHistory] = useState<(string | undefined)[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const requestSequence = useRef(0);
 
-  async function load(pageCursor?: string) {
+  async function load(pageCursor?: string, selection = applied) {
+    const sequence = ++requestSequence.current;
     setLoading(true);
     setError('');
     try {
       const page = await api.call('admin.order.list', {
-        query: { limit: 25, ...(pageCursor ? { cursor: pageCursor } : {}) },
+        query: {
+          limit: 25,
+          shipmentStatus: selection.filter,
+          shipmentQuery: selection.search.trim(),
+          ...(pageCursor ? { cursor: pageCursor } : {}),
+        },
       });
       const found = await Promise.all(
         page.items.map(async (order) => {
@@ -37,28 +48,26 @@ export function ShipmentsAdmin() {
           }
         }),
       );
+      if (sequence !== requestSequence.current) return;
       setItems(found.filter((row): row is Item => row !== null));
       setNextCursor(page.pageInfo.nextCursor);
       setCursor(pageCursor);
     } catch {
+      if (sequence !== requestSequence.current) return;
       setError('دریافت ارسال‌ها انجام نشد. مجوز دسترسی و اتصال سرور را بررسی کنید.');
     } finally {
-      setLoading(false);
+      if (sequence === requestSequence.current) setLoading(false);
     }
   }
 
   useEffect(() => {
     void load();
+    return () => {
+      requestSequence.current++;
+    };
   }, []);
 
-  const displayed = items.filter(
-    ({ order, shipment }) =>
-      (filter === 'all' || shipment.status === filter) &&
-      (!search.trim() ||
-        [order.orderNumber, shipment.trackingCode ?? '', shipment.providerOrderId ?? ''].some(
-          (value) => value.toLowerCase().includes(search.trim().toLowerCase()),
-        )),
-  );
+  const displayed = items;
 
   return (
     <div className="shipping-admin">
@@ -77,13 +86,21 @@ export function ShipmentsAdmin() {
         </button>
       </div>
       <p>
-        این فهرست در نسخه اولیه، مرسوله‌های سفارش‌های صفحه جاری را نمایش می‌دهد. جستجو و فیلتر
-        سراسری در API اختصاصی تکمیل خواهد شد.
+        جستجو در همه مرسوله‌ها بر اساس شماره سفارش، کد رهگیری یا شناسه سرویس ارسال انجام می‌شود.
       </p>
       <div className="admin-card">
-        <div className="admin-toolbar">
+        <form
+          className="admin-toolbar"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setHistory([]);
+            const selection = { search, filter };
+            setApplied(selection);
+            void load(undefined, selection);
+          }}
+        >
           <input
-            aria-label="جستجو در صفحه جاری"
+            aria-label="جستجو در همه مرسوله‌ها"
             placeholder="شماره سفارش یا کد رهگیری"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -97,12 +114,15 @@ export function ShipmentsAdmin() {
             {(['pending', 'ready', 'shipped', 'delivered', 'failed', 'cancelled'] as const).map(
               (value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {statusLabel(value)}
                 </option>
               ),
             )}
           </select>
-        </div>
+          <button type="submit" disabled={loading}>
+            جستجو
+          </button>
+        </form>
         {error && <p role="alert">{error}</p>}
         {loading && <p role="status">در حال دریافت ارسال‌ها…</p>}
         <div className="data-table-wrap">
@@ -126,7 +146,7 @@ export function ShipmentsAdmin() {
                   <td>
                     <StatusBadge status={shipment.status} />
                   </td>
-                  <td>{shipment.registrationState}</td>
+                  <td>{statusLabel(shipment.registrationState)}</td>
                   <td>
                     <bdi dir="ltr">{shipment.trackingCode || 'صادر نشده'}</bdi>
                   </td>

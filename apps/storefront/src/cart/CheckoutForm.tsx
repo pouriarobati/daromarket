@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { validateForm, validMobile } from '../ui/form-validation.ts';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
 import { readCart, StorefrontCommerceError } from './client.ts';
@@ -63,6 +64,32 @@ export function CheckoutForm() {
   const [cart, setCart] = useState<S['CartView']>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [account, setAccount] = useState<S['CustomerAccountView']>();
+  const [addresses, setAddresses] = useState<S['CustomerAddressView'][]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
+  const startKey = useRef<{ request: string; key: string } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.all([
+      fetch('/api/account/session/', { cache: 'no-store', signal: controller.signal }),
+      fetch('/api/account/addresses/', { cache: 'no-store', signal: controller.signal }),
+    ])
+      .then(async ([session, saved]) => {
+        if (session.ok && saved.ok) {
+          const [profile, page] = await Promise.all([
+            session.json() as Promise<S['CustomerAccountView']>,
+            saved.json() as Promise<S['CustomerAddressPage']>,
+          ]);
+          if (!controller.signal.aborted) {
+            setAccount(profile);
+            setAddresses(page.items);
+          }
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(
     null,
   );
@@ -118,7 +145,23 @@ export function CheckoutForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    const invalid = validateForm(event.currentTarget);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    if (!validMobile(formText(new FormData(event.currentTarget), 'phone'))) {
+      setError('شماره موبایل معتبر وارد کنید؛ مانند ۰۹۱۲۱۲۳۴۵۶۷.');
+      event.currentTarget.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
+      return;
+    }
     if (!cart || cart.items.length === 0 || cart.issues.length || belowMinimum) return;
+    const location = new FormData(event.currentTarget);
+    if (!formText(location, 'provinceId') || !formText(location, 'cityId')) {
+      setError('لطفاً پس از دریافت فهرست، استان و شهر تحویل را انتخاب کنید.');
+      return;
+    }
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
@@ -135,15 +178,18 @@ export function CheckoutForm() {
       latitude: coordinates?.latitude ?? null,
       longitude: coordinates?.longitude ?? null,
     };
+    const request = JSON.stringify(body);
+    if (startKey.current?.request !== request)
+      startKey.current = { request, key: crypto.randomUUID() + crypto.randomUUID() };
     try {
       const response = await fetch('/api/checkout/', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'if-match': '"v' + cart.version + '"',
-          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+          'idempotency-key': startKey.current.key,
         },
-        body: JSON.stringify(body),
+        body: request,
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) {
@@ -229,6 +275,7 @@ export function CheckoutForm() {
     <form
       className="checkout-form"
       aria-labelledby="checkout-heading"
+      noValidate
       onSubmit={(event) => void submit(event)}
       aria-busy={busy}
     >
@@ -253,7 +300,30 @@ export function CheckoutForm() {
         </Alert>
       )}
 
-      <div className="checkout-form__workspace">
+      {account && (
+        <label>
+          اطلاعات ذخیره‌شده
+          <select
+            value={selectedAddressId}
+            disabled={busy}
+            onChange={(event) => {
+              setSelectedAddressId(event.target.value);
+              setCoordinates(null);
+              setLocationState('idle');
+            }}
+          >
+            <option value="">ورود نشانی جدید</option>
+            {addresses.map((address) => (
+              <option key={address.id} value={address.id}>
+                {address.label || address.city}
+                {address.isDefault ? ' — پیش‌فرض' : ''}
+              </option>
+            ))}
+            <option value="profile">استفاده از مشخصات حساب و نشانی جدید</option>
+          </select>
+        </label>
+      )}
+      <div className="checkout-form__workspace" key={selectedAddressId}>
         <div className="checkout-form__sections">
           <fieldset disabled={busy || cart.issues.length > 0 || belowMinimum}>
             <legend>
@@ -265,12 +335,25 @@ export function CheckoutForm() {
             <div className="checkout-form__grid">
               <label>
                 نام و نام خانوادگی
-                <input name="guestName" required maxLength={200} autoComplete="name" />
+                <input
+                  name="guestName"
+                  defaultValue={
+                    selectedAddress?.recipientName ??
+                    (selectedAddressId === 'profile' ? (account?.displayName ?? '') : '')
+                  }
+                  required
+                  maxLength={200}
+                  autoComplete="name"
+                />
               </label>
               <label>
                 شماره موبایل
                 <input
                   name="phone"
+                  defaultValue={
+                    selectedAddress?.recipientPhone ??
+                    (selectedAddressId === 'profile' ? (account?.phone ?? '') : '')
+                  }
                   required
                   inputMode="tel"
                   maxLength={32}
@@ -280,7 +363,13 @@ export function CheckoutForm() {
               </label>
               <label className="checkout-form__full">
                 ایمیل (اختیاری)
-                <input name="email" type="email" maxLength={320} autoComplete="email" />
+                <input
+                  name="email"
+                  defaultValue={selectedAddressId ? (account?.email ?? '') : ''}
+                  type="email"
+                  maxLength={320}
+                  autoComplete="email"
+                />
               </label>
             </div>
           </fieldset>
@@ -293,19 +382,34 @@ export function CheckoutForm() {
               روش‌های ارسال متناسب با این آدرس در مرحله بعد نمایش داده می‌شوند.
             </p>
             <div className="checkout-form__grid">
-              <GeoLocationFields disabled={busy || cart.issues.length > 0 || belowMinimum} />
+              <GeoLocationFields
+                initialProvinceId={selectedAddress?.provinceId ?? ''}
+                initialCityId={selectedAddress?.cityId ?? ''}
+                disabled={busy || cart.issues.length > 0 || belowMinimum}
+              />
               <label className="checkout-form__full">
                 آدرس
-                <textarea name="addressLine1" required maxLength={500} rows={3} />
+                <textarea
+                  name="addressLine1"
+                  defaultValue={selectedAddress?.addressLine1 ?? ''}
+                  required
+                  maxLength={500}
+                  rows={3}
+                />
               </label>
               <label>
                 ادامه آدرس (اختیاری)
-                <input name="addressLine2" maxLength={500} />
+                <input
+                  name="addressLine2"
+                  defaultValue={selectedAddress?.addressLine2 ?? ''}
+                  maxLength={500}
+                />
               </label>
               <label>
                 کد پستی
                 <input
                   name="postalCode"
+                  defaultValue={selectedAddress?.postalCode ?? ''}
                   required
                   minLength={10}
                   maxLength={10}

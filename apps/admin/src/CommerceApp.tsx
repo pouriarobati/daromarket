@@ -643,7 +643,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               <div className="editor-section__heading">
                 <div>
                   <h2>فروش و موجودی</h2>
-                  <p>قیمت به تومان وارد می‌شود؛ Money authority در Backend همچنان ریال است.</p>
+                  <p>قیمت را به تومان وارد کنید.</p>
                 </div>
                 <span className="product-form-step">۲</span>
               </div>
@@ -1374,7 +1374,13 @@ function Catalog({
           <h1>
             {section === 'products' ? 'محصولات' : section === 'brands' ? 'برندها' : 'کتگوری‌ها'}
           </h1>
-          <p>مدیریت محصول، وضعیت فعال/غیرفعال، SKU، قیمت و موجودی فروشگاه.</p>
+          <p>
+            {section === 'brands'
+              ? 'مدیریت نام، نشان و صفحه برندهای فروشگاه.'
+              : section === 'categories'
+                ? 'مدیریت دسته‌بندی‌ها و ساختار مرور محصولات.'
+                : 'مدیریت محصول، قیمت، موجودی و وضعیت فروش.'}
+          </p>
         </div>
       </div>
       {error && <p role="alert">{error}</p>}
@@ -1440,134 +1446,143 @@ function Catalog({
           </div>
         )}
         {section === 'products' && products.length > 0 && can('catalog.product.update') && (
-          <div className="bulk-toolbar">
-            <div>
-              <b>عملیات گروهی</b>
-              <small>{Object.keys(selectedProducts).length} محصول انتخاب شده</small>
-            </div>
-            <select
-              value={bulkAction}
-              disabled={bulkBusy}
-              onChange={(event) =>
-                setBulkAction(
-                  event.target.value as
-                    'activate' | 'deactivate' | 'set_brand' | 'set_categories' | 'set_sale_channel',
-                )
-              }
-            >
-              <option value="activate">فعال‌سازی</option>
-              <option value="deactivate">غیرفعال‌سازی</option>
-              <option value="set_brand">تغییر برند</option>
-              <option value="set_categories">تغییر کتگوری‌ها</option>
-              <option value="set_sale_channel">تغییر کانال فروش</option>
-            </select>
-            {bulkAction === 'set_brand' && (
+          <details className="bulk-tools">
+            <summary>عملیات گروهی محصولات</summary>
+            <div className="bulk-toolbar">
+              <div>
+                <b>عملیات گروهی</b>
+                <small>{Object.keys(selectedProducts).length} محصول انتخاب شده</small>
+              </div>
               <select
-                value={bulkBrandId}
-                disabled={bulkBusy}
-                onChange={(event) => setBulkBrandId(event.target.value)}
-              >
-                <option value="">بدون برند</option>
-                {brands
-                  .filter((brand) => brand.status === 'active')
-                  .map((brand) => (
-                    <option key={brand.id} value={brand.id}>
-                      {brand.name}
-                    </option>
-                  ))}
-              </select>
-            )}
-            {bulkAction === 'set_sale_channel' && (
-              <select
-                value={bulkSaleChannelMode}
+                value={bulkAction}
                 disabled={bulkBusy}
                 onChange={(event) =>
-                  setBulkSaleChannelMode(event.target.value as S['SaleChannelMode'])
-                }
-              >
-                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
-                <option value="in_store_only">فقط خرید حضوری</option>
-                <option value="inherit_from_category">پیروی از کتگوری اصلی</option>
-              </select>
-            )}
-            {bulkAction === 'set_categories' && (
-              <select
-                multiple
-                value={bulkCategoryIds}
-                disabled={bulkBusy}
-                onChange={(event) =>
-                  setBulkCategoryIds(
-                    Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                  setBulkAction(
+                    event.target.value as
+                      | 'activate'
+                      | 'deactivate'
+                      | 'set_brand'
+                      | 'set_categories'
+                      | 'set_sale_channel',
                   )
                 }
               >
-                {categories
-                  .filter((category) => category.status === 'active')
-                  .map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
+                <option value="activate">فعال‌سازی</option>
+                <option value="deactivate">غیرفعال‌سازی</option>
+                <option value="set_brand">تغییر برند</option>
+                <option value="set_categories">تغییر کتگوری‌ها</option>
+                <option value="set_sale_channel">تغییر کانال فروش</option>
               </select>
-            )}
-            {Object.keys(selectedProducts).length > 0 && (
+              {bulkAction === 'set_brand' && (
+                <select
+                  value={bulkBrandId}
+                  disabled={bulkBusy}
+                  onChange={(event) => setBulkBrandId(event.target.value)}
+                >
+                  <option value="">بدون برند</option>
+                  {brands
+                    .filter((brand) => brand.status === 'active')
+                    .map((brand) => (
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+              {bulkAction === 'set_sale_channel' && (
+                <select
+                  value={bulkSaleChannelMode}
+                  disabled={bulkBusy}
+                  onChange={(event) =>
+                    setBulkSaleChannelMode(event.target.value as S['SaleChannelMode'])
+                  }
+                >
+                  <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                  <option value="in_store_only">فقط خرید حضوری</option>
+                  <option value="inherit_from_category">پیروی از کتگوری اصلی</option>
+                </select>
+              )}
+              {bulkAction === 'set_categories' && (
+                <select
+                  multiple
+                  value={bulkCategoryIds}
+                  disabled={bulkBusy}
+                  onChange={(event) =>
+                    setBulkCategoryIds(
+                      Array.from(event.currentTarget.selectedOptions, (option) => option.value),
+                    )
+                  }
+                >
+                  {categories
+                    .filter((category) => category.status === 'active')
+                    .map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                </select>
+              )}
+              {Object.keys(selectedProducts).length > 0 && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={bulkBusy}
+                  onClick={() => setSelectedProducts({})}
+                >
+                  لغو انتخاب
+                </button>
+              )}
               <button
                 type="button"
-                className="button"
-                disabled={bulkBusy}
-                onClick={() => setSelectedProducts({})}
+                className="button button--primary"
+                disabled={
+                  bulkBusy ||
+                  Object.keys(selectedProducts).length === 0 ||
+                  !can('catalog.product.update')
+                }
+                onClick={() => {
+                  const items = Object.entries(selectedProducts).map(([id, version]) => ({
+                    id,
+                    version,
+                  }));
+                  setBulkBusy(true);
+                  setBulkMessage('');
+                  void api
+                    .call('admin.product.bulk', {
+                      body: {
+                        items,
+                        action: bulkAction,
+                        reason: 'Bulk catalog operation from Admin',
+                        ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
+                        ...(bulkAction === 'set_categories'
+                          ? { categoryIds: bulkCategoryIds }
+                          : {}),
+                        ...(bulkAction === 'set_sale_channel'
+                          ? { saleChannelMode: bulkSaleChannelMode }
+                          : {}),
+                      },
+                    })
+                    .then((result) => {
+                      const updated = new Map(result.items.map((item) => [item.id, item]));
+                      setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
+                      setSelectedProducts({});
+                      setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
+                    })
+                    .catch((failure) =>
+                      setBulkMessage(
+                        failure instanceof CommerceError
+                          ? errorText(failure)
+                          : 'عملیات گروهی انجام نشد.',
+                      ),
+                    )
+                    .finally(() => setBulkBusy(false));
+                }}
               >
-                لغو انتخاب
+                {bulkBusy ? 'در حال اعمال…' : 'اعمال به انتخاب‌شده‌ها'}
               </button>
-            )}
-            <button
-              type="button"
-              className="button button--primary"
-              disabled={
-                bulkBusy ||
-                Object.keys(selectedProducts).length === 0 ||
-                !can('catalog.product.update')
-              }
-              onClick={() => {
-                const items = Object.entries(selectedProducts).map(([id, version]) => ({
-                  id,
-                  version,
-                }));
-                setBulkBusy(true);
-                setBulkMessage('');
-                void api
-                  .call('admin.product.bulk', {
-                    body: {
-                      items,
-                      action: bulkAction,
-                      reason: 'Bulk catalog operation from Admin',
-                      ...(bulkAction === 'set_brand' ? { brandId: bulkBrandId || null } : {}),
-                      ...(bulkAction === 'set_categories' ? { categoryIds: bulkCategoryIds } : {}),
-                      ...(bulkAction === 'set_sale_channel'
-                        ? { saleChannelMode: bulkSaleChannelMode }
-                        : {}),
-                    },
-                  })
-                  .then((result) => {
-                    const updated = new Map(result.items.map((item) => [item.id, item]));
-                    setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
-                    setSelectedProducts({});
-                    setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
-                  })
-                  .catch((failure) =>
-                    setBulkMessage(
-                      failure instanceof CommerceError
-                        ? errorText(failure)
-                        : 'عملیات گروهی انجام نشد.',
-                    ),
-                  )
-                  .finally(() => setBulkBusy(false));
-              }}
-            >
-              {bulkBusy ? 'در حال اعمال…' : 'اعمال به انتخاب‌شده‌ها'}
-            </button>
-            {bulkMessage && <span role="status">{bulkMessage}</span>}
-          </div>
+              {bulkMessage && <span role="status">{bulkMessage}</span>}
+            </div>
+          </details>
         )}
         {products.length ? (
           <div className="data-table-wrap catalog-products__table-wrap">

@@ -227,6 +227,11 @@ export async function listOrders(
         or coalesce(customer_email,'') ilike '%' || ${q} || '%')
         and (${status}='' or status=${status})
         ${
+          typeof query['shipmentStatus'] === 'string' || typeof query['shipmentQuery'] === 'string'
+            ? sql`and ${shipping.shipmentOrderFilter(typeof query['shipmentQuery'] === 'string' ? query['shipmentQuery'].trim() : '', typeof query['shipmentStatus'] === 'string' ? query['shipmentStatus'] : 'all')}`
+            : sql``
+        }
+        ${
           position
             ? sql`and (created_at,id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
             : sql``
@@ -250,8 +255,17 @@ export async function getOrder(
   id: string,
 ): Promise<Schemas['OrderDetailAdmin']> {
   const row = (
-    await sql<OrderRow>`
-      select id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
+    await sql<
+      OrderRow & {
+        delivery_province: string | null;
+        delivery_city: string | null;
+        delivery_address_line1: string | null;
+        delivery_address_line2: string | null;
+        delivery_postal_code: string | null;
+        shipping_method_code: string | null;
+      }
+    >`
+      select delivery_province,delivery_city,delivery_address_line1,delivery_address_line2,delivery_postal_code,shipping_method_code,id,version::text,order_number,customer_id,customer_name,customer_phone,customer_email,
         status,payment_status,fulfillment_status,subtotal_irr::text,discount_irr::text,
         shipping_irr::text,tax_irr::text,total_irr::text,created_at,updated_at
       from commerce_order where id=${id}
@@ -312,7 +326,20 @@ export async function getOrder(
     body: note.body,
     createdAt: note.created_at.toISOString(),
   }));
-  return { ...view(row), lines, history, notes };
+  return {
+    ...view(row),
+    lines,
+    history,
+    notes,
+    shippingMethodCode: row.shipping_method_code,
+    deliveryAddress: {
+      province: row.delivery_province,
+      city: row.delivery_city,
+      addressLine1: row.delivery_address_line1,
+      addressLine2: row.delivery_address_line2,
+      postalCode: row.delivery_postal_code,
+    },
+  };
 }
 
 export async function transitionOrder(

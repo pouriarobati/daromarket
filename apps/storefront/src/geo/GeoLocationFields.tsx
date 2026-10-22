@@ -26,12 +26,20 @@ function ChevronDown() {
   );
 }
 
-export function GeoLocationFields({ disabled = false }: { disabled?: boolean }) {
+export function GeoLocationFields({
+  disabled = false,
+  initialProvinceId = '',
+  initialCityId = '',
+}: {
+  disabled?: boolean;
+  initialProvinceId?: string;
+  initialCityId?: string;
+}) {
   const provinceSelectId = useId();
   const citySelectId = useId();
   const [provinces, setProvinces] = useState<S['GeoProvinceView'][]>([]);
   const [cities, setCities] = useState<S['GeoCityView'][]>([]);
-  const [provinceId, setProvinceId] = useState('');
+  const [provinceId, setProvinceId] = useState(initialProvinceId);
   const [cityId, setCityId] = useState('');
   const [loadingProvinces, setLoadingProvinces] = useState(true);
   const [loadingCities, setLoadingCities] = useState(false);
@@ -42,7 +50,8 @@ export function GeoLocationFields({ disabled = false }: { disabled?: boolean }) 
     void read<S['GeoProvincePage']>('/api/v1/storefront/geo/provinces/')
       .then(
         (value) => {
-          if (!cancelled) setProvinces(value.items);
+          if (!cancelled)
+            setProvinces([...value.items].sort((a, b) => a.name.localeCompare(b.name, 'fa')));
         },
         () => {
           if (!cancelled) setError('دریافت فهرست استان‌ها انجام نشد.');
@@ -69,7 +78,18 @@ export function GeoLocationFields({ disabled = false }: { disabled?: boolean }) 
     )
       .then(
         (value) => {
-          if (!cancelled) setCities(value.items);
+          if (!cancelled) {
+            setCities(
+              [...value.items].sort((a, b) =>
+                a.name.localeCompare(b.name, 'fa', { numeric: true }),
+              ),
+            );
+            if (
+              provinceId === initialProvinceId &&
+              value.items.some((item) => item.id === initialCityId)
+            )
+              setCityId(initialCityId);
+          }
         },
         () => {
           if (!cancelled) setError('دریافت فهرست شهرها انجام نشد.');
@@ -82,7 +102,7 @@ export function GeoLocationFields({ disabled = false }: { disabled?: boolean }) 
     return () => {
       cancelled = true;
     };
-  }, [provinceId]);
+  }, [provinceId, initialProvinceId, initialCityId]);
 
   const duplicateCityNames = useMemo(() => {
     const counts = new Map<string, number>();
@@ -169,7 +189,10 @@ export function GeoLocationFields({ disabled = false }: { disabled?: boolean }) 
           </span>
         </div>
         {provinceId && !loadingCities && cities.length > 0 && (
-          <span className="geo-location-hint">فقط شهرهای استان انتخاب‌شده نمایش داده می‌شوند.</span>
+          <span className="geo-location-hint">
+            فقط شهرهای استان انتخاب‌شده نمایش داده می‌شوند. نام‌های شماره‌دار عیناً از مرجع شهرها
+            هستند؛ گزینه مطابق نشانی خود را انتخاب کنید.
+          </span>
         )}
       </div>
 

@@ -269,7 +269,10 @@ export function PromotionsAdmin({
                     <small>DaroTime</small>
                   </td>
                   <td>
-                    <StatusBadge status={item.status} /> <small>{phaseLabel(item.phase)}</small>
+                    <strong>{phaseLabel(item.phase)}</strong>{' '}
+                    <small>
+                      تنظیم کمپین: <StatusBadge status={item.status} />
+                    </small>
                   </td>
                   <td>{effectLabel(item)}</td>
                   <td>{item.skuIds.length}</td>

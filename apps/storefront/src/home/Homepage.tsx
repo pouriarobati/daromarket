@@ -63,6 +63,7 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
               className={ratioClass}
               style={sourceAspect}
               href={banner.targetPath}
+              aria-label={banner.title || banner.media.alt || 'مشاهده پیشنهاد'}
               key={banner.id}
               data-analytics-impression="promotion_impression"
               data-analytics-click="promotion_click"
@@ -71,6 +72,9 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
               data-analytics-context={section.sectionType}
             >
               {visual}
+              {banner.title && (
+                <span className="home-banner__caption">{banner.title} — مشاهده پیشنهاد</span>
+              )}
             </a>
           ) : (
             <div
