@@ -492,18 +492,21 @@ export function CollectionsAdmin({
                           <div>
                             <button
                               type="button"
+                              aria-label={`انتقال «${productLabels[productId] ?? productId}» به بالا`}
                               onClick={() => setProductIds((v) => move(v, index, -1))}
                             >
                               ↑
                             </button>
                             <button
                               type="button"
+                              aria-label={`انتقال «${productLabels[productId] ?? productId}» به پایین`}
                               onClick={() => setProductIds((v) => move(v, index, 1))}
                             >
                               ↓
                             </button>
                             <button
                               type="button"
+                              aria-label={`حذف «${productLabels[productId] ?? productId}»`}
                               onClick={() =>
                                 setProductIds((v) => v.filter((id) => id !== productId))
                               }
@@ -1172,18 +1175,21 @@ export function CollectionsAdmin({
                   <div>
                     <button
                       type="button"
+                      aria-label={`انتقال «${productLabels[productId] || productId}» به بالا`}
                       onClick={() => setProductIds((values) => move(values, index, -1))}
                     >
                       ↑
                     </button>
                     <button
                       type="button"
+                      aria-label={`انتقال «${productLabels[productId] || productId}» به پایین`}
                       onClick={() => setProductIds((values) => move(values, index, 1))}
                     >
                       ↓
                     </button>
                     <button
                       type="button"
+                      aria-label={`حذف «${productLabels[productId] || productId}»`}
                       onClick={() =>
                         setProductIds((values) => values.filter((value) => value !== productId))
                       }

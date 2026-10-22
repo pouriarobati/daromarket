@@ -642,14 +642,14 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 <div className="template-section-card__actions">
                   <button
                     type="button"
-                    aria-label="انتقال به بالا"
+                    aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به بالا`}
                     onClick={() => replaceSections(move(sections, index, -1))}
                   >
                     ↑
                   </button>
                   <button
                     type="button"
-                    aria-label="انتقال به پایین"
+                    aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به پایین`}
                     onClick={() => replaceSections(move(sections, index, 1))}
                   >
                     ↓
@@ -677,6 +677,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                   <button
                     type="button"
                     className="button--danger-outline"
+                    aria-label={`حذف بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]})`}
                     onClick={() =>
                       replaceSections(sections.filter((_, position) => position !== index))
                     }
@@ -790,6 +791,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                           <div>
                             <button
                               type="button"
+                              aria-label={`انتقال «${activeBanners.find((item) => item.id === bannerId)?.adminName ?? bannerId}» به بالا`}
                               disabled={!canEdit || bannerIndex === 0}
                               onClick={() =>
                                 patch(index, {
@@ -801,6 +803,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                             </button>
                             <button
                               type="button"
+                              aria-label={`انتقال «${activeBanners.find((item) => item.id === bannerId)?.adminName ?? bannerId}» به پایین`}
                               disabled={!canEdit || bannerIndex === section.bannerIds.length - 1}
                               onClick={() =>
                                 patch(index, { bannerIds: move(section.bannerIds, bannerIndex, 1) })
@@ -810,6 +813,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                             </button>
                             <button
                               type="button"
+                              aria-label={`حذف «${activeBanners.find((item) => item.id === bannerId)?.adminName ?? bannerId}»`}
                               disabled={!canEdit}
                               onClick={() =>
                                 patch(index, {
@@ -903,6 +907,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                             <div>
                               <button
                                 type="button"
+                                aria-label={`انتقال «${landing?.adminName ?? landingId}» به بالا`}
                                 disabled={!canEdit || landingIndex === 0}
                                 onClick={() =>
                                   patch(index, {
@@ -914,6 +919,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                               </button>
                               <button
                                 type="button"
+                                aria-label={`انتقال «${landing?.adminName ?? landingId}» به پایین`}
                                 disabled={
                                   !canEdit || landingIndex === section.landingIds.length - 1
                                 }
@@ -927,6 +933,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                               </button>
                               <button
                                 type="button"
+                                aria-label={`حذف «${landing?.adminName ?? landingId}»`}
                                 disabled={!canEdit}
                                 onClick={() =>
                                   patch(index, {

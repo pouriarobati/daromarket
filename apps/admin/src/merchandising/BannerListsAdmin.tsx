@@ -215,14 +215,23 @@ export function BannerListsAdmin({
               <div className="selection-list__item" key={bannerId}>
                 <span>{labels.get(bannerId) ?? bannerId}</span>
                 <div>
-                  <button type="button" onClick={() => setSelected((v) => move(v, index, -1))}>
+                  <button
+                    type="button"
+                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به بالا`}
+                    onClick={() => setSelected((v) => move(v, index, -1))}
+                  >
                     ↑
                   </button>
-                  <button type="button" onClick={() => setSelected((v) => move(v, index, 1))}>
+                  <button
+                    type="button"
+                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به پایین`}
+                    onClick={() => setSelected((v) => move(v, index, 1))}
+                  >
                     ↓
                   </button>
                   <button
                     type="button"
+                    aria-label={`حذف «${labels.get(bannerId) ?? bannerId}»`}
                     onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
                   >
                     حذف
@@ -306,14 +315,23 @@ export function BannerListsAdmin({
               <div className="selection-list__item" key={bannerId}>
                 <span>{labels.get(bannerId) ?? bannerId}</span>
                 <div>
-                  <button type="button" onClick={() => setSelected((v) => move(v, index, -1))}>
+                  <button
+                    type="button"
+                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به بالا`}
+                    onClick={() => setSelected((v) => move(v, index, -1))}
+                  >
                     ↑
                   </button>
-                  <button type="button" onClick={() => setSelected((v) => move(v, index, 1))}>
+                  <button
+                    type="button"
+                    aria-label={`انتقال «${labels.get(bannerId) ?? bannerId}» به پایین`}
+                    onClick={() => setSelected((v) => move(v, index, 1))}
+                  >
                     ↓
                   </button>
                   <button
                     type="button"
+                    aria-label={`حذف «${labels.get(bannerId) ?? bannerId}»`}
                     onClick={() => setSelected((v) => v.filter((id) => id !== bannerId))}
                   >
                     حذف

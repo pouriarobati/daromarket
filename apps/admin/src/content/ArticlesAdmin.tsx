@@ -332,6 +332,7 @@ function BlockEditor({
                 <div className="template-section-card__actions">
                   <button
                     type="button"
+                    aria-label={`انتقال بلوک ${(index + 1).toLocaleString('fa-IR')} به بالا`}
                     disabled={index === 0}
                     onClick={() => onChange(move(blocks, index, -1))}
                   >
@@ -339,6 +340,7 @@ function BlockEditor({
                   </button>
                   <button
                     type="button"
+                    aria-label={`انتقال بلوک ${(index + 1).toLocaleString('fa-IR')} به پایین`}
                     disabled={index === blocks.length - 1}
                     onClick={() => onChange(move(blocks, index, 1))}
                   >
@@ -346,6 +348,7 @@ function BlockEditor({
                   </button>
                   <button
                     type="button"
+                    aria-label={`حذف بلوک ${(index + 1).toLocaleString('fa-IR')}`}
                     className="button--danger-outline"
                     onClick={() => onChange(blocks.filter((_, position) => position !== index))}
                   >
