@@ -92,6 +92,26 @@ function detail(op, id) {
     quickView: null,
   };
 }
+// Money screens: amounts are exact IRR on the wire and Toman in the UI.
+const pricingItem = {
+  timelineId: 'timeline-1',
+  skuId: 'sku-1',
+  productTitle: 'Pricing product',
+  skuCode: 'SKU-1',
+  currentSellingRial: '1000000',
+  currentComparisonRial: null,
+  currentValidTo: null,
+  scheduledSellingRial: null,
+  scheduledComparisonRial: null,
+  scheduledAt: null,
+  version: '3',
+  revisionCount: 1,
+};
+const checkoutPolicy = {
+  version: '7',
+  minimumOrderSubtotalIrr: '0',
+  updatedAt: at,
+};
 const mode = new URLSearchParams(location.search).get('mode');
 let csrfFails = mode === 'csrf-failure';
 let sessionFails = mode === 'session-failure';
@@ -105,13 +125,14 @@ const session = {
     'payment.read',
     'customer.read',
     'content.review',
+    'pricing.change',
   ],
   principalId: 'test',
   expiresAt: '2099-01-01T00:00:00Z',
 };
 api.call = async (op, options = {}) => {
   const id = options.params?.id;
-  calls.push({ op, id });
+  calls.push({ op, id, version: options.version, body: options.body });
   if (op === 'admin.identity.session') {
     if (sessionFails) throw new Error('Injected session network failure');
     if (signedOut) throw new CommerceError(401, 'AuthenticationRequired', 'test');
@@ -132,6 +153,22 @@ api.call = async (op, options = {}) => {
   }
   if (detailOps.has(op))
     return new Promise((resolve, reject) => pending.set(op + ':' + id, { resolve, reject }));
+  if (op === 'admin.pricing.control')
+    return {
+      items: [pricingItem],
+      count: 1,
+      scheduledCount: 0,
+      unpricedCount: 0,
+      pageInfo: { hasNextPage: false, nextCursor: null },
+    };
+  if (op === 'admin.price.schedule') return {};
+  if (op === 'admin.checkout.policy.get') return checkoutPolicy;
+  if (op === 'admin.checkout.policy.update')
+    return {
+      ...checkoutPolicy,
+      version: '8',
+      minimumOrderSubtotalIrr: options.body.minimumOrderSubtotalIrr,
+    };
   if (op === 'admin.shipment.get') throw new CommerceError(404, 'ResourceNotFound', 'test');
   if (op === 'admin.sku.list' || op === 'admin.catalog-presentation.list') return { items: [] };
   return { items: [], pageInfo: { hasNextPage: false, nextCursor: null } };
@@ -172,6 +209,8 @@ function Harness() {
       '/payments/:id',
       '/customers/:id',
       '/content/reviews/:id',
+      '/pricing',
+      '/settings/checkout',
     ].map((path) =>
       React.createElement(Route, { key: path, path, element: React.createElement(CommerceApp) }),
     ),

@@ -159,6 +159,88 @@ await test('Admin record ownership under delayed requests', async (t) => {
         },
       );
     }
+
+    // Money screens: the request must carry exactly the amount the operator typed.
+    const sent = (page, op) =>
+      page.evaluate((op) => window.reliability.calls.filter((c) => c.op === op), op);
+    async function openPage(path) {
+      const page = await open();
+      await page.evaluate((to) => window.reliability.navigate(to), path);
+      return page;
+    }
+    async function openPricingTimeline() {
+      const page = await openPage('/pricing');
+      await page.getByRole('button', { name: /باز کردن Timeline قیمت Pricing product/ }).click();
+      await page.locator('input[name="sellingToman"]').waitFor();
+      return page;
+    }
+    await t.test('pricing: Persian digits schedule the exact Toman amounts', async () => {
+      const page = await openPricingTimeline();
+      try {
+        await page.locator('input[name="sellingToman"]').fill('۱۲۵۰۰۰');
+        await page.locator('input[name="comparisonToman"]').fill('٢٥٠٠٠٠');
+        await page.locator('input[name="reason"]').fill('Persian keyboard price change');
+        await page.getByRole('button', { name: 'تأیید و زمان‌بندی قیمت', exact: true }).click();
+        await expect(page.getByText('تغییر قیمت زمان‌بندی شد.', { exact: true })).toBeVisible();
+        const [call] = await sent(page, 'admin.price.schedule');
+        expect(call.id).toBe('timeline-1');
+        expect(call.version).toBe('3');
+        expect(call.body).toMatchObject({
+          skuId: 'sku-1',
+          sellingToman: '125000',
+          comparisonToman: '250000',
+          reason: 'Persian keyboard price change',
+        });
+        expect(Date.parse(call.body.startsAt)).toBeGreaterThan(Date.now());
+      } finally {
+        await page.close();
+      }
+    });
+    await t.test(
+      'pricing: a comparison price not above the selling price is never sent',
+      async () => {
+        const page = await openPricingTimeline();
+        try {
+          await page.locator('input[name="sellingToman"]').fill('200000');
+          await page.locator('input[name="comparisonToman"]').fill('150000');
+          await page.locator('input[name="reason"]').fill('Invalid comparison');
+          await expect(
+            page.getByText('قیمت مقایسه‌ای باید از قیمت فروش جدید بیشتر باشد.', { exact: true }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole('button', { name: 'تأیید و زمان‌بندی قیمت', exact: true }),
+          ).toBeDisabled();
+          expect(await sent(page, 'admin.price.schedule')).toHaveLength(0);
+        } finally {
+          await page.close();
+        }
+      },
+    );
+    await t.test('checkout policy: Toman with Persian digits is saved as exact IRR', async () => {
+      const page = await openPage('/settings/checkout');
+      try {
+        await page.locator('input[name="minimumToman"]').fill('۵۰۰۰۰');
+        await page.getByRole('button', { name: 'ذخیره تنظیمات', exact: true }).click();
+        await expect(page.getByRole('status')).toContainText('حداقل مبلغ سبد خرید ذخیره شد');
+        const [call] = await sent(page, 'admin.checkout.policy.update');
+        expect(call.version).toBe('7');
+        expect(call.body.minimumOrderSubtotalIrr).toBe('500000');
+      } finally {
+        await page.close();
+      }
+    });
+    await t.test('checkout policy: a non-integer amount is never sent', async () => {
+      const page = await openPage('/settings/checkout');
+      try {
+        for (const value of ['-5', '12.5', 'abc']) {
+          await page.locator('input[name="minimumToman"]').fill(value);
+          await page.getByRole('button', { name: 'ذخیره تنظیمات', exact: true }).click();
+        }
+        expect(await sent(page, 'admin.checkout.policy.update')).toHaveLength(0);
+      } finally {
+        await page.close();
+      }
+    });
   } finally {
     await browser?.close();
     await server.close();
