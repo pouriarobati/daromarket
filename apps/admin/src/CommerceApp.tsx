@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { latinDigits } from './digits.js';
 import { loadAdminSession, type AdminSessionState } from './auth/session.js';
 const AdminLogin = lazy(() =>
   import('./auth/AdminLogin.js').then((module) => ({ default: module.AdminLogin })),
@@ -2699,7 +2700,7 @@ function SkuEditor({
               periods: [
                 {
                   validFrom: new Date(Date.now() - 1000).toISOString(),
-                  selling: { amount: text(d, 'amount'), unit: 'toman' },
+                  selling: { amount: latinDigits(text(d, 'amount')), unit: 'toman' },
                 },
               ],
               reason: text(d, 'reason'),
@@ -2748,7 +2749,7 @@ function SkuEditor({
                 params: { id: account.id },
                 version: account.version,
                 body: {
-                  onHandDelta: text(d, 'quantity'),
+                  onHandDelta: latinDigits(text(d, 'quantity')),
                   reasonCode: 'manual_count',
                   reason: text(d, 'reason'),
                 },
@@ -2759,7 +2760,7 @@ function SkuEditor({
                 body: {
                   skuId: sku.id,
                   stockLocationId: location.id,
-                  initialOnHand: text(d, 'quantity'),
+                  initialOnHand: latinDigits(text(d, 'quantity')),
                   reason: text(d, 'reason'),
                 },
               });
@@ -2770,9 +2771,7 @@ function SkuEditor({
         >
           <Field
             name="quantity"
-            label={
-              account ? 'تغییر تعداد (مثلاً ۲ یا ‎-۲ با ارقام لاتین)' : 'تعداد اولیه (صفر مجاز است)'
-            }
+            label={account ? 'تغییر تعداد (مثلاً ۲ یا ‎-۲)' : 'تعداد اولیه (صفر مجاز است)'}
           />
           <Field name="reason" label="دلیل اصلاح موجودی" />
         </ActionForm>
