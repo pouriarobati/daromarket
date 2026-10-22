@@ -28,3 +28,8 @@ updates:
       time: '05:30'
       timezone: Asia/Tehran
     open-pull-requests-limit: 5
+    groups:
+      # init and analyze must run the same CodeQL version; separate bumps fail the job.
+      codeql-action:
+        patterns:
+          - github/codeql-action*
