@@ -787,19 +787,43 @@ try {
 
   // The server commits, but the first response is lost before the browser receives it.
   let lostOrder;
+  let lostOrderStatus = null;
+  const recoveryStatuses = [];
   const orderRoute = /\/api\/checkout\/[0-9a-f-]+\/order\/?$/i;
   await page.route(
     orderRoute,
     async (route) => {
       const response = await route.fetch();
-      assert.equal(response.status(), 201);
+      lostOrderStatus = response.status();
+      // An unexpected status must reach the page instead of throwing inside the
+      // handler, which would leave the request pending and hide the cause.
+      if (lostOrderStatus !== 201) return route.fulfill({ response });
       lostOrder = await response.json();
       await route.abort('failed');
     },
     { times: 1 },
   );
+  page.on('response', (response) => {
+    if (/\/api\/checkout\/[0-9a-f-]+\/result\/?$/i.test(new URL(response.url()).pathname))
+      recoveryStatuses.push(response.status());
+  });
   await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
-  await page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true }).waitFor();
+  await page
+    .getByRole('heading', { name: 'سفارش ثبت شد', exact: true })
+    .waitFor()
+    .catch(async () => {
+      throw new Error(
+        'Lost-response order recovery not confirmed: ' +
+          JSON.stringify({
+            url: page.url(),
+            lostOrderStatus,
+            recoveryStatuses,
+            alerts: (await page.locator('[role="alert"]').allTextContents()).slice(0, 4),
+            headings: (await page.getByRole('heading').allTextContents()).slice(0, 8),
+          }),
+      );
+    });
+  assert.equal(lostOrderStatus, 201, 'server committed order before the response was lost');
   assert.ok(lostOrder, 'server committed order before the response was lost');
   await page.getByText(lostOrder.orderNumber, { exact: true }).waitFor();
 
