@@ -6,6 +6,92 @@ import { api } from '../../src/api.ts';
 import { CommerceError } from '@daromarket/api-client';
 const pending = new Map();
 const calls = [];
+const detailOps = new Set([
+  'admin.order.get',
+  'admin.product.get',
+  'admin.payment.get',
+  'admin.customer.get',
+  'admin.review.get',
+]);
+const at = '2026-01-01T00:00:00Z';
+function detail(op, id) {
+  if (op === 'admin.order.get')
+    return {
+      id,
+      orderNumber: 'ORDER-' + id,
+      version: '1',
+      status: 'pending',
+      paymentStatus: 'unpaid',
+      fulfillmentStatus: 'unfulfilled',
+      subtotalIrr: '10000',
+      discountIrr: '0',
+      shippingIrr: '0',
+      totalIrr: '10000',
+      lines: [],
+      notes: [],
+      history: [],
+    };
+  if (op === 'admin.payment.get')
+    return {
+      id,
+      orderId: 'order-' + id,
+      orderNumber: 'PAY-' + id,
+      amountIrr: '10000',
+      currency: 'IRR',
+      state: 'captured',
+      attempts: [],
+      refunds: [],
+    };
+  if (op === 'admin.customer.get')
+    return {
+      id,
+      displayName: 'CUSTOMER-' + id,
+      contactHint: null,
+      status: 'active',
+      orderCount: 0,
+      lifetimeSpendIrr: '0',
+      lastOrderAt: null,
+      marketingConsent: false,
+      phone: null,
+      email: null,
+      createdAt: at,
+      orders: [],
+      notes: [],
+    };
+  if (op === 'admin.review.get')
+    return {
+      review: {
+        id,
+        version: '1',
+        reviewerDisplayName: 'REVIEWER-' + id,
+        productTitle: 'Product ' + id,
+        rating: 5,
+        status: 'pending',
+        verifiedPurchase: false,
+        verifiedPurchaseEvidence: null,
+        sourceKind: 'daromarket',
+        createdAt: at,
+      },
+      text: 'Review ' + id,
+      sourceReviewId: null,
+      sourceProductId: null,
+      replies: [],
+      history: [],
+    };
+  return {
+    id,
+    title: 'PRODUCT-' + id,
+    version: '1',
+    active: false,
+    categoryIds: [],
+    primaryCategoryId: null,
+    shortDescription: '',
+    saleChannelMode: 'online_and_in_store',
+    effectiveSaleChannel: 'online_and_in_store',
+    saleChannelSource: 'product',
+    quickView: null,
+  };
+}
 const mode = new URLSearchParams(location.search).get('mode');
 let csrfFails = mode === 'csrf-failure';
 let sessionFails = mode === 'session-failure';
@@ -16,6 +102,9 @@ const session = {
     'order.transition',
     'catalog.product.read',
     'catalog.product.update',
+    'payment.read',
+    'customer.read',
+    'content.review',
   ],
   principalId: 'test',
   expiresAt: '2099-01-01T00:00:00Z',
@@ -41,7 +130,7 @@ api.call = async (op, options = {}) => {
     signedOut = true;
     return {};
   }
-  if (op === 'admin.order.get' || op === 'admin.product.get')
+  if (detailOps.has(op))
     return new Promise((resolve, reject) => pending.set(op + ':' + id, { resolve, reject }));
   if (op === 'admin.shipment.get') throw new CommerceError(404, 'ResourceNotFound', 'test');
   if (op === 'admin.sku.list' || op === 'admin.catalog-presentation.list') return { items: [] };
@@ -71,43 +160,19 @@ function Harness() {
         job.reject(new Error('Injected stale failure'));
         return;
       }
-      job.resolve(
-        op === 'admin.order.get'
-          ? {
-              id,
-              orderNumber: 'ORDER-' + id,
-              version: '1',
-              status: 'pending',
-              paymentStatus: 'unpaid',
-              fulfillmentStatus: 'unfulfilled',
-              subtotalIrr: '10000',
-              discountIrr: '0',
-              shippingIrr: '0',
-              totalIrr: '10000',
-              lines: [],
-              notes: [],
-              history: [],
-            }
-          : {
-              id,
-              title: 'PRODUCT-' + id,
-              version: '1',
-              active: false,
-              categoryIds: [],
-              primaryCategoryId: null,
-              shortDescription: '',
-              saleChannelMode: 'online_and_in_store',
-              effectiveSaleChannel: 'online_and_in_store',
-              saleChannelSource: 'product',
-              quickView: null,
-            },
-      );
+      job.resolve(detail(op, id));
     },
   };
   return React.createElement(
     Routes,
     null,
-    ...['/orders/:id', '/products/:id'].map((path) =>
+    ...[
+      '/orders/:id',
+      '/products/:id',
+      '/payments/:id',
+      '/customers/:id',
+      '/content/reviews/:id',
+    ].map((path) =>
       React.createElement(Route, { key: path, path, element: React.createElement(CommerceApp) }),
     ),
   );

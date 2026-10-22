@@ -36,27 +36,32 @@ await test('Admin record ownership under delayed requests', async (t) => {
       );
       return page;
     }
+    // Detail pages with record-scoped requests: route prefix, read operation, heading text.
+    const kinds = {
+      orders: { path: '/orders/', op: 'admin.order.get', title: (id) => 'ORDER-' + id },
+      products: { path: '/products/', op: 'admin.product.get', title: (id) => 'PRODUCT-' + id },
+      payments: { path: '/payments/', op: 'admin.payment.get', title: (id) => 'PAY-' + id },
+      customers: { path: '/customers/', op: 'admin.customer.get', title: (id) => 'CUSTOMER-' + id },
+      reviews: {
+        path: '/content/reviews/',
+        op: 'admin.review.get',
+        title: (id) => 'REVIEWER-' + id,
+      },
+    };
     async function navigate(page, kind, id) {
-      await page.evaluate(({ kind, id }) => window.reliability.navigate('/' + kind + '/' + id), {
-        kind,
-        id,
-      });
-      const op = kind === 'orders' ? 'admin.order.get' : 'admin.product.get';
+      const { path, op } = kinds[kind];
+      await page.evaluate((to) => window.reliability.navigate(to), path + id);
       await page.waitForFunction(
         ({ op, id }) => window.reliability.calls.some((c) => c.op === op && c.id === id),
         { op, id },
       );
     }
     async function settle(page, kind, id, failure = false) {
-      await page.evaluate(
-        ({ kind, id, failure }) =>
-          window.reliability.settle(
-            kind === 'orders' ? 'admin.order.get' : 'admin.product.get',
-            id,
-            failure,
-          ),
-        { kind, id, failure },
-      );
+      await page.evaluate(({ op, id, failure }) => window.reliability.settle(op, id, failure), {
+        op: kinds[kind].op,
+        id,
+        failure,
+      });
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       );
@@ -115,20 +120,17 @@ await test('Admin record ownership under delayed requests', async (t) => {
           await page.close();
         }
       });
-    for (const kind of ['orders', 'products']) {
+    for (const kind of Object.keys(kinds)) {
+      const { title } = kinds[kind];
       await t.test(kind + ': late success cannot overwrite the latest record', async () => {
         const page = await open();
         try {
-          if (kind === 'products') await navigate(page, kind, 'A');
+          if (kind !== 'orders') await navigate(page, kind, 'A');
           await navigate(page, kind, 'B');
           await settle(page, kind, 'B');
-          await expect(page.locator('h1')).toContainText(
-            kind === 'orders' ? 'ORDER-B' : 'PRODUCT-B',
-          );
+          await expect(page.locator('h1')).toContainText(title('B'));
           await settle(page, kind, 'A');
-          await expect(page.locator('h1')).toContainText(
-            kind === 'orders' ? 'ORDER-B' : 'PRODUCT-B',
-          );
+          await expect(page.locator('h1')).toContainText(title('B'));
         } finally {
           await page.close();
         }
@@ -138,19 +140,18 @@ await test('Admin record ownership under delayed requests', async (t) => {
         async () => {
           const page = await open();
           try {
-            if (kind === 'products') await navigate(page, kind, 'A');
+            if (kind !== 'orders') await navigate(page, kind, 'A');
             await settle(page, kind, 'A');
-            await expect(page.locator('h1')).toContainText(
-              kind === 'orders' ? 'ORDER-A' : 'PRODUCT-A',
-            );
+            await expect(page.locator('h1')).toContainText(title('A'));
+            // Payment detail is read-only; every other detail page renders record forms.
+            if (kind !== 'payments')
+              expect(await page.locator('main form').count()).toBeGreaterThan(0);
             await navigate(page, kind, 'B');
             await expect(page.locator('main form')).toHaveCount(0);
             await navigate(page, kind, 'C');
             await settle(page, kind, 'C');
             await settle(page, kind, 'B', true);
-            await expect(page.locator('h1')).toContainText(
-              kind === 'orders' ? 'ORDER-C' : 'PRODUCT-C',
-            );
+            await expect(page.locator('h1')).toContainText(title('C'));
             await expect(page.getByRole('alert')).toHaveCount(0);
           } finally {
             await page.close();
