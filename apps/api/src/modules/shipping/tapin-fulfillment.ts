@@ -179,7 +179,8 @@ async function quarantineExpiredRegistrations(db: Database): Promise<void> {
   });
 }
 
-async function claimRegistration(db: Database): Promise<RegistrationJob | null> {
+/** null: nothing is due; 'skipped': a due shipment was failed without contacting the carrier. */
+async function claimRegistration(db: Database): Promise<RegistrationJob | 'skipped' | null> {
   return writeTransaction(db, async (tx) => {
     const row = (
       await sql<RegistrationRow>`
@@ -237,7 +238,7 @@ async function claimRegistration(db: Database): Promise<RegistrationJob | null> 
         resourceType: 'Order',
         resourceId: row.order_id,
       });
-      return null;
+      return 'skipped';
     }
 
     await sql`
@@ -309,6 +310,7 @@ export async function processTapinRegistrations(
   for (let index = 0; index < maxJobs; index += 1) {
     const job = await claimRegistration(db);
     if (!job) break;
+    if (job === 'skipped') continue;
     try {
       if (!job.customer_name || !job.customer_phone) throw new TapinError('InvalidResponse');
       const receiver = tapinReceiver({
