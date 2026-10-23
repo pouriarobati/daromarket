@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import {
   loadStorefrontFeatures,
   loadStorefrontRelease,
+  loadStorefrontConfig,
   storefrontMetadataBase,
 } from '../src/config/server.ts';
 import { StorefrontRum } from '../src/analytics/StorefrontRum.tsx';
-import { StorefrontFeaturesProvider } from '../src/config/FeatureFlags.tsx';
+import { StorefrontRuntimeFeatures } from '../src/config/StorefrontRuntimeFeatures.tsx';
 import { operationalKillActive } from '../src/feature-flags/server.ts';
 import '../src/ui/tokens.css';
 import '../src/ui/foundations.css';
@@ -47,9 +48,10 @@ export const metadata = {
 export default async function Layout({ children }: { children: ReactNode }) {
   const release = loadStorefrontRelease();
   const configuredFeatures = loadStorefrontFeatures();
-  const quantityControlsKilled = await operationalKillActive(
-    'ops.kill.storefront.cart_quantity_controls',
-  );
+  const clientMode = loadStorefrontConfig().renderMode === 'client';
+  const quantityControlsKilled = clientMode
+    ? false
+    : await operationalKillActive('ops.kill.storefront.cart_quantity_controls');
   const features = {
     ...configuredFeatures,
     cartQuantityControls: configuredFeatures.cartQuantityControls && !quantityControlsKilled,
@@ -67,7 +69,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <StorefrontRum release={release} />
-        <StorefrontFeaturesProvider value={features}>{children}</StorefrontFeaturesProvider>
+        <StorefrontRuntimeFeatures features={features} clientMode={clientMode}>
+          {children}
+        </StorefrontRuntimeFeatures>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { CommerceError } from '@daromarket/api-client';
 import { ArticlePage } from '../../../src/content/ArticlePage';
+import { BlogArticleClient } from '../../../src/content/BlogArticleClient';
 import { decodeBlogSlugParam } from '../../../src/content/blogSlug';
 import { serverCommerceClient } from '../../../src/commerce/server';
 import { loadStorefrontConfig } from '../../../src/config/server';
@@ -32,6 +33,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (loadStorefrontConfig().renderMode === 'client')
+    return { title: 'خواندنی‌های دارومارکت', robots: { index: false, follow: false } };
   const detail = await load(slug);
   const config = loadStorefrontConfig();
   const canonical = detail.canonicalUrl ?? config.publicOrigin + detail.article.path;
@@ -64,6 +67,12 @@ export async function generateMetadata({
 
 export default async function ArticleRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (loadStorefrontConfig().renderMode === 'client')
+    return (
+      <StorefrontShell currentPath={'/blog/' + slug}>
+        <BlogArticleClient slug={slug} />
+      </StorefrontShell>
+    );
   const detail = await load(slug);
   if (detail.redirectPath) permanentRedirect(detail.redirectPath);
   const config = loadStorefrontConfig();
