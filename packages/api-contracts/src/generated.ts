@@ -4977,6 +4977,8 @@ export interface components {
             categories: components["schemas"]["HomeCategoryView"][];
             collectionVisual: components["schemas"]["ProductCollectionVisual"] | null;
             articles: components["schemas"]["PublicArticleCard"][];
+            /** @description Exact active collection destination, preserving curated membership and order. */
+            collectionPath?: string | null;
         };
         HomePageView: {
             sections: components["schemas"]["HomeSectionView"][];
@@ -5095,6 +5097,10 @@ export interface components {
             items: components["schemas"]["ProductCard"][];
             /** Format: date-time */
             evaluatedAt: string;
+            pageInfo?: {
+                page: number;
+                hasNextPage: boolean;
+            };
         };
         PromotionEffect: {
             /** Format: uuid */
@@ -19661,7 +19667,9 @@ export interface operations {
     };
     "storefront.collection": {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header?: never;
             path: {
                 id: string;

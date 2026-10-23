@@ -13,6 +13,7 @@ import { readTransaction } from '../../foundation/transaction.js';
 import { loadSecurityConfig } from '../../config/security.js';
 import { provisionReferences } from '../../workflows/provision.js';
 import { categoryProductIds, brandProductIds } from '../../modules/catalog/reads.js';
+import { collectionPage } from '../../workflows/storefront.js';
 
 await test(
   'category and brand discovery facets apply price/availability before pagination with authoritative counts',
@@ -241,6 +242,75 @@ await test(
       assert.equal(promotionFilteredBrand.total, 2);
       assert.deepEqual(promotionFilteredBrand.ids, [productA, productB]);
       assert.equal(promotionFilteredBrand.filters.maxPriceIrr, '120000');
+      // A real category with 130 brands exposed the former 101-row failure.
+      // Keep fixture growth in a rolled-back transaction, including on assertion failure.
+      const rollback = new Error('rollback large facet fixture');
+      await assert.rejects(
+        fixtureDb.transaction().execute(async (tx) => {
+          const largeBrands = Array.from({ length: 102 }, () => randomUUID()).sort();
+          const collectionId = randomUUID();
+          const orderedProducts: string[] = [];
+          await sql`insert into product_collection(id,admin_name,display_name,status,sort_mode,created_by,updated_by)
+          values(${collectionId},'Pagination fixture','Pagination fixture','active','manual',${principalId},${principalId})`.execute(
+            tx,
+          );
+          for (const id of largeBrands) {
+            const productId = randomUUID();
+            orderedProducts.push(productId);
+            const path = '/large-facet-' + productId + '/';
+            await sql`insert into brand(id,name,status,created_by_service_code,updated_by_service_code)
+            values(${id},${'Large facet ' + id},'active','integration','integration')`.execute(tx);
+            await sql`insert into product(id,title,brand_id,status,sale_eligibility_status,active,created_by_service_code,updated_by_service_code)
+            values(${productId},'Large facet product',${id},'published','approved',true,'integration','integration')`.execute(
+              tx,
+            );
+            await sql`insert into product_category(product_id,category_id,assigned_by) values(${productId},${categoryId},${principalId})`.execute(
+              tx,
+            );
+            await sql`insert into product_collection_product(collection_id,product_id,position,added_by)
+            values(${collectionId},${productId},${orderedProducts.length - 1},${principalId})`.execute(
+              tx,
+            );
+            await sql`insert into route_claim(id,namespace_id,normalized_path,original_path,kind,product_id,status,created_by_service_code,updated_by_service_code)
+            values(${randomUUID()},${namespaceId},${path},${path},'product',${productId},'active','integration','integration')`.execute(
+              tx,
+            );
+          }
+          const all = await categoryProductIds(tx, categoryId, [categoryId], 1, 24);
+          assert.equal(all.total, 104);
+          assert.equal(all.ids.length, 24);
+          assert.equal(all.brandCounts.length, 101);
+          const selected = largeBrands.at(-1)!;
+          const filtered = await categoryProductIds(
+            tx,
+            categoryId,
+            [categoryId],
+            1,
+            24,
+            undefined,
+            selected,
+          );
+          assert.equal(filtered.total, 1);
+          assert.equal(filtered.brandCounts.find((item) => item.brandId === selected)?.count, 1);
+          const firstPage = await collectionPage(tx, collectionId, security, 1);
+          const lastPage = await collectionPage(tx, collectionId, security, 5);
+          assert.deepEqual(
+            firstPage.items.map((item) => item.id),
+            orderedProducts.slice(0, 24),
+          );
+          assert.deepEqual(firstPage.pageInfo, { page: 1, hasNextPage: true });
+          assert.deepEqual(
+            lastPage.items.map((item) => item.id),
+            orderedProducts.slice(96),
+          );
+          assert.deepEqual(lastPage.pageInfo, { page: 5, hasNextPage: false });
+          await assert.rejects(collectionPage(tx, collectionId, security, 6), {
+            code: 'ResourceNotFound',
+          });
+          throw rollback;
+        }),
+        (error) => error === rollback,
+      );
     } finally {
       await sql`delete from inventory_account where id in (${accountA},${accountB})`.execute(
         fixtureDb,

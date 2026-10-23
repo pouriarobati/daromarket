@@ -7,7 +7,7 @@ import { CollectionContent } from './CollectionPage.tsx';
 
 type CollectionPage = components['schemas']['StorefrontCollectionPage'];
 
-export function CollectionClient({ id }: { id: string }) {
+export function CollectionClient({ id, page = 1 }: { id: string; page?: number }) {
   const [data, setData] = useState<CollectionPage | null>(null);
   const [requestId, setRequestId] = useState('');
   const [error, setError] = useState('');
@@ -15,9 +15,15 @@ export function CollectionClient({ id }: { id: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setError('');
+    setData(null);
     browserCommerceClient()
-      .request('storefront.collection', { params: { id }, signal: controller.signal })
+      .request('storefront.collection', {
+        params: { id },
+        query: { page },
+        signal: controller.signal,
+      })
       .then((response) => {
+        if (controller.signal.aborted) return;
         setData(response.body);
         setRequestId(response.headers.get('x-request-id') ?? '');
       })
@@ -26,7 +32,7 @@ export function CollectionClient({ id }: { id: string }) {
         setError(reason instanceof Error ? reason.message : 'Collection request failed');
       });
     return () => controller.abort();
-  }, [id]);
+  }, [id, page]);
 
   if (error)
     return (

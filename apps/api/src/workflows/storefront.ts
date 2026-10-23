@@ -602,6 +602,8 @@ export async function homePage(
       const ids = productIdsBySection.get(section.id) ?? [];
       base.products = ids.length && homeFacts ? productCards(ids, homeFacts) : [];
       const collection = requiredRow(collections.get(section.productCollectionId));
+      if (collection.status === 'active' && collection.displayName)
+        base.collectionPath = '/collection/' + section.productCollectionId + '/';
       base.collectionVisual = {
         backgroundType: collection.backgroundType,
         backgroundColor: collection.backgroundColor,
@@ -661,14 +663,19 @@ export async function collectionPage(
   tx: TransactionContext,
   id: string,
   config: SecurityConfig,
+  page = 1,
 ): Promise<Schemas['StorefrontCollectionPage']> {
   const collection = await merchandising.getCollection(tx, id);
   if (collection.status !== 'active' || !collection.displayName)
     throw new DomainError('ResourceNotFound');
-  const ids = await merchandising.resolveCollectionProductIds(tx, id, 100);
+  if (!Number.isInteger(page) || page < 1 || page > 10000) throw new DomainError('ValidationError');
+  const window = await merchandising.resolveCollectionProductIds(tx, id, 25, (page - 1) * 24);
+  if (page > 1 && !window.length) throw new DomainError('ResourceNotFound');
+  const ids = window.slice(0, 24);
   return {
     id,
     title: collection.displayName,
+    pageInfo: { page, hasNextPage: window.length > 24 && page < 10000 },
     items: ids.length ? productCards(ids, await facts(tx, ids, config)) : [],
     evaluatedAt: await now(tx),
   };

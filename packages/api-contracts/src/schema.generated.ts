@@ -17186,6 +17186,16 @@ export const document = {
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
           }
         ]
       }
@@ -47311,6 +47321,14 @@ export const document = {
               "$ref": "#/components/schemas/PublicArticleCard"
             },
             "maxItems": 30
+          },
+          "collectionPath": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000,
+            "description": "Exact active collection destination, preserving curated membership and order."
           }
         },
         "required": [
@@ -47970,6 +47988,23 @@ export const document = {
           "evaluatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "pageInfo": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hasNextPage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "page",
+              "hasNextPage"
+            ]
           }
         },
         "required": [

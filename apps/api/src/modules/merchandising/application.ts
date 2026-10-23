@@ -659,6 +659,7 @@ async function resolveCollectionProductIdsInternal(
   id: string,
   limit: number,
   path: ReadonlySet<string>,
+  offset = 0,
 ): Promise<string[]> {
   if (path.has(id)) throw new DomainError('Conflict', { reasonCode: 'CollectionCycle' });
   const nextPath = new Set(path);
@@ -844,7 +845,7 @@ async function resolveCollectionProductIdsInternal(
         )
       )
       order by ${order}
-      limit ${limit}
+      limit ${limit} offset ${offset}
     `.execute(tx)
   ).rows;
   return rows.map((row) => row.id);
@@ -854,8 +855,9 @@ export function resolveCollectionProductIds(
   tx: TransactionContext,
   id: string,
   limit = 100,
+  offset = 0,
 ): Promise<string[]> {
-  return resolveCollectionProductIdsInternal(tx, id, limit, new Set());
+  return resolveCollectionProductIdsInternal(tx, id, limit, new Set(), offset);
 }
 
 async function bannerRow(tx: TransactionContext, id: string, lock = false): Promise<BannerRow> {

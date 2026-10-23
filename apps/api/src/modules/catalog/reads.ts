@@ -286,11 +286,12 @@ export async function categoryProductIds(
       join brand b on b.id=p.brand_id and b.status='active'
       where ${baseWhere} and ${selectedPrice} and ${selectedStock} and p.brand_id is not null
       group by p.brand_id
-      order by p.brand_id
+      order by (p.brand_id=${brandId ?? null}) desc nulls last,p.brand_id
       limit 101
     `.execute(tx)
   ).rows;
-  if (brandRows.length > 100) throw new DomainError('ServiceUnavailable');
+  // The facet contract supports a truncated list. Keep its selected brand in the
+  // bounded window; a large catalog must not make the entire category fail.
 
   const range = (
     await sql<{ min_price: string | null; max_price: string | null }>`

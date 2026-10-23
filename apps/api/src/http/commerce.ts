@@ -2608,7 +2608,12 @@ export function registerCommerce(
                   return { body: await storefront.homePage(tx, security) };
                 if (op === 'storefront.collection')
                   return {
-                    body: await storefront.collectionPage(tx, request.params['id']!, security),
+                    body: await storefront.collectionPage(
+                      tx,
+                      request.params['id']!,
+                      security,
+                      query['page'] as number | undefined,
+                    ),
                   };
                 if (op === 'storefront.seo.sitemap.summary')
                   return { body: await storefront.sitemapSummary(tx) };

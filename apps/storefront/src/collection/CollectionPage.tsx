@@ -14,7 +14,7 @@ export function CollectionContent({
     <div className="plp collection-page">
       <header className="plp__header">
         <h1>{data.title}</h1>
-        <p className="plp__count">{data.items.length.toLocaleString('fa-IR')} محصول</p>
+        <p className="plp__count">{data.items.length.toLocaleString('fa-IR')} محصول در این صفحه</p>
       </header>
 
       {data.items.length ? (
@@ -30,6 +30,27 @@ export function CollectionContent({
           <h2 id="collection-empty-heading">محصولی برای نمایش نیست</h2>
           <p>در حال حاضر محصول فعالی در این کالکشن وجود ندارد.</p>
         </section>
+      )}
+      {data.pageInfo && (
+        <nav className="collection-pagination" aria-label="صفحه‌های مجموعه">
+          {data.pageInfo.page > 1 && (
+            <a
+              className="ui-button ui-button--secondary"
+              href={`/collection/${data.id}/?page=${data.pageInfo.page - 1}`}
+            >
+              صفحه قبل
+            </a>
+          )}
+          <span>صفحه {data.pageInfo.page.toLocaleString('fa-IR')}</span>
+          {data.pageInfo.hasNextPage && (
+            <a
+              className="ui-button ui-button--secondary"
+              href={`/collection/${data.id}/?page=${data.pageInfo.page + 1}`}
+            >
+              صفحه بعد
+            </a>
+          )}
+        </nav>
       )}
     </div>
   );
