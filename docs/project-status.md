@@ -4,6 +4,8 @@ Updated: 2026-10-23.
 
 ## Current Phase
 
+pg-boss upgrade plan (2026-10-23): `12.38.0` (queue schema 46, from 31) still fails the type gate on upstream declarations, so the upgrade stays blocked; the plan recommends reporting upstream and upgrading before go-live. See [plan](maintenance/pg-boss-upgrade-plan-2026-10-23.md).
+
 Review follow-ups (2026-10-23): customers see their reviews and delivered Products awaiting a review in the account page; the Admin review queue filters by source and shows the pending count. See [record](implementation/storefront-customer-review-submission.md#follow-ups-2026-10-23).
 
 Checkout lost-response hardening (2026-10-23): browser order and recovery requests are now bounded (20 s / 8 s) and recovery retries twice before reporting an unknown status, so a stalled connection no longer leaves a customer waiting indefinitely after placing an order. See [record](implementation/checkout-lost-response-recovery-2026-10-23.md).
