@@ -1,8 +1,8 @@
 export const STORE_PROFILE = {
   pharmacyName: 'داروخانه دکتر صومعه',
-  // Production Contact block: 43344359-051 (footer contains an extra 3).
-  phoneHref: 'tel:+985143344359',
-  phoneDisplay: '۰۵۱-۴۳۳۴۴۳۵۹',
+  // Confirmed by the owner, 2026-10-23.
+  phoneHref: 'tel:05143344359',
+  phoneDisplay: '05143344359',
   trackingPhoneHref: 'tel:+989337735451',
   trackingPhoneDisplay: '۰۹۳۳۷۷۳۵۴۵۱',
   address: 'نیشابور، میدان امام خمینی، داروخانه دکتر صومعه',

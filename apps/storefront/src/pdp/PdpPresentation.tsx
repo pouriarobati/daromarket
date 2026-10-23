@@ -362,7 +362,9 @@ function InStoreOnlyPharmacyInfo() {
         <p>{STORE_PROFILE.address}</p>
       </div>
       <div className="pdp__pharmacy-actions">
-        <a href={STORE_PROFILE.phoneHref}>تماس: {STORE_PROFILE.phoneDisplay}</a>
+        <a href={STORE_PROFILE.phoneHref}>
+          تماس: <bdi dir="ltr">{STORE_PROFILE.phoneDisplay}</bdi>
+        </a>
         <a
           href={STORE_PROFILE.directionsUrl}
           target="_blank"

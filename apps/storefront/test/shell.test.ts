@@ -1,3 +1,4 @@
+import { STORE_PROFILE } from '../src/store/store-profile.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
@@ -38,17 +39,18 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/search?sort=bestSelling',
       '/blog',
       '/brand/approved-horizontal.webp',
-      '/brand/approved-mark.webp',
+      '/icon.png',
       'mailto:info@daromarket.com',
-      'tel:+985143344359',
+      'tel:05143344359',
       'tel:+989337735451',
+      STORE_PROFILE.directionsUrl.replaceAll('&', '&amp;'),
       'https://trustseal.enamad.ir/?id=57633&amp;Code=jBvEnopWwjrbhAHStPfd',
     ]),
   );
   assert.match(html, /class="shell-footer__trust-seal-media"/);
   assert.match(html, /src="\/trust\/enamad-production\.png"/);
   assert.doesNotMatch(html, /logo\.aspx/);
-  assert.match(html, />نماد اعتماد الکترونیکی<\/strong>/);
+  assert.match(html, /alt="لوگوی نماد اعتماد الکترونیکی دارومارکت"/);
   assert.match(html, /<nav class="shell-mobile-nav" aria-label="ناوبری اصلی موبایل"/);
   assert.doesNotMatch(html, /class="shell-mobile-menu"/);
   assert.doesNotMatch(html, /admin|payment|foundation/);

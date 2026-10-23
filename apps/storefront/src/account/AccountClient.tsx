@@ -350,6 +350,16 @@ export function LoginForm() {
   );
 }
 
+const accountSections = [
+  { href: '#overview', label: 'نمای کلی', Icon: LayoutDashboard },
+  { href: '#orders', label: 'سفارش‌های من', Icon: Package },
+  { href: '#addresses', label: 'آدرس‌های من', Icon: MapPin },
+  { href: '#wishlist', label: 'علاقه‌مندی‌ها', Icon: Heart },
+  { href: '#reviews', label: 'نظرات من', Icon: MessageSquareText },
+  { href: '#profile', label: 'اطلاعات شخصی', Icon: UserRound },
+  { href: '#security', label: 'امنیت حساب', Icon: ShieldCheck },
+];
+
 export function AccountPage() {
   const router = useRouter();
   const [account, setAccount] = useState<S['CustomerAccountView']>();
@@ -470,16 +480,27 @@ export function AccountPage() {
 
       <div className="account-layout">
         <aside className="account-sidebar">
+          <label className="account-section-selector">
+            بخش حساب
+            <select
+              value={
+                accountSections.some((item) => item.href === activeSection)
+                  ? activeSection
+                  : '#overview'
+              }
+              onChange={(event) => {
+                window.location.hash = event.currentTarget.value;
+              }}
+            >
+              {accountSections.map(({ href, label }) => (
+                <option key={href} value={href}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
           <nav className="account-nav" aria-label="فهرست بخش‌های حساب کاربری">
-            {[
-              { href: '#overview', label: 'نمای کلی', Icon: LayoutDashboard },
-              { href: '#orders', label: 'سفارش‌های من', Icon: Package },
-              { href: '#addresses', label: 'آدرس‌های من', Icon: MapPin },
-              { href: '#wishlist', label: 'علاقه‌مندی‌ها', Icon: Heart },
-              { href: '#reviews', label: 'نظرات من', Icon: MessageSquareText },
-              { href: '#profile', label: 'اطلاعات شخصی', Icon: UserRound },
-              { href: '#security', label: 'امنیت حساب', Icon: ShieldCheck },
-            ].map(({ href, label, Icon }) => (
+            {accountSections.map(({ href, label, Icon }) => (
               <a
                 href={href}
                 key={href}
@@ -898,10 +919,10 @@ export function AccountPage() {
                   type="checkbox"
                   defaultChecked={account.marketingConsent}
                 />{' '}
-                دریافت پیام‌های بازاریابی
+                پیشنهادها و تخفیف‌ها را برایم پیامک کن
               </label>
               <button type="submit" className="ui-button" disabled={profileBusy}>
-                {profileBusy ? 'در حال ذخیره…' : 'ذخیره پروفایل'}
+                {profileBusy ? 'در حال ذخیره…' : 'ذخیره تغییرات'}
               </button>
               <p role="status">{profileStatus}</p>
             </form>
@@ -910,7 +931,7 @@ export function AccountPage() {
           <section className="account-panel" id="security">
             <div className="account-security-heading">
               <div>
-                <h2>امنیت و نشست‌ها</h2>
+                <h2>دستگاه‌های واردشده</h2>
                 <p>
                   نشست‌های فعال این حساب را بررسی کنید و نشست‌های قدیمی را از راه دور خارج کنید.
                 </p>
@@ -921,12 +942,11 @@ export function AccountPage() {
                 <article className="account-session" key={session.id}>
                   <div className="account-session__body">
                     <div className="account-session__title">
-                      <strong>{session.current ? 'این دستگاه' : 'نشست فعال'}</strong>
+                      <strong>{session.current ? 'این دستگاه' : 'دستگاه دیگر'}</strong>
                       {session.current && <span className="account-session__badge">نشست فعلی</span>}
                     </div>
                     <span>آخرین فعالیت: {dateTime(session.lastSeenAt)}</span>
                     <span>شروع نشست: {dateTime(session.issuedAt)}</span>
-                    <span>انقضای نشست: {dateTime(session.idleExpiresAt)}</span>
                   </div>
                   {session.current ? (
                     <small>برای پایان این نشست از دکمه خروج بالای صفحه استفاده کنید.</small>

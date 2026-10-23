@@ -13,8 +13,8 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   assert.match(navigation, /aria-current=/);
   assert.match(navigation, /startsWith\('\/product-category\/'\)/);
   assert.match(navigation, /startsWith\('\/account\/'\)/);
-  assert.match(navigation, /approved-mark\.webp/);
-  assert.ok(existsSync('public/brand/approved-mark.webp'));
+  assert.match(navigation, /icon\.png/);
+  assert.ok(existsSync('app/icon.png'));
   assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   // The five destinations share a fixed-height glyph row and label row.
   // The center emblem is larger but its center must align with the other icons.
@@ -45,7 +45,7 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
 await test('mobile search morph preserves accessible discovery and scroll stability', () => {
   const search = readFileSync('src/shell/HeaderSearch.tsx', 'utf8');
   const css = readFileSync('src/shell/mobile-navigation.css', 'utf8');
-  assert.match(search, /window\.scrollY > \(current \? 64 : 96\)/);
+  // Idle/reload/focus behavior is exercised by test:ux:audit.
   assert.match(search, /requestAnimationFrame\(syncScroll\)/);
   assert.match(search, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
   assert.match(search, /data-mobile-expanded=/);

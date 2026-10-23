@@ -94,22 +94,3 @@
     box-shadow: none;
   }
 }
-
-.mobile-sheet__close {
-  display: none;
-}
-@media (max-width: 63.99rem) {
-  .mobile-sheet[open] > .mobile-sheet__close {
-    display: block;
-    order: 3;
-    align-self: center;
-    z-index: 2;
-    min-block-size: 2.75rem;
-    margin-block-start: 0.5rem;
-    padding: 0.5rem 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-  }
-}

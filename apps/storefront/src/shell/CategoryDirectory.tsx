@@ -60,13 +60,16 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
           <ul className="category-directory__list" role="list">
             {groupedDirectory(categories).map(({ root, children }) => (
               <li className="category-directory__group" key={root.id}>
-                <a className="category-directory__group-link" href={root.path}>
-                  <strong>{root.name}</strong>
-                  <ProductCount count={root.count} />
-                </a>
+                {children.length === 0 && (
+                  <a className="category-directory__group-link" href={root.path}>
+                    <strong>{root.name}</strong>
+                    <ProductCount count={root.count} />
+                  </a>
+                )}
                 {children.length > 0 && (
                   <details className="category-directory__disclosure">
-                    <summary>زیرشاخه‌های {root.name}</summary>
+                    <summary>{root.name}</summary>
+                    <a href={root.path}>همه محصولات این دسته</a>
                     <ul className="category-directory__children" role="list">
                       {children.map(({ category, depth }) => (
                         <li

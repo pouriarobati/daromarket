@@ -90,6 +90,12 @@ const attempt = {
 };
 const starts = [];
 const updates = [];
+const profileUpdates = [];
+const collectionPath = '/collection/' + id + '/';
+const homeProducts = Array.from({ length: 6 }, (_, index) => ({
+  ...category.items[0],
+  id: id.slice(0, -1) + index,
+}));
 const api = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = url.pathname.replace(/\/$/, '');
@@ -106,7 +112,46 @@ const api = createServer(async (req, res) => {
   if (path.endsWith('/products/product')) return send(product);
   if (path.endsWith('/categories/category/page')) return send(category);
   if (path.endsWith('/navigation')) return send(navigation);
-  if (path.endsWith('/storefront/home')) return send({ sections: [], evaluatedAt: at });
+  if (path.endsWith('/storefront/home'))
+    return send({
+      sections: [
+        {
+          sectionType: 'product_collection',
+          title: 'تخفیفات طلایی',
+          collectionPath,
+          collectionVisual: null,
+          products: homeProducts,
+          banners: [],
+          landings: [],
+          brands: [],
+          categories: [],
+          articles: [],
+        },
+      ],
+      evaluatedAt: at,
+    });
+  if (path.endsWith('/product-collections/' + id + '/page'))
+    return send({
+      id,
+      title: 'تخفیفات طلایی',
+      items:
+        Number(url.searchParams.get('page') ?? 1) === 1
+          ? homeProducts.slice(0, 3)
+          : homeProducts.slice(3),
+      pageInfo: {
+        page: Number(url.searchParams.get('page') ?? 1),
+        hasNextPage: Number(url.searchParams.get('page') ?? 1) === 1,
+      },
+      evaluatedAt: at,
+    });
+  if (path.endsWith('/account/profile') && req.method === 'PATCH') {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    const body = JSON.parse(raw);
+    profileUpdates.push(body);
+    Object.assign(account, body);
+    return send(account);
+  }
   if (path.endsWith('/storefront/cart')) return send(cart);
   if (path.endsWith('/account/session')) return send(account);
   if (path.endsWith('/account/addresses')) return send({ items: [address] });
@@ -207,15 +252,34 @@ try {
   const scroller = await page.locator('.product-quick-view__scroll').boundingBox();
   assert.ok(
     close.y + close.height <= scroller.y + 1,
-    'Quick PDP controls have a separate opaque area',
+    'Quick PDP controls stay over the fixed image, clear of the scrolling text',
   );
   await page.screenshot({ path: resolve(output, 'qpdp-320-scrolled.png'), fullPage: true });
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    assert.ok(
+      await page.evaluate(
+        () =>
+          Boolean(document.activeElement?.closest('dialog')) ||
+          document.activeElement === document.body,
+      ),
+      'Native dialog permits browser chrome but never focuses an underlying page control',
+    );
+  }
   await page.locator('.product-quick-view__close').click();
+  await expect(page.locator('.product-card__quick-view-link').first()).toBeFocused();
+  await page.locator('.product-card__quick-view-link').first().click();
+  await expect(page.locator('dialog.product-quick-view')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.product-quick-view')).toHaveCount(0);
+  await expect(page.locator('.product-card__quick-view-link').first()).toBeFocused();
   await page.locator('.plp-filter-panel > summary').click();
-  await expect(page.locator('.plp-filter-panel .mobile-sheet__close')).toBeVisible();
-  await page.locator('.plp-filter-panel .mobile-sheet__close').click();
+  await expect(page.locator('.plp-filter-panel')).toHaveAttribute('aria-modal', 'true');
+  await expect(page.locator('.plp-filter-panel .mobile-sheet__close')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.plp-filter-panel > summary')).toBeFocused();
   await expect(page.locator('.plp-filter-panel')).not.toHaveAttribute('open', '');
-  checks.push('320px scrolled Quick PDP control separation and explicit filter close');
+  checks.push('320px Quick PDP image control separation and filter Escape/focus restoration');
   await page.goto(origin + '/checkout/');
   await expect(page.locator('input[name="guestName"]')).toBeVisible();
   const submit = page.locator('.checkout-form button[type="submit"]');
@@ -261,6 +325,103 @@ try {
   assert.equal(updates[0].body.longitude, 51.4);
   checks.push(
     'Versioned saved-address edit preserves unchanged coordinates and shows local success',
+  );
+  // New owner decisions: compact rails, timer/focus, consent, and cart reflow.
+  const consent = page.locator('input[name="marketingConsent"]');
+  await expect(consent).not.toBeChecked();
+  await page.getByRole('button', { name: 'ذخیره تغییرات', exact: true }).click();
+  await expect.poll(() => profileUpdates.length).toBe(1);
+  assert.equal(profileUpdates[0].marketingConsent, false);
+  await consent.check();
+  await page.getByRole('button', { name: 'ذخیره تغییرات', exact: true }).click();
+  await expect.poll(() => profileUpdates.length).toBe(2);
+  assert.equal(profileUpdates[1].marketingConsent, true);
+  await page.reload();
+  await expect(consent).toBeChecked();
+  await page.locator('.account-section-selector select').selectOption('#security');
+  await expect(page).toHaveURL(/#security$/);
+  await page.locator('.account-section-selector select').selectOption('#profile');
+  await page.goBack();
+  await expect(page.locator('.account-section-selector select')).toHaveValue('#security');
+  checks.push(
+    'Optional consent false/true preserved on save/reload; mobile selector hash/back navigation',
+  );
+  cart.items[0].title = 'عنوان طولانی محصول برای آزمون شکست سطر و جلوگیری از تداخل قیمت و تعداد';
+  cart.items[0].quantity = 123;
+  cart.items[0].lineSubtotalIrr = '987654321000';
+  cart.subtotalIrr = '987654321000';
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1440, 1000],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/cart');
+    await expect(page.locator('.cart-line')).toBeVisible();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+    if (width <= 768) {
+      const price = await page.locator('.cart-line__actions > strong').boundingBox();
+      const quantity = await page.locator('.cart-quantity').boundingBox();
+      assert.ok(price.y + price.height <= quantity.y, 'price has a separate row');
+    }
+    await page.screenshot({ path: resolve(output, `cart-long-${width}.png`), fullPage: true });
+    await page
+      .locator('.cart-line')
+      .evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page
+      .locator('.cart-line')
+      .screenshot({ path: resolve(output, `cart-long-line-${width}.png`) });
+    await page.goto(origin + '/account');
+    await expect(page.locator('#profile')).toBeVisible();
+    await page.screenshot({ path: resolve(output, `account-${width}.png`), fullPage: true });
+    await page.goto(origin + '/');
+    await expect(page.locator('.home-products')).toBeVisible();
+    const shelf = page.locator('.home-products');
+    assert.equal(await shelf.locator('.home-section__all').getAttribute('href'), collectionPath);
+    assert.equal(await shelf.locator('.home-products__end a').getAttribute('href'), collectionPath);
+    if (width < 640) {
+      const rail = await shelf.locator('.home-products__grid').boundingBox();
+      const tile = await shelf.locator('li:has(> .product-card)').nth(2).boundingBox();
+      assert.ok(tile.x < 0 && tile.x + tile.width > 0, 'partial third product visible in RTL rail');
+      assert.ok(rail.width <= width);
+      const basket = await page.locator('.shell-mobile-basket').boundingBox();
+      const nav = await page.locator('.shell-mobile-nav').boundingBox();
+      assert.ok(basket.y + basket.height <= nav.y + 1);
+    }
+    await page.screenshot({ path: resolve(output, `home-${width}.png`), fullPage: true });
+    await shelf.locator('.home-section__all').click();
+    await expect(page.locator('.collection-page h1')).toHaveText('تخفیفات طلایی');
+    await page.getByRole('link', { name: 'صفحه بعد', exact: true }).click();
+    await expect(page.locator('.collection-pagination')).toContainText('صفحه ۲');
+    await expect(page.getByRole('link', { name: 'صفحه بعد', exact: true })).toHaveCount(0);
+  }
+  checks.push(
+    'Long cart price/quantity at 320/390/768/1440, compact RTL rail, paired collection links and pagination, fixed basket clearance',
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(origin + '/');
+  const search = page.locator('.shell-search-wrap');
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'false');
+  await page.mouse.move(180, 300);
+  await page.mouse.wheel(0, 450);
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'false', { timeout: 4500 });
+  await page.locator('.shell-search__mobile-trigger').click();
+  await page.locator('#storefront-search').fill('آزمون');
+  await page.waitForTimeout(3200);
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(3200);
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
+  await page.reload();
+  await expect(search).toHaveAttribute('data-mobile-expanded', 'false');
+  checks.push(
+    'Header 3-second idle restore, focus/typed-query protection, reload logo and reduced motion',
   );
   assert.deepEqual(errors, []);
   await writeFile(

@@ -491,3 +491,11 @@
     gap: var(--space-3);
   }
 }
+
+.shell-mobile-nav__brand {
+  border: 0;
+  background: transparent;
+}
+.shell-mobile-nav__home[aria-current='page'] {
+  background: transparent;
+}

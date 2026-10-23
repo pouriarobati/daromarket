@@ -64,7 +64,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   // Keep a focused search usable even when the user scrolls back above the compact threshold.
-  const mobileExpanded = scrolled || manuallyOpen || focused;
+  const mobileExpanded = scrolled || manuallyOpen || focused || query.length > 0;
   const normalizedInput = query.trim();
   const eligible = [...normalizedInput].length >= 2;
   // Never display results or errors returned for a previous input, even while a new
@@ -79,20 +79,43 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
 
   useEffect(() => {
     let frame = 0;
+    let timer = 0;
+    let lastY = window.scrollY;
+    let userActivity = false;
+    const markActivity = () => {
+      userActivity = true;
+    };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key))
+        markActivity();
+    };
     const syncScroll = () => {
       frame = 0;
-      // Different enter/exit thresholds prevent rapid toggling near the boundary.
-      setScrolled((current) => window.scrollY > (current ? 64 : 96));
+      const y = window.scrollY;
+      const delta = Math.abs(y - lastY);
+      lastY = y;
+      if (!userActivity || delta < 4) return;
+      setScrolled((current) => y > (current ? 64 : 96));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setScrolled(false), 3000);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(syncScroll);
     };
-    syncScroll();
+    // Restored scroll on reload is not a new interaction. Focus/query keep the
+    // expanded state independently, even after the scroll timer expires.
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pageshow', onScroll);
+    window.addEventListener('wheel', markActivity, { passive: true });
+    window.addEventListener('touchmove', markActivity, { passive: true });
+    window.addEventListener('pointerdown', markActivity, { passive: true });
+    window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pageshow', onScroll);
+      window.removeEventListener('wheel', markActivity);
+      window.removeEventListener('touchmove', markActivity);
+      window.removeEventListener('pointerdown', markActivity);
+      window.removeEventListener('keydown', onKey);
+      window.clearTimeout(timer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -135,7 +158,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') {
       setFocused(false);
-      if (!scrolled) setManuallyOpen(false);
+      setManuallyOpen(false);
       event.currentTarget.blur();
       return;
     }
@@ -157,7 +180,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
     if (next instanceof Node && wrapperRef.current?.contains(next)) return;
     setFocused(false);
     setActiveIndex(-1);
-    if (!scrolled) setManuallyOpen(false);
+    setManuallyOpen(false);
   }
 
   return (

@@ -62,7 +62,7 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
       >
         <span className="shell-mobile-nav__icon">
           <span className="shell-mobile-nav__brand">
-            <img src="/brand/approved-mark.webp" width="56" height="56" alt="" aria-hidden="true" />
+            <img src="/icon.png" width="56" height="56" alt="" aria-hidden="true" />
           </span>
         </span>
         <span>دارومارکت</span>

@@ -565,9 +565,9 @@ try {
     }),
   );
   assert.equal(
-    await mobileNav.locator('img[src="/brand/approved-mark.webp"]').count(),
+    await mobileNav.locator('img[src="/icon.png"]').count(),
     1,
-    'mobile center button must use the image-derived approved brand emblem',
+    'mobile center button must use the existing transparent approved brand emblem',
   );
   assert.deepEqual(
     await mobileNav
@@ -576,7 +576,7 @@ try {
     ['/categories', '/cart', '/', '/blog', '/account'],
     'mobile bottom nav must retain the approved RTL order',
   );
-  await page.evaluate(() => window.scrollTo(0, 240));
+  await page.mouse.wheel(0, 240);
   await page.waitForFunction(
     () =>
       document.querySelector('.shell-search-wrap')?.getAttribute('data-mobile-expanded') === 'true',

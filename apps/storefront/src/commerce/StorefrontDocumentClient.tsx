@@ -38,6 +38,7 @@ export function StorefrontDocumentClient({ path }: { path: string }) {
   const queryKey = searchParams.toString();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
   const query = useMemo(() => {
     const keys = [...new Set([...searchParams.keys()])];
     if (
@@ -213,19 +214,22 @@ export function StorefrontDocumentClient({ path }: { path: string }) {
           maxPriceToman: query.maxPriceToman,
           inStockOnly: query.inStockOnly,
         });
-      } catch (reason) {
+      } catch {
         if (controller.signal.aborted) return;
-        setError(reason instanceof Error ? reason.message : 'Storefront request failed');
+        setError('اطلاعات این صفحه موقتاً در دسترس نیست. لطفاً دوباره تلاش کنید.');
       }
     })();
     return () => controller.abort();
-  }, [path, query, router]);
+  }, [path, query, router, retry]);
 
   if (error)
     return (
       <section className="plp__empty" role="alert">
         <h2>دریافت اطلاعات انجام نشد</h2>
         <p>{error}</p>
+        <button className="ui-button" onClick={() => setRetry((value) => value + 1)}>
+          تلاش دوباره
+        </button>
       </section>
     );
   if (!loaded) return <p role="status">در حال دریافت اطلاعات…</p>;

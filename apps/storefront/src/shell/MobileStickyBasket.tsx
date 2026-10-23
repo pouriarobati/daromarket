@@ -47,7 +47,7 @@ export function MobileStickyBasket({ currentPath }: { currentPath?: string | und
         </div>
       </div>
       <a href="/cart" className="shell-mobile-basket__action">
-        <span>{cart.issues.length ? 'بررسی سبد' : 'مشاهده سبد'}</span>
+        <span>سبد خرید</span>
         <ArrowLeft aria-hidden="true" />
       </a>
     </aside>

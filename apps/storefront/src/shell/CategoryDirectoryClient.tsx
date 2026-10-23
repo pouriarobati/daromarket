@@ -12,9 +12,11 @@ import { CategoryDirectory } from './CategoryDirectory.tsx';
 export function CategoryDirectoryClient() {
   const [categories, setCategories] = useState<DirectoryCategory[] | null>(null);
   const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    setError(false);
     const client = browserCommerceClient();
     client
       .request('storefront.catalog.categories', { signal: controller.signal })
@@ -45,10 +47,18 @@ export function CategoryDirectoryClient() {
         if (!controller.signal.aborted) setError(true);
       });
     return () => controller.abort();
-  }, []);
+  }, [retry]);
 
   if (error)
-    return <p role="alert">دریافت دسته‌بندی‌ها ممکن نشد. لطفاً صفحه را دوباره بارگذاری کنید.</p>;
+    return (
+      <section className="plp__empty" role="alert">
+        <h1>دریافت دسته‌بندی‌ها ممکن نشد</h1>
+        <p>لطفاً دوباره تلاش کنید.</p>
+        <button className="ui-button" onClick={() => setRetry((value) => value + 1)}>
+          تلاش دوباره
+        </button>
+      </section>
+    );
   if (!categories) return <p role="status">در حال دریافت دسته‌بندی‌ها…</p>;
   return <CategoryDirectory categories={categories} />;
 }

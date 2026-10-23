@@ -901,3 +901,26 @@
 .account-wishlist .product-card__media {
   max-block-size: 14rem;
 }
+
+.account-section-selector {
+  display: none;
+}
+@media (max-width: 64rem) {
+  .account-page .account-nav {
+    display: none;
+  }
+  .account-section-selector {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .account-section-selector select {
+    inline-size: 100%;
+    min-block-size: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    padding: 0.6rem;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+}

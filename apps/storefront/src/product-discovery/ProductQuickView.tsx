@@ -268,25 +268,25 @@ export function ProductQuickView({
             <X aria-hidden="true" />
           </button>
 
-          <div className="product-quick-view__scroll">
-            <div className="product-quick-view__hero">
-              <QuickViewImage media={media} title={product.title} />
-              {gallery.length > 1 && (
-                <div className="product-quick-view__gallery-dots" aria-label="تصاویر محصول">
-                  {gallery.map((item, index) => (
-                    <button
-                      key={item.assetId}
-                      type="button"
-                      className={index === activeMediaIndex ? 'is-active' : undefined}
-                      aria-label={`تصویر ${new Intl.NumberFormat('fa-IR').format(index + 1)} از ${new Intl.NumberFormat('fa-IR').format(gallery.length)}`}
-                      aria-current={index === activeMediaIndex ? 'true' : undefined}
-                      onClick={() => setActiveMediaIndex(index)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+          <div className="product-quick-view__hero">
+            <QuickViewImage media={media} title={product.title} />
+            {gallery.length > 1 && (
+              <div className="product-quick-view__gallery-dots" aria-label="تصاویر محصول">
+                {gallery.map((item, index) => (
+                  <button
+                    key={item.assetId}
+                    type="button"
+                    className={index === activeMediaIndex ? 'is-active' : undefined}
+                    aria-label={`تصویر ${new Intl.NumberFormat('fa-IR').format(index + 1)} از ${new Intl.NumberFormat('fa-IR').format(gallery.length)}`}
+                    aria-current={index === activeMediaIndex ? 'true' : undefined}
+                    onClick={() => setActiveMediaIndex(index)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
+          <div className="product-quick-view__scroll">
             <div className="product-quick-view__body">
               {breadcrumb.length > 0 && (
                 <nav className="product-quick-view__breadcrumb" aria-label="مسیر محصول">

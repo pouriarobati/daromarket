@@ -10,6 +10,11 @@ function SectionHeading({ section }: { section: HomeSection }) {
   return section.title ? (
     <header className="home-section__heading">
       <h2>{section.title}</h2>
+      {section.collectionPath && (
+        <a className="home-section__all" href={section.collectionPath}>
+          مشاهده همه
+        </a>
+      )}
     </header>
   ) : null;
 }
@@ -57,11 +62,10 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
           const firstWide = wideDerivatives[0];
           const sourceAspect = firstWide
             ? { aspectRatio: `${firstWide.width} / ${firstWide.height}` }
-            : undefined;
+            : { aspectRatio: banner.ratio.replace(':', ' / ') };
           return banner.targetPath ? (
             <a
               className={ratioClass}
-              style={sourceAspect}
               href={banner.targetPath}
               aria-label={banner.title || banner.media.alt || 'مشاهده پیشنهاد'}
               key={banner.id}
@@ -71,7 +75,9 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
               data-analytics-position={index}
               data-analytics-context={section.sectionType}
             >
-              {visual}
+              <div className="home-banner__media" style={sourceAspect}>
+                {visual}
+              </div>
               {banner.title && (
                 <span className="home-banner__caption">{banner.title} — مشاهده پیشنهاد</span>
               )}
@@ -79,14 +85,15 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
           ) : (
             <div
               className={ratioClass}
-              style={sourceAspect}
               key={banner.id}
               data-analytics-impression="promotion_impression"
               data-analytics-resource-id={banner.id}
               data-analytics-position={index}
               data-analytics-context={section.sectionType}
             >
-              {visual}
+              <div className="home-banner__media" style={sourceAspect}>
+                {visual}
+              </div>
             </div>
           );
         })}
@@ -148,7 +155,7 @@ function ProductCollectionSection({
             {isGolden && (
               <div className="home-products__golden-copy">
                 <strong>تخفیفات طلایی</strong>
-                <a href="/search">مشاهده همه</a>
+                {section.collectionPath && <a href={section.collectionPath}>مشاهده همه</a>}
               </div>
             )}
           </li>
@@ -162,6 +169,13 @@ function ProductCollectionSection({
             />
           </li>
         ))}
+        {section.collectionPath && (
+          <li className="home-products__end">
+            <a href={section.collectionPath}>
+              مشاهده همه <span aria-hidden="true">←</span>
+            </a>
+          </li>
+        )}
       </ul>
     </section>
   );

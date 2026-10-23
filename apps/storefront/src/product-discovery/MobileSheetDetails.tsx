@@ -95,19 +95,6 @@ export function MobileSheetDetails({
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       {children}
-      <button
-        type="button"
-        className="mobile-sheet__close"
-        aria-label="بستن پنجره فیلترها"
-        onClick={() => {
-          const details = detailsRef.current;
-          if (details) details.open = false;
-          setOpen(false);
-          details?.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
-        }}
-      >
-        بستن ×
-      </button>
       <div
         className="mobile-sheet__backdrop"
         aria-hidden="true"

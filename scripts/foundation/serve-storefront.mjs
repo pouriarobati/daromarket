@@ -158,7 +158,7 @@ const server = createServer((request, response) => {
       'x-robots-tag': 'noindex,nofollow',
     });
     response.end(
-      '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>سرویس در دسترس نیست</title></head><body><main><h1>سرویس موقتاً در دسترس نیست</h1><p>لطفاً دوباره تلاش کنید.</p></main></body></html>',
+      '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سرویس در دسترس نیست</title><style>body{margin:0;background:#f4f8f6;color:#183e32;font:1rem/1.9 Tahoma,sans-serif}main{max-width:34rem;margin:12vh auto;padding:2rem;border:1px solid #d6e3dc;border-radius:1rem;background:white}h1{font-size:1.5rem}a{display:inline-flex;padding:.6rem 1rem;margin:.5rem 0 .5rem 1rem;border-radius:.5rem;background:#176249;color:white;text-decoration:none;min-height:44px;box-sizing:border-box;align-items:center}@media(max-width:40rem){main{margin:8vh 1rem;padding:1.25rem}}</style></head><body><main><h1>سرویس موقتاً در دسترس نیست</h1><p>اتصال موقتاً برقرار نیست. لطفاً دوباره تلاش کنید.</p><a href="">تلاش دوباره</a><a href="/">صفحه اصلی</a></main></body></html>',
     );
   });
 });

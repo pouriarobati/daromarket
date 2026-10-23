@@ -5,7 +5,7 @@
 
 @media (max-width: 39.99rem) {
   .storefront-shell:has(> .shell-mobile-basket) {
-    padding-block-end: calc(var(--mobile-nav-height) + 5.85rem + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(var(--mobile-nav-height) + 4.4rem + env(safe-area-inset-bottom, 0px));
   }
 
   .shell-mobile-basket {
@@ -17,8 +17,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    min-block-size: 4.6rem;
-    padding: 0.6rem max(0.85rem, env(safe-area-inset-right, 0px)) 0.6rem
+    min-block-size: 3.5rem;
+    padding: 0.25rem max(0.85rem, env(safe-area-inset-right, 0px)) 0.25rem
       max(0.85rem, env(safe-area-inset-left, 0px));
     border-block-start: 1px solid var(--color-border);
     background: var(--color-surface);

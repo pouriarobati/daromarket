@@ -1222,3 +1222,24 @@
 :where(input, select, textarea, [tabindex]) {
   scroll-margin-block-start: 10rem;
 }
+
+.shell-footer__trust-seal {
+  inline-size: 5.5rem;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  justify-self: start;
+}
+.shell-footer__trust-seal-media {
+  inline-size: 5.5rem;
+  block-size: auto;
+  padding: 0;
+  background: transparent;
+}
+.shell-footer__trust-seal img {
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}

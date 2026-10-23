@@ -18,7 +18,7 @@ await test('site header, footer and bottom navigation all reference the approved
   const navigation = readFileSync('src/shell/MobileBottomNavigation.tsx', 'utf8');
   assert.match(shell, /src="\/brand\/approved-horizontal\.webp"/);
   assert.match(footer, /src="\/brand\/approved-horizontal-transparent\.png"/);
-  assert.match(navigation, /src="\/brand\/approved-mark\.webp"/);
+  assert.match(navigation, /src="\/icon\.png"/);
   assert.doesNotMatch(shell + footer + navigation, /src="\/brand\/daromarket-emblem/);
   const footerLogo = readFileSync('public/brand/approved-horizontal-transparent.png');
   assert.equal(footerLogo.toString('hex', 0, 8), '89504e470d0a1a0a');

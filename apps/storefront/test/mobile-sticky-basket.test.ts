@@ -15,7 +15,7 @@ await test('mobile basket uses only authoritative Cart state and hides outside b
   assert.match(basket, /if \(quantity <= 0\) return null;/);
   assert.match(basket, /totalCartQuantity\(cart\)/);
   assert.match(basket, /cart\.subtotalIrr/);
-  assert.match(basket, /cart\.issues\.length/);
+
   assert.match(basket, /href="\/cart"/);
   assert.doesNotMatch(basket, /sessionStorage|localStorage|cachedBadgeQuantity/);
   assert.match(shell, /<MobileStickyBasket currentPath=\{currentPath\} \/>/);

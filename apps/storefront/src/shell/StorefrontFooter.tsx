@@ -80,18 +80,20 @@ export function StorefrontFooter() {
               <Mail aria-hidden="true" /> info@daromarket.com
             </a>
             <a href={STORE_PROFILE.phoneHref}>
-              <Phone aria-hidden="true" /> داروخانه: {STORE_PROFILE.phoneDisplay}
+              <Phone aria-hidden="true" /> داروخانه:{' '}
+              <bdi dir="ltr">{STORE_PROFILE.phoneDisplay}</bdi>
             </a>
             <a href={STORE_PROFILE.trackingPhoneHref}>
               <ReceiptText aria-hidden="true" /> پیگیری سفارشات:{' '}
-              {STORE_PROFILE.trackingPhoneDisplay}
+              <bdi dir="ltr">{STORE_PROFILE.trackingPhoneDisplay}</bdi>
             </a>
-            <span>
-              <MapPin aria-hidden="true" /> {STORE_PROFILE.address}
-            </span>
+            <a href={STORE_PROFILE.directionsUrl} target="_blank" rel="noopener noreferrer">
+              <MapPin aria-hidden="true" /> {STORE_PROFILE.address} — جستجوی نشانی روی نقشه
+            </a>
           </address>
           <a
             className="shell-footer__trust-seal"
+            aria-label="مشاهده اعتبار دارومارکت در اینماد"
             href="https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"
             target="_blank"
             rel="noopener noreferrer"
@@ -106,8 +108,6 @@ export function StorefrontFooter() {
                 alt="لوگوی نماد اعتماد الکترونیکی دارومارکت"
               />
             </span>
-            <strong>نماد اعتماد الکترونیکی</strong>
-            <small>مشاهده اعتبار در اینماد</small>
           </a>
         </section>
 
