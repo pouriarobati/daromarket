@@ -154,6 +154,7 @@ const api = createServer(async (req, res) => {
   }
   if (path.endsWith('/storefront/cart')) return send(cart);
   if (path.endsWith('/account/session')) return send(account);
+  if (path.endsWith('/storefront/customer-reviews')) return send({ reviews: [], awaiting: [] });
   if (path.endsWith('/account/addresses')) return send({ items: [address] });
   if (path.endsWith('/account/addresses/' + id) && req.method === 'PUT') {
     let raw = '';
@@ -338,6 +339,9 @@ try {
   assert.equal(profileUpdates[1].marketingConsent, true);
   await page.reload();
   await expect(consent).toBeChecked();
+  await page.locator('.account-section-selector select').selectOption('#reviews');
+  await expect(page).toHaveURL(/#reviews$/);
+  await expect(page.locator('#reviews')).toContainText('هنوز نظری ثبت نکرده‌اید');
   await page.locator('.account-section-selector select').selectOption('#security');
   await expect(page).toHaveURL(/#security$/);
   await page.locator('.account-section-selector select').selectOption('#profile');
