@@ -214,6 +214,7 @@ export type ReviewListResult = {
   items: Schemas['AdminReviewListItem'][];
   hasNextPage: boolean;
   nextPosition: CursorPosition | null;
+  pendingCount: number;
 };
 
 export async function listReviews(
@@ -225,12 +226,22 @@ export async function listReviews(
   const status = typeof query['status'] === 'string' ? query['status'] : '';
   const productId = typeof query['productId'] === 'string' ? query['productId'] : '';
   const rating = typeof query['rating'] === 'number' ? query['rating'] : 0;
+  const sourceKind = typeof query['sourceKind'] === 'string' ? query['sourceKind'] : '';
+  const pending = requiredRow(
+    (
+      await sql<{ count: number }>`
+        select count(*)::int count from product_review
+        where publication_status='pending' and (${sourceKind}='' or source_kind=${sourceKind})
+      `.execute(tx)
+    ).rows[0],
+  );
   const rows = (
     await sql<ReviewRow>`
       ${reviewSelect}
       where (${status}='' or r.publication_status=${status})
         ${productId ? sql`and r.product_id=${productId}::uuid` : sql``}
         and (${rating}=0 or r.rating=${rating})
+        and (${sourceKind}='' or r.source_kind=${sourceKind})
         ${
           position
             ? sql`and (r.created_at,r.id)<(${new Date(position.sort)}::timestamptz,${position.id}::uuid)`
@@ -247,6 +258,7 @@ export async function listReviews(
     items: visible.map(adminListView),
     hasNextPage,
     nextPosition: hasNextPage && last ? { id: last.id, sort: last.created_at.toISOString() } : null,
+    pendingCount: pending.count,
   };
 }
 
@@ -546,4 +558,66 @@ export async function submitCustomerReview(
     )
   `.execute(tx);
   return customerReview(tx, customerId, productId);
+}
+
+export async function customerReviewSummary(
+  tx: TransactionContext,
+  customerId: string,
+): Promise<Schemas['CustomerReviewSummary']> {
+  const reviews = (
+    await sql<
+      CustomerReviewRow & { product_id: string; product_title: string; product_path: string }
+    >`
+      select r.id,r.version::text,r.rating,r.review_text,r.reviewer_display_name,
+        r.publication_status,r.created_at,r.updated_at,p.id product_id,p.title product_title,
+        c.normalized_path product_path
+      from product_review r
+      join product p on p.id=r.product_id
+      join route_claim c on c.product_id=p.id and c.kind='product' and c.status='active'
+      where r.customer_id=${customerId} and r.source_kind='native_customer'
+      order by r.updated_at desc,r.id desc
+      limit 50
+    `.execute(tx)
+  ).rows;
+  // Delivered Products the customer has not reviewed yet, newest delivery first.
+  const awaiting = (
+    await sql<{
+      product_id: string;
+      product_title: string;
+      product_path: string;
+      order_number: string;
+    }>`
+      select product_id,product_title,product_path,order_number from (
+        select distinct on (l.product_id) l.product_id,p.title product_title,
+          c.normalized_path product_path,o.order_number,o.created_at
+        from commerce_order o
+        join commerce_order_line l on l.order_id=o.id
+        join product p on p.id=l.product_id and p.active
+        join route_claim c on c.product_id=p.id and c.kind='product' and c.status='active'
+        where o.customer_id=${customerId} and o.status='delivered'
+          and not exists(
+            select 1 from product_review r
+            where r.product_id=l.product_id and r.customer_id=${customerId}
+              and r.source_kind='native_customer'
+          )
+        order by l.product_id,o.created_at desc
+      ) delivered
+      order by created_at desc,product_id
+      limit 20
+    `.execute(tx)
+  ).rows;
+  return {
+    reviews: reviews.map((row) => ({
+      productId: row.product_id,
+      productTitle: row.product_title,
+      productPath: row.product_path,
+      review: customerReviewView(row),
+    })),
+    awaiting: awaiting.map((row) => ({
+      productId: row.product_id,
+      productTitle: row.product_title,
+      productPath: row.product_path,
+      deliveredOrderNumber: row.order_number,
+    })),
+  };
 }

@@ -13,7 +13,7 @@ import {
   sessionCookie,
   verifyOtpChallenge,
 } from '../../modules/customer-auth/application.js';
-import { publicReviews } from '../../modules/reviews/application.js';
+import { listReviews, publicReviews } from '../../modules/reviews/application.js';
 
 type View = {
   productId: string;
@@ -48,6 +48,8 @@ await test(
       createLogger(config, 'tooling', () => {}),
     );
     const productId = randomUUID();
+    const routeId = randomUUID();
+    const productPath = '/product/customer-review-' + productId.slice(0, 8) + '/';
     const orderId = randomUUID();
     const mobile = '0915' + String(randomInt(1_000_000, 9_999_999));
     let customerId = '';
@@ -55,6 +57,7 @@ await test(
     t.after(async () => {
       await sql`delete from product_review where product_id=${productId}`.execute(database.db);
       await sql`delete from commerce_order where id=${orderId}`.execute(database.db);
+      await sql`delete from route_claim where id=${routeId}`.execute(database.db);
       if (customerId)
         await sql`delete from identity_principal where id=${customerId}`.execute(database.db);
       await sql`delete from product where id=${productId}`.execute(database.db);
@@ -70,10 +73,45 @@ await test(
         ${productId},'Customer review product','draft',true,'reviews-test','reviews-test'
       )
     `.execute(database.db);
+    const namespaceId = (
+      await sql<{ id: string }>`select id from route_namespace order by created_at limit 1`.execute(
+        database.db,
+      )
+    ).rows[0]!.id;
+    await sql`
+      insert into route_claim(
+        id,namespace_id,normalized_path,original_path,kind,product_id,status,
+        created_by_service_code,updated_by_service_code
+      ) values(
+        ${routeId},${namespaceId},${productPath},${productPath},'product',${productId},'active',
+        'reviews-test','reviews-test'
+      )
+    `.execute(database.db);
 
     const url = '/api/v1/storefront/customer-reviews/products/' + productId;
+    const summary = async () => {
+      const response = await service.app.inject({
+        method: 'GET',
+        url: '/api/v1/storefront/customer-reviews',
+        headers: { cookie },
+      });
+      assert.equal(response.statusCode, 200, response.body);
+      return response.json<{
+        reviews: Array<{ productId: string; productPath: string; review: { status: string } }>;
+        awaiting: Array<{ productId: string; productPath: string; deliveredOrderNumber: string }>;
+      }>();
+    };
+    const adminPending = (sourceKind: string) =>
+      readTransaction(database.db, (tx) =>
+        listReviews(tx, { status: 'pending', sourceKind, limit: 100 }, null),
+      );
     const signedOut = await service.app.inject({ method: 'GET', url });
     assert.equal(signedOut.statusCode, 401, signedOut.body);
+    const signedOutSummary = await service.app.inject({
+      method: 'GET',
+      url: '/api/v1/storefront/customer-reviews',
+    });
+    assert.equal(signedOutSummary.statusCode, 401, signedOutSummary.body);
 
     const issued = await writeTransaction(database.db, (tx) =>
       createOtpChallenge(tx, security.key, mobile),
@@ -134,6 +172,15 @@ await test(
       database.db,
     );
     assert.equal((await read()).eligible, true);
+    assert.deepEqual((await summary()).awaiting, [
+      {
+        productId,
+        productTitle: 'Customer review product',
+        productPath,
+        deliveredOrderNumber: 'REV-' + orderId.replaceAll('-', '').slice(0, 12).toUpperCase(),
+      },
+    ]);
+    const pendingBefore = (await adminPending('native_customer')).pendingCount;
     for (const invalid of [
       { ...valid, rating: 6 },
       { ...valid, text: 'کوتاه' },
@@ -164,6 +211,21 @@ await test(
       verified_purchase_evidence: 'order_line',
       history: 1,
     });
+    const afterSubmit = await summary();
+    assert.deepEqual(afterSubmit.awaiting, [], 'a reviewed Product is no longer awaiting');
+    assert.equal(afterSubmit.reviews[0]?.productId, productId);
+    assert.equal(afterSubmit.reviews[0]?.productPath, productPath);
+    assert.equal(afterSubmit.reviews[0]?.review.status, 'pending');
+    const native = await adminPending('native_customer');
+    assert.equal(native.pendingCount, pendingBefore + 1);
+    assert.ok(native.items.some((item) => item.id === first.id));
+    assert.ok(native.items.every((item) => item.sourceKind === 'native_customer'));
+    const legacy = await adminPending('legacy_woocommerce');
+    assert.equal(
+      legacy.items.some((item) => item.id === first.id),
+      false,
+      'source filter excludes customer reviews from the legacy view',
+    );
     const hidden = await readTransaction(database.db, (tx) => publicReviews(tx, productId, 1, 10));
     assert.equal(hidden.summary.reviewCount, 0, 'pending reviews stay off the product page');
 

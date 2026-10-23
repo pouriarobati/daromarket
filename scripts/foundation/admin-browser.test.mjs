@@ -402,6 +402,28 @@ await test('Admin record ownership under delayed requests', async (t) => {
         }
       },
     );
+    await t.test('reviews: pending count and source filter reach the list request', async () => {
+      const page = await openPage('/content/reviews');
+      try {
+        const lastQuery = async () => (await sent(page, 'admin.review.list')).at(-1)?.query;
+        await expect(page.getByRole('button', { name: /۳ نظر در انتظار بررسی/ })).toBeVisible();
+        await expect(
+          page.getByRole('cell', { name: 'مشتری دارومارکت', exact: true }),
+        ).toBeVisible();
+        await page.getByRole('combobox', { name: /^منبع/ }).selectOption('native_customer');
+        await page.getByRole('button', { name: 'اعمال فیلتر', exact: true }).click();
+        await expect.poll(lastQuery).toMatchObject({ sourceKind: 'native_customer' });
+        const pending = page.getByRole('button', { name: /۲ نظر در انتظار بررسی/ });
+        await pending.click();
+        await expect.poll(lastQuery).toEqual({
+          limit: 25,
+          status: 'pending',
+          sourceKind: 'native_customer',
+        });
+      } finally {
+        await page.close();
+      }
+    });
   } finally {
     await browser?.close();
     await server.close();

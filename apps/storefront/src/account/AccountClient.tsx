@@ -8,12 +8,14 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  MessageSquareText,
   Package,
   Plus,
   RefreshCw,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
+import { AccountReviews } from '../reviews/AccountReviews.tsx';
 import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { publishCart } from '../cart/state.ts';
@@ -474,6 +476,7 @@ export function AccountPage() {
               { href: '#orders', label: 'سفارش‌های من', Icon: Package },
               { href: '#addresses', label: 'آدرس‌های من', Icon: MapPin },
               { href: '#wishlist', label: 'علاقه‌مندی‌ها', Icon: Heart },
+              { href: '#reviews', label: 'نظرات من', Icon: MessageSquareText },
               { href: '#profile', label: 'اطلاعات شخصی', Icon: UserRound },
               { href: '#security', label: 'امنیت حساب', Icon: ShieldCheck },
             ].map(({ href, label, Icon }) => (
@@ -843,6 +846,8 @@ export function AccountPage() {
               </div>
             )}
           </section>
+
+          <AccountReviews />
 
           <section className="account-panel" id="profile" aria-labelledby="profile-heading">
             <div className="account-section__intro">

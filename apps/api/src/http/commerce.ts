@@ -232,6 +232,7 @@ export function registerCommerce(
         const reviewStatus = typeof query['status'] === 'string' ? query['status'] : '';
         const productId = typeof query['productId'] === 'string' ? query['productId'] : '';
         const rating = typeof query['rating'] === 'number' ? query['rating'] : 0;
+        const sourceKind = typeof query['sourceKind'] === 'string' ? query['sourceKind'] : '';
         const codec = cursorCodec(
           security.key,
           context.principalId +
@@ -241,6 +242,8 @@ export function registerCommerce(
             productId +
             ':' +
             rating +
+            ':' +
+            sourceKind +
             ':' +
             limit,
         );
@@ -252,6 +255,7 @@ export function registerCommerce(
               nextCursor: listed.nextPosition ? codec.encode(listed.nextPosition) : null,
               hasNextPage: listed.hasNextPage,
             },
+            pendingCount: listed.pendingCount,
           },
         };
       }
@@ -2179,6 +2183,8 @@ export function registerCommerce(
                 : await writeTransaction(db, execute);
             } else if (op.startsWith('storefront.customer-review.')) {
               const execute = async (tx: TransactionContext, customerId: string) => {
+                if (op === 'storefront.customer-review.list')
+                  return { body: await reviews.customerReviewSummary(tx, customerId) };
                 const productId = request.params['id']!;
                 if (op === 'storefront.customer-review.get')
                   return { body: await reviews.customerReview(tx, customerId, productId) };

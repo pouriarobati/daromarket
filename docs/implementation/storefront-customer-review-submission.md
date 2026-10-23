@@ -35,3 +35,9 @@ Storage uses the existing `native_customer` review shape: `verified_purchase=tru
 - E2E (`pnpm test:e2e`, Playwright Chromium 156): a signed-in customer with a delivered Order submits a 5-star review through the PDP form; the stored row is `pending`, verified, with the chosen name. PASS.
 - Typecheck and lint (all workspaces), API unit 149/149, Storefront 155/155 (3 new draft-rule tests), contract generation check.
 - Not covered: real-device/manual screen-reader review of the new form; customer-facing rate limiting beyond eligibility, idempotency and one-review-per-Product.
+
+## Follow-ups (2026-10-23)
+
+- **Account "نظرات من":** `storefront.customer-review.list` (`GET /api/v1/storefront/customer-reviews`, customer session, no-store) returns the customer's own reviews (newest 50, with status and whether still editable) and up to 20 delivered Products not yet reviewed, newest delivery first, each with the delivered order number. Only active Products with an active Product route are listed. The account page shows both lists with links to the Product's review form; it has a sidebar entry.
+- **Admin queue:** `admin.review.list` accepts `sourceKind` (`native_customer` or `legacy_woocommerce`, bound into the cursor) and returns `pendingCount` for the selected source. The Reviews screen adds a source filter and column and a pending-count button that filters to pending reviews.
+- Validation: the integration test now also covers the summary (awaiting before review, listed after, 401 signed out) and the Admin source filter/pending count; a new Admin browser test checks the count, the source column and the exact list queries; the E2E opens the account page after submitting and finds the pending review. Integration 37/37, Admin unit 40/40, Admin browser 27/27, Storefront 158/158, E2E PASS, Admin entry bundle 424.1 KiB.

@@ -30374,6 +30374,18 @@ export const document = {
           },
           {
             "in": "query",
+            "name": "sourceKind",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "legacy_woocommerce",
+                "native_customer"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "productId",
             "required": false,
             "schema": {
@@ -39649,6 +39661,126 @@ export const document = {
             }
           }
         }
+      }
+    },
+    "/api/v1/storefront/customer-reviews": {
+      "get": {
+        "operationId": "storefront.customer-review.list",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerReviewSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": []
       }
     }
   },
@@ -56280,11 +56412,16 @@ export const document = {
               "nextCursor",
               "hasNextPage"
             ]
+          },
+          "pendingCount": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "items",
-          "pageInfo"
+          "pageInfo",
+          "pendingCount"
         ]
       },
       "AdminReviewReply": {
@@ -60367,6 +60504,90 @@ export const document = {
           "rating",
           "text",
           "displayName"
+        ]
+      },
+      "CustomerReviewSummaryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "productPath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "review": {
+            "$ref": "#/components/schemas/CustomerReview"
+          }
+        },
+        "required": [
+          "productId",
+          "productTitle",
+          "productPath",
+          "review"
+        ]
+      },
+      "CustomerReviewAwaitingItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "productPath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "deliveredOrderNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "productId",
+          "productTitle",
+          "productPath",
+          "deliveredOrderNumber"
+        ]
+      },
+      "CustomerReviewSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerReviewSummaryItem"
+            },
+            "maxItems": 50
+          },
+          "awaiting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerReviewAwaitingItem"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "reviews",
+          "awaiting"
         ]
       }
     },

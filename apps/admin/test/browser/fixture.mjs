@@ -154,7 +154,7 @@ const session = {
 };
 api.call = async (op, options = {}) => {
   const id = options.params?.id;
-  calls.push({ op, id, version: options.version, body: options.body });
+  calls.push({ op, id, version: options.version, body: options.body, query: options.query });
   if (op === 'admin.order.note') {
     if (mode === 'note-denied') throw new CommerceError(403, 'PermissionDenied', 'test');
     const note = { id: 'note-1', body: options.body.body, createdAt: at };
@@ -201,6 +201,28 @@ api.call = async (op, options = {}) => {
   if (op === 'admin.banner.list')
     return { items: banners, pageInfo: { hasNextPage: false, nextCursor: null } };
   if (op === 'admin.bannerList.create') return { id: 'banner-list-1' };
+  if (op === 'admin.review.list')
+    return {
+      items: [
+        {
+          id: 'review-native',
+          version: '1',
+          productId: 'product-1',
+          productTitle: 'Review product',
+          status: 'pending',
+          reviewerDisplayName: 'سارا',
+          rating: 5,
+          verifiedPurchase: true,
+          verifiedPurchaseEvidence: 'order_line',
+          sourceKind: 'native_customer',
+          createdAt: at,
+          updatedAt: at,
+          moderatedAt: null,
+        },
+      ],
+      pageInfo: { hasNextPage: false, nextCursor: null },
+      pendingCount: options.query?.sourceKind === 'native_customer' ? 2 : 3,
+    };
   // Product STOCK has one SKU with a stock account and a current price.
   if (op === 'admin.sku.list' && id === 'STOCK') return { items: [stockSku] };
   if (op === 'admin.inventory.read') return { items: [stockAccount] };
@@ -252,6 +274,7 @@ function Harness() {
       '/settings/checkout',
       '/marketing/promotions/new',
       '/merchandising/banner-lists/new',
+      '/content/reviews',
     ].map((path) =>
       React.createElement(Route, { key: path, path, element: React.createElement(CommerceApp) }),
     ),

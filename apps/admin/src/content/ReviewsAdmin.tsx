@@ -7,6 +7,7 @@ import { formText } from '../form.js';
 
 type S = components['schemas'];
 type ReviewStatus = S['ReviewPublicationStatus'];
+type ReviewSource = S['AdminReviewListItem']['sourceKind'];
 
 const statuses: ReviewStatus[] = ['pending', 'published', 'rejected', 'spam', 'trash'];
 
@@ -16,6 +17,11 @@ const statusLabels: Record<ReviewStatus, string> = {
   rejected: 'ردشده',
   spam: 'اسپم',
   trash: 'حذف‌شده',
+};
+
+const sourceLabels: Record<ReviewSource, string> = {
+  native_customer: 'مشتری دارومارکت',
+  legacy_woocommerce: 'WooCommerce قدیمی',
 };
 
 function errorText(error: unknown): string {
@@ -48,6 +54,9 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
   const [rating, setRating] = useState<number | ''>('');
   const [appliedStatus, setAppliedStatus] = useState<ReviewStatus | ''>('');
   const [appliedRating, setAppliedRating] = useState<number | ''>('');
+  const [source, setSource] = useState<ReviewSource | ''>('');
+  const [appliedSource, setAppliedSource] = useState<ReviewSource | ''>('');
+  const [pendingCount, setPendingCount] = useState<number | null>(null);
   const [cursor, setCursor] = useState<string | undefined>();
   const [cursorHistory, setCursorHistory] = useState<(string | undefined)[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -61,12 +70,14 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
     history: (string | undefined)[] = [],
     nextStatus: ReviewStatus | '' = appliedStatus,
     nextRating: number | '' = appliedRating,
+    nextSource: ReviewSource | '' = appliedSource,
   ) {
     const result = await api.call('admin.review.list', {
       query: {
         limit: 25,
         ...(nextStatus ? { status: nextStatus } : {}),
         ...(nextRating ? { rating: nextRating } : {}),
+        ...(nextSource ? { sourceKind: nextSource } : {}),
         ...(nextStart ? { cursor: nextStart } : {}),
       },
     });
@@ -77,6 +88,8 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
     setPage(nextPage);
     setAppliedStatus(nextStatus);
     setAppliedRating(nextRating);
+    setAppliedSource(nextSource);
+    setPendingCount(result.pendingCount);
   }
 
   async function loadDetail() {
@@ -87,7 +100,7 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
   useEffect(() => {
     if (!canReview) return;
     setError('');
-    void (id ? loadDetail() : loadList(undefined, 1, [], '', '')).catch((failure) =>
+    void (id ? loadDetail() : loadList(undefined, 1, [], '', '', '')).catch((failure) =>
       setError(errorText(failure)),
     );
   }, [id, canReview]);
@@ -322,6 +335,25 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
           <h1>نظرات و امتیازها</h1>
           <p>Moderation نظرات محصول، شواهد خرید و پاسخ‌های عمومی دارومارکت.</p>
         </div>
+        {pendingCount !== null && (
+          <button
+            type="button"
+            className="button"
+            disabled={pendingCount === 0}
+            onClick={() => {
+              setStatus('pending');
+              setError('');
+              void loadList(undefined, 1, [], 'pending', rating, source).catch((failure) =>
+                setError(errorText(failure)),
+              );
+            }}
+          >
+            {pendingCount
+              ? new Intl.NumberFormat('fa-IR').format(pendingCount) + ' نظر در انتظار بررسی'
+              : 'نظری در انتظار بررسی نیست'}
+            {appliedSource ? ' (' + sourceLabels[appliedSource] + ')' : ''}
+          </button>
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       <form
@@ -329,7 +361,7 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
         onSubmit={(event) => {
           event.preventDefault();
           setError('');
-          void loadList(undefined, 1, [], status, rating).catch((failure) =>
+          void loadList(undefined, 1, [], status, rating, source).catch((failure) =>
             setError(errorText(failure)),
           );
         }}
@@ -362,14 +394,29 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
             ))}
           </select>
         </label>
+        <label>
+          منبع
+          <select
+            value={source}
+            onChange={(event) => setSource(event.target.value as ReviewSource | '')}
+          >
+            <option value="">همه منابع</option>
+            {(Object.keys(sourceLabels) as ReviewSource[]).map((value) => (
+              <option key={value} value={value}>
+                {sourceLabels[value]}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="submit">اعمال فیلتر</button>
-        {(appliedStatus || appliedRating) && (
+        {(appliedStatus || appliedRating || appliedSource) && (
           <button
             type="button"
             onClick={() => {
               setStatus('');
               setRating('');
-              void loadList(undefined, 1, [], '', '').catch((failure) =>
+              setSource('');
+              void loadList(undefined, 1, [], '', '', '').catch((failure) =>
                 setError(errorText(failure)),
               );
             }}
@@ -385,6 +432,7 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
             <tr>
               <th>محصول</th>
               <th>کاربر</th>
+              <th>منبع</th>
               <th>امتیاز</th>
               <th>خرید تأییدشده</th>
               <th>وضعیت</th>
@@ -397,6 +445,7 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
               <tr key={review.id}>
                 <td>{review.productTitle}</td>
                 <td>{review.reviewerDisplayName}</td>
+                <td>{sourceLabels[review.sourceKind]}</td>
                 <td>{ratingLabel(review.rating)}</td>
                 <td>{review.verifiedPurchase ? 'بله' : 'خیر'}</td>
                 <td>
@@ -412,7 +461,7 @@ export function ReviewsAdmin({ id, capabilities }: { id?: string; capabilities: 
             ))}
             {!items.length && (
               <tr>
-                <td colSpan={7}>نظری با این فیلترها پیدا نشد.</td>
+                <td colSpan={8}>نظری با این فیلترها پیدا نشد.</td>
               </tr>
             )}
           </tbody>

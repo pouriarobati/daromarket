@@ -962,6 +962,14 @@ try {
     reviewer_display_name: 'خریدار آزمون',
     verified_purchase: true,
   });
+  await page.goto(storefrontOrigin + '/account#reviews');
+  const accountReviews = page.locator('#reviews');
+  await accountReviews.getByRole('heading', { name: 'نظرهای ثبت‌شده', exact: true }).waitFor();
+  await accountReviews
+    .getByText(/در انتظار بررسی/)
+    .first()
+    .waitFor();
+  await accountReviews.getByRole('link', { name: 'ویرایش نظر', exact: true }).first().waitFor();
   await commerceDatabase.close();
 
   await page.goto(adminProductUrl);

@@ -101,3 +101,57 @@
 .customer-review button[type='submit'] {
   justify-self: start;
 }
+
+.account-reviews__group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.account-reviews__group + .account-reviews__group {
+  margin-block-start: var(--space-4);
+}
+
+.account-reviews__group h3 {
+  margin: 0;
+  font-size: var(--type-label);
+}
+
+.account-reviews {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-reviews li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.account-reviews li > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.account-reviews li span {
+  color: var(--color-text-secondary);
+  font-size: var(--type-caption);
+}
+
+.account-reviews li > a:not(.ui-button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 48rem) {
+  .account-reviews li {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+}

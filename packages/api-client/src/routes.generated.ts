@@ -1051,5 +1051,9 @@ export const operationRoutes = {
   "storefront.customer-review.submit": {
     "method": "POST",
     "path": "/api/v1/storefront/customer-reviews/products/{id}"
+  },
+  "storefront.customer-review.list": {
+    "method": "GET",
+    "path": "/api/v1/storefront/customer-reviews"
   }
 } as const;
