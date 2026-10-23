@@ -14,6 +14,7 @@ import {
   verifyOtpChallenge,
 } from '../../modules/customer-auth/application.js';
 import { listReviews, publicReviews } from '../../modules/reviews/application.js';
+import { provisionReferences } from '../../workflows/provision.js';
 
 type View = {
   productId: string;
@@ -73,6 +74,8 @@ await test(
         ${productId},'Customer review product','draft',true,'reviews-test','reviews-test'
       )
     `.execute(database.db);
+    // A fresh CI database has no route namespace until references are provisioned.
+    await provisionReferences(database.db, security.publicOrigin);
     const namespaceId = (
       await sql<{ id: string }>`select id from route_namespace order by created_at limit 1`.execute(
         database.db,
