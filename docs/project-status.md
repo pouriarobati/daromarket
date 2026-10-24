@@ -4,6 +4,8 @@ Updated: 2026-10-24.
 
 ## Current Phase
 
+Rendering split (2026-10-24): the noindex Search results route now loads results via CSR while retaining server URL validation and metadata. The proposed shared ISR migration for commerce pages remains blocked by ADR 0012 pending a measured freshness/invalidation contract. See [scoped implementation and validation](implementation/storefront-rendering-split-2026-10-24.md).
+
 Mobile discovery and checkout (2026-10-24): owner-approved RTL Home/Category/Cart/Blog/Account navigation, two-column category browsing, progressive Collection pages, fresh-cart preflight and removal of delivery-location capture. Numbered urban zones are excluded from new city choices only with a unique same-province/county/district city match; raw/legacy records remain. See [findings, source limits and verification](implementation/mobile-discovery-checkout-2026-10-24.md). Missing category hierarchy and the existing 30-day sales policy are explicit data/product follow-ups, not fabricated fixes.
 
 pg-boss upgrade plan (2026-10-23): `12.38.0` (queue schema 46, from 31) still fails the type gate on upstream declarations, so the upgrade stays blocked; the plan recommends reporting upstream and upgrading before go-live. See [plan](maintenance/pg-boss-upgrade-plan-2026-10-23.md).

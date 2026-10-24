@@ -1,11 +1,6 @@
-import { serverCommerceClient } from '../../src/commerce/server';
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { CommerceError } from '@daromarket/api-client';
-import { loadStorefrontConfig } from '../../src/config/server';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
-import { SearchResults } from '../../src/search/SearchResults';
 import { SearchResultsClient } from '../../src/search/SearchResultsClient';
 import { StorefrontShell } from '../../src/shell/StorefrontShell';
 
@@ -25,32 +20,6 @@ interface SearchInput {
   inStockOnly: boolean;
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-const load = cache(async (value: SearchInput) => {
-  try {
-    return await (
-      await serverCommerceClient()
-    ).request('storefront.search.products', {
-      query: {
-        q: value.query,
-        page: value.page,
-        ...(value.sort ? { sort: value.sort } : {}),
-        ...(value.brandId ? { brandId: value.brandId } : {}),
-        ...(value.categoryId ? { categoryId: value.categoryId } : {}),
-        ...(value.minPriceToman
-          ? { minPriceIrr: (BigInt(value.minPriceToman) * 10n).toString() }
-          : {}),
-        ...(value.maxPriceToman
-          ? { maxPriceIrr: (BigInt(value.maxPriceToman) * 10n).toString() }
-          : {}),
-        ...(value.inStockOnly ? { availability: 'inStock' as const } : {}),
-      },
-    });
-  } catch (error) {
-    if (error instanceof CommerceError && [400, 404].includes(error.status)) notFound();
-    throw error;
-  }
-});
 
 async function input(props: Props): Promise<SearchInput> {
   const params = await props.searchParams;
@@ -114,25 +83,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const value = await input(props);
-  if (loadStorefrontConfig().renderMode === 'client')
-    return (
-      <StorefrontShell currentPath="/search" searchQuery={value.query}>
-        <SearchResultsClient value={value} />
-      </StorefrontShell>
-    );
-  const response = await load(value);
   return (
     <StorefrontShell currentPath="/search" searchQuery={value.query}>
-      <SearchResults
-        data={response.body}
-        requestId={response.headers.get('x-request-id') ?? ''}
-        sort={value.sort}
-        brandId={value.brandId}
-        categoryId={value.categoryId}
-        minPriceToman={value.minPriceToman}
-        maxPriceToman={value.maxPriceToman}
-        inStockOnly={value.inStockOnly}
-      />
+      <SearchResultsClient value={value} />
     </StorefrontShell>
   );
 }

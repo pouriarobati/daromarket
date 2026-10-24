@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { components } from '@daromarket/api-client';
@@ -7,6 +8,14 @@ import { SearchResults } from '../src/search/SearchResults.js';
 import { productDiscoveryCategory } from './product-discovery.fixture.js';
 
 type SearchPage = components['schemas']['SearchPage'];
+
+await test('Search route uses CSR for results while preserving validated noindex URLs', () => {
+  const page = readFileSync('app/search/page.tsx', 'utf8');
+  assert.match(page, /<SearchResultsClient value={value} \/>/);
+  assert.match(page, /robots: \{ index: false, follow: true \}/);
+  assert.match(page, /await input\(props\)/);
+  assert.doesNotMatch(page, /serverCommerceClient|storefront\.search\.products|<SearchResults\b/);
+});
 
 const base: SearchPage = {
   items: productDiscoveryCategory.items.slice(0, 2),

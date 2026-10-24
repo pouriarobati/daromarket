@@ -24,6 +24,9 @@ const api = createServer((req, res) => {
   let body;
   if (url.pathname.endsWith('/health/ready')) body = { status: 'ok' };
   else if (url.pathname.endsWith('/navigation')) body = navigation;
+  else if (url.pathname.endsWith('/storefront/home'))
+    body = { evaluatedAt: category.evaluatedAt, sections: [] };
+  else if (url.pathname.endsWith('/storefront/feature-flags')) body = { flags: [] };
   else if (url.pathname.endsWith('/storefront/search/products')) {
     const q = url.searchParams.get('q') ?? '';
     const page = Number(url.searchParams.get('page') ?? 1);
@@ -82,6 +85,13 @@ const api = createServer((req, res) => {
         categoryFacet: { values: [] },
       };
   } else status = 404;
+  if (url.pathname.endsWith('/storefront/search/products') && status < 400) {
+    body = {
+      priceFacet: { minIrr: '10000', maxIrr: '9000000' },
+      availabilityFacet: { inStockCount: body.queryState === 'results' ? 19 : 0 },
+      ...body,
+    };
+  }
   res.writeHead(status, {
     'content-type': 'application/json',
     'cache-control': 'no-store',
@@ -148,25 +158,32 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  const gotoPage = async (url) => {
+  const gotoPage = async (url, expectSearchContent = true) => {
     const response = await page.goto(url);
     if (response.status() < 500) await page.locator('#main-content').waitFor();
+    if (expectSearchContent)
+      await page.locator('.search-page, .search-page__state[role="alert"]').first().waitFor();
     return response;
   };
 
   let response = await gotoPage(origin + '/search');
   assert.equal(response.status(), 200);
-  assert.equal(await page.getByRole('heading', { level: 1, name: 'جستجوی محصولات' }).count(), 1);
   assert.equal(
-    await page.getByRole('heading', { level: 2, name: 'دنبال چه محصولی هستید؟' }).count(),
+    await page.getByRole('heading', { level: 1, name: 'دنبال چه محصولی هستید؟' }).count(),
+    1,
+  );
+  assert.equal(
+    await page
+      .getByRole('heading', { level: 2, name: 'برای شروع می‌توانید این‌ها را جستجو کنید' })
+      .count(),
     1,
   );
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /follow/);
-  const form = page.getByRole('search');
+  const form = page.locator('.search-discovery__form');
   assert.equal(await form.getAttribute('method'), 'get');
   assert.equal(await form.getAttribute('action'), '/search');
-  const input = page.getByLabel('جستجوی محصولات');
+  const input = form.getByLabel('جستجوی محصولات');
   assert.equal(await input.getAttribute('maxlength'), '200');
 
   response = await gotoPage(origin + '/search?q=' + encodeURIComponent('ويتامين'));
@@ -178,7 +195,7 @@ try {
   );
   assert.match(await page.locator('#main-content').innerText(), /تومان/);
   assert.doesNotMatch(await page.locator('#main-content').innerText(), /ریال/);
-  assert.equal(await input.inputValue(), 'ويتامين');
+  assert.equal(await page.locator('.shell-search input[name="q"]').inputValue(), 'ويتامين');
   assert.equal(
     await page
       .getByRole('navigation', { name: 'مرتب‌سازی محصولات' })
@@ -240,10 +257,8 @@ try {
       .innerText(),
     'گران‌ترین',
   );
-  assert.match(
-    await page.getByRole('link', { name: 'صفحه قبل' }).getAttribute('href'),
-    /sort=priceDesc/,
-  );
+  assert.equal(await page.getByRole('link', { name: 'صفحه قبل' }).count(), 0);
+  assert.equal(await page.getByRole('link', { name: 'صفحه بعد' }).count(), 0);
   assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
   response = await gotoPage(origin + '/search?q=' + encodeURIComponent(noResult));
@@ -259,7 +274,7 @@ try {
     '/search?q=vitamin&brandId=invalid',
     '/search?q=' + 'x'.repeat(201),
   ]) {
-    response = await gotoPage(origin + path);
+    response = await gotoPage(origin + path, false);
     assert.ok([200, 404].includes(response.status()), path);
     const robotsValues = await page
       .locator('meta[name=robots]')
@@ -270,16 +285,10 @@ try {
     );
     assert.match(await page.locator('#main-content').innerText(), /صفحه پیدا نشد/);
   }
-  response = await page.goto(origin + '/search?q=__outage__');
-  assert.ok([200, 503].includes(response.status()));
-  if (response.status() === 503) {
-    assert.match(await response.headerValue('x-robots-tag'), /noindex/);
-  } else {
-    const robotsValues = await page
-      .locator('meta[name=robots]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('content') ?? ''));
-    assert.ok(robotsValues.some((value) => /noindex/.test(value)));
-  }
+  response = await gotoPage(origin + '/search?q=__outage__');
+  assert.equal(response.status(), 200);
+  assert.match(await page.locator('#main-content').innerText(), /دریافت نتایج جستجو انجام نشد/);
+  assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
 
   for (const [width, height] of [
     [320, 800],
@@ -353,10 +362,10 @@ try {
   await page.screenshot({ path: resolve(output, 'search-320-text-200.png'), fullPage: true });
   assert.deepEqual(errors, []);
   evidence.checks.push(
-    'SSR Search states, noindex/follow, GET form, query preservation, pagination and Toman ProductCard PASS',
+    'CSR Search states, noindex/follow, GET form, query preservation, pagination and Toman ProductCard PASS',
   );
   evidence.checks.push(
-    'Invalid/array/oversized query renders the noindex Not Found state (Next may stream it with HTTP 200); API outage gateway 503 noindex PASS',
+    'Invalid/array/oversized query renders the noindex Not Found state (Next may stream it with HTTP 200); CSR API outage in-page error and noindex PASS',
   );
   evidence.checks.push(
     'Search visual/AX matrix 320/375/390/430/768/1024/1280/1440/1920 has no overflow and preserves 44px targets; 320px/200% text reflow PASS',
