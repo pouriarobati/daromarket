@@ -35,7 +35,23 @@ function dateFa(value: string) {
 }
 
 type DynamicTargetType = 'product_collection' | 'brand' | 'category' | 'subcategory' | 'product';
-type BannerRatio = '21:9' | '16:9' | '3:1' | '2:1' | '1:1';
+type BannerRatio = S['MerchandisingBannerAdmin']['ratio'];
+const bannerRatioOptions: ReadonlyArray<{ value: BannerRatio; label: string }> = [
+  { value: '1:5', label: '0.2 — عمودی بسیار بلند (1:5)' },
+  { value: '1:3', label: '0.33 — عمودی بلند (1:3)' },
+  { value: '1:2', label: '0.5 — عمودی (1:2)' },
+  { value: '3:4', label: '0.75 — عمودی (3:4)' },
+  { value: '1:1', label: '1 — مربع (1:1)' },
+  { value: '16:9', label: '1.77 — افقی (16:9)' },
+  { value: '2:1', label: '2 — افقی (2:1)' },
+  { value: '21:9', label: '2.33 — فوق عریض (21:9)' },
+  { value: '3:1', label: '3 — عریض (3:1)' },
+];
+
+function previewMaxWidth(ratio: BannerRatio): number {
+  const [width, height] = ratio.split(':').map(Number);
+  return width < height ? Math.round((480 * width) / height) : 840;
+}
 type DynamicTargetOption = { id: string; label: string; meta?: string };
 
 const dynamicTargetLabels: Record<DynamicTargetType, string> = {
@@ -322,11 +338,11 @@ export function BannerAdmin({
                   value={ratio}
                   onChange={(event) => setRatio(event.target.value as BannerRatio)}
                 >
-                  <option value="21:9">21:9 — فوق عریض</option>
-                  <option value="16:9">16:9 — استاندارد</option>
-                  <option value="3:1">3:1 — عریض</option>
-                  <option value="2:1">2:1</option>
-                  <option value="1:1">1:1 — مربع</option>
+                  {bannerRatioOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -451,7 +467,7 @@ export function BannerAdmin({
             </div>
             <div
               className="banner-editor-preview__canvas"
-              style={{ aspectRatio: ratio.replace(':', ' / ') }}
+              style={{ aspectRatio: ratio.replace(':', ' / '), maxWidth: previewMaxWidth(ratio) }}
             >
               {activePreviewUrl ? (
                 <img src={activePreviewUrl} alt={current?.altText || 'پیش‌نمایش بنر'} />

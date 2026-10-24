@@ -59,10 +59,8 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
             />
           );
           const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
-          const firstWide = wideDerivatives[0];
-          const sourceAspect = firstWide
-            ? { aspectRatio: `${firstWide.width} / ${firstWide.height}` }
-            : { aspectRatio: banner.ratio.replace(':', ' / ') };
+          // The configured banner ratio defines the frame; responsive images crop within it.
+          const sourceAspect = { aspectRatio: banner.ratio.replace(':', ' / ') };
           return banner.targetPath ? (
             <a
               className={ratioClass}

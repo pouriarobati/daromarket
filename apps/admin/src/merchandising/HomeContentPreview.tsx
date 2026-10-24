@@ -46,9 +46,7 @@ export function HomeContentPreview({ home }: { home: Home }) {
                       alt={banner.media.alt}
                       style={{
                         width: '100%',
-                        aspectRatio: selected
-                          ? `${selected.width} / ${selected.height}`
-                          : banner.ratio.replace(':', '/'),
+                        aspectRatio: banner.ratio.replace(':', '/'),
                         objectFit: 'cover',
                       }}
                     />
