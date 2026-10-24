@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { ProductCard } from './ProductCard.tsx';
@@ -262,6 +262,7 @@ export function ProgressiveProductGrid({
   // SSR/no-JS must retain ordinary pagination links. Enhance only in the browser.
   const [enhanced, setEnhanced] = useState(false);
   const [autoPaging, setAutoPaging] = useState(false);
+  const appendScrollRef = useRef<number | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const pageEntriesRef = useRef<Map<number, Entry[]>>(new Map());
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -357,6 +358,13 @@ export function ProgressiveProductGrid({
     [renderedCount, resolvedTotal, source.kind],
   );
 
+  useLayoutEffect(() => {
+    const top = appendScrollRef.current;
+    if (top === null) return;
+    appendScrollRef.current = null;
+    window.scrollTo({ top, behavior: 'instant' });
+  }, [entries]);
+
   const nextPage = currentPage + 1;
   const hasNext = nextPage <= resolvedPageCount;
   const nextHref = hasNext ? hrefForPage(pageHref, nextPage) : '';
@@ -439,6 +447,8 @@ export function ProgressiveProductGrid({
       );
       updateCanonical(href);
 
+      // Do not let a footer scroll anchor follow appended rows and drain every page.
+      appendScrollRef.current = window.scrollY;
       setEntries(flattened);
       setCurrentPage(loadedPage);
       setResolvedPageCount(response.body.pageInfo.pageCount);

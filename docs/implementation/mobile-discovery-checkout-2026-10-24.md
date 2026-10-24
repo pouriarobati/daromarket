@@ -35,3 +35,7 @@ Full `pnpm check` initially stopped at the old navigation E2E expectation; that 
 Changed areas: mobile navigation/CSS, category directory, CheckoutForm, GeoLocationFields, CollectionPage, shared ProgressiveProductGrid, Geo delivery projection and focused unit/integration/browser regressions. API contracts and stored data are unchanged.
 
 Remaining source decisions: authoritative category hierarchy completion; whether to change the existing 30-day best-selling policy to an approved historical-sales policy. Those are distinct from restoring pagination and correctly displaying existing taxonomy.
+
+## Live visual follow-up
+
+The first published local candidate `d3f73e1` exposed a scroll-anchor problem during actual in-app-browser verification: Ctrl+End could keep the footer in view as results appended and automatically drain many pages (1,200 unique cards observed). The shared progressive grid now restores the pre-append scroll position synchronously after the DOM update, before painting. A 72-product browser fixture verifies that one end-jump appends 24 cards (24 to 48) and does not immediately drain the third page. Existing cancellation, URL/history and explicit desktop Load More are preserved. The Storefront build, focused UX browser gate and commerce E2E are rerun for this follow-up; no API, schema or data change is introduced by it.

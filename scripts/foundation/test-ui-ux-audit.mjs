@@ -96,6 +96,10 @@ const homeProducts = Array.from({ length: 6 }, (_, index) => ({
   ...category.items[0],
   id: id.slice(0, -1) + index,
 }));
+const collectionProducts = Array.from({ length: 72 }, (_, index) => ({
+  ...homeProducts[index % homeProducts.length],
+  id: '00000000-0000-4000-8000-' + String(1000 + index).padStart(12, '0'),
+}));
 const api = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = url.pathname.replace(/\/$/, '');
@@ -134,13 +138,13 @@ const api = createServer(async (req, res) => {
     return send({
       id,
       title: 'تخفیفات طلایی',
-      items:
-        Number(url.searchParams.get('page') ?? 1) === 1
-          ? homeProducts.slice(0, 3)
-          : homeProducts.slice(3),
+      items: collectionProducts.slice(
+        (Number(url.searchParams.get('page') ?? 1) - 1) * 24,
+        Number(url.searchParams.get('page') ?? 1) * 24,
+      ),
       pageInfo: {
         page: Number(url.searchParams.get('page') ?? 1),
-        hasNextPage: Number(url.searchParams.get('page') ?? 1) === 1,
+        hasNextPage: Number(url.searchParams.get('page') ?? 1) < 3,
       },
       evaluatedAt: at,
     });
@@ -466,13 +470,13 @@ try {
     await expect(page.locator('.collection-page .plp__count')).toHaveCount(0);
     if (width >= 640)
       await page.getByRole('link', { name: 'نمایش محصولات بیشتر', exact: true }).click();
-    else await page.locator('.collection-page .product-grid > li').last().scrollIntoViewIfNeeded();
-    await expect(page.locator('.collection-page .product-grid > li')).toHaveCount(
-      homeProducts.length,
-    );
-    await expect(page.getByRole('link', { name: 'نمایش محصولات بیشتر', exact: true })).toHaveCount(
-      0,
-    );
+    else await page.keyboard.press('Control+End');
+    await expect(page.locator('.collection-page .product-grid > li')).toHaveCount(48);
+    if (width < 640) {
+      await page.waitForTimeout(500);
+      await expect(page.locator('.collection-page .product-grid > li')).toHaveCount(48);
+    }
+    await expect(page.locator('.collection-page a[rel="next"]')).toHaveCount(1);
   }
   checks.push(
     'Long cart price/quantity at 320/390/768/1440, compact RTL rail, paired collection links and pagination, fixed basket clearance',
