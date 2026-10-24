@@ -507,7 +507,12 @@ try {
     const navRect = nav.getBoundingClientRect();
     const badgeRect = badge.getBoundingClientRect();
     return {
-      centered: Math.abs(badgeRect.left + badgeRect.width / 2 - window.innerWidth / 2) <= 3,
+      cartCentered:
+        Math.abs(
+          items[2].getBoundingClientRect().left +
+            items[2].getBoundingClientRect().width / 2 -
+            window.innerWidth / 2,
+        ) <= 3,
       flushBottom: Math.abs(navRect.bottom - window.innerHeight) <= 1,
       targets: items.every((item) => {
         const rect = item.getBoundingClientRect();
@@ -518,7 +523,7 @@ try {
     };
   });
   assert.deepEqual(mobileNavGeometry, {
-    centered: true,
+    cartCentered: true,
     flushBottom: true,
     targets: true,
     flatOpaqueSurface: true,
@@ -567,13 +572,13 @@ try {
   assert.equal(
     await mobileNav.locator('img[src="/icon.png"]').count(),
     1,
-    'mobile center button must use the existing transparent approved brand emblem',
+    'mobile home button must use the existing transparent approved brand emblem',
   );
   assert.deepEqual(
     await mobileNav
       .locator('a')
       .evaluateAll((anchors) => anchors.map((node) => node.getAttribute('href'))),
-    ['/categories', '/cart', '/', '/blog', '/account'],
+    ['/', '/categories', '/cart', '/blog', '/account'],
     'mobile bottom nav must retain the approved RTL order',
   );
   await page.mouse.wheel(0, 240);
@@ -602,7 +607,7 @@ try {
       .first()
       .textContent()
       .then((value) => value?.trim()),
-    'دسته‌بندی‌ها',
+    'دارومارکت',
   );
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const footerClearance = await page.evaluate(() => {

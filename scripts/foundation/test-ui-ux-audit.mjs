@@ -152,6 +152,25 @@ const api = createServer(async (req, res) => {
     Object.assign(account, body);
     return send(account);
   }
+  if (path.endsWith('/catalog/categories'))
+    return send({
+      items: [
+        { id, name: 'مکمل بدنسازی', parentId: null, path: '/category/' },
+        { id: id.slice(0, -1) + '2', name: 'پروتئین', parentId: id, path: '/category/protein/' },
+        {
+          id: id.slice(0, -1) + '3',
+          name: 'پروتئین وی',
+          parentId: id.slice(0, -1) + '2',
+          path: '/category/whey/',
+        },
+        {
+          id: id.slice(0, -1) + '4',
+          name: 'مراقبت از مو',
+          parentId: null,
+          path: '/category/hair/',
+        },
+      ],
+    });
   if (path.endsWith('/storefront/cart')) return send(cart);
   if (path.endsWith('/account/session')) return send(account);
   if (path.endsWith('/storefront/customer-reviews')) return send({ reviews: [], awaiting: [] });
@@ -174,7 +193,7 @@ const api = createServer(async (req, res) => {
   if (path.endsWith('/storefront/checkout') && req.method === 'POST') {
     let raw = '';
     for await (const chunk of req) raw += chunk;
-    starts.push({ key: req.headers['idempotency-key'], body: raw });
+    starts.push({ key: req.headers['idempotency-key'], match: req.headers['if-match'], body: raw });
     return starts.length === 1 ? send({ code: 'ServiceUnavailable' }, 503) : send(attempt, 201);
   }
   if (path.endsWith('/checkout/' + id)) return send(attempt);
@@ -281,6 +300,27 @@ try {
   await expect(page.locator('.plp-filter-panel > summary')).toBeFocused();
   await expect(page.locator('.plp-filter-panel')).not.toHaveAttribute('open', '');
   checks.push('320px Quick PDP image control separation and filter Escape/focus restoration');
+  await page.goto(origin + '/categories/');
+  const navLinks = page.locator('.shell-mobile-nav > a');
+  assert.deepEqual(
+    await navLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+    ['/', '/categories', '/cart', '/blog', '/account'],
+  );
+  const positions = await navLinks.evaluateAll((links) =>
+    links.map((link) => link.getBoundingClientRect().x),
+  );
+  assert.ok(
+    positions.every((x, index) => index === 0 || x < positions[index - 1]),
+    'approved order is visual RTL',
+  );
+  await page.locator('.category-browser__children summary').click();
+  await expect(page.getByRole('link', { name: 'پروتئین وی', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'مراقبت از مو', exact: true }).click();
+  await expect(
+    page.getByRole('link', { name: 'همه محصولات مراقبت از مو', exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: resolve(output, 'categories-two-column-320.png'), fullPage: true });
+  checks.push('RTL navigation order and two-column category selection/child disclosure');
   await page.goto(origin + '/checkout/');
   await expect(page.locator('input[name="guestName"]')).toBeVisible();
   const submit = page.locator('.checkout-form button[type="submit"]');
@@ -309,6 +349,24 @@ try {
   await page.waitForURL('**/checkout/' + id + '/');
   assert.equal(starts.length, 2);
   assert.deepEqual(starts[0], starts[1]);
+  assert.equal(JSON.parse(starts[0].body).latitude, null);
+  assert.equal(JSON.parse(starts[0].body).longitude, null);
+  await page.goto(origin + '/checkout/');
+  await page.getByLabel('اطلاعات ذخیره‌شده').selectOption(id);
+  await expect(page.locator('select[name="cityId"]')).toHaveValue(address.cityId);
+  cart.version = '2';
+  await submit.click();
+  await expect(page.locator('.checkout-form').getByRole('alert')).toContainText(
+    'سبد خرید در این فاصله تغییر کرده',
+  );
+  assert.equal(starts.length, 2, 'changed cart never posts a stale checkout');
+  await expect(page.locator('textarea[name="addressLine1"]')).toHaveValue(address.addressLine1);
+  await expect(page.getByText('موقعیت مکانی تحویل', { exact: true })).toHaveCount(0);
+  await submit.click();
+  await page.waitForURL('**/checkout/' + id + '/');
+  assert.equal(starts.length, 3);
+  assert.equal(starts[2].match, '"v2"');
+  cart.version = '1';
   checks.push(
     'Localized visible checkout validation, canonical saved address and stable retry idempotency',
   );
@@ -399,9 +457,22 @@ try {
     await page.screenshot({ path: resolve(output, `home-${width}.png`), fullPage: true });
     await shelf.locator('.home-section__all').click();
     await expect(page.locator('.collection-page h1')).toHaveText('تخفیفات طلایی');
-    await page.getByRole('link', { name: 'صفحه بعد', exact: true }).click();
-    await expect(page.locator('.collection-pagination')).toContainText('صفحه ۲');
-    await expect(page.getByRole('link', { name: 'صفحه بعد', exact: true })).toHaveCount(0);
+    assert.ok(
+      await page
+        .locator('.collection-page h1')
+        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize) <= 24),
+      'collection title stays compact',
+    );
+    await expect(page.locator('.collection-page .plp__count')).toHaveCount(0);
+    if (width >= 640)
+      await page.getByRole('link', { name: 'نمایش محصولات بیشتر', exact: true }).click();
+    else await page.locator('.collection-page .product-grid > li').last().scrollIntoViewIfNeeded();
+    await expect(page.locator('.collection-page .product-grid > li')).toHaveCount(
+      homeProducts.length,
+    );
+    await expect(page.getByRole('link', { name: 'نمایش محصولات بیشتر', exact: true })).toHaveCount(
+      0,
+    );
   }
   checks.push(
     'Long cart price/quantity at 320/390/768/1440, compact RTL rail, paired collection links and pagination, fixed basket clearance',

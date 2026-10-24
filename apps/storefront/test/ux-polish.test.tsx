@@ -125,7 +125,7 @@ await test('public catalog hierarchy orders every subcategory beneath its parent
     ],
   );
   const html = renderToStaticMarkup(createElement(CategoryDirectory, { categories: items }));
-  assert.equal((html.match(/class="category-directory__group"/g) ?? []).length, 2);
-  assert.match(html, /data-depth="1" class="category-directory__child"/);
-  assert.equal((html.match(/<li/g) ?? []).length, 3);
+  assert.equal((html.match(/aria-pressed=/g) ?? []).length, 2);
+  assert.match(html, /category-browser__children/);
+  assert.match(html, /href="\/category\/child\/"/);
 });

@@ -43,6 +43,14 @@ await test('Iran geo reference data is complete and province/city ownership is e
       ),
     );
 
+    assert.equal(cities.items.filter((city) => /اسلام/.test(city.name)).length, 1);
+    assert.equal(cities.items.filter((city) => /شهریار/.test(city.name)).length, 1);
+    // Legacy saved addresses remain valid; only the selector projection changes.
+    assert.equal(
+      (await readTransaction(database.db, (tx) => resolveLocation(tx, '123', '12300010002289')))
+        .cityName,
+      'اسلام‌شهر1',
+    );
     assert.deepEqual(
       await readTransaction(database.db, (tx) => resolveLocation(tx, '123', '1230001001576')),
       {

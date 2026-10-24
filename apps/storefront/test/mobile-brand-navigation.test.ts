@@ -7,7 +7,7 @@ await test('mobile navigation uses five RTL routes, real brand asset and live ca
   const css = readFileSync('src/shell/mobile-navigation.css', 'utf8');
   assert.deepEqual(
     [...navigation.matchAll(/href="(\/[^"]*)"/g)].map((match) => match[1]),
-    ['/categories', '/cart', '/', '/blog', '/account'],
+    ['/', '/categories', '/cart', '/blog', '/account'],
   );
   assert.match(navigation, /useCartBadgeCount\(\)/);
   assert.match(navigation, /aria-current=/);

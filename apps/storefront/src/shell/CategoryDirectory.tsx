@@ -1,3 +1,7 @@
+'use client';
+
+import { useState, useId } from 'react';
+import { ChevronDown, ChevronLeft, LayoutGrid } from 'lucide-react';
 import type { DirectoryCategory } from './category-directory-data.ts';
 
 /** Keep every published category reachable, including orphaned legacy nodes. */
@@ -48,54 +52,114 @@ function ProductCount({ count }: { count: number | null }) {
   return <small>{new Intl.NumberFormat('fa-IR').format(count)} محصول</small>;
 }
 
+function CategoryChildren({
+  categories,
+  parentId,
+  ancestors = [],
+}: {
+  categories: DirectoryCategory[];
+  parentId: string;
+  ancestors?: string[];
+}) {
+  const children = categories.filter(
+    (category) => category.parentId === parentId && !ancestors.includes(category.id),
+  );
+  return (
+    <ul className="category-browser__children" role="list">
+      {children.map((category) => {
+        const nested = categories.some(
+          (entry) => entry.parentId === category.id && ![...ancestors, parentId].includes(entry.id),
+        );
+        return (
+          <li key={category.id}>
+            {nested ? (
+              <details>
+                <summary>
+                  {category.name}
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <a href={category.path}>همه محصولات {category.name}</a>
+                <CategoryChildren
+                  categories={categories}
+                  parentId={category.id}
+                  ancestors={[...ancestors, parentId]}
+                />
+              </details>
+            ) : (
+              <a href={category.path}>
+                <span>{category.name}</span>
+                <ProductCount count={category.count} />
+                <ChevronLeft aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function CategoryDirectory({ categories }: { categories: DirectoryCategory[] }) {
+  const groups = groupedDirectory(categories);
+  const [selectedId, setSelectedId] = useState(groups[0]?.root.id ?? '');
+  const selected = groups.find((group) => group.root.id === selectedId) ?? groups[0];
+  const panelId = useId();
   return (
     <div className="category-directory">
       <header className="category-directory__heading">
         <h1>دسته‌بندی محصولات</h1>
-        <p>محصولات مورد نیازتان را از میان دسته‌بندی‌ها پیدا کنید.</p>
       </header>
-      {categories.length > 0 ? (
-        <nav aria-label="دسته‌بندی‌های دارومارکت">
-          <ul className="category-directory__list" role="list">
-            {groupedDirectory(categories).map(({ root, children }) => (
-              <li className="category-directory__group" key={root.id}>
-                {children.length === 0 && (
-                  <a className="category-directory__group-link" href={root.path}>
-                    <strong>{root.name}</strong>
-                    <ProductCount count={root.count} />
-                  </a>
-                )}
-                {children.length > 0 && (
-                  <details className="category-directory__disclosure">
-                    <summary>{root.name}</summary>
-                    <a href={root.path}>همه محصولات این دسته</a>
-                    <ul className="category-directory__children" role="list">
-                      {children.map(({ category, depth }) => (
-                        <li
-                          key={category.id}
-                          data-depth={depth}
-                          className="category-directory__child"
-                        >
-                          <a href={category.path}>
-                            <span>{category.name}</span>
-                            <ProductCount count={category.count} />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </li>
+      {selected ? (
+        <div className="category-browser">
+          <nav className="category-browser__roots" aria-label="دسته‌بندی‌های اصلی">
+            {groups.map(({ root }) => (
+              <button
+                key={root.id}
+                type="button"
+                aria-pressed={selected.root.id === root.id}
+                aria-controls={panelId}
+                onClick={() => setSelectedId(root.id)}
+              >
+                <LayoutGrid aria-hidden="true" />
+                <span>{root.name}</span>
+              </button>
             ))}
-          </ul>
-        </nav>
-      ) : (
-        <div className="category-directory__empty">
-          <p>فعلاً دسته‌بندی قابل نمایش وجود ندارد.</p>
-          <a href="/search">مشاهده همه محصولات</a>
+          </nav>
+          <section
+            id={panelId}
+            className="category-browser__panel"
+            aria-label={selected.root.name}
+            key={selected.root.id}
+          >
+            <a className="category-browser__all" href={selected.root.path}>
+              همه محصولات {selected.root.name}
+              <ChevronLeft aria-hidden="true" />
+            </a>
+            <h2>{selected.root.name}</h2>
+            {selected.children.length ? (
+              <CategoryChildren
+                categories={selected.children.map(({ category }) => category)}
+                parentId={selected.root.id}
+              />
+            ) : (
+              <p className="category-browser__hint">
+                برای دیدن محصولات این دسته، «همه محصولات» را انتخاب کنید.
+              </p>
+            )}
+          </section>
         </div>
+      ) : (
+        <p className="category-directory__empty">فعلاً دسته‌بندی قابل نمایش وجود ندارد.</p>
       )}
+      <noscript>
+        <nav aria-label="همه دسته‌بندی‌ها">
+          {orderedDirectory(categories).map(({ category }) => (
+            <p key={category.id}>
+              <a href={category.path}>{category.name}</a>
+            </p>
+          ))}
+        </nav>
+      </noscript>
       <a className="category-directory__all" href="/search">
         جستجو در همه محصولات
       </a>

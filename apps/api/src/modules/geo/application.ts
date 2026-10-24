@@ -1,3 +1,4 @@
+import { deliveryCities } from './delivery-cities.js';
 import { sql } from 'kysely';
 import { DomainError } from '../../foundation/domain-error.js';
 import type { Schemas } from '../../foundation/records.js';
@@ -32,8 +33,15 @@ export async function listCities(
   ).rows[0];
   if (!exists) throw new DomainError('ResourceNotFound');
   const rows = (
-    await sql<{ id: string; province_id: string; name_fa: string; county_name: string }>`
-      select c.id::text,c.province_id::text,c.name_fa,co.name_fa county_name
+    await sql<{
+      id: string;
+      province_id: string;
+      name_fa: string;
+      county_name: string;
+      county_id: string;
+      district_id: string;
+    }>`
+      select c.id::text,c.province_id::text,c.county_id::text,c.district_id::text,c.name_fa,co.name_fa county_name
       from geo_city c
       join geo_county co on co.id=c.county_id and co.province_id=c.province_id
       where c.province_id=${province} and c.is_active and co.is_active
@@ -41,7 +49,7 @@ export async function listCities(
     `.execute(tx)
   ).rows;
   return {
-    items: rows.map((row) => ({
+    items: deliveryCities(rows).map((row) => ({
       id: row.id,
       provinceId: row.province_id,
       name: row.name_fa,

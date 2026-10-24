@@ -27,6 +27,19 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
   return (
     <nav className="shell-mobile-nav" aria-label="ناوبری اصلی موبایل">
       <a
+        href="/"
+        className="shell-mobile-nav__item shell-mobile-nav__home"
+        aria-current={currentPath === '/' ? 'page' : undefined}
+        aria-label="دارومارکت، صفحه اصلی"
+      >
+        <span className="shell-mobile-nav__icon">
+          <span className="shell-mobile-nav__brand">
+            <img src="/icon.png" width="56" height="56" alt="" aria-hidden="true" />
+          </span>
+        </span>
+        <span>دارومارکت</span>
+      </a>
+      <a
         href="/categories"
         aria-current={isCategory ? 'page' : undefined}
         className="shell-mobile-nav__item"
@@ -53,19 +66,6 @@ export function MobileBottomNavigation({ currentPath }: { currentPath?: string |
           )}
         </span>
         <span>سبد خرید</span>
-      </a>
-      <a
-        href="/"
-        className="shell-mobile-nav__item shell-mobile-nav__home"
-        aria-current={currentPath === '/' ? 'page' : undefined}
-        aria-label="دارومارکت، صفحه اصلی"
-      >
-        <span className="shell-mobile-nav__icon">
-          <span className="shell-mobile-nav__brand">
-            <img src="/icon.png" width="56" height="56" alt="" aria-hidden="true" />
-          </span>
-        </span>
-        <span>دارومارکت</span>
       </a>
       <a href="/blog" aria-current={isBlog ? 'page' : undefined} className="shell-mobile-nav__item">
         <span className="shell-mobile-nav__icon">

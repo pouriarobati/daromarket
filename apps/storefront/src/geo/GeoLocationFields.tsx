@@ -6,7 +6,7 @@ import type { components } from '@daromarket/api-client';
 type S = components['schemas'];
 
 async function read<T>(url: string): Promise<T> {
-  const response = await fetch(url, { cache: 'force-cache' });
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(String(response.status));
   return (await response.json()) as T;
 }
@@ -89,6 +89,8 @@ export function GeoLocationFields({
               value.items.some((item) => item.id === initialCityId)
             )
               setCityId(initialCityId);
+            else if (provinceId === initialProvinceId && initialCityId)
+              setError('لطفاً شهر نشانی ذخیره‌شده را از فهرست به‌روز دوباره انتخاب کنید.');
           }
         },
         () => {

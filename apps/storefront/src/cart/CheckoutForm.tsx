@@ -10,18 +10,7 @@ import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart, refreshCartState } from './state.ts';
 import { Alert, EmptyState, LoadingIndicator } from '../ui/Feedback.tsx';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Info,
-  LoaderCircle,
-  LocateFixed,
-  MapPin,
-  MapPinned,
-  ShieldCheck,
-  Truck,
-  UserRound,
-} from 'lucide-react';
+import { ArrowLeft, MapPin, ShieldCheck, Truck, UserRound } from 'lucide-react';
 
 type S = components['schemas'];
 
@@ -90,13 +79,6 @@ export function CheckoutForm() {
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(
-    null,
-  );
-  const [locationMessage, setLocationMessage] = useState('');
-  const [locationState, setLocationState] = useState<'idle' | 'loading' | 'success' | 'error'>(
-    'idle',
-  );
   const belowMinimum =
     cart !== undefined && BigInt(cart.subtotalIrr) < BigInt(cart.minimumOrderSubtotalIrr);
 
@@ -113,35 +95,6 @@ export function CheckoutForm() {
       () => setError('دریافت سبد خرید انجام نشد.'),
     );
   }, []);
-
-  function captureDeliveryLocation() {
-    if (!navigator.geolocation) {
-      setLocationState('error');
-      setLocationMessage('مرورگر شما امکان دریافت موقعیت مکانی را ندارد.');
-      return;
-    }
-    setLocationState('loading');
-    setLocationMessage('در حال دریافت موقعیت دستگاه…');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoordinates({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-        setLocationState('success');
-        setLocationMessage('موقعیت فعلی ثبت شد. مطمئن شوید با نشانی تحویل یکسان است.');
-      },
-      () => {
-        setLocationState('error');
-        setLocationMessage(
-          coordinates
-            ? 'دریافت موقعیت جدید انجام نشد؛ موقعیت ثبت‌شده قبلی حفظ شد.'
-            : 'موقعیت دریافت نشد. می‌توانید بدون ثبت موقعیت ادامه دهید.',
-        );
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
-    );
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -165,6 +118,31 @@ export function CheckoutForm() {
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
+    let latest: S['CartView'];
+    try {
+      latest = (await readCart()).cart;
+      setCart(latest);
+      publishCart(latest);
+    } catch {
+      setError('بررسی دوباره سبد خرید انجام نشد؛ اتصال را بررسی کنید و دوباره تلاش کنید.');
+      setBusy(false);
+      return;
+    }
+    if (
+      !latest.items.length ||
+      latest.version !== cart.version ||
+      latest.quoteFingerprint !== cart.quoteFingerprint ||
+      latest.issues.length
+    ) {
+      startKey.current = null;
+      setError(
+        !latest.items.length
+          ? 'سبد خرید شما خالی شده است؛ ابتدا کالا اضافه کنید.'
+          : 'سبد خرید در این فاصله تغییر کرده است؛ مبلغ و کالاها را بررسی کنید و دوباره ادامه دهید. اطلاعات نشانی حفظ شده است.',
+      );
+      setBusy(false);
+      return;
+    }
     const body = {
       cartQuoteFingerprint: cart.quoteFingerprint,
       guestName: formText(form, 'guestName'),
@@ -175,8 +153,8 @@ export function CheckoutForm() {
       addressLine1: formText(form, 'addressLine1'),
       addressLine2: formText(form, 'addressLine2') || null,
       postalCode: normalizeDigits(formText(form, 'postalCode')),
-      latitude: coordinates?.latitude ?? null,
-      longitude: coordinates?.longitude ?? null,
+      latitude: null,
+      longitude: null,
     };
     const request = JSON.stringify(body);
     if (startKey.current?.request !== request)
@@ -308,8 +286,6 @@ export function CheckoutForm() {
             disabled={busy}
             onChange={(event) => {
               setSelectedAddressId(event.target.value);
-              setCoordinates(null);
-              setLocationState('idle');
             }}
           >
             <option value="">ورود نشانی جدید</option>
@@ -420,65 +396,6 @@ export function CheckoutForm() {
                 />
               </label>
             </div>
-            <section
-              className="checkout-form__location"
-              aria-labelledby="checkout-location-heading"
-            >
-              <div className="checkout-form__location-intro">
-                <span className="checkout-form__location-symbol">
-                  <MapPinned aria-hidden="true" />
-                </span>
-                <div className="checkout-form__location-copy">
-                  <div className="checkout-form__location-title">
-                    <strong id="checkout-location-heading">موقعیت مکانی تحویل</strong>
-                    <span>اختیاری</span>
-                  </div>
-                  <p id="checkout-location-description">
-                    اگر اکنون در محل تحویل هستید، موقعیت دستگاه را برای سرویس‌هایی مانند تیپاکس ثبت
-                    کنید.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="ui-button ui-button--secondary checkout-form__location-action"
-                onClick={captureDeliveryLocation}
-                disabled={
-                  busy || cart.issues.length > 0 || belowMinimum || locationState === 'loading'
-                }
-                aria-busy={locationState === 'loading'}
-                aria-describedby="checkout-location-description"
-              >
-                {locationState === 'loading' ? (
-                  <LoaderCircle className="checkout-form__location-spinner" aria-hidden="true" />
-                ) : coordinates ? (
-                  <CheckCircle2 aria-hidden="true" />
-                ) : (
-                  <LocateFixed aria-hidden="true" />
-                )}
-                <span>
-                  {locationState === 'loading'
-                    ? 'در حال دریافت موقعیت…'
-                    : coordinates
-                      ? 'به‌روزرسانی موقعیت'
-                      : 'ثبت موقعیت فعلی'}
-                </span>
-              </button>
-              <p className="checkout-form__location-note">
-                <Info aria-hidden="true" />
-                ثبت موقعیت برای ارسال با پست الزامی نیست.
-              </p>
-              {locationMessage && (
-                <p
-                  className="checkout-form__location-status"
-                  data-state={locationState}
-                  role="status"
-                >
-                  {locationState === 'success' && <CheckCircle2 aria-hidden="true" />}
-                  {locationMessage}
-                </p>
-              )}
-            </section>
           </fieldset>
         </div>
 

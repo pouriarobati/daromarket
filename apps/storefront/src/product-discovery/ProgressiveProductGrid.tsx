@@ -39,14 +39,15 @@ type SearchSource = {
   inStockOnly: boolean;
 };
 
-type Source = CategorySource | BrandSource | SearchSource;
+type Source =
+  CategorySource | BrandSource | SearchSource | { kind: 'collection'; resourceId: string };
 
 interface Props {
   initialItems: Product[];
   initialRequestId: string;
   initialPage: number;
   pageCount: number;
-  total: number;
+  total: number | null;
   pageSize: number;
   pageHref: string;
   source: Source;
@@ -156,6 +157,26 @@ function flattenPages(
 
 async function fetchPage(source: Source, page: number, signal: AbortSignal) {
   const client = browserCommerceClient();
+
+  if (source.kind === 'collection') {
+    const response = await client.request('storefront.collection', {
+      params: { id: source.resourceId },
+      query: { page },
+      signal,
+    });
+    return {
+      ...response,
+      body: {
+        ...response.body,
+        pageInfo: {
+          page,
+          pageSize: 24,
+          pageCount: page + (response.body.pageInfo?.hasNextPage ? 1 : 0),
+          total: null,
+        },
+      },
+    };
+  }
 
   if (source.kind === 'category') {
     return client.request('storefront.category', {
@@ -329,9 +350,11 @@ export function ProgressiveProductGrid({
   const progress = useMemo(
     () =>
       new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(renderedCount) +
-      ' از ' +
-      new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(resolvedTotal),
-    [renderedCount, resolvedTotal],
+      (resolvedTotal === null
+        ? ''
+        : ' از ' +
+          new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(resolvedTotal)),
+    [renderedCount, resolvedTotal, source.kind],
   );
 
   const nextPage = currentPage + 1;
