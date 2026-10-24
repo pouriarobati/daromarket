@@ -49,9 +49,12 @@ const bannerRatioOptions: ReadonlyArray<{ value: BannerRatio; label: string }> =
 ];
 
 function previewMaxWidth(ratio: BannerRatio): number {
-  const [width, height] = ratio.split(':').map(Number);
+  const [widthPart = '1', heightPart = '1'] = ratio.split(':');
+  const width = Number(widthPart);
+  const height = Number(heightPart);
   return width < height ? Math.round((480 * width) / height) : 840;
 }
+
 type DynamicTargetOption = { id: string; label: string; meta?: string };
 
 const dynamicTargetLabels: Record<DynamicTargetType, string> = {
