@@ -4892,6 +4892,11 @@ export interface components {
             readingArticleIds?: string[];
             readingCategoryId?: string | null;
             readingTagId?: string | null;
+            /**
+             * @description Presentation of brand/category navigation. Default preserves existing layout.
+             * @enum {string}
+             */
+            displayStyle?: "default" | "circle_rail" | "goal_grid";
         };
         HomeSectionAdmin: {
             /** Format: uuid */
@@ -4912,6 +4917,11 @@ export interface components {
             readingArticleIds: string[];
             readingCategoryId: string | null;
             readingTagId: string | null;
+            /**
+             * @description Presentation of brand/category navigation. Default preserves existing layout.
+             * @enum {string}
+             */
+            displayStyle?: "default" | "circle_rail" | "goal_grid";
         };
         HomeTemplateDraftWrite: {
             sections: components["schemas"]["HomeSectionWrite"][];
@@ -4979,6 +4989,11 @@ export interface components {
             articles: components["schemas"]["PublicArticleCard"][];
             /** @description Exact active collection destination, preserving curated membership and order. */
             collectionPath?: string | null;
+            /**
+             * @description Presentation of brand/category navigation. Default preserves existing layout.
+             * @enum {string}
+             */
+            displayStyle?: "default" | "circle_rail" | "goal_grid";
         };
         HomePageView: {
             sections: components["schemas"]["HomeSectionView"][];

@@ -100,6 +100,7 @@ type Resources = {
 function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][] {
   return value.sections.map((section) => ({
     sectionType: section.sectionType,
+    displayStyle: section.displayStyle ?? 'default',
     title: section.title,
     enabled: section.enabled,
     maxItems: section.maxItems,
@@ -687,6 +688,26 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                       onChange={(event) => patch(index, { title: event.target.value || null })}
                     />
                   </label>
+                  {['category_row', 'brand_row'].includes(section.sectionType) && (
+                    <label>
+                      شیوه نمایش
+                      <select
+                        value={section.displayStyle ?? 'default'}
+                        disabled={!canEdit}
+                        onChange={(event) =>
+                          patch(index, {
+                            displayStyle: event.target.value as NonNullable<
+                              S['HomeSectionWrite']['displayStyle']
+                            >,
+                          })
+                        }
+                      >
+                        <option value="default">کارت‌های معمولی</option>
+                        <option value="circle_rail">ردیف دایره‌ای با اسکرول</option>
+                        <option value="goal_grid">طبق هدفت خرید کن — شبکه دو ستونه</option>
+                      </select>
+                    </label>
+                  )}
                   <label>
                     حداکثر آیتم
                     <input

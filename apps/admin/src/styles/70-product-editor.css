@@ -570,3 +570,16 @@
   block-size: 0.9rem;
   flex: 0 0 auto;
 }
+
+@media (min-width: 64rem) {
+  .presentation-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .presentation-selector__group--marketing_label {
+    grid-column: 1 / -1;
+  }
+  .presentation-selector__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

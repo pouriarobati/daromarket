@@ -46764,6 +46764,15 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "circle_rail",
+              "goal_grid"
+            ],
+            "description": "Presentation of brand/category navigation. Default preserves existing layout."
           }
         },
         "required": [
@@ -46936,6 +46945,15 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "circle_rail",
+              "goal_grid"
+            ],
+            "description": "Presentation of brand/category navigation. Default preserves existing layout."
           }
         },
         "required": [
@@ -47345,6 +47363,15 @@ export const document = {
             ],
             "maxLength": 2000,
             "description": "Exact active collection destination, preserving curated membership and order."
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "circle_rail",
+              "goal_grid"
+            ],
+            "description": "Presentation of brand/category navigation. Default preserves existing layout."
           }
         },
         "required": [

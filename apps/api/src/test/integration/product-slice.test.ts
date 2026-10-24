@@ -531,25 +531,35 @@ await test(
         { reason: 'Cascade child activation' },
         cascadeChild.version,
       );
-      let cascadeGrandchild = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
-        name: 'Cascade grandchild ' + suffix,
+      const forbiddenGrandchild = await request('POST', '/api/v1/admin/categories', {
+        name: 'Forbidden grandchild ' + suffix,
         parentId: cascadeChild.id,
+        expectedStructureVersion: cascadeChild.structureVersion,
+      });
+      assert.equal(forbiddenGrandchild.statusCode, 400);
+      assert.equal(
+        forbiddenGrandchild.json<{ meta: { reasonCode: string } }>().meta.reasonCode,
+        'CategoryDepthExceeded',
+      );
+      let cascadeSibling = await ok('CategoryAdmin', 'POST', '/api/v1/admin/categories', {
+        name: 'Cascade sibling ' + suffix,
+        parentId: cascadeParent.id,
         expectedStructureVersion: cascadeChild.structureVersion,
       });
       await ok('RouteAdmin', 'POST', '/api/v1/admin/routes', {
         namespaceId: namespace.id,
         ownerType: 'category',
-        ownerId: cascadeGrandchild.id,
-        ownerVersion: cascadeGrandchild.version,
-        path: '/product-category/cascade-grandchild-' + suffix + '/',
-        reason: 'Cascade grandchild route',
+        ownerId: cascadeSibling.id,
+        ownerVersion: cascadeSibling.version,
+        path: '/product-category/cascade-sibling-' + suffix + '/',
+        reason: 'Cascade sibling route',
       });
-      cascadeGrandchild = await ok(
+      cascadeSibling = await ok(
         'CategoryAdmin',
         'POST',
-        '/api/v1/admin/categories/' + cascadeGrandchild.id + '/activate',
-        { reason: 'Cascade grandchild activation' },
-        cascadeGrandchild.version,
+        '/api/v1/admin/categories/' + cascadeSibling.id + '/activate',
+        { reason: 'Cascade sibling activation' },
+        cascadeSibling.version,
       );
       const archivedCascadeParent = await ok(
         'CategoryAdmin',
@@ -564,8 +574,7 @@ await test(
         'archived',
       );
       assert.equal(
-        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeGrandchild.id))
-          .status,
+        (await ok('CategoryAdmin', 'GET', '/api/v1/admin/categories/' + cascadeSibling.id)).status,
         'archived',
       );
       const inheritedWithoutPrimary = await request('POST', '/api/v1/admin/products', {
@@ -3231,6 +3240,7 @@ await test(
         const secondTitle = 'Changed homepage ' + suffix;
         const section = {
           sectionType: 'category_row' as const,
+          displayStyle: 'circle_rail' as const,
           title: firstTitle,
           enabled: true,
           maxItems: 12,
@@ -3336,6 +3346,7 @@ await test(
 
         let preview = await ok('HomeTemplatePreview', 'GET', homePath + '/preview');
         assert.equal(preview.sections[0]?.title, firstTitle);
+        assert.equal(preview.sections[0]?.displayStyle, 'circle_rail');
 
         const scheduledAt = new Date(Date.now() + 60_000).toISOString();
         home = await ok(
@@ -3377,6 +3388,7 @@ await test(
           { reason: 'Integration immediate publication' },
           home.version,
         );
+        assert.equal(home.sections[0]?.displayStyle, 'circle_rail');
         const publishedRevisionNumber = home.publishedRevisionNumber;
         assert.ok(publishedRevisionNumber);
 
@@ -3410,6 +3422,7 @@ await test(
         );
         preview = await ok('HomeTemplatePreview', 'GET', homePath + '/preview');
         assert.equal(preview.sections[0]?.title, firstTitle);
+        assert.equal(preview.sections[0]?.displayStyle, 'circle_rail');
 
         home = await ok(
           'HomeTemplateAdmin',

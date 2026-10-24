@@ -166,7 +166,10 @@ export function ProductPresentationSelector({
               ? 'quickFactValue:'
               : 'quickMarketingValue:';
         return (
-          <section className="quick-pdp-editor-block form-grid__full" key={kind}>
+          <section
+            className={'quick-pdp-editor-block presentation-selector__group--' + kind}
+            key={kind}
+          >
             <div className="quick-pdp-editor-block__heading">
               <div>
                 <b>{titles[kind]}</b>

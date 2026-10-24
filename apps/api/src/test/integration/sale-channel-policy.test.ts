@@ -160,6 +160,50 @@ await test('sale channel policy resolves hierarchy and enforces cart without del
         assert.equal(cart.items.length, 1);
         assert.equal(cart.issues.length, 0);
 
+        const recipient = {
+          cartQuoteFingerprint: cart.quoteFingerprint,
+          guestName: 'Integration Customer',
+          phone: '09121234567',
+          provinceId: '123',
+          cityId: '1230001001576',
+          addressLine1: 'Integration address',
+          postalCode: '1234567890',
+        };
+        const first = await startCheckout(tx, key, ensured.token, cart.version, recipient);
+        await assert.rejects(
+          startCheckout(tx, key, ensured.token, cart.version, recipient),
+          (error: unknown) =>
+            error instanceof DomainError && error.meta?.['reasonCode'] === 'CheckoutAlreadyOpen',
+        );
+        // Reproduce a shipping-selected, expired attempt without an order.
+        const staleQuoteId = randomUUID();
+        await sql`insert into checkout_quote(id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
+          shipping_irr,tax_irr,total_irr,quote_fingerprint,address_fingerprint,policy_version,evaluated_at,expires_at)
+          select ${staleQuoteId},attempt_id,cart_id,cart_version,'ready',subtotal_irr,discount_irr,
+          0,0,subtotal_irr-discount_irr,quote_fingerprint,address_fingerprint,policy_version,
+          transaction_timestamp()-interval '2 minutes',transaction_timestamp()-interval '1 minute'
+          from checkout_quote where id=${first.quote.id}`.execute(tx);
+        await sql`update checkout_attempt set quote_id=${staleQuoteId} where id=${first.id}`.execute(
+          tx,
+        );
+        const second = await startCheckout(tx, key, ensured.token, cart.version, recipient);
+        assert.notEqual(second.id, first.id);
+        const old = (
+          await sql<{
+            state: string;
+          }>`select state from checkout_attempt where id=${first.id}`.execute(tx)
+        ).rows[0]!;
+        assert.equal(old.state, 'abandoned');
+        await assert.rejects(
+          createCategory(tx, actor, {
+            name: 'Forbidden grandchild ' + suffix,
+            parentId: child.id,
+            expectedStructureVersion: child.structureVersion,
+          }),
+          (error: unknown) =>
+            error instanceof DomainError && error.meta?.['reasonCode'] === 'CategoryDepthExceeded',
+        );
+
         product = await updateProduct(tx, actor, product.id, product.version, {
           saleChannelMode: 'in_store_only',
         });

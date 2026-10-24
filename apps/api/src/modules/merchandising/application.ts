@@ -1766,6 +1766,7 @@ async function homeSections(
     await sql<{
       id: string;
       section_type: Schemas['HomeSectionAdmin']['sectionType'];
+      display_style: NonNullable<Schemas['HomeSectionAdmin']['displayStyle']>;
       title: string | null;
       position: number;
       enabled: boolean;
@@ -1775,7 +1776,7 @@ async function homeSections(
       readings_source: Schemas['HomeSectionAdmin']['readingsSource'];
       reading_category_id: string | null;
       reading_tag_id: string | null;
-    }>`select id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+    }>`select id,section_type,display_style,title,position,enabled,max_items,product_collection_id,banner_list_id,
         readings_source,reading_category_id,reading_tag_id
       from home_section where revision_id=${revisionId} order by position`.execute(tx)
   ).rows;
@@ -1787,6 +1788,7 @@ async function homeSections(
     id: row.id,
     position: row.position,
     sectionType: row.section_type,
+    displayStyle: row.display_style,
     title: row.title,
     enabled: row.enabled,
     maxItems: row.max_items,
@@ -1998,6 +2000,12 @@ function normalizeHomeSectionWrite(
 }
 
 function assertSectionShape(section: NormalizedHomeSectionWrite): void {
+  if (
+    section.displayStyle &&
+    section.displayStyle !== 'default' &&
+    !['category_row', 'brand_row'].includes(section.sectionType)
+  )
+    throw new DomainError('ValidationError', { reasonCode: 'UnsupportedSectionDisplayStyle' });
   const counts = {
     banners: section.bannerIds.length,
     landings: section.landingIds.length,
@@ -2179,12 +2187,12 @@ export async function updateHomeTemplateDraft(
   for (const [position, section] of sections.entries()) {
     const sectionId = randomUUID();
     await sql`insert into home_section(
-      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,display_style,
       readings_source,reading_category_id,reading_tag_id
     ) values(
       ${sectionId},${draft.id},${section.sectionType},${section.title?.trim() || null},
       ${position},${section.enabled},${section.maxItems ?? null},${section.productCollectionId ?? null},
-      ${section.bannerListId ?? null},${section.readingsSource},${section.readingCategoryId},
+      ${section.bannerListId ?? null},${section.displayStyle ?? 'default'},${section.readingsSource},${section.readingCategoryId},
       ${section.readingTagId}
     )`.execute(tx);
     await insertSectionRefs(tx, sectionId, section);
@@ -2309,11 +2317,11 @@ async function cloneRevisionSections(
   for (const section of source) {
     const id = randomUUID();
     await sql`insert into home_section(
-      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,
+      id,revision_id,section_type,title,position,enabled,max_items,product_collection_id,banner_list_id,display_style,
       readings_source,reading_category_id,reading_tag_id
     ) values(
       ${id},${toRevision},${section.sectionType},${section.title},${section.position},
-      ${section.enabled},${section.maxItems},${section.productCollectionId},${section.bannerListId},
+      ${section.enabled},${section.maxItems},${section.productCollectionId},${section.bannerListId},${section.displayStyle ?? 'default'},
       ${section.readingsSource},${section.readingCategoryId},${section.readingTagId}
     )`.execute(tx);
     await insertSectionRefs(tx, id, section);

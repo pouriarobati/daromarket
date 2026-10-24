@@ -588,6 +588,7 @@ export async function homePage(
     const maxItems = limits.get(section.id)!;
     const base: Schemas['HomeSectionView'] = {
       sectionType: section.sectionType,
+      displayStyle: section.displayStyle ?? 'default',
       title: section.title,
       products: [],
       banners: [],

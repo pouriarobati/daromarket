@@ -1,3 +1,4 @@
+import { stockCountDelta } from './catalog/stock-count.js';
 import { ActionForm, Field, errorText } from './forms/ActionForm.js';
 export { ActionForm, Field } from './forms/ActionForm.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -1986,9 +1987,13 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               params,
               version: product.version,
               body: {
-                title: text(d, 'title'),
-                active: d.get('active') === 'on',
-                saleChannelMode: text(d, 'saleChannelMode') as S['SaleChannelMode'],
+                ...(text(d, 'title') !== product.title ? { title: text(d, 'title') } : {}),
+                ...((d.get('active') === 'on') !== product.active
+                  ? { active: d.get('active') === 'on' }
+                  : {}),
+                ...(text(d, 'saleChannelMode') !== product.saleChannelMode
+                  ? { saleChannelMode: text(d, 'saleChannelMode') as S['SaleChannelMode'] }
+                  : {}),
               },
             });
             await refresh();
@@ -2000,7 +2005,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 <h2>اطلاعات اصلی</h2>
                 <p>
                   برای ویرایش مشخصات محصول، ابتدا وزن ناخالص تمام SKUهای آن را در بخش «وزن ارسال هر
-                  SKU» ثبت و تأیید کنید. محصولات قدیمی فاقد وزن از این قاعده مستثنی نیستند.
+                  SKU» ثبت و تأیید کنید. فقط غیرفعال‌کردن محصول، بدون تغییر مشخصات دیگر، به وزن نیاز
+                  ندارد.
                 </p>
               </div>
             </div>
@@ -2764,7 +2770,7 @@ function SkuEditor({
                 params: { id: account.id },
                 version: account.version,
                 body: {
-                  onHandDelta: latinDigits(text(d, 'quantity')),
+                  onHandDelta: stockCountDelta(latinDigits(text(d, 'quantity')), account.onHand),
                   reasonCode: 'manual_count',
                   reason: text(d, 'reason'),
                 },
@@ -2786,7 +2792,7 @@ function SkuEditor({
         >
           <Field
             name="quantity"
-            label={account ? 'تغییر تعداد (مثلاً ۲ یا ‎-۲)' : 'تعداد اولیه (صفر مجاز است)'}
+            label={account ? 'موجودی کل جدید (صفر مجاز است)' : 'تعداد اولیه (صفر مجاز است)'}
           />
           <Field name="reason" label="دلیل اصلاح موجودی" />
         </ActionForm>

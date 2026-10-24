@@ -190,6 +190,8 @@ export async function createCategory(
   if (input.parentId) {
     const parent = await getCategory(tx, input.parentId);
     if (parent.status !== 'active') throw new DomainError('Conflict');
+    if (parent.parentId !== null)
+      throw new DomainError('ValidationError', { reasonCode: 'CategoryDepthExceeded' });
   }
   if (input.mediaAssetId) await requireReady(tx, input.mediaAssetId);
   const id = randomUUID();
@@ -429,8 +431,17 @@ export async function moveCategory(
     ).rows;
     if (ancestors.some((r) => r.id === id))
       throw new DomainError('Conflict', { reasonCode: 'CategoryCycle' });
-    if ((await getCategory(tx, input.parentId)).status !== 'active')
-      throw new DomainError('Conflict');
+    const parent = await getCategory(tx, input.parentId);
+    if (parent.status !== 'active') throw new DomainError('Conflict');
+    if (parent.parentId !== null)
+      throw new DomainError('ValidationError', { reasonCode: 'CategoryDepthExceeded' });
+    const children = await sql<{
+      id: string;
+    }>`select id from category where parent_id=${id} limit 1`.execute(tx);
+    if (children.rows.length)
+      throw new DomainError('ValidationError', {
+        reasonCode: 'CategoryWithChildrenCannotBecomeSubcategory',
+      });
   }
   const siblings = async (parent: string | null) =>
     (

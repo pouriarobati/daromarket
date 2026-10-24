@@ -362,9 +362,11 @@ export async function startCheckout(
       cart_version: string;
       quote_status: 'delivery_unresolved' | 'ready' | 'expired';
       quote_expired: boolean;
+      has_order: boolean;
     }>`
       select a.id,a.cart_version::text,q.status as quote_status,
-        q.expires_at <= transaction_timestamp() as quote_expired
+        q.expires_at <= transaction_timestamp() as quote_expired,
+        exists(select 1 from commerce_order o where o.checkout_attempt_id=a.id) as has_order
       from checkout_attempt a
       join checkout_quote q on q.id=a.quote_id
       where a.cart_id=${locked.id} and a.state='open'
@@ -372,11 +374,10 @@ export async function startCheckout(
     `.execute(tx)
   ).rows[0];
   if (existing) {
-    // Recipient-only attempts have no shipping selection or order. Once their quote has
-    // expired or their cart has changed, they cannot be continued; release the unique
-    // open-cart slot in this same transaction, without touching immutable quote history.
+    // Any order-free stale attempt can be replaced, including one with selected shipping.
+    // The owned cart lock serializes this with order creation. Preserve all quote history.
     if (
-      existing.quote_status === 'delivery_unresolved' &&
+      !existing.has_order &&
       (existing.quote_expired || existing.cart_version !== locked.version)
     ) {
       await sql`
@@ -385,7 +386,10 @@ export async function startCheckout(
         where id=${existing.id} and state='open'
       `.execute(tx);
     } else {
-      throw new DomainError('Conflict', { reasonCode: 'CheckoutAlreadyOpen' });
+      throw new DomainError('Conflict', {
+        reasonCode: 'CheckoutAlreadyOpen',
+        checkoutAttemptId: existing.id,
+      });
     }
   }
 

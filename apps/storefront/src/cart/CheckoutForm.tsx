@@ -52,6 +52,7 @@ export function CheckoutForm() {
   const router = useRouter();
   const [cart, setCart] = useState<S['CartView']>();
   const [error, setError] = useState('');
+  const [resumeAttemptId, setResumeAttemptId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [account, setAccount] = useState<S['CustomerAccountView']>();
   const [addresses, setAddresses] = useState<S['CustomerAddressView'][]>([]);
@@ -117,6 +118,7 @@ export function CheckoutForm() {
     }
     setBusy(true);
     setError('');
+    setResumeAttemptId(null);
     const form = new FormData(event.currentTarget);
     let latest: S['CartView'];
     try {
@@ -178,6 +180,33 @@ export function CheckoutForm() {
           typeof payload.code === 'string'
             ? payload.code
             : 'ServiceUnavailable';
+        const meta =
+          payload && typeof payload === 'object' && 'meta' in payload ? payload.meta : null;
+        const reason =
+          meta && typeof meta === 'object' && 'reasonCode' in meta ? meta.reasonCode : null;
+        if (code === 'Conflict') {
+          if (
+            reason === 'CheckoutAlreadyOpen' &&
+            meta &&
+            typeof meta === 'object' &&
+            'checkoutAttemptId' in meta &&
+            typeof meta.checkoutAttemptId === 'string' &&
+            /^[0-9a-f-]{36}$/i.test(meta.checkoutAttemptId)
+          )
+            setResumeAttemptId(meta.checkoutAttemptId);
+          setError(
+            reason === 'CheckoutAlreadyOpen'
+              ? 'یک خرید نیمه‌تمام برای این سبد باز است. از لینک زیر ادامه دهید؛ پس از پایان مهلت آن می‌توانید دوباره شروع کنید.'
+              : reason === 'MinimumOrderSubtotalNotMet'
+                ? 'مبلغ سبد از حداقل خرید کمتر است؛ سبد خرید را بررسی کنید.'
+                : reason === 'EmptyCart'
+                  ? 'سبد خرید خالی است؛ ابتدا کالا اضافه کنید.'
+                  : reason === 'CartHasIssues'
+                    ? 'قیمت، موجودی یا امکان خرید یکی از کالاها تغییر کرده است؛ سبد خرید را بررسی کنید.'
+                    : 'شروع خرید ممکن نیست؛ سبد خرید را بررسی کنید و دوباره تلاش کنید.',
+          );
+          return;
+        }
         throw new StorefrontCommerceError(response.status, code);
       }
       const attempt = payload as S['CheckoutAttemptView'];
@@ -275,6 +304,11 @@ export function CheckoutForm() {
       {error && (
         <Alert tone="danger" announcement="assertive">
           {error}
+          {resumeAttemptId && (
+            <a className="ui-button ui-button--secondary" href={'/checkout/' + resumeAttemptId}>
+              ادامهٔ خرید نیمه‌تمام
+            </a>
+          )}
         </Alert>
       )}
 

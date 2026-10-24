@@ -1393,7 +1393,9 @@ export function registerCommerce(
       case 'admin.product.get':
         return { body: await catalog.getProduct(tx, id) };
       case 'admin.product.update': {
-        await shippingWeight.assertProductShippingWeights(tx, id);
+        const patch = input('ProductPatch');
+        if (!(patch.active === false && Object.keys(patch).length === 1))
+          await shippingWeight.assertProductShippingWeights(tx, id);
         const result = await catalog.updateProduct(tx, actor, id, expected, input('ProductPatch'));
         await changed(id, Object.keys(input('ProductPatch')));
         return { body: result };

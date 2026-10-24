@@ -104,7 +104,6 @@ function ProductCollectionSection({
 }) {
   if (!section.products.length) return null;
   const visual = section.collectionVisual;
-  const isGolden = section.title === 'تخفیفات طلایی';
   const background =
     visual?.backgroundType === 'solid'
       ? (visual.backgroundColor ?? undefined)
@@ -116,7 +115,7 @@ function ProductCollectionSection({
 
   return (
     <section
-      className={'home-section home-products' + (isGolden ? ' home-products--golden' : '')}
+      className="home-section home-products"
       data-section-type={section.sectionType}
       data-analytics-impression="collection_impression"
       data-analytics-click="collection_click"
@@ -132,23 +131,13 @@ function ProductCollectionSection({
         aria-label={section.title ?? 'محصولات پیشنهادی'}
         tabIndex={section.products.length > 1 ? 0 : undefined}
       >
-        {(visual?.leadMedia || isGolden) && (
-          <li className={'home-products__lead' + (isGolden ? ' home-products__lead--golden' : '')}>
-            {visual?.leadMedia ? (
-              <ResponsiveMedia
-                media={visual.leadMedia}
-                sizes="(min-width: 64rem) 18rem, 50vw"
-                primary={primary}
-              />
-            ) : (
-              <span className="home-products__golden-art" aria-hidden="true" />
-            )}
-            {isGolden && (
-              <div className="home-products__golden-copy">
-                <strong>تخفیفات طلایی</strong>
-                {section.collectionPath && <a href={section.collectionPath}>مشاهده همه</a>}
-              </div>
-            )}
+        {visual?.leadMedia && (
+          <li className="home-products__lead">
+            <ResponsiveMedia
+              media={visual.leadMedia}
+              sizes="(min-width: 64rem) 18rem, 35vw"
+              primary={primary}
+            />
           </li>
         )}
         {section.products.map((product, index) => (
@@ -156,7 +145,7 @@ function ProductCollectionSection({
             <ProductCard
               product={product}
               requestId="homepage"
-              primary={primary && !visual?.leadMedia && !isGolden && index === 0}
+              primary={primary && !visual?.leadMedia && index === 0}
             />
           </li>
         ))}
@@ -201,7 +190,12 @@ function LandingSection({ section }: { section: HomeSection }) {
 function BrandSection({ section }: { section: HomeSection }) {
   if (!section.brands.length) return null;
   return (
-    <section className="home-section home__brands" data-section-type={section.sectionType}>
+    <section
+      className={
+        'home-section home__brands home-navigation--' + (section.displayStyle ?? 'default')
+      }
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'برندها'}>
         <ul
@@ -257,7 +251,12 @@ function ReadingsSection({ section }: { section: HomeSection }) {
 function CategorySection({ section }: { section: HomeSection }) {
   if (!section.categories.length) return null;
   return (
-    <section className="home-section home__categories" data-section-type={section.sectionType}>
+    <section
+      className={
+        'home-section home__categories home-navigation--' + (section.displayStyle ?? 'default')
+      }
+      data-section-type={section.sectionType}
+    >
       <SectionHeading section={section} />
       <nav aria-label={section.title ?? 'دسته‌بندی‌ها'}>
         <ul
