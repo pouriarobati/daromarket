@@ -14,7 +14,6 @@ export function HeroCarousel({ label, children }: HeroCarouselProps) {
   const count = slides.length;
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const rotationPointerIntent = useRef<boolean | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -28,7 +27,10 @@ export function HeroCarousel({ label, children }: HeroCarouselProps) {
       const viewport = viewportRef.current;
       const slide = viewport?.children.item(nextIndex);
       if (!viewport || !(slide instanceof HTMLElement)) return;
-      const delta = slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+      const viewportBounds = viewport.getBoundingClientRect();
+      const slideBounds = slide.getBoundingClientRect();
+      const delta =
+        slideBounds.left + slideBounds.width / 2 - (viewportBounds.left + viewportBounds.width / 2);
       viewport.scrollBy({ left: delta, behavior: reducedMotion ? 'auto' : 'smooth' });
       setActiveIndex(nextIndex);
     },
@@ -116,51 +118,18 @@ export function HeroCarousel({ label, children }: HeroCarouselProps) {
         {slides}
       </div>
       {count > 1 && (
-        <>
-          <button
-            className="home-hero-carousel__arrow home-hero-carousel__arrow--previous"
-            type="button"
-            aria-label="بنر قبلی"
-            onClick={() => showSlide((activeIndex - 1 + count) % count, true)}
-          >
-            <span aria-hidden="true">›</span>
-          </button>
-          <button
-            className="home-hero-carousel__arrow home-hero-carousel__arrow--next"
-            type="button"
-            aria-label="بنر بعدی"
-            onClick={() => showSlide((activeIndex + 1) % count, true)}
-          >
-            <span aria-hidden="true">‹</span>
-          </button>
-          <div className="home-hero-carousel__pagination" role="group" aria-label="انتخاب بنر">
-            {slides.map((_, index) => (
-              <button
-                className="home-hero-carousel__dot"
-                type="button"
-                key={index}
-                aria-label={`بنر ${index + 1} از ${count}`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => showSlide(index, true)}
-              />
-            ))}
-          </div>
-          <button
-            className="home-hero-carousel__rotation"
-            type="button"
-            aria-label={autoPlay ? 'توقف نمایش خودکار بنرها' : 'شروع نمایش خودکار بنرها'}
-            onPointerDown={() => {
-              rotationPointerIntent.current = autoPlay;
-            }}
-            onClick={() => {
-              const pointerIntent = rotationPointerIntent.current;
-              rotationPointerIntent.current = null;
-              setAutoPlay(pointerIntent === null ? (current) => !current : !pointerIntent);
-            }}
-          >
-            <span aria-hidden="true">{autoPlay ? 'Ⅱ' : '▶'}</span>
-          </button>
-        </>
+        <div className="home-hero-carousel__pagination" role="group" aria-label="انتخاب بنر">
+          {slides.map((_, index) => (
+            <button
+              className="home-hero-carousel__dot"
+              type="button"
+              key={index}
+              aria-label={`بنر ${index + 1} از ${count}`}
+              aria-current={index === activeIndex ? 'true' : undefined}
+              onClick={() => showSlide(index, true)}
+            />
+          ))}
+        </div>
       )}
     </div>
   );

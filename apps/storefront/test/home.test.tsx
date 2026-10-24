@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { components } from '@daromarket/api-client';
@@ -175,14 +176,14 @@ function renderBanners(sectionType: HomeSection['sectionType'], count: number) {
   });
 }
 
-await test('multiple mega banners render SSR slides, pagination and a playback control', () => {
+await test('multiple mega banners render SSR slides and dots without visible arrows or pause controls', () => {
   const html = renderBanners('mega_banner', 3);
   assert.match(html, /aria-roledescription="carousel"/);
   assert.match(html, /aria-label="بنرهای اصلی"/);
   assert.equal((html.match(/class="home-hero-carousel__dot"/g) ?? []).length, 3);
   assert.match(html, /aria-label="بنر 1 از 3"/);
   assert.match(html, /aria-label="بنر 3 از 3"/);
-  assert.match(html, /aria-label="توقف نمایش خودکار بنرها"/);
+  assert.doesNotMatch(html, /home-hero-carousel__arrow|home-hero-carousel__rotation/);
   assert.match(html, /aria-current="true"/);
   assert.match(html, /loading="eager"/);
 });
@@ -196,4 +197,21 @@ await test('single mega banner and banner lists keep their original, non-carouse
   assert.match(list, /home-banners__list/);
   assert.doesNotMatch(list, /home-hero-carousel|aria-roledescription="carousel"/);
   assert.equal((list.match(/data-analytics-resource-id="banner-/g) ?? []).length, 3);
+});
+
+await test('Hero-specific image coverage removes letterboxing without changing Banner List imagery', () => {
+  const styles = readFileSync('src/home/homepage.css', 'utf8');
+  assert.match(
+    styles,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport \.home-banner__media img\s*\{\s*object-fit: cover/,
+  );
+  assert.match(
+    styles,
+    /\.home-hero-carousel__viewport\s*\{[^}]*padding-inline: var\(--hero-peek\)/,
+  );
+  assert.match(
+    styles,
+    /\.home-banners \.home-banner__media img\s*\{\s*max-block-size: none;\s*object-fit: contain/,
+  );
+  assert.doesNotMatch(styles, /\.home-hero-carousel__arrow|\.home-hero-carousel__rotation/);
 });
