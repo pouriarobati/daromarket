@@ -26,6 +26,7 @@ import { commerceStage } from './commerce-observation.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
 import { createLogger, type LogEvent, type Logger } from '../foundation/logging.js';
+import { safeDiagnosticCode } from '../foundation/error-diagnostics.js';
 import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation/problem.js';
 import { validateHealthQuery, validateHealthResponse } from '../foundation/validation.js';
 import type { Telemetry } from '../foundation/telemetry.js';
@@ -124,12 +125,13 @@ export function sendSafeProblem(error: unknown, request: FastifyRequest, reply: 
 }
 @Catch()
 class ProblemFilter implements ExceptionFilter {
+  constructor(private readonly diagnostics: WeakMap<FastifyRequest, string>) {}
+
   catch(error: unknown, host: ArgumentsHost): void {
-    sendSafeProblem(
-      error,
-      host.switchToHttp().getRequest<FastifyRequest>(),
-      host.switchToHttp().getResponse<FastifyReply>(),
-    );
+    const request = host.switchToHttp().getRequest<FastifyRequest>();
+    const reply = host.switchToHttp().getResponse<FastifyReply>();
+    sendSafeProblem(error, request, reply);
+    if (reply.statusCode >= 500) this.diagnostics.set(request, safeDiagnosticCode(error));
   }
 }
 class HealthQueryPipe implements PipeTransform<unknown, unknown> {
@@ -207,7 +209,8 @@ export async function createHttpApp(
     adapter,
     { logger: false, abortOnError: false, bodyParser: false },
   );
-  app.useGlobalFilters(new ProblemFilter());
+  const errorDiagnostics = new WeakMap<FastifyRequest, string>();
+  app.useGlobalFilters(new ProblemFilter(errorDiagnostics));
   const instance = adapter.getInstance();
   instance.removeContentTypeParser('application/json');
   instance.addContentTypeParser(
@@ -310,7 +313,9 @@ export async function createHttpApp(
         route: state.route,
         durationMs,
         status: reply.statusCode,
-        ...(reply.statusCode >= 400 ? { code: errorCodeForStatus(reply.statusCode) } : {}),
+        ...(reply.statusCode >= 400
+          ? { code: errorDiagnostics.get(request) ?? errorCodeForStatus(reply.statusCode) }
+          : {}),
       },
     );
     const securityEvent = securityEventForResponse(
