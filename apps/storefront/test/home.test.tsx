@@ -147,3 +147,53 @@ await test('responsive media deduplicates and orders candidates while keeping la
   assert.match(html, /loading="lazy"/);
   assert.match(html, /width="320" height="160"/);
 });
+
+function renderBanners(sectionType: HomeSection['sectionType'], count: number) {
+  const banners = Array.from({ length: count }, (_, index) => ({
+    id: `banner-${index + 1}`,
+    title: `بنر شماره ${index + 1}`,
+    ratio: '3:1',
+    targetPath: `/offer/${index + 1}/`,
+    media: {
+      assetId: `media-${index + 1}`,
+      manifestVersion: '1',
+      alt: `بنر شماره ${index + 1}`,
+      derivatives: [
+        {
+          profile: 'home-wide-640',
+          width: 960,
+          height: 320,
+          mimeType: 'image/webp',
+          url: `https://media.example.test/hero-${index + 1}.webp`,
+        },
+      ],
+    },
+  })) as HomeSection['banners'];
+  return render({
+    evaluatedAt: '2026-10-24T12:00:00.000Z',
+    sections: [{ ...emptySection, sectionType, title: 'بنرهای اصلی', banners }],
+  });
+}
+
+await test('multiple mega banners render SSR slides, pagination and a playback control', () => {
+  const html = renderBanners('mega_banner', 3);
+  assert.match(html, /aria-roledescription="carousel"/);
+  assert.match(html, /aria-label="بنرهای اصلی"/);
+  assert.equal((html.match(/class="home-hero-carousel__dot"/g) ?? []).length, 3);
+  assert.match(html, /aria-label="بنر 1 از 3"/);
+  assert.match(html, /aria-label="بنر 3 از 3"/);
+  assert.match(html, /aria-label="توقف نمایش خودکار بنرها"/);
+  assert.match(html, /aria-current="true"/);
+  assert.match(html, /loading="eager"/);
+});
+
+await test('single mega banner and banner lists keep their original, non-carousel structure', () => {
+  const single = renderBanners('mega_banner', 1);
+  assert.doesNotMatch(single, /home-hero-carousel|aria-roledescription="carousel"/);
+  assert.match(single, /home-banners__single/);
+
+  const list = renderBanners('banner_list', 3);
+  assert.match(list, /home-banners__list/);
+  assert.doesNotMatch(list, /home-hero-carousel|aria-roledescription="carousel"/);
+  assert.equal((list.match(/data-analytics-resource-id="banner-/g) ?? []).length, 3);
+});

@@ -1,5 +1,6 @@
 import type { components } from '@daromarket/api-client';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { HeroCarousel } from './HeroCarousel.tsx';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { ArticleCard } from '../content/ArticleCard.tsx';
 
@@ -22,80 +23,72 @@ function SectionHeading({ section }: { section: HomeSection }) {
 function BannerSection({ section, primary }: { section: HomeSection; primary: boolean }) {
   if (!section.banners.length) return null;
   const single = section.sectionType === 'mega_banner' || section.sectionType === 'banner';
+  const banners = section.banners.map((banner, index) => {
+    // Preserve the source banner's landscape composition; product-media profiles are square.
+    const wideDerivatives = banner.media.derivatives.filter((asset) =>
+      asset.profile.startsWith('home-wide-'),
+    );
+    const visual = (
+      <ResponsiveMedia
+        media={
+          wideDerivatives.length ? { ...banner.media, derivatives: wideDerivatives } : banner.media
+        }
+        primary={primary && index === 0}
+        sizes={
+          single
+            ? '(min-width: 90rem) 86rem, calc(100vw - 2rem)'
+            : '(min-width: 90rem) 42rem, calc(50vw - 1.5rem)'
+        }
+      />
+    );
+    const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
+    // The configured banner ratio defines the frame; responsive images crop within it.
+    const sourceAspect = { aspectRatio: banner.ratio.replace(':', ' / ') };
+    return banner.targetPath ? (
+      <a
+        className={ratioClass}
+        href={banner.targetPath}
+        aria-label={banner.title || banner.media.alt || 'مشاهده پیشنهاد'}
+        key={banner.id}
+        data-analytics-impression="promotion_impression"
+        data-analytics-click="promotion_click"
+        data-analytics-resource-id={banner.id}
+        data-analytics-position={index}
+        data-analytics-context={section.sectionType}
+      >
+        <div className="home-banner__media" style={sourceAspect}>
+          {visual}
+        </div>
+        {banner.title && (
+          <span className="home-banner__caption">{banner.title} — مشاهده پیشنهاد</span>
+        )}
+      </a>
+    ) : (
+      <div
+        className={ratioClass}
+        key={banner.id}
+        data-analytics-impression="promotion_impression"
+        data-analytics-resource-id={banner.id}
+        data-analytics-position={index}
+        data-analytics-context={section.sectionType}
+      >
+        <div className="home-banner__media" style={sourceAspect}>
+          {visual}
+        </div>
+      </div>
+    );
+  });
   return (
     <section
       className={'home-section home-banners home-banners--' + section.sectionType}
       data-section-type={section.sectionType}
     >
       <SectionHeading section={section} />
-      <div
-        className={single ? 'home-banners__single' : 'home-banners__list'}
-        {...(section.sectionType === 'mega_banner' && section.banners.length > 1
-          ? {
-              role: 'region' as const,
-              'aria-label': section.title ?? 'اسلایدر بنرهای دارومارکت',
-              tabIndex: 0,
-            }
-          : {})}
-      >
-        {section.banners.map((banner, index) => {
-          // Preserve the source banner's landscape composition; product-media profiles are square.
-          const wideDerivatives = banner.media.derivatives.filter((asset) =>
-            asset.profile.startsWith('home-wide-'),
-          );
-          const visual = (
-            <ResponsiveMedia
-              media={
-                wideDerivatives.length
-                  ? { ...banner.media, derivatives: wideDerivatives }
-                  : banner.media
-              }
-              primary={primary && index === 0}
-              sizes={
-                single
-                  ? '(min-width: 90rem) 86rem, calc(100vw - 2rem)'
-                  : '(min-width: 90rem) 42rem, calc(50vw - 1.5rem)'
-              }
-            />
-          );
-          const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
-          // The configured banner ratio defines the frame; responsive images crop within it.
-          const sourceAspect = { aspectRatio: banner.ratio.replace(':', ' / ') };
-          return banner.targetPath ? (
-            <a
-              className={ratioClass}
-              href={banner.targetPath}
-              aria-label={banner.title || banner.media.alt || 'مشاهده پیشنهاد'}
-              key={banner.id}
-              data-analytics-impression="promotion_impression"
-              data-analytics-click="promotion_click"
-              data-analytics-resource-id={banner.id}
-              data-analytics-position={index}
-              data-analytics-context={section.sectionType}
-            >
-              <div className="home-banner__media" style={sourceAspect}>
-                {visual}
-              </div>
-              {banner.title && (
-                <span className="home-banner__caption">{banner.title} — مشاهده پیشنهاد</span>
-              )}
-            </a>
-          ) : (
-            <div
-              className={ratioClass}
-              key={banner.id}
-              data-analytics-impression="promotion_impression"
-              data-analytics-resource-id={banner.id}
-              data-analytics-position={index}
-              data-analytics-context={section.sectionType}
-            >
-              <div className="home-banner__media" style={sourceAspect}>
-                {visual}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {section.sectionType === 'mega_banner' && banners.length > 1 ? (
+        <HeroCarousel label={section.title ?? 'اسلایدر بنرهای دارومارکت'}>{banners}</HeroCarousel>
+      ) : (
+        <div className={single ? 'home-banners__single' : 'home-banners__list'}>{banners}</div>
+      )}
     </section>
   );
 }
