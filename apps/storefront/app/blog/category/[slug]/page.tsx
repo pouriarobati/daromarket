@@ -35,6 +35,7 @@ export default async function CategoryArticles({
         page={data}
         heading={'خواندنی‌های ' + name}
         basePath={'/blog/category/' + slug}
+        category={slug}
       />
     </StorefrontShell>
   );

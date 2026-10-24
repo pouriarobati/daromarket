@@ -1,5 +1,5 @@
 import type { components } from '@daromarket/api-client';
-import { ArticleCard } from './ArticleCard.tsx';
+import { ProgressiveArticleGrid } from './ProgressiveArticleGrid.tsx';
 
 type ArticlePage = components['schemas']['PublicArticlePage'];
 
@@ -7,15 +7,15 @@ export function BlogListing({
   page,
   heading = 'خواندنی‌های دارومارکت',
   basePath = '/blog',
+  category,
+  tag,
 }: {
   page: ArticlePage;
   heading?: string;
   basePath?: string;
+  category?: string;
+  tag?: string;
 }) {
-  const previous = page.pageInfo.page > 1 ? page.pageInfo.page - 1 : null;
-  const next = page.pageInfo.page < page.pageInfo.pageCount ? page.pageInfo.page + 1 : null;
-  const pageHref = (value: number) => (value === 1 ? basePath : basePath + '?page=' + value);
-
   return (
     <div className="readings-page">
       <header className="readings-page__header">
@@ -29,23 +29,14 @@ export function BlogListing({
           <h2 id="latest-readings">{page.pageInfo.page === 1 ? 'جدیدترین مطالب' : 'مطالب'}</h2>
           <span>{page.pageInfo.total.toLocaleString('fa-IR')} مطلب</span>
         </div>
-        <div className="readings-grid">
-          {page.items.map((article) => (
-            <ArticleCard key={article.id} article={article} />
-          ))}
-        </div>
+        <ProgressiveArticleGrid
+          key={basePath + '?page=' + page.pageInfo.page}
+          page={page}
+          basePath={basePath}
+          {...(category ? { category } : {})}
+          {...(tag ? { tag } : {})}
+        />
       </section>
-
-      {page.pageInfo.pageCount > 1 && (
-        <nav className="readings-pagination" aria-label="صفحه‌بندی خواندنی‌ها">
-          {previous ? <a href={pageHref(previous)}>صفحه قبل</a> : <span aria-hidden="true" />}
-          <span>
-            صفحه {page.pageInfo.page.toLocaleString('fa-IR')} از{' '}
-            {page.pageInfo.pageCount.toLocaleString('fa-IR')}
-          </span>
-          {next ? <a href={pageHref(next)}>صفحه بعد</a> : <span aria-hidden="true" />}
-        </nav>
-      )}
     </div>
   );
 }

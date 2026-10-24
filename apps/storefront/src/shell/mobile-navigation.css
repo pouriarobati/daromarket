@@ -108,7 +108,7 @@
   }
 
   .shell-mobile-nav__home {
-    color: var(--color-brand-identity);
+    color: var(--color-text-secondary);
     font-size: clamp(0.6rem, 2.35vw, 0.74rem);
   }
 
@@ -494,9 +494,6 @@
 
 .shell-mobile-nav__brand {
   border: 0;
-  background: transparent;
-}
-.shell-mobile-nav__home[aria-current='page'] {
   background: transparent;
 }
 

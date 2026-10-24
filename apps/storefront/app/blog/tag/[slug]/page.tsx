@@ -36,6 +36,7 @@ export default async function TagArticles({
         page={data}
         heading={'مطالب مرتبط با «' + decodeURIComponent(slug) + '»'}
         basePath={'/blog/tag/' + slug}
+        tag={slug}
       />
     </StorefrontShell>
   );

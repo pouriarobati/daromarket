@@ -4,7 +4,7 @@ export const STORE_PROFILE = {
   phoneHref: 'tel:05143344359',
   phoneDisplay: '05143344359',
   trackingPhoneHref: 'tel:+989337735451',
-  trackingPhoneDisplay: '۰۹۳۳۷۷۳۵۴۵۱',
+  trackingPhoneDisplay: '09337735451',
   address: 'نیشابور، میدان امام خمینی، داروخانه دکتر صومعه',
   businessHours: null as string | null,
   directionsUrl:
