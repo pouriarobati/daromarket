@@ -19,7 +19,11 @@ import { AccountReviews } from '../reviews/AccountReviews.tsx';
 import type { components } from '@daromarket/api-client';
 import { ProductCard } from '../product-discovery/ProductCard.tsx';
 import { publishCart } from '../cart/state.ts';
-import { hydrateWishlistState, useWishlistState } from '../wishlist/state.ts';
+import {
+  hydrateWishlistState,
+  invalidateWishlistState,
+  useWishlistState,
+} from '../wishlist/state.ts';
 import { orderTrackingStatus, orderTrackingSteps, shippingEtaText } from './order-tracking.ts';
 import { GeoLocationFields } from '../geo/GeoLocationFields.tsx';
 import { latinDigits, validMobile } from '../ui/form-validation.ts';
@@ -282,6 +286,8 @@ export function LoginForm() {
         }),
       });
       await json<S['CustomerAccountView']>(response);
+      invalidateWishlistState();
+      void hydrateWishlistState();
       router.replace('/account');
       router.refresh();
     } catch {
@@ -402,6 +408,7 @@ export function AccountPage() {
   async function load() {
     const session = await fetch('/api/account/session/', { cache: 'no-store' });
     if (session.status === 401) {
+      invalidateWishlistState();
       router.replace('/login');
       return;
     }
@@ -470,7 +477,15 @@ export function AccountPage() {
               method: 'POST',
               headers: mutationHeaders(),
               body: '{}',
-            }).then(() => router.replace('/'))
+            })
+              .then((response) => {
+                if (!response.ok) throw new Error('Logout failed');
+                invalidateWishlistState();
+                void hydrateWishlistState();
+                router.replace('/');
+                router.refresh();
+              })
+              .catch(() => setError('خروج از حساب انجام نشد. دوباره تلاش کنید.'))
           }
         >
           <LogOut size={18} aria-hidden="true" />
