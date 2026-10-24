@@ -82,8 +82,7 @@ export async function updateBrand(
     where id=${id}`.execute(tx);
   if (before.mediaAssetId !== nextMedia) {
     if (before.mediaAssetId)
-      await sql`delete from media_retention_hold
-        where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(
+      await sql`select release_media_retention_hold(${before.mediaAssetId}::uuid,'brand_logo',${id}::uuid)`.execute(
         tx,
       );
     if (nextMedia)
@@ -174,8 +173,7 @@ export async function deleteBrand(
   ).value;
   if (referenced) throw new DomainError('Conflict', { reasonCode: 'BrandReferenced' });
   if (before.mediaAssetId)
-    await sql`delete from media_retention_hold
-      where asset_id=${before.mediaAssetId} and owner_type='brand_logo' and owner_id=${id}`.execute(
+    await sql`select release_media_retention_hold(${before.mediaAssetId}::uuid,'brand_logo',${id}::uuid)`.execute(
       tx,
     );
   await sql`delete from brand where id=${id} and status='archived'`.execute(tx);
@@ -239,7 +237,7 @@ export async function updateCategory(
   );
   if (before.mediaAssetId !== nextMedia) {
     if (before.mediaAssetId)
-      await sql`delete from media_retention_hold where asset_id=${before.mediaAssetId} and owner_type='category_image' and owner_id=${id}`.execute(
+      await sql`select release_media_retention_hold(${before.mediaAssetId}::uuid,'category_image',${id}::uuid)`.execute(
         tx,
       );
     if (nextMedia)

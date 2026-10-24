@@ -134,7 +134,7 @@ async function replaceMethodIconHold(
 ): Promise<void> {
   if (before === after) return;
   if (before)
-    await sql`delete from media_retention_hold where asset_id=${before} and owner_type='shipping_method' and owner_id=${methodId}`.execute(
+    await sql`select release_media_retention_hold(${before}::uuid,'shipping_method',${methodId}::uuid)`.execute(
       tx,
     );
   if (after)

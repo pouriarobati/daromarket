@@ -349,8 +349,9 @@ async function replaceMediaHold(
 ): Promise<void> {
   if (before === after) return;
   if (before)
-    await sql`delete from media_retention_hold
-      where asset_id=${before} and owner_type=${ownerType} and owner_id=${ownerId}`.execute(tx);
+    await sql`select release_media_retention_hold(${before}::uuid,${ownerType},${ownerId}::uuid)`.execute(
+      tx,
+    );
   if (after)
     await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
       values(${randomUUID()},${after},${ownerType},${ownerId},'merchandising.active_reference')
