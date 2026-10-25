@@ -651,7 +651,7 @@ try {
     { timeout: 4000 },
   );
   assert.equal(await page.locator('.shell-search__link').isVisible(), true);
-  assert.equal(await page.locator('.shell-search__link').getAttribute('href'), '/search/discover');
+  assert.equal(await page.locator('.shell-search__link').getAttribute('href'), '/search/discover/');
   const mobilePdpOverlap = await page.evaluate(() => {
     const action = document.querySelector('.pdp-mobile-purchase');
     const nav = document.querySelector('.shell-mobile-nav');
