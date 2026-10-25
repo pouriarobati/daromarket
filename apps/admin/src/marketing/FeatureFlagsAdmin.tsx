@@ -26,7 +26,6 @@ const consumedKeys: Readonly<Record<string, string>> = {
   'ops.kill.storefront.recommendations': 'Kill Switch پیشنهاد محصولات',
   'ops.kill.storefront.search_autocomplete': 'Kill Switch پیشنهادهای جستجو',
   'ops.kill.storefront.cart_quantity_controls': 'Kill Switch کنترل تعداد سبد',
-  'storefront.cart.quantity_controls': 'کنترل تعداد سبد خرید',
 };
 
 function consumerLabel(key: string): string | null {
@@ -438,7 +437,7 @@ export function FeatureFlagsAdmin({
                   disabled={Boolean(current)}
                   pattern="[a-z][a-z0-9._-]{2,63}"
                   defaultValue={current?.key ?? ''}
-                  placeholder="storefront.cart.quantity_controls"
+                  placeholder="storefront.example_feature"
                 />
               </label>
               <label>
