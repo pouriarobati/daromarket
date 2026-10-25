@@ -1104,6 +1104,8 @@
 @media (max-width: 39.99rem) {
   .home-hero-carousel {
     --hero-peek: 1.25rem;
+    /* Extend the neighboring slide previews through the shell's mobile gutters. */
+    margin-inline: calc(-1 * var(--layout-gutter));
   }
   .home-hero-carousel__pagination {
     inset-block-end: 0.25rem;

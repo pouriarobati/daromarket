@@ -211,6 +211,10 @@ await test('Hero-specific image coverage removes letterboxing without changing B
   );
   assert.match(
     styles,
+    /@media \(max-width: 39\.99rem\)\s*\{\s*\.home-hero-carousel\s*\{[^}]*margin-inline: calc\(-1 \* var\(--layout-gutter\)\)/,
+  );
+  assert.match(
+    styles,
     /\.home-banners \.home-banner__media img\s*\{\s*max-block-size: none;\s*object-fit: contain/,
   );
   assert.doesNotMatch(styles, /\.home-hero-carousel__arrow|\.home-hero-carousel__rotation/);
