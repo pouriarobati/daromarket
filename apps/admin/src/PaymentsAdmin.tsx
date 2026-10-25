@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 import { PaginationControls, StatusBadge } from './merchandising/AdminUi.js';
 
 type S = components['schemas'];
@@ -10,12 +11,14 @@ function toman(irr: string) {
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
 }
 
-function errorText(error: unknown) {
+function errorText(error: unknown): string {
   if (error instanceof CommerceError) {
-    if (error.code === 'PermissionDenied') return 'اجازه مشاهده پرداخت‌ها را ندارید.';
-    if (error.code === 'ResourceNotFound') return 'پرداخت پیدا نشد.';
+    if (error.code === 'PermissionDenied')
+      return 'اجازه مشاهده پرداخت‌ها را ندارید. از مدیر بخواهید مجوز لازم را بررسی کند.';
+    if (error.code === 'ResourceNotFound')
+      return 'پرداخت پیدا نشد. به فهرست پرداخت‌ها برگردید و مورد را دوباره انتخاب کنید.';
   }
-  return 'دریافت اطلاعات پرداخت انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function PaymentsAdmin({ id }: { id?: string }) {

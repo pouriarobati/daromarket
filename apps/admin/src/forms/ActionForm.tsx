@@ -1,6 +1,12 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CommerceError } from '@daromarket/api-client';
 import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
+import { AdminErrorNotice } from '../errors/AdminErrorNotice.js';
+import {
+  adminErrorText,
+  describeAdminError,
+  type AdminErrorDetails,
+} from '../errors/admin-errors.js';
 export function ActionForm({
   label,
   children,
@@ -13,30 +19,48 @@ export function ActionForm({
   className?: string;
 }) {
   const statusId = useId();
-  const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(''),
-    [tone, setTone] = useState<FeedbackTone>('info');
+  const formRef = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [tone, setTone] = useState<FeedbackTone>('info');
+  const [failure, setFailure] = useState<AdminErrorDetails | null>(null);
+
+  useEffect(() => {
+    if (!failure?.field) return;
+    const control = formRef.current?.elements.namedItem(failure.field);
+    if (control instanceof HTMLElement) {
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('data-admin-error-field', 'true');
+      control.focus();
+    }
+  }, [failure]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    for (const control of form.querySelectorAll('[data-admin-error-field]')) {
+      control.removeAttribute('aria-invalid');
+      control.removeAttribute('data-admin-error-field');
+    }
+    const data = new FormData(form);
     setBusy(true);
     setMessage('');
     setTone('info');
+    setFailure(null);
     try {
       await action(data);
       setTone('success');
       setMessage('تغییرات با موفقیت ذخیره شد.');
-    } catch (e) {
+    } catch (error) {
       setTone('error');
-      setMessage(
-        e instanceof CommerceError ? errorText(e) : 'ارتباط برقرار نشد؛ دوباره تلاش کنید.',
-      );
+      setFailure(describeAdminError(error));
     } finally {
       setBusy(false);
     }
   }
   return (
     <form
+      ref={formRef}
       className={className}
       onSubmit={(e) => void submit(e)}
       aria-label={label}
@@ -49,39 +73,12 @@ export function ActionForm({
         <button type="submit">{busy ? 'در حال انجام…' : label}</button>
       </fieldset>
       <FeedbackNotice id={statusId} message={message} tone={tone} />
+      <AdminErrorNotice id={statusId} error={failure} />
     </form>
   );
 }
-export function errorText(error: CommerceError) {
-  const reasonCode = typeof error.meta['reasonCode'] === 'string' ? error.meta['reasonCode'] : '';
-  const reasonMessage = (
-    {
-      CategoryParentInactive:
-        'ابتدا کتگوری والد را بازیابی کنید؛ ساب‌کتگوری زیر والد آرشیوشده قابل فعال‌سازی نیست.',
-      CategoryReferenced: 'این کتگوری هنوز به محصول، کالکشن یا محتوای صفحه اصلی متصل است.',
-      CategorySubtreeNotArchived: 'برای حذف، ابتدا تمام ساب‌کتگوری‌های زیرمجموعه باید آرشیو باشند.',
-      CategoryRouteHistoryPreserved:
-        'این کتگوری سابقه URL یا Search دارد و برای حفظ تاریخچه قابل حذف دائمی نیست.',
-      RoleCodeExists: 'این کد Role قبلاً ثبت شده است.',
-      RoleStillAssigned: 'این Role هنوز به Staff فعال تخصیص داده شده است.',
-      LastAccessAdminRequired:
-        'این تغییر آخرین مدیر دارای دسترسی مدیریت کاربران و نقش‌ها را حذف می‌کند.',
-    } as Record<string, string>
-  )[reasonCode];
-  if (reasonMessage) return reasonMessage;
-  return (
-    (
-      {
-        AuthenticationRequired: 'نشست معتبر نیست. دوباره وارد شوید.',
-        PermissionDenied: 'اجازه انجام این کار را ندارید.',
-        PreconditionFailed: 'اطلاعات تغییر کرده است. صفحه را تازه کنید.',
-        Conflict: 'این تغییر با اطلاعات موجود سازگار نیست.',
-        PublishNotReady: 'شرایط انتشار کامل نیست؛ نتیجه بررسی را ببینید.',
-        ValidationError: 'اطلاعات وارد شده معتبر نیست.',
-        RateLimited: 'تعداد درخواست زیاد است؛ کمی صبر کنید.',
-      } as Record<string, string>
-    )[error.code] ?? 'انجام درخواست ممکن نشد. شناسه پیگیری: ' + error.requestId
-  );
+export function errorText(error: CommerceError): string {
+  return adminErrorText(error);
 }
 export function Field({
   name,

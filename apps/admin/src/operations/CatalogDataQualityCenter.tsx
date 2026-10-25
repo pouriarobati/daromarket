@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 
 type S = components['schemas'];
@@ -38,9 +39,7 @@ const scoreCheckLabels: Record<ScoreCheck['key'], string> = {
 };
 
 function errorText(error: unknown): string {
-  return error instanceof CommerceError
-    ? 'دریافت گزارش انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'دریافت گزارش انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function CatalogDataQualityCenter() {

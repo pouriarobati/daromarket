@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { PaginationControls, StatusBadge } from '../merchandising/AdminUi.js';
 import { formText } from '../form.js';
 
@@ -27,12 +28,15 @@ const sourceLabels: Record<ReviewSource, string> = {
 function errorText(error: unknown): string {
   if (error instanceof CommerceError) {
     if (error.code === 'PreconditionFailed')
-      return 'این نظر هم‌زمان تغییر کرده است؛ صفحه را تازه کنید.';
-    if (error.code === 'PermissionDenied') return 'اجازه مدیریت نظرات را ندارید.';
-    if (error.code === 'InvalidStateTransition') return 'این تغییر وضعیت قابل ثبت نیست.';
-    if (error.code === 'Conflict') return 'این عملیات با وضعیت فعلی نظر سازگار نیست.';
+      return 'این نظر هم‌زمان تغییر کرده است. صفحه را تازه کنید و تغییرات جدید را بررسی کنید.';
+    if (error.code === 'PermissionDenied')
+      return 'اجازه مدیریت نظرات را ندارید. با مدیر دسترسی‌ها هماهنگ کنید.';
+    if (error.code === 'InvalidStateTransition')
+      return 'این تغییر وضعیت نظر مجاز نیست. وضعیت فعلی آن را بررسی کنید.';
+    if (error.code === 'Conflict')
+      return 'این عملیات با وضعیت فعلی نظر سازگار نیست. اطلاعات نظر را دوباره بررسی کنید.';
   }
-  return 'انجام درخواست ممکن نشد.';
+  return adminErrorText(error);
 }
 
 function formatDate(value: string): string {

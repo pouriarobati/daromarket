@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
@@ -8,9 +9,7 @@ import { PaginationControls } from '../merchandising/AdminUi.js';
 type S = components['schemas'];
 
 function errorText(error: unknown): string {
-  return error instanceof CommerceError
-    ? 'دریافت Audit Log انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'دریافت Audit Log انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function AuditLogCenter() {

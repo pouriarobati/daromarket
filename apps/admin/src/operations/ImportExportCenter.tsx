@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 
 type S = components['schemas'];
 
 function errorText(error: unknown): string {
-  return error instanceof CommerceError
-    ? 'عملیات انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'عملیات انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function ImportExportCenter({ capabilities }: { capabilities: string[] }) {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 import { formText } from '../form.js';
 import { PaginationControls, StatusBadge } from '../merchandising/AdminUi.js';
@@ -7,10 +8,8 @@ import { SeoHealthDashboard } from './SeoHealthDashboard.js';
 
 type S = components['schemas'];
 
-function errorText(error: unknown) {
-  return error instanceof CommerceError
-    ? 'عملیات انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'عملیات انجام نشد.';
+function errorText(error: unknown): string {
+  return adminErrorText(error);
 }
 
 export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {

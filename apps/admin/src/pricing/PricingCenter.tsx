@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 import { latinDigits } from '../digits.js';
 import { formText } from '../form.js';
@@ -35,9 +36,7 @@ function faDateTime(value: string | null): string {
 }
 
 function errorText(error: unknown): string {
-  return error instanceof CommerceError
-    ? 'عملیات انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'عملیات انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function PricingCenter({ capabilities }: { capabilities: string[] }) {

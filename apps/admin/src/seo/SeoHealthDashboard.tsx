@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { api } from '../api.js';
 
 type S = components['schemas'];
@@ -28,9 +29,7 @@ const issueLabels = Object.fromEntries(
 ) as Record<Issue, string>;
 
 function errorText(error: unknown): string {
-  return error instanceof CommerceError
-    ? 'دریافت SEO Health انجام نشد. شناسه پیگیری: ' + error.requestId
-    : 'دریافت SEO Health انجام نشد.';
+  return adminErrorText(error);
 }
 
 function ownerPath(item: HealthItem): string | null {

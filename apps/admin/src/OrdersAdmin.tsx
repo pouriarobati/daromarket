@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 import { createLatestRequest } from './latest-request.js';
 import {
   ListFilterToolbar,
@@ -36,13 +37,16 @@ function toman(irr: string) {
   return new Intl.NumberFormat('fa-IR').format(value / 10n) + ' تومان';
 }
 
-function errorText(error: unknown) {
+function errorText(error: unknown): string {
   if (error instanceof CommerceError) {
-    if (error.code === 'PreconditionFailed') return 'سفارش تغییر کرده است؛ اطلاعات را تازه کنید.';
-    if (error.code === 'InvalidStateTransition') return 'این تغییر وضعیت مجاز نیست.';
-    if (error.code === 'PermissionDenied') return 'اجازه انجام این عملیات را ندارید.';
+    if (error.code === 'PreconditionFailed')
+      return 'اطلاعات سفارش هم‌زمان تغییر کرده است. صفحه را تازه کنید و وضعیت جدید را بررسی کنید.';
+    if (error.code === 'InvalidStateTransition')
+      return 'تغییر وضعیت سفارش مجاز نیست. مراحل مجاز بعدی را بررسی کنید.';
+    if (error.code === 'PermissionDenied')
+      return 'اجازه انجام عملیات روی سفارش را ندارید. با مدیر دسترسی‌ها هماهنگ کنید.';
   }
-  return 'انجام درخواست ممکن نشد.';
+  return adminErrorText(error);
 }
 
 export function OrdersAdmin({ id, capabilities }: { id?: string; capabilities: string[] }) {

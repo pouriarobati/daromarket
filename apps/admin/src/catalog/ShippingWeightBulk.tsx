@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 
 type WeightRow = {
   skuId: string;
@@ -127,7 +128,11 @@ export function ShippingWeightBulk() {
       }
       throw Error('تعداد SKUهای فاقد وزن بیش از حد خروجی است');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'خروجی CSV ناموفق بود');
+      setError(
+        e instanceof Error && e.message === 'تعداد SKUهای فاقد وزن بیش از حد خروجی است'
+          ? e.message
+          : adminErrorText(e),
+      );
     } finally {
       setBusy(false);
     }
@@ -174,7 +179,7 @@ export function ShippingWeightBulk() {
         setAck(false);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'ثبت وزن ناموفق بود');
+      setError(adminErrorText(e));
       setPreview(null);
     } finally {
       setBusy(false);

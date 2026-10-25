@@ -1,26 +1,17 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { CommerceError } from '@daromarket/api-client';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '../api.js';
 import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
+import { AdminErrorNotice } from '../errors/AdminErrorNotice.js';
+import {
+  adminErrorText,
+  describeAdminError,
+  type AdminErrorDetails,
+} from '../errors/admin-errors.js';
 
 export const operationReason = 'Admin merchandising maintenance';
 
-export function errorMessage(error: unknown) {
-  if (!(error instanceof CommerceError)) return 'انجام درخواست ممکن نشد؛ دوباره تلاش کنید.';
-  return (
-    (
-      {
-        AuthenticationRequired: 'نشست معتبر نیست. دوباره وارد شوید.',
-        PermissionDenied: 'اجازه انجام این کار را ندارید.',
-        PreconditionFailed: 'اطلاعات هم‌زمان تغییر کرده است. صفحه را تازه کنید.',
-        Conflict: 'این تغییر با وضعیت فعلی سازگار نیست.',
-        InvalidStateTransition: 'این تغییر وضعیت در حال حاضر مجاز نیست.',
-        MediaNotReady: 'فایل هنوز برای استفاده آماده نیست.',
-        ResourceNotFound: 'رکورد موردنظر پیدا نشد.',
-        ValidationError: 'اطلاعات وارد شده معتبر نیست.',
-      } as Record<string, string>
-    )[error.code] ?? 'انجام درخواست ممکن نشد. شناسه پیگیری: ' + error.requestId
-  );
+export function errorMessage(error: unknown): string {
+  return adminErrorText(error);
 }
 
 export function fieldText(data: FormData, key: string) {
@@ -46,27 +37,53 @@ export function AdminForm({
   action: (data: FormData) => Promise<void>;
   className?: string;
 }) {
+  const statusId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [tone, setTone] = useState<FeedbackTone>('info');
+  const [failure, setFailure] = useState<AdminErrorDetails | null>(null);
+
+  useEffect(() => {
+    if (!failure?.field) return;
+    const control = formRef.current?.elements.namedItem(failure.field);
+    if (control instanceof HTMLElement) {
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('data-admin-error-field', 'true');
+      control.focus();
+    }
+  }, [failure]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    for (const control of form.querySelectorAll('[data-admin-error-field]')) {
+      control.removeAttribute('aria-invalid');
+      control.removeAttribute('data-admin-error-field');
+    }
     setBusy(true);
     setMessage('');
     setTone('info');
+    setFailure(null);
     try {
-      await action(new FormData(event.currentTarget));
+      await action(new FormData(form));
       setTone('success');
       setMessage('تغییرات با موفقیت ذخیره شد.');
     } catch (error) {
       setTone('error');
-      setMessage(errorMessage(error));
+      setFailure(describeAdminError(error));
     } finally {
       setBusy(false);
     }
   }
   return (
-    <form className={className} onSubmit={(event) => void submit(event)} aria-busy={busy}>
+    <form
+      ref={formRef}
+      className={className}
+      onSubmit={(event) => void submit(event)}
+      aria-describedby={statusId}
+      aria-busy={busy}
+    >
       <fieldset disabled={busy}>
         <legend>{label}</legend>
         {children}
@@ -74,7 +91,8 @@ export function AdminForm({
           {busy ? 'در حال انجام…' : label}
         </button>
       </fieldset>
-      <FeedbackNotice message={message} tone={tone} />
+      <FeedbackNotice id={statusId} message={message} tone={tone} />
+      <AdminErrorNotice id={statusId} error={failure} />
     </form>
   );
 }

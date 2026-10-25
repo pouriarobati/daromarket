@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 import {
   ListFilterToolbar,
   PaginationControls,
@@ -16,12 +17,14 @@ function toman(irr: string) {
   return new Intl.NumberFormat('fa-IR').format(BigInt(irr) / 10n) + ' تومان';
 }
 
-function errorText(error: unknown) {
+function errorText(error: unknown): string {
   if (error instanceof CommerceError) {
-    if (error.code === 'PermissionDenied') return 'اجازه مشاهده مشتریان را ندارید.';
-    if (error.code === 'ResourceNotFound') return 'مشتری پیدا نشد.';
+    if (error.code === 'PermissionDenied')
+      return 'اجازه مشاهده اطلاعات مشتریان را ندارید. از مدیر بخواهید مجوز لازم را بررسی کند.';
+    if (error.code === 'ResourceNotFound')
+      return 'مشتری پیدا نشد. به فهرست مشتریان برگردید و دوباره انتخاب کنید.';
   }
-  return 'دریافت اطلاعات مشتری انجام نشد.';
+  return adminErrorText(error);
 }
 
 export function Customer360({ id, capabilities }: { id?: string; capabilities: string[] }) {

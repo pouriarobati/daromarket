@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 import { PaginationControls, statusLabel } from './merchandising/AdminUi.js';
 
 type S = components['schemas'];
 
-function errorText(error: unknown) {
+function errorText(error: unknown): string {
   if (error instanceof CommerceError && error.code === 'ResourceNotFound')
-    return 'اعلان موردنظر پیدا نشد.';
-  return 'دریافت اعلان‌ها انجام نشد.';
+    return 'اعلان موردنظر پیدا نشد. به فهرست اعلان‌ها برگردید و صفحه را تازه کنید.';
+  return adminErrorText(error);
 }
 
 export function NotificationCenter() {

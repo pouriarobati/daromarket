@@ -244,6 +244,60 @@ textarea {
   height: 17px;
   font-size: 0.62rem;
 }
+.admin-error-notice {
+  display: flex;
+  max-width: 48rem;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid #e8b6c0;
+  border-radius: 12px;
+  background: #fff4f6;
+  color: #812637;
+  line-height: 1.8;
+}
+.admin-error-notice__icon {
+  display: grid;
+  flex: 0 0 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f7d5dc;
+  font-weight: 800;
+}
+.admin-error-notice__content {
+  min-width: 0;
+}
+.admin-error-notice__title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+}
+.admin-error-notice__content p {
+  margin: 0;
+  font-size: 0.81rem;
+}
+.admin-error-notice__content .admin-error-notice__action {
+  margin-top: 5px;
+}
+.admin-error-notice__diagnostics {
+  margin-top: 10px;
+  font-size: 0.74rem;
+}
+.admin-error-notice__diagnostics summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-error-notice__diagnostics code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+  font-size: 0.75rem;
+}
 .admin-content p[role='alert']:not(.feedback-notice) {
   padding: 9px 12px;
   border: 1px solid #f0cbd2;
