@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Search } from 'lucide-react';
 
 /**
@@ -43,14 +44,14 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
       data-mobile-expanded={scrolled ? 'true' : 'false'}
       data-search-hydrated={hydrated ? 'true' : 'false'}
     >
-      <a
+      <Link
         className="shell-search__mobile-trigger"
         href={destination}
         aria-label="باز کردن صفحه جستجو"
       >
         <Search aria-hidden="true" />
-      </a>
-      <a
+      </Link>
+      <Link
         className="shell-search shell-search__link"
         href={destination}
         aria-label="جستجو در دارومارکت"
@@ -63,7 +64,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
           <Search />
           <span>جستجو</span>
         </span>
-      </a>
+      </Link>
     </div>
   );
 }

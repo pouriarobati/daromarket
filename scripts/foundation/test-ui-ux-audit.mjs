@@ -498,6 +498,7 @@ try {
   await expect(search).toHaveAttribute('data-mobile-expanded', 'false');
   await page.locator('.shell-search__mobile-trigger').click();
   await expect(page).toHaveURL(/\/search\/discover\/?(?:\?.*)?$/);
+  await expect(page.locator('.search-discovery')).toHaveAttribute('data-search-hydrated', 'true');
   await expect(page.getByRole('heading', { name: 'جستجوهای پرطرفدار' })).toBeVisible();
   await page.locator('#storefront-search').fill('آزمون');
   await expect(page.locator('.search-discovery__results > li').first()).toContainText(

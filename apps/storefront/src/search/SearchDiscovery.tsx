@@ -27,6 +27,7 @@ export function SearchDiscovery({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
+  const [hydrated, setHydrated] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
   const [popular, setPopular] = useState<string[]>([]);
   const [popularStatus, setPopularStatus] = useState<'loading' | 'ready'>('loading');
@@ -39,6 +40,7 @@ export function SearchDiscovery({
   const suggestionsLoading = eligible && (!current || current.status === 'loading');
 
   useEffect(() => {
+    setHydrated(true);
     setHistory(readRecentSearches());
     let mounted = true;
     browserCommerceClient()
@@ -113,7 +115,12 @@ export function SearchDiscovery({
   }
 
   return (
-    <main className="search-discovery" id="main-content" tabIndex={-1}>
+    <main
+      className="search-discovery"
+      id="main-content"
+      data-search-hydrated={hydrated ? 'true' : 'false'}
+      tabIndex={-1}
+    >
       <div className="search-discovery__container">
         <h1 className="ui-visually-hidden">جستجو در دارومارکت</h1>
         <header className="search-discovery__header">
