@@ -562,6 +562,7 @@ async function optionRows(
   province: string,
   city: string,
   rateId?: string,
+  prioritizeManualReview = false,
 ): Promise<OptionRow[]> {
   return (
     await sql<OptionRow>`select
@@ -615,7 +616,12 @@ async function optionRows(
         and (${rateId ?? null}::uuid is null or r.id=${rateId ?? null}::uuid)
       order by r.id,(l.city is not null) desc
     ) eligible
-    order by method_sort_order,method_name,rate_id
+    -- A legacy weightless quote must retain one manual-review choice even when
+    -- more than 100 other rates match the address.
+    order by
+      case when ${prioritizeManualReview}::boolean and method_code='manual_weight_review'
+        then 0 else 1 end,
+      method_sort_order,method_name,rate_id
     limit 100`.execute(tx)
   ).rows;
 }
@@ -820,7 +826,7 @@ export async function prepareOptions(
   // The manual option is visible only when a quote contains legacy missing weights.
   // It is a real persisted static method, not a guessed Tapin shipping price.
   const rows = eligibleShippingRows(
-    await optionRows(tx, attempt.address.province, attempt.address.city, rateId),
+    await optionRows(tx, attempt.address.province, attempt.address.city, rateId, missingWeight),
     missingWeight,
   );
   const icons = await optionMedia(tx, rows, origin);

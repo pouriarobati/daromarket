@@ -2187,6 +2187,9 @@ await test(
         latitude: null,
         longitude: null,
       };
+      // Admin enforces positive weights, but imported legacy SKUs may still be weightless.
+      // Restore that fixture condition before snapshotting this checkout quote.
+      await sql`update sku set weight_g=null where id=${sku.id}`.execute(db);
       const checkoutResponse = await request(
         'POST',
         '/api/v1/storefront/checkout',
@@ -2218,6 +2221,15 @@ await test(
       }
       const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
+      const quoteWeight = await sql<{ shipping_weight_g: number | null }>`
+        select shipping_weight_g from checkout_quote_line
+        where quote_id=${checkoutAttempt.quote.id} order by position limit 1
+      `.execute(db);
+      assert.equal(
+        quoteWeight.rows[0]?.shipping_weight_g,
+        null,
+        'Legacy weightless SKU must remain weightless in its checkout snapshot',
+      );
       const recoveryStartReplay = await request(
         'POST',
         '/api/v1/storefront/checkout',
@@ -2283,9 +2295,12 @@ await test(
         where method_id in (select id from shipping_method where code like 'integration-%')
           and status<>'inactive'
       `.execute(db);
+      // Previous isolated E2E runs can leave hundreds of synthetic methods.
+      // They must not crowd out this scenario's rates behind the 100-option cap.
       await sql`
         update shipping_method set status='inactive',updated_at=now()
-        where code like 'integration-%' and status<>'inactive'
+        where (code like 'integration-%' or code like 'e2e_standard_%')
+          and status<>'inactive'
       `.execute(db);
       await sql`
         update shipping_zone set status='inactive',updated_at=now()
@@ -2343,7 +2358,11 @@ await test(
       const manualReviewOptions = shippingOptions.items.filter(
         (option) => option.code === 'manual_weight_review',
       );
-      assert.equal(manualReviewOptions.length, 1, 'manual review fallback must be unique');
+      assert.equal(
+        manualReviewOptions.length,
+        1,
+        'manual review fallback must survive the bounded options list exactly once',
+      );
       assert.equal(manualReviewOptions[0]?.pricingSource, 'static');
       assert.equal(manualReviewOptions[0]?.amountIrr, '0');
       const configuredShipping = shippingOptions.items.find(
