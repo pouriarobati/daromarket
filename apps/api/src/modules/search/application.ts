@@ -155,9 +155,18 @@ export async function searchProductIds(
   // Fold on reads to remain compatible with the active fa-search-v1 generation.
   const matched = foldPersianForSearch(normalized.primary);
   const matchedAlternate = foldPersianForSearch(normalized.alternate);
-  const foldedTitle = foldedSearchText(sql.ref('sd.title_normalized'));
-  const foldedTerms = foldedSearchText(sql.ref('sd.terms_alternate'));
-  const foldedVector = sql`to_tsvector('simple',${foldedTerms})`;
+  const typo = typoToleranceProfile(matched);
+  // Preserve the expression-index path for short searches, especially two-letter prefixes.
+  const precomputeFuzzy = typo.enabled;
+  const foldedTitle = precomputeFuzzy
+    ? sql.ref('sd.folded_title')
+    : foldedSearchText(sql.ref('sd.title_normalized'));
+  const foldedTerms = precomputeFuzzy
+    ? sql.ref('sd.folded_terms')
+    : foldedSearchText(sql.ref('sd.terms_alternate'));
+  const foldedVector = precomputeFuzzy
+    ? sql.ref('sd.folded_vector')
+    : sql`to_tsvector('simple',${foldedTerms})`;
   if (!normalized.primary) {
     if (page !== 1) throw new DomainError('ResourceNotFound');
     return {
@@ -189,15 +198,18 @@ export async function searchProductIds(
   const tokenPrefixPredicate = tokenPrefix
     ? sql`${foldedVector} @@ to_tsquery('simple',${tokenPrefix})`
     : sql`false`;
-  const typo = typoToleranceProfile(matched);
-  const typoWordScore = sql`greatest(
-    word_similarity(${matched},${foldedTitle}),
-    word_similarity(${matchedAlternate},${foldedTerms})
-  )`;
-  const typoWholeScore = sql`greatest(
-    similarity(${foldedTitle},${matched}),
-    similarity(${foldedTerms},${matchedAlternate})
-  )`;
+  const typoWordScore = precomputeFuzzy
+    ? sql.ref('sd.word_score')
+    : sql`greatest(
+        word_similarity(${matched},${foldedTitle}),
+        word_similarity(${matchedAlternate},${foldedTerms})
+      )`;
+  const typoWholeScore = precomputeFuzzy
+    ? sql.ref('sd.whole_score')
+    : sql`greatest(
+        similarity(${foldedTitle},${matched}),
+        similarity(${foldedTerms},${matchedAlternate})
+      )`;
   const typoPredicate = typo.enabled
     ? sql`${typoWordScore}>=${typo.wordSimilarity} and ${typoWholeScore}>=${typo.wholeSimilarity}`
     : sql`false`;
@@ -271,7 +283,36 @@ export async function searchProductIds(
       total: number;
       ids: string[];
     }>`
-      with base as materialized (
+      with
+      ${
+        precomputeFuzzy
+          ? sql`
+        indexed as materialized (
+          select
+            sd.generation_id,sd.resource_kind,sd.visible,sd.resource_id,sd.route_id,
+            ${foldedSearchText(sql.ref('sd.title_normalized'))} folded_title,
+            ${foldedSearchText(sql.ref('sd.terms_alternate'))} folded_terms,
+            to_tsvector('simple',${foldedSearchText(sql.ref('sd.terms_alternate'))}) folded_vector
+          from search_document sd
+          where sd.generation_id=${control.active_generation_id}
+            and sd.resource_kind='product' and sd.visible
+        ),
+        candidates as materialized (
+          select sd.*,
+            greatest(
+              word_similarity(${matched},sd.folded_title),
+              word_similarity(${matchedAlternate},sd.folded_terms)
+            ) word_score,
+            greatest(
+              similarity(sd.folded_title,${matched}),
+              similarity(sd.folded_terms,${matchedAlternate})
+            ) whole_score
+          from indexed sd
+        ),
+      `
+          : sql``
+      }
+      base as materialized (
         select
           sd.resource_id product_id,
           p.brand_id,
@@ -294,7 +335,7 @@ export async function searchProductIds(
             ${typoWordScore}::double precision,
             ${typoWholeScore}::double precision
           ) relevance_score
-        from search_document sd
+        from ${precomputeFuzzy ? sql`candidates sd` : sql`search_document sd`}
         join product p on p.id=sd.resource_id
         join route_claim r on r.id=sd.route_id
         where ${basePredicate}

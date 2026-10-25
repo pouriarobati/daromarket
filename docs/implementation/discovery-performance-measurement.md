@@ -105,3 +105,12 @@ These measurements are **local-lab-only**. They are evidence for the optimizatio
 ## Remaining production gate
 
 Representative traffic/data thresholds, accepted p95/p99/database/pool budgets, staging request-layer behavior, Iranian network/shared-NAT evidence and final release acceptance still require Q-INF-01/owner evidence. Those cannot be inferred from this local fixture.
+
+## Fuzzy Search query precomputation (2026-10-25)
+
+- For typo-enabled searches (five or more non-space Unicode characters), materialize the active visible product document's Persian-folded title, terms and text vector once, followed by its word/whole similarity scores once. The existing relevance classes, authoritative inventory and price/brand/category facets remain unchanged.
+- For shorter queries, preserve the existing expression-index search path instead of materializing all visible documents. This protects two-character interior-token prefix discovery such as `اه` and `ژق`.
+- The local measurement harness now includes `search-short-prefix-page-1` as a separate scenario. Search Suggestions retain their previous query.
+- Backend validation: 151 unit and 39 PostgreSQL integration tests passed, including the two-character prefix, available-first ranking, Persian equivalence and effective-price filter assertions.
+- A near-consecutive local-lab run (20 samples, 3 warmups, concurrency 4) observed Search Exact p95 179.78 ms on main versus 155.65 ms on the feature branch; best-selling 222.36 ms versus 149.37 ms; price ascending 221.86 ms versus 139.57 ms. The fixture changed from 2,372 to 2,380 products and 1,826 to 1,827 visible search documents between runs, so these numbers indicate improvement but are **not a controlled identical-dataset comparison**.
+- This optimization still materializes per-document folded/scoring columns for typo-enabled queries. Before claiming Production SLO compliance, benchmark against representative catalog/traffic volume and inspect memory/temporary buffers at higher cardinality. Do not treat these local values as approval of Q-INF-01.

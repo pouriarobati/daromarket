@@ -262,6 +262,11 @@ if (searchFixture) {
         transaction.readTransaction(database.db, (tx) => search.searchProductIds(tx, exact, 1, 24)),
     },
     {
+      name: 'search-short-prefix-page-1',
+      run: () =>
+        transaction.readTransaction(database.db, (tx) => search.searchProductIds(tx, 'اه', 1, 24)),
+    },
+    {
       name: 'search-typo-page-1',
       run: () =>
         transaction.readTransaction(database.db, (tx) => search.searchProductIds(tx, typo, 1, 24)),
