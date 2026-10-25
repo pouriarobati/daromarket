@@ -87,6 +87,32 @@ interface LandingRow {
   updated_at: Date;
 }
 
+type LandingItemVisualRow = {
+  background_type: Schemas['LandingItemBackground']['backgroundType'];
+  background_color: string | null;
+  gradient_from: string | null;
+  gradient_to: string | null;
+  gradient_angle: number;
+};
+
+const DEFAULT_LANDING_ITEM_BACKGROUND: Schemas['LandingItemBackground'] = {
+  backgroundType: 'none',
+  backgroundColor: null,
+  gradientFrom: null,
+  gradientTo: null,
+  gradientAngle: 135,
+};
+
+function landingItemBackground(row: LandingItemVisualRow): Schemas['LandingItemBackground'] {
+  return {
+    backgroundType: row.background_type,
+    backgroundColor: row.background_color,
+    gradientFrom: row.gradient_from,
+    gradientTo: row.gradient_to,
+    gradientAngle: row.gradient_angle,
+  };
+}
+
 async function collectionSelectionIds(
   tx: TransactionContext,
   collectionId: string,
@@ -1449,17 +1475,20 @@ async function landingItems(
   landingId: string,
 ): Promise<Schemas['MerchandisingLandingItemAdmin'][]> {
   const rows = (
-    await sql<{
-      id: string;
-      target_type: 'brand' | 'category' | 'product_collection' | 'external';
-      target_id: string | null;
-      target_url: string | null;
-      open_in_new_tab: boolean;
-      title: string | null;
-      media_asset_id: string;
-      position: number;
-    }>`
-    select id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position from merchandising_landing_item
+    await sql<
+      {
+        id: string;
+        target_type: 'brand' | 'category' | 'product_collection' | 'external';
+        target_id: string | null;
+        target_url: string | null;
+        open_in_new_tab: boolean;
+        title: string | null;
+        media_asset_id: string;
+        position: number;
+      } & LandingItemVisualRow
+    >`
+    select id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position,
+    background_type,background_color,gradient_from,gradient_to,gradient_angle from merchandising_landing_item
     where landing_id=${landingId} order by position,id`.execute(tx)
   ).rows;
   return rows.map((r) => ({
@@ -1471,6 +1500,7 @@ async function landingItems(
     title: r.title,
     mediaAssetId: r.media_asset_id,
     position: r.position,
+    background: landingItemBackground(r),
   }));
 }
 
@@ -1481,6 +1511,13 @@ async function validateLandingItems(
   if (!items.length)
     throw new DomainError('ValidationError', { reasonCode: 'LandingItemsRequired' });
   for (const item of items) {
+    const background = item.background ?? DEFAULT_LANDING_ITEM_BACKGROUND;
+    validateCollectionVisual(
+      background.backgroundType,
+      background.backgroundColor,
+      background.gradientFrom,
+      background.gradientTo,
+    );
     if (item.targetType === 'external') {
       if (item.targetId || !item.targetUrl)
         throw new DomainError('ValidationError', { reasonCode: 'ExternalUrlRequired' });
@@ -1505,8 +1542,11 @@ async function replaceLandingItems(
   await sql`delete from merchandising_landing_item where landing_id=${landingId}`.execute(tx);
   for (const [position, item] of items.entries()) {
     const itemId = randomUUID();
-    await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position)
-      values(${itemId},${landingId},${item.targetType},${item.targetId ?? null},${item.targetUrl ?? null},${item.targetType === 'external' && (item.openInNewTab ?? true)},${item.title?.trim() || null},${item.mediaAssetId},${position})`.execute(
+    const background = item.background ?? DEFAULT_LANDING_ITEM_BACKGROUND;
+    await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position,
+      background_type,background_color,gradient_from,gradient_to,gradient_angle)
+      values(${itemId},${landingId},${item.targetType},${item.targetId ?? null},${item.targetUrl ?? null},${item.targetType === 'external' && (item.openInNewTab ?? true)},${item.title?.trim() || null},${item.mediaAssetId},${position},
+      ${background.backgroundType},${background.backgroundColor},${background.gradientFrom},${background.gradientTo},${background.gradientAngle})`.execute(
       tx,
     );
     await replaceMediaHold(tx, 'merchandising_landing_item', itemId, null, item.mediaAssetId);
@@ -1547,17 +1587,20 @@ export async function getLandings(
       from merchandising_landing where id in (${sql.join(unique)})`.execute(tx)
   ).rows;
   const itemRows = (
-    await sql<{
-      landing_id: string;
-      id: string;
-      target_type: 'brand' | 'category' | 'product_collection' | 'external';
-      target_id: string | null;
-      target_url: string | null;
-      open_in_new_tab: boolean;
-      title: string | null;
-      media_asset_id: string;
-      position: number;
-    }>`select landing_id,id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position
+    await sql<
+      {
+        landing_id: string;
+        id: string;
+        target_type: 'brand' | 'category' | 'product_collection' | 'external';
+        target_id: string | null;
+        target_url: string | null;
+        open_in_new_tab: boolean;
+        title: string | null;
+        media_asset_id: string;
+        position: number;
+      } & LandingItemVisualRow
+    >`select landing_id,id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position,
+      background_type,background_color,gradient_from,gradient_to,gradient_angle
       from merchandising_landing_item where landing_id in (${sql.join(unique)})
       order by landing_id,position,id`.execute(tx)
   ).rows;
@@ -1573,6 +1616,7 @@ export async function getLandings(
       title: item.title,
       mediaAssetId: item.media_asset_id,
       position: item.position,
+      background: landingItemBackground(item),
     });
   return new Map(
     rows.map((row) => [
@@ -1731,13 +1775,14 @@ async function transitionLanding(
     await validateLandingItems(
       tx,
       (await landingItems(tx, id)).map(
-        ({ targetType, targetId, targetUrl, openInNewTab, title, mediaAssetId }) => ({
+        ({ targetType, targetId, targetUrl, openInNewTab, title, mediaAssetId, background }) => ({
           targetType,
           targetId,
           targetUrl,
           openInNewTab,
           title,
           mediaAssetId,
+          background,
         }),
       ),
     );

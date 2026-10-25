@@ -515,6 +515,7 @@ async function homeLandingItems(
       subtitle: null,
       targetPath,
       openInNewTab: item.openInNewTab,
+      background: item.background,
       media: { ...media, alt: title },
     });
   }

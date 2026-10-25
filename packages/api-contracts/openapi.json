@@ -46743,9 +46743,12 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
-        "required": ["id", "title", "subtitle", "targetPath", "media"]
+        "required": ["id", "title", "subtitle", "targetPath", "media", "background"]
       },
       "HomeBrandView": {
         "type": "object",
@@ -52539,6 +52542,37 @@
         },
         "required": ["deleted"]
       },
+      "LandingItemBackground": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "backgroundType": {
+            "type": "string",
+            "enum": ["none", "solid", "linear_gradient", "radial_gradient"]
+          },
+          "backgroundColor": {
+            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+          },
+          "gradientFrom": {
+            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+          },
+          "gradientTo": {
+            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          }
+        },
+        "required": [
+          "backgroundType",
+          "backgroundColor",
+          "gradientFrom",
+          "gradientTo",
+          "gradientAngle"
+        ]
+      },
       "MerchandisingLandingItemWrite": {
         "type": "object",
         "additionalProperties": false,
@@ -52588,6 +52622,9 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
         "required": ["targetType", "targetId", "mediaAssetId"]
@@ -52649,6 +52686,9 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
         "required": [
@@ -52659,7 +52699,8 @@
           "mediaAssetId",
           "position",
           "targetUrl",
-          "openInNewTab"
+          "openInNewTab",
+          "background"
         ]
       },
       "ProductCollectionVisual": {

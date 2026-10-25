@@ -9,9 +9,13 @@ export type SectionBackground = Pick<
 export function SectionBackgroundPicker({
   value,
   onChange,
+  title = 'پس‌زمینه لندینگ',
+  previewLabel = 'Landing Section',
 }: {
   value: SectionBackground;
   onChange: (value: SectionBackground) => void;
+  title?: string;
+  previewLabel?: string;
 }) {
   const patch = (partial: Partial<SectionBackground>) => onChange({ ...value, ...partial });
   const visual =
@@ -53,7 +57,7 @@ export function SectionBackgroundPicker({
   );
   return (
     <section className="editor-section">
-      <h2>پس‌زمینه لندینگ</h2>
+      <h2>{title}</h2>
       <div className="form-grid">
         <label>
           نوع پس‌زمینه
@@ -107,13 +111,13 @@ export function SectionBackgroundPicker({
       <div className="collection-color-preview">
         <div className="collection-color-preview__label">
           <strong>پیش‌نمایش رنگ</strong>
-          <span>{value.backgroundType === 'none' ? 'بدون پس‌زمینه' : 'Landing Section'}</span>
+          <span>{value.backgroundType === 'none' ? 'بدون پس‌زمینه' : previewLabel}</span>
         </div>
         <div
           className="collection-color-preview__surface"
           style={{ background: visual ?? 'transparent' }}
         >
-          <span>Landing Section</span>
+          <span>{previewLabel}</span>
         </div>
       </div>
     </section>

@@ -48,5 +48,24 @@ await test('banner and landing admin contracts expose external links and visual 
   for (const name of ['MerchandisingLandingItemWrite', 'MerchandisingLandingItemAdmin'] as const) {
     assert.ok(schemas[name].properties.targetUrl);
     assert.ok(schemas[name].properties.openInNewTab);
+    assert.equal(
+      schemas[name].properties.background.$ref,
+      '#/components/schemas/LandingItemBackground',
+    );
   }
+  assert.equal(
+    schemas.HomeLandingView.properties.background.$ref,
+    '#/components/schemas/LandingItemBackground',
+  );
+  assert.ok(schemas.MerchandisingLandingItemAdmin.required.includes('background'));
+  assert.ok(schemas.HomeLandingView.required.includes('background'));
+  assert.ok(
+    !(schemas.MerchandisingLandingItemWrite.required as readonly string[]).includes('background'),
+  );
+  assert.deepEqual(schemas.LandingItemBackground.properties.backgroundType.enum, [
+    'none',
+    'solid',
+    'linear_gradient',
+    'radial_gradient',
+  ]);
 });

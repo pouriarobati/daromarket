@@ -555,7 +555,16 @@ type LandingBuilderItem = {
   title: string;
   mediaAssetId: string | null;
   file: File | null;
+  background: SectionBackground;
 };
+
+const emptyLandingItemBackground = (): SectionBackground => ({
+  backgroundType: 'none',
+  backgroundColor: null,
+  gradientFrom: null,
+  gradientTo: null,
+  gradientAngle: 135,
+});
 
 export function LandingAdmin({
   capabilities,
@@ -588,6 +597,9 @@ export function LandingAdmin({
   });
   const [itemTitle, setItemTitle] = useState('');
   const [itemFile, setItemFile] = useState<File | null>(null);
+  const [itemBackground, setItemBackground] = useState<SectionBackground>(
+    emptyLandingItemBackground,
+  );
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [dragKey, setDragKey] = useState<string | null>(null);
   const canEdit = capabilities.includes('content.edit'),
@@ -620,6 +632,7 @@ export function LandingAdmin({
         title: x.title ?? '',
         mediaAssetId: x.mediaAssetId,
         file: null,
+        background: x.background,
       })),
     );
   }
@@ -706,6 +719,7 @@ export function LandingAdmin({
     setTargetOptions([]);
     setItemTitle('');
     setItemFile(null);
+    setItemBackground(emptyLandingItemBackground());
   };
   const addOrEdit = () => {
     if (targetType === 'external') assertLinkTarget(targetUrl, 'external');
@@ -724,6 +738,7 @@ export function LandingAdmin({
         openInNewTab: targetType === 'external' && itemOpenInNewTab,
         targetLabel: label,
         title: itemTitle,
+        background: itemBackground,
         mediaAssetId: editingKey
           ? (list.find((x) => x.key === editingKey)?.mediaAssetId ?? null)
           : null,
@@ -765,6 +780,7 @@ export function LandingAdmin({
                 openInNewTab: x.openInNewTab,
                 title: x.title.trim() || null,
                 mediaAssetId,
+                background: x.background,
               });
             }
             if (!written.length) throw new Error('At least one item required');
@@ -797,6 +813,7 @@ export function LandingAdmin({
                 title: x.title ?? '',
                 mediaAssetId: x.mediaAssetId,
                 file: null,
+                background: x.background,
               })),
             );
           }}
@@ -929,6 +946,12 @@ export function LandingAdmin({
                 />
               </label>
             )}
+            <SectionBackgroundPicker
+              value={itemBackground}
+              onChange={setItemBackground}
+              title="پس‌زمینه مستقل این آیتم"
+              previewLabel={itemTitle.trim() || 'آیتم لندینگ'}
+            />
             <div className="action-row">
               <button
                 type="button"
@@ -999,6 +1022,7 @@ export function LandingAdmin({
                         );
                         setItemTitle(x.title);
                         setItemFile(x.file);
+                        setItemBackground(x.background);
                       }}
                     >
                       ویرایش

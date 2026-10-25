@@ -194,6 +194,24 @@
     box-shadow var(--motion-standard) var(--ease-standard);
 }
 
+/* Keep an independently configured background visible even behind a full-bleed photo. */
+.home-landings:not(.home-landings--goal_grid):not(.home-landings--circle_rail)
+  .home-landing-card--custom-background:has(img) {
+  padding: var(--space-2);
+}
+
+.home-landings:not(.home-landings--goal_grid):not(.home-landings--circle_rail)
+  .home-landing-card--custom-background:has(img)::after {
+  inset: var(--space-2);
+  border-radius: calc(var(--radius-card) - var(--space-2));
+}
+
+.home-landings:not(.home-landings--goal_grid):not(.home-landings--circle_rail)
+  .home-landing-card--custom-background:has(img) > span {
+  inset-inline: var(--space-2);
+  inset-block-end: var(--space-2);
+}
+
 .home-landing-card:hover {
   border-color: color-mix(in srgb, var(--color-brand) 30%, var(--color-border));
   color: var(--color-text-primary);

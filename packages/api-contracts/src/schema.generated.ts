@@ -48120,6 +48120,9 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
         "required": [
@@ -48127,7 +48130,8 @@ export const document = {
           "title",
           "subtitle",
           "targetPath",
-          "media"
+          "media",
+          "background"
         ]
       },
       "HomeBrandView": {
@@ -54617,6 +54621,66 @@ export const document = {
           "deleted"
         ]
       },
+      "LandingItemBackground": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
+          }
+        },
+        "required": [
+          "backgroundType",
+          "backgroundColor",
+          "gradientFrom",
+          "gradientTo",
+          "gradientAngle"
+        ]
+      },
       "MerchandisingLandingItemWrite": {
         "type": "object",
         "additionalProperties": false,
@@ -54671,6 +54735,9 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
         "required": [
@@ -54741,6 +54808,9 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/LandingItemBackground"
           }
         },
         "required": [
@@ -54751,7 +54821,8 @@ export const document = {
           "mediaAssetId",
           "position",
           "targetUrl",
-          "openInNewTab"
+          "openInNewTab",
+          "background"
         ]
       },
       "ProductCollectionVisual": {

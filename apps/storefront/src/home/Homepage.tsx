@@ -12,7 +12,9 @@ function externalLinkAttributes(path: string, openInNewTab?: boolean) {
     ? { target: '_blank', rel: 'noopener noreferrer' }
     : {};
 }
-function visualBackground(visual: S['ProductCollectionVisual'] | null | undefined) {
+function visualBackground(
+  visual: S['ProductCollectionVisual'] | S['LandingItemBackground'] | null | undefined,
+) {
   if (visual?.backgroundType === 'solid') return visual.backgroundColor ?? undefined;
   if (!visual?.gradientFrom || !visual.gradientTo) return undefined;
   if (visual.backgroundType === 'linear_gradient')
@@ -188,7 +190,17 @@ function LandingSection({ section }: { section: HomeSection }) {
           return (
             <li key={landing.id}>
               <a
-                className="home-landing-card"
+                className={
+                  'home-landing-card' +
+                  (landing.background.backgroundType !== 'none'
+                    ? ' home-landing-card--custom-background'
+                    : '')
+                }
+                style={
+                  visualBackground(landing.background)
+                    ? { background: visualBackground(landing.background) }
+                    : undefined
+                }
                 href={landing.targetPath}
                 {...externalLinkAttributes(landing.targetPath, landing.openInNewTab)}
                 data-analytics-impression="landing_item_impression"

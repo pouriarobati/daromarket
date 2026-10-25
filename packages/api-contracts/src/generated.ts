@@ -5068,6 +5068,7 @@ export interface components {
             targetPath: string;
             media: components["schemas"]["MediaView"] | null;
             openInNewTab?: boolean;
+            background: components["schemas"]["LandingItemBackground"];
         };
         HomeBrandView: {
             /** Format: uuid */
@@ -6216,6 +6217,14 @@ export interface components {
             /** @constant */
             deleted: true;
         };
+        LandingItemBackground: {
+            /** @enum {string} */
+            backgroundType: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor: string | null;
+            gradientFrom: string | null;
+            gradientTo: string | null;
+            gradientAngle: number;
+        };
         MerchandisingLandingItemWrite: {
             /** @enum {string} */
             targetType: "brand" | "category" | "product_collection" | "external";
@@ -6225,6 +6234,7 @@ export interface components {
             mediaAssetId: string;
             targetUrl?: string | null;
             openInNewTab?: boolean;
+            background?: components["schemas"]["LandingItemBackground"];
         };
         MerchandisingLandingItemAdmin: {
             /** Format: uuid */
@@ -6238,6 +6248,7 @@ export interface components {
             position: number;
             targetUrl: string | null;
             openInNewTab: boolean;
+            background: components["schemas"]["LandingItemBackground"];
         };
         ProductCollectionVisual: {
             /** @enum {string} */
