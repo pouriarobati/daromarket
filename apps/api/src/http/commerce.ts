@@ -1280,14 +1280,10 @@ export function registerCommerce(
       case 'admin.category.get':
         return { body: await taxonomy.getCategory(tx, id) };
       case 'admin.category.update': {
-        const result = await taxonomy.updateCategory(
-          tx,
-          actor,
-          id,
-          expected,
-          input('CategoryPatch'),
-        );
-        await refreshAffected(tx, 'category', id);
+        const patch = input('CategoryPatch');
+        const result = await taxonomy.updateCategory(tx, actor, id, expected, patch);
+        if (taxonomy.categoryPatchRequiresProductRefresh(patch))
+          await refreshAffected(tx, 'category', id);
         return { body: result };
       }
       case 'admin.category.archive': {

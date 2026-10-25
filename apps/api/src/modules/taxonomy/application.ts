@@ -221,6 +221,12 @@ export async function createCategory(
   ]);
   return getCategory(tx, id);
 }
+// Image-only changes affect category media, not product search/commercial facts.
+// The taxonomy event still invalidates category consumers after the commit.
+export function categoryPatchRequiresProductRefresh(input: Schemas['CategoryPatch']): boolean {
+  return Object.keys(input).some((field) => field !== 'mediaAssetId');
+}
+
 export async function updateCategory(
   tx: TransactionContext,
   actor: Actor,
