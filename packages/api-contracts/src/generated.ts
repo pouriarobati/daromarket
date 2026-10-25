@@ -4182,6 +4182,20 @@ export interface components {
             conversionRate7d: number;
             topProducts: components["schemas"]["AnalyticsTopProduct"][];
         };
+        AcquisitionSourceMetric: {
+            source: string;
+            medium: string;
+            campaign: string | null;
+            sessions: number;
+            addToCartSessions: number;
+            checkoutSessions: number;
+            registrations: number;
+            orders: number;
+            paidOrders: number;
+            paidSessions: number;
+            revenueIrr: string;
+            conversionRate: number;
+        };
         MarketingDashboard: {
             activeBrands: number;
             activeCategories: number;
@@ -4207,6 +4221,7 @@ export interface components {
             collectionCtr7d: number;
             topSearches: components["schemas"]["SearchTermMetric"][];
             zeroResultSearches: components["schemas"]["SearchTermMetric"][];
+            acquisitionSources7d: components["schemas"]["AcquisitionSourceMetric"][];
         };
         CsrfView: {
             csrfToken: string;

@@ -5,12 +5,14 @@ import type { components } from '@daromarket/api-client';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { analyticsSessionId, telemetryId } from './session.ts';
 import { BrowserTelemetryDelivery } from './delivery.ts';
+import { acquisitionProperties } from './acquisition.ts';
 
 type Event = components['schemas']['StorefrontAnalyticsEvent'];
 type EventType = Event['eventType'];
 type PropertyValue = string | number | boolean;
 
 const impressionSeen = new Set<string>();
+let initialDocumentPageView = true;
 const delivery = new BrowserTelemetryDelivery<Event>(
   async (events) => {
     await browserCommerceClient().call('storefront.analytics.events', { body: { events } });
@@ -93,8 +95,13 @@ function isEventType(value: string | undefined): value is EventType {
 
 export function StorefrontAnalytics({ currentPath }: { currentPath?: string | undefined }) {
   useEffect(() => {
+    const landing = initialDocumentPageView;
+    initialDocumentPageView = false;
     trackStorefrontEvent('page_view', {
-      properties: { route: currentPath || window.location.pathname },
+      properties: {
+        route: currentPath || window.location.pathname,
+        ...(landing ? acquisitionProperties(window.location.href, document.referrer) : {}),
+      },
     });
   }, [currentPath]);
 

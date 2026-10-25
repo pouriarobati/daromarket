@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 import type { Schemas } from '../../foundation/records.js';
 import type { TransactionContext } from '../../foundation/transaction.js';
+import { acquisitionSources } from './acquisition.js';
 
 function count(value: string | number | bigint | null | undefined): number {
   const n = Number(value ?? 0);
@@ -279,6 +280,7 @@ export async function marketing(tx: TransactionContext): Promise<Schemas['Market
     `.execute(tx)
   ).rows;
 
+  const sourceRows = await acquisitionSources(tx);
   const searchQueries7d = count(row.search_queries_7d);
   const noResultSearches7d = count(row.no_result_searches_7d);
   const productImpressions7d = count(row.product_impressions_7d);
@@ -321,5 +323,6 @@ export async function marketing(tx: TransactionContext): Promise<Schemas['Market
       count: count(item.count),
       resultCount: count(item.result_count),
     })),
+    acquisitionSources7d: sourceRows,
   };
 }

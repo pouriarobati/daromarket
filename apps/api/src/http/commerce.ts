@@ -65,6 +65,7 @@ import * as shipping from '../modules/shipping/application.js';
 import { TapinClient } from '../modules/shipping/tapin.js';
 import * as search from '../modules/search/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
+import { recordCustomerSignupAttribution } from '../modules/analytics/signup-attribution.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
 import * as categoryRanking from '../modules/catalog/ranking.js';
@@ -1979,6 +1980,10 @@ export function registerCommerce(
                 browserProof.network,
                 60,
               );
+              const acquisitionSubject = featureFlags.ensureFeatureSubject(
+                browserProof.cookie,
+                security.publicOrigin,
+              );
               const verified = await writeTransaction(db, async (tx) => {
                 const outcome = await customerAuth.verifyOtpChallenge(
                   tx,
@@ -1997,8 +2002,23 @@ export function registerCommerce(
                 return { outcome, merged };
               });
               if (!verified.outcome.ok) throw new DomainError('AuthenticationRequired');
+              const verifiedAccount = verified.outcome.account;
+              if (verified.outcome.newlyRegistered) {
+                try {
+                  await writeTransaction(db, (tx) =>
+                    recordCustomerSignupAttribution(
+                      tx,
+                      verifiedAccount.customerId,
+                      acquisitionSubject.sessionId,
+                    ),
+                  );
+                } catch {
+                  // Attribution is nonblocking after a successful, committed OTP verification.
+                }
+              }
               const sessionCookies = [
                 customerAuth.sessionCookie(verified.outcome.token, security.publicOrigin),
+                ...acquisitionSubject.cookies,
               ];
               if (verified.merged)
                 sessionCookies.push(wishlist.clearedWishlistCookie(security.publicOrigin));

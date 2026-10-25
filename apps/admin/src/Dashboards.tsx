@@ -462,6 +462,66 @@ export function MarketingDashboard() {
         <Metric label="Promotion CTR" value={formatNumber.format(data.promotionCtr7d) + '٪'} />
       </div>
 
+      <section className="panel-card">
+        <div className="panel-card__heading">
+          <div>
+            <h2>فانل جذب و فروش به تفکیک منبع (۷ روز اخیر)</h2>
+            <p>
+              نشست‌های ورودی ثبت‌شده در سایت، سبد، Checkout، ثبت‌نام واقعی و سفارش‌های پرداخت‌شده.
+              فروش از دیتابیس سفارش محاسبه می‌شود؛ کلیک‌های داخل پلتفرم تبلیغاتی در این آمار نیست.
+            </p>
+          </div>
+        </div>
+        {data.acquisitionSources7d.length ? (
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>منبع / کمپین</th>
+                  <th>نشست</th>
+                  <th>سبد</th>
+                  <th>Checkout</th>
+                  <th>ثبت‌نام</th>
+                  <th>سفارش</th>
+                  <th>پرداخت موفق</th>
+                  <th>نرخ تبدیل نشست</th>
+                  <th>فروش</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.acquisitionSources7d.map((item) => (
+                  <tr key={[item.source, item.medium, item.campaign || ''].join(':')}>
+                    <td>
+                      <strong>
+                        {item.source === 'direct'
+                          ? 'مستقیم'
+                          : item.source === 'unknown'
+                            ? 'نامشخص (داده قدیمی)'
+                            : item.source}
+                      </strong>
+                      <small>
+                        {item.medium}
+                        {item.campaign ? ' / ' + item.campaign : ''}
+                      </small>
+                    </td>
+                    <td>{formatNumber.format(item.sessions)}</td>
+                    <td>{formatNumber.format(item.addToCartSessions)}</td>
+                    <td>{formatNumber.format(item.checkoutSessions)}</td>
+                    <td>{formatNumber.format(item.registrations)}</td>
+                    <td>{formatNumber.format(item.orders)}</td>
+                    <td>{formatNumber.format(item.paidOrders)}</td>
+                    <td>{formatNumber.format(item.conversionRate)}٪</td>
+                    <td>{toman(item.revenueIrr)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="muted">هنوز نشست ورودی قابل گزارش در این بازه ثبت نشده است.</p>
+        )}
+      </section>
+
       <div className="dashboard-columns">
         <section className="panel-card">
           <div className="panel-card__heading">

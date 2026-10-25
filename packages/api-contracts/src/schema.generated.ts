@@ -42841,6 +42841,82 @@ export const document = {
           "topProducts"
         ]
       },
+      "AcquisitionSourceMetric": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "medium": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "campaign": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addToCartSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checkoutSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "registrations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidOrders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenueIrr": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "conversionRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "source",
+          "medium",
+          "campaign",
+          "sessions",
+          "addToCartSessions",
+          "checkoutSessions",
+          "registrations",
+          "orders",
+          "paidOrders",
+          "paidSessions",
+          "revenueIrr",
+          "conversionRate"
+        ]
+      },
       "MarketingDashboard": {
         "type": "object",
         "additionalProperties": false,
@@ -42950,6 +43026,13 @@ export const document = {
             "items": {
               "$ref": "#/components/schemas/SearchTermMetric"
             }
+          },
+          "acquisitionSources7d": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/AcquisitionSourceMetric"
+            }
           }
         },
         "required": [
@@ -42976,7 +43059,8 @@ export const document = {
           "collectionClicks7d",
           "collectionCtr7d",
           "topSearches",
-          "zeroResultSearches"
+          "zeroResultSearches",
+          "acquisitionSources7d"
         ]
       },
       "CsrfView": {
