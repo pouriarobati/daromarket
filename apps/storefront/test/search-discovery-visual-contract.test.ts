@@ -31,7 +31,10 @@ await test('suggestions and category cards follow compact reference hierarchy', 
 await test('discovery category images keep a compact tile and recover from media failures', () => {
   const source = readFileSync('src/search/SearchDiscovery.tsx', 'utf8');
   const styles = readFileSync('src/search/search-discovery.css', 'utf8');
-  assert.match(source, /onErrorCapture=\{\(\) => setImageFailed\(true\)\}/);
+  assert.match(source, /onError=\{\(\) => setImageFailed\(true\)\}/);
+  assert.match(source, /image\?\.complete && image\.naturalWidth === 0/);
+  const media = readFileSync('src/ui/ResponsiveMedia.tsx', 'utf8');
+  assert.match(media, /onError=\{onError\}/);
   assert.match(source, /data-media-state=\{hasMedia && !imageFailed \? 'image' : 'fallback'\}/);
   assert.match(source, /categoryFallback\(category\.name\)/);
   assert.match(styles, /\.search-discovery__category-image\s*\{[\s\S]*?block-size: 80px;/);

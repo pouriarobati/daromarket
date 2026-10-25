@@ -49,12 +49,19 @@ function CategoryDiscoveryMedia({
   primary: boolean;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const mediaWrapper = useRef<HTMLSpanElement>(null);
   const hasMedia = Boolean(category.media && responsiveImageManifest(category.media));
+
+  // An image can fail before hydration attaches its onError listener.
+  useEffect(() => {
+    const image = mediaWrapper.current?.querySelector('img');
+    if (image?.complete && image.naturalWidth === 0) setImageFailed(true);
+  }, [category.media?.assetId]);
 
   return (
     <span
       className="search-discovery__category-image"
-      onErrorCapture={() => setImageFailed(true)}
+      ref={mediaWrapper}
       data-media-state={hasMedia && !imageFailed ? 'image' : 'fallback'}
     >
       {hasMedia && category.media && !imageFailed ? (
@@ -65,6 +72,7 @@ function CategoryDiscoveryMedia({
           alt=""
           pictureClassName="search-discovery__picture"
           imageClassName="search-discovery__img"
+          onError={() => setImageFailed(true)}
         />
       ) : (
         categoryFallback(category.name)

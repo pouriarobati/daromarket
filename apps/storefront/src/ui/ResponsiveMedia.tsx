@@ -11,6 +11,7 @@ export function ResponsiveMedia({
   pictureClassName,
   imageClassName,
   preferLargestSource = false,
+  onError,
 }: {
   media: Media;
   sizes: string;
@@ -19,6 +20,7 @@ export function ResponsiveMedia({
   pictureClassName?: string;
   imageClassName?: string;
   preferLargestSource?: boolean;
+  onError?: () => void;
 }) {
   const manifest = responsiveImageManifest(media);
   if (!manifest) return null;
@@ -37,6 +39,7 @@ export function ResponsiveMedia({
         width={source.width}
         height={source.height}
         alt={alt ?? media.alt}
+        onError={onError}
         loading={primary ? 'eager' : 'lazy'}
         fetchPriority={primary ? 'high' : 'auto'}
         decoding="async"
