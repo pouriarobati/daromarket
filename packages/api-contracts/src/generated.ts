@@ -4802,6 +4802,7 @@ export interface components {
             dynamicTargetId?: string | null;
             /** @enum {string} */
             ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
+            openInNewTab?: boolean;
         };
         MerchandisingBannerPatch: {
             adminName?: string;
@@ -4815,6 +4816,7 @@ export interface components {
             dynamicTargetId?: string | null;
             /** @enum {string} */
             ratio?: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
+            openInNewTab?: boolean;
         };
         MerchandisingBannerAdmin: {
             /** Format: uuid */
@@ -4837,6 +4839,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            openInNewTab: boolean;
         };
         MerchandisingBannerAdminPage: {
             items: components["schemas"]["MerchandisingBannerListItem"][];
@@ -4849,11 +4852,27 @@ export interface components {
             adminName: string;
             displayName?: string | null;
             items: components["schemas"]["MerchandisingLandingItemWrite"][];
+            /** @enum {string} */
+            displayStyle?: "default" | "goal_grid" | "circle_rail";
+            /** @enum {string} */
+            backgroundType?: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor?: string | null;
+            gradientFrom?: string | null;
+            gradientTo?: string | null;
+            gradientAngle?: number;
         };
         MerchandisingLandingPatch: {
             adminName?: string;
             displayName?: string | null;
             items?: components["schemas"]["MerchandisingLandingItemWrite"][];
+            /** @enum {string} */
+            displayStyle?: "default" | "goal_grid" | "circle_rail";
+            /** @enum {string} */
+            backgroundType?: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor?: string | null;
+            gradientFrom?: string | null;
+            gradientTo?: string | null;
+            gradientAngle?: number;
         };
         MerchandisingLandingAdmin: {
             /** Format: uuid */
@@ -4868,6 +4887,14 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @enum {string} */
+            displayStyle: "default" | "goal_grid" | "circle_rail";
+            /** @enum {string} */
+            backgroundType: "none" | "solid" | "linear_gradient" | "radial_gradient";
+            backgroundColor: string | null;
+            gradientFrom: string | null;
+            gradientTo: string | null;
+            gradientAngle: number;
         };
         MerchandisingLandingAdminPage: {
             items: components["schemas"]["MerchandisingLandingListItem"][];
@@ -4952,6 +4979,7 @@ export interface components {
             /** @enum {string} */
             ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             media: components["schemas"]["MediaView"];
+            openInNewTab?: boolean;
         };
         HomeLandingView: {
             /** Format: uuid */
@@ -4960,6 +4988,7 @@ export interface components {
             subtitle: string | null;
             targetPath: string;
             media: components["schemas"]["MediaView"] | null;
+            openInNewTab?: boolean;
         };
         HomeBrandView: {
             /** Format: uuid */
@@ -4994,6 +5023,7 @@ export interface components {
              * @enum {string}
              */
             displayStyle?: "default" | "circle_rail" | "goal_grid";
+            landingVisual?: components["schemas"]["ProductCollectionVisual"] | null;
         };
         HomePageView: {
             sections: components["schemas"]["HomeSectionView"][];
@@ -6105,24 +6135,26 @@ export interface components {
         };
         MerchandisingLandingItemWrite: {
             /** @enum {string} */
-            targetType: "brand" | "category" | "product_collection";
-            /** Format: uuid */
-            targetId: string;
+            targetType: "brand" | "category" | "product_collection" | "external";
+            targetId: string | null;
             title?: string | null;
             /** Format: uuid */
             mediaAssetId: string;
+            targetUrl?: string | null;
+            openInNewTab?: boolean;
         };
         MerchandisingLandingItemAdmin: {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            targetType: "brand" | "category" | "product_collection";
-            /** Format: uuid */
-            targetId: string;
+            targetType: "brand" | "category" | "product_collection" | "external";
+            targetId: string | null;
             title: string | null;
             /** Format: uuid */
             mediaAssetId: string;
             position: number;
+            targetUrl: string | null;
+            openInNewTab: boolean;
         };
         ProductCollectionVisual: {
             /** @enum {string} */

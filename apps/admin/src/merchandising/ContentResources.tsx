@@ -4,6 +4,8 @@ import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { adminMediaUrl } from '../media-url.js';
 import { allBanners, allLandings } from './data.js';
+import { UrlTargetPicker, assertLinkTarget, type UrlTargetKind } from './LinkTargetPicker.js';
+import { SectionBackgroundPicker, type SectionBackground } from './SectionBackgroundPicker.js';
 import {
   bannerRatioOptions,
   isBannerRatioPreset,
@@ -91,6 +93,9 @@ export function BannerAdmin({
   const [item, setItem] = useState<S['MerchandisingBannerAdmin']>();
   const [error, setError] = useState('');
   const [targetMode, setTargetMode] = useState<'link' | 'dynamic'>('link');
+  const [linkKind, setLinkKind] = useState<UrlTargetKind>('internal');
+  const [targetPath, setTargetPath] = useState('');
+  const [openInNewTab, setOpenInNewTab] = useState(false);
   const [targetType, setTargetType] = useState<DynamicTargetType>('product_collection');
   const [targetQuery, setTargetQuery] = useState('');
   const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
@@ -110,6 +115,9 @@ export function BannerAdmin({
     const value = await api.call('admin.banner.get', { params: { id } });
     setItem(value);
     setTargetMode(value.targetMode);
+    setLinkKind(value.targetPath?.startsWith('https://') ? 'external' : 'internal');
+    setTargetPath(value.targetPath ?? '');
+    setOpenInNewTab(value.openInNewTab ?? false);
     setTargetType(value.dynamicTargetType ?? 'product_collection');
     setTargetId(value.dynamicTargetId ?? '');
     setRatio(value.ratio);
@@ -275,6 +283,7 @@ export function BannerAdmin({
             }
             if (!mediaAssetId) throw new Error('Image required');
             if (targetMode === 'dynamic' && !targetId) throw new Error('Dynamic target required');
+            if (targetMode === 'link') assertLinkTarget(targetPath, linkKind, true);
 
             const body = {
               adminName: fieldText(data, 'adminName'),
@@ -282,7 +291,12 @@ export function BannerAdmin({
               altText: fieldText(data, 'altText'),
               mediaAssetId,
               targetMode,
-              targetPath: targetMode === 'link' ? fieldText(data, 'targetPath') || null : null,
+              targetPath: targetMode === 'link' ? targetPath.trim() || null : null,
+              openInNewTab:
+                targetMode === 'link' &&
+                linkKind === 'external' &&
+                Boolean(targetPath.trim()) &&
+                openInNewTab,
               dynamicTargetType: targetMode === 'dynamic' ? targetType : null,
               dynamicTargetId: targetMode === 'dynamic' ? targetId : null,
               ratio,
@@ -372,14 +386,15 @@ export function BannerAdmin({
               </label>
 
               {targetMode === 'link' ? (
-                <label>
-                  لینک / مسیر مقصد (اختیاری؛ خالی = بنر بدون کلیک)
-                  <input
-                    name="targetPath"
-                    defaultValue={current?.targetPath ?? ''}
-                    placeholder="/product/example/"
-                  />
-                </label>
+                <UrlTargetPicker
+                  kind={linkKind}
+                  onKindChange={setLinkKind}
+                  value={targetPath}
+                  onValueChange={setTargetPath}
+                  openInNewTab={openInNewTab}
+                  onOpenInNewTab={setOpenInNewTab}
+                  optional
+                />
               ) : (
                 <label>
                   نوع آیتم داینامیک
@@ -534,8 +549,10 @@ export function BannerAdmin({
 
 type LandingBuilderItem = {
   key: string;
-  targetType: 'brand' | 'category' | 'product_collection';
-  targetId: string;
+  targetType: 'brand' | 'category' | 'product_collection' | 'external';
+  targetId: string | null;
+  targetUrl: string | null;
+  openInNewTab: boolean;
   targetLabel: string;
   title: string;
   mediaAssetId: string | null;
@@ -560,6 +577,17 @@ export function LandingAdmin({
   const [targetQuery, setTargetQuery] = useState('');
   const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
   const [targetId, setTargetId] = useState('');
+  const [targetUrl, setTargetUrl] = useState('');
+  const [itemOpenInNewTab, setItemOpenInNewTab] = useState(true);
+  const [displayStyle, setDisplayStyle] =
+    useState<S['MerchandisingLandingAdmin']['displayStyle']>('default');
+  const [background, setBackground] = useState<SectionBackground>({
+    backgroundType: 'none',
+    backgroundColor: null,
+    gradientFrom: null,
+    gradientTo: null,
+    gradientAngle: 90,
+  });
   const [itemTitle, setItemTitle] = useState('');
   const [itemFile, setItemFile] = useState<File | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
@@ -575,12 +603,22 @@ export function LandingAdmin({
     if (!id) return;
     const value = await api.call('admin.landing.get', { params: { id } });
     setItem(value);
+    setDisplayStyle(value.displayStyle);
+    setBackground({
+      backgroundType: value.backgroundType,
+      backgroundColor: value.backgroundColor,
+      gradientFrom: value.gradientFrom,
+      gradientTo: value.gradientTo,
+      gradientAngle: value.gradientAngle,
+    });
     setBuilder(
       value.items.map((x) => ({
         key: x.id,
         targetType: x.targetType,
         targetId: x.targetId,
-        targetLabel: x.targetId,
+        targetUrl: x.targetUrl,
+        openInNewTab: x.openInNewTab,
+        targetLabel: x.targetUrl ?? x.targetId ?? 'مقصد انتخاب‌شده',
         title: x.title ?? '',
         mediaAssetId: x.mediaAssetId,
         file: null,
@@ -598,19 +636,19 @@ export function LandingAdmin({
       <>
         <div className="page-header">
           <div>
-            <p className="breadcrumb">محتوا / لندینگ رو</p>
-            <h1>Landing Row</h1>
+            <p className="breadcrumb">محتوا / لندینگ سکشن</p>
+            <h1>Landing Section</h1>
             <p>ردیف‌های مستقل شامل Brand Page، Category و Product Collection.</p>
           </div>
         </div>
         {error && <p role="alert">{error}</p>}
         <SearchToolbar
-          placeholder="جستجو در نام لندینگ رو"
+          placeholder="جستجو در نام لندینگ سکشن"
           onSearch={refreshList}
           actions={
             canEdit ? (
               <Link className="button button--primary" to="/merchandising/landings/new">
-                + ایجاد Landing Row
+                + ایجاد Landing Section
               </Link>
             ) : undefined
           }
@@ -658,26 +696,34 @@ export function LandingAdmin({
     );
 
   if (id && !item)
-    return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت Landing Row…'}</p>;
+    return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت Landing Section…'}</p>;
   const current = item;
   const reset = () => {
     setEditingKey(null);
     setTargetType('brand');
     setTargetId('');
+    setTargetUrl('');
+    setItemOpenInNewTab(true);
     setTargetQuery('');
     setTargetOptions([]);
     setItemTitle('');
     setItemFile(null);
   };
   const addOrEdit = () => {
-    if (!targetId) throw new Error('Target required');
-    if (!editingKey && !itemFile) throw new Error('Image required');
-    const label = targetOptions.find((x) => x.id === targetId)?.label ?? targetId;
+    if (targetType === 'external') assertLinkTarget(targetUrl, 'external');
+    else if (!targetId) throw new Error('لطفاً مقصد آیتم را انتخاب کنید.');
+    if (!editingKey && !itemFile) throw new Error('لطفاً برای آیتم تصویر انتخاب کنید.');
+    const label =
+      targetType === 'external'
+        ? targetUrl.trim()
+        : (targetOptions.find((x) => x.id === targetId)?.label ?? targetId);
     setBuilder((list) => {
       const value: LandingBuilderItem = {
         key: editingKey ?? crypto.randomUUID(),
         targetType,
-        targetId,
+        targetId: targetType === 'external' ? null : targetId,
+        targetUrl: targetType === 'external' ? targetUrl.trim() : null,
+        openInNewTab: targetType === 'external' && itemOpenInNewTab,
         targetLabel: label,
         title: itemTitle,
         mediaAssetId: editingKey
@@ -695,8 +741,8 @@ export function LandingAdmin({
     <>
       <div className="page-header">
         <div>
-          <p className="breadcrumb">Landing Row / {id ? 'ویرایش' : 'ایجاد'}</p>
-          <h1>{current?.adminName ?? 'ایجاد Landing Row'}</h1>
+          <p className="breadcrumb">Landing Section / {id ? 'ویرایش' : 'ایجاد'}</p>
+          <h1>{current?.adminName ?? 'ایجاد Landing Section'}</h1>
           {current && <StatusBadge status={current.status} />}
         </div>
         <Link className="button" to="/merchandising/landings">
@@ -707,7 +753,7 @@ export function LandingAdmin({
       {canEdit && (!current || current.status !== 'archived') && (
         <AdminForm
           key={current?.version ?? 'new'}
-          label={id ? 'ذخیره Landing Row' : 'ایجاد Landing Row'}
+          label={id ? 'ذخیره Landing Section' : 'ایجاد Landing Section'}
           action={async (data) => {
             const written = [] as S['MerchandisingLandingItemWrite'][];
             for (const x of builder) {
@@ -717,6 +763,8 @@ export function LandingAdmin({
               written.push({
                 targetType: x.targetType,
                 targetId: x.targetId,
+                targetUrl: x.targetUrl,
+                openInNewTab: x.openInNewTab,
                 title: x.title.trim() || null,
                 mediaAssetId,
               });
@@ -725,6 +773,8 @@ export function LandingAdmin({
             const body = {
               adminName: fieldText(data, 'adminName'),
               displayName: fieldText(data, 'displayName') || null,
+              displayStyle,
+              ...background,
               items: written,
             };
             if (!id) {
@@ -743,7 +793,9 @@ export function LandingAdmin({
                 key: x.id,
                 targetType: x.targetType,
                 targetId: x.targetId,
-                targetLabel: x.targetId,
+                targetUrl: x.targetUrl,
+                openInNewTab: x.openInNewTab,
+                targetLabel: x.targetUrl ?? x.targetId ?? 'مقصد انتخاب‌شده',
                 title: x.title ?? '',
                 mediaAssetId: x.mediaAssetId,
                 file: null,
@@ -752,21 +804,47 @@ export function LandingAdmin({
           }}
         >
           <section className="editor-section">
-            <h2>اطلاعات Landing Row</h2>
+            <h2>اطلاعات Landing Section</h2>
             <div className="form-grid">
               <AdminInput
                 name="adminName"
-                label="عنوان Landing Row در پنل ادمین"
+                label="عنوان Landing Section در پنل ادمین"
                 defaultValue={current?.adminName ?? ''}
               />
               <AdminInput
                 name="displayName"
-                label="عنوان نمایشی Landing Row سمت کاربر (اختیاری)"
+                label="عنوان نمایشی Landing Section سمت کاربر (اختیاری)"
                 defaultValue={current?.displayName ?? ''}
                 required={false}
               />
             </div>
           </section>
+          <section className="editor-section">
+            <h2>شکل نمایش لندینگ سکشن</h2>
+            <label>
+              الگوی نمایش آیتم‌ها
+              <select
+                value={displayStyle}
+                onChange={(event) =>
+                  setDisplayStyle(
+                    event.target.value as S['MerchandisingLandingAdmin']['displayStyle'],
+                  )
+                }
+              >
+                <option value="default">کارت‌های تصویری معمولی</option>
+                <option value="goal_grid">
+                  کارت‌های افقی در شبکهٔ دو ستونه (طبق هدفت خرید کن)
+                </option>
+                <option value="circle_rail">
+                  ردیف اسکرولی با تصویر دایره‌ای (برندها و مکمل‌ها)
+                </option>
+              </select>
+              <small>
+                این انتخاب در تمام جاهایی که از این لندینگ استفاده می‌شود اعمال خواهد شد.
+              </small>
+            </label>
+          </section>
+          <SectionBackgroundPicker value={background} onChange={setBackground} />
           <section className="editor-section">
             <h2>{editingKey ? 'ویرایش آیتم' : 'افزودن آیتم'}</h2>
             <div className="form-grid">
@@ -777,12 +855,15 @@ export function LandingAdmin({
                   onChange={(e) => {
                     setTargetType(e.target.value as LandingBuilderItem['targetType']);
                     setTargetId('');
+                    setTargetUrl('');
+                    setItemOpenInNewTab(e.target.value === 'external');
                     setTargetOptions([]);
                   }}
                 >
                   <option value="brand">Brand Page</option>
                   <option value="category">Category</option>
                   <option value="product_collection">Product Collection</option>
+                  <option value="external">لینک خارجی HTTPS</option>
                 </select>
               </label>
               <label>
@@ -796,33 +877,50 @@ export function LandingAdmin({
                 />
               </label>
             </div>
-            <div className="inline-search">
-              <input
-                type="search"
-                value={targetQuery}
-                onChange={(e) => setTargetQuery(e.target.value)}
-                placeholder="جستجوی مقصد"
+            {targetType === 'external' ? (
+              <UrlTargetPicker
+                allowInternal={false}
+                kind="external"
+                onKindChange={() => undefined}
+                value={targetUrl}
+                onValueChange={setTargetUrl}
+                openInNewTab={itemOpenInNewTab}
+                onOpenInNewTab={setItemOpenInNewTab}
+                name="_itemExternalUrl"
               />
-              <button
-                type="button"
-                onClick={() =>
-                  void searchDynamicTargets(targetType, targetQuery).then(setTargetOptions)
-                }
-              >
-                جستجو
-              </button>
-            </div>
-            <label>
-              مقصد
-              <select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
-                <option value="">انتخاب کنید</option>
-                {targetOptions.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            ) : (
+              <>
+                <div className="inline-search">
+                  <input
+                    type="search"
+                    value={targetQuery}
+                    onChange={(e) => setTargetQuery(e.target.value)}
+                    placeholder="جستجوی مقصد"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void searchDynamicTargets(targetType, targetQuery)
+                        .then(setTargetOptions)
+                        .catch((reason) => setError(errorMessage(reason)))
+                    }
+                  >
+                    جستجو
+                  </button>
+                </div>
+                <label>
+                  مقصد
+                  <select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+                    <option value="">انتخاب کنید</option>
+                    {targetOptions.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
             {canUpload && (
               <label>
                 تصویر آیتم
@@ -845,7 +943,7 @@ export function LandingAdmin({
                   }
                 }}
               >
-                {editingKey ? 'ثبت ویرایش آیتم' : 'افزودن به Landing Row'}
+                {editingKey ? 'ثبت ویرایش آیتم' : 'افزودن به Landing Section'}
               </button>
               {editingKey && (
                 <button type="button" className="button" onClick={reset}>
@@ -855,7 +953,7 @@ export function LandingAdmin({
             </div>
           </section>
           <section className="editor-section">
-            <h2>آیتم‌های Landing Row</h2>
+            <h2>آیتم‌های Landing Section</h2>
             <p>برای تغییر ترتیب، آیتم‌ها را Drag & Drop کنید.</p>
             <div className="selection-list">
               {builder.map((x, index) => (
@@ -883,8 +981,10 @@ export function LandingAdmin({
                       {index + 1}. {x.title || x.targetLabel}
                     </b>
                     <small>
-                      {dynamicTargetLabels[x.targetType]} ·{' '}
-                      {x.file?.name ?? (x.mediaAssetId ? 'تصویر ثبت شده' : 'بدون تصویر')}
+                      {x.targetType === 'external'
+                        ? 'لینک خارجی'
+                        : dynamicTargetLabels[x.targetType]}{' '}
+                      · {x.file?.name ?? (x.mediaAssetId ? 'تصویر ثبت شده' : 'بدون تصویر')}
                     </small>
                   </span>
                   <div>
@@ -893,8 +993,12 @@ export function LandingAdmin({
                       onClick={() => {
                         setEditingKey(x.key);
                         setTargetType(x.targetType);
-                        setTargetId(x.targetId);
-                        setTargetOptions([{ id: x.targetId, label: x.targetLabel }]);
+                        setTargetId(x.targetId ?? '');
+                        setTargetUrl(x.targetUrl ?? '');
+                        setItemOpenInNewTab(x.openInNewTab);
+                        setTargetOptions(
+                          x.targetId ? [{ id: x.targetId, label: x.targetLabel }] : [],
+                        );
                         setItemTitle(x.title);
                         setItemFile(x.file);
                       }}
@@ -916,7 +1020,7 @@ export function LandingAdmin({
       )}
       {current && (
         <section className="editor-danger-zone">
-          <h2>وضعیت Landing Row</h2>
+          <h2>وضعیت Landing Section</h2>
           <div className="action-row">
             {current.status === 'draft' && canPublish && (
               <AsyncActionButton
@@ -927,7 +1031,7 @@ export function LandingAdmin({
                     await api.call('admin.landing.activate', {
                       params: { id: current.id },
                       version: current.version,
-                      body: { reason: 'Landing row approved' },
+                      body: { reason: 'Landing section approved' },
                     }),
                   )
                 }
@@ -942,7 +1046,7 @@ export function LandingAdmin({
                     await api.call('admin.landing.archive', {
                       params: { id: current.id },
                       version: current.version,
-                      body: { reason: 'Landing row retired' },
+                      body: { reason: 'Landing section retired' },
                     }),
                   )
                 }

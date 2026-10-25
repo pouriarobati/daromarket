@@ -247,6 +247,163 @@
   opacity: 0.88;
 }
 
+/* Landing presentation belongs to the Landing Section resource, not homepage composition. */
+.home-landings--goal_grid .home-landing-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.home-landings--goal_grid .home-landing-card {
+  display: flex;
+  min-block-size: 5.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, #f6d6b2 40%, var(--color-surface));
+}
+
+.home-landings--goal_grid li:nth-child(6n + 2) .home-landing-card {
+  background: color-mix(in srgb, #bedfc4 44%, var(--color-surface));
+}
+
+.home-landings--goal_grid li:nth-child(6n + 3) .home-landing-card {
+  background: color-mix(in srgb, #f5d5da 34%, var(--color-surface));
+}
+
+.home-landings--goal_grid li:nth-child(6n + 4) .home-landing-card {
+  background: color-mix(in srgb, #c1e2e5 44%, var(--color-surface));
+}
+
+.home-landings--goal_grid li:nth-child(6n + 5) .home-landing-card {
+  background: color-mix(in srgb, #bce5d2 44%, var(--color-surface));
+}
+
+.home-landings--goal_grid li:nth-child(6n + 6) .home-landing-card {
+  background: color-mix(in srgb, #dcd0f8 44%, var(--color-surface));
+}
+
+.home-landings--goal_grid .home-landing-card picture {
+  display: grid;
+  flex: 0 0 3.5rem;
+  place-items: center;
+}
+
+.home-landings--goal_grid .home-landing-card img {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  min-block-size: 0;
+  max-block-size: none;
+  object-fit: contain;
+}
+
+.home-landings--goal_grid .home-landing-card:has(img)::after,
+.home-landings--circle_rail .home-landing-card:has(img)::after {
+  content: none;
+}
+
+.home-landings--goal_grid .home-landing-card > span,
+.home-landings--goal_grid .home-landing-card:has(img) > span {
+  position: static;
+  flex: 1 1 auto;
+  align-self: center;
+  min-inline-size: 0;
+  padding: 0;
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.home-landings--goal_grid .home-landing-card b {
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+.home-landings--circle_rail .home-landing-grid {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-block: var(--space-2);
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: none;
+}
+
+.home-landings--circle_rail .home-landing-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.home-landings--circle_rail .home-landing-grid > li {
+  flex: 0 0 8.8rem;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+.home-landings--circle_rail .home-landing-card {
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: visible;
+  padding: var(--space-2);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-landings--circle_rail .home-landing-card picture {
+  display: grid;
+  inline-size: 6.6rem;
+  block-size: 6.6rem;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-brand) 9%, var(--color-surface));
+}
+
+.home-landings--circle_rail li:nth-child(even) .home-landing-card picture {
+  background: color-mix(in srgb, #cebbeb 34%, var(--color-surface));
+}
+
+.home-landings--circle_rail .home-landing-card img {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  max-block-size: none;
+  padding: var(--space-2);
+  object-fit: contain;
+}
+
+.home-landings--circle_rail .home-landing-card > span,
+.home-landings--circle_rail .home-landing-card:has(img) > span {
+  position: static;
+  align-self: stretch;
+  padding: 0;
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.home-landings--circle_rail .home-landing-card b {
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+
+.home-landings--circle_rail .home-landing-card:hover {
+  box-shadow: none;
+}
+
+.home-landings .home-landing-card:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@media (min-width: 64rem) {
+  .home-landings--goal_grid .home-landing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .home__category-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

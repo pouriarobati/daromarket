@@ -44877,13 +44877,16 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/(?!/)",
+                "pattern": "^(/|https://)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -44896,7 +44899,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -44930,9 +44939,16 @@
               "4:1",
               "5:1"
             ]
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
-        "required": ["adminName", "targetMode", "ratio"]
+        "required": [
+          "adminName",
+          "targetMode",
+          "ratio"
+        ]
       },
       "MerchandisingBannerPatch": {
         "type": "object",
@@ -44973,13 +44989,16 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/(?!/)",
+                "pattern": "^(/|https://)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -44992,7 +45011,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -45026,6 +45051,9 @@
               "4:1",
               "5:1"
             ]
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
         "required": [],
@@ -45078,13 +45106,16 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": ["link", "dynamic"]
+            "enum": [
+              "link",
+              "dynamic"
+            ]
           },
           "targetPath": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^/(?!/)",
+                "pattern": "^(/|https://)",
                 "minLength": 1,
                 "maxLength": 2000
               },
@@ -45097,7 +45128,13 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
+                "enum": [
+                  "product_collection",
+                  "brand",
+                  "category",
+                  "subcategory",
+                  "product"
+                ]
               },
               {
                 "type": "null"
@@ -45134,7 +45171,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -45143,6 +45184,9 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -45159,7 +45203,8 @@
           "ratio",
           "status",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "openInNewTab"
         ]
       },
       "MerchandisingBannerAdminPage": {
@@ -45225,9 +45270,70 @@
               "$ref": "#/components/schemas/MerchandisingLandingItemWrite"
             },
             "maxItems": 50
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "goal_grid",
+              "circle_rail"
+            ]
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
           }
         },
-        "required": ["adminName", "items"]
+        "required": [
+          "adminName",
+          "items"
+        ]
       },
       "MerchandisingLandingPatch": {
         "type": "object",
@@ -45256,6 +45362,64 @@
               "$ref": "#/components/schemas/MerchandisingLandingItemWrite"
             },
             "maxItems": 50
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "goal_grid",
+              "circle_rail"
+            ]
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
           }
         },
         "required": [],
@@ -45299,7 +45463,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["draft", "active", "archived"]
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -45308,6 +45476,64 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "displayStyle": {
+            "type": "string",
+            "enum": [
+              "default",
+              "goal_grid",
+              "circle_rail"
+            ]
+          },
+          "backgroundType": {
+            "type": "string",
+            "enum": [
+              "none",
+              "solid",
+              "linear_gradient",
+              "radial_gradient"
+            ]
+          },
+          "backgroundColor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradientAngle": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 360
           }
         },
         "required": [
@@ -45318,7 +45544,13 @@
           "items",
           "status",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "displayStyle",
+          "backgroundType",
+          "backgroundColor",
+          "gradientFrom",
+          "gradientTo",
+          "gradientAngle"
         ]
       },
       "MerchandisingLandingAdminPage": {
@@ -45849,9 +46081,18 @@
           },
           "media": {
             "$ref": "#/components/schemas/MediaView"
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
-        "required": ["id", "title", "targetPath", "ratio", "media"]
+        "required": [
+          "id",
+          "title",
+          "targetPath",
+          "ratio",
+          "media"
+        ]
       },
       "HomeLandingView": {
         "type": "object",
@@ -45880,7 +46121,7 @@
           },
           "targetPath": {
             "type": "string",
-            "pattern": "^/(?!/)",
+            "pattern": "^(/|https://)",
             "minLength": 1,
             "maxLength": 2000
           },
@@ -45893,9 +46134,18 @@
                 "type": "null"
               }
             ]
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
-        "required": ["id", "title", "subtitle", "targetPath", "media"]
+        "required": [
+          "id",
+          "title",
+          "subtitle",
+          "targetPath",
+          "media"
+        ]
       },
       "HomeBrandView": {
         "type": "object",
@@ -46052,14 +46302,31 @@
             "maxItems": 30
           },
           "collectionPath": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 2000,
             "description": "Exact active collection destination, preserving curated membership and order."
           },
           "displayStyle": {
             "type": "string",
-            "enum": ["default", "circle_rail", "goal_grid"],
+            "enum": [
+              "default",
+              "circle_rail",
+              "goal_grid"
+            ],
             "description": "Presentation of brand/category navigation. Default preserves existing layout."
+          },
+          "landingVisual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductCollectionVisual"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -51683,11 +51950,23 @@
         "properties": {
           "targetType": {
             "type": "string",
-            "enum": ["brand", "category", "product_collection"]
+            "enum": [
+              "brand",
+              "category",
+              "product_collection",
+              "external"
+            ]
           },
           "targetId": {
-            "type": "string",
-            "format": "uuid"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "anyOf": [
@@ -51704,9 +51983,28 @@
           "mediaAssetId": {
             "type": "string",
             "format": "uuid"
+          },
+          "targetUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
-        "required": ["targetType", "targetId", "mediaAssetId"]
+        "required": [
+          "targetType",
+          "targetId",
+          "mediaAssetId"
+        ]
       },
       "MerchandisingLandingItemAdmin": {
         "type": "object",
@@ -51718,11 +52016,23 @@
           },
           "targetType": {
             "type": "string",
-            "enum": ["brand", "category", "product_collection"]
+            "enum": [
+              "brand",
+              "category",
+              "product_collection",
+              "external"
+            ]
           },
           "targetId": {
-            "type": "string",
-            "format": "uuid"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "anyOf": [
@@ -51743,9 +52053,33 @@
           "position": {
             "type": "integer",
             "minimum": 0
+          },
+          "targetUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openInNewTab": {
+            "type": "boolean"
           }
         },
-        "required": ["id", "targetType", "targetId", "title", "mediaAssetId", "position"]
+        "required": [
+          "id",
+          "targetType",
+          "targetId",
+          "title",
+          "mediaAssetId",
+          "position",
+          "targetUrl",
+          "openInNewTab"
+        ]
       },
       "ProductCollectionVisual": {
         "type": "object",

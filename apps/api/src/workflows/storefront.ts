@@ -464,6 +464,7 @@ async function homeBannerItems(
         id: banner.id,
         title: banner.title,
         targetPath,
+        openInNewTab: banner.openInNewTab,
         ratio: banner.ratio,
         media: { ...view, alt: banner.altText },
       },
@@ -476,7 +477,11 @@ async function homeLandingItems(
   ids: string[],
   limit: number,
   config: SecurityConfig,
-): Promise<Schemas['HomeLandingView'][]> {
+): Promise<{
+  items: Schemas['HomeLandingView'][];
+  visual: Schemas['ProductCollectionVisual'] | null;
+  displayStyle: 'default' | 'goal_grid' | 'circle_rail';
+}> {
   const byId = await merchandising.getLandings(tx, ids);
   const rows = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const candidates = rows
@@ -490,16 +495,18 @@ async function homeLandingItems(
   );
   const targetPaths = await homeDynamicTargetPaths(
     tx,
-    candidates.map(({ item }) => ({
-      key: item.id,
-      targetType: item.targetType,
-      targetId: item.targetId,
-    })),
+    candidates
+      .filter(({ item }) => item.targetType !== 'external')
+      .map(({ item }) => ({
+        key: item.id,
+        targetType: item.targetType as HomeDynamicTarget['targetType'],
+        targetId: item.targetId!,
+      })),
   );
   const result: Schemas['HomeLandingView'][] = [];
   for (const { row, item } of candidates) {
     const media = views.get(item.mediaAssetId);
-    const targetPath = targetPaths.get(item.id);
+    const targetPath = item.targetType === 'external' ? item.targetUrl : targetPaths.get(item.id);
     if (!media || !targetPath) continue;
     const title = item.title ?? row.displayName ?? row.adminName;
     result.push({
@@ -507,10 +514,22 @@ async function homeLandingItems(
       title,
       subtitle: null,
       targetPath,
+      openInNewTab: item.openInNewTab,
       media: { ...media, alt: title },
     });
   }
-  return result;
+  const visualSource = rows.find((row) => row.status === 'active');
+  const visual: Schemas['ProductCollectionVisual'] | null = visualSource
+    ? {
+        backgroundType: visualSource.backgroundType,
+        backgroundColor: visualSource.backgroundColor,
+        gradientFrom: visualSource.gradientFrom,
+        gradientTo: visualSource.gradientTo,
+        gradientAngle: visualSource.gradientAngle,
+        leadMedia: null,
+      }
+    : null;
+  return { items: result, visual, displayStyle: visualSource?.displayStyle ?? 'default' };
 }
 
 export async function homePage(
@@ -621,7 +640,10 @@ export async function homePage(
     } else if (section.sectionType === 'mega_banner' || section.sectionType === 'banner') {
       base.banners = await homeBannerItems(tx, section.bannerIds.slice(0, maxItems), config);
     } else if (section.sectionType === 'landing_row') {
-      base.landings = await homeLandingItems(tx, section.landingIds, maxItems, config);
+      const landing = await homeLandingItems(tx, section.landingIds, maxItems, config);
+      base.landings = landing.items;
+      base.landingVisual = landing.visual;
+      base.displayStyle = landing.displayStyle;
     } else if (section.sectionType === 'brand_row') {
       base.brands = await homeBrandItems(
         tx,

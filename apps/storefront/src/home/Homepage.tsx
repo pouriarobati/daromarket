@@ -7,6 +7,20 @@ import { ArticleCard } from '../content/ArticleCard.tsx';
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
 type HomeSection = S['HomeSectionView'];
+function externalLinkAttributes(path: string, openInNewTab?: boolean) {
+  return path.startsWith('https://') && openInNewTab
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : {};
+}
+function visualBackground(visual: S['ProductCollectionVisual'] | null | undefined) {
+  if (visual?.backgroundType === 'solid') return visual.backgroundColor ?? undefined;
+  if (!visual?.gradientFrom || !visual.gradientTo) return undefined;
+  if (visual.backgroundType === 'linear_gradient')
+    return `linear-gradient(${visual.gradientAngle}deg, ${visual.gradientFrom}, ${visual.gradientTo})`;
+  if (visual.backgroundType === 'radial_gradient')
+    return `radial-gradient(circle, ${visual.gradientFrom}, ${visual.gradientTo})`;
+  return undefined;
+}
 function sourceArtwork(media: S['MediaView']): S['MediaView'] {
   const originals = media.derivatives.filter((item) => item.profile.startsWith('home-wide-'));
   return originals.length ? { ...media, derivatives: originals } : media;
@@ -52,6 +66,7 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
       <a
         className={ratioClass}
         href={banner.targetPath}
+        {...externalLinkAttributes(banner.targetPath, banner.openInNewTab)}
         aria-label={banner.title || banner.media.alt || 'مشاهده پیشنهاد'}
         key={banner.id}
         data-analytics-impression="promotion_impression"
@@ -108,14 +123,7 @@ function ProductCollectionSection({
 }) {
   if (!section.products.length) return null;
   const visual = section.collectionVisual;
-  const background =
-    visual?.backgroundType === 'solid'
-      ? (visual.backgroundColor ?? undefined)
-      : visual?.backgroundType === 'linear_gradient' && visual.gradientFrom && visual.gradientTo
-        ? `linear-gradient(${visual.gradientAngle}deg, ${visual.gradientFrom}, ${visual.gradientTo})`
-        : visual?.backgroundType === 'radial_gradient' && visual.gradientFrom && visual.gradientTo
-          ? `radial-gradient(circle, ${visual.gradientFrom}, ${visual.gradientTo})`
-          : undefined;
+  const background = visualBackground(visual);
 
   return (
     <section
@@ -167,14 +175,28 @@ function ProductCollectionSection({
 
 function LandingSection({ section }: { section: HomeSection }) {
   if (!section.landings.length) return null;
+  const background = visualBackground(section.landingVisual);
   return (
-    <section className="home-section home-landings" data-section-type={section.sectionType}>
+    <section
+      className={'home-section home-landings home-landings--' + (section.displayStyle ?? 'default')}
+      data-section-type={section.sectionType}
+      style={background ? { background } : undefined}
+    >
       <SectionHeading section={section} />
       <ul className="home-landing-grid" role="list">
-        {section.landings.map((landing) => {
+        {section.landings.map((landing, index) => {
           return (
             <li key={landing.id}>
-              <a className="home-landing-card" href={landing.targetPath}>
+              <a
+                className="home-landing-card"
+                href={landing.targetPath}
+                {...externalLinkAttributes(landing.targetPath, landing.openInNewTab)}
+                data-analytics-impression="landing_item_impression"
+                data-analytics-click="landing_item_click"
+                data-analytics-resource-id={landing.id}
+                data-analytics-position={index}
+                data-analytics-context="homepage"
+              >
                 {landing.media && (
                   <ResponsiveMedia media={landing.media} sizes="(min-width: 64rem) 22vw, 50vw" />
                 )}

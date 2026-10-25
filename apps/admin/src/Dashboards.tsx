@@ -645,7 +645,7 @@ export function MarketingDashboard() {
           <Link className="capability-card capability-card--ready" to="/merchandising/landings">
             <span>Content</span>
             <b>مدیریت لندینگ‌ها</b>
-            <small>Landing Row و مسیرهای Discovery</small>
+            <small>Landing Section و مسیرهای Discovery</small>
             <em>فعال</em>
           </Link>
         </div>

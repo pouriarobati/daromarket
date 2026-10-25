@@ -31,7 +31,7 @@ const sectionLabels: Record<SectionType, string> = {
   banner: 'بنر',
   banner_list: 'بنر لیست',
   product_collection: 'پروداکت کالکشن',
-  landing_row: 'لندینگ رو',
+  landing_row: 'لندینگ سکشن',
   category_row: 'ردیف کتگوری',
   brand_row: 'ردیف برند',
   readings: 'خواندنی‌ها',
@@ -87,7 +87,7 @@ function MultiSelect({
 
 type Resources = {
   collections: S['ProductCollectionAdmin'][];
-  banners: S['MerchandisingBannerAdmin'][];
+  banners: S['MerchandisingBannerListItem'][];
   bannerLists: S['MerchandisingBannerListAdmin'][];
   landings: S['MerchandisingLandingListItem'][];
   brands: S['BrandAdmin'][];
@@ -222,22 +222,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const compositionExcess = homepageCompositionExcess(compositionUsage);
   const publicationWarnings = homepagePublicationWarnings(sections);
   const hasActiveSections = sections.some((section) => section.enabled);
-  const compositionExcessLabel = compositionExcess
-    ? {
-        enabledSections: 'تعداد سکشن',
-        productCards: 'کارت محصول',
-        mediaItems: 'آیتم تصویری',
-        navigationItems: 'آیتم کتگوری/برند',
-      }[compositionExcess.budget]
-    : null;
-
   return (
     <>
       <div className="page-header">
         <div>
           <p className="breadcrumb">مدیریت صفحه اصلی / چیدمان</p>
-          <h1>تمپلیت هوم‌پیج</h1>
-          <p>سکشن اضافه کنید، ترتیب آن‌ها را جابه‌جا کنید و در پایان چیدمان را منتشر کنید.</p>
+          <h1>مدیریت صفحه اصلی</h1>
+          <p>سکشن‌ها را اضافه، جابه‌جا و فعال یا غیرفعال کنید و محتوای هرکدام را انتخاب کنید.</p>
           <div className="status-row">
             <StatusBadge status={'draft-' + template.draftRevisionNumber} />
             <span className="status-badge status-badge--published">
@@ -258,47 +249,15 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
 
       {message && <p role="status">{message}</p>}
 
-      <details className="home-template-budget">
-        <summary>
-          بررسی محدودیت‌های چیدمان
-          {compositionExcess && <strong role="alert"> — محدودیت انتشار رعایت نشده است</strong>}
-        </summary>
-        <div className="status-row" aria-label="بودجه انتشار هوم‌پیج">
-          <span className="status-badge">
-            سکشن {compositionUsage.enabledSections}/{HOMEPAGE_COMPOSITION_POLICY.maxEnabledSections}
-          </span>
-          <span className="status-badge">
-            کارت محصول {compositionUsage.productCards}/{HOMEPAGE_COMPOSITION_POLICY.maxProductCards}
-          </span>
-          <span className="status-badge">
-            آیتم تصویری {compositionUsage.mediaItems}/{HOMEPAGE_COMPOSITION_POLICY.maxMediaItems}
-          </span>
-          <span className="status-badge">
-            کتگوری/برند {compositionUsage.navigationItems}/
-            {HOMEPAGE_COMPOSITION_POLICY.maxNavigationItems}
-          </span>
-          {compositionExcess && (
-            <span className="status-badge status-badge--draft" role="alert">
-              بودجه {compositionExcessLabel} بیش از حد مجاز است ({compositionExcess.requested}/
-              {compositionExcess.maximum})
-            </span>
-          )}
-        </div>
-      </details>
-
       {publicationWarnings.length > 0 && (
-        <section className="panel-card" aria-labelledby="home-publication-warnings">
-          <h2 id="home-publication-warnings">بررسی چیدمان پیش از انتشار</h2>
-          <p>
-            هشدارهای زیر فقط بر اساس پیکربندی فعلی هستند. صحت و موجودی منابع در پیش‌نمایش و هنگام
-            انتشار توسط API بررسی می‌شود.
-          </p>
+        <details className="panel-card">
+          <summary>نکات قابل بررسی پیش از انتشار ({publicationWarnings.length})</summary>
           <ul>
             {publicationWarnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
 
       <details className="panel-card template-publishing-tools">
@@ -624,6 +583,15 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                       : null}
                 </small>
               </div>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={section.enabled}
+                  disabled={!canEdit}
+                  onChange={(event) => patch(index, { enabled: event.target.checked })}
+                />
+                نمایش در صفحه اصلی
+              </label>
               {canEdit && (
                 <div className="template-section-card__actions">
                   <button
@@ -677,7 +645,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
             </header>
 
             <details className="template-section-card__editor">
-              <summary>ویرایش محتوا و تنظیمات</summary>
+              <summary>ویرایش محتوای سکشن</summary>
               <div className="template-section-card__body">
                 <div className="form-grid">
                   <label>
@@ -687,58 +655,6 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                       disabled={!canEdit}
                       onChange={(event) => patch(index, { title: event.target.value || null })}
                     />
-                  </label>
-                  {['category_row', 'brand_row'].includes(section.sectionType) && (
-                    <label>
-                      شیوه نمایش
-                      <select
-                        value={section.displayStyle ?? 'default'}
-                        disabled={!canEdit}
-                        onChange={(event) =>
-                          patch(index, {
-                            displayStyle: event.target.value as NonNullable<
-                              S['HomeSectionWrite']['displayStyle']
-                            >,
-                          })
-                        }
-                      >
-                        <option value="default">کارت‌های معمولی</option>
-                        <option value="circle_rail">ردیف دایره‌ای با اسکرول</option>
-                        <option value="goal_grid">طبق هدفت خرید کن — شبکه دو ستونه</option>
-                      </select>
-                    </label>
-                  )}
-                  <label>
-                    حداکثر آیتم
-                    <input
-                      type="number"
-                      min={1}
-                      max={HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
-                      placeholder={String(
-                        HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems,
-                      )}
-                      value={section.maxItems ?? ''}
-                      disabled={!canEdit}
-                      onChange={(event) =>
-                        patch(index, {
-                          maxItems: event.target.value ? Number(event.target.value) : null,
-                        })
-                      }
-                    />
-                    <small>
-                      پیش‌فرض{' '}
-                      {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].defaultItems}،
-                      حداکثر {HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems}
-                    </small>
-                  </label>
-                  <label className="checkbox-row">
-                    <input
-                      type="checkbox"
-                      checked={section.enabled}
-                      disabled={!canEdit}
-                      onChange={(event) => patch(index, { enabled: event.target.checked })}
-                    />
-                    فعال
                   </label>
                 </div>
 
@@ -884,81 +800,30 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 )}
 
                 {section.sectionType === 'landing_row' && (
-                  <div className="source-picker">
-                    <label>
-                      افزودن لندینگ
-                      <select
-                        disabled={!canEdit}
-                        value=""
-                        onChange={(event) => {
-                          const landingId = event.target.value;
-                          if (landingId && !section.landingIds.includes(landingId))
-                            patch(index, { landingIds: [...section.landingIds, landingId] });
-                        }}
-                      >
-                        <option value="">انتخاب کنید</option>
-                        {activeLandings
-                          .filter((landing) => !section.landingIds.includes(landing.id))
-                          .map((landing) => (
-                            <option key={landing.id} value={landing.id}>
-                              {landing.adminName}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                    <div className="selection-list">
-                      {section.landingIds.map((landingId, landingIndex) => {
-                        const landing = activeLandings.find((item) => item.id === landingId);
-                        return (
-                          <div className="selection-list__item" key={landingId}>
-                            <span>{landing?.adminName ?? landingId}</span>
-                            <div>
-                              <button
-                                type="button"
-                                aria-label={`انتقال «${landing?.adminName ?? landingId}» به بالا`}
-                                disabled={!canEdit || landingIndex === 0}
-                                onClick={() =>
-                                  patch(index, {
-                                    landingIds: move(section.landingIds, landingIndex, -1),
-                                  })
-                                }
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`انتقال «${landing?.adminName ?? landingId}» به پایین`}
-                                disabled={
-                                  !canEdit || landingIndex === section.landingIds.length - 1
-                                }
-                                onClick={() =>
-                                  patch(index, {
-                                    landingIds: move(section.landingIds, landingIndex, 1),
-                                  })
-                                }
-                              >
-                                ↓
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`حذف «${landing?.adminName ?? landingId}»`}
-                                disabled={!canEdit}
-                                onClick={() =>
-                                  patch(index, {
-                                    landingIds: section.landingIds.filter(
-                                      (value) => value !== landingId,
-                                    ),
-                                  })
-                                }
-                              >
-                                حذف
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <label>
+                    لندینگ سکشن
+                    <select
+                      disabled={!canEdit}
+                      value={section.landingIds[0] ?? ''}
+                      onChange={(event) =>
+                        patch(index, { landingIds: event.target.value ? [event.target.value] : [] })
+                      }
+                    >
+                      <option value="">انتخاب کنید</option>
+                      {activeLandings.map((landing) => (
+                        <option key={landing.id} value={landing.id}>
+                          {landing.adminName}
+                        </option>
+                      ))}
+                    </select>
+                    {section.landingIds.length > 1 && (
+                      <small>
+                        این سکشن از قبل چند لندینگ دارد؛ تا زمانی که مقصد جدیدی انتخاب نکنید، همه
+                        آن‌ها حفظ می‌شوند.
+                      </small>
+                    )}
+                    <small>برای هر لندینگ با پس‌زمینه مستقل، یک سکشن جداگانه اضافه کنید.</small>
+                  </label>
                 )}
 
                 {section.sectionType === 'brand_row' && (
@@ -1090,11 +955,11 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
       </div>
 
       <div className="sticky-actions">
-        {canEdit && (
+        {canEdit && dirty && (
           <button
             type="button"
             className="button"
-            disabled={busy || !dirty}
+            disabled={busy}
             onClick={() => {
               setBusy(true);
               setMessage('');
@@ -1104,10 +969,10 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 .finally(() => setBusy(false));
             }}
           >
-            بازگرداندن پیش‌نویس ذخیره‌شده
+            لغو تغییرات
           </button>
         )}
-        {canEdit && (
+        {canEdit && !canPublish && (
           <button
             type="button"
             className="button button--primary"
@@ -1118,62 +983,65 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
               void api
                 .call('admin.homeTemplate.updateDraft', {
                   version: template.version,
-                  body: {
-                    sections,
-                    reason: 'Homepage draft composition changed',
-                  },
+                  body: { sections, reason: 'Homepage composition changed' },
                 })
                 .then((updated) => {
                   setTemplate(updated);
                   setSections(writableSections(updated));
                   setDirty(false);
-                  setMessage('پیش‌نویس ذخیره شد.');
+                  setMessage('چیدمان به‌عنوان پیش‌نویس ذخیره شد.');
                 })
                 .catch((error) => setMessage(errorMessage(error)))
                 .finally(() => setBusy(false));
             }}
           >
-            ذخیره پیش‌نویس
+            ذخیره چیدمان
           </button>
         )}
-
         {canPublish && (
           <button
             type="button"
-            className="button"
-            disabled={
-              busy || dirty || !hasActiveSections || publicationLocked || Boolean(compositionExcess)
-            }
+            className="button button--primary"
+            disabled={busy || !hasActiveSections || publicationLocked || Boolean(compositionExcess)}
             title={
-              dirty
-                ? 'ابتدا پیش‌نویس را ذخیره کنید.'
+              compositionExcess
+                ? 'تعداد سکشن‌ها یا آیتم‌ها از محدودیت انتشار سیستم بیشتر است.'
                 : !hasActiveSections
-                  ? 'حداقل یک سکشن فعال برای صفحه اصلی لازم است.'
-                  : compositionExcess
-                    ? 'بودجه انتشار هوم‌پیج بیش از حد مجاز است.'
-                    : publicationLocked
-                      ? 'ابتدا انتشار زمان‌بندی‌شده را لغو کنید.'
-                      : undefined
+                  ? 'ابتدا یک سکشن را فعال کنید.'
+                  : publicationLocked
+                    ? 'برای ویرایش، زمان‌بندی قبلی را لغو کنید.'
+                    : undefined
             }
             onClick={() => {
+              if (!window.confirm('چیدمان فعلی صفحه اصلی ذخیره و در سایت منتشر شود؟')) return;
               setBusy(true);
               setMessage('');
-              void api
-                .call('admin.homeTemplate.publish', {
-                  version: template.version,
-                  body: { reason: 'Homepage template approved for publication' },
-                })
-                .then((updated) => {
+              void (async () => {
+                let updated = template;
+                if (dirty) {
+                  if (!canEdit) throw new Error('دسترسی ذخیره تغییرات وجود ندارد.');
+                  updated = await api.call('admin.homeTemplate.updateDraft', {
+                    version: template.version,
+                    body: { sections, reason: 'Homepage composition changed' },
+                  });
                   setTemplate(updated);
                   setSections(writableSections(updated));
                   setDirty(false);
-                  setMessage('نسخه جدید صفحه اصلی منتشر شد و پیش‌نویس بعدی ساخته شد.');
-                })
+                }
+                const published = await api.call('admin.homeTemplate.publish', {
+                  version: updated.version,
+                  body: { reason: 'Homepage composition approved' },
+                });
+                setTemplate(published);
+                setSections(writableSections(published));
+                setDirty(false);
+                setMessage('چیدمان جدید صفحه اصلی با موفقیت منتشر شد.');
+              })()
                 .catch((error) => setMessage(errorMessage(error)))
                 .finally(() => setBusy(false));
             }}
           >
-            انتشار چیدمان
+            {dirty ? 'ذخیره و اعمال روی سایت' : 'انتشار چیدمان فعلی'}
           </button>
         )}
       </div>

@@ -50,6 +50,7 @@ interface BannerRow {
   alt_text: string;
   target_mode: 'link' | 'dynamic';
   target_path: string | null;
+  open_in_new_tab: boolean;
   dynamic_target_type:
     'product_collection' | 'brand' | 'category' | 'subcategory' | 'product' | null;
   dynamic_target_id: string | null;
@@ -74,6 +75,12 @@ interface LandingRow {
   version: string;
   admin_name: string;
   display_name: string | null;
+  display_style: Schemas['MerchandisingLandingAdmin']['displayStyle'];
+  background_type: Schemas['MerchandisingLandingAdmin']['backgroundType'];
+  background_color: string | null;
+  gradient_from: string | null;
+  gradient_to: string | null;
+  gradient_angle: number;
   status: ContentStatus;
   created_at: Date;
   updated_at: Date;
@@ -865,7 +872,7 @@ async function bannerRow(tx: TransactionContext, id: string, lock = false): Prom
   return requiredRow(
     (
       await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
-        target_mode,target_path,dynamic_target_type,dynamic_target_id,ratio,status,created_at,updated_at
+        target_mode,target_path,dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,status,created_at,updated_at
         from merchandising_banner where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
     ).rows[0],
   );
@@ -881,6 +888,7 @@ function bannerAdmin(row: BannerRow): Schemas['MerchandisingBannerAdmin'] {
     altText: row.alt_text,
     targetMode: row.target_mode,
     targetPath: row.target_path,
+    openInNewTab: row.open_in_new_tab,
     dynamicTargetType: row.dynamic_target_type,
     dynamicTargetId: row.dynamic_target_id,
     ratio: row.ratio,
@@ -905,10 +913,35 @@ export async function getBanners(
   if (!unique.length) return new Map();
   const rows = (
     await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
-      target_mode,target_path,dynamic_target_type,dynamic_target_id,ratio,status,created_at,updated_at
+      target_mode,target_path,dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,status,created_at,updated_at
       from merchandising_banner where id in (${sql.join(unique)})`.execute(tx)
   ).rows;
   return new Map(rows.map((row) => [row.id, bannerAdmin(row)]));
+}
+
+export function validateExternalTargetUrl(targetUrl: string): void {
+  if (
+    targetUrl.length > 2000 ||
+    targetUrl.includes('\\') ||
+    /\s/.test(targetUrl) ||
+    /[\u0000-\u001f\u007f]/.test(targetUrl)
+  )
+    throw new DomainError('ValidationError', { reasonCode: 'ExternalUrlInvalid' });
+  let url: URL;
+  try {
+    url = new URL(targetUrl);
+  } catch {
+    throw new DomainError('ValidationError', { reasonCode: 'ExternalUrlInvalid' });
+  }
+  if (
+    url.protocol !== 'https:' ||
+    !url.hostname ||
+    url.username ||
+    url.password ||
+    url.hostname === 'localhost' ||
+    url.hostname.endsWith('.localhost')
+  )
+    throw new DomainError('ValidationError', { reasonCode: 'ExternalUrlInvalid' });
 }
 
 export function validateInternalTargetPath(targetPath: string): void {
@@ -935,7 +968,10 @@ async function validateBannerTarget(
     if (targetType || targetId) throw new DomainError('ValidationError');
     // Some social and editorial visuals intentionally have no click destination.
     // An omitted target must never silently navigate to the homepage.
-    if (targetPath) validateInternalTargetPath(targetPath);
+    if (targetPath) {
+      if (targetPath.startsWith('/')) validateInternalTargetPath(targetPath);
+      else validateExternalTargetUrl(targetPath);
+    }
     return;
   }
   if (targetMode !== 'dynamic' || !targetType || !targetId || targetPath)
@@ -987,14 +1023,15 @@ export async function createBanner(
     input.targetMode === 'dynamic' ? (input.dynamicTargetType ?? null) : null;
   const dynamicTargetId = input.targetMode === 'dynamic' ? (input.dynamicTargetId ?? null) : null;
   await validateBannerTarget(tx, input.targetMode, targetPath, dynamicTargetType, dynamicTargetId);
+  const openInNewTab = Boolean(targetPath?.startsWith('https://')) && (input.openInNewTab ?? true);
   const id = randomUUID();
   await sql`insert into merchandising_banner(
     id,admin_name,title,media_asset_id,alt_text,target_mode,target_path,
-    dynamic_target_type,dynamic_target_id,ratio,created_by,updated_by
+    dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,created_by,updated_by
   ) values(
     ${id},${input.adminName.trim()},${input.title?.trim() || null},${input.mediaAssetId ?? null},
     ${input.altText ?? ''},${input.targetMode},${targetPath},
-    ${dynamicTargetType},${dynamicTargetId},${input.ratio},${actor.principalId},${actor.principalId}
+    ${dynamicTargetType},${dynamicTargetId},${openInNewTab},${input.ratio},${actor.principalId},${actor.principalId}
   )`.execute(tx);
   await replaceMediaHold(tx, 'merchandising_banner', id, null, input.mediaAssetId ?? null);
   await audit(tx, actor, 'merchandising.banner.create', 'MerchandisingBanner', id, ['content']);
@@ -1038,6 +1075,9 @@ export async function updateBanner(
         : input.dynamicTargetId
       : null;
   await validateBannerTarget(tx, targetMode, targetPath, dynamicTargetType, dynamicTargetId);
+  const openInNewTab =
+    Boolean(targetPath?.startsWith('https://')) &&
+    (input.openInNewTab ?? (before.target_path === targetPath ? before.open_in_new_tab : true));
   if (before.status === 'active') {
     if (!nextMedia) throw new DomainError('Conflict', { reasonCode: 'BannerMediaRequired' });
     if (!(await mediaReady(tx, nextMedia))) throw new DomainError('MediaNotReady');
@@ -1051,6 +1091,7 @@ export async function updateBanner(
     target_path=${targetPath},
     dynamic_target_type=${dynamicTargetType},
     dynamic_target_id=${dynamicTargetId},
+    open_in_new_tab=${openInNewTab},
     ratio=${input.ratio ?? before.ratio},
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
@@ -1276,7 +1317,7 @@ export async function bannerListIds(
 async function landingRow(tx: TransactionContext, id: string, lock = false): Promise<LandingRow> {
   return requiredRow(
     (
-      await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
+      await sql<LandingRow>`select id,version::text,admin_name,display_name,display_style,background_type,background_color,gradient_from,gradient_to,gradient_angle,status,created_at,updated_at
     from merchandising_landing where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
     ).rows[0],
   );
@@ -1289,19 +1330,23 @@ async function landingItems(
   const rows = (
     await sql<{
       id: string;
-      target_type: 'brand' | 'category' | 'product_collection';
-      target_id: string;
+      target_type: 'brand' | 'category' | 'product_collection' | 'external';
+      target_id: string | null;
+      target_url: string | null;
+      open_in_new_tab: boolean;
       title: string | null;
       media_asset_id: string;
       position: number;
     }>`
-    select id,target_type,target_id,title,media_asset_id,position from merchandising_landing_item
+    select id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position from merchandising_landing_item
     where landing_id=${landingId} order by position,id`.execute(tx)
   ).rows;
   return rows.map((r) => ({
     id: r.id,
     targetType: r.target_type,
     targetId: r.target_id,
+    targetUrl: r.target_url,
+    openInNewTab: r.open_in_new_tab,
     title: r.title,
     mediaAssetId: r.media_asset_id,
     position: r.position,
@@ -1315,7 +1360,15 @@ async function validateLandingItems(
   if (!items.length)
     throw new DomainError('ValidationError', { reasonCode: 'LandingItemsRequired' });
   for (const item of items) {
-    await validateBannerTarget(tx, 'dynamic', null, item.targetType, item.targetId);
+    if (item.targetType === 'external') {
+      if (item.targetId || !item.targetUrl)
+        throw new DomainError('ValidationError', { reasonCode: 'ExternalUrlRequired' });
+      validateExternalTargetUrl(item.targetUrl);
+    } else {
+      if (!item.targetId || item.targetUrl)
+        throw new DomainError('ValidationError', { reasonCode: 'LandingTargetRequired' });
+      await validateBannerTarget(tx, 'dynamic', null, item.targetType, item.targetId);
+    }
     if (!(await mediaReady(tx, item.mediaAssetId))) throw new DomainError('MediaNotReady');
   }
 }
@@ -1331,8 +1384,8 @@ async function replaceLandingItems(
   await sql`delete from merchandising_landing_item where landing_id=${landingId}`.execute(tx);
   for (const [position, item] of items.entries()) {
     const itemId = randomUUID();
-    await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,title,media_asset_id,position)
-      values(${itemId},${landingId},${item.targetType},${item.targetId},${item.title?.trim() || null},${item.mediaAssetId},${position})`.execute(
+    await sql`insert into merchandising_landing_item(id,landing_id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position)
+      values(${itemId},${landingId},${item.targetType},${item.targetId ?? null},${item.targetUrl ?? null},${item.targetType === 'external' && (item.openInNewTab ?? true)},${item.title?.trim() || null},${item.mediaAssetId},${position})`.execute(
       tx,
     );
     await replaceMediaHold(tx, 'merchandising_landing_item', itemId, null, item.mediaAssetId);
@@ -1349,6 +1402,12 @@ export async function getLanding(
     version: row.version,
     adminName: row.admin_name,
     displayName: row.display_name,
+    displayStyle: row.display_style,
+    backgroundType: row.background_type,
+    backgroundColor: row.background_color,
+    gradientFrom: row.gradient_from,
+    gradientTo: row.gradient_to,
+    gradientAngle: row.gradient_angle,
     items: await landingItems(tx, id),
     status: row.status,
     createdAt: row.created_at.toISOString(),
@@ -1363,19 +1422,21 @@ export async function getLandings(
   const unique = [...new Set(ids)];
   if (!unique.length) return new Map();
   const rows = (
-    await sql<LandingRow>`select id,version::text,admin_name,display_name,status,created_at,updated_at
+    await sql<LandingRow>`select id,version::text,admin_name,display_name,display_style,background_type,background_color,gradient_from,gradient_to,gradient_angle,status,created_at,updated_at
       from merchandising_landing where id in (${sql.join(unique)})`.execute(tx)
   ).rows;
   const itemRows = (
     await sql<{
       landing_id: string;
       id: string;
-      target_type: 'brand' | 'category' | 'product_collection';
-      target_id: string;
+      target_type: 'brand' | 'category' | 'product_collection' | 'external';
+      target_id: string | null;
+      target_url: string | null;
+      open_in_new_tab: boolean;
       title: string | null;
       media_asset_id: string;
       position: number;
-    }>`select landing_id,id,target_type,target_id,title,media_asset_id,position
+    }>`select landing_id,id,target_type,target_id,target_url,open_in_new_tab,title,media_asset_id,position
       from merchandising_landing_item where landing_id in (${sql.join(unique)})
       order by landing_id,position,id`.execute(tx)
   ).rows;
@@ -1386,6 +1447,8 @@ export async function getLandings(
       id: item.id,
       targetType: item.target_type,
       targetId: item.target_id,
+      targetUrl: item.target_url,
+      openInNewTab: item.open_in_new_tab,
       title: item.title,
       mediaAssetId: item.media_asset_id,
       position: item.position,
@@ -1398,6 +1461,12 @@ export async function getLandings(
         version: row.version,
         adminName: row.admin_name,
         displayName: row.display_name,
+        displayStyle: row.display_style,
+        backgroundType: row.background_type,
+        backgroundColor: row.background_color,
+        gradientFrom: row.gradient_from,
+        gradientTo: row.gradient_to,
+        gradientAngle: row.gradient_angle,
         items: items.get(row.id) ?? [],
         status: row.status,
         createdAt: row.created_at.toISOString(),
@@ -1413,9 +1482,18 @@ export async function createLanding(
   input: Schemas['MerchandisingLandingCreate'],
 ): Promise<Schemas['MerchandisingLandingAdmin']> {
   await validateLandingItems(tx, input.items);
+  validateCollectionVisual(
+    input.backgroundType ?? 'none',
+    input.backgroundColor ?? null,
+    input.gradientFrom ?? null,
+    input.gradientTo ?? null,
+  );
   const id = randomUUID();
-  await sql`insert into merchandising_landing(id,admin_name,display_name,created_by,updated_by)
-    values(${id},${input.adminName.trim()},${input.displayName?.trim() || null},${actor.principalId},${actor.principalId})`.execute(
+  await sql`insert into merchandising_landing(id,admin_name,display_name,display_style,background_type,background_color,
+    gradient_from,gradient_to,gradient_angle,created_by,updated_by)
+    values(${id},${input.adminName.trim()},${input.displayName?.trim() || null},${input.displayStyle ?? 'default'},
+      ${input.backgroundType ?? 'none'},${input.backgroundColor ?? null},${input.gradientFrom ?? null},
+      ${input.gradientTo ?? null},${input.gradientAngle ?? 135},${actor.principalId},${actor.principalId})`.execute(
     tx,
   );
   await replaceLandingItems(tx, id, input.items);
@@ -1437,8 +1515,19 @@ export async function updateLanding(
   requireVersion(before.version, expected);
   if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
   if (input.items) await validateLandingItems(tx, input.items);
+  validateCollectionVisual(
+    input.backgroundType ?? before.background_type,
+    input.backgroundColor === undefined ? before.background_color : input.backgroundColor,
+    input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom,
+    input.gradientTo === undefined ? before.gradient_to : input.gradientTo,
+  );
   await sql`update merchandising_landing set admin_name=${input.adminName?.trim() ?? before.admin_name},
     display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
+    background_type=${input.backgroundType ?? before.background_type},
+    background_color=${input.backgroundColor === undefined ? before.background_color : input.backgroundColor},
+    gradient_from=${input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom},
+    gradient_to=${input.gradientTo === undefined ? before.gradient_to : input.gradientTo},
+    gradient_angle=${input.gradientAngle ?? before.gradient_angle},
     version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
   if (input.items) await replaceLandingItems(tx, id, input.items);
   await audit(
@@ -1520,12 +1609,16 @@ async function transitionLanding(
   if (target === 'active')
     await validateLandingItems(
       tx,
-      (await landingItems(tx, id)).map(({ targetType, targetId, title, mediaAssetId }) => ({
-        targetType,
-        targetId,
-        title,
-        mediaAssetId,
-      })),
+      (await landingItems(tx, id)).map(
+        ({ targetType, targetId, targetUrl, openInNewTab, title, mediaAssetId }) => ({
+          targetType,
+          targetId,
+          targetUrl,
+          openInNewTab,
+          title,
+          mediaAssetId,
+        }),
+      ),
     );
   await sql`update merchandising_landing set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
