@@ -148,7 +148,7 @@ export async function verifyOtpChallenge(
   challengeId: string,
   code: string,
 ): Promise<
-  | { ok: true; account: Schemas['CustomerAccountView']; token: string }
+  | { ok: true; account: Schemas['CustomerAccountView']; token: string; newlyRegistered: boolean }
   | { ok: false; reason: 'invalid_code' }
 > {
   const normalizedCode = normalizeOtpCode(code);
@@ -177,6 +177,7 @@ export async function verifyOtpChallenge(
     return { ok: false, reason: 'invalid_code' };
   }
 
+  let newlyRegistered = false;
   let principalId = (
     await sql<{ principal_id: string }>`
       select principal_id from customer_mobile_identity
@@ -192,6 +193,7 @@ export async function verifyOtpChallenge(
     ).rows[0]?.principal_id;
     if (!principalId) {
       principalId = randomUUID();
+      newlyRegistered = true;
       await sql`
         insert into identity_principal(id,realm,status)
         values(${principalId},'customer','active')
@@ -232,7 +234,7 @@ export async function verifyOtpChallenge(
   `.execute(tx);
   const row = await loadAccount(tx, principalId);
   await queueContactSync(tx, principalId);
-  return { ok: true, account: row, token };
+  return { ok: true, account: row, token, newlyRegistered };
 }
 
 async function loadAccount(
