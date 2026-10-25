@@ -1,6 +1,6 @@
 # Homepage controls, catalog editing and checkout recovery — 2026-10-24
 
-Owner-requested changes on `fix/home-catalog-controls-20261024`, rebased onto `93af004` after concurrent banner/media/search releases.
+Owner-requested changes on `fix/home-catalog-controls-20261024`, rebased onto `2291079` on 2026-10-25 after concurrent banner/media/search/hero releases; the CSS conflict retains both hero controls and catalog styles.
 
 ## Behavior
 
@@ -30,6 +30,6 @@ Rollback content through Admin revision history and saved local before-images, u
 
 - Frozen pinned toolchain: Node 24.21.0 / pnpm 12.3.4.
 - Integration suite passed 39 tests, including shipping-selected stale attempt replacement, category depth rejection, display-style preview/publication persistence, and weightless deactivation with guarded edits.
-- Full `pnpm check` and post-publication browser verification: in progress; release receipt records final results.
+- The full check reached and passed contracts, lint, types, unit tests, integration, migration validation, builds and commerce Chromium E2E. Its Admin browser fixture still assumed delta input; after updating the fixture, all 28 Admin browser tests passed. Remaining gates passed separately: UI/UX 8 groups, accessibility 14 viewports, format and dependency audit (no known vulnerabilities). Final integration rerun after the bulk-weight guard: 39/39. Post-rebase Storefront tests: 168/168. Post-publication browser verification remains a release step recorded in the local receipt.
 - Applied local reconciliation: eight moves, four collection visuals, six sports assets. No production data/provider changes.
 - Automated checks do not establish physical-device/assistive-technology approval or close the production launch gates.
