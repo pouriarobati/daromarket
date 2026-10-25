@@ -591,13 +591,6 @@
   inline-size: 4.1rem;
   block-size: 4.1rem;
 }
-.home__brands .home-section__heading {
-  justify-content: center;
-  text-align: center;
-}
-.home__brands .home-section__heading h2 {
-  padding: 0;
-}
 .home-banners__list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
