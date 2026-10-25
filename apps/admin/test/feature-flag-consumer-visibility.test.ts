@@ -8,4 +8,7 @@ await test('feature flag management distinguishes configured flags from wired ca
   assert.match(editor, /<th>اتصال به فیچر<\/th>/);
   assert.match(editor, /مصرف‌کننده شناخته‌شده ندارد/);
   assert.match(editor, /ایجاد Flag به‌تنهایی Feature را تغییر نمی‌دهد/);
+  const consumers = editor.split('const consumedKeys:')[1]?.split('};')[0] ?? '';
+  assert.doesNotMatch(consumers, /'storefront\.cart\.quantity_controls':/);
+  assert.match(consumers, /'ops\.kill\.storefront\.cart_quantity_controls':/);
 });

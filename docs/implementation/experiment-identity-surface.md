@@ -22,6 +22,10 @@ Exposure is server-recorded during evaluation. Outcomes are browser-recorded aft
 
 No live experiment, statistical winner claim or rollout percentage is enabled by this implementation.
 
+## 2026-10-25 pause
+
+This page records the original integration design. Subsequent shared-provider code evaluated on every client route, rather than only when the Cart surface was eligible. The local flag response was `missing` and did not change the baseline UI. By owner decision, the Storefront browser Cart evaluator has been removed until a real experiment is commissioned. Generic backend evaluation and measurement support remain available, but Cart flag exposure/session adoption is not currently active. The deployment toggle and operational Cart kill switch still control the presentation.
+
 ## Validation
 
 - API contract generation and API typecheck pass.
