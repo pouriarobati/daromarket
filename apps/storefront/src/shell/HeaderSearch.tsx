@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from 'next/link.js';
 import { Search } from 'lucide-react';
 
 /**
