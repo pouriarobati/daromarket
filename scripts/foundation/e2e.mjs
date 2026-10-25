@@ -422,15 +422,8 @@ try {
       contentType: 'application/json',
       body: JSON.stringify({
         normalizedQuery: term,
-        products: [
-          {
-            id: oldQuery
-              ? '00000000-0000-4000-8000-000000000001'
-              : '00000000-0000-4000-8000-000000000002',
-            label: oldQuery ? 'نتیجه قبلی' : 'نتیجه جدید',
-            path: oldQuery ? '/product/old-test/' : '/product/new-test/',
-          },
-        ],
+        keywords: [oldQuery ? 'نتیجه قبلی' : 'نتیجه جدید'],
+        products: [],
         categories: [],
         brands: [],
       }),
@@ -446,11 +439,13 @@ try {
     'Stale suggestions must vanish immediately after changing query',
   );
   await searchInput.press('ArrowDown');
+  const allResults = page.getByRole('option', { name: 'مشاهده همه نتایج برای «جدید»' });
   assert.equal(
-    await searchInput.getAttribute('aria-activedescendant'),
-    null,
-    'Old suggestion must not remain keyboard selectable',
+    await allResults.getAttribute('aria-selected'),
+    'true',
+    'All results must be option zero',
   );
+  assert.match((await allResults.getAttribute('href')) ?? '', /\/search\?q=/);
   await page.getByRole('option', { name: 'نتیجه جدید' }).waitFor();
   await searchInput.fill('');
   await page.unroute(suggestionEndpoint);

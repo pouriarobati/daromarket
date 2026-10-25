@@ -478,12 +478,33 @@ export async function searchProductIds(
   };
 }
 
+/** Catalog-derived discovery terms, never user search history. */
+export async function topSearchKeywords(tx: TransactionContext): Promise<{ keywords: string[] }> {
+  const rows = (
+    await sql<{ name: string }>`
+    select c.name from category c
+    join product_category pc on pc.category_id=c.id
+    join product p on p.id=pc.product_id and p.active
+    join search_control sc on sc.scope_code='public'
+    join search_document sd on sd.generation_id=sc.active_generation_id
+      and sd.resource_kind='product' and sd.resource_id=p.id and sd.visible
+    join route_claim r on r.category_id=c.id and r.kind='category' and r.status='active'
+    where c.status='active'
+    group by c.id,c.name
+    order by count(distinct p.id) desc,c.name,c.id
+    limit 8
+  `.execute(tx)
+  ).rows;
+  return { keywords: rows.map((row) => row.name) };
+}
+
 export async function searchSuggestions(
   tx: TransactionContext,
   input: string,
   limitPerKind = 4,
 ): Promise<{
   normalizedQuery: string;
+  keywords: string[];
   products: Array<{ id: string; label: string; path: string }>;
   categories: Array<{ id: string; label: string; path: string }>;
   brands: Array<{ id: string; label: string; path: string }>;
@@ -503,7 +524,8 @@ export async function searchSuggestions(
   const foldedTitle = foldedSearchText(sql.ref('sd.title_normalized'));
   const foldedTerms = foldedSearchText(sql.ref('sd.terms_alternate'));
   const foldedVector = sql`to_tsvector('simple',${foldedTerms})`;
-  if (!normalized.primary) return { normalizedQuery: '', products: [], categories: [], brands: [] };
+  if (!normalized.primary)
+    return { normalizedQuery: '', keywords: [], products: [], categories: [], brands: [] };
 
   const control = (
     await sql<{ active_generation_id: string; normalization_version: string; state: string }>`
@@ -617,8 +639,17 @@ export async function searchSuggestions(
     `.execute(tx)
   ).rows;
 
+  const keywords = [
+    ...new Set([
+      ...categories.map((item) => item.label),
+      ...productRows.map((item) => item.label.split(/\s+/u).slice(0, 3).join(' ')),
+    ]),
+  ]
+    .filter((item) => [...item].length >= 2)
+    .slice(0, 6);
   return {
     normalizedQuery: normalized.primary,
+    keywords,
     products: productRows,
     categories,
     brands,

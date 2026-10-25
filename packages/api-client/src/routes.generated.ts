@@ -800,6 +800,10 @@ export const operationRoutes = {
     "method": "POST",
     "path": "/api/v1/admin/reviews/{id}/replies"
   },
+  "storefront.search.topKeywords": {
+    "method": "GET",
+    "path": "/api/v1/storefront/search/top-keywords"
+  },
   "storefront.search.suggestions": {
     "method": "GET",
     "path": "/api/v1/storefront/search/suggestions"

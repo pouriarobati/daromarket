@@ -15,7 +15,7 @@ import { browserCommerceClient } from '../commerce/browser.ts';
 
 type Suggestions = components['schemas']['SearchSuggestionsView'];
 type Suggestion = components['schemas']['SearchSuggestion'];
-type SuggestionKind = 'product' | 'category' | 'brand';
+type SuggestionKind = 'keyword' | 'brand' | 'top' | 'all';
 
 type Entry = Suggestion & {
   kind: SuggestionKind;
@@ -29,26 +29,38 @@ type SuggestionRequest = {
 };
 
 const labels: Record<SuggestionKind, string> = {
-  product: 'محصولات',
-  category: 'دسته‌بندی‌ها',
-  brand: 'برندها',
+  keyword: 'پیشنهادهای جستجو',
+  brand: 'برندهای مرتبط',
+  top: 'جستجوهای پیشنهادی',
+  all: 'مشاهده نتایج',
 };
 
-function flattened(value: Suggestions | null, id: string): Entry[] {
-  if (!value) return [];
-  const groups: Array<[SuggestionKind, Suggestion[]]> = [
-    ['product', value.products],
-    ['category', value.categories],
-    ['brand', value.brands],
-  ];
-  let index = 0;
-  return groups.flatMap(([kind, items]) =>
-    items.map((item) => ({
-      ...item,
-      kind,
-      optionId: `${id}-option-${index++}`,
-    })),
-  );
+function flattened(value: Suggestions | null, top: string[], query: string, id: string): Entry[] {
+  const destination = (term: string) => '/search?q=' + encodeURIComponent(term);
+  const items: Array<{ kind: SuggestionKind; id: string; label: string; path: string }> = [];
+  if ([...query].length >= 2) {
+    items.push({
+      kind: 'all',
+      id: 'all',
+      label: 'مشاهده همه نتایج برای «' + query + '»',
+      path: destination(query),
+    });
+    for (const keyword of value?.keywords ?? []) {
+      items.push({
+        kind: 'keyword',
+        id: 'keyword:' + keyword,
+        label: keyword,
+        path: destination(keyword),
+      });
+    }
+    for (const brand of value?.brands ?? []) items.push({ ...brand, kind: 'brand' });
+  }
+  for (const keyword of top) {
+    if (!items.some((item) => item.label === keyword)) {
+      items.push({ kind: 'top', id: 'top:' + keyword, label: keyword, path: destination(keyword) });
+    }
+  }
+  return items.map((item, index) => ({ ...item, optionId: id + '-option-' + index }));
 }
 
 export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
@@ -61,6 +73,8 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [focused, setFocused] = useState(false);
   const [suggestionRequest, setSuggestionRequest] = useState<SuggestionRequest | null>(null);
+  const [topKeywords, setTopKeywords] = useState<string[]>([]);
+  const [topStatus, setTopStatus] = useState<'idle' | 'loading' | 'ready'>('idle');
   const [activeIndex, setActiveIndex] = useState(-1);
 
   // Keep a focused search usable even when the user scrolls back above the compact threshold.
@@ -73,8 +87,11 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   const suggestions = currentRequest?.status === 'ready' ? currentRequest.data : null;
   const loading = eligible && (!currentRequest || currentRequest.status === 'loading');
   const failed = currentRequest?.status === 'error';
-  const entries = useMemo(() => flattened(suggestions, listId), [listId, suggestions]);
-  const open = focused && eligible;
+  const entries = useMemo(
+    () => flattened(suggestions, topKeywords, normalizedInput, listId),
+    [listId, normalizedInput, suggestions, topKeywords],
+  );
+  const open = focused;
   const active = activeIndex >= 0 ? entries[activeIndex] : undefined;
 
   useEffect(() => {
@@ -123,6 +140,19 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
   useEffect(() => {
     if (manuallyOpen) inputRef.current?.focus();
   }, [manuallyOpen]);
+
+  useEffect(() => {
+    if (!focused || topStatus !== 'idle') return;
+    // This one-time request must survive focus/blur and status transitions.
+    setTopStatus('loading');
+    browserCommerceClient()
+      .request('storefront.search.topKeywords', {})
+      .then((response) => {
+        setTopKeywords(response.body.keywords);
+        setTopStatus('ready');
+      })
+      .catch(() => setTopStatus('ready'));
+  }, [focused, topStatus]);
 
   useEffect(() => {
     setActiveIndex(-1);
@@ -241,60 +271,47 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
           role="listbox"
           aria-label="پیشنهادهای جستجو"
         >
-          {loading && <p role="status">در حال دریافت پیشنهادها…</p>}
-          {!loading && failed && (
-            <p role="status">دریافت پیشنهادها انجام نشد؛ جستجوی کامل همچنان در دسترس است.</p>
+          {eligible && loading && <p role="status">در حال دریافت پیشنهادها…</p>}
+          {eligible && failed && (
+            <p role="status">پیشنهادها در دسترس نیستند؛ جستجوی کامل همچنان امکان‌پذیر است.</p>
           )}
-          {!loading && !failed && suggestions && entries.length === 0 && (
-            <p role="status">پیشنهادی پیدا نشد؛ برای جستجوی کامل Enter را بزنید.</p>
-          )}
-          {!loading &&
-            !failed &&
-            suggestions &&
-            (
-              [
-                ['product', suggestions.products],
-                ['category', suggestions.categories],
-                ['brand', suggestions.brands],
-              ] as const
-            ).map(([kind, items]) =>
-              items.length ? (
-                <section
-                  className="shell-search-suggestions__group"
-                  key={kind}
-                  aria-label={labels[kind]}
-                >
-                  <strong>{labels[kind]}</strong>
-                  {items.map((item) => {
-                    const entry = entries.find(
-                      (candidate) => candidate.kind === kind && candidate.id === item.id,
-                    );
-                    const index = entry ? entries.indexOf(entry) : -1;
-                    return (
-                      <a
-                        key={item.id}
-                        id={entry?.optionId}
-                        role="option"
-                        aria-selected={index === activeIndex}
-                        className={index === activeIndex ? 'is-active' : undefined}
-                        href={item.path}
-                        onMouseEnter={() => setActiveIndex(index)}
-                      >
-                        {item.label}
-                      </a>
-                    );
-                  })}
-                </section>
-              ) : null,
-            )}
-          {!loading && eligible && (
-            <a
-              className="shell-search-suggestions__all"
-              href={`/search?q=${encodeURIComponent(normalizedInput)}`}
-            >
-              مشاهده همه نتایج برای «{normalizedInput}»
-            </a>
-          )}
+          {(['all', 'keyword', 'brand', 'top'] as const).map((kind) => {
+            const group = entries.filter((entry) => entry.kind === kind);
+            if (!group.length) return null;
+            return (
+              <section
+                className="shell-search-suggestions__group"
+                key={kind}
+                aria-label={labels[kind]}
+              >
+                {kind !== 'all' && <strong>{labels[kind]}</strong>}
+                {group.map((entry) => {
+                  const index = entries.indexOf(entry);
+                  return (
+                    <a
+                      key={entry.id}
+                      id={entry.optionId}
+                      role="option"
+                      aria-selected={index === activeIndex}
+                      className={
+                        [
+                          index === activeIndex ? 'is-active' : '',
+                          kind === 'all' ? 'shell-search-suggestions__all' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ') || undefined
+                      }
+                      href={entry.path}
+                      onMouseEnter={() => setActiveIndex(index)}
+                    >
+                      {entry.label}
+                    </a>
+                  );
+                })}
+              </section>
+            );
+          })}
+          {entries.length === 0 && !loading && <p role="status">جستجوی پیشنهادی در دسترس نیست.</p>}
         </div>
       )}
     </div>

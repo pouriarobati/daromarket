@@ -16,6 +16,7 @@ import {
   normalizePersian,
   searchProductIds,
   searchSuggestions,
+  topSearchKeywords,
 } from '../../modules/search/application.js';
 
 await test(
@@ -203,6 +204,10 @@ await test(
       `.execute(fixtureDb);
 
       const result = await readTransaction(db, (tx) => searchSuggestions(tx, uniqueTerm, 1));
+      const topKeywords = await readTransaction(db, (tx) => topSearchKeywords(tx));
+      assert.ok(topKeywords.keywords.length <= 8);
+      assert.ok(topKeywords.keywords.every((keyword) => keyword.length >= 2));
+      assert.ok(result.keywords.length > 0);
       assert.equal(result.products.length, 1);
       assert.equal(result.categories.length, 1);
       assert.equal(result.brands.length, 1);

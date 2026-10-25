@@ -2650,6 +2650,10 @@ export function registerCommerce(
                       query['pageSize'] as number | undefined,
                     ),
                   };
+                if (op === 'storefront.search.topKeywords') {
+                  reply.header('cache-control', 'public, max-age=60, stale-while-revalidate=300');
+                  return { body: await search.topSearchKeywords(tx) };
+                }
                 if (op === 'storefront.search.suggestions') {
                   const disabled = await featureFlags.operationalKillSwitchActive(
                     tx,
@@ -2657,7 +2661,13 @@ export function registerCommerce(
                   );
                   return {
                     body: disabled
-                      ? { normalizedQuery: '', products: [], categories: [], brands: [] }
+                      ? {
+                          normalizedQuery: '',
+                          keywords: [],
+                          products: [],
+                          categories: [],
+                          brands: [],
+                        }
                       : await search.searchSuggestions(
                           tx,
                           typeof query['q'] === 'string' ? query['q'] : '',
