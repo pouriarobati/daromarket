@@ -6227,7 +6227,7 @@ export interface components {
         };
         MerchandisingLandingItemWrite: {
             /** @enum {string} */
-            targetType: "brand" | "category" | "product_collection" | "external";
+            targetType: "brand" | "category" | "subcategory" | "product_collection" | "external";
             targetId: string | null;
             title?: string | null;
             /** Format: uuid */
@@ -6240,7 +6240,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            targetType: "brand" | "category" | "product_collection" | "external";
+            targetType: "brand" | "category" | "subcategory" | "product_collection" | "external";
             targetId: string | null;
             title: string | null;
             /** Format: uuid */

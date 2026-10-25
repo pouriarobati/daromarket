@@ -547,7 +547,7 @@ export function BannerAdmin({
 
 type LandingBuilderItem = {
   key: string;
-  targetType: 'brand' | 'category' | 'product_collection' | 'external';
+  targetType: S['MerchandisingLandingItemWrite']['targetType'];
   targetId: string | null;
   targetUrl: string | null;
   openInNewTab: boolean;
@@ -649,7 +649,7 @@ export function LandingAdmin({
           <div>
             <p className="breadcrumb">محتوا / لندینگ سکشن</p>
             <h1>Landing Section</h1>
-            <p>ردیف‌های مستقل شامل Brand Page، Category و Product Collection.</p>
+            <p>ردیف‌های مستقل شامل برند، کتگوری، ساب‌کتگوری، کالکشن و لینک خارجی.</p>
           </div>
         </div>
         {error && <p role="alert">{error}</p>}
@@ -876,7 +876,8 @@ export function LandingAdmin({
                   }}
                 >
                   <option value="brand">Brand Page</option>
-                  <option value="category">Category</option>
+                  <option value="category">کتگوری</option>
+                  <option value="subcategory">ساب‌کتگوری</option>
                   <option value="product_collection">Product Collection</option>
                   <option value="external">لینک خارجی HTTPS</option>
                 </select>

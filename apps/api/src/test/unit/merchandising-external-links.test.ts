@@ -46,6 +46,13 @@ await test('banner and landing admin contracts expose external links and visual 
     assert.ok(schemas[name].properties.gradientAngle);
   }
   for (const name of ['MerchandisingLandingItemWrite', 'MerchandisingLandingItemAdmin'] as const) {
+    assert.deepEqual(schemas[name].properties.targetType.enum, [
+      'brand',
+      'category',
+      'subcategory',
+      'product_collection',
+      'external',
+    ]);
     assert.ok(schemas[name].properties.targetUrl);
     assert.ok(schemas[name].properties.openInNewTab);
     assert.equal(

@@ -54690,6 +54690,7 @@ export const document = {
             "enum": [
               "brand",
               "category",
+              "subcategory",
               "product_collection",
               "external"
             ]
@@ -54759,6 +54760,7 @@ export const document = {
             "enum": [
               "brand",
               "category",
+              "subcategory",
               "product_collection",
               "external"
             ]

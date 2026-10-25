@@ -1478,7 +1478,7 @@ async function landingItems(
     await sql<
       {
         id: string;
-        target_type: 'brand' | 'category' | 'product_collection' | 'external';
+        target_type: 'brand' | 'category' | 'subcategory' | 'product_collection' | 'external';
         target_id: string | null;
         target_url: string | null;
         open_in_new_tab: boolean;
@@ -1591,7 +1591,7 @@ export async function getLandings(
       {
         landing_id: string;
         id: string;
-        target_type: 'brand' | 'category' | 'product_collection' | 'external';
+        target_type: 'brand' | 'category' | 'subcategory' | 'product_collection' | 'external';
         target_id: string | null;
         target_url: string | null;
         open_in_new_tab: boolean;
@@ -1655,10 +1655,10 @@ export async function createLanding(
   );
   const id = randomUUID();
   await sql`insert into merchandising_landing(id,admin_name,display_name,display_style,background_type,background_color,
-    gradient_from,gradient_to,gradient_angle,created_by,updated_by)
+    gradient_from,gradient_to,gradient_angle,created_by,created_by_service_code,updated_by,updated_by_service_code)
     values(${id},${input.adminName.trim()},${input.displayName?.trim() || null},${input.displayStyle ?? 'default'},
       ${input.backgroundType ?? 'none'},${input.backgroundColor ?? null},${input.gradientFrom ?? null},
-      ${input.gradientTo ?? null},${input.gradientAngle ?? 135},${actor.principalId},${actor.principalId})`.execute(
+      ${input.gradientTo ?? null},${input.gradientAngle ?? 135},${actor.principalId},${actor.serviceCode},${actor.principalId},${actor.serviceCode})`.execute(
     tx,
   );
   await replaceLandingItems(tx, id, input.items);
@@ -1688,12 +1688,15 @@ export async function updateLanding(
   );
   await sql`update merchandising_landing set admin_name=${input.adminName?.trim() ?? before.admin_name},
     display_name=${input.displayName === undefined ? before.display_name : input.displayName?.trim() || null},
+    display_style=${input.displayStyle ?? before.display_style},
     background_type=${input.backgroundType ?? before.background_type},
     background_color=${input.backgroundColor === undefined ? before.background_color : input.backgroundColor},
     gradient_from=${input.gradientFrom === undefined ? before.gradient_from : input.gradientFrom},
     gradient_to=${input.gradientTo === undefined ? before.gradient_to : input.gradientTo},
     gradient_angle=${input.gradientAngle ?? before.gradient_angle},
-    version=version+1,updated_at=now(),updated_by=${actor.principalId} where id=${id}`.execute(tx);
+    version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
+    tx,
+  );
   if (input.items) await replaceLandingItems(tx, id, input.items);
   await audit(
     tx,
@@ -1788,7 +1791,7 @@ async function transitionLanding(
     );
   await sql`update merchandising_landing set status=${target},
     archived_at=case when ${target}='archived' then now() else null end,
-    version=version+1,updated_at=now(),updated_by=${actor.principalId}
+    version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
     where id=${id}`.execute(tx);
   await audit(
     tx,
@@ -2510,7 +2513,7 @@ export async function updateHomeTemplateDraft(
     )`.execute(tx);
     await insertSectionRefs(tx, sectionId, section);
   }
-  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
+  await sql`update home_template set version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
     where id=${template.id}`.execute(tx);
   await audit(
     tx,
@@ -2662,12 +2665,14 @@ async function applyHomeTemplatePublication(
   const nextId = randomUUID();
   const nextNumber = (BigInt(draft.revision_number) + 1n).toString();
   await sql`insert into home_template_revision(
-    id,template_id,revision_number,state,created_by
-  ) values(${nextId},${template.id},${nextNumber},'draft',${actor.principalId})`.execute(tx);
+    id,template_id,revision_number,state,created_by,created_by_service_code
+  ) values(${nextId},${template.id},${nextNumber},'draft',${actor.principalId},${actor.serviceCode})`.execute(
+    tx,
+  );
   await cloneRevisionSections(tx, draft.id, nextId);
 
   await sql`update home_template set published_revision_id=${draft.id},draft_revision_id=${nextId},
-    version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=null
+    version=version+1,updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode}
     where id=${template.id}`.execute(tx);
   await audit(
     tx,

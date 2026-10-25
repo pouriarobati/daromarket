@@ -52579,7 +52579,7 @@
         "properties": {
           "targetType": {
             "type": "string",
-            "enum": ["brand", "category", "product_collection", "external"]
+            "enum": ["brand", "category", "subcategory", "product_collection", "external"]
           },
           "targetId": {
             "anyOf": [
@@ -52639,7 +52639,7 @@
           },
           "targetType": {
             "type": "string",
-            "enum": ["brand", "category", "product_collection", "external"]
+            "enum": ["brand", "category", "subcategory", "product_collection", "external"]
           },
           "targetId": {
             "anyOf": [
