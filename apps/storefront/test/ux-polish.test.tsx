@@ -3,7 +3,10 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { directoryCategories } from '../src/shell/category-directory-data.js';
+import {
+  directoryCategories,
+  publicDirectoryCategories,
+} from '../src/shell/category-directory-data.js';
 import {
   CategoryDirectory,
   groupedDirectory,
@@ -128,4 +131,43 @@ await test('public catalog hierarchy orders every subcategory beneath its parent
   assert.equal((html.match(/aria-pressed=/g) ?? []).length, 2);
   assert.match(html, /category-browser__children/);
   assert.match(html, /href="\/category\/child\/"/);
+});
+
+await test('public category media reaches responsive image tiles while hierarchy links remain usable', () => {
+  const media = {
+    assetId: 'category-photo',
+    manifestVersion: 'v1',
+    alt: 'فشارسنج',
+    derivatives: [
+      {
+        profile: 'thumbnail',
+        url: 'https://cdn.example.test/categories/pressure.webp',
+        width: 96,
+        height: 96,
+        mimeType: 'image/webp',
+      },
+    ],
+  };
+  const categories = publicDirectoryCategories({
+    items: [
+      { id: 'root', name: 'سلامت', parentId: null, path: '/category/root/', media: null },
+      {
+        id: 'group',
+        name: 'تجهیزات پزشکی',
+        parentId: 'root',
+        path: '/category/group/',
+        media: null,
+      },
+      { id: 'leaf', name: 'فشارسنج', parentId: 'group', path: '/category/leaf/', media },
+    ],
+    evaluatedAt: '2026-10-25T00:00:00Z',
+  } as unknown as components['schemas']['CategoryDirectoryView']);
+  assert.equal(categories[2]?.media?.assetId, 'category-photo');
+  const html = renderToStaticMarkup(createElement(CategoryDirectory, { categories }));
+  assert.match(html, /category-browser__section/);
+  assert.match(html, /category-browser__tile/);
+  assert.match(html, /categories\/pressure\.webp/);
+  assert.match(html, /href="\/category\/leaf\/"/);
+  assert.match(html, /href="\/category\/group\/"/);
+  assert.match(html, /alt=""/);
 });

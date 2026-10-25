@@ -8,6 +8,7 @@ export type DirectoryCategory = {
   parentId: string | null;
   path: string;
   count: number | null;
+  media?: S['MediaView'] | null;
 };
 
 /** Category facets reflect results, not all navigation; supplement them with published home taxonomy. */
@@ -26,6 +27,7 @@ export function directoryCategories(
           parentId: category.parentId,
           path: category.path,
           count: null,
+          media: category.media ?? null,
         });
     }
   }
@@ -39,6 +41,7 @@ export function directoryCategories(
         parentId: null,
         path: '/search?categoryId=' + encodeURIComponent(item.categoryId),
         count: item.count,
+        media: null,
       });
   }
   return [...discovered.values()];
@@ -52,5 +55,6 @@ export function publicDirectoryCategories(view: S['CategoryDirectoryView']): Dir
     parentId: item.parentId,
     path: item.path,
     count: null,
+    media: item.media ?? null,
   }));
 }

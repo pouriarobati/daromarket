@@ -551,58 +551,142 @@
   font-size: 1rem;
   margin-block: 1rem 0.4rem;
 }
-.category-browser__all,
-.category-browser__children a,
-.category-browser__children summary {
+.category-browser__all {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   min-block-size: 3rem;
   padding-block: 0.65rem;
-  color: var(--color-text-primary);
+  color: var(--color-brand-identity);
+  font-size: 0.85rem;
   text-decoration: none;
   line-height: 1.7;
 }
-.category-browser__all {
-  color: var(--color-brand-identity);
-  font-size: 0.85rem;
-}
-.category-browser__all svg,
-.category-browser__children svg {
+.category-browser__all svg {
   inline-size: 1rem;
   block-size: 1rem;
   flex: none;
 }
-.category-browser__children,
-.category-browser__children ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.category-browser__root-art,
+.category-browser__art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
 }
-.category-browser__children > li {
+.category-browser__root-art {
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  background: var(--color-surface);
+}
+.category-browser__root-art svg {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+}
+.category-browser__media,
+.category-browser__img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.category-browser__media {
+  overflow: hidden;
+}
+.category-browser__img {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: 0.45rem;
+}
+.category-browser__children {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.7rem 0.45rem;
+  align-items: start;
+  margin: 0.5rem 0 1rem;
+  min-inline-size: 0;
+}
+.category-browser__section {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
   border-block-end: 1px solid var(--color-border);
 }
-.category-browser__children summary {
+.category-browser__section > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+  line-height: 1.7;
   cursor: pointer;
   list-style: none;
-  font-weight: var(--weight-medium);
 }
-.category-browser__children summary::-webkit-details-marker {
+.category-browser__section > summary::-webkit-details-marker {
   display: none;
 }
-.category-browser__children details[open] > summary svg {
+.category-browser__section > summary svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  transition: transform 160ms ease;
+}
+.category-browser__section[open] > summary svg {
   transform: rotate(180deg);
 }
-.category-browser__children details > a,
-.category-browser__children ul {
-  padding-inline-start: 0.6rem;
-  font-size: 0.85rem;
+.category-browser__section > .category-browser__children {
+  padding-block: 0.4rem 0.85rem;
+}
+.category-browser__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  padding: 0.35rem 0.2rem;
+  border-radius: var(--radius-small);
+  color: var(--color-text-primary);
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.5;
+}
+.category-browser__tile:is(:hover, :focus-visible) {
+  background: var(--color-surface-subtle);
+}
+.category-browser__art {
+  inline-size: min(100%, 5.8rem);
+  aspect-ratio: 1;
+}
+.category-browser__art > svg {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  color: var(--color-text-secondary);
+}
+.category-browser__art--all {
+  background: var(--color-surface-subtle);
+}
+.category-browser__tile-label {
+  font-size: 0.8rem;
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+.category-browser__tile small {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
 }
 .category-browser__hint {
   color: var(--color-text-secondary);
   line-height: 1.9;
   font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-browser__section > summary svg {
+    transition: none;
+  }
 }
 @media (max-width: 39.99rem) {
   .category-directory {
@@ -625,6 +709,20 @@
   }
   .category-browser__roots button {
     font-size: 0.73rem;
+  }
+  .category-browser__root-art {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+  .category-browser__children {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem 0.2rem;
+  }
+  .category-browser__art {
+    inline-size: min(100%, 4.75rem);
+  }
+  .category-browser__tile-label {
+    font-size: 0.72rem;
   }
 }
 

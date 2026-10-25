@@ -3,6 +3,8 @@
 import { useState, useId } from 'react';
 import { ChevronDown, ChevronLeft, LayoutGrid } from 'lucide-react';
 import type { DirectoryCategory } from './category-directory-data.ts';
+import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
+import { responsiveImageManifest } from '../ui/responsive-media.ts';
 
 /** Keep every published category reachable, including orphaned legacy nodes. */
 export function orderedDirectory(
@@ -52,50 +54,99 @@ function ProductCount({ count }: { count: number | null }) {
   return <small>{new Intl.NumberFormat('fa-IR').format(count)} محصول</small>;
 }
 
+function CategoryArtwork({
+  category,
+  rail = false,
+}: {
+  category: DirectoryCategory;
+  rail?: boolean;
+}) {
+  const hasImage = category.media && responsiveImageManifest(category.media);
+  return (
+    <span className={rail ? 'category-browser__root-art' : 'category-browser__art'}>
+      {hasImage ? (
+        <ResponsiveMedia
+          media={category.media!}
+          sizes={rail ? '40px' : '(max-width: 640px) 76px, 96px'}
+          alt=""
+          pictureClassName="category-browser__media"
+          imageClassName="category-browser__img"
+        />
+      ) : (
+        <LayoutGrid aria-hidden="true" />
+      )}
+    </span>
+  );
+}
+
+function CategoryTile({ category, all = false }: { category: DirectoryCategory; all?: boolean }) {
+  return (
+    <a className="category-browser__tile" href={category.path}>
+      {all ? (
+        <span className="category-browser__art category-browser__art--all">
+          <LayoutGrid aria-hidden="true" />
+        </span>
+      ) : (
+        <CategoryArtwork category={category} />
+      )}
+      <span className="category-browser__tile-label">
+        {all ? `همه ${category.name}` : category.name}
+      </span>
+      {!all && <ProductCount count={category.count} />}
+    </a>
+  );
+}
+
 function CategoryChildren({
   categories,
   parentId,
   ancestors = [],
+  level = 0,
+  allCategory,
 }: {
   categories: DirectoryCategory[];
   parentId: string;
   ancestors?: string[];
+  level?: number;
+  allCategory?: DirectoryCategory;
 }) {
+  const lineage = [...ancestors, parentId];
   const children = categories.filter(
-    (category) => category.parentId === parentId && !ancestors.includes(category.id),
+    (category) => category.parentId === parentId && !lineage.includes(category.id),
   );
+  const hasChildren = (category: DirectoryCategory) =>
+    categories.some(
+      (entry) =>
+        entry.parentId === category.id && entry.id !== category.id && !lineage.includes(entry.id),
+    );
+  const firstSectionId = children.find(hasChildren)?.id;
   return (
-    <ul className="category-browser__children" role="list">
-      {children.map((category) => {
-        const nested = categories.some(
-          (entry) => entry.parentId === category.id && ![...ancestors, parentId].includes(entry.id),
-        );
-        return (
-          <li key={category.id}>
-            {nested ? (
-              <details>
-                <summary>
-                  {category.name}
-                  <ChevronDown aria-hidden="true" />
-                </summary>
-                <a href={category.path}>همه محصولات {category.name}</a>
-                <CategoryChildren
-                  categories={categories}
-                  parentId={category.id}
-                  ancestors={[...ancestors, parentId]}
-                />
-              </details>
-            ) : (
-              <a href={category.path}>
-                <span>{category.name}</span>
-                <ProductCount count={category.count} />
-                <ChevronLeft aria-hidden="true" />
-              </a>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="category-browser__children">
+      {children.map((category) =>
+        hasChildren(category) ? (
+          <details
+            className="category-browser__section"
+            key={category.id}
+            open={level === 0 && category.id === firstSectionId}
+          >
+            <summary>
+              <span>{category.name}</span>
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <CategoryChildren
+              categories={categories}
+              parentId={category.id}
+              ancestors={lineage}
+              level={level + 1}
+              allCategory={category}
+            />
+          </details>
+        ) : (
+          <CategoryTile key={category.id} category={category} />
+        ),
+      )}
+      {allCategory && <CategoryTile category={allCategory} all />}
+    </div>
   );
 }
 
@@ -120,7 +171,7 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
                 aria-controls={panelId}
                 onClick={() => setSelectedId(root.id)}
               >
-                <LayoutGrid aria-hidden="true" />
+                <CategoryArtwork category={root} rail />
                 <span>{root.name}</span>
               </button>
             ))}
