@@ -317,8 +317,13 @@ try {
     positions.every((x, index) => index === 0 || x < positions[index - 1]),
     'approved order is visual RTL',
   );
-  await page.locator('.category-browser__children summary').click();
-  await expect(page.getByRole('link', { name: 'پروتئین وی', exact: true })).toBeVisible();
+  const proteinDisclosure = page.locator('.category-browser__children summary').first();
+  const wheyLink = page.getByRole('link', { name: 'پروتئین وی', exact: true });
+  await expect(wheyLink).toBeVisible();
+  await proteinDisclosure.click();
+  await expect(wheyLink).toBeHidden();
+  await proteinDisclosure.click();
+  await expect(wheyLink).toBeVisible();
   await page.getByRole('button', { name: 'مراقبت از مو', exact: true }).click();
   await expect(
     page.getByRole('link', { name: 'همه محصولات مراقبت از مو', exact: true }),
