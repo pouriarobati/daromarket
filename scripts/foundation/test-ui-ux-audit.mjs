@@ -494,18 +494,23 @@ try {
   await page.mouse.move(180, 300);
   await page.mouse.wheel(0, 450);
   await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
-  await expect(search).toHaveAttribute('data-mobile-expanded', 'false', { timeout: 4500 });
-  await page.locator('.shell-search__mobile-trigger').click();
-  await page.locator('#storefront-search').fill('آزمون');
-  await page.waitForTimeout(3200);
-  await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
-  await page.keyboard.press('Tab');
-  await page.waitForTimeout(3200);
-  await expect(search).toHaveAttribute('data-mobile-expanded', 'true');
-  await page.reload();
+  await page.mouse.wheel(0, -600);
   await expect(search).toHaveAttribute('data-mobile-expanded', 'false');
+  await page.locator('.shell-search__mobile-trigger').click();
+  await expect(page).toHaveURL(/\/search\/discover\/?(?:\?.*)?$/);
+  await expect(page.getByRole('heading', { name: 'جستجوهای پرطرفدار' })).toBeVisible();
+  await page.locator('#storefront-search').fill('آزمون');
+  await expect(page.locator('.search-discovery__results > li').first()).toContainText(
+    'مشاهده همه نتایج برای «آزمون»',
+  );
+  await expect(page.locator('.search-discovery__explore')).toHaveCount(0);
+  await page.locator('#storefront-search').fill('آ');
+  await expect(page.locator('.search-discovery__results > li')).toHaveCount(0);
+  await expect(page.getByText('برای مشاهده پیشنهادها حداقل دو حرف وارد کنید.')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#storefront-search')).toHaveValue('');
   checks.push(
-    'Header 3-second idle restore, focus/typed-query protection, reload logo and reduced motion',
+    'Header scroll morph, dedicated Search Discovery navigation, query suggestions and minimum-length guard',
   );
   assert.deepEqual(errors, []);
   await writeFile(
