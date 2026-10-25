@@ -4,6 +4,8 @@ Updated: 2026-10-24.
 
 ## Current Phase
 
+Category images (2026-10-25): Admin create/edit now supports optional images for root categories and subcategories using existing media ownership. See [implementation and validation](implementation/category-images-2026-10-25.md).
+
 Homepage/catalog/checkout follow-up (2026-10-24): editable circular rails and goal grids, data-driven collection visuals, two-level taxonomy guards and local reconciliation, absolute inventory counts, optional expiry fact, weightless deactivation and stale checkout recovery. See [implementation and scoped verification](implementation/home-catalog-controls-2026-10-24.md). Local release verification is recorded separately; production gates remain open.
 
 Rendering split (2026-10-24): the noindex Search results route now loads results via CSR while retaining server URL validation and metadata. The proposed shared ISR migration for commerce pages remains blocked by ADR 0012 pending a measured freshness/invalidation contract. See [scoped implementation and validation](implementation/storefront-rendering-split-2026-10-24.md).

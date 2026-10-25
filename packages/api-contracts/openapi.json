@@ -46822,6 +46822,7 @@
               }
             ]
           },
+          "mediaAssetId": { "type": "string", "format": "uuid" },
           "slug": {
             "type": "string",
             "minLength": 1,
@@ -46858,6 +46859,7 @@
               }
             ]
           },
+          "mediaAssetId": { "type": "string", "format": "uuid" },
           "slug": {
             "type": "string",
             "minLength": 1,

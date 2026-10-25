@@ -1134,6 +1134,7 @@ export function registerCommerce(
         }
         const created = await taxonomy.createCategory(tx, actor, {
           name: value.name,
+          ...(value.mediaAssetId ? { mediaAssetId: value.mediaAssetId } : {}),
           ...(value.description ? { description: value.description } : {}),
           expectedStructureVersion: value.expectedStructureVersion,
           ...(value.saleChannelPolicy ? { saleChannelPolicy: value.saleChannelPolicy } : {}),

@@ -283,20 +283,82 @@ try {
   await page.waitForURL(/\/catalog\/brands\/[0-9a-f-]+$/i);
   await page.getByRole('heading', { name: 'ویرایش برند', exact: true }).waitFor();
 
+  const categorySharp = (
+    await import(
+      pathToFileURL(createRequire(resolve(root, 'apps/api/package.json')).resolve('sharp')).href
+    )
+  ).default;
+  const categoryImage = await categorySharp({
+    create: { width: 120, height: 120, channels: 3, background: '#91bcb1' },
+  })
+    .png()
+    .toBuffer();
+  async function selectCategoryImage() {
+    await page
+      .locator('input[name="categoryImage"]')
+      .setInputFiles({ name: 'category-test.png', mimeType: 'image/png', buffer: categoryImage });
+  }
+  async function verifyCategoryImage(created) {
+    assert.ok(created.mediaAssetId, 'Creation must persist the uploaded image');
+    await page.goto(adminOrigin + '/catalog/categories/' + created.id);
+    await page.getByRole('img', { name: 'پیش‌نمایش تصویر دسته‌بندی' }).waitFor();
+    const save = page.getByRole('button', { name: 'ذخیره تغییرات', exact: true });
+    const response = () =>
+      page.waitForResponse(
+        (r) => r.request().method() === 'PATCH' && r.url().endsWith('/categories/' + created.id),
+      );
+    let pending = response();
+    await save.click();
+    assert.equal(
+      (await (await pending).json()).mediaAssetId,
+      created.mediaAssetId,
+      'Unchanged form preserves image',
+    );
+    await selectCategoryImage();
+    pending = response();
+    await save.click();
+    const replaced = await (await pending).json();
+    assert.ok(replaced.mediaAssetId);
+    assert.notEqual(
+      replaced.mediaAssetId,
+      created.mediaAssetId,
+      'Replacement persists a new media reference',
+    );
+    await page.reload();
+    await page.getByLabel('حذف تصویر فعلی هنگام ذخیره').check();
+    pending = response();
+    await save.click();
+    assert.equal((await (await pending).json()).mediaAssetId, null);
+    await page.reload();
+    await page.getByRole('heading', { name: created.name, exact: true }).waitFor();
+    assert.equal(await page.getByRole('img', { name: 'پیش‌نمایش تصویر دسته‌بندی' }).count(), 0);
+  }
   await page.goto(adminOrigin + '/catalog/categories/new');
   await page.getByRole('heading', { name: 'ایجاد کتگوری', exact: true }).waitFor();
   await page.getByLabel('نام کتگوری', { exact: true }).fill('Category ' + suffix);
   await page.getByLabel('اسلاگ کتگوری', { exact: true }).fill('e2e-root-' + suffix);
+  await selectCategoryImage();
+  const rootCategoryResponse = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && r.url().endsWith('/categories/root'),
+  );
   await page.getByRole('button', { name: 'ایجاد کتگوری', exact: true }).click();
   await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
+  const rootCategory = await (await rootCategoryResponse).json();
+  await verifyCategoryImage(rootCategory);
 
   await page.goto(adminOrigin + '/catalog/subcategories/new');
   await page.getByRole('heading', { name: 'ایجاد ساب‌کتگوری', exact: true }).waitFor();
   await page.getByLabel('نام ساب‌کتگوری', { exact: true }).fill('Subcategory ' + suffix);
   await page.getByLabel('اسلاگ ساب‌کتگوری', { exact: true }).fill('e2e-' + suffix);
   await page.locator('select[name="parentId"]').selectOption({ label: 'Category ' + suffix });
+  await selectCategoryImage();
+  const childCategoryResponse = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && r.url().endsWith('/subcategories'),
+  );
   await page.getByRole('button', { name: 'ایجاد ساب‌کتگوری', exact: true }).click();
   await page.getByRole('heading', { name: 'کتگوری‌ها', exact: true }).waitFor();
+  const childCategory = await (await childCategoryResponse).json();
+  await verifyCategoryImage(childCategory);
 
   await page.goto(adminOrigin + '/catalog/products/new');
   await page.getByRole('heading', { name: 'ایجاد محصول', exact: true }).waitFor();

@@ -5107,6 +5107,8 @@ export interface components {
         RootCategoryCreate: {
             name: string;
             description?: string | null;
+            /** Format: uuid */
+            mediaAssetId?: string;
             slug: string;
             expectedStructureVersion: string;
             saleChannelPolicy?: components["schemas"]["CategorySaleChannelPolicy"];
@@ -5114,6 +5116,8 @@ export interface components {
         SubcategoryCreate: {
             name: string;
             description?: string | null;
+            /** Format: uuid */
+            mediaAssetId?: string;
             slug: string;
             /** Format: uuid */
             parentId: string;

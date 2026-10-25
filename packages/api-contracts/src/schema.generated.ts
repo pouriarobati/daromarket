@@ -48110,6 +48110,10 @@ export const document = {
               }
             ]
           },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "slug": {
             "type": "string",
             "minLength": 1,
@@ -48149,6 +48153,10 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
           },
           "slug": {
             "type": "string",

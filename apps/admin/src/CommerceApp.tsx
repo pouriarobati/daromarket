@@ -1,3 +1,4 @@
+import { CategoryImageField, categoryImageChange } from './catalog/CategoryImageField.js';
 import { stockCountDelta } from './catalog/stock-count.js';
 import { ActionForm, Field, errorText } from './forms/ActionForm.js';
 export { ActionForm, Field } from './forms/ActionForm.js';
@@ -882,10 +883,12 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
           className="editor-form editor-form--compact"
           label="ایجاد کتگوری"
           action={async (d) => {
+            const mediaAssetId = await categoryImageChange(d);
             const expectedStructureVersion = structure || (await categoryStructureVersion());
             await api.call('admin.category.createRoot', {
               body: {
                 name: text(d, 'name'),
+                ...(mediaAssetId ? { mediaAssetId } : {}),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
                 saleChannelPolicy: text(d, 'saleChannelPolicy') as S['CategorySaleChannelPolicy'],
@@ -895,6 +898,7 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             await navigate('/catalog/categories');
           }}
         >
+          <CategoryImageField capabilities={caps} />
           <div className="form-grid">
             <Field name="name" label="نام کتگوری" />
             <label>
@@ -968,10 +972,12 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
           className="editor-form editor-form--compact"
           label="ایجاد ساب‌کتگوری"
           action={async (d) => {
+            const mediaAssetId = await categoryImageChange(d);
             const expectedStructureVersion = structure || (await categoryStructureVersion());
             await api.call('admin.subcategory.create', {
               body: {
                 name: text(d, 'name'),
+                ...(mediaAssetId ? { mediaAssetId } : {}),
                 parentId: text(d, 'parentId'),
                 description: text(d, 'description') || null,
                 slug: text(d, 'slug'),
@@ -982,6 +988,7 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             await navigate('/catalog/categories');
           }}
         >
+          <CategoryImageField capabilities={caps} />
           <div className="form-grid">
             <Field name="name" label="نام ساب‌کتگوری" />
             <label>
@@ -1064,6 +1071,7 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
       {error && <p role="alert">{error}</p>}
       {canManage && value.status !== 'archived' && (
         <ActionForm
+          key={value.id + value.version}
           label="ذخیره تغییرات"
           action={async (data) =>
             setValue(
@@ -1071,6 +1079,9 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
                 params: { id },
                 version: value.version,
                 body: {
+                  ...(await categoryImageChange(data).then((mediaAssetId) =>
+                    mediaAssetId === undefined ? {} : { mediaAssetId },
+                  )),
                   name: text(data, 'name'),
                   description: text(data, 'description') || null,
                   saleChannelPolicy: text(
@@ -1082,6 +1093,7 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
             )
           }
         >
+          <CategoryImageField capabilities={caps} mediaAssetId={value.mediaAssetId} />
           <Field name="name" label="نام" defaultValue={value.name} />
           <label>
             سیاست کانال فروش
