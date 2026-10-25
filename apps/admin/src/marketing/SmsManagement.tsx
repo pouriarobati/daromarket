@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import type { components } from '@daromarket/api-client';
 import {
   Bell,
@@ -104,10 +105,10 @@ export function SmsManagement({ capabilities }: { capabilities: string[] }) {
         if (first) choose(first.eventKey, response.items);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((failure) => {
         if (active) {
           setLoading(false);
-          setError('دریافت الگوهای پیامک انجام نشد.');
+          setError('دریافت الگوهای پیامک: ' + adminErrorText(failure));
         }
       });
     return () => {
@@ -126,12 +127,8 @@ export function SmsManagement({ capabilities }: { capabilities: string[] }) {
         );
       if (next === 'delivery') setDelivery((await api.call('admin.sms.delivery.list')).items);
       if (next === 'provider') setProviders((await api.call('admin.sms.provider.list')).items);
-    } catch {
-      setError(
-        next === 'provider'
-          ? 'اتصال به کاوه‌نگار برقرار نیست یا اطلاعات حساب تنظیم نشده است.'
-          : 'دریافت اطلاعات انجام نشد.',
-      );
+    } catch (failure) {
+      setError('دریافت اطلاعات پیامک: ' + adminErrorText(failure));
     } finally {
       setBusy('');
     }
@@ -149,15 +146,18 @@ export function SmsManagement({ capabilities }: { capabilities: string[] }) {
         templates.map((t) => (t.eventKey === response.eventKey ? response : t)),
       );
       setMessage(label + ' با موفقیت انجام شد.');
-      if (section === 'history')
-        setHistory(
-          (await api.call('admin.sms.template.history', { params: { id: response.eventKey } }))
-            .items,
-        );
-    } catch {
-      setError(
-        'عملیات انجام نشد. مجوزها، نسخه الگو، مقدار متغیرها و وضعیت تأیید کاوه‌نگار را بررسی کنید.',
-      );
+      if (section === 'history') {
+        try {
+          setHistory(
+            (await api.call('admin.sms.template.history', { params: { id: response.eventKey } }))
+              .items,
+          );
+        } catch (failure) {
+          setError('تغییرات ذخیره شد، اما دریافت تاریخچه ناموفق بود: ' + adminErrorText(failure));
+        }
+      }
+    } catch (failure) {
+      setError(label + ': ' + adminErrorText(failure));
     } finally {
       setBusy('');
     }
@@ -394,10 +394,8 @@ export function SmsManagement({ capabilities }: { capabilities: string[] }) {
                               setMessage(
                                 'درخواست ارسال آزمایشی در صف ثبت شد؛ وضعیت را در گزارش ارسال بررسی کنید.',
                               ),
-                            () =>
-                              setError(
-                                'ارسال تست ممکن نیست: تنظیمات، شماره مجاز و انتشار پیامک را بررسی کنید.',
-                              ),
+                            (failure) =>
+                              setError('ارسال آزمایشی پیامک: ' + adminErrorText(failure)),
                           )
                           .finally(() => setBusy(''));
                       }}

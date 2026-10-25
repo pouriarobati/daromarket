@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 import { RumDashboard } from './RumDashboard.js';
 import { CheckoutFunnelDashboard } from './CheckoutFunnelDashboard.js';
 
@@ -89,7 +90,7 @@ export function OverviewDashboard({ capabilities }: { capabilities: string[] }) 
     if (!canAnalytics) return;
     void api
       .call('admin.reporting.analytics')
-      .then(setData, () => setError('دریافت خلاصه عملکرد انجام نشد.'));
+      .then(setData, (failure) => setError('دریافت خلاصه عملکرد: ' + adminErrorText(failure)));
   }, [canAnalytics]);
 
   return (
@@ -226,7 +227,9 @@ export function AnalyticsDashboard() {
   useEffect(() => {
     void api
       .call('admin.reporting.analytics')
-      .then(setData, () => setError('دریافت داده‌های آنالیتیکس انجام نشد.'));
+      .then(setData, (failure) =>
+        setError('دریافت داده‌های آنالیتیکس: ' + adminErrorText(failure)),
+      );
   }, []);
   if (!data)
     return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت داده‌های آنالیتیکس…'}</p>;
@@ -433,7 +436,7 @@ export function MarketingDashboard() {
   useEffect(() => {
     void api
       .call('admin.reporting.marketing')
-      .then(setData, () => setError('دریافت داده‌های مارکتینگ انجام نشد.'));
+      .then(setData, (failure) => setError('دریافت داده‌های مارکتینگ: ' + adminErrorText(failure)));
   }, []);
   if (!data)
     return <p role={error ? 'alert' : 'status'}>{error || 'در حال دریافت داده‌های مارکتینگ…'}</p>;

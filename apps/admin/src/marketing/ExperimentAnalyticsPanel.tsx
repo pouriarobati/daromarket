@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 
 type S = components['schemas'];
 type Flag = S['FeatureFlagAdminView'];
@@ -57,7 +58,9 @@ export function ExperimentAnalyticsPanel({
   }, [flag.id]);
 
   useEffect(() => {
-    void refresh().catch(() => setError('دریافت Experiment contract انجام نشد.'));
+    void refresh().catch((failure) =>
+      setError('دریافت تنظیمات آزمایش: ' + adminErrorText(failure)),
+    );
   }, [refresh]);
 
   async function create(event: FormEvent<HTMLFormElement>) {
@@ -82,10 +85,8 @@ export function ExperimentAnalyticsPanel({
         body: { hypothesis, primaryOutcome, attributionHours },
       });
       await refresh();
-    } catch {
-      setError(
-        'ایجاد Experiment ممکن نشد. Flag باید فعال باشد و rollout بین ۰٪ و ۱۰۰٪ داشته باشد.',
-      );
+    } catch (failure) {
+      setError('ایجاد آزمایش: ' + adminErrorText(failure));
     } finally {
       setBusy(false);
     }
@@ -107,8 +108,8 @@ export function ExperimentAnalyticsPanel({
           version: experiment.version,
         });
       await refresh();
-    } catch {
-      setError('تغییر وضعیت Experiment انجام نشد؛ Version و rollout فعلی Flag را بررسی کنید.');
+    } catch (failure) {
+      setError('تغییر وضعیت آزمایش: ' + adminErrorText(failure));
     } finally {
       setBusy(false);
     }

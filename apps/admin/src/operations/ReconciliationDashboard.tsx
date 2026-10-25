@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { StatusBadge } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
@@ -45,7 +46,9 @@ export function ReconciliationDashboard({ capabilities }: { capabilities: string
   }, []);
 
   useEffect(() => {
-    void load().catch(() => setError('دریافت گزارش reconciliation انجام نشد.'));
+    void load().catch((failure) =>
+      setError('دریافت گزارش تطبیق وضعیت سفارش‌ها: ' + adminErrorText(failure)),
+    );
   }, [load]);
 
   const visible = useMemo(
@@ -67,10 +70,17 @@ export function ReconciliationDashboard({ capabilities }: { capabilities: string
       await api.call('admin.operations.reconciliation.expireReservation', {
         params: { id: issue.reservationId },
       });
-      setMessage('رزرو منقضی‌شده به‌صورت صریح reconcile شد و گزارش تازه شد.');
-      await load();
-    } catch {
-      setError('Reconcile رزرو انجام نشد؛ وضعیت ممکن است توسط Worker تغییر کرده باشد.');
+      setMessage('درخواست تطبیق وضعیت رزرو انجام شد.');
+      try {
+        await load();
+        setMessage('رزرو منقضی‌شده تطبیق داده شد و گزارش به‌روزرسانی شد.');
+      } catch (failure) {
+        setError(
+          'رزرو تطبیق داده شد، اما دریافت گزارش جدید ناموفق بود: ' + adminErrorText(failure),
+        );
+      }
+    } catch (failure) {
+      setError('تطبیق وضعیت رزرو: ' + adminErrorText(failure));
     } finally {
       setBusyReservation(undefined);
     }

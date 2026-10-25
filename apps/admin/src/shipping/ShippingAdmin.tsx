@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { adminMediaUrl } from '../media-url.js';
 import { formText } from '../form.js';
 import { AdminFileInput, StatusBadge, uploadReadyMedia } from '../merchandising/AdminUi.js';
@@ -108,15 +109,15 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
           ? updated.displayName + ' فعال شد.'
           : updated.displayName + ' غیرفعال شد.',
       );
-    } catch {
-      setError('تغییر وضعیت سرویس ارسال انجام نشد.');
+    } catch (failure) {
+      setError('تغییر وضعیت سرویس ارسال: ' + adminErrorText(failure));
     } finally {
       setServiceBusy('');
     }
   }
 
   useEffect(() => {
-    void load().catch(() => setError('دریافت تنظیمات ارسال انجام نشد.'));
+    void load().catch((failure) => setError('دریافت تنظیمات ارسال: ' + adminErrorText(failure)));
   }, []);
 
   const existingIcon = editing ? mediaPreview(editing.methodIcon) : null;
@@ -387,12 +388,15 @@ export function ShippingAdmin({ capabilities }: { capabilities: string[] }) {
               formElement.reset();
               setMessage(wasEditing ? 'روش ارسال به‌روزرسانی شد.' : 'روش ارسال ذخیره شد.');
             })().catch((reason: unknown) => {
-              if (reason instanceof Error && reason.message === 'money') {
+              if (
+                reason instanceof Error &&
+                (reason.message === 'money' || reason.message === 'invalid-money')
+              ) {
                 setError('مقادیر مالی باید عدد صحیح تومان باشند.');
               } else if (reason instanceof Error && reason.message === 'media-permission') {
                 setError('برای بارگذاری آیکون دسترسی Media لازم است.');
               } else {
-                setError('ذخیره روش ارسال انجام نشد.');
+                setError('ذخیره روش ارسال: ' + adminErrorText(reason));
               }
             });
           }}

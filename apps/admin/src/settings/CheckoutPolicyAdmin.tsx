@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { latinDigits } from '../digits.js';
 
 type Policy = components['schemas']['CheckoutPolicyView'];
@@ -22,7 +23,9 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
   }
 
   useEffect(() => {
-    void refresh().catch(() => setError('دریافت تنظیمات حداقل خرید انجام نشد.'));
+    void refresh().catch((failure) =>
+      setError('دریافت تنظیمات حداقل خرید: ' + adminErrorText(failure)),
+    );
   }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -51,8 +54,8 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
       });
       setPolicy(value);
       setMessage('حداقل مبلغ سبد خرید ذخیره شد و در خریدهای بعدی اعمال می‌شود.');
-    } catch {
-      setError('ذخیره‌سازی انجام نشد؛ ممکن است تنظیمات تغییر کرده باشد. مقدار جدید را بررسی کنید.');
+    } catch (failure) {
+      setError('ذخیره حداقل مبلغ خرید: ' + adminErrorText(failure));
       await refresh().catch(() => undefined);
     } finally {
       setBusy(false);

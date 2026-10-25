@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CommerceError, type components } from '@daromarket/api-client';
+import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { PaginationControls } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
@@ -59,11 +60,7 @@ export function InventoryLedger() {
 
   useEffect(() => {
     void load(undefined, 1, [], '', 'all').catch((error) =>
-      setMessage(
-        error instanceof CommerceError
-          ? 'دریافت Ledger انجام نشد. شناسه پیگیری: ' + error.requestId
-          : 'دریافت Ledger انجام نشد.',
-      ),
+      setMessage('دریافت گردش موجودی: ' + adminErrorText(error)),
     );
   }, []);
 
@@ -107,11 +104,7 @@ export function InventoryLedger() {
             event.preventDefault();
             setMessage('');
             void load(undefined, 1, [], query.trim(), reason).catch((error) =>
-              setMessage(
-                error instanceof CommerceError
-                  ? 'دریافت Ledger انجام نشد. شناسه پیگیری: ' + error.requestId
-                  : 'دریافت Ledger انجام نشد.',
-              ),
+              setMessage('دریافت گردش موجودی: ' + adminErrorText(error)),
             );
           }}
         >
@@ -175,10 +168,14 @@ export function InventoryLedger() {
           canPrevious={cursorHistory.length > 0}
           canNext={Boolean(nextCursor)}
           onPrevious={() =>
-            void previousPage().catch(() => setMessage('دریافت صفحه قبل Ledger انجام نشد.'))
+            void previousPage().catch((failure) =>
+              setMessage('دریافت صفحه قبل گردش موجودی: ' + adminErrorText(failure)),
+            )
           }
           onNext={() =>
-            void nextPage().catch(() => setMessage('دریافت صفحه بعد Ledger انجام نشد.'))
+            void nextPage().catch((failure) =>
+              setMessage('دریافت صفحه بعد گردش موجودی: ' + adminErrorText(failure)),
+            )
           }
         />
       </section>

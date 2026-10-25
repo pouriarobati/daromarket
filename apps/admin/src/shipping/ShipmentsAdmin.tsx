@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CommerceError, type components } from '@daromarket/api-client';
 import { api } from '../api.js';
+import { adminErrorText } from '../errors/admin-errors.js';
 import { StatusBadge, statusLabel } from '../merchandising/AdminUi.js';
 
 type S = components['schemas'];
@@ -52,9 +53,9 @@ export function ShipmentsAdmin() {
       setItems(found.filter((row): row is Item => row !== null));
       setNextCursor(page.pageInfo.nextCursor);
       setCursor(pageCursor);
-    } catch {
+    } catch (failure) {
       if (sequence !== requestSequence.current) return;
-      setError('دریافت ارسال‌ها انجام نشد. مجوز دسترسی و اتصال سرور را بررسی کنید.');
+      setError('دریافت لیست ارسال‌ها: ' + adminErrorText(failure));
     } finally {
       if (sequence === requestSequence.current) setLoading(false);
     }

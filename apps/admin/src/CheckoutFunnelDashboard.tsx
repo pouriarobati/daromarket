@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 
 type S = components['schemas'];
 type StageName = S['CheckoutFunnelStageName'];
@@ -37,8 +38,8 @@ export function CheckoutFunnelDashboard() {
     setError('');
     try {
       setData(await api.call('admin.reporting.checkoutFunnel', { query: { days: nextDays } }));
-    } catch {
-      setError('دریافت فانل Checkout انجام نشد.');
+    } catch (failure) {
+      setError('دریافت فانل Checkout: ' + adminErrorText(failure));
     } finally {
       setBusy(false);
     }

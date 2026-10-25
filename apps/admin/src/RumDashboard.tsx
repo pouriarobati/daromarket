@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from './api.js';
+import { adminErrorText } from './errors/admin-errors.js';
 
 type S = components['schemas'];
 type RouteClass = S['StorefrontRumRouteClass'];
@@ -52,8 +53,8 @@ export function RumDashboard() {
           },
         });
         setData(result);
-      } catch {
-        setError('دریافت داده‌های RUM انجام نشد.');
+      } catch (failure) {
+        setError('دریافت داده‌های RUM: ' + adminErrorText(failure));
       } finally {
         setBusy(false);
       }
