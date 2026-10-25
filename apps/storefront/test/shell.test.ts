@@ -15,15 +15,8 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.ok(html.indexOf('href="#main-content"') < html.indexOf('<header'));
   assert.match(html, /<main id="main-content" tabindex="-1"/);
   assert.match(html, /aria-label="دارومارکت، خانه"/);
-  assert.match(
-    html,
-    /<form[^>]+class="shell-search" role="search" action="\/search" method="get">/,
-  );
-  assert.match(html, /<input[^>]+type="search"/);
-  assert.match(html, /<input[^>]+name="q"/);
-  assert.match(html, /<input[^>]+maxLength="200"/);
-  assert.match(html, /<button type="submit" aria-label="جستجو">/);
-  assert.match(html, /<span>جستجو<\/span><\/button>/);
+  assert.match(html, /href="\/search\/discover"/);
+  assert.doesNotMatch(html, /<input[^>]+type="search"/);
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(
     new Set(destinations),
@@ -35,6 +28,7 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/account',
       '/account#orders',
       '/search',
+      '/search/discover',
       '/categories',
       '/search?sort=bestSelling',
       '/blog',

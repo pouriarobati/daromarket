@@ -49,11 +49,8 @@ await test('mobile search morph preserves accessible discovery and scroll stabil
   assert.match(search, /requestAnimationFrame\(syncScroll\)/);
   assert.match(search, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/);
   assert.match(search, /data-mobile-expanded=/);
-  assert.match(search, /scrolled \|\| manuallyOpen \|\| focused/);
-  assert.match(search, /tabIndex=\{mobileExpanded \? -1 : undefined\}/);
-  assert.match(search, /aria-controls=\{formId\}/);
-  assert.match(search, /role="combobox"/);
-  assert.match(search, /aria-activedescendant=/);
+  assert.match(search, /href={destination}/);
+  assert.doesNotMatch(search, /role="combobox"|aria-activedescendant/);
   assert.match(css, /block-size: 4\.35rem;\s*min-block-size: 4\.35rem;/);
   assert.match(css, /inline-size 360ms cubic-bezier/);
   assert.match(css, /inset-block-start: 50%;/);
@@ -65,7 +62,7 @@ await test('mobile search morph preserves accessible discovery and scroll stabil
   assert.match(css, /\.shell-search-wrap \.shell-search input\s*\{[^}]*grid-column: 2;/s);
   assert.match(css, /\.shell-search-wrap \.shell-search button\s*\{[^}]*grid-column: 1;/s);
   assert.match(css, /\.shell-search-wrap \.shell-search input:focus-visible,/);
-  assert.match(search, /if \(event.key === 'Escape'\)/);
+  assert.match(search, /\/search\/discover/);
   assert.match(css, /inline-size: calc\(\s*100% - max\(var\(--layout-gutter\)/);
   assert.match(
     css,

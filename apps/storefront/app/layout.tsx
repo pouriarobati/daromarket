@@ -17,6 +17,7 @@ import '../src/product-discovery/discovery-sort.css';
 import '../src/product-discovery/progressive-product-grid.css';
 import '../src/product-discovery/brand-facet.css';
 import '../src/search/search.css';
+import '../src/search/search-discovery.css';
 import '../src/account/account.css';
 import '../src/geo/geo.css';
 import '../src/ui/storefront-theme.css';

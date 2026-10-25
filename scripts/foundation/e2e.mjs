@@ -472,7 +472,7 @@ try {
     throw new Error('No-JS PDP heading hidden: ' + JSON.stringify(ancestors));
   }
   await noJs.close();
-  await page.goto(productUrl);
+  await page.goto(storefrontOrigin + '/search/discover');
   // Search suggestions are query-scoped: a previous response must disappear immediately
   // on input change, not merely after the next 180ms debounce or API round-trip.
   const suggestionEndpoint = '**/api/v1/storefront/search/suggestions**';
@@ -493,24 +493,24 @@ try {
   });
   const searchInput = page.locator('#storefront-search');
   await searchInput.fill('قبلی');
-  await page.getByRole('option', { name: 'نتیجه قبلی' }).waitFor();
+  await page.getByRole('link', { name: 'نتیجه قبلی' }).waitFor();
   await searchInput.fill('جدید');
   assert.equal(
-    await page.getByRole('option', { name: 'نتیجه قبلی' }).count(),
+    await page.getByRole('link', { name: 'نتیجه قبلی' }).count(),
     0,
     'Stale suggestions must vanish immediately after changing query',
   );
-  await searchInput.press('ArrowDown');
-  const allResults = page.getByRole('option', { name: 'مشاهده همه نتایج برای «جدید»' });
+  const allResults = page.getByRole('link', { name: 'مشاهده همه نتایج برای «جدید»' });
   assert.equal(
-    await allResults.getAttribute('aria-selected'),
-    'true',
+    await page.locator('.search-discovery__results li').first().locator('a').getAttribute('href'),
+    await allResults.getAttribute('href'),
     'All results must be option zero',
   );
   assert.match((await allResults.getAttribute('href')) ?? '', /\/search\?q=/);
-  await page.getByRole('option', { name: 'نتیجه جدید' }).waitFor();
+  await page.getByRole('link', { name: 'نتیجه جدید' }).waitFor();
   await searchInput.fill('');
   await page.unroute(suggestionEndpoint);
+  await page.goto(productUrl);
   await page.getByRole('heading', { name: 'محصول مرورگر ' + suffix, exact: true }).waitFor();
   await assertAccessibleCriticalPage(page, 'PDP');
   const primaryProductImage = page.locator('.pdp__gallery img').first();
@@ -638,14 +638,20 @@ try {
     ['/', '/categories', '/cart', '/blog', '/account'],
     'mobile bottom nav must retain the approved RTL order',
   );
+  await page.locator('.shell-search-wrap[data-search-hydrated="true"]').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(100);
   await page.mouse.wheel(0, 240);
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.scrollTo(0, 180));
   await page.waitForFunction(
     () =>
       document.querySelector('.shell-search-wrap')?.getAttribute('data-mobile-expanded') === 'true',
     null,
     { timeout: 4000 },
   );
-  assert.equal(await page.locator('#storefront-search').isVisible(), true);
+  assert.equal(await page.locator('.shell-search__link').isVisible(), true);
+  assert.equal(await page.locator('.shell-search__link').getAttribute('href'), '/search/discover');
   const mobilePdpOverlap = await page.evaluate(() => {
     const action = document.querySelector('.pdp-mobile-purchase');
     const nav = document.querySelector('.shell-mobile-nav');
