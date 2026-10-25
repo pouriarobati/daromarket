@@ -115,7 +115,13 @@ const stockSku = {
   version: '2',
   weightG: '250',
 };
-const stockAccount = { id: 'account-1', version: '4', available: '10', reserved: '0' };
+const stockAccount = {
+  id: 'account-1',
+  version: '4',
+  onHand: '10',
+  available: '10',
+  reserved: '0',
+};
 const checkoutPolicy = {
   version: '7',
   minimumOrderSubtotalIrr: '0',

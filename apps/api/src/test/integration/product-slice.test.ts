@@ -1018,6 +1018,41 @@ await test(
         { reason: 'Enable test SKU' },
         sku.version,
       );
+      const weightlessProduct = await ok('ProductAdmin', 'GET', ppath);
+      const deactivatedWithoutWeight = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { active: false },
+        weightlessProduct.version,
+      );
+      assert.equal(deactivatedWithoutWeight.active, false);
+      assert.equal(
+        (
+          await request('POST', '/api/v1/admin/products/bulk', {
+            action: 'activate',
+            items: [{ id: product.id, version: deactivatedWithoutWeight.version }],
+            reason: 'Missing weight guard',
+          })
+        ).statusCode,
+        400,
+      );
+      assert.equal(
+        (await request('PATCH', ppath, { active: true }, deactivatedWithoutWeight.version))
+          .statusCode,
+        400,
+      );
+      assert.equal(
+        (
+          await request(
+            'PATCH',
+            ppath,
+            { title: 'Must require weight' },
+            deactivatedWithoutWeight.version,
+          )
+        ).statusCode,
+        400,
+      );
       sku = await ok(
         'SkuAdmin',
         'PUT',
@@ -1030,6 +1065,13 @@ await test(
         sku.version,
       );
       assert.equal(Number(sku.weightG), 500, 'Admin SKU weight edit must persist verified weight');
+      await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { active: true },
+        (await ok('ProductAdmin', 'GET', ppath)).version,
+      );
       assert.equal(
         (
           await request(

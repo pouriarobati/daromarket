@@ -329,11 +329,11 @@ await test('Admin record ownership under delayed requests', async (t) => {
     }
     const actionForm = (page, label) =>
       page.locator('form', { has: page.getByRole('button', { name: label, exact: true }) });
-    await t.test('stock: a Persian adjustment is sent as a Latin signed delta', async () => {
+    await t.test('stock: a Persian absolute count becomes a versioned signed delta', async () => {
       const page = await openSkuEditor();
       try {
         const form = actionForm(page, 'ثبت اصلاح موجودی');
-        await form.locator('[name="quantity"]').fill('-۲');
+        await form.locator('[name="quantity"]').fill('۸');
         await form.locator('[name="reason"]').fill('Cycle count');
         await form.getByRole('button', { name: 'ثبت اصلاح موجودی', exact: true }).click();
         await expect.poll(() => sent(page, 'admin.inventory.adjust')).toHaveLength(1);

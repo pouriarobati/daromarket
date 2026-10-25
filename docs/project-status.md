@@ -4,6 +4,8 @@ Updated: 2026-10-24.
 
 ## Current Phase
 
+Homepage/catalog/checkout follow-up (2026-10-24): editable circular rails and goal grids, data-driven collection visuals, two-level taxonomy guards and local reconciliation, absolute inventory counts, optional expiry fact, weightless deactivation and stale checkout recovery. See [implementation and scoped verification](implementation/home-catalog-controls-2026-10-24.md). Local release verification is recorded separately; production gates remain open.
+
 Rendering split (2026-10-24): the noindex Search results route now loads results via CSR while retaining server URL validation and metadata. The proposed shared ISR migration for commerce pages remains blocked by ADR 0012 pending a measured freshness/invalidation contract. See [scoped implementation and validation](implementation/storefront-rendering-split-2026-10-24.md).
 
 Mobile discovery and checkout (2026-10-24): owner-approved RTL Home/Category/Cart/Blog/Account navigation, two-column category browsing, progressive Collection pages, fresh-cart preflight and removal of delivery-location capture. Numbered urban zones are excluded from new city choices only with a unique same-province/county/district city match; raw/legacy records remain. See [findings, source limits and verification](implementation/mobile-discovery-checkout-2026-10-24.md). Missing category hierarchy and the existing 30-day sales policy are explicit data/product follow-ups, not fabricated fixes.

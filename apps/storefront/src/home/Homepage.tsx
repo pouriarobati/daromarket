@@ -7,6 +7,10 @@ import { ArticleCard } from '../content/ArticleCard.tsx';
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
 type HomeSection = S['HomeSectionView'];
+function sourceArtwork(media: S['MediaView']): S['MediaView'] {
+  const originals = media.derivatives.filter((item) => item.profile.startsWith('home-wide-'));
+  return originals.length ? { ...media, derivatives: originals } : media;
+}
 function SectionHeading({ section }: { section: HomeSection }) {
   return section.title ? (
     <header className="home-section__heading">
@@ -134,7 +138,7 @@ function ProductCollectionSection({
         {visual?.leadMedia && (
           <li className="home-products__lead">
             <ResponsiveMedia
-              media={visual.leadMedia}
+              media={sourceArtwork(visual.leadMedia)}
               sizes="(min-width: 64rem) 18rem, 35vw"
               primary={primary}
             />
@@ -270,7 +274,7 @@ function CategorySection({ section }: { section: HomeSection }) {
               <a className="home__category-link" href={category.path}>
                 {category.media && (
                   <ResponsiveMedia
-                    media={category.media}
+                    media={sourceArtwork(category.media)}
                     sizes="6rem"
                     alt=""
                     imageClassName="home__category-image"

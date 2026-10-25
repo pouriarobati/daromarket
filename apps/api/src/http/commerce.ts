@@ -1334,6 +1334,8 @@ export function registerCommerce(
 
         const items: Schemas['ProductAdmin'][] = [];
         for (const item of value.items) {
+          if (value.action !== 'deactivate')
+            await shippingWeight.assertProductShippingWeights(tx, item.id);
           if (value.action === 'activate' || value.action === 'deactivate') {
             const result = await catalog.updateProduct(tx, actor, item.id, item.version, {
               active: value.action === 'activate',
