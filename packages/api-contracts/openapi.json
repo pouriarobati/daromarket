@@ -39382,6 +39382,528 @@
         "x-if-match": false,
         "parameters": []
       }
+    },
+    "/api/v1/admin/product-collections/{id}/delete": {
+      "post": {
+        "operationId": "admin.collection.delete",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDeleteView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["content.edit"],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchandisingCommand"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/merchandising/banners/{id}/delete": {
+      "post": {
+        "operationId": "admin.banner.delete",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDeleteView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["content.edit"],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchandisingCommand"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/merchandising/banner-lists/{id}/delete": {
+      "post": {
+        "operationId": "admin.bannerList.delete",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDeleteView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": ["content.edit"],
+        "x-if-match": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"v[1-9][0-9]*\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchandisingCommand"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -44996,10 +45518,7 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": [
-              "link",
-              "dynamic"
-            ]
+            "enum": ["link", "dynamic"]
           },
           "targetPath": {
             "anyOf": [
@@ -45018,13 +45537,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "product_collection",
-                  "brand",
-                  "category",
-                  "subcategory",
-                  "product"
-                ]
+                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
               },
               {
                 "type": "null"
@@ -45063,11 +45576,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "adminName",
-          "targetMode",
-          "ratio"
-        ]
+        "required": ["adminName", "targetMode", "ratio"]
       },
       "MerchandisingBannerPatch": {
         "type": "object",
@@ -45108,10 +45617,7 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": [
-              "link",
-              "dynamic"
-            ]
+            "enum": ["link", "dynamic"]
           },
           "targetPath": {
             "anyOf": [
@@ -45130,13 +45636,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "product_collection",
-                  "brand",
-                  "category",
-                  "subcategory",
-                  "product"
-                ]
+                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
               },
               {
                 "type": "null"
@@ -45225,10 +45725,7 @@
           },
           "targetMode": {
             "type": "string",
-            "enum": [
-              "link",
-              "dynamic"
-            ]
+            "enum": ["link", "dynamic"]
           },
           "targetPath": {
             "anyOf": [
@@ -45247,13 +45744,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "product_collection",
-                  "brand",
-                  "category",
-                  "subcategory",
-                  "product"
-                ]
+                "enum": ["product_collection", "brand", "category", "subcategory", "product"]
               },
               {
                 "type": "null"
@@ -45290,11 +45781,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "draft",
-              "active",
-              "archived"
-            ]
+            "enum": ["draft", "active", "archived"]
           },
           "createdAt": {
             "type": "string",
@@ -45392,20 +45879,11 @@
           },
           "displayStyle": {
             "type": "string",
-            "enum": [
-              "default",
-              "goal_grid",
-              "circle_rail"
-            ]
+            "enum": ["default", "goal_grid", "circle_rail"]
           },
           "backgroundType": {
             "type": "string",
-            "enum": [
-              "none",
-              "solid",
-              "linear_gradient",
-              "radial_gradient"
-            ]
+            "enum": ["none", "solid", "linear_gradient", "radial_gradient"]
           },
           "backgroundColor": {
             "anyOf": [
@@ -45449,10 +45927,7 @@
             "maximum": 360
           }
         },
-        "required": [
-          "adminName",
-          "items"
-        ]
+        "required": ["adminName", "items"]
       },
       "MerchandisingLandingPatch": {
         "type": "object",
@@ -45484,20 +45959,11 @@
           },
           "displayStyle": {
             "type": "string",
-            "enum": [
-              "default",
-              "goal_grid",
-              "circle_rail"
-            ]
+            "enum": ["default", "goal_grid", "circle_rail"]
           },
           "backgroundType": {
             "type": "string",
-            "enum": [
-              "none",
-              "solid",
-              "linear_gradient",
-              "radial_gradient"
-            ]
+            "enum": ["none", "solid", "linear_gradient", "radial_gradient"]
           },
           "backgroundColor": {
             "anyOf": [
@@ -45582,11 +46048,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "draft",
-              "active",
-              "archived"
-            ]
+            "enum": ["draft", "active", "archived"]
           },
           "createdAt": {
             "type": "string",
@@ -45598,20 +46060,11 @@
           },
           "displayStyle": {
             "type": "string",
-            "enum": [
-              "default",
-              "goal_grid",
-              "circle_rail"
-            ]
+            "enum": ["default", "goal_grid", "circle_rail"]
           },
           "backgroundType": {
             "type": "string",
-            "enum": [
-              "none",
-              "solid",
-              "linear_gradient",
-              "radial_gradient"
-            ]
+            "enum": ["none", "solid", "linear_gradient", "radial_gradient"]
           },
           "backgroundColor": {
             "anyOf": [
@@ -46205,13 +46658,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "title",
-          "targetPath",
-          "ratio",
-          "media"
-        ]
+        "required": ["id", "title", "targetPath", "ratio", "media"]
       },
       "HomeLandingView": {
         "type": "object",
@@ -46258,13 +46705,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "title",
-          "subtitle",
-          "targetPath",
-          "media"
-        ]
+        "required": ["id", "title", "subtitle", "targetPath", "media"]
       },
       "HomeBrandView": {
         "type": "object",
@@ -46421,20 +46862,13 @@
             "maxItems": 30
           },
           "collectionPath": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "maxLength": 2000,
             "description": "Exact active collection destination, preserving curated membership and order."
           },
           "displayStyle": {
             "type": "string",
-            "enum": [
-              "default",
-              "circle_rail",
-              "goal_grid"
-            ],
+            "enum": ["default", "circle_rail", "goal_grid"],
             "description": "Presentation of brand/category navigation. Default preserves existing layout."
           },
           "landingVisual": {
@@ -52071,12 +52505,7 @@
         "properties": {
           "targetType": {
             "type": "string",
-            "enum": [
-              "brand",
-              "category",
-              "product_collection",
-              "external"
-            ]
+            "enum": ["brand", "category", "product_collection", "external"]
           },
           "targetId": {
             "anyOf": [
@@ -52121,11 +52550,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "targetType",
-          "targetId",
-          "mediaAssetId"
-        ]
+        "required": ["targetType", "targetId", "mediaAssetId"]
       },
       "MerchandisingLandingItemAdmin": {
         "type": "object",
@@ -52137,12 +52562,7 @@
           },
           "targetType": {
             "type": "string",
-            "enum": [
-              "brand",
-              "category",
-              "product_collection",
-              "external"
-            ]
+            "enum": ["brand", "category", "product_collection", "external"]
           },
           "targetId": {
             "anyOf": [

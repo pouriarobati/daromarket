@@ -13,6 +13,7 @@ import {
 } from './AdminUi.js';
 import { allBannerLists, allBanners } from './data.js';
 import { ReorderList } from './ReorderList.js';
+import { DeleteResourceButton } from './DeleteResourceButton.js';
 
 type S = components['schemas'];
 
@@ -290,21 +291,21 @@ export function BannerListsAdmin({
           <AdminInput name="reason" label="دلیل فعال‌سازی" defaultValue="Ready for homepage" />
         </AdminForm>
       )}
-      {value.status !== 'archived' && canEdit && (
-        <AdminForm
-          label="آرشیو بنر لیست"
-          action={async (data) =>
-            setValue(
-              await api.call('admin.bannerList.archive', {
+      {canEdit && (
+        <div className="editor-danger-zone">
+          <h2>حذف بنر لیست</h2>
+          <DeleteResourceButton
+            name={value.adminName}
+            onDelete={async () => {
+              await api.call('admin.bannerList.delete', {
                 params: { id: value.id },
                 version: value.version,
-                body: { reason: fieldText(data, 'reason') },
-              }),
-            )
-          }
-        >
-          <AdminInput name="reason" label="دلیل آرشیو" />
-        </AdminForm>
+                body: { reason: 'Permanent deletion confirmed in Admin' },
+              });
+              await navigate('/merchandising/banner-lists');
+            }}
+          />
+        </div>
       )}
     </>
   );

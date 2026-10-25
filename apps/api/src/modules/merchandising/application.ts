@@ -17,6 +17,7 @@ import {
 import type { CursorPosition } from '../../foundation/cursor.js';
 import { normalizePersian, SEARCH_NORMALIZATION_VERSION } from '../search/application.js';
 import { createNotification } from '../notification/application.js';
+import { retireMedia } from '../media/application.js';
 
 type CollectionStatus = 'draft' | 'active' | 'archived';
 type ContentStatus = 'draft' | 'active' | 'archived';
@@ -343,6 +344,12 @@ async function referencedByPublishedHome(
   return row?.value ?? false;
 }
 
+async function lockPublishedHomeForDeletion(tx: TransactionContext): Promise<void> {
+  // Serialize deletion with homepage publication, so the reference guard
+  // cannot pass just before another transaction publishes this resource.
+  await sql`select id from home_template where code='homepage' for update`.execute(tx);
+}
+
 async function replaceMediaHold(
   tx: TransactionContext,
   ownerType:
@@ -363,6 +370,43 @@ async function replaceMediaHold(
     await sql`insert into media_retention_hold(id,asset_id,owner_type,owner_id,reason_code)
       values(${randomUUID()},${after},${ownerType},${ownerId},'merchandising.active_reference')
       on conflict(asset_id,owner_type,owner_id) do nothing`.execute(tx);
+}
+
+/**
+ * A media asset is not owned by a banner/collection: the same asset may be used
+ * by another surface. Queue object deletion only after the final live reference
+ * has disappeared. The existing fenced media worker confirms object absence.
+ */
+async function retireUnreferencedMedia(
+  tx: TransactionContext,
+  actor: Actor,
+  assetId: string | null,
+): Promise<void> {
+  if (!assetId) return;
+  const referenced = (
+    await sql<{ in_use: boolean }>`select (
+      exists(select 1 from media_retention_hold where asset_id=${assetId}) or
+      exists(select 1 from product_media where media_asset_id=${assetId}) or
+      exists(select 1 from brand where media_asset_id=${assetId}) or
+      exists(select 1 from category where media_asset_id=${assetId}) or
+      exists(select 1 from merchandising_banner where media_asset_id=${assetId}) or
+      exists(select 1 from merchandising_landing where media_asset_id=${assetId}) or
+      exists(select 1 from merchandising_landing_item where media_asset_id=${assetId}) or
+      exists(select 1 from product_collection where lead_media_asset_id=${assetId}) or
+      exists(select 1 from shipping_method where icon_media_asset_id=${assetId}) or
+      exists(select 1 from content_article where
+        featured_media_asset_id=${assetId} or og_media_asset_id=${assetId})
+    ) in_use`.execute(tx)
+  ).rows[0]?.in_use;
+  if (referenced) return;
+  const asset = (
+    await sql<{ version: string; state: string }>`select version::text,state from media_asset
+      where id=${assetId} for update`.execute(tx)
+  ).rows[0];
+  if (!asset || asset.state === 'retiring' || asset.state === 'deleted') return;
+  if (!['ready', 'failed', 'upload_pending'].includes(asset.state))
+    throw new DomainError('RequestInProgress');
+  await retireMedia(tx, actor, assetId, asset.version, 'Unreferenced merchandising media');
 }
 
 function validateCollectionVisual(
@@ -643,6 +687,54 @@ export const archiveCollection = (
   expected: string | undefined,
   reason: string,
 ) => transitionCollection(tx, actor, id, expected, 'archived', reason);
+
+export async function deleteCollection(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ deleted: true }> {
+  const before = await collectionRow(tx, id, true);
+  requireVersion(before.version, expected);
+  await lockPublishedHomeForDeletion(tx);
+  if (await referencedByPublishedHome(tx, 'collection', id))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  const dependencies = (
+    await sql<{ in_use: boolean }>`select (
+      exists(select 1 from product_collection_collection edge
+        join product_collection owner on owner.id=edge.collection_id
+        where edge.source_collection_id=${id} and owner.status<>'archived') or
+      exists(select 1 from merchandising_banner where
+        target_mode='dynamic' and dynamic_target_type='product_collection' and dynamic_target_id=${id}) or
+      exists(select 1 from merchandising_landing_item where
+        target_type='product_collection' and target_id=${id})
+    ) in_use`.execute(tx)
+  ).rows[0]?.in_use;
+  if (dependencies)
+    throw new DomainError('Conflict', { reasonCode: 'CollectionReferencedByContent' });
+
+  await sql`update home_template set version=version+1,updated_at=now()
+    where id in (select r.template_id from home_template_revision r
+      join home_section s on s.revision_id=r.id where s.product_collection_id=${id})`.execute(tx);
+  await sql`delete from home_section where product_collection_id=${id}`.execute(tx);
+  await sql`delete from product_collection_collection where source_collection_id=${id}`.execute(tx);
+  await sql`delete from merchandising_rule_revision
+    where scope_type='product_collection' and scope_id=${id}`.execute(tx);
+  await sql`delete from product_collection where id=${id}`.execute(tx);
+  await replaceMediaHold(tx, 'product_collection', id, before.lead_media_asset_id, null);
+  await retireUnreferencedMedia(tx, actor, before.lead_media_asset_id);
+  await audit(
+    tx,
+    actor,
+    'merchandising.collection.delete',
+    'ProductCollection',
+    id,
+    ['deleted'],
+    reason,
+  );
+  return { deleted: true };
+}
 
 export async function collectionIds(
   tx: TransactionContext,
@@ -1298,6 +1390,35 @@ export const archiveBannerList = (
   reason: string,
 ) => transitionBannerList(tx, actor, id, expected, 'archived', reason);
 
+export async function deleteBannerList(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ deleted: true }> {
+  const before = await bannerListRow(tx, id, true);
+  requireVersion(before.version, expected);
+  await lockPublishedHomeForDeletion(tx);
+  if (await referencedByPublishedHome(tx, 'bannerList', id))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  await sql`update home_template set version=version+1,updated_at=now()
+    where id in (select r.template_id from home_template_revision r
+      join home_section s on s.revision_id=r.id where s.banner_list_id=${id})`.execute(tx);
+  await sql`delete from home_section where banner_list_id=${id}`.execute(tx);
+  await sql`delete from merchandising_banner_list where id=${id}`.execute(tx);
+  await audit(
+    tx,
+    actor,
+    'merchandising.banner_list.delete',
+    'MerchandisingBannerList',
+    id,
+    ['deleted'],
+    reason,
+  );
+  return { deleted: true };
+}
+
 export async function bannerListIds(
   tx: TransactionContext,
   search: string,
@@ -1634,6 +1755,60 @@ async function transitionLanding(
     reason,
   );
   return getLanding(tx, id);
+}
+
+export async function deleteBanner(
+  tx: TransactionContext,
+  actor: Actor,
+  id: string,
+  expected: string | undefined,
+  reason: string,
+): Promise<{ deleted: true }> {
+  const before = await bannerRow(tx, id, true);
+  requireVersion(before.version, expected);
+  await lockPublishedHomeForDeletion(tx);
+  if (await referencedByPublishedHome(tx, 'banner', id))
+    throw new DomainError('Conflict', { reasonCode: 'PublishedHomeReference' });
+  const listIds = (
+    await sql<{ id: string }>`select banner_list_id id from merchandising_banner_list_banner
+      where banner_id=${id}`.execute(tx)
+  ).rows.map((row) => row.id);
+  const sectionIds = (
+    await sql<{
+      id: string;
+    }>`select section_id id from home_section_banner where banner_id=${id}`.execute(tx)
+  ).rows.map((row) => row.id);
+  await sql`update home_template set version=version+1,updated_at=now()
+    where id in (select r.template_id from home_template_revision r
+      join home_section s on s.revision_id=r.id
+      join home_section_banner b on b.section_id=s.id where b.banner_id=${id})`.execute(tx);
+  await sql`delete from home_section_banner where banner_id=${id}`.execute(tx);
+  for (const sectionId of sectionIds)
+    await sql`delete from home_section s where s.id=${sectionId}
+      and not exists(select 1 from home_section_banner b where b.section_id=s.id)`.execute(tx);
+
+  await sql`delete from merchandising_banner_list_banner where banner_id=${id}`.execute(tx);
+  for (const listId of listIds)
+    await sql`update merchandising_banner_list set
+      status=case when status='active' and not exists(
+        select 1 from merchandising_banner_list_banner where banner_list_id=${listId}
+      ) then 'draft' else status end,
+      version=version+1,updated_at=now(),updated_by=${actor.principalId}
+      where id=${listId}`.execute(tx);
+
+  await sql`delete from merchandising_banner where id=${id}`.execute(tx);
+  await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, null);
+  await retireUnreferencedMedia(tx, actor, before.media_asset_id);
+  await audit(
+    tx,
+    actor,
+    'merchandising.banner.delete',
+    'MerchandisingBanner',
+    id,
+    ['deleted'],
+    reason,
+  );
+  return { deleted: true };
 }
 
 export const activateBanner = (

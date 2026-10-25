@@ -1059,5 +1059,17 @@ export const operationRoutes = {
   "storefront.customer-review.list": {
     "method": "GET",
     "path": "/api/v1/storefront/customer-reviews"
+  },
+  "admin.collection.delete": {
+    "method": "POST",
+    "path": "/api/v1/admin/product-collections/{id}/delete"
+  },
+  "admin.banner.delete": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banners/{id}/delete"
+  },
+  "admin.bannerList.delete": {
+    "method": "POST",
+    "path": "/api/v1/admin/merchandising/banner-lists/{id}/delete"
   }
 } as const;

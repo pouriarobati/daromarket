@@ -15,6 +15,7 @@ import {
   uploadReadyMedia,
 } from './AdminUi.js';
 import { ReorderList } from './ReorderList.js';
+import { DeleteResourceButton } from './DeleteResourceButton.js';
 
 type S = components['schemas'];
 
@@ -1351,24 +1352,21 @@ export function CollectionsAdmin({
         </AdminForm>
       )}
 
-      {collection.status !== 'archived' && canEdit && (
-        <AdminForm
-          label="آرشیو کالکشن"
-          action={async (data) => {
-            setCollection(
-              await api.call('admin.collection.archive', {
+      {canEdit && (
+        <div className="editor-danger-zone">
+          <h2>حذف پروداکت کالکشن</h2>
+          <DeleteResourceButton
+            name={collection.adminName}
+            onDelete={async () => {
+              await api.call('admin.collection.delete', {
                 params: { id: collection.id },
                 version: collection.version,
-                body: { reason: fieldText(data, 'reason') },
-              }),
-            );
-          }}
-        >
-          <AdminInput name="reason" label="دلیل آرشیو" />
-          <p className="muted">
-            اگر در Home Published استفاده شده باشد، ابتدا باید از تمپلیت حذف و نسخه جدید منتشر شود.
-          </p>
-        </AdminForm>
+                body: { reason: 'Permanent deletion confirmed in Admin' },
+              });
+              await navigate('/merchandising/collections');
+            }}
+          />
+        </div>
       )}
     </>
   );

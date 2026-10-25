@@ -841,6 +841,16 @@ export function registerCommerce(
             input('MerchandisingCommand').reason,
           ),
         };
+      case 'admin.collection.delete':
+        return {
+          body: await merchandising.deleteCollection(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.banner.create': {
         const value = input('MerchandisingBannerCreate');
         if (value.mediaAssetId) await requireReady(tx, value.mediaAssetId);
@@ -908,6 +918,16 @@ export function registerCommerce(
             input('MerchandisingCommand').reason,
           ),
         };
+      case 'admin.banner.delete':
+        return {
+          body: await merchandising.deleteBanner(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
       case 'admin.bannerList.create':
         return {
           body: await merchandising.createBannerList(
@@ -941,6 +961,16 @@ export function registerCommerce(
       case 'admin.bannerList.archive':
         return {
           body: await merchandising.archiveBannerList(
+            tx,
+            actor,
+            id,
+            expected,
+            input('MerchandisingCommand').reason,
+          ),
+        };
+      case 'admin.bannerList.delete':
+        return {
+          body: await merchandising.deleteBannerList(
             tx,
             actor,
             id,

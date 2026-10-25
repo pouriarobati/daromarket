@@ -128,7 +128,11 @@ const reasonByCode: Record<string, Pick<ErrorCopy, 'message' | 'nextStep'>> = {
   },
   PublishedHomeReference: {
     message: 'این محتوا در نسخه منتشرشده صفحه اصلی استفاده می‌شود.',
-    nextStep: 'ابتدا وابستگی آن را در مدیریت صفحه اصلی اصلاح کنید.',
+    nextStep: 'ابتدا وابستگی آن را در مدیریت صفحه اصلی اصلاح و نسخه جدید را منتشر کنید.',
+  },
+  CollectionReferencedByContent: {
+    message: 'این کالکشن هنوز منبع کالکشن دیگر یا مقصد یکی از بنرها و لندینگ‌هاست.',
+    nextStep: 'ابتدا کالکشن را از منابع و لینک‌های محتوای مرتبط بردارید و دوباره حذف کنید.',
   },
   InactiveCollectionSource: {
     message: 'منبع کالکشن انتخاب‌شده غیرفعال است.',

@@ -4,6 +4,7 @@ import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
 import { adminMediaUrl } from '../media-url.js';
 import { allBanners, allLandings } from './data.js';
+import { DeleteResourceButton } from './DeleteResourceButton.js';
 import { UrlTargetPicker, assertLinkTarget, type UrlTargetKind } from './LinkTargetPicker.js';
 import { SectionBackgroundPicker, type SectionBackground } from './SectionBackgroundPicker.js';
 import {
@@ -524,19 +525,16 @@ export function BannerAdmin({
                 }}
               />
             )}
-            {current.status !== 'archived' && canEdit && (
-              <AsyncActionButton
-                label="آرشیو بنر"
-                className="button button--danger"
-                confirmText="بنر آرشیو شود؟ اگر در Home منتشرشده استفاده شده باشد عملیات رد می‌شود."
-                action={async () => {
-                  setItem(
-                    await api.call('admin.banner.archive', {
-                      params: { id: current.id },
-                      version: current.version,
-                      body: { reason: 'Banner retired' },
-                    }),
-                  );
+            {canEdit && (
+              <DeleteResourceButton
+                name={current.adminName}
+                onDelete={async () => {
+                  await api.call('admin.banner.delete', {
+                    params: { id: current.id },
+                    version: current.version,
+                    body: { reason: 'Permanent deletion confirmed in Admin' },
+                  });
+                  await navigate('/merchandising/banners');
                 }}
               />
             )}
