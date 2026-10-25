@@ -41,6 +41,38 @@ function categoryFallback(name: string) {
   return <LayoutGrid aria-hidden="true" />;
 }
 
+function CategoryDiscoveryMedia({
+  category,
+  primary,
+}: {
+  category: DirectoryCategory;
+  primary: boolean;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const hasMedia = Boolean(category.media && responsiveImageManifest(category.media));
+
+  return (
+    <span
+      className="search-discovery__category-image"
+      onErrorCapture={() => setImageFailed(true)}
+      data-media-state={hasMedia && !imageFailed ? 'image' : 'fallback'}
+    >
+      {hasMedia && category.media && !imageFailed ? (
+        <ResponsiveMedia
+          media={category.media}
+          primary={primary}
+          sizes="(max-width: 640px) 100px, 150px"
+          alt=""
+          pictureClassName="search-discovery__picture"
+          imageClassName="search-discovery__img"
+        />
+      ) : (
+        categoryFallback(category.name)
+      )}
+    </span>
+  );
+}
+
 function resultsPath(term: string): string {
   return '/search?q=' + encodeURIComponent(term);
 }
@@ -309,20 +341,11 @@ export function SearchDiscovery({
               <div className="search-discovery__categories">
                 {categories.map((category, index) => (
                   <a key={category.id} className="search-discovery__category" href={category.path}>
-                    <span className="search-discovery__category-image">
-                      {category.media && responsiveImageManifest(category.media) ? (
-                        <ResponsiveMedia
-                          media={category.media}
-                          primary={index < 3}
-                          sizes="(max-width: 640px) 100px, 150px"
-                          alt=""
-                          pictureClassName="search-discovery__picture"
-                          imageClassName="search-discovery__img"
-                        />
-                      ) : (
-                        categoryFallback(category.name)
-                      )}
-                    </span>
+                    <CategoryDiscoveryMedia
+                      key={category.media?.assetId ?? category.id}
+                      category={category}
+                      primary={index < 3}
+                    />
                     <span>{category.name}</span>
                   </a>
                 ))}

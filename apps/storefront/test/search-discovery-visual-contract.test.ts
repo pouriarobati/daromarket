@@ -27,3 +27,13 @@ await test('suggestions and category cards follow compact reference hierarchy', 
   assert.match(styles, /\.search-discovery__category > span:last-child\s*\{\s*order: -1;/);
   assert.match(styles, /\.search-discovery__results a\s*\{[\s\S]*?min-block-size: 50px;/);
 });
+
+await test('discovery category images keep a compact tile and recover from media failures', () => {
+  const source = readFileSync('src/search/SearchDiscovery.tsx', 'utf8');
+  const styles = readFileSync('src/search/search-discovery.css', 'utf8');
+  assert.match(source, /onErrorCapture=\{\(\) => setImageFailed\(true\)\}/);
+  assert.match(source, /data-media-state=\{hasMedia && !imageFailed \? 'image' : 'fallback'\}/);
+  assert.match(source, /categoryFallback\(category\.name\)/);
+  assert.match(styles, /\.search-discovery__category-image\s*\{[\s\S]*?block-size: 80px;/);
+  assert.match(styles, /\.search-discovery__category\s*\{[\s\S]*?block-size: 128px;/);
+});
