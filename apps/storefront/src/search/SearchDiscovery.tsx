@@ -1,7 +1,23 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, Clock3, Search, Trash2, TrendingUp, X, LayoutGrid } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Clock3,
+  Search,
+  Trash2,
+  TrendingUp,
+  X,
+  LayoutGrid,
+  Baby,
+  Dumbbell,
+  Stethoscope,
+  Sparkles,
+  HeartPulse,
+  Pill,
+  Scissors,
+} from 'lucide-react';
 import { browserCommerceClient } from '../commerce/browser.ts';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { responsiveImageManifest } from '../ui/responsive-media.ts';
@@ -13,6 +29,17 @@ type SuggestionState = {
   status: 'loading' | 'ready' | 'error';
   keywords: string[];
 };
+
+function categoryFallback(name: string) {
+  if (/مادر|کودک|نوزاد/.test(name)) return <Baby aria-hidden="true" />;
+  if (/بدنسازی|ورزشی/.test(name)) return <Dumbbell aria-hidden="true" />;
+  if (/مو/.test(name)) return <Scissors aria-hidden="true" />;
+  if (/آرایش|زیبایی|پوست/.test(name)) return <Sparkles aria-hidden="true" />;
+  if (/بهداشت/.test(name)) return <HeartPulse aria-hidden="true" />;
+  if (/پزشک|تجهیزات/.test(name)) return <Stethoscope aria-hidden="true" />;
+  if (/مکمل|ویتامین/.test(name)) return <Pill aria-hidden="true" />;
+  return <LayoutGrid aria-hidden="true" />;
+}
 
 function resultsPath(term: string): string {
   return '/search?q=' + encodeURIComponent(term);
@@ -128,7 +155,6 @@ export function SearchDiscovery({
             <ArrowRight aria-hidden="true" />
           </a>
           <form className="search-discovery__form" onSubmit={submit} role="search">
-            <Search aria-hidden="true" />
             <label className="ui-visually-hidden" htmlFor="storefront-search">
               جستجو در دارومارکت
             </label>
@@ -180,7 +206,6 @@ export function SearchDiscovery({
                   >
                     <Search aria-hidden="true" />
                     <span>مشاهده همه نتایج برای «{trimmed}»</span>
-                    <ArrowRight aria-hidden="true" />
                   </a>
                 </li>
                 {keywords
@@ -190,7 +215,7 @@ export function SearchDiscovery({
                       <a href={resultsPath(term)} onClick={() => save(term)}>
                         <Search aria-hidden="true" />
                         <span>{term}</span>
-                        <ArrowRight aria-hidden="true" />
+                        <ArrowUpRight aria-hidden="true" className="search-discovery__open-icon" />
                       </a>
                     </li>
                   ))}
@@ -249,10 +274,13 @@ export function SearchDiscovery({
             <section className="search-discovery__section" aria-label="جستجوهای پرطرفدار">
               <div className="search-discovery__heading">
                 <h2>جستجوهای پرطرفدار</h2>
+                <details className="search-discovery__source">
+                  <summary aria-label="درباره جستجوهای پیشنهادی">درباره پیشنهادها</summary>
+                  <p>
+                    این واژه‌ها براساس دسته‌بندی محصولات پیشنهاد شده‌اند، نه تعداد جستجوهای کاربران.
+                  </p>
+                </details>
               </div>
-              <p className="search-discovery__note">
-                پیشنهادشده بر اساس دسته‌بندی محصولات؛ نه آمار جستجوی کاربران
-              </p>
               {popular.length > 0 ? (
                 <ul className="search-discovery__chips">
                   {popular.map((term) => (
@@ -279,19 +307,20 @@ export function SearchDiscovery({
                 <a href="/categories">مشاهده همه دسته‌بندی‌ها</a>
               </div>
               <div className="search-discovery__categories">
-                {categories.map((category) => (
+                {categories.map((category, index) => (
                   <a key={category.id} className="search-discovery__category" href={category.path}>
                     <span className="search-discovery__category-image">
                       {category.media && responsiveImageManifest(category.media) ? (
                         <ResponsiveMedia
                           media={category.media}
+                          primary={index < 3}
                           sizes="(max-width: 640px) 100px, 150px"
                           alt=""
                           pictureClassName="search-discovery__picture"
                           imageClassName="search-discovery__img"
                         />
                       ) : (
-                        <LayoutGrid aria-hidden="true" />
+                        categoryFallback(category.name)
                       )}
                     </span>
                     <span>{category.name}</span>
