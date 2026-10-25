@@ -5,6 +5,12 @@ import { api } from '../api.js';
 import { adminMediaUrl } from '../media-url.js';
 import { allBanners, allLandings } from './data.js';
 import {
+  bannerRatioOptions,
+  isBannerRatioPreset,
+  previewMaxWidth,
+  type BannerRatio,
+} from './banner-ratios.js';
+import {
   AdminFileInput,
   AdminForm,
   AdminInput,
@@ -35,26 +41,6 @@ function dateFa(value: string) {
 }
 
 type DynamicTargetType = 'product_collection' | 'brand' | 'category' | 'subcategory' | 'product';
-type BannerRatio = S['MerchandisingBannerAdmin']['ratio'];
-const bannerRatioOptions: ReadonlyArray<{ value: BannerRatio; label: string }> = [
-  { value: '1:5', label: '0.2 — عمودی بسیار بلند (1:5)' },
-  { value: '1:3', label: '0.33 — عمودی بلند (1:3)' },
-  { value: '1:2', label: '0.5 — عمودی (1:2)' },
-  { value: '3:4', label: '0.75 — عمودی (3:4)' },
-  { value: '1:1', label: '1 — مربع (1:1)' },
-  { value: '16:9', label: '1.77 — افقی (16:9)' },
-  { value: '2:1', label: '2 — افقی (2:1)' },
-  { value: '21:9', label: '2.33 — فوق عریض (21:9)' },
-  { value: '3:1', label: '3 — عریض (3:1)' },
-];
-
-function previewMaxWidth(ratio: BannerRatio): number {
-  const [widthPart = '1', heightPart = '1'] = ratio.split(':');
-  const width = Number(widthPart);
-  const height = Number(heightPart);
-  return width < height ? Math.round((480 * width) / height) : 840;
-}
-
 type DynamicTargetOption = { id: string; label: string; meta?: string };
 
 const dynamicTargetLabels: Record<DynamicTargetType, string> = {
@@ -109,7 +95,7 @@ export function BannerAdmin({
   const [targetQuery, setTargetQuery] = useState('');
   const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
   const [targetId, setTargetId] = useState('');
-  const [ratio, setRatio] = useState<BannerRatio>('16:9');
+  const [ratio, setRatio] = useState<BannerRatio>('3:1');
   const [previewMedia, setPreviewMedia] = useState<S['MediaAdmin'] | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const canEdit = capabilities.includes('content.edit');
@@ -336,17 +322,30 @@ export function BannerAdmin({
                 defaultValue={current?.altText ?? ''}
               />
               <label>
-                نسبت تصویر بنر
+                نسبت تصویر بنر (عرض : ارتفاع)
                 <select
+                  dir="ltr"
                   value={ratio}
                   onChange={(event) => setRatio(event.target.value as BannerRatio)}
                 >
+                  {!isBannerRatioPreset(ratio) && (
+                    <option value={ratio}>{ratio} — نسبت قدیمی (حفظ تا زمان تغییر)</option>
+                  )}
                   {bannerRatioOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
+                <small className="muted">
+                  عدد اول عرض و عدد دوم ارتفاع است؛ برای بنر اصلی نسبت <b dir="ltr">3:1</b> پیشنهاد
+                  می‌شود.
+                </small>
+                {!isBannerRatioPreset(ratio) && (
+                  <small className="muted">
+                    این بنر با نسبت قدیمی ذخیره شده است. انتخاب یک نسبت جدید اختیاری است.
+                  </small>
+                )}
               </label>
             </div>
           </section>

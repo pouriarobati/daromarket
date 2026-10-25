@@ -4801,7 +4801,7 @@ export interface components {
             dynamicTargetType?: ("product_collection" | "brand" | "category" | "subcategory" | "product") | null;
             dynamicTargetId?: string | null;
             /** @enum {string} */
-            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1";
+            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
         };
         MerchandisingBannerPatch: {
             adminName?: string;
@@ -4814,7 +4814,7 @@ export interface components {
             dynamicTargetType?: ("product_collection" | "brand" | "category" | "subcategory" | "product") | null;
             dynamicTargetId?: string | null;
             /** @enum {string} */
-            ratio?: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1";
+            ratio?: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
         };
         MerchandisingBannerAdmin: {
             /** Format: uuid */
@@ -4830,7 +4830,7 @@ export interface components {
             dynamicTargetType: ("product_collection" | "brand" | "category" | "subcategory" | "product") | null;
             dynamicTargetId: string | null;
             /** @enum {string} */
-            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1";
+            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             /** Format: date-time */
@@ -4950,7 +4950,7 @@ export interface components {
             title: string | null;
             targetPath: string | null;
             /** @enum {string} */
-            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1";
+            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             media: components["schemas"]["MediaView"];
         };
         HomeLandingView: {
@@ -5014,7 +5014,7 @@ export interface components {
             dynamicTargetType: ("product_collection" | "brand" | "category" | "subcategory" | "product") | null;
             dynamicTargetId: string | null;
             /** @enum {string} */
-            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1";
+            ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             /** @enum {string} */
             status: "draft" | "active" | "archived";
             /** Format: date-time */
