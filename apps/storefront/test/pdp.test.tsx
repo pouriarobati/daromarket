@@ -227,7 +227,17 @@ await test('PDP renders provenance-backed related products without popularity cl
   assert.doesNotMatch(html, /پرفروش|محبوب‌ترین|خریداران دیگر/);
 });
 
-await test('PDP rejects malformed essential identity and unsupported SKU shape', () => {
+await test('PDP renders SKU-less active products safely without fake price or cart action', () => {
+  const html = render({ ...baseProduct, skus: [] });
+  assert.match(html, /<h1[^>]*>.*<\/h1>/s);
+  assert.match(html, /ناموجود/);
+  assert.match(html, /قیمت در دسترس نیست/);
+  assert.match(html, /این محصول در حال حاضر موجود نیست/);
+  assert.doesNotMatch(html, /افزودن به سبد خرید|افزودن به سبد/);
+  assert.doesNotMatch(html, /pdp-mobile-purchase/);
+});
+
+await test('PDP rejects malformed essential identity and unsupported multiple-SKU shape', () => {
   assert.throws(
     () =>
       render({
@@ -236,7 +246,6 @@ await test('PDP rejects malformed essential identity and unsupported SKU shape',
       }),
     /InvalidProductPageIdentity/,
   );
-  assert.throws(() => render({ ...baseProduct, skus: [] }), /InvalidProductPageSkuShape/);
   assert.throws(
     () => render({ ...baseProduct, skus: [baseProduct.skus[0]!, baseProduct.skus[0]!] }),
     /InvalidProductPageSkuShape/,

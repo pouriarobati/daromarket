@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loadStorefrontConfig } from './src/config/server';
 import { buildStorefrontCsp } from './src/security/csp';
+import { legacyRedirectTarget } from './src/seo/legacyRedirect';
 
 const FEATURE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const FEATURE_ANONYMOUS_TTL = 180 * 24 * 60 * 60;
@@ -16,6 +17,8 @@ function featureCookieNames(publicOrigin: string) {
 
 export function proxy(request: NextRequest) {
   const config = loadStorefrontConfig();
+  const redirect = legacyRedirectTarget(request.nextUrl);
+  if (redirect) return NextResponse.redirect(new URL(redirect, config.publicOrigin), 308);
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = buildStorefrontCsp(
     nonce,

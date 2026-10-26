@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       title: 'دارومارکت',
       robots: { index: config.indexable, follow: true },
+      alternates: { canonical: new URL('/', config.publicOrigin).toString() },
     };
   } catch (error) {
     // Keep an upstream Home failure out of the index even when Next streams the error boundary

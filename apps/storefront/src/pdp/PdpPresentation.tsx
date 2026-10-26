@@ -427,8 +427,9 @@ function MobilePurchaseAction({
 
 export function ProductDetail({ data }: { data: ProductPage }) {
   if (!nonblank(data.product.title)) throw new Error('InvalidProductPageIdentity');
+  if (data.skus.length > 1) throw new Error('InvalidProductPageSkuShape');
   const offer = currentOffer(data);
-  if (!offer) throw new Error('InvalidProductPageSkuShape');
+  const skuId = data.skus[0]?.id ?? null;
   return (
     <article
       className="pdp"
@@ -454,9 +455,19 @@ export function ProductDetail({ data }: { data: ProductPage }) {
           <ProductSummary text={data.product.shortDescription} />
 
           <div className="pdp__purchase">
-            <OfferFacts offer={offer} />
+            {offer ? (
+              <OfferFacts offer={offer} />
+            ) : (
+              <section className="pdp__offer" data-availability="unavailable">
+                <div className="pdp__offer-heading">
+                  <h2>قیمت و موجودی</h2>
+                  <p className="pdp__availability">ناموجود</p>
+                </div>
+                <p className="pdp__price-unavailable">قیمت در دسترس نیست</p>
+              </section>
+            )}
             <div className="pdp__purchase-action">
-              {offer.saleChannel === 'in_store_only' && offer.availability === 'available' ? (
+              {offer?.saleChannel === 'in_store_only' && offer.availability === 'available' ? (
                 <>
                   <p className="pdp__purchase-status pdp__purchase-status--in-store" role="status">
                     این محصول موجود است اما امکان خرید آنلاین ندارد و فقط به‌صورت حضوری از داروخانه
@@ -466,22 +477,24 @@ export function ProductDetail({ data }: { data: ProductPage }) {
                 </>
               ) : (
                 <>
-                  <AddToCart
-                    skuId={data.skus[0]!.id}
-                    productId={data.product.id}
-                    disabled={
-                      offer.cartEligible !== true ||
-                      offer.availability !== 'available' ||
-                      validPrice(offer.selling) === null
-                    }
-                  />
-                  {offer.availability !== 'available' &&
+                  {offer && skuId && (
+                    <AddToCart
+                      skuId={skuId}
+                      productId={data.product.id}
+                      disabled={
+                        offer.cartEligible !== true ||
+                        offer.availability !== 'available' ||
+                        validPrice(offer.selling) === null
+                      }
+                    />
+                  )}
+                  {offer?.availability !== 'available' &&
                     Boolean(data.recommendations?.items.length) && (
                       <a href="#related-products">مشاهده محصولات مرتبط</a>
                     )}
-                  {offer.cartEligible !== true && (
+                  {(!offer || offer.cartEligible !== true) && (
                     <p className="pdp__purchase-status" role="status">
-                      {offer.availability !== 'available'
+                      {!offer || offer.availability !== 'available'
                         ? 'این محصول در حال حاضر موجود نیست.'
                         : validPrice(offer.selling) === null
                           ? 'قیمت این محصول در حال حاضر در دسترس نیست.'
@@ -499,7 +512,9 @@ export function ProductDetail({ data }: { data: ProductPage }) {
       <Reviews reviews={data.reviews} productId={data.product.id} />
       <RelatedProducts recommendations={data.recommendations} />
 
-      <MobilePurchaseAction offer={offer} skuId={data.skus[0]!.id} productId={data.product.id} />
+      {offer && skuId && (
+        <MobilePurchaseAction offer={offer} skuId={skuId} productId={data.product.id} />
+      )}
     </article>
   );
 }
