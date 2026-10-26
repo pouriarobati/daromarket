@@ -7,22 +7,20 @@
  * operation IDs with GET qualify, and all requests remain rate-limited.
  */
 const publicDiscoveryReads = new Set([
-  'storefront.resolveRoute',
   'storefront.route',
-  'storefront.homePage',
+  'storefront.home',
   'storefront.navigation',
-  'storefront.ownerFacts',
-  'storefront.categoryDirectory',
+  'storefront.collection',
   'storefront.catalog.categories',
-  'storefront.categoryPage',
-  'storefront.brandPage',
-  'storefront.productPage',
-  'storefront.collectionPage',
   'storefront.content.article.get',
   'storefront.content.article.list',
+  'storefront.content.sitemap',
   'storefront.seo.sitemap.summary',
   'storefront.seo.sitemap.routes',
-  'storefront.searchPage',
+  'storefront.product',
+  'storefront.product.reviews',
+  'storefront.category',
+  'storefront.brand',
 ]);
 
 export function publicTrafficRateLimitPolicy(
