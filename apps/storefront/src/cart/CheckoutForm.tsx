@@ -178,6 +178,7 @@ export function CheckoutForm() {
             };
       saveOperation('start', operation);
       const response = await fetch('/api/checkout/', {
+        signal: AbortSignal.timeout(20_000),
         method: 'POST',
         headers: {
           'content-type': 'application/json',

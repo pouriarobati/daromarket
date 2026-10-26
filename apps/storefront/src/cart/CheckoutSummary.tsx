@@ -414,7 +414,9 @@ export function CheckoutSummary({ id }: { id: string }) {
         setError(failure.message);
       } else
         setError(
-          'نتیجه ثبت سفارش مشخص نیست. ابتدا دکمه بررسی نتیجه سفارش را بزنید؛ درخواست جدیدی خودکار ارسال نمی‌شود.',
+          failure instanceof CheckoutResponseError
+            ? failure.message
+            : 'نتیجه ثبت سفارش مشخص نیست. ابتدا دکمه بررسی نتیجه سفارش را بزنید؛ درخواست جدیدی خودکار ارسال نمی‌شود.',
         );
     } finally {
       setBusy(false);
@@ -669,7 +671,7 @@ export function CheckoutSummary({ id }: { id: string }) {
           <ul>
             {freshCart.items.map((item) => (
               <li key={item.skuId}>
-                {item.title} × {item.quantity}
+                {item.title} × {item.quantity} — {toman(item.lineSubtotalIrr)}
               </li>
             ))}
           </ul>
