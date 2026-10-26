@@ -211,6 +211,13 @@ const api = createServer(async (req, res) => {
     starts.push({ key: req.headers['idempotency-key'], match: req.headers['if-match'], body: raw });
     return starts.length === 1 ? send({ code: 'ServiceUnavailable' }, 503) : send(attempt, 201);
   }
+  if (path.endsWith('/checkout/' + id + '/refresh') && req.method === 'POST') {
+    attempt.version = String(Number(attempt.version) + 1);
+    attempt.quote.status = 'delivery_unresolved';
+    attempt.quote.quoteFingerprint = cart.quoteFingerprint;
+    attempt.quote.expiresAt = new Date(Date.now() + 600_000).toISOString();
+    return send(attempt);
+  }
   if (path.endsWith('/checkout/' + id + '/order') && req.method === 'POST') {
     let raw = '';
     for await (const chunk of req) raw += chunk;
@@ -248,7 +255,25 @@ const api = createServer(async (req, res) => {
   }
   if (path.endsWith('/checkout/' + id))
     return committedOrder ? send({ code: 'ResourceNotFound' }, 404) : send(attempt);
-  if (path.endsWith('/shipping-options')) return send({ items: [] });
+  if (path.endsWith('/shipping-options'))
+    return send({
+      items: recoveryTest
+        ? [
+            {
+              rateId: id,
+              code: 'fixture-shipping',
+              name: 'ارسال تست',
+              amountIrr: '0',
+              icon: null,
+            },
+          ]
+        : [],
+    });
+  if (path.endsWith('/shipping-selection') && req.method === 'POST') {
+    attempt.version = String(Number(attempt.version) + 1);
+    attempt.quote.status = 'ready';
+    return send({ attemptVersion: attempt.version, totalIrr: cart.subtotalIrr });
+  }
   if (path.endsWith('/payment-methods'))
     return send({ methods: recoveryTest ? [{ code: 'zibal' }] : [], localSimulatorEnabled: false });
   return send({ code: 'ResourceNotFound' }, 404);
@@ -430,6 +455,7 @@ try {
   recoveryTest = true;
   Object.assign(attempt.quote, {
     status: 'ready',
+    shippingMethodCode: 'fixture-shipping',
     shippingIrr: '0',
     taxIrr: '0',
     totalIrr: cart.subtotalIrr,
@@ -437,13 +463,22 @@ try {
   await page.goto(origin + '/checkout/' + id + '/');
   cart.quoteFingerprint = 'updated-price';
   await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'اطلاعات تازه سبد خرید' })).toBeVisible();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'قیمت کالاها و هزینه ارسال به‌روز شد' }),
+  ).toBeVisible();
   assert.equal(orderPosts.length, 0, 'changed cart is shown before any order POST');
+  await expect(page.getByRole('button', { name: 'ثبت سفارش', exact: true })).toBeEnabled();
   cart.quoteFingerprint = 'fixture';
+  attempt.quote.quoteFingerprint = 'fixture';
+  attempt.quote.expiresAt = new Date(Date.now() - 1000).toISOString();
   await page.reload();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'قیمت کالاها و هزینه ارسال به‌روز شد' }),
+  ).toBeVisible();
+  assert.equal(orderPosts.length, 0, 'Expiry refresh never creates an order');
   await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
   await expect(page.getByRole('button', { name: 'بررسی نتیجه سفارش', exact: true })).toBeVisible();
-  assert.equal(orderPosts.length, 1);
+  await expect.poll(() => orderPosts.length).toBe(1);
   await page.reload();
   await expect(page.getByRole('button', { name: 'ثبت سفارش', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'بررسی نتیجه سفارش', exact: true }).click();
@@ -588,9 +623,8 @@ try {
       'collection title stays compact',
     );
     await expect(page.locator('.collection-page .plp__count')).toHaveCount(0);
-    if (width >= 640)
-      await page.getByRole('link', { name: 'نمایش محصولات بیشتر', exact: true }).click();
-    else await page.keyboard.press('Control+End');
+    // Desktop now shares the approved automatic pagination behavior with mobile.
+    await page.locator('.progressive-pagination__sentinel').scrollIntoViewIfNeeded();
     await expect(page.locator('.collection-page .product-grid > li')).toHaveCount(48);
     if (width < 640) {
       await page.waitForTimeout(500);

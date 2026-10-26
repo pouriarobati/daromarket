@@ -2482,6 +2482,7 @@ export function registerCommerce(
               op === 'storefront.cart.quantity' ||
               op === 'storefront.cart.remove' ||
               op === 'storefront.checkout.start' ||
+              op === 'storefront.checkout.refresh' ||
               op === 'storefront.checkout.order'
             ) {
               if (!cartToken) throw new DomainError('ResourceNotFound');

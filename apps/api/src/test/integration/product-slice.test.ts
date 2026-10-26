@@ -2220,7 +2220,7 @@ await test(
         assert.match(recoverySetCookie, /^dm_checkout_recovery=/);
         assert.doesNotMatch(recoverySetCookie, /; Secure/);
       }
-      const checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
+      let checkoutAttempt = checkoutResponse.json<Schemas['CheckoutAttemptView']>();
       assert.equal(checkoutAttempt.quote.status, 'delivery_unresolved');
       const quoteWeight = await sql<{ shipping_weight_g: number | null }>`
         select shipping_weight_g from checkout_quote_line
@@ -2249,6 +2249,31 @@ await test(
         recoveryCookieValue !== recoverySetCookie.split(';')[0],
         'Replay rotates recovery proof',
       );
+      const priorQuoteId = checkoutAttempt.quote.id;
+      const refreshVersion = checkoutAttempt.version;
+      const refreshKey = randomUUID();
+      const refreshPath = '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/refresh';
+      const refreshedResponse = await request('POST', refreshPath, {}, refreshVersion, {
+        origin: security.publicOrigin,
+        'idempotency-key': refreshKey,
+      });
+      assert.equal(refreshedResponse.statusCode, 200, refreshedResponse.body);
+      checkoutAttempt = refreshedResponse.json<Schemas['CheckoutAttemptView']>();
+      assert.notEqual(checkoutAttempt.quote.id, priorQuoteId);
+      const refreshReplay = await request('POST', refreshPath, {}, refreshVersion, {
+        origin: security.publicOrigin,
+        'idempotency-key': refreshKey,
+      });
+      assert.equal(refreshReplay.statusCode, 200, refreshReplay.body);
+      assert.equal(
+        refreshReplay.json<Schemas['CheckoutAttemptView']>().quote.id,
+        checkoutAttempt.quote.id,
+      );
+      const foreignRefresh = await request('POST', refreshPath, {}, checkoutAttempt.version, {
+        origin: security.publicOrigin,
+        cookie: '',
+      });
+      assert.equal(foreignRefresh.statusCode, 404);
       const missingShippingCookie = await request(
         'GET',
         '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/shipping-options',

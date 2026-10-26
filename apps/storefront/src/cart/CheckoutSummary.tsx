@@ -48,6 +48,8 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [options, setOptions] = useState<ShippingOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const refreshLock = useRef(false);
   const [order, setOrder] = useState<OrderResult | OrderRecovery>();
   const mutationLock = useRef(false);
   const [orderPending, setOrderPending] = useState(false);
@@ -221,6 +223,75 @@ export function CheckoutSummary({ id }: { id: string }) {
     return true;
   }
 
+  async function refreshQuote(previous: Attempt): Promise<Attempt> {
+    if (refreshLock.current) return previous;
+    refreshLock.current = true;
+    try {
+      const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/refresh/', {
+        method: 'POST',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20_000),
+        headers: {
+          'content-type': 'application/json',
+          'if-match': '"v' + previous.version + '"',
+          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+        },
+        body: '{}',
+      });
+      if (!response.ok) throw await responseError(response);
+      let next = (await response.json()) as Attempt;
+      // Preserve the selected method only after a fresh authoritative shipping quote.
+      // This mutates a preview, never creates an order or starts a payment.
+      if (previous.quote.shippingMethodCode) {
+        const optionsResponse = await fetch(
+          '/api/checkout/' + encodeURIComponent(id) + '/shipping-options/',
+          { cache: 'no-store', signal: AbortSignal.timeout(20_000) },
+        );
+        if (!optionsResponse.ok) throw await responseError(optionsResponse);
+        const available = ((await optionsResponse.json()) as ShippingPage).items;
+        const selected = available.find(
+          (option) => option.code === previous.quote.shippingMethodCode,
+        );
+        if (selected) {
+          const selection = await fetch(
+            '/api/checkout/' + encodeURIComponent(id) + '/shipping-selection/',
+            {
+              method: 'POST',
+              signal: AbortSignal.timeout(20_000),
+              headers: {
+                'content-type': 'application/json',
+                'if-match': '"v' + next.version + '"',
+                'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+              },
+              body: JSON.stringify({
+                rateId: selected.rateId,
+                quotedAmountIrr: selected.amountIrr,
+              }),
+            },
+          );
+          if (!selection.ok) throw await responseError(selection);
+          const reread = await readCheckoutOrRecoveredOrder(id);
+          if (reread.kind === 'recovered-order') {
+            acceptRecoveredOrder(reread.value);
+            return next;
+          }
+          next = reread.value;
+        }
+      }
+      clearOperation('order:' + id);
+      setOrderPending(false);
+      setFreshCart(undefined);
+      setAttempt(next);
+      setNotice(
+        'قیمت کالاها و هزینه ارسال به‌روز شد؛ مبلغ فعلی را بررسی و سپس سفارش را تأیید کنید.' +
+          (next.quote.status === 'delivery_unresolved' ? ' روش ارسال را انتخاب کنید.' : ''),
+      );
+      return next;
+    } finally {
+      refreshLock.current = false;
+    }
+  }
+
   async function load() {
     setError('');
     setOrderPending(readOperation('order:' + id)?.pending ?? false);
@@ -230,7 +301,14 @@ export function CheckoutSummary({ id }: { id: string }) {
       acceptRecoveredOrder(initial.value);
       return;
     }
-    const next = initial.value;
+    let next = initial.value;
+    if (
+      next.state === 'open' &&
+      Date.parse(next.quote.expiresAt) <= Date.now() &&
+      !readOperation('order:' + id)?.pending
+    ) {
+      next = await refreshQuote(next);
+    }
     setAttempt(next);
     if (next.quote.status === 'ready') {
       trackStorefrontEvent('checkout_step', {
@@ -266,7 +344,7 @@ export function CheckoutSummary({ id }: { id: string }) {
           ShippingPostalCodeRequired:
             'اطلاعات نشانی یا کد پستی برای محاسبه هزینه ارسال کافی نیست. لطفاً اطلاعات تحویل را بررسی کنید.',
           ShippingCoordinatesRequired:
-            'برای ارسال با تیپاکس باید موقعیت مکانی گیرنده در نشانی تحویل ثبت شود.',
+            'این روش ارسال برای نشانی فعلی قابل استفاده نیست؛ روش دیگری انتخاب کنید یا با پشتیبانی تماس بگیرید.',
           ShippingDestinationUnsupported:
             'در حال حاضر سرویس ارسال انتخاب‌شده این شهر را پوشش نمی‌دهد. لطفاً نشانی یا روش ارسال را تغییر دهید.',
         };
@@ -332,15 +410,19 @@ export function CheckoutSummary({ id }: { id: string }) {
       }
       const current = (await readCart()).cart;
       publishCart(current);
-      if (
-        current.quoteFingerprint !== latest.value.quote.quoteFingerprint ||
-        current.issues.length ||
-        !current.items.length
-      ) {
+      if (current.issues.length || !current.items.length) {
         setFreshCart(current);
         setError(
           'سبد یا قیمت کالاها تغییر کرده است. اطلاعات تازه در زیر آمده؛ برای محاسبه مجدد ارسال از سبد خرید ادامه دهید.',
         );
+        return;
+      }
+      if (
+        current.quoteFingerprint !== latest.value.quote.quoteFingerprint ||
+        Date.parse(latest.value.quote.expiresAt) <= Date.now()
+      ) {
+        await refreshQuote(latest.value);
+        await load();
         return;
       }
       if (
@@ -395,6 +477,29 @@ export function CheckoutSummary({ id }: { id: string }) {
       ) {
         clearOperation('order:' + id);
         setOrderPending(false);
+        if (failure.reason === 'CheckoutQuoteExpired' || failure.status === 412) {
+          try {
+            const latest = await readCheckoutOrRecoveredOrder(id);
+            if (latest.kind === 'recovered-order') {
+              acceptRecoveredOrder(latest.value);
+              return;
+            }
+            const current = (await readCart()).cart;
+            publishCart(current);
+            if (current.items.length && !current.issues.length) {
+              await refreshQuote(latest.value);
+              await load();
+              return;
+            }
+          } catch (refreshFailure) {
+            setError(
+              refreshFailure instanceof CheckoutResponseError
+                ? refreshFailure.message
+                : 'به‌روزرسانی قیمت و ارسال انجام نشد؛ اطلاعات خرید را دوباره دریافت کنید.',
+            );
+            return;
+          }
+        }
         if (
           failure.status === 412 ||
           failure.reason === 'CartHasIssues' ||
@@ -425,6 +530,10 @@ export function CheckoutSummary({ id }: { id: string }) {
   }
 
   function showLoadError(reason: unknown) {
+    if (reason instanceof CheckoutResponseError) {
+      setError(reason.message);
+      return;
+    }
     if (reason instanceof Error && reason.message === 'checkout-not-found') {
       setAttempt(undefined);
       setError(
@@ -688,6 +797,11 @@ export function CheckoutSummary({ id }: { id: string }) {
         <span className="ui-badge">{quoteStatus(attempt.quote.status)}</span>
       </header>
 
+      {notice && (
+        <p className="ui-feedback ui-feedback--success" role="status">
+          {notice}
+        </p>
+      )}
       <div className="checkout-summary__grid">
         <article className="checkout-summary__detail">
           <h2>دریافت‌کننده</h2>

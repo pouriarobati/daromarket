@@ -33,7 +33,7 @@ import {
   locations,
   provisionLocation,
 } from '../../modules/inventory/application.js';
-import { startCheckout } from '../../modules/checkout/application.js';
+import { startCheckout, refreshCheckout } from '../../modules/checkout/application.js';
 
 await test('sale channel policy resolves hierarchy and enforces cart without deleting lines', async () => {
   const config = loadBackendConfig();
@@ -170,11 +170,8 @@ await test('sale channel policy resolves hierarchy and enforces cart without del
           postalCode: '1234567890',
         };
         const first = await startCheckout(tx, key, ensured.token, cart.version, recipient);
-        await assert.rejects(
-          startCheckout(tx, key, ensured.token, cart.version, recipient),
-          (error: unknown) =>
-            error instanceof DomainError && error.meta?.['reasonCode'] === 'CheckoutAlreadyOpen',
-        );
+        const resumed = await startCheckout(tx, key, ensured.token, cart.version, recipient);
+        assert.equal(resumed.id, first.id, 'A valid unfinished checkout resumes without conflict');
         // Reproduce a shipping-selected, expired attempt without an order.
         const staleQuoteId = randomUUID();
         await sql`insert into checkout_quote(id,attempt_id,cart_id,cart_version,status,subtotal_irr,discount_irr,
@@ -194,6 +191,30 @@ await test('sale channel policy resolves hierarchy and enforces cart without del
           }>`select state from checkout_attempt where id=${first.id}`.execute(tx)
         ).rows[0]!;
         assert.equal(old.state, 'abandoned');
+        const refreshed = await refreshCheckout(tx, key, ensured.token, second.id, second.version);
+        assert.equal(refreshed.id, second.id, 'Refresh retains the checkout and recipient');
+        assert.notEqual(refreshed.quote.id, second.quote.id, 'Quote history is preserved');
+        assert.equal(refreshed.quote.status, 'delivery_unresolved');
+        assert.equal(refreshed.quote.lines.length, 1);
+        assert.equal(refreshed.quote.lines[0]?.unitSellingIrr, cart.items[0]?.unitSellingIrr);
+        assert.equal(refreshed.address.postalCode, recipient.postalCode);
+        await assert.rejects(
+          refreshCheckout(tx, key, ensured.token, second.id, second.version),
+          (error: unknown) => error instanceof DomainError && error.code === 'PreconditionFailed',
+        );
+        await assert.rejects(
+          refreshCheckout(tx, key, 'wrong-owner', second.id, refreshed.version),
+          (error: unknown) => error instanceof DomainError && error.code === 'ResourceNotFound',
+        );
+        const orderCount = (
+          await sql<{
+            count: string;
+          }>`select count(*)::text count from commerce_order where checkout_attempt_id=${second.id}`.execute(
+            tx,
+          )
+        ).rows[0]!;
+        assert.equal(orderCount.count, '0', 'Quote refresh must never create an order');
+
         await assert.rejects(
           createCategory(tx, actor, {
             name: 'Forbidden grandchild ' + suffix,

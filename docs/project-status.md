@@ -1,3 +1,5 @@
+Latest checkout follow-up: [checkout continuation and quote refresh](implementation/checkout-continuation-2026-10-26.md).
+
 # Project status
 
 Updated: 2026-10-25.

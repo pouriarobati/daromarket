@@ -57,7 +57,7 @@ await test('storage failure blocks dispatch instead of silently losing the pendi
 
 await test('checkout errors distinguish expired quote, stock, in-flight work and changed prices', async () => {
   for (const [status, code, reason, text] of [
-    [409, 'Conflict', 'CheckoutQuoteExpired', 'مهلت'],
+    [409, 'Conflict', 'CheckoutQuoteExpired', 'به‌روزرسانی'],
     [409, 'InventoryUnavailable', '', 'موجودی'],
     [409, 'RequestInProgress', '', 'پردازش'],
     [412, 'PreconditionFailed', '', 'تغییر'],

@@ -38,6 +38,8 @@ export async function executeCartMutation(
       body as Schemas['CheckoutStartWrite'],
       customerId,
     );
+  if (op === 'storefront.checkout.refresh')
+    return checkout.refreshCheckout(tx, key, token, id, expectedVersion);
   if (op !== 'storefront.checkout.order') throw new DomainError('ValidationError');
   if (!measurementSessionId) throw new DomainError('ValidationError');
   return createOrderFromCheckout(

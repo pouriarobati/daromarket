@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import type { TransactionContext } from '../../foundation/transaction.js';
-import { DomainError } from '../../foundation/domain-error.js';
+import { DomainError, requireVersion } from '../../foundation/domain-error.js';
 import { canonicalJson } from '../../foundation/idempotency.js';
 import type { Schemas } from '../../foundation/records.js';
 import * as cart from '../cart/application.js';
@@ -323,6 +323,7 @@ export async function startCheckout(
   expectedCartVersion: string | undefined,
   input: Schemas['CheckoutStartWrite'],
   customerId: string | null = null,
+  refreshAttemptId?: string,
 ): Promise<Schemas['CheckoutAttemptView']> {
   const locked = await cart.lockOwnedCart(tx, key, token, expectedCartVersion);
   const view = await cart.readCart(tx, key, token);
@@ -373,7 +374,9 @@ export async function startCheckout(
       for update of a
     `.execute(tx)
   ).rows[0];
-  if (existing) {
+  if (refreshAttemptId && (!existing || existing.id !== refreshAttemptId || existing.has_order))
+    throw new DomainError('Conflict', { reasonCode: 'CheckoutClosed' });
+  if (existing && !refreshAttemptId) {
     // Any order-free stale attempt can be replaced, including one with selected shipping.
     // The owned cart lock serializes this with order creation. Preserve all quote history.
     if (
@@ -386,19 +389,17 @@ export async function startCheckout(
         where id=${existing.id} and state='open'
       `.execute(tx);
     } else {
-      throw new DomainError('Conflict', {
-        reasonCode: 'CheckoutAlreadyOpen',
-        checkoutAttemptId: existing.id,
-      });
+      return getCheckout(tx, key, token, existing.id);
     }
   }
 
-  const attemptId = randomUUID();
+  const attemptId = refreshAttemptId ?? randomUUID();
   const quoteId = randomUUID();
   const expiresAt = new Date(
     Date.parse(view.evaluatedAt) + quoteTtlMinutes * 60 * 1000,
   ).toISOString();
-  await sql`insert into checkout_attempt(
+  if (!refreshAttemptId)
+    await sql`insert into checkout_attempt(
     id,cart_id,cart_version,customer_id,guest_name,guest_phone,guest_email,
     province,city,province_id,city_id,address_line1,address_line2,postal_code,latitude,longitude,quote_id
   ) values(
@@ -434,7 +435,56 @@ export async function startCheckout(
       (select ceil(weight_g)::integer from sku where id=${item.skuId})
     )`.execute(tx);
   }
+  if (refreshAttemptId)
+    await sql`
+    update checkout_attempt set quote_id=${quoteId},cart_version=${locked.version},
+      shipping_method_id=null,version=version+1,updated_at=now() where id=${attemptId}
+  `.execute(tx);
   return getCheckout(tx, key, token, attemptId);
+}
+
+/** Refresh only an owned, order-free preview; never reprice an existing order. */
+export async function refreshCheckout(
+  tx: TransactionContext,
+  key: Buffer,
+  token: string,
+  attemptId: string,
+  expected: string | undefined,
+): Promise<Schemas['CheckoutAttemptView']> {
+  const owned = await cart.lockOwnedCart(tx, key, token, undefined);
+  await sql`select id from checkout_attempt where id=${attemptId} and cart_id=${owned.id} for update`.execute(
+    tx,
+  );
+  const attempt = await getCheckout(tx, key, token, attemptId);
+  requireVersion(attempt.version, expected);
+  if (attempt.state !== 'open') throw new DomainError('Conflict', { reasonCode: 'CheckoutClosed' });
+  const saved = (
+    await sql<{ province_id: string; city_id: string; customer_id: string | null }>`
+    select province_id,city_id,customer_id from checkout_attempt where id=${attemptId}
+  `.execute(tx)
+  ).rows[0]!;
+  const current = await cart.readCart(tx, key, token);
+  return startCheckout(
+    tx,
+    key,
+    token,
+    owned.version,
+    {
+      cartQuoteFingerprint: current.quoteFingerprint,
+      guestName: attempt.guestName ?? '',
+      phone: attempt.phone ?? '',
+      email: attempt.email,
+      provinceId: saved.province_id,
+      cityId: saved.city_id,
+      addressLine1: attempt.address.addressLine1,
+      addressLine2: attempt.address.addressLine2,
+      postalCode: attempt.address.postalCode ?? '',
+      latitude: attempt.address.latitude,
+      longitude: attempt.address.longitude,
+    },
+    saved.customer_id,
+    attemptId,
+  );
 }
 
 export type OrderCheckoutAttempt = {

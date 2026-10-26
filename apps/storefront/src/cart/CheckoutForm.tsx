@@ -4,7 +4,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { validateForm, validMobile } from '../ui/form-validation.ts';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
-import { readOperation, saveOperation, clearOperation } from './checkout-operation.ts';
+import {
+  readOperation,
+  saveOperation,
+  clearOperation,
+  CheckoutResponseError,
+  checkoutErrorMessage,
+} from './checkout-operation.ts';
 import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
@@ -208,8 +214,11 @@ export function CheckoutForm() {
             'checkoutAttemptId' in meta &&
             typeof meta.checkoutAttemptId === 'string' &&
             /^[0-9a-f-]{36}$/i.test(meta.checkoutAttemptId)
-          )
-            setResumeAttemptId(meta.checkoutAttemptId);
+          ) {
+            clearOperation('start');
+            router.push('/checkout/' + meta.checkoutAttemptId);
+            return;
+          }
           setError(
             reason === 'CheckoutAlreadyOpen'
               ? 'یک خرید نیمه‌تمام برای این سبد باز است. از لینک زیر ادامه دهید؛ پس از پایان مهلت آن می‌توانید دوباره شروع کنید.'
@@ -223,7 +232,11 @@ export function CheckoutForm() {
           );
           return;
         }
-        throw new StorefrontCommerceError(response.status, code);
+        throw new CheckoutResponseError(
+          response.status,
+          code,
+          typeof reason === 'string' ? reason : '',
+        );
       }
       const attempt = payload as S['CheckoutAttemptView'];
       trackStorefrontEvent('checkout_step', {
@@ -234,7 +247,7 @@ export function CheckoutForm() {
       clearOperation('start');
       router.push('/checkout/' + attempt.id);
     } catch (failure) {
-      if (failure instanceof StorefrontCommerceError) {
+      if (failure instanceof StorefrontCommerceError || failure instanceof CheckoutResponseError) {
         if (failure.code === 'PreconditionFailed') {
           clearOperation('start');
           try {
@@ -246,8 +259,21 @@ export function CheckoutForm() {
           setError('قیمت یا موجودی سبد تغییر کرده است؛ به سبد خرید برگردید و دوباره بررسی کنید.');
         } else if (failure.code === 'Conflict')
           setError('این سبد در حال حاضر قابل ادامه نیست یا یک پرداخت باز دارد.');
-        else setError('شروع فرایند خرید انجام نشد.');
-      } else setError('شروع فرایند خرید انجام نشد.');
+        else
+          setError(
+            failure instanceof CheckoutResponseError
+              ? failure.message
+              : checkoutErrorMessage(failure.status, failure.code, ''),
+          );
+      } else if (failure instanceof Error && failure.message === 'operation-storage') {
+        setError(
+          'مرورگر امکان ذخیره اطلاعات پیگیری خرید را نمی‌دهد؛ تنظیمات حریم خصوصی یا فضای ذخیره‌سازی مرورگر را بررسی کنید.',
+        );
+      } else {
+        setError(
+          'پاسخ شروع خرید دریافت نشد؛ اتصال را بررسی و دوباره ادامه دهید. اگر خرید قبلاً ایجاد شده باشد همان خرید بازیابی می‌شود.',
+        );
+      }
     } finally {
       setBusy(false);
     }
