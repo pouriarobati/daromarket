@@ -43,3 +43,20 @@ await test('login form uses the shared button primitives and a bordered field', 
   assert.ok(login.includes('className="ui-button ui-button--secondary"'));
   assert.ok(account.includes('border: var(--border-width) solid var(--color-control-border);'));
 });
+
+await test('footer includes production Rezi and pharmacy license next to the existing ENAMAD link', () => {
+  const footer = read('src/shell/StorefrontFooter.tsx');
+  const styles = read('src/shell/shell.css');
+
+  for (const filename of ['rezi-production.webp', 'pharmacy-license-production.jpg']) {
+    assert.ok(readFileSync('public/trust/' + filename).byteLength > 1_000);
+    assert.ok(footer.includes('/trust/' + filename));
+  }
+  assert.ok(
+    footer.includes('href="https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"'),
+  );
+  assert.ok(footer.includes('className="shell-footer__trust-emblems"'));
+  assert.ok(footer.includes('className="shell-footer__license"'));
+  assert.ok(styles.includes('grid-template-columns: 5.5rem 7.5rem;'));
+  assert.ok(styles.includes('grid-column: 1 / -1;'));
+});

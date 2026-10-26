@@ -91,24 +91,44 @@ export function StorefrontFooter() {
               <MapPin aria-hidden="true" /> {STORE_PROFILE.address} — جستجوی نشانی روی نقشه
             </a>
           </address>
-          <a
-            className="shell-footer__trust-seal"
-            aria-label="مشاهده اعتبار دارومارکت در اینماد"
-            href="https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"
-            target="_blank"
-            rel="noopener noreferrer"
-            referrerPolicy="origin"
-          >
-            <span className="shell-footer__trust-seal-media">
+          <div className="shell-footer__trust-badges" aria-label="مجوزها و نمادهای دارومارکت">
+            <div className="shell-footer__trust-emblems">
               <img
-                src="/trust/enamad-production.png"
-                width={290}
-                height={300}
+                className="shell-footer__rezi"
+                src="/trust/rezi-production.webp"
+                width={150}
+                height={150}
                 loading="lazy"
-                alt="لوگوی نماد اعتماد الکترونیکی دارومارکت"
+                alt="نشان رضی دارومارکت"
               />
-            </span>
-          </a>
+              <a
+                className="shell-footer__trust-seal"
+                aria-label="مشاهده اعتبار دارومارکت در اینماد"
+                href="https://trustseal.enamad.ir/?id=57633&Code=jBvEnopWwjrbhAHStPfd"
+                target="_blank"
+                rel="noopener noreferrer"
+                referrerPolicy="origin"
+              >
+                <span className="shell-footer__trust-seal-media">
+                  <img
+                    src="/trust/enamad-production.png"
+                    width={290}
+                    height={300}
+                    loading="lazy"
+                    alt="لوگوی نماد اعتماد الکترونیکی دارومارکت"
+                  />
+                </span>
+              </a>
+            </div>
+            <img
+              className="shell-footer__license"
+              src="/trust/pharmacy-license-production.jpg"
+              width={663}
+              height={1024}
+              loading="lazy"
+              alt="تصویر مجوز داروخانه دارومارکت"
+            />
+          </div>
         </section>
 
         <div className="shell-footer__bottom">
