@@ -18,7 +18,7 @@ const pages = [
 await test('Operational Admin pages preserve actionable API failure reasons', () => {
   for (const path of pages) {
     const source = readFileSync(path, 'utf8');
-    assert.match(source, /adminErrorText\(/, path);
+    assert.match(source, /(?:adminErrorText|describeAdminError)\(/, path);
   }
 });
 
@@ -32,4 +32,11 @@ await test('Successful Admin mutations are not described as failures when follow
   const reconciliation = readFileSync('src/operations/ReconciliationDashboard.tsx', 'utf8');
   assert.match(sms, /تغییرات ذخیره شد، اما دریافت تاریخچه ناموفق بود/);
   assert.match(reconciliation, /رزرو تطبیق داده شد، اما دریافت گزارش جدید ناموفق بود/);
+});
+
+await test('Checkout policy save failures retain the operator draft and expose diagnostics', () => {
+  const source = readFileSync('src/settings/CheckoutPolicyAdmin.tsx', 'utf8');
+  assert.match(source, /<AdminErrorNotice error=\{apiFailure\}/);
+  assert.match(source, /setApiFailure\(describeAdminError\(failure\)\)/);
+  assert.doesNotMatch(source, /await refresh\(\)\.catch/);
 });

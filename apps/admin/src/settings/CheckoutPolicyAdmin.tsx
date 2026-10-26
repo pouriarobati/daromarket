@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { components } from '@daromarket/api-client';
 import { api } from '../api.js';
-import { adminErrorText } from '../errors/admin-errors.js';
+import { describeAdminError, type AdminErrorDetails } from '../errors/admin-errors.js';
+import { AdminErrorNotice } from '../errors/AdminErrorNotice.js';
 import { latinDigits } from '../digits.js';
 
 type Policy = components['schemas']['CheckoutPolicyView'];
@@ -14,6 +15,7 @@ function toman(irr: string) {
 export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }) {
   const [policy, setPolicy] = useState<Policy>();
   const [error, setError] = useState('');
+  const [apiFailure, setApiFailure] = useState<AdminErrorDetails | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const canWrite = capabilities.includes('pricing.change');
@@ -23,14 +25,13 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
   }
 
   useEffect(() => {
-    void refresh().catch((failure) =>
-      setError('دریافت تنظیمات حداقل خرید: ' + adminErrorText(failure)),
-    );
+    void refresh().catch((failure) => setApiFailure(describeAdminError(failure)));
   }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!policy || !canWrite) return;
+    setApiFailure(null);
     const form = new FormData(event.currentTarget);
     const amountValue = form.get('minimumToman');
     const reasonValue = form.get('reason');
@@ -55,8 +56,9 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
       setPolicy(value);
       setMessage('حداقل مبلغ سبد خرید ذخیره شد و در خریدهای بعدی اعمال می‌شود.');
     } catch (failure) {
-      setError('ذخیره حداقل مبلغ خرید: ' + adminErrorText(failure));
-      await refresh().catch(() => undefined);
+      // A refresh here would remount the version-keyed form and erase draft values.
+      // Leave recovery / refresh as an explicit operator action.
+      setApiFailure(describeAdminError(failure));
     } finally {
       setBusy(false);
     }
@@ -75,6 +77,7 @@ export function CheckoutPolicyAdmin({ capabilities }: { capabilities: string[] }
           {error}
         </p>
       )}
+      <AdminErrorNotice error={apiFailure} />
       {message && (
         <p role="status" className="ui-feedback ui-feedback--success">
           {message}
