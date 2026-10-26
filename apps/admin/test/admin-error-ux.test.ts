@@ -65,6 +65,26 @@ await test('Network, timeout and unexpected coding failures have safe user-facin
   assert.doesNotMatch(unexpected.message, /password|SQL|secret/);
 });
 
+await test('Local image, banner and landing validation errors explain concrete next steps', () => {
+  const expectations = [
+    ['Invalid image', /PNG، JPEG یا WebP/, /فرمت و حجم/],
+    ['Image required', /تصویر/, /بارگذاری/],
+    ['Dynamic target required', /مقصد/, /انتخاب/],
+    ['At least one item required', /لندینگ/, /آیتم/],
+    ['Media permission required', /دسترسی/, /مدیر/],
+    ['Media processing failed', /پردازش/, /دوباره/],
+    ['Media processing pending', /پردازش/, /وضعیت تصویر/],
+    ['Invalid slug', /اسلاگ/, /اصلاح/],
+  ] as const;
+  for (const [source, message, remediation] of expectations) {
+    const detail = describeAdminError(new Error(source));
+    assert.match(detail.message, message, source);
+    assert.match(detail.nextStep ?? '', remediation, source);
+    assert.equal(detail.requestId, null);
+    assert.doesNotMatch(adminErrorText(new Error(source)), /Invalid|Media|slug|permission/i);
+  }
+});
+
 await test('Form surfaces display actionable alerts and preserve entered values on errors', () => {
   const actionForm = readFileSync('src/forms/ActionForm.tsx', 'utf8');
   const adminForm = readFileSync('src/merchandising/AdminUi.tsx', 'utf8');
