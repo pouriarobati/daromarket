@@ -6,6 +6,7 @@ import { DomainError } from '../../foundation/domain-error.js';
 import { readTransaction, writeTransaction, type Database } from '../../foundation/transaction.js';
 import { getCheckoutOrderResult } from '../checkout/application.js';
 import { applyProviderEvent, createAttempt } from './application.js';
+import { recordDigipayPurchase } from './digipay-fulfillment.js';
 import {
   DigipayGateway,
   isApprovedDigipayRedirectUrl,
@@ -218,10 +219,11 @@ export function registerDigipayRoutes(
             attempt_id: string;
             checkout_id: string | null;
             state: string;
+            attempt_state: string;
             amount_irr: string;
             order_total: string;
             ticket: string | null;
-          }>`select pa.id attempt_id,ca.id checkout_id,p.state,
+          }>`select pa.id attempt_id,ca.id checkout_id,p.state,pa.state attempt_state,
             p.amount_irr::text,o.total_irr::text order_total,pa.provider_reference ticket
           from payment_attempt pa join payment p on p.id=pa.payment_id
           join commerce_order o on o.id=p.order_id
@@ -233,8 +235,12 @@ export function registerDigipayRoutes(
       });
       if (!record?.checkout_id || !record.ticket) throw new DomainError('ResourceNotFound');
       const persistedTicket = record.ticket;
-      if (record.state === 'captured')
-        return reply.send({ checkoutId: record.checkout_id, status: 'paid' });
+      if (record.state === 'captured') {
+        return reply.send({
+          checkoutId: record.checkout_id,
+          status: record.attempt_state === 'captured' ? 'paid' : 'pending_reconciliation',
+        });
+      }
       if (
         record.amount_irr !== callback.amount ||
         record.order_total !== callback.amount ||
@@ -248,16 +254,36 @@ export function registerDigipayRoutes(
           type: callback.type,
           expectedAmountIrr: record.amount_irr,
         });
-        const result = await writeTransaction(db, (tx) =>
-          applyProviderEvent(tx, {
+        const result = await writeTransaction(db, async (tx) => {
+          const outcome = await applyProviderEvent(tx, {
             providerCode: provider,
             externalEventId: verified.providerEventId,
             attemptId: record.attempt_id,
             providerReference: persistedTicket,
             outcome: verified.outcome,
             payloadHash: verified.payloadHash,
-          }),
-        );
+          });
+          if (outcome.state === 'captured') {
+            const attemptState = (
+              await sql<{ state: string }>`
+              select state from payment_attempt
+              where id=${record.attempt_id} and provider_code=${provider}
+              for update
+            `.execute(tx)
+            ).rows[0]?.state;
+            if (attemptState !== 'captured')
+              throw new DomainError('Conflict', {
+                reasonCode: 'DigipayCapturedByCompetingProvider',
+              });
+            await recordDigipayPurchase(tx, {
+              attemptId: record.attempt_id,
+              trackingCode: callback.trackingCode,
+              type: callback.type,
+              amountIrr: record.amount_irr,
+            });
+          }
+          return outcome;
+        });
         return reply.send({
           checkoutId: record.checkout_id,
           status: result.state === 'captured' ? 'paid' : 'pending_reconciliation',

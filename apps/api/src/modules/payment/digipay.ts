@@ -220,6 +220,39 @@ export class DigipayGateway {
       throw new DigipayGatewayError('InvalidRedirect');
     return { ticket: value.ticket, redirectUrl: value.redirectUrl };
   }
+  /**
+   * Confirms physical delivery for a *previously verified* credit purchase.
+   * Caller must persist an exclusive delivery claim before this network call.
+   */
+  async deliver(input: {
+    trackingCode: string;
+    type: DigipayInstallmentType;
+    deliveryDate: number;
+    invoiceNumber: string;
+    products: string[];
+  }): Promise<void> {
+    if (
+      !validDigipayTrackingCode(input.trackingCode) ||
+      ![5, 13].includes(input.type) ||
+      !Number.isSafeInteger(input.deliveryDate) ||
+      input.deliveryDate <= 0 ||
+      input.deliveryDate > Date.now() ||
+      !/^[A-Za-z0-9-]{6,40}$/.test(input.invoiceNumber) ||
+      !Array.isArray(input.products) ||
+      !input.products.length ||
+      input.products.length > 100 ||
+      input.products.some((code) => typeof code !== 'string' || !code.trim() || code.length > 200)
+    )
+      throw new DigipayGatewayError('InvalidDelivery');
+    const response = await this.apiPost('purchases/deliver?type=' + input.type, {
+      deliveryDate: input.deliveryDate,
+      invoiceNumber: input.invoiceNumber,
+      trackingCode: input.trackingCode,
+      products: input.products,
+    });
+    success(response);
+  }
+
   async verify(input: {
     providerId: string;
     trackingCode: string;

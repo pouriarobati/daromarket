@@ -56,6 +56,7 @@ export interface BackendConfig {
   zibal: { enabled: boolean; merchant?: string; timeoutMs: number };
   digipay: {
     enabled: boolean;
+    deliveryEnabled: boolean;
     mode: 'uat' | 'live';
     timeoutMs: number;
     username?: string;
@@ -330,7 +331,19 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     15000,
     errors,
   );
+  const digipayDeliveryFlag = env['DARO_DIGIPAY_DELIVERY_ENABLED'] ?? 'false';
+  if (!['true', 'false'].includes(digipayDeliveryFlag))
+    errors.push('DARO_DIGIPAY_DELIVERY_ENABLED');
   const digipayFlag = env['DARO_DIGIPAY_ENABLED'] ?? 'false';
+  if (digipayDeliveryFlag === 'true' && digipayFlag !== 'true')
+    errors.push('DARO_DIGIPAY_DELIVERY_ENABLED');
+  // The operator must explicitly approve using the public Order number as
+  // Digipay's delivery invoice number; it is not inherently an invoice.
+  if (
+    digipayDeliveryFlag === 'true' &&
+    env['DARO_DIGIPAY_ORDER_NUMBER_AS_INVOICE_APPROVED'] !== 'true'
+  )
+    errors.push('DARO_DIGIPAY_ORDER_NUMBER_AS_INVOICE_APPROVED');
   if (!['true', 'false'].includes(digipayFlag)) errors.push('DARO_DIGIPAY_ENABLED');
   const digipayMode = env['DARO_DIGIPAY_MODE'] ?? 'uat';
   if (!['uat', 'live'].includes(digipayMode)) errors.push('DARO_DIGIPAY_MODE');
@@ -468,6 +481,7 @@ export function loadBackendConfig(env: NodeJS.ProcessEnv = process.env): Backend
     checkout: Object.freeze({ taxBps: checkoutTaxBps }),
     digipay: Object.freeze({
       enabled: digipayFlag === 'true',
+      deliveryEnabled: digipayDeliveryFlag === 'true',
       mode: digipayMode as 'uat' | 'live',
       timeoutMs: digipayTimeout,
       ...(env['DARO_DIGIPAY_REDIRECT_HOST']

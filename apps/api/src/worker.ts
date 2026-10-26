@@ -23,6 +23,8 @@ import {
 import { NikSmsHttpDirectory } from './modules/customer/niksms-http.js';
 import { runRetentionSweep, type RetentionPolicy } from './foundation/retention.js';
 import { TapinClient } from './modules/shipping/tapin.js';
+import { DigipayGateway } from './modules/payment/digipay.js';
+import { processDigipayDelivery } from './modules/payment/digipay-fulfillment.js';
 import {
   processTapinRegistrations,
   processTapinStatusSync,
@@ -330,6 +332,61 @@ export async function startWorker(
   const nikSmsTimer = nikSmsDirectory ? setInterval(triggerNikSms, 30_000) : null;
   nikSmsTimer?.unref();
 
+  // Delivery is a separate operator-approved rollout. Never run against a
+  // real PSP until delivery terms and the end-to-end UAT receipt are approved.
+  const digipayDelivery =
+    config.digipay.deliveryEnabled &&
+    config.digipay.enabled &&
+    config.digipay.username &&
+    config.digipay.password &&
+    config.digipay.clientId &&
+    config.digipay.clientSecret
+      ? new DigipayGateway({
+          environment: config.digipay.mode,
+          username: config.digipay.username,
+          password: config.digipay.password,
+          clientId: config.digipay.clientId,
+          clientSecret: config.digipay.clientSecret,
+          timeoutMs: config.digipay.timeoutMs,
+          ...(config.digipay.redirectHost
+            ? { approvedLiveRedirectHost: config.digipay.redirectHost }
+            : {}),
+        })
+      : null;
+  let digipayDeliveryRun: Promise<void> | null = null;
+  const triggerDigipayDelivery = () => {
+    if (!digipayDelivery || digipayDeliveryRun || closing) return;
+    digipayDeliveryRun = processDigipayDelivery(database.db, digipayDelivery)
+      .then(async (status) => {
+        telemetry.workerSweepHeartbeat.add(1, {
+          sweep: 'digipay-delivery',
+          outcome: status === 'needs_reconciliation' ? 'failure' : 'success',
+        });
+        if (status === 'needs_reconciliation')
+          await notifyWorkerFailure(database.db, 'digipay-delivery', 'payment.reconcile');
+        if (status === 'delivered')
+          logger('info', 'RequestCompleted', {
+            route: 'digipay-delivery',
+            status: 200,
+            code: 'confirmed',
+          });
+      })
+      .catch(async () => {
+        telemetry.workerSweepHeartbeat.add(1, { sweep: 'digipay-delivery', outcome: 'failure' });
+        logger('error', 'RequestFailed', {
+          route: 'digipay-delivery',
+          code: 'WorkerSweepFailed',
+        });
+        await notifyWorkerFailure(database.db, 'digipay-delivery', 'payment.reconcile');
+      })
+      .finally(() => {
+        digipayDeliveryRun = null;
+      });
+  };
+  if (digipayDelivery) triggerDigipayDelivery();
+  const digipayDeliveryTimer = digipayDelivery ? setInterval(triggerDigipayDelivery, 60000) : null;
+  digipayDeliveryTimer?.unref();
+
   let retentionRun: Promise<void> | null = null;
   const triggerRetention = () => {
     if (!retentionPolicy || retentionRun) return;
@@ -439,6 +496,7 @@ export async function startWorker(
       if (tapinStatusTimer) clearInterval(tapinStatusTimer);
       if (nikSmsTimer) clearInterval(nikSmsTimer);
       if (retentionTimer) clearInterval(retentionTimer);
+      if (digipayDeliveryTimer) clearInterval(digipayDeliveryTimer);
       if (smsTimer) clearInterval(smsTimer);
       server.close();
       server.closeIdleConnections();
@@ -450,6 +508,7 @@ export async function startWorker(
       if (tapinStatusRun) await tapinStatusRun;
       if (nikSmsRun) await nikSmsRun;
       if (retentionRun) await retentionRun;
+      if (digipayDeliveryRun) await digipayDeliveryRun;
       if (smsRun) await smsRun;
       await outbox.close();
       await boss.stop({ timeout: 3000 });
