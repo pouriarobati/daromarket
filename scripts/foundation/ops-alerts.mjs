@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { alertTransition, localTarget, probe } from './local-reliability.mjs';
 import { stagingTargets } from './staging-smoke.mjs';
+import { kavenegarAlertConfig, sendKavenegarAlert } from './ops-kavenegar-sms.mjs';
 
 const REPORT_DIR = resolve(import.meta.dirname, '../..', '.local', 'monitoring');
 const STATE_FILE = resolve(REPORT_DIR, 'ops-alert-state.json');
@@ -84,6 +85,18 @@ export function webhookConfig(env) {
   return { url: url.href, token };
 }
 
+export function alertDeliveryConfig(env) {
+  const channel = env.DARO_OPS_ALERT_CHANNEL ?? 'off';
+  if (channel === 'off') return null;
+  if (channel === 'kavenegar') return kavenegarAlertConfig(env);
+  if (channel === 'webhook') {
+    const config = webhookConfig(env);
+    if (!config) throw new Error('DARO_OPS_ALERT_WEBHOOK_URL is required');
+    return { kind: 'webhook', ...config };
+  }
+  throw new Error('DARO_OPS_ALERT_CHANNEL must be off, kavenegar or webhook');
+}
+
 export function advanceMonitorState(previous = { failures: 0 }, success) {
   const transition = alertTransition(previous.failures ?? 0, success);
   return { failures: Math.min(transition.failures, 100000), event: transition.event };
@@ -119,6 +132,7 @@ async function saveState(state, path = STATE_FILE) {
 }
 
 export async function sendAlert(config, event, fetchImpl = fetch) {
+  if (config.kind === 'kavenegar') return sendKavenegarAlert(config, event, fetchImpl);
   const headers = { 'content-type': 'application/json' };
   if (config.token) headers.authorization = 'Bearer ' + config.token;
   try {
@@ -138,7 +152,7 @@ export async function sendAlert(config, event, fetchImpl = fetch) {
 
 export async function monitorOnce(env = process.env, options = {}) {
   const targets = monitorTargets(env);
-  const config = webhookConfig(env);
+  const config = alertDeliveryConfig(env);
   const stateFile = options.stateFile ?? STATE_FILE;
   const alertFile = options.alertFile ?? ALERT_FILE;
   const probeImpl = options.probeImpl ?? probe;
@@ -169,7 +183,7 @@ export async function monitorOnce(env = process.env, options = {}) {
           durationMs: item.durationMs,
         };
         events.push(event);
-        if (config) {
+        if (config && (config.kind !== 'kavenegar' || event.severity === 'critical')) {
           if (state.pending.length >= MAX_PENDING)
             throw new Error('Alert delivery backlog full: operator intervention required');
           state.pending.push(event);
@@ -180,7 +194,50 @@ export async function monitorOnce(env = process.env, options = {}) {
     for (const event of events) await appendFile(alertFile, JSON.stringify(event) + '\n');
     if (config) {
       const remaining = [];
+      const today = new Date().toISOString().slice(0, 10);
+      if (config.kind === 'kavenegar' && state.smsDaily?.date !== today)
+        state.smsDaily = { date: today, attempts: 0 };
       for (const event of state.pending) {
+        if (config.kind === 'kavenegar') {
+          // A pending webhook recovery must never become a paid SMS.
+          if (
+            event.scope !== 'production' ||
+            event.event !== 'down' ||
+            event.severity !== 'critical'
+          ) {
+            continue;
+          }
+          // Persist the first attempt before sending. If the provider accepted
+          // a POST but the response was lost, never silently send it twice.
+          if (event.smsAttemptedAt) {
+            remaining.push(event);
+            continue;
+          }
+          event.smsAttemptedAt = new Date().toISOString();
+          if (state.smsDaily.attempts + config.recipients.length > config.dailyCap) {
+            event.smsDeliveryIssue = 'daily-cap-manual-review';
+          } else {
+            state.smsDaily.attempts += config.recipients.length;
+            await saveState(state, stateFile);
+            if (await sendImpl(config, event)) {
+              continue;
+            }
+            event.smsDeliveryIssue = 'unconfirmed-manual-review';
+          }
+          await appendFile(
+            alertFile,
+            JSON.stringify({
+              id: event.id,
+              timestamp: new Date().toISOString(),
+              event: 'sms_delivery_needs_review',
+              component: event.component,
+              scope,
+              reason: event.smsDeliveryIssue,
+            }) + '\n',
+          );
+          remaining.push(event);
+          continue;
+        }
         if (!(await sendImpl(config, event))) remaining.push(event);
       }
       state.pending = remaining;

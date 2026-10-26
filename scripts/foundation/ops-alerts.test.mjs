@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import {
   advanceMonitorState,
+  alertDeliveryConfig,
   monitorOnce,
   monitorTargets,
   sendAlert,
@@ -43,6 +44,15 @@ test('webhook is opt-in, HTTPS only and never accepts inline credentials', () =>
     webhookConfig({ DARO_OPS_ALERT_WEBHOOK_URL: 'https://hooks.example.org/hook' }).url,
     'https://hooks.example.org/hook',
   );
+});
+
+test('outbound delivery stays disabled unless a channel is explicitly selected', () => {
+  assert.equal(
+    alertDeliveryConfig({ DARO_OPS_ALERT_WEBHOOK_URL: 'https://hooks.example.org/receive' }),
+    null,
+  );
+  assert.equal(alertDeliveryConfig({ DARO_OPS_ALERT_CHANNEL: 'off' }), null);
+  assert.throws(() => alertDeliveryConfig({ DARO_OPS_ALERT_CHANNEL: 'telegram' }), /CHANNEL/);
 });
 
 test('alerts fire once on the second failure and once on recovery', () => {
@@ -85,7 +95,10 @@ test('monitor persists state and retries a failed webhook without losing alerts'
   const dir = await mkdtemp(join(tmpdir(), 'daro-alert-test-'));
   const stateFile = join(dir, 'state.json');
   const alertFile = join(dir, 'events.jsonl');
-  const env = { DARO_OPS_ALERT_WEBHOOK_URL: 'https://hooks.example.org/receive' };
+  const env = {
+    DARO_OPS_ALERT_CHANNEL: 'webhook',
+    DARO_OPS_ALERT_WEBHOOK_URL: 'https://hooks.example.org/receive',
+  };
   let apiOk = false;
   let deliver = false;
   const delivered = [];
