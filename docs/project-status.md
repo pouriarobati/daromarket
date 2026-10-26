@@ -2,9 +2,11 @@ Latest checkout follow-up: [checkout continuation and quote refresh](implementat
 
 # Project status
 
-Updated: 2026-10-25.
+Updated: 2026-10-26.
 
 ## Current Phase
+
+Desktop PLP filters (2026-10-26): Category, Brand and Search result filter rails use persistent desktop markup instead of attempting to reveal a closed native disclosure through CSS; mobile sheets retain their accessible disclosure/scroll-lock behavior. Search availability submission now preserves active Brand, Category and sort inputs. Scoped Storefront tests pass 189/189; lint, typecheck and production build also pass; production runtime acceptance is separate.
 
 Checkout recovery (2026-10-26): persistent operation identities, explicit order retry after read-only recovery, current-cart review, reason-based errors and an owner-scoped payment-result read. See [behavior and validation](implementation/checkout-recovery-2026-10-26.md). Ambiguous PSP outcomes still require authoritative reconciliation.
 

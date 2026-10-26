@@ -404,6 +404,19 @@
   background: var(--color-surface);
 }
 
+/* The desktop rail is a persistent region; only mobile uses native disclosure. */
+.plp-filter-panel--desktop {
+  display: none;
+}
+
+.plp-filter-panel__desktop-heading {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-text-primary);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+}
+
 .plp-filter-panel > summary {
   display: flex;
   min-block-size: var(--control-min-block-size);
@@ -436,13 +449,12 @@
 }
 
 @media (min-width: 64rem) {
-  .plp-filter-panel > summary {
-    cursor: default;
-    pointer-events: none;
+  .plp-filter-panel--desktop {
+    display: grid;
   }
 
-  .plp-filter-panel:not([open]) > .plp-filter-panel__body {
-    display: grid !important;
+  .plp-filter-panel--mobile {
+    display: none;
   }
 }
 

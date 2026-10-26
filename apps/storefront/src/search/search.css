@@ -230,6 +230,19 @@
   background: var(--color-surface);
 }
 
+/* Desktop filters are a persistent region; the native disclosure belongs to mobile. */
+.search-filter-panel--desktop {
+  display: none;
+}
+
+.search-filter-panel__desktop-heading {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-primary);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+}
+
 .search-filter-panel > summary {
   display: flex;
   min-block-size: 3rem;
@@ -269,8 +282,12 @@
     inset-block-start: 7rem;
   }
 
-  .search-filter-panel > summary {
-    cursor: default;
+  .search-filter-panel--desktop {
+    display: grid;
+  }
+
+  .search-filter-panel--mobile {
+    display: none;
   }
 
   .search-filter-panel .search-filters {
@@ -368,12 +385,6 @@
 
   .search-filter-panel[open] .search-filters {
     padding: 0 1rem 1rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .search-filter-panel:not([open]) > .search-filters {
-    display: grid;
   }
 }
 

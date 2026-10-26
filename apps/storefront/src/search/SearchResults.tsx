@@ -108,6 +108,9 @@ export function SearchResults({
       />
       <form className="search-price-filter" method="get" action="/search">
         <input type="hidden" name="q" value={data.query} />
+        {brandId && <input type="hidden" name="brandId" value={brandId} />}
+        {categoryId && <input type="hidden" name="categoryId" value={categoryId} />}
+        {sort && <input type="hidden" name="sort" value={sort} />}
         {minPriceToman && <input type="hidden" name="minPriceToman" value={minPriceToman} />}
         {maxPriceToman && <input type="hidden" name="maxPriceToman" value={maxPriceToman} />}
         <label className="search-price-filter__stock">
@@ -271,7 +274,17 @@ export function SearchResults({
       {data.queryState === 'results' && (
         <div className="search-page__workspace">
           <aside className="search-page__sidebar" aria-label="فیلترهای جستجو">
-            <MobileSheetDetails className="search-filter-panel" title="فیلتر و مرتب‌سازی">
+            <section
+              className="search-filter-panel search-filter-panel--desktop"
+              aria-label="فیلترهای جستجو"
+            >
+              <h2 className="search-filter-panel__desktop-heading">فیلترها</h2>
+              {filters}
+            </section>
+            <MobileSheetDetails
+              className="search-filter-panel search-filter-panel--mobile"
+              title="فیلتر و مرتب‌سازی"
+            >
               <summary>
                 <span>فیلتر و مرتب‌سازی</span>
                 <small>{formatFaInteger(activeFilterCount)} فعال</small>

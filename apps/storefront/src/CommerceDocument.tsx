@@ -1,4 +1,5 @@
 import type { components } from '@daromarket/api-client';
+import type { ReactNode } from 'react';
 import {
   DiscoverySort,
   DiscoverySortChoices,
@@ -61,6 +62,40 @@ function commerceHidden(state: ListingState, includeBrand: boolean): Record<stri
     ...(includeBrand && state.brandId ? { brandId: state.brandId } : {}),
     ...(state.sort ? { sort: state.sort } : {}),
   };
+}
+
+// Native closed <details> hides its contents even when CSS forces the body to display.
+// Render a persistent desktop rail and an independent mobile disclosure so both
+// layouts have correct visibility, focus, and accessibility semantics before hydration.
+export function PlpFilterPanel({
+  activeFilterCount,
+  children,
+}: {
+  activeFilterCount: number;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <section className="plp-filter-panel plp-filter-panel--desktop" aria-label="فیلترهای محصولات">
+        <h2 className="plp-filter-panel__desktop-heading">فیلترها</h2>
+        <div className="plp-filter-panel__body">{children}</div>
+      </section>
+      <MobileSheetDetails
+        className="plp-filter-panel plp-filter-panel--mobile"
+        title="فیلتر و مرتب‌سازی"
+      >
+        <summary>
+          <span>فیلتر و مرتب‌سازی</span>
+          {activeFilterCount > 0 && (
+            <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
+              {formatFaInteger(activeFilterCount)}
+            </small>
+          )}
+        </summary>
+        <div className="plp-filter-panel__body">{children}</div>
+      </MobileSheetDetails>
+    </>
+  );
 }
 
 export function CategoryContent({
@@ -130,43 +165,33 @@ export function CategoryContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <MobileSheetDetails className="plp-filter-panel" title="فیلتر و مرتب‌سازی">
-            <summary>
-              <span>فیلتر و مرتب‌سازی</span>
-              {activeFilterCount > 0 && (
-                <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
-                  {formatFaInteger(activeFilterCount)}
-                </small>
-              )}
-            </summary>
-            <div className="plp-filter-panel__body">
-              {total > 0 && (
-                <DiscoverySortChoices
-                  active={sort}
-                  defaultHref={href({ sort: '' })}
-                  ascendingHref={href({ sort: 'priceAsc' })}
-                  descendingHref={href({ sort: 'priceDesc' })}
-                  newestHref={href({ sort: 'newest' })}
-                  bestSellingHref={href({ sort: 'bestSelling' })}
-                />
-              )}
-              <BrandFacet
-                facet={data.brandFacet}
-                activeBrandId={brandId}
-                allHref={href({ brandId: '' })}
-                brandHref={(nextBrandId) => href({ brandId: nextBrandId })}
+          <PlpFilterPanel activeFilterCount={activeFilterCount}>
+            {total > 0 && (
+              <DiscoverySortChoices
+                active={sort}
+                defaultHref={href({ sort: '' })}
+                ascendingHref={href({ sort: 'priceAsc' })}
+                descendingHref={href({ sort: 'priceDesc' })}
+                newestHref={href({ sort: 'newest' })}
+                bestSellingHref={href({ sort: 'bestSelling' })}
               />
-              <CommerceFacetFilter
-                action={data.seo.path}
-                hidden={commerceHidden(base, true)}
-                minPriceToman={minPriceToman}
-                maxPriceToman={maxPriceToman}
-                inStockOnly={inStockOnly}
-                priceFacet={data.priceFacet}
-                availabilityFacet={data.availabilityFacet}
-              />
-            </div>
-          </MobileSheetDetails>
+            )}
+            <BrandFacet
+              facet={data.brandFacet}
+              activeBrandId={brandId}
+              allHref={href({ brandId: '' })}
+              brandHref={(nextBrandId) => href({ brandId: nextBrandId })}
+            />
+            <CommerceFacetFilter
+              action={data.seo.path}
+              hidden={commerceHidden(base, true)}
+              minPriceToman={minPriceToman}
+              maxPriceToman={maxPriceToman}
+              inStockOnly={inStockOnly}
+              priceFacet={data.priceFacet}
+              availabilityFacet={data.availabilityFacet}
+            />
+          </PlpFilterPanel>
         </aside>
 
         <section className="plp__results" aria-label={`محصولات ${data.category.name}`}>
@@ -277,37 +302,27 @@ export function BrandContent({
 
       <div className="plp__workspace">
         <aside className="plp__filters" aria-label="فیلترهای محصولات">
-          <MobileSheetDetails className="plp-filter-panel" title="فیلتر و مرتب‌سازی">
-            <summary>
-              <span>فیلتر و مرتب‌سازی</span>
-              {activeFilterCount > 0 && (
-                <small aria-label={`${formatFaInteger(activeFilterCount)} فیلتر فعال`}>
-                  {formatFaInteger(activeFilterCount)}
-                </small>
-              )}
-            </summary>
-            <div className="plp-filter-panel__body">
-              {total > 0 && (
-                <DiscoverySortChoices
-                  active={sort}
-                  defaultHref={href({ sort: '' })}
-                  ascendingHref={href({ sort: 'priceAsc' })}
-                  descendingHref={href({ sort: 'priceDesc' })}
-                  newestHref={href({ sort: 'newest' })}
-                  bestSellingHref={href({ sort: 'bestSelling' })}
-                />
-              )}
-              <CommerceFacetFilter
-                action={data.seo.path}
-                hidden={commerceHidden(base, false)}
-                minPriceToman={minPriceToman}
-                maxPriceToman={maxPriceToman}
-                inStockOnly={inStockOnly}
-                priceFacet={data.priceFacet}
-                availabilityFacet={data.availabilityFacet}
+          <PlpFilterPanel activeFilterCount={activeFilterCount}>
+            {total > 0 && (
+              <DiscoverySortChoices
+                active={sort}
+                defaultHref={href({ sort: '' })}
+                ascendingHref={href({ sort: 'priceAsc' })}
+                descendingHref={href({ sort: 'priceDesc' })}
+                newestHref={href({ sort: 'newest' })}
+                bestSellingHref={href({ sort: 'bestSelling' })}
               />
-            </div>
-          </MobileSheetDetails>
+            )}
+            <CommerceFacetFilter
+              action={data.seo.path}
+              hidden={commerceHidden(base, false)}
+              minPriceToman={minPriceToman}
+              maxPriceToman={maxPriceToman}
+              inStockOnly={inStockOnly}
+              priceFacet={data.priceFacet}
+              availabilityFacet={data.availabilityFacet}
+            />
+          </PlpFilterPanel>
         </aside>
 
         <section className="plp__results" aria-label={`محصولات ${data.brand.name}`}>

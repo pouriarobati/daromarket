@@ -50,10 +50,16 @@ await test('PLP keeps deterministic responsive product columns and a desktop fil
     css,
     /@media \(max-width: 47\.99rem\)[\s\S]*?\.plp__results > \.product-grid[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
   );
+  assert.match(css, /\.plp-filter-panel--desktop\s*\{\s*display: none;/);
   assert.match(
     css,
-    /\.plp-filter-panel:not\(\[open\]\) > \.plp-filter-panel__body[\s\S]*?display: grid !important/,
+    /@media \(min-width: 64rem\)[\s\S]*?\.plp-filter-panel--desktop\s*\{\s*display: grid;/,
   );
+  assert.match(
+    css,
+    /@media \(min-width: 64rem\)[\s\S]*?\.plp-filter-panel--mobile\s*\{\s*display: none;/,
+  );
+  assert.doesNotMatch(css, /\.plp-filter-panel:not\(\[open\]\)/);
 });
 
 await test('Quick PDP consumes the backdrop click before closing the modal', () => {
