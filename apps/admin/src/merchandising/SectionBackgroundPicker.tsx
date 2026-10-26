@@ -6,6 +6,40 @@ export type SectionBackground = Pick<
   'backgroundType' | 'backgroundColor' | 'gradientFrom' | 'gradientTo' | 'gradientAngle'
 >;
 
+function ColorInput({
+  label,
+  value,
+  fallback,
+  onChange,
+}: {
+  label: string;
+  value: string | null;
+  fallback: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label>
+      {label}
+      <div className="collection-color-field">
+        <input
+          type="color"
+          aria-label={label + ' (انتخاب رنگ)'}
+          value={value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <input
+          type="text"
+          dir="ltr"
+          aria-label={label + ' (HEX)'}
+          value={value ?? ''}
+          pattern="^#[0-9a-fA-F]{6}$"
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+    </label>
+  );
+}
+
 export function SectionBackgroundPicker({
   value,
   onChange,
@@ -26,35 +60,6 @@ export function SectionBackgroundPicker({
         : value.backgroundType === 'radial_gradient' && value.gradientFrom && value.gradientTo
           ? `radial-gradient(circle, ${value.gradientFrom}, ${value.gradientTo})`
           : 'transparent';
-  const ColorInput = ({
-    label,
-    field,
-    fallback,
-  }: {
-    label: string;
-    field: 'backgroundColor' | 'gradientFrom' | 'gradientTo';
-    fallback: string;
-  }) => (
-    <label>
-      {label}
-      <div className="collection-color-field">
-        <input
-          type="color"
-          aria-label={label + ' (انتخاب رنگ)'}
-          value={value[field] && /^#[0-9a-fA-F]{6}$/.test(value[field]) ? value[field] : fallback}
-          onChange={(event) => patch({ [field]: event.target.value })}
-        />
-        <input
-          type="text"
-          dir="ltr"
-          aria-label={label + ' (HEX)'}
-          value={value[field] ?? ''}
-          pattern="^#[0-9a-fA-F]{6}$"
-          onChange={(event) => patch({ [field]: event.target.value })}
-        />
-      </div>
-    </label>
-  );
   return (
     <section className="editor-section">
       <h2>{title}</h2>
@@ -86,13 +91,28 @@ export function SectionBackgroundPicker({
           </select>
         </label>
         {value.backgroundType === 'solid' && (
-          <ColorInput label="رنگ پس‌زمینه" field="backgroundColor" fallback="#f3f4f6" />
+          <ColorInput
+            label="رنگ پس‌زمینه"
+            value={value.backgroundColor}
+            fallback="#f3f4f6"
+            onChange={(hex) => patch({ backgroundColor: hex })}
+          />
         )}
         {(value.backgroundType === 'linear_gradient' ||
           value.backgroundType === 'radial_gradient') && (
           <>
-            <ColorInput label="رنگ شروع گرادیانت" field="gradientFrom" fallback="#f3f4f6" />
-            <ColorInput label="رنگ پایان گرادیانت" field="gradientTo" fallback="#e5e7eb" />
+            <ColorInput
+              label="رنگ شروع گرادیانت"
+              value={value.gradientFrom}
+              fallback="#f3f4f6"
+              onChange={(hex) => patch({ gradientFrom: hex })}
+            />
+            <ColorInput
+              label="رنگ پایان گرادیانت"
+              value={value.gradientTo}
+              fallback="#e5e7eb"
+              onChange={(hex) => patch({ gradientTo: hex })}
+            />
           </>
         )}
         {value.backgroundType === 'linear_gradient' && (
