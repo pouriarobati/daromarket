@@ -45,4 +45,12 @@ Activating UAT requires a valid HTTPS staging `DARO_PUBLIC_ORIGIN` and real UAT 
 - Browser E2E: Order → Checkout → Provider redirect → POST callback → Verify → paid / cancelled / mismatch / repeated POST / late capture; verify inventory reservation and audit/outbox idempotency. Require a configured isolated staging PSP environment and official credentials.
 - Financial sign-off: refund and cancellation provider support, delivery/invoice sync, settlement totals and ledger matching. Do not treat Typecheck/Unit PASS as end-to-end merchant approval.
 
+## Local payment continuation hardening (2026-10-26)
+
+- Migration `0087_digipay_redirect_recovery.js` adds a nullable, bounded `payment_attempt.provider_redirect_url`. A Digipay Ticket and its strictly validated HTTPS redirect URL are persisted in the same guarded update after the claim; no URL is invented from a Ticket.
+- A repeated same-key start returns the already persisted, allowlisted URL without making a second PSP request. An ambiguous initiation with no trusted persisted URL continues to return `PaymentInitiationPending`; it cannot silently issue another Ticket.
+- Owner-scoped `GET checkout/{id}/payment-result` can return a persisted Digipay URL only for an active, payable Order and after validating the current environment's approved redirect hostname. Unknown, cancelled and already-paid states never expose a resumable URL.
+- Payment failure, capture and refund Outbox events now use the actual incremented Payment aggregate version. Repeated failed attempts had previously collided on the fixed version `1`, rolling back a legitimate subsequent failure. The integration flow exercises two sequential failed providers followed by a successful retry.
+- API typecheck/lint, 160 unit tests, seven Product integration subtests and isolated migration replay/clean boot passed on the pinned toolchain. Actual UAT callbacks, merchant settlement and compensation are still separate acceptance tests; no live Digipay request was performed.
+
 **Architecture note:** `Payment` owns attempts and provider state; Checkout owns order snapshots; Storefront only initiates and redirects. A cross-PSP in-flight guard prevents competing payments until reconciliation.

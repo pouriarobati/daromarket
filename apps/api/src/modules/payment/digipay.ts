@@ -58,6 +58,32 @@ export function validDigipayProviderId(value: unknown): value is string {
 export function validDigipayTrackingCode(value: unknown): value is string {
   return typeof value === 'string' && trackingPattern.test(value);
 }
+
+// Repeat this validation when resuming a stored link; never trust a database URL
+// or rebuild a payment destination from a Digipay ticket.
+export function isApprovedDigipayRedirectUrl(
+  value: unknown,
+  expectedHost: string,
+): value is string {
+  if (typeof value !== 'string' || value.length > 2048 || !expectedHost) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' &&
+      url.hostname === expectedHost &&
+      url.port === '' &&
+      url.pathname.startsWith('/web-pay/') &&
+      url.pathname.length > '/web-pay/'.length &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.toString() === value
+    );
+  } catch {
+    return false;
+  }
+}
 export class DigipayGateway {
   private cached: { token: string; expiry: number } | null = null;
   private readonly transport: typeof fetch;
@@ -190,18 +216,9 @@ export class DigipayGateway {
       typeof value.redirectUrl !== 'string'
     )
       throw new DigipayGatewayError('InvalidTicket');
-    const url = new URL(value.redirectUrl);
-    if (
-      url.protocol !== 'https:' ||
-      url.hostname !== this.web ||
-      !url.pathname.startsWith('/web-pay/') ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    )
+    if (!isApprovedDigipayRedirectUrl(value.redirectUrl, this.web))
       throw new DigipayGatewayError('InvalidRedirect');
-    return { ticket: value.ticket, redirectUrl: url.toString() };
+    return { ticket: value.ticket, redirectUrl: value.redirectUrl };
   }
   async verify(input: {
     providerId: string;

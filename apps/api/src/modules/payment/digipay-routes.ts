@@ -8,6 +8,7 @@ import { getCheckoutOrderResult } from '../checkout/application.js';
 import { applyProviderEvent, createAttempt } from './application.js';
 import {
   DigipayGateway,
+  isApprovedDigipayRedirectUrl,
   type DigipayInstallmentType,
   validDigipayProviderId,
   validDigipayTrackingCode,
@@ -133,10 +134,21 @@ export function registerDigipayRoutes(
         };
       });
       // One provider ticket per Order until its outcome is reconciled.
+      const expectedHost =
+        settings.mode === 'uat' ? 'uatweb.mydigipay.info' : (settings.redirectHost ?? '');
       const claim = await writeTransaction(db, async (tx) => {
         const attempt = await createAttempt(tx, owned.id, provider, 'digipay-upg-start-' + key);
-        if (attempt.state === 'redirect_pending' && attempt.providerReference)
-          return { kind: 'existing' as const, attemptId: attempt.id };
+        if (attempt.state === 'redirect_pending' && attempt.providerReference) {
+          const stored = (
+            await sql<{ provider_redirect_url: string | null }>`
+              select provider_redirect_url from payment_attempt where id=${attempt.id} for update
+            `.execute(tx)
+          ).rows[0];
+          const redirectUrl = stored?.provider_redirect_url;
+          if (isApprovedDigipayRedirectUrl(redirectUrl, expectedHost))
+            return { kind: 'ready' as const, redirectUrl };
+          return { kind: 'pending' as const };
+        }
         if (attempt.state !== 'created') return { kind: 'pending' as const };
         const updated = (
           await sql<{ id: string }>`update payment_attempt set state='redirect_pending'
@@ -147,6 +159,7 @@ export function registerDigipayRoutes(
           ? { kind: 'claimed' as const, attemptId: attempt.id }
           : { kind: 'pending' as const };
       });
+      if (claim.kind === 'ready') return reply.send({ redirectUrl: claim.redirectUrl });
       if (claim.kind !== 'claimed')
         return reply.status(409).send({
           code: 'PaymentInitiationPending',
@@ -163,7 +176,8 @@ export function registerDigipayRoutes(
       });
       await writeTransaction(db, async (tx) => {
         const updated = (
-          await sql<{ id: string }>`update payment_attempt set provider_reference=${created.ticket}
+          await sql<{ id: string }>`update payment_attempt
+          set provider_reference=${created.ticket},provider_redirect_url=${created.redirectUrl}
           where id=${claim.attemptId} and provider_code=${provider}
             and state='redirect_pending' and provider_reference is null
           returning id`.execute(tx)

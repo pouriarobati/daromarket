@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DigipayGateway, DigipayGatewayError, validDigipayProviderId } from './digipay.js';
+import {
+  DigipayGateway,
+  DigipayGatewayError,
+  isApprovedDigipayRedirectUrl,
+  validDigipayProviderId,
+} from './digipay.js';
 
 const providerId = 'f3e4ce32-186c-4c6f-8d57-863c291abe70';
 const trackingCode = '19259313601650191846745';
@@ -142,6 +147,23 @@ await test('Ticket cannot be initiated with fake product classifications, HTTP c
   }
   assert.equal(calls.length, 0);
 });
+await test('Stored Digipay redirects are strictly host-bound when resumed', () => {
+  const safe = 'https://uatweb.mydigipay.info/web-pay/tgs/' + ticket;
+  assert.equal(isApprovedDigipayRedirectUrl(safe, 'uatweb.mydigipay.info'), true);
+  for (const value of [
+    'http://uatweb.mydigipay.info/web-pay/tgs/' + ticket,
+    'https://uatweb.mydigipay.info.evil.test/web-pay/tgs/' + ticket,
+    'https://uatweb.mydigipay.info:444/web-pay/tgs/' + ticket,
+    'https://uatweb.mydigipay.info/web-pay/tgs/' + ticket + '?token=secret',
+    'https://uatweb.mydigipay.info/web-pay/tgs/' + ticket + '#fragment',
+    'https://uatweb.mydigipay.info/other/' + ticket,
+    'https://uatweb.mydigipay.info/web-pay/',
+    null,
+  ])
+    assert.equal(isApprovedDigipayRedirectUrl(value, 'uatweb.mydigipay.info'), false);
+  assert.equal(isApprovedDigipayRedirectUrl(safe, 'www.mydigipay.com'), false);
+});
+
 await test('Provider reference requires precise UUID correlation', () => {
   assert.equal(validDigipayProviderId(providerId), true);
   for (const reference of ['', 'bogus', '12345', null, { id: providerId }])

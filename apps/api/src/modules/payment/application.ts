@@ -196,10 +196,12 @@ export async function applyProviderEvent(
         failure_code=${input.failureCode ?? 'provider_failed'},completed_at=now()
       where id=${input.attemptId}
     `.execute(tx);
-    await sql`
-      update payment set state='failed',version=version+1,updated_at=now()
-      where id=${payment.id}
-    `.execute(tx);
+    const paymentVersion = (
+      await sql<{ version: string }>`
+        update payment set state='failed',version=version+1,updated_at=now()
+        where id=${payment.id} returning version::text version
+      `.execute(tx)
+    ).rows[0]!.version;
     await sql`
       update commerce_order
       set payment_status='failed',version=version+1,updated_at=now()
@@ -214,7 +216,7 @@ export async function applyProviderEvent(
       ['state'],
       input.failureCode ?? null,
     );
-    await appendEvent(tx, actor, 'payment.failed.v1', 'Payment', payment.id, '1', {
+    await appendEvent(tx, actor, 'payment.failed.v1', 'Payment', payment.id, paymentVersion, {
       paymentId: payment.id,
       orderId: payment.order_id,
       attemptId: input.attemptId,
@@ -275,10 +277,12 @@ export async function applyProviderEvent(
       failure_code=null,completed_at=now()
     where id=${input.attemptId}
   `.execute(tx);
-  await sql`
-    update payment set state='captured',version=version+1,updated_at=now()
-    where id=${payment.id}
-  `.execute(tx);
+  const paymentVersion = (
+    await sql<{ version: string }>`
+      update payment set state='captured',version=version+1,updated_at=now()
+      where id=${payment.id} returning version::text version
+    `.execute(tx)
+  ).rows[0]!.version;
   await sql`
     update commerce_order
     set payment_status='paid',
@@ -305,7 +309,7 @@ export async function applyProviderEvent(
   // The local-only simulated gateway must never enqueue a real customer SMS.
   if (!reconciliationRequired && input.providerCode !== 'local-simulator')
     await enqueueSms(tx, 'payment_confirmed', 'payment', payment.id);
-  await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, '1', {
+  await appendEvent(tx, actor, 'payment.captured.v1', 'Payment', payment.id, paymentVersion, {
     paymentId: payment.id,
     orderId: payment.order_id,
     attemptId: input.attemptId,
@@ -584,10 +588,12 @@ export async function applyRefundProviderEvent(
     update payment_refund set state='succeeded',provider_refund_reference=${input.providerRefundReference},
       failure_code=null,completed_at=now() where id=${refund.id}
   `.execute(tx);
-  await sql`
-    update payment set state='refunded',version=version+1,updated_at=now()
-    where id=${refund.payment_id}
-  `.execute(tx);
+  const paymentVersion = (
+    await sql<{ version: string }>`
+      update payment set state='refunded',version=version+1,updated_at=now()
+      where id=${refund.payment_id} returning version::text version
+    `.execute(tx)
+  ).rows[0]!.version;
   await sql`
     update commerce_order
     set payment_status='refunded',status='cancelled',fulfillment_status='cancelled',
@@ -612,12 +618,20 @@ export async function applyRefundProviderEvent(
     ['state'],
     refund.reason,
   );
-  await appendEvent(tx, actor, 'payment.refunded.v1', 'Payment', refund.payment_id, '1', {
-    paymentId: refund.payment_id,
-    orderId: payment.order_id,
-    refundId: refund.id,
-    providerCode: input.providerCode,
-  });
+  await appendEvent(
+    tx,
+    actor,
+    'payment.refunded.v1',
+    'Payment',
+    refund.payment_id,
+    paymentVersion,
+    {
+      paymentId: refund.payment_id,
+      orderId: payment.order_id,
+      refundId: refund.id,
+      providerCode: input.providerCode,
+    },
+  );
   return (
     await sql<{
       id: string;

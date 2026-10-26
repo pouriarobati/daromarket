@@ -38,6 +38,7 @@ import {
   applyProviderEvent,
   applyRefundProviderEvent,
 } from '../../modules/payment/application.js';
+import { readPaymentRecovery } from '../../modules/payment/recovery-routes.js';
 
 await test(
   'real staff → active catalog → S3/Sharp worker → current public facts',
@@ -2845,6 +2846,52 @@ await test(
           failureCode: 'integration_failure',
         }),
       );
+      // A persisted Digipay redirect may be resumed only by the checkout owner,
+      // only on the allowlisted PSP host, and never after a confirmed failure.
+      const digipayAttempt = await writeTransaction(db, (tx) =>
+        createPaymentAttempt(
+          tx,
+          orderCreated.orderId,
+          'digipay-upg',
+          'integration-digipay-' + suffix,
+        ),
+      );
+      const digipayTicket = 'v2:' + randomUUID().replaceAll('-', '');
+      const validDigipayUrl = 'https://uatweb.mydigipay.info/web-pay/tgs/' + digipayTicket;
+      await sql`update payment_attempt
+        set state='redirect_pending',
+          provider_reference=${digipayTicket},
+          provider_redirect_url=${validDigipayUrl}
+        where id=${digipayAttempt.id}`.execute(db);
+      const recoveryCookie = [...cookies].map(([k, v]) => k + '=' + v).join('; ');
+      const digipayConfig = {
+        ...config,
+        digipay: { ...config.digipay, enabled: true, mode: 'uat' as const },
+      };
+      const readDigipay = (value: typeof config = digipayConfig) =>
+        readTransaction(db, (tx) =>
+          readPaymentRecovery(tx, value, security, recoveryCookie, checkoutAttempt.id),
+        );
+      assert.equal((await readDigipay()).redirectUrl, validDigipayUrl);
+      assert.equal(
+        (await readDigipay({ ...config, digipay: { ...config.digipay, enabled: false } }))
+          .redirectUrl,
+        null,
+      );
+      await sql`update payment_attempt set provider_redirect_url=${'https://malicious.test/web-pay/fake'}
+        where id=${digipayAttempt.id}`.execute(db);
+      assert.equal((await readDigipay()).redirectUrl, null);
+      await writeTransaction(db, (tx) =>
+        applyProviderEvent(tx, {
+          providerCode: 'digipay-upg',
+          externalEventId: 'digipay-failure-' + suffix,
+          attemptId: digipayAttempt.id,
+          providerReference: digipayTicket,
+          outcome: 'failed',
+          payloadHash: 'd'.repeat(64),
+        }),
+      );
+      assert.equal((await readDigipay()).redirectUrl, null);
       const paymentRetryAttempt = await writeTransaction(db, (tx) =>
         createPaymentAttempt(
           tx,
