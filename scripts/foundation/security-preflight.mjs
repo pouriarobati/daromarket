@@ -22,6 +22,22 @@ function forbiddenTrackedPath(path) {
   );
 }
 
+// Example files are tracked by design, but they must never contain usable credentials.
+// Check values without ever including their contents in errors or logs.
+export function assertEmptyExampleSecrets(path, source) {
+  for (const line of source.split(/\r?\n/)) {
+    const assignment = /^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    if (!assignment) continue;
+    const [, key, value] = assignment;
+    const sensitive =
+      /(?:_KEY|_SECRET|_TOKEN|_PASSWORD|_AUTHORIZATION|_USERNAME|_CLIENT_ID|_MERCHANT)$/.test(
+        key,
+      ) || /^(?:DARO_DB_URL|DARO_MIGRATION_DB_URL|DARO_TEST_MIGRATION_DB_URL)$/.test(key);
+    if (sensitive && value.trim() !== '' && value.trim() !== "''" && value.trim() !== '""')
+      throw new Error(`Populated secret in tracked example: ${path}: ${key}`);
+  }
+}
+
 const secretPatterns = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /DARO_IDENTITY_(?:LOOKUP|ENCRYPTION)_KEY\s*=\s*[a-f0-9]{64}/i,
@@ -49,6 +65,7 @@ export async function runSecurityPreflight() {
     }
     if (body.includes(0)) continue;
     const text = body.toString('utf8');
+    if (allowedEnvFiles.has(path)) assertEmptyExampleSecrets(path, text);
     for (const pattern of secretPatterns)
       if (pattern.test(text)) throw new Error(`Potential tracked secret in ${path}`);
   }

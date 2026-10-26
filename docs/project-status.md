@@ -6,6 +6,8 @@ Updated: 2026-10-26.
 
 ## Current Phase
 
+Production secret handoff preparation (2026-10-26): tracked environment examples now enumerate Tapin, outbound SMS and Checkout tax settings without values; the security preflight rejects populated secret placeholders, with targeted unit coverage. The [provider-neutral handoff](deployment/secret-management-handoff.md) records workload ownership, Local/Staging/Production separation, migration-only credentials and a rotation/cleanup procedure. No active local credentials were deleted, no production vault was configured and provider activation remains gated on hosting choice and owner approval.
+
 SEO Launch Audit coverage (2026-10-26): the opt-in daily technical monitor now treats sampled 4xx/5xx as critical, verifies reviewed important public paths and exact same-origin permanent redirect targets, tests JSON-LD syntax/declared Product/Article types and self-canonical pages, and reports unconfigured redirect sampling. The committed manifest still requires authoritative URL/redirect entries at cutover; no external analytics, production monitor activation or real migration has occurred. See [monitoring contract](deployment/seo-launch-audit-and-monitoring.md).
 
 Desktop PLP filters (2026-10-26): Category, Brand and Search result filter rails use persistent desktop markup instead of attempting to reveal a closed native disclosure through CSS; mobile sheets retain their accessible disclosure/scroll-lock behavior. Search availability submission now preserves active Brand, Category and sort inputs. Scoped Storefront tests pass 189/189; lint, typecheck and production build also pass; production runtime acceptance is separate.

@@ -61,6 +61,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: npm install --global pnpm@12.3.4
+      - run: node --test scripts/foundation/security-preflight.test.mjs
       - run: node scripts/foundation/security-preflight.mjs
       - run: pnpm audit --audit-level moderate
 
