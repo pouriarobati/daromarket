@@ -1,7 +1,7 @@
 export const HOMEPAGE_COMPOSITION_POLICY = {
   maxEnabledSections: 16,
   maxProductCards: 48,
-  maxMediaItems: 48,
+  maxMediaItems: 64, // Supports media-rich Landing rows without exposing layout quotas in the Home composer.
   maxNavigationItems: 96,
   sections: {
     mega_banner: { defaultItems: 4, maxItems: 6 },
@@ -67,8 +67,14 @@ export function homepageCompositionUsage(
         usage.mediaItems += Math.min(selected || 1, limit);
         break;
       case 'banner_list':
-      case 'landing_row':
         usage.mediaItems += limit;
+        break;
+      case 'landing_row':
+        // Landing content owns item counts; Home only places the Landing resource.
+        usage.mediaItems +=
+          section.selectedItemCount === undefined
+            ? limit
+            : Math.min(selected, HOMEPAGE_COMPOSITION_POLICY.sections.landing_row.maxItems);
         break;
       case 'brand_row':
       case 'category_row':

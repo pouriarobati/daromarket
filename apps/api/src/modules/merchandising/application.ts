@@ -2528,6 +2528,7 @@ export async function updateHomeTemplateDraft(
 }
 
 function assertHomepagePublishSectionLimit(section: Schemas['HomeSectionAdmin']): void {
+  if (section.sectionType === 'landing_row') return; // Landing resource determines its own item count.
   const requested = homepageSectionRequestedLimit(section.sectionType, section.maxItems);
   const maximum = HOMEPAGE_COMPOSITION_POLICY.sections[section.sectionType].maxItems;
   if (requested > maximum)
@@ -2546,6 +2547,12 @@ async function validateHomePublish(tx: TransactionContext, revisionId: string): 
     throw new DomainError('Conflict', { reasonCode: 'HomepageRequiresSection' });
 
   const enabled = draftSections.filter((item) => item.enabled);
+  const landingIds = [...new Set(enabled.flatMap((section) => section.landingIds))];
+  const landingById: Awaited<ReturnType<typeof getLandings>> = landingIds.length
+    ? await getLandings(tx, landingIds)
+    : new Map<string, Schemas['MerchandisingLandingAdmin']>();
+  const landingItemCount = (section: Schemas['HomeSectionAdmin']) =>
+    section.landingIds.reduce((total, id) => total + (landingById.get(id)?.items.length ?? 0), 0);
   for (const section of enabled) {
     assertHomepagePublishSectionLimit(section);
     if (section.sectionType === 'product_collection') {
@@ -2570,14 +2577,20 @@ async function validateHomePublish(tx: TransactionContext, revisionId: string): 
       }
     }
     if (section.landingIds.length) {
-      const count = requiredRow(
-        (
-          await sql<{ value: number }>`select count(*)::int value from merchandising_landing
-            where id in (${sql.join(section.landingIds)}) and status='active'`.execute(tx)
-        ).rows[0],
-      ).value;
-      if (count !== section.landingIds.length)
+      const activeCount = section.landingIds.filter(
+        (id) => landingById.get(id)?.status === 'active',
+      ).length;
+      if (activeCount !== section.landingIds.length)
         throw new DomainError('Conflict', { reasonCode: 'InactiveLanding' });
+      const itemCount = landingItemCount(section);
+      if (itemCount > HOMEPAGE_COMPOSITION_POLICY.sections.landing_row.maxItems)
+        throw new DomainError('Conflict', {
+          reasonCode: 'HomepageSectionItemLimitExceeded',
+          sectionId: section.id,
+          sectionType: section.sectionType,
+          requested: itemCount,
+          maximum: HOMEPAGE_COMPOSITION_POLICY.sections.landing_row.maxItems,
+        });
     }
     if (section.brandIds.length) {
       const count = requiredRow(
@@ -2607,13 +2620,15 @@ async function validateHomePublish(tx: TransactionContext, revisionId: string): 
         sectionType: section.sectionType,
         maxItems: section.maxItems,
         selectedItemCount:
-          section.sectionType === 'brand_row'
-            ? section.brandIds.length
-            : section.sectionType === 'category_row'
-              ? section.categoryIds.length
-              : section.sectionType === 'readings'
-                ? section.readingArticleIds.length
-                : section.bannerIds.length,
+          section.sectionType === 'landing_row'
+            ? landingItemCount(section)
+            : section.sectionType === 'brand_row'
+              ? section.brandIds.length
+              : section.sectionType === 'category_row'
+                ? section.categoryIds.length
+                : section.sectionType === 'readings'
+                  ? section.readingArticleIds.length
+                  : section.bannerIds.length,
       })),
     ),
   );

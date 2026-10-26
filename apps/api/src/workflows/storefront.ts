@@ -1,4 +1,5 @@
 import {
+  HOMEPAGE_COMPOSITION_POLICY,
   homepageCompositionExcess,
   homepageCompositionUsage,
   homepageSectionEffectiveLimit,
@@ -477,12 +478,12 @@ async function homeLandingItems(
   ids: string[],
   limit: number,
   config: SecurityConfig,
+  byId: Awaited<ReturnType<typeof merchandising.getLandings>>,
 ): Promise<{
   items: Schemas['HomeLandingView'][];
   visual: Schemas['ProductCollectionVisual'] | null;
   displayStyle: 'default' | 'goal_grid' | 'circle_rail';
 }> {
-  const byId = await merchandising.getLandings(tx, ids);
   const rows = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
   const candidates = rows
     .filter((row) => row.status === 'active')
@@ -541,19 +542,30 @@ export async function homePage(
   const sections =
     previewSections?.filter((section) => section.enabled) ??
     (await merchandising.publishedHomeSections(tx));
+  const landingIds = [...new Set(sections.flatMap((section) => section.landingIds))];
+  const landingById: Awaited<ReturnType<typeof merchandising.getLandings>> = landingIds.length
+    ? await merchandising.getLandings(tx, landingIds)
+    : new Map<string, Schemas['MerchandisingLandingAdmin']>();
+  const landingItemCount = (section: Schemas['HomeSectionAdmin']) =>
+    section.landingIds.reduce((total, id) => {
+      const landing = landingById.get(id);
+      return total + (landing?.status === 'active' ? landing.items.length : 0);
+    }, 0);
   const compositionExcess = homepageCompositionExcess(
     homepageCompositionUsage(
       sections.map((section) => ({
         sectionType: section.sectionType,
         maxItems: section.maxItems,
         selectedItemCount:
-          section.sectionType === 'brand_row'
-            ? section.brandIds.length
-            : section.sectionType === 'category_row'
-              ? section.categoryIds.length
-              : section.sectionType === 'readings'
-                ? section.readingArticleIds.length
-                : section.bannerIds.length,
+          section.sectionType === 'landing_row'
+            ? landingItemCount(section)
+            : section.sectionType === 'brand_row'
+              ? section.brandIds.length
+              : section.sectionType === 'category_row'
+                ? section.categoryIds.length
+                : section.sectionType === 'readings'
+                  ? section.readingArticleIds.length
+                  : section.bannerIds.length,
       })),
     ),
   );
@@ -566,7 +578,12 @@ export async function homePage(
   const limits = new Map(
     sections.map((section) => [
       section.id,
-      homepageSectionEffectiveLimit(section.sectionType, section.maxItems),
+      section.sectionType === 'landing_row'
+        ? Math.min(
+            landingItemCount(section),
+            HOMEPAGE_COMPOSITION_POLICY.sections.landing_row.maxItems,
+          )
+        : homepageSectionEffectiveLimit(section.sectionType, section.maxItems),
     ]),
   );
 
@@ -641,7 +658,7 @@ export async function homePage(
     } else if (section.sectionType === 'mega_banner' || section.sectionType === 'banner') {
       base.banners = await homeBannerItems(tx, section.bannerIds.slice(0, maxItems), config);
     } else if (section.sectionType === 'landing_row') {
-      const landing = await homeLandingItems(tx, section.landingIds, maxItems, config);
+      const landing = await homeLandingItems(tx, section.landingIds, maxItems, config, landingById);
       base.landings = landing.items;
       base.landingVisual = landing.visual;
       base.displayStyle = landing.displayStyle;
