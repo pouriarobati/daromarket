@@ -317,11 +317,11 @@ try {
   assert.match(seoResponse.headers.get('content-type') ?? '', /application\/xml/);
   assert.equal(seoResponse.headers.get('cache-control'), 'no-store');
   seoText = await seoResponse.text();
-  for (const sitemapPath of ['/sitemaps/product/1', '/sitemaps/category/1', '/sitemaps/brand/1'])
+  for (const sitemapPath of ['/sitemaps/product/1/', '/sitemaps/category/1/', '/sitemaps/brand/1/'])
     assert.ok(seoText.includes(origin + sitemapPath));
   assert.doesNotMatch(seoText, /search|lastmod/);
 
-  seoResponse = await fetch(origin + '/sitemaps/product/1');
+  seoResponse = await fetch(origin + '/sitemaps/product/1/');
   assert.equal(seoResponse.status, 200);
   assert.match(seoResponse.headers.get('content-type') ?? '', /application\/xml/);
   seoText = await seoResponse.text();

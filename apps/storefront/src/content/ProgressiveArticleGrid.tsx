@@ -18,7 +18,8 @@ type HistoryMarker = {
 const historyField = '__daromarketProgressiveArticles';
 
 function hrefForPage(basePath: string, page: number): string {
-  return page <= 1 ? basePath : basePath + '?page=' + page;
+  const normalized = basePath.endsWith('/') ? basePath : basePath + '/';
+  return page <= 1 ? normalized : normalized + '?page=' + page;
 }
 
 function historyState(): Record<string, unknown> {

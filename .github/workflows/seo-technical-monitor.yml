@@ -1,0 +1,39 @@
+name: SEO Technical Monitor
+on:
+  schedule:
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-technical-monitor
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    # Opt-in only after the Daromarket cutover; scheduled runs before then do no work.
+    if: vars.DARO_SEO_MONITOR_ENABLED == 'true' && vars.DARO_SEO_MONITOR_ORIGIN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DARO_SEO_AUDIT_ORIGIN: ${{ vars.DARO_SEO_MONITOR_ORIGIN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Read-only SEO health audit
+        run: node scripts/foundation/seo-launch-audit.mjs --mode production --origin "$DARO_SEO_AUDIT_ORIGIN" --output seo-audit-report.json
+      - name: Save bounded technical report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: seo-audit-${{ github.run_id }}
+          path: seo-audit-report.json
+          if-no-files-found: ignore
+          retention-days: 14

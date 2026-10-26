@@ -55,6 +55,8 @@
     "launch:preflight": "node scripts/foundation/run.mjs launch:preflight",
     "staging:smoke": "node scripts/foundation/run.mjs staging:smoke",
     "production:smoke": "node scripts/foundation/production-smoke.mjs",
+    "seo:audit": "node scripts/foundation/seo-launch-audit.mjs",
+    "seo:audit:test": "node --test scripts/foundation/seo-launch-audit.test.mjs",
     "recovery:rehearsal": "node scripts/foundation/run.mjs recovery:rehearsal",
     "migration:legacy-review-sales": "node scripts/migration/legacy-review-sales.mjs",
     "migration:woocommerce-snapshot": "node scripts/migration/woocommerce-snapshot.mjs",

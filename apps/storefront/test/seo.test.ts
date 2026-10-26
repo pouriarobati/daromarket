@@ -16,9 +16,9 @@ await test('sitemap index partitions only non-empty owner kinds deterministicall
     article: 0,
   });
   assert.equal((xml.match(/<sitemap>/g) ?? []).length, 4);
-  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/product\/1/);
-  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/product\/3/);
-  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/brand\/1/);
+  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/product\/1\//);
+  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/product\/3\//);
+  assert.match(xml, /https:\/\/daromarket\.test\/sitemaps\/brand\/1\//);
   assert.doesNotMatch(xml, /sitemaps\/category/);
 });
 

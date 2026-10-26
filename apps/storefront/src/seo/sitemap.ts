@@ -26,7 +26,7 @@ export function sitemapIndexXml(publicOrigin: string, counts: Record<SitemapKind
     for (let page = 1; page <= partitions; page += 1)
       locations.push(
         `  <sitemap><loc>${xmlEscape(
-          absolute(publicOrigin, `/sitemaps/${kind}/${page}`),
+          absolute(publicOrigin, `/sitemaps/${kind}/${page}/`),
         )}</loc></sitemap>`,
       );
   }

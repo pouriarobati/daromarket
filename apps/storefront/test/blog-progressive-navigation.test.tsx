@@ -36,7 +36,7 @@ await test('blog SSR keeps article cards and crawlable next links for progressiv
   );
   assert.match(html, /راهنمای انتخاب مکمل/);
   assert.match(html, /href="\/blog\/guide"/);
-  assert.match(html, /href="\/blog\/category\/skin\?page=2"/);
+  assert.match(html, /href="\/blog\/category\/skin\/\?page=2"/);
   assert.match(html, /rel="next"/);
   assert.match(html, /نمایش مقالات بیشتر/);
   assert.equal((html.match(/<main\b/g) ?? []).length, 0);

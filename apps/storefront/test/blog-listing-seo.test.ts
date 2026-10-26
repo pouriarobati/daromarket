@@ -6,19 +6,19 @@ import { blogListingCanonical, blogListingPage } from '../src/content/listing-pa
 await test('blog pagination canonical is stable and self-referential for page two and later', () => {
   assert.equal(
     blogListingCanonical('https://daromarket.com', '/blog', 1),
-    'https://daromarket.com/blog',
+    'https://daromarket.com/blog/',
   );
   assert.equal(
     blogListingCanonical('https://daromarket.com', '/blog', 2),
-    'https://daromarket.com/blog?page=2',
+    'https://daromarket.com/blog/?page=2',
   );
   assert.equal(
     blogListingCanonical('https://daromarket.com', '/blog/category/skin', 4),
-    'https://daromarket.com/blog/category/skin?page=4',
+    'https://daromarket.com/blog/category/skin/?page=4',
   );
   assert.equal(
     blogListingCanonical('https://daromarket.com', '/blog/tag/vitamins', 3),
-    'https://daromarket.com/blog/tag/vitamins?page=3',
+    'https://daromarket.com/blog/tag/vitamins/?page=3',
   );
 });
 
