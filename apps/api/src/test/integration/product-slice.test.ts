@@ -90,7 +90,8 @@ await test(
     const media = mediaApplication(db, config.storage, security);
     const worker = await startOutbox(db, boss, media, logger);
     const suffix = randomUUID().slice(0, 8);
-    const uniqueSearchTerm = 'داروتست' + suffix;
+    // Keep fuzzy search isolated from retained fixtures across repeated suite runs.
+    const uniqueSearchTerm = 'داروتست' + randomBytes(16).toString('hex');
     const networkAddress = '2001:db8:' + suffix.slice(0, 4) + ':' + suffix.slice(4, 8) + '::1';
     const password = randomBytes(24).toString('base64url');
     const cookies = new Map<string, string>();
@@ -2758,6 +2759,11 @@ await test(
       assert.equal(held.state, 'held');
       assert.ok(BigInt(held.reserved) >= 1n);
 
+      const paymentRecoveryPath =
+        '/api/v1/storefront/checkout/' + checkoutAttempt.id + '/payment-result';
+      const initialRecovery = await ok('CheckoutPaymentRecovery', 'GET', paymentRecoveryPath);
+      assert.equal(initialRecovery.attemptState, null);
+      assert.equal(initialRecovery.redirectUrl, null);
       const paymentAttempt = await writeTransaction(db, (tx) =>
         createPaymentAttempt(
           tx,
@@ -2765,6 +2771,20 @@ await test(
           'test_provider',
           'integration-payment-' + suffix,
         ),
+      );
+      const pendingRecovery = await ok('CheckoutPaymentRecovery', 'GET', paymentRecoveryPath);
+      assert.equal(pendingRecovery.attemptState, 'created');
+      assert.equal(pendingRecovery.redirectUrl, null);
+      await assert.rejects(
+        writeTransaction(db, (tx) =>
+          createPaymentAttempt(
+            tx,
+            orderCreated.orderId,
+            'test_provider',
+            'new-pending-key-' + suffix,
+          ),
+        ),
+        /Conflict/,
       );
       const failedPayment = await writeTransaction(db, (tx) =>
         applyProviderEvent(tx, {
@@ -2778,6 +2798,10 @@ await test(
         }),
       );
       assert.equal(failedPayment.state, 'failed');
+      assert.equal(
+        (await ok('CheckoutPaymentRecovery', 'GET', paymentRecoveryPath)).attemptState,
+        'failed',
+      );
       const paymentFailureNotification = (
         await sql<{ count: string }>`
           select count(*)::text count from admin_notification

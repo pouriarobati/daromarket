@@ -49,6 +49,9 @@ export function registerZibalPaymentRoutes(
     async (request, reply) => {
       if (request.headers.origin !== security.publicOrigin)
         throw new DomainError('PermissionDenied');
+      const key = request.headers['idempotency-key'];
+      if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]{8,160}$/.test(key))
+        throw new DomainError('ValidationError');
       const { checkoutId } = request.params;
       if (!uuid.test(checkoutId)) throw new DomainError('ResourceNotFound');
       const owned = await readTransaction(db, (tx) =>
@@ -64,14 +67,9 @@ export function registerZibalPaymentRoutes(
         throw new DomainError('Conflict');
 
       const claim = await writeTransaction(db, async (tx) => {
-        const attempt = await createAttempt(
-          tx,
-          owned.id,
-          provider,
-          'zibal-payment-start-' + owned.id,
-        );
+        const attempt = await createAttempt(tx, owned.id, provider, 'zibal-payment-start-' + key);
         const reference = attempt.providerReference;
-        if (reference && isValidGatewayTrackId(reference))
+        if (attempt.state === 'redirect_pending' && reference && isValidGatewayTrackId(reference))
           return { kind: 'ready' as const, attemptId: attempt.id, reference };
         if (attempt.state !== 'created') return { kind: 'pending' as const };
         const updated = await sql<{

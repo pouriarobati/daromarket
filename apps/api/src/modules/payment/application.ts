@@ -102,13 +102,12 @@ export async function createAttempt(
       completedAt: existing.completed_at?.toISOString() ?? null,
     };
 
-  // A second PSP must not be allowed to start while an earlier provider may
+  // A fresh key (including the same PSP) must not start while an earlier attempt may
   // already have accepted money. Require reconciliation of the first attempt.
   const activeOther = (
     await sql<{ id: string }>`
     select id from payment_attempt
     where payment_id=${payment.id}
-      and provider_code<>${providerCode}
       and state in ('created','redirect_pending','authorized')
     limit 1
   `.execute(tx)

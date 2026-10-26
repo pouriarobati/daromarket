@@ -4,6 +4,8 @@ Updated: 2026-10-25.
 
 ## Current Phase
 
+Checkout recovery (2026-10-26): persistent operation identities, explicit order retry after read-only recovery, current-cart review, reason-based errors and an owner-scoped payment-result read. See [behavior and validation](implementation/checkout-recovery-2026-10-26.md). Ambiguous PSP outcomes still require authoritative reconciliation.
+
 Unused Cart experiment evaluation (2026-10-25): the local generic flag returned `missing`; removed its per-route browser request while retaining the deployment toggle, server operational kill switch and baseline quantity stepper. See the [ADR amendment](architecture/adr-feature-flags-stable-rollout-2026-10-20.md#amendment--2026-10-25-pause-the-unused-cart-experiment-consumer). Generic Cart experiments now require a deliberate consumer reactivation.
 
 Category images (2026-10-25): Admin create/edit now supports optional images for root categories and subcategories using existing media ownership. See [implementation and validation](implementation/category-images-2026-10-25.md).

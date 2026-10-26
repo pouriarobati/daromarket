@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { validateForm, validMobile } from '../ui/form-validation.ts';
 import { useRouter } from 'next/navigation';
 import type { components } from '@daromarket/api-client';
+import { readOperation, saveOperation, clearOperation } from './checkout-operation.ts';
 import { readCart, StorefrontCommerceError } from './client.ts';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
@@ -58,7 +59,7 @@ export function CheckoutForm() {
   const [addresses, setAddresses] = useState<S['CustomerAddressView'][]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
-  const startKey = useRef<{ request: string; key: string } | null>(null);
+
   useEffect(() => {
     const controller = new AbortController();
     void Promise.all([
@@ -136,7 +137,7 @@ export function CheckoutForm() {
       latest.quoteFingerprint !== cart.quoteFingerprint ||
       latest.issues.length
     ) {
-      startKey.current = null;
+      clearOperation('start');
       setError(
         !latest.items.length
           ? 'سبد خرید شما خالی شده است؛ ابتدا کالا اضافه کنید.'
@@ -159,15 +160,29 @@ export function CheckoutForm() {
       longitude: null,
     };
     const request = JSON.stringify(body);
-    if (startKey.current?.request !== request)
-      startKey.current = { request, key: crypto.randomUUID() + crypto.randomUUID() };
     try {
+      // Only a SHA-256 request signature is persisted, not the recipient's personal data.
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(request));
+      const signature = Array.from(new Uint8Array(digest), (byte) =>
+        byte.toString(16).padStart(2, '0'),
+      ).join('');
+      const previous = readOperation('start');
+      const operation =
+        previous?.body === signature && previous.version === cart.version
+          ? previous
+          : {
+              body: signature,
+              version: cart.version,
+              pending: false,
+              key: crypto.randomUUID() + crypto.randomUUID(),
+            };
+      saveOperation('start', operation);
       const response = await fetch('/api/checkout/', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           'if-match': '"v' + cart.version + '"',
-          'idempotency-key': startKey.current.key,
+          'idempotency-key': operation.key,
         },
         body: request,
       });
@@ -215,10 +230,12 @@ export function CheckoutForm() {
         dedupeKey: 'funnel:' + attempt.id + ':details_completed',
         properties: { step: 'details_completed' },
       });
+      clearOperation('start');
       router.push('/checkout/' + attempt.id);
     } catch (failure) {
       if (failure instanceof StorefrontCommerceError) {
         if (failure.code === 'PreconditionFailed') {
+          clearOperation('start');
           try {
             const latest = await refreshCartState();
             if (latest) setCart(latest);

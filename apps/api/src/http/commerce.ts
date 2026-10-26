@@ -58,6 +58,7 @@ import { queueControlledTestSms } from '../modules/notification/sms-outbox.js';
 import * as smsProvider from '../modules/notification/kavenegar-templates.js';
 import * as customer from '../modules/customer/application.js';
 import * as payment from '../modules/payment/application.js';
+import { readPaymentRecovery } from '../modules/payment/recovery-routes.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as checkoutPolicy from '../modules/cart/policy.js';
@@ -2592,6 +2593,17 @@ export function registerCommerce(
                   const value = await cart.readCart(tx, security.key, cartToken);
                   return {
                     body: await cart.withMedia(tx, value, security.mediaOrigin),
+                  };
+                }
+                if (op === 'storefront.checkout.paymentResult') {
+                  return {
+                    body: await readPaymentRecovery(
+                      tx,
+                      config,
+                      security,
+                      browserProof.cookie,
+                      request.params['id']!,
+                    ),
                   };
                 }
                 if (op === 'storefront.checkout.result') {

@@ -16,6 +16,17 @@ import { waitReady, closeChildren } from './applications.mjs';
 assertRuntime();
 const id = '00000000-0000-4000-8000-000000000301';
 const at = '2026-10-22T00:00:00Z';
+const orderPosts = [];
+const paymentPosts = [];
+let committedOrder = null;
+let paymentRecovery = {
+  paymentStatus: 'unpaid',
+  orderStatus: 'pending',
+  attemptState: null,
+  provider: null,
+  redirectUrl: null,
+};
+let recoveryTest = false;
 const account = {
   customerId: id,
   displayName: 'مشتری آزمون',
@@ -200,9 +211,46 @@ const api = createServer(async (req, res) => {
     starts.push({ key: req.headers['idempotency-key'], match: req.headers['if-match'], body: raw });
     return starts.length === 1 ? send({ code: 'ServiceUnavailable' }, 503) : send(attempt, 201);
   }
-  if (path.endsWith('/checkout/' + id)) return send(attempt);
+  if (path.endsWith('/checkout/' + id + '/order') && req.method === 'POST') {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    orderPosts.push({
+      key: req.headers['idempotency-key'],
+      match: req.headers['if-match'],
+      body: raw,
+    });
+    if (orderPosts.length === 1) return send({ code: 'ServiceUnavailable' }, 503);
+    committedOrder = {
+      id,
+      orderId: id,
+      orderNumber: 'DM-RECOVERY-TEST',
+      status: 'pending',
+      orderStatus: 'pending',
+      paymentStatus: 'unpaid',
+      totalIrr: cart.subtotalIrr,
+      lines: cart.items,
+    };
+    return send(committedOrder, 201);
+  }
+  if (path.endsWith('/checkout/' + id + '/result'))
+    return committedOrder ? send(committedOrder) : send({ code: 'ResourceNotFound' }, 404);
+  if (path.endsWith('/checkout/' + id + '/payment-result')) return send(paymentRecovery);
+  if (path.endsWith('/payments/zibal/' + id + '/start')) {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    paymentPosts.push({ key: req.headers['idempotency-key'], body: raw });
+    paymentRecovery = {
+      ...paymentRecovery,
+      attemptState: 'redirect_pending',
+      provider: 'zibal',
+    };
+    return send({ code: 'ServiceUnavailable' }, 503);
+  }
+  if (path.endsWith('/checkout/' + id))
+    return committedOrder ? send({ code: 'ResourceNotFound' }, 404) : send(attempt);
   if (path.endsWith('/shipping-options')) return send({ items: [] });
-  if (path.endsWith('/payment-methods')) return send({ methods: [], localSimulatorEnabled: false });
+  if (path.endsWith('/payment-methods'))
+    return send({ methods: recoveryTest ? [{ code: 'zibal' }] : [], localSimulatorEnabled: false });
   return send({ code: 'ResourceNotFound' }, 404);
 });
 api.listen(0, '127.0.0.1');
@@ -378,6 +426,73 @@ try {
   cart.version = '1';
   checks.push(
     'Localized visible checkout validation, canonical saved address and stable retry idempotency',
+  );
+  recoveryTest = true;
+  Object.assign(attempt.quote, {
+    status: 'ready',
+    shippingIrr: '0',
+    taxIrr: '0',
+    totalIrr: cart.subtotalIrr,
+  });
+  await page.goto(origin + '/checkout/' + id + '/');
+  cart.quoteFingerprint = 'updated-price';
+  await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'اطلاعات تازه سبد خرید' })).toBeVisible();
+  assert.equal(orderPosts.length, 0, 'changed cart is shown before any order POST');
+  cart.quoteFingerprint = 'fixture';
+  await page.reload();
+  await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'بررسی نتیجه سفارش', exact: true })).toBeVisible();
+  assert.equal(orderPosts.length, 1);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'ثبت سفارش', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'بررسی نتیجه سفارش', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'ثبت سفارش', exact: true })).toBeVisible();
+  assert.equal(orderPosts.length, 1, 'recovery and reload do not repeat mutations');
+  await page.getByRole('button', { name: 'ثبت سفارش', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'سفارش ثبت شد', exact: true })).toBeVisible();
+  assert.equal(orderPosts.length, 2);
+  assert.deepEqual(
+    orderPosts[0],
+    orderPosts[1],
+    'explicit retry preserves exact key, version and body',
+  );
+  await page.getByRole('button', { name: 'پرداخت آنلاین با زیبال', exact: true }).click();
+
+  await expect(
+    page.getByRole('button', { name: 'پرداخت آنلاین با زیبال', exact: true }),
+  ).toBeDisabled();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'پرداخت آنلاین با زیبال', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'به‌روزرسانی وضعیت سفارش' }).click();
+  assert.equal(paymentPosts.length, 1, 'uncertain payment is reconciled by GET, never replayed');
+  paymentRecovery.redirectUrl = 'https://gateway.zibal.ir/start/123456';
+  await page.getByRole('button', { name: 'به‌روزرسانی وضعیت سفارش' }).click();
+  await expect(page.getByRole('link', { name: 'ادامه همان پرداخت' })).toHaveAttribute(
+    'href',
+    paymentRecovery.redirectUrl,
+  );
+  paymentRecovery = {
+    ...paymentRecovery,
+    attemptState: 'failed',
+    redirectUrl: null,
+    paymentStatus: 'failed',
+  };
+  await page.getByRole('button', { name: 'به‌روزرسانی وضعیت سفارش' }).click();
+  await expect(
+    page.getByRole('button', { name: 'پرداخت آنلاین با زیبال', exact: true }),
+  ).toBeEnabled();
+  await page.getByRole('button', { name: 'پرداخت آنلاین با زیبال', exact: true }).click();
+  await expect.poll(() => paymentPosts.length).toBe(2);
+  assert.notEqual(
+    paymentPosts[0].key,
+    paymentPosts[1].key,
+    'terminal failed payment permits a genuinely new attempt',
+  );
+  checks.push(
+    'Changed prices, uncertain order/payment response, refresh, read-only recovery and exact explicit retry identity',
   );
   await page.goto(origin + '/account/');
   await page.getByRole('button', { name: 'ویرایش آدرس', exact: true }).click();

@@ -5,6 +5,15 @@ import type { components } from '@daromarket/api-client';
 import { PurchaseProgress } from './PurchaseProgress.tsx';
 import { trackStorefrontEvent } from '../analytics/StorefrontAnalytics.tsx';
 import { publishCart } from './state.ts';
+import { readCart } from './client.ts';
+import {
+  readOperation,
+  saveOperation,
+  clearOperation,
+  prepareOperation,
+  responseError,
+  CheckoutResponseError,
+} from './checkout-operation.ts';
 import {
   ORDER_REQUEST_TIMEOUT_MS,
   readCheckoutOrRecoveredOrder,
@@ -40,7 +49,11 @@ export function CheckoutSummary({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState<OrderResult | OrderRecovery>();
-  const orderKeys = useRef(new Map<string, string>());
+  const mutationLock = useRef(false);
+  const [orderPending, setOrderPending] = useState(false);
+  const [freshCart, setFreshCart] = useState<components['schemas']['CartView']>();
+  const [paymentPending, setPaymentPending] = useState(false);
+  const [paymentRedirect, setPaymentRedirect] = useState<string | null>(null);
   const [localScenario, setLocalScenario] = useState('success');
   const [localBusy, setLocalBusy] = useState(false);
   const [localPaymentError, setLocalPaymentError] = useState('');
@@ -76,95 +89,123 @@ export function CheckoutSummary({ id }: { id: string }) {
     };
   }, []);
 
-  async function startZibalPayment() {
-    if (zibalBusy) return;
-    setZibalBusy(true);
-    setZibalError('');
-    try {
-      const response = await fetch('/api/zibal-payment/' + encodeURIComponent(id) + '/start/', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: '{}',
-        cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('zibal-payment-start');
-      const payload = (await response.json()) as { redirectUrl?: string };
-      if (!payload.redirectUrl) throw new Error('zibal-redirect-missing');
-      const url = new URL(payload.redirectUrl);
-      if (
-        url.origin !== 'https://gateway.zibal.ir' ||
-        !/^\/start\/[1-9][0-9]{0,15}$/.test(url.pathname)
-      )
-        throw new Error('zibal-redirect-untrusted');
-      window.location.assign(url.toString());
-    } catch {
-      setZibalError(
-        'اتصال به زیبال قطعی نشد. اگر تراکنش آغاز شده باشد، قبل از تلاش دوباره وضعیت پرداخت را بررسی کنید.',
-      );
-      setZibalBusy(false);
-    }
+  function trustedRedirect(value: string): string {
+    if (
+      value.startsWith('/local-payment/' + id + '?attempt=') &&
+      /^\/local-payment\/[0-9a-f-]{36}\?attempt=[0-9a-f-]{36}$/i.test(value)
+    )
+      return value;
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash)
+      throw new Error('redirect');
+    if (
+      url.origin === 'https://gateway.zibal.ir' &&
+      /^\/start\/[1-9][0-9]{0,15}$/.test(url.pathname)
+    )
+      return url.toString();
+    if (
+      (url.hostname === 'uatweb.mydigipay.info' ||
+        /^[a-z0-9.-]+\.mydigipay\.com$/.test(url.hostname)) &&
+      url.pathname.startsWith('/web-pay/')
+    )
+      return url.toString();
+    throw new Error('redirect');
   }
 
-  async function startDigipayPayment() {
-    if (digipayBusy) return;
-    setDigipayBusy(true);
-    setDigipayError('');
-    try {
-      const response = await fetch('/api/digipay-payment/' + encodeURIComponent(id) + '/start/', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: '{}',
-        cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('digipay-init-failed');
-      const payload = (await response.json()) as { redirectUrl?: string };
-      if (!payload.redirectUrl) throw new Error('digipay-redirect-missing');
-      const url = new URL(payload.redirectUrl);
-      if (
-        url.protocol !== 'https:' ||
-        !(
-          url.hostname === 'uatweb.mydigipay.info' ||
-          /^[a-z0-9.-]+\.mydigipay\.com$/.test(url.hostname)
-        ) ||
-        !url.pathname.startsWith('/web-pay/') ||
-        url.username ||
-        url.password
-      )
-        throw new Error('digipay-redirect-untrusted');
-      window.location.assign(url.toString());
-    } catch {
-      setDigipayError('اتصال به دیجی‌پی قطعی نشد. قبل از تلاش مجدد وضعیت تراکنش را بررسی کنید.');
-      setDigipayBusy(false);
-    }
+  async function recoverPayment(): Promise<boolean> {
+    const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/payment-result/', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw await responseError(response);
+    const value = (await response.json()) as components['schemas']['CheckoutPaymentRecovery'];
+    const pending =
+      value.attemptState !== null &&
+      !['failed', 'cancelled', 'expired'].includes(value.attemptState);
+    const terminal =
+      value.orderStatus === 'cancelled' ||
+      ['paid', 'refunded', 'refund_pending'].includes(value.paymentStatus);
+    setPaymentPending(pending || terminal);
+    setPaymentRedirect(value.redirectUrl ? trustedRedirect(value.redirectUrl) : null);
+    if (terminal || (value.attemptState !== null && !pending)) clearOperation('payment:' + id);
+    if (terminal) await recoverOrder();
+    return pending || terminal;
   }
 
-  async function startLocalPayment() {
-    if (localBusy) return;
-    setLocalBusy(true);
-    setLocalPaymentError('');
+  async function startPayment(provider: 'zibal' | 'digipay' | 'local') {
+    if (mutationLock.current) return;
+    mutationLock.current = true;
+    const setProviderBusy =
+      provider === 'zibal' ? setZibalBusy : provider === 'digipay' ? setDigipayBusy : setLocalBusy;
+    const setProviderError =
+      provider === 'zibal'
+        ? setZibalError
+        : provider === 'digipay'
+          ? setDigipayError
+          : setLocalPaymentError;
+    setProviderBusy(true);
+    setProviderError('');
     try {
-      const response = await fetch('/api/local-payment/' + encodeURIComponent(id) + '/start/', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'idempotency-key': crypto.randomUUID() + crypto.randomUUID(),
+      // Reconcile before every user-initiated POST, including a refreshed page.
+      if (await recoverPayment()) {
+        setProviderError(
+          'نتیجه پرداخت قبلی را پیگیری کنید یا از لینک ادامه همان پرداخت استفاده کنید.',
+        );
+        return;
+      }
+      const scope = 'payment:' + id;
+      const previous = readOperation(scope);
+      if (previous?.pending) {
+        saveOperation(scope, { ...previous, pending: false });
+        setProviderError(
+          'پرداخت ثبت‌شده‌ای پیدا نشد؛ برای تلاش مجدد همان عملیات، دوباره دکمه پرداخت را بزنید.',
+        );
+        return;
+      }
+      const body = provider === 'local' ? JSON.stringify({ scenario: localScenario }) : '{}';
+      if (previous && (previous.version !== provider || previous.body !== body)) {
+        setProviderError('برای پیگیری درخواست قبلی، همان روش و سناریوی پرداخت را انتخاب کنید.');
+        return;
+      }
+      const operation = prepareOperation(scope, body, provider);
+      saveOperation(scope, { ...operation, pending: true });
+      setPaymentPending(true);
+      const response = await fetch(
+        '/api/' + provider + '-payment/' + encodeURIComponent(id) + '/start/',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'idempotency-key': operation.key },
+          body: operation.body,
+          cache: 'no-store',
+          signal: AbortSignal.timeout(ORDER_REQUEST_TIMEOUT_MS),
         },
-        body: JSON.stringify({ scenario: localScenario }),
-        cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('local-payment-start');
+      );
+      if (!response.ok) throw await responseError(response);
       const payload = (await response.json()) as { redirectUrl: string };
-      if (!payload.redirectUrl.startsWith('/local-payment/' + id + '?attempt='))
-        throw new Error('local-payment-redirect');
-      window.location.assign(payload.redirectUrl);
-    } catch {
-      setLocalPaymentError('شروع شبیه‌سازی پرداخت انجام نشد. وضعیت سفارش را بررسی کنید.');
-      setLocalBusy(false);
+      const redirect = trustedRedirect(payload.redirectUrl);
+      setPaymentRedirect(redirect);
+      window.location.assign(redirect);
+    } catch (failure) {
+      setProviderError(
+        failure instanceof CheckoutResponseError
+          ? failure.message
+          : 'نتیجه اتصال مشخص نیست؛ ابتدا وضعیت پرداخت قبلی را بررسی کنید.',
+      );
+      try {
+        await recoverPayment();
+      } catch {
+        setPaymentPending(true);
+      }
+    } finally {
+      setProviderBusy(false);
+      mutationLock.current = false;
     }
   }
 
   function acceptRecoveredOrder(recovered: OrderRecovery) {
     setOrder(recovered);
+    clearOperation('order:' + id);
+    setOrderPending(false);
     publishCart(null);
     trackStorefrontEvent('checkout_step', {
       resourceId: recovered.id,
@@ -182,6 +223,7 @@ export function CheckoutSummary({ id }: { id: string }) {
 
   async function load() {
     setError('');
+    setOrderPending(readOperation('order:' + id)?.pending ?? false);
     setOptions([]);
     const initial = await readCheckoutOrRecoveredOrder(id);
     if (initial.kind === 'recovered-order') {
@@ -253,49 +295,130 @@ export function CheckoutSummary({ id }: { id: string }) {
     } else setOptions([]);
   }
 
+  async function recoverOrderRequest() {
+    if (await recoverOrder()) return;
+    // No automatic mutation replay, even if the read found no committed order.
+    const previous = readOperation('order:' + id);
+    if (previous) saveOperation('order:' + id, { ...previous, pending: false });
+    setOrderPending(false);
+    await load();
+    setError(
+      'سفارش ثبت‌شده‌ای پیدا نشد؛ اطلاعات را بررسی کنید و در صورت تمایل دوباره ثبت سفارش را بزنید.',
+    );
+  }
+
+  async function reviewFreshCart() {
+    const current = (await readCart()).cart;
+    publishCart(current);
+    setFreshCart(current);
+  }
+
   async function placeOrder() {
-    if (!attempt || attempt.quote.status !== 'ready') return;
+    if (mutationLock.current || !attempt || attempt.quote.status !== 'ready') return;
+    mutationLock.current = true;
     setBusy(true);
     setError('');
     try {
-      const signature = id + ':' + attempt.version + ':' + attempt.quote.quoteFingerprint;
-      let key = orderKeys.current.get(signature);
-      if (!key) {
-        key = crypto.randomUUID() + crypto.randomUUID();
-        orderKeys.current.set(signature, key);
+      if (readOperation('order:' + id)?.pending) {
+        await recoverOrderRequest();
+        return;
       }
+      // Recover first: a previous tab may already have committed this checkout.
+      if (await recoverOrder()) return;
+      const latest = await readCheckoutOrRecoveredOrder(id);
+      if (latest.kind === 'recovered-order') {
+        acceptRecoveredOrder(latest.value);
+        return;
+      }
+      const current = (await readCart()).cart;
+      publishCart(current);
+      if (
+        current.quoteFingerprint !== latest.value.quote.quoteFingerprint ||
+        current.issues.length ||
+        !current.items.length
+      ) {
+        setFreshCart(current);
+        setError(
+          'سبد یا قیمت کالاها تغییر کرده است. اطلاعات تازه در زیر آمده؛ برای محاسبه مجدد ارسال از سبد خرید ادامه دهید.',
+        );
+        return;
+      }
+      if (
+        latest.value.version !== attempt.version ||
+        latest.value.quote.status !== 'ready' ||
+        latest.value.quote.totalIrr !== attempt.quote.totalIrr
+      ) {
+        await load();
+        setError('اطلاعات خرید به‌روز شد؛ مبلغ و روش ارسال را بررسی و دوباره تأیید کنید.');
+        return;
+      }
+      const operation = prepareOperation(
+        'order:' + id,
+        JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
+        attempt.version,
+      );
+      saveOperation('order:' + id, { ...operation, pending: true });
+      setOrderPending(true);
       const response = await fetch('/api/checkout/' + encodeURIComponent(id) + '/order/', {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'if-match': '"v' + attempt.version + '"',
-          'idempotency-key': key,
+          'if-match': '"v' + operation.version + '"',
+          'idempotency-key': operation.key,
         },
-        body: JSON.stringify({ quoteFingerprint: attempt.quote.quoteFingerprint }),
+        body: operation.body,
         signal: AbortSignal.timeout(ORDER_REQUEST_TIMEOUT_MS),
       });
-      if (!response.ok) throw new Error('order');
+      if (!response.ok) throw await responseError(response);
       const created = (await response.json()) as OrderResult;
       setOrder(created);
+      clearOperation('order:' + id);
+      setOrderPending(false);
       void recoverOrder().catch(() => {});
       publishCart(null);
       trackStorefrontEvent('checkout_step', {
         resourceId: created.orderId,
         dedupeKey: 'funnel:' + created.orderId + ':order_created',
-        properties: {
-          step: 'order_created',
-          totalIrr: created.totalIrr,
-        },
+        properties: { step: 'order_created', totalIrr: created.totalIrr },
       });
-    } catch {
+    } catch (failure) {
       try {
         if (await recoverOrder()) return;
       } catch {
-        // Recovery failure is handled by the same bounded user-facing retry path below.
+        /* Keep the pending operation until recovery succeeds. */
       }
-      setError('ثبت سفارش قطعی نشد. وضعیت سفارش را بررسی کنید و سپس دوباره تلاش کنید.');
+      if (
+        failure instanceof CheckoutResponseError &&
+        failure.status < 500 &&
+        failure.status !== 408 &&
+        !['RequestInProgress', 'IdempotencyConflict'].includes(failure.code)
+      ) {
+        clearOperation('order:' + id);
+        setOrderPending(false);
+        if (
+          failure.status === 412 ||
+          failure.reason === 'CartHasIssues' ||
+          failure.code === 'InventoryUnavailable'
+        ) {
+          try {
+            await reviewFreshCart();
+          } catch {
+            /* The previous snapshot stays visible; do not silently accept it. */
+          }
+        }
+        try {
+          await load();
+        } catch {
+          /* Preserve the original reason. */
+        }
+        setError(failure.message);
+      } else
+        setError(
+          'نتیجه ثبت سفارش مشخص نیست. ابتدا دکمه بررسی نتیجه سفارش را بزنید؛ درخواست جدیدی خودکار ارسال نمی‌شود.',
+        );
     } finally {
       setBusy(false);
+      mutationLock.current = false;
     }
   }
 
@@ -312,6 +435,17 @@ export function CheckoutSummary({ id }: { id: string }) {
 
   useEffect(() => {
     void load().catch(showLoadError);
+    try {
+      const previous = readOperation('payment:' + id);
+      if (previous) {
+        setPaymentPending(previous.pending);
+        if (previous.version === 'local')
+          setLocalScenario((JSON.parse(previous.body) as { scenario: string }).scenario);
+        void recoverPayment().catch(() => setPaymentPending(true));
+      }
+    } catch {
+      setPaymentPending(true);
+    }
   }, [id]);
 
   const payable =
@@ -412,8 +546,8 @@ export function CheckoutSummary({ id }: { id: string }) {
               <button
                 className="ui-button"
                 type="button"
-                disabled={digipayBusy}
-                onClick={() => void startDigipayPayment()}
+                disabled={digipayBusy || zibalBusy || localBusy || paymentPending}
+                onClick={() => void startPayment('digipay')}
               >
                 {digipayBusy ? 'در حال اتصال به دیجی‌پی…' : 'پرداخت اقساطی با دیجی‌پی'}
               </button>
@@ -425,8 +559,8 @@ export function CheckoutSummary({ id }: { id: string }) {
               <button
                 type="button"
                 className="ui-button"
-                disabled={zibalBusy}
-                onClick={() => void startZibalPayment()}
+                disabled={digipayBusy || zibalBusy || localBusy || paymentPending}
+                onClick={() => void startPayment('zibal')}
               >
                 {zibalBusy ? 'در حال اتصال به درگاه…' : 'پرداخت آنلاین با زیبال'}
               </button>
@@ -443,7 +577,7 @@ export function CheckoutSummary({ id }: { id: string }) {
               <select
                 aria-label="سناریوی درگاه"
                 value={localScenario}
-                disabled={localBusy}
+                disabled={digipayBusy || zibalBusy || localBusy || paymentPending}
                 onChange={(event) => setLocalScenario(event.target.value)}
               >
                 <option value="success">پرداخت موفق</option>
@@ -457,19 +591,29 @@ export function CheckoutSummary({ id }: { id: string }) {
               <button
                 type="button"
                 className="ui-button"
-                disabled={localBusy}
-                onClick={() => void startLocalPayment()}
+                disabled={digipayBusy || zibalBusy || localBusy || paymentPending}
+                onClick={() => void startPayment('local')}
               >
                 {localBusy ? 'در حال آماده‌سازی…' : 'انتقال به درگاه تست'}
               </button>
               {localPaymentError && <p role="alert">{localPaymentError}</p>}
             </section>
           )}
+          {paymentRedirect && (
+            <a className="ui-button" href={paymentRedirect}>
+              ادامه همان پرداخت
+            </a>
+          )}
+          {paymentPending && (
+            <p role="status">پرداخت قبلی نیاز به پیگیری دارد؛ آغاز پرداخت جدید متوقف شده است.</p>
+          )}
           <button
             className="ui-button"
             type="button"
             onClick={() =>
-              void recoverOrder().catch(() => setError('به‌روزرسانی وضعیت سفارش انجام نشد.'))
+              void Promise.all([recoverOrder(), recoverPayment()]).catch(() =>
+                setError('به‌روزرسانی وضعیت سفارش انجام نشد.'),
+              )
             }
           >
             به‌روزرسانی وضعیت سفارش
@@ -502,6 +646,36 @@ export function CheckoutSummary({ id }: { id: string }) {
             بررسی دوباره اطلاعات
           </button>
         </div>
+      )}
+      {orderPending && (
+        <div role="status">
+          <p>نتیجه درخواست قبلی باید بررسی شود.</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void recoverOrderRequest().catch(() =>
+                setError('بازیابی نتیجه انجام نشد؛ دوباره وضعیت را بررسی کنید.'),
+              )
+            }
+          >
+            بررسی نتیجه سفارش
+          </button>
+        </div>
+      )}
+      {freshCart && (
+        <aside className="ui-feedback" aria-label="سبد به‌روز">
+          <h2>اطلاعات تازه سبد خرید</h2>
+          <ul>
+            {freshCart.items.map((item) => (
+              <li key={item.skuId}>
+                {item.title} × {item.quantity}
+              </li>
+            ))}
+          </ul>
+          <p>جمع کالاها: {toman(freshCart.subtotalIrr)}</p>
+          <a href="/cart">بررسی سبد و محاسبه مجدد ارسال</a>
+        </aside>
       )}
       <header>
         <div>
@@ -606,11 +780,11 @@ export function CheckoutSummary({ id }: { id: string }) {
                       }),
                     })
                       .then(async (response) => {
-                        if (response.status === 412) {
-                          await load();
-                          throw new Error('shipping-price-changed');
+                        if (!response.ok) {
+                          const failure = await responseError(response);
+                          if (response.status === 412) await load();
+                          throw failure;
                         }
-                        if (!response.ok) throw new Error('shipping');
                         trackStorefrontEvent('checkout_step', {
                           resourceId: id,
                           dedupeKey: 'funnel:' + id + ':shipping_selected',
@@ -618,7 +792,13 @@ export function CheckoutSummary({ id }: { id: string }) {
                         });
                         await load();
                       })
-                      .catch(() => setError('انتخاب روش ارسال انجام نشد.'))
+                      .catch((failure: unknown) =>
+                        setError(
+                          failure instanceof CheckoutResponseError
+                            ? failure.message
+                            : 'نتیجه انتخاب ارسال مشخص نیست؛ اطلاعات را دوباره بررسی کنید.',
+                        ),
+                      )
                       .finally(() => setBusy(false));
                   }}
                 >
@@ -684,7 +864,7 @@ export function CheckoutSummary({ id }: { id: string }) {
         <a className="ui-button ui-button--secondary" href="/cart">
           بازگشت به سبد خرید
         </a>
-        {attempt.quote.status === 'ready' && (
+        {attempt.quote.status === 'ready' && !freshCart && !orderPending && (
           <button
             className="ui-button"
             type="button"

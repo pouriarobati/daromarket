@@ -1071,5 +1071,9 @@ export const operationRoutes = {
   "admin.bannerList.delete": {
     "method": "POST",
     "path": "/api/v1/admin/merchandising/banner-lists/{id}/delete"
+  },
+  "storefront.checkout.paymentResult": {
+    "method": "GET",
+    "path": "/api/v1/storefront/checkout/{id}/payment-result"
   }
 } as const;

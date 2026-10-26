@@ -39904,6 +39904,136 @@
           }
         ]
       }
+    },
+    "/api/v1/storefront/checkout/{id}/payment-result": {
+      "get": {
+        "operationId": "storefront.checkout.paymentResult",
+        "responses": {
+          "200": {
+            "description": "Owned payment initiation recovery; no provider calls or mutations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutPaymentRecovery"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Safe Problem Details",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-capabilities": [],
+        "x-if-match": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -42647,18 +42777,62 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "source": { "type": "string", "maxLength": 80 },
-          "medium": { "type": "string", "maxLength": 80 },
-          "campaign": { "anyOf": [{ "type": "string", "maxLength": 80 }, { "type": "null" }] },
-          "sessions": { "type": "integer", "minimum": 0 },
-          "addToCartSessions": { "type": "integer", "minimum": 0 },
-          "checkoutSessions": { "type": "integer", "minimum": 0 },
-          "registrations": { "type": "integer", "minimum": 0 },
-          "orders": { "type": "integer", "minimum": 0 },
-          "paidOrders": { "type": "integer", "minimum": 0 },
-          "paidSessions": { "type": "integer", "minimum": 0 },
-          "revenueIrr": { "type": "string", "pattern": "^[0-9]+$" },
-          "conversionRate": { "type": "number", "minimum": 0, "maximum": 100 }
+          "source": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "medium": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "campaign": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addToCartSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checkoutSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "registrations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidOrders": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paidSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revenueIrr": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "conversionRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
         },
         "required": [
           "source",
@@ -47299,7 +47473,10 @@
               }
             ]
           },
-          "mediaAssetId": { "type": "string", "format": "uuid" },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "slug": {
             "type": "string",
             "minLength": 1,
@@ -47336,7 +47513,10 @@
               }
             ]
           },
-          "mediaAssetId": { "type": "string", "format": "uuid" },
+          "mediaAssetId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "slug": {
             "type": "string",
             "minLength": 1,
@@ -52551,13 +52731,37 @@
             "enum": ["none", "solid", "linear_gradient", "radial_gradient"]
           },
           "backgroundColor": {
-            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "gradientFrom": {
-            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "gradientTo": {
-            "anyOf": [{ "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, { "type": "null" }]
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "gradientAngle": {
             "type": "integer",
@@ -58964,6 +59168,28 @@
           }
         },
         "required": ["reviews", "awaiting"]
+      },
+      "CheckoutPaymentRecovery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["paymentStatus", "orderStatus", "attemptState", "provider", "redirectUrl"],
+        "properties": {
+          "paymentStatus": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "type": "string"
+          },
+          "attemptState": {
+            "type": ["string", "null"]
+          },
+          "provider": {
+            "type": ["string", "null"]
+          },
+          "redirectUrl": {
+            "type": ["string", "null"]
+          }
+        }
       }
     },
     "securitySchemes": {
