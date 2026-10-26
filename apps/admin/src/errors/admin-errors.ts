@@ -247,6 +247,52 @@ export function describeAdminError(error: unknown): AdminErrorDetails {
       field: null,
     };
   }
+  if (error instanceof Error) {
+    const localErrors: Record<string, ErrorCopy> = {
+      'Invalid image': {
+        title: 'فایل تصویر معتبر نیست',
+        message: 'فقط تصویر PNG، JPEG یا WebP با حجم حداکثر ۱۰ مگابایت قابل بارگذاری است.',
+        nextStep: 'فرمت و حجم تصویر را اصلاح و فایل دیگری انتخاب کنید.',
+      },
+      'Image required': {
+        title: 'تصویر الزامی است',
+        message: 'برای ذخیره این مورد باید تصویر انتخاب کنید.',
+        nextStep: 'تصویر مناسب را بارگذاری و دوباره ذخیره کنید.',
+      },
+      'Dynamic target required': {
+        title: 'مقصد انتخاب نشده است',
+        message: 'برای بنر با مقصد پویا باید یک آیتم مشخص انتخاب شود.',
+        nextStep: 'نوع مقصد را تعیین کرده و آیتم مرتبط را انتخاب کنید.',
+      },
+      'At least one item required': {
+        title: 'لیست آیتم‌ها خالی است',
+        message: 'لندینگ باید حداقل یک آیتم داشته باشد.',
+        nextStep: 'یک آیتم با تصویر و مقصد معتبر اضافه کنید.',
+      },
+      'Media permission required': {
+        title: 'مجوز بارگذاری تصویر ندارید',
+        message: 'حساب کاربری شما دسترسی لازم برای بارگذاری رسانه را ندارد.',
+        nextStep: 'از مدیر پنل بخواهید مجوز Media را بررسی کند.',
+      },
+      'Media processing failed': {
+        title: 'پردازش تصویر ناموفق بود',
+        message: 'سرور نتوانست تصویر بارگذاری‌شده را آماده کند.',
+        nextStep: 'فرمت فایل را بررسی و تصویر را دوباره بارگذاری کنید.',
+      },
+      'Media processing pending': {
+        title: 'پردازش تصویر هنوز تکمیل نشده است',
+        message: 'آماده‌سازی تصویر در زمان انتظار به پایان نرسید.',
+        nextStep: 'وضعیت تصویر را بررسی و پس از آماده شدن دوباره تلاش کنید.',
+      },
+      'Invalid slug': {
+        title: 'آدرس صفحه معتبر نیست',
+        message: 'اسلاگ نمی‌تواند خالی باشد یا فاصله و نویسه‌های نامعتبر داشته باشد.',
+        nextStep: 'اسلاگ را اصلاح کنید و دوباره ذخیره کنید.',
+      },
+    };
+    const local = localErrors[error.message];
+    if (local) return { ...local, code: null, requestId: null, field: null };
+  }
   if (error instanceof Error && error.message === 'Invalid percent') {
     return {
       title: 'درصد واردشده معتبر نیست',
