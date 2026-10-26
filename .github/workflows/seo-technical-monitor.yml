@@ -28,7 +28,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - name: Read-only SEO health audit
-        run: node scripts/foundation/seo-launch-audit.mjs --mode production --origin "$DARO_SEO_AUDIT_ORIGIN" --output seo-audit-report.json
+        run: node scripts/foundation/seo-launch-audit.mjs --mode production --origin "$DARO_SEO_AUDIT_ORIGIN" --manifest docs/deployment/seo-audit-targets.json --output seo-audit-report.json
       - name: Save bounded technical report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

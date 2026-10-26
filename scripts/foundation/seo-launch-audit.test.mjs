@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { auditTarget, runSeoAudit, markdownSummary } from './seo-launch-audit.mjs';
+import {
+  auditTarget,
+  runSeoAudit,
+  markdownSummary,
+  validateAuditManifest,
+} from './seo-launch-audit.mjs';
 
 const ORIGIN = 'https://example.test';
 const sitemapIndex =
@@ -130,4 +135,217 @@ test('malformed product JSON-LD is identified without executing scripts', async 
   });
   assert.equal(result.summary.critical, 0);
   assert.ok(result.issues.some((entry) => entry.code === 'JSONLD_SYNTAX_INVALID'));
+});
+
+test('manifest is bounded to normalized public routes and approved permanent redirects', () => {
+  const valid = validateAuditManifest({
+    schemaVersion: 1,
+    importantPaths: ['/category/health/'],
+    redirects: [{ from: '/old-health/', to: '/category/health/', status: 301 }],
+  });
+  assert.equal(valid.redirects.length, 1);
+  assert.throws(() => validateAuditManifest({ importantPaths: ['//other.test/private'] }), /paths/);
+  assert.throws(
+    () => validateAuditManifest({ importantPaths: ['/api/v1/admin/users'] }),
+    /internal/,
+  );
+  assert.throws(
+    () => validateAuditManifest({ importantPaths: ['/%61pi/v1/admin/users'] }),
+    /internal/,
+  );
+  assert.throws(
+    () => validateAuditManifest({ importantPaths: ['/product/%2fprivate'] }),
+    /internal/,
+  );
+  assert.throws(
+    () => validateAuditManifest({ importantPaths: ['/category/../admin/'] }),
+    /normalized/,
+  );
+  assert.throws(
+    () => validateAuditManifest({ redirects: [{ from: '/old/', to: '/new/', status: 302 }] }),
+    /permanent/,
+  );
+  assert.throws(() => validateAuditManifest({ importantPaths: Array(13).fill('/a/') }), /bounded/);
+});
+
+test('missing important pages and broken sitemap URLs are critical HTTP failures', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    manifest: { importantPaths: ['/category/missing/'] },
+    fetchImpl: fixture({
+      '/product/example/': () => new Response('not found', { status: 404 }),
+    }),
+  });
+  assert.equal(result.summary.status, 'FAIL');
+  assert.ok(
+    result.issues.some(
+      (entry) =>
+        entry.code === 'HTTP_STATUS' &&
+        entry.url.includes('/category/missing/') &&
+        entry.severity === 'critical',
+    ),
+  );
+  assert.ok(
+    result.issues.some(
+      (entry) =>
+        entry.code === 'HTTP_STATUS' &&
+        entry.url.includes('/product/example/') &&
+        entry.severity === 'critical',
+    ),
+  );
+});
+
+test('expected redirect is verified with exact permanent status and a live final destination', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    manifest: {
+      importantPaths: ['/category/health/'],
+      redirects: [{ from: '/legacy-health/', to: '/category/health/', status: 301 }],
+    },
+    fetchImpl: fixture({
+      '/category/health/': html('/category/health/'),
+      '/legacy-health/': () =>
+        new Response('', {
+          status: 301,
+          headers: { location: '/category/health/' },
+        }),
+    }),
+  });
+  assert.equal(result.summary.status, 'PASS');
+  assert.equal(result.checked.expectedRedirects.length, 1);
+  assert.equal(result.checked.expectedRedirects[0].destinationOk, true);
+  assert.equal(result.summary.importantPathsConfigured, 1);
+});
+
+test('redirect status, wrong destination and off-origin hops fail closed without remote fetching', async () => {
+  const requests = [];
+  const manifest = {
+    redirects: [
+      { from: '/wrong-status/', to: '/product/example/', status: 301 },
+      { from: '/wrong-target/', to: '/product/example/', status: 308 },
+      { from: '/off-origin/', to: '/product/example/', status: 301 },
+    ],
+  };
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    manifest,
+    fetchImpl: async (url, options) => {
+      requests.push(url);
+      return fixture({
+        '/wrong-status/': () =>
+          new Response('', { status: 302, headers: { location: '/product/example/' } }),
+        '/wrong-target/': () => new Response('', { status: 308, headers: { location: '/blog/' } }),
+        '/off-origin/': () =>
+          new Response('', { status: 301, headers: { location: 'https://attacker.test/secret' } }),
+      })(url, options);
+    },
+  });
+  assert.equal(result.summary.status, 'FAIL');
+  for (const code of [
+    'REDIRECT_STATUS_MISMATCH',
+    'REDIRECT_TARGET_MISMATCH',
+    'REDIRECT_TARGET_OFF_ORIGIN',
+  ])
+    assert.ok(
+      result.issues.some((entry) => entry.code === code),
+      code,
+    );
+  assert.ok(requests.every((url) => new URL(url).origin === ORIGIN));
+});
+
+test('canonical mismatch and missing Product JSON-LD type are reported separately', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    fetchImpl: fixture({
+      '/product/example/': html(
+        '/different/',
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList"}</script>',
+      ),
+    }),
+  });
+  assert.equal(result.summary.status, 'FAIL');
+  assert.ok(result.issues.some((entry) => entry.code === 'CANONICAL_NOT_SELF'));
+  assert.ok(result.issues.some((entry) => entry.code === 'PRODUCT_STRUCTURED_DATA_MISSING'));
+});
+
+test('configured important paths are sampled before optional sitemap pages', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    maxPages: 3,
+    manifest: { importantPaths: ['/category/health/'] },
+    fetchImpl: fixture({ '/category/health/': html('/category/health/') }),
+  });
+  assert.equal(result.summary.status, 'PASS');
+  assert.ok(result.checked.pages.some((page) => page.url.endsWith('/category/health/')));
+  assert.equal(
+    result.checked.pages.some((page) => page.url.endsWith('/product/example/')),
+    false,
+  );
+});
+
+test('article sitemap samples report missing Article or BlogPosting structured type', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    fetchImpl: fixture({
+      '/sitemap.xml':
+        '<sitemapindex><sitemap><loc>' +
+        ORIGIN +
+        '/sitemaps/article/1/</loc></sitemap></sitemapindex>',
+      '/sitemaps/article/1/':
+        '<urlset><url><loc>' + ORIGIN + '/blog/article-example/</loc></url></urlset>',
+      '/blog/article-example/': html(
+        '/blog/article-example/',
+        '<script type="application/ld+json">{"@type":"WebPage"}</script>',
+      ),
+    }),
+  });
+  assert.equal(result.summary.status, 'PASS');
+  assert.ok(result.issues.some((entry) => entry.code === 'ARTICLE_STRUCTURED_DATA_MISSING'));
+});
+
+test('robots sitemap origin mismatch and repeated sitemap entries are diagnosed', async () => {
+  const result = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    fetchImpl: fixture({
+      '/robots.txt': 'User-agent: *\nAllow: /\nSitemap: https://other.test/sitemap.xml\n',
+      '/sitemaps/product/1/':
+        '<urlset><url><loc>' +
+        ORIGIN +
+        '/product/example/</loc></url><url><loc>' +
+        ORIGIN +
+        '/product/example/</loc></url></urlset>',
+    }),
+  });
+  assert.equal(result.summary.status, 'FAIL');
+  assert.ok(result.issues.some((entry) => entry.code === 'ROBOTS_SITEMAP_MISMATCH'));
+  assert.ok(result.issues.some((entry) => entry.code === 'DUPLICATE_SITEMAP_URL'));
+});
+
+test('relative sitemap index and URL entries are rejected as invalid XML location contracts', async () => {
+  const indexResult = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    fetchImpl: fixture({
+      '/sitemap.xml':
+        '<sitemapindex><sitemap><loc>/sitemaps/product/1/</loc></sitemap></sitemapindex>',
+    }),
+  });
+  assert.ok(indexResult.issues.some((entry) => entry.code === 'SITEMAP_RELATIVE_LOCATION'));
+
+  const urlResult = await runSeoAudit({
+    origin: ORIGIN,
+    mode: 'production',
+    fetchImpl: fixture({
+      '/sitemaps/product/1/': '<urlset><url><loc>/product/example/</loc></url></urlset>',
+    }),
+  });
+  assert.ok(urlResult.issues.some((entry) => entry.code === 'SITEMAP_RELATIVE_URL'));
+  assert.equal(urlResult.summary.status, 'FAIL');
 });

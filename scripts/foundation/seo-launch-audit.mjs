@@ -1,11 +1,13 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const MAX_BODY = 4_000_000;
 const MAX_SITEMAPS = 24;
 const MAX_PAGES = 18;
-const TIMEOUT_MS = 12_000;
+const MAX_IMPORTANT_PATHS = 12;
+const MAX_REDIRECTS = 12;
+const TIMEOUT_MS = 8_000;
 
 function issue(issues, severity, code, url, detail) {
   issues.push({ severity, code, url, detail });
@@ -23,6 +25,75 @@ export function auditTarget(value, mode) {
   }
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid protocol');
   return url.origin;
+}
+
+function publicPath(value) {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.length > 400 ||
+    /[\\?#\x00-\x1f]/.test(value) ||
+    new URL(value, 'https://audit.invalid').pathname !== value
+  )
+    throw new Error('Audit manifest paths must be normalized public pathnames without queries');
+  let decoded;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    throw new Error('Audit manifest path contains invalid URL encoding');
+  }
+  if (
+    /%(?:2f|5c|00)/i.test(value) ||
+    /[\\\x00-\x1f]/.test(decoded) ||
+    /^\/(?:api|admin|_next)(?:\/|$)/i.test(decoded)
+  )
+    throw new Error('Audit manifest cannot inspect private or internal paths');
+  return value;
+}
+
+export function validateAuditManifest(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw new Error('Audit manifest must be an object');
+  if (input.schemaVersion !== undefined && input.schemaVersion !== 1)
+    throw new Error('Unsupported audit manifest schemaVersion');
+  const importantPaths = input.importantPaths ?? [];
+  const redirects = input.redirects ?? [];
+  if (
+    !Array.isArray(importantPaths) ||
+    importantPaths.length > MAX_IMPORTANT_PATHS ||
+    !Array.isArray(redirects) ||
+    redirects.length > MAX_REDIRECTS
+  )
+    throw new Error('Audit manifest exceeds bounded path or redirect limits');
+  const paths = importantPaths.map(publicPath);
+  if (new Set(paths).size !== paths.length) throw new Error('Duplicate importantPaths');
+  const rules = redirects.map((rule) => {
+    if (!rule || typeof rule !== 'object' || Array.isArray(rule))
+      throw new Error('Invalid redirect rule');
+    const from = publicPath(rule.from);
+    const to = publicPath(rule.to);
+    if (from === to || ![301, 308].includes(rule.status))
+      throw new Error('Redirect rules require distinct paths and permanent HTTP status');
+    return { from, to, status: rule.status };
+  });
+  if (new Set(rules.map((rule) => rule.from)).size !== rules.length)
+    throw new Error('Duplicate redirect sources');
+  return { schemaVersion: 1, importantPaths: paths, redirects: rules };
+}
+
+function structuredTypes(value, types, depth = 0) {
+  if (depth > 6 || !value || typeof value !== 'object') return;
+  if (Array.isArray(value)) {
+    for (const item of value) structuredTypes(item, types, depth + 1);
+    return;
+  }
+  const declared = value['@type'];
+  for (const type of Array.isArray(declared) ? declared : [declared]) {
+    if (typeof type === 'string') types.add(type.split(/[\/#]/).pop());
+  }
+  for (const key of ['@graph', 'mainEntity', 'itemListElement'])
+    if (key in value) structuredTypes(value[key], types, depth + 1);
 }
 
 function xmlLocs(xml) {
@@ -95,12 +166,16 @@ export async function runSeoAudit({
   maxSitemaps = MAX_SITEMAPS,
   fetchImpl = fetch,
   now = () => new Date(),
+  manifest = {},
 } = {}) {
   const base = auditTarget(origin, mode);
+  const policy = validateAuditManifest(manifest);
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 100)
     throw new Error('Invalid maxPages');
   if (!Number.isInteger(maxSitemaps) || maxSitemaps < 1 || maxSitemaps > 100)
     throw new Error('Invalid maxSitemaps');
+  if (new Set(['/', '/blog/', ...policy.importantPaths]).size > maxPages)
+    throw new Error('maxPages cannot exclude configured important paths');
   const started = Date.now(),
     issues = [],
     pages = [],
@@ -112,12 +187,23 @@ export async function runSeoAudit({
     startedAt: now().toISOString(),
     durationMs: 0,
     scope: 'Public read-only HTTP sampling; no Search Console, GA4, ranking or crawl budget data',
-    checked: { robots: false, sitemapIndex: false, sitemapPartitions: checkedSitemaps, pages },
+    checked: {
+      robots: false,
+      sitemapIndex: false,
+      sitemapPartitions: checkedSitemaps,
+      pages,
+      expectedRedirects: [],
+    },
+    coverage: {
+      importantPathsConfigured: policy.importantPaths.length,
+      redirectRulesConfigured: policy.redirects.length,
+      samplingOnly: true,
+    },
     issues,
     summary: null,
   };
 
-  async function request(url, label) {
+  async function request(url, label, allowRedirect = false) {
     if (!safePath(base, url)) {
       issue(issues, 'critical', 'OFF_ORIGIN_URL', base, label + ' references another origin');
       return null;
@@ -130,6 +216,7 @@ export async function runSeoAudit({
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (response.status >= 300 && response.status < 400) {
+        if (allowRedirect) return { status: response.status, headers: response.headers };
         issue(
           issues,
           'critical',
@@ -142,7 +229,7 @@ export async function runSeoAudit({
       if (response.status !== 200) {
         issue(
           issues,
-          response.status >= 500 ? 'critical' : 'warning',
+          'critical',
           'HTTP_STATUS',
           urlForReport(url),
           'HTTP ' + response.status + ' (' + label + ')',
@@ -159,7 +246,7 @@ export async function runSeoAudit({
         issue(issues, 'warning', 'OVERSIZED_RESPONSE', urlForReport(url), label);
         return null;
       }
-      return { body, headers: response.headers };
+      return { body, status: response.status, headers: response.headers };
     } catch (error) {
       issue(
         issues,
@@ -200,11 +287,25 @@ export async function runSeoAudit({
         base + '/robots.txt',
         'Preview is not disallowed',
       );
-    if (!/^\s*sitemap:\s*https?:\/\/\S+/im.test(robots.body) && mode === 'production')
-      issue(issues, 'warning', 'ROBOTS_NO_SITEMAP', base + '/robots.txt', 'No sitemap directive');
+    if (mode === 'production') {
+      const sitemapDirectives = [...robots.body.matchAll(/^\s*sitemap:\s*(\S+)\s*$/gim)].map(
+        (match) => match[1],
+      );
+      if (sitemapDirectives.length === 0)
+        issue(issues, 'warning', 'ROBOTS_NO_SITEMAP', base + '/robots.txt', 'No sitemap directive');
+      else if (!sitemapDirectives.includes(base + '/sitemap.xml'))
+        issue(
+          issues,
+          'critical',
+          'ROBOTS_SITEMAP_MISMATCH',
+          base + '/robots.txt',
+          'No sitemap directive points to the canonical sitemap index on this origin',
+        );
+    }
   }
   const index = await request(base + '/sitemap.xml', 'sitemap index');
   const pageCandidates = [];
+  const articleCandidates = new Set();
   if (index) {
     report.checked.sitemapIndex = true;
     const locs = xmlLocs(index.body);
@@ -226,6 +327,16 @@ export async function runSeoAudit({
       );
     const seen = new Set();
     for (const loc of locs.slice(0, maxSitemaps)) {
+      if (!/^https?:\/\//i.test(loc)) {
+        issue(
+          issues,
+          'critical',
+          'SITEMAP_RELATIVE_LOCATION',
+          base + '/sitemap.xml',
+          'Sitemap location must be absolute',
+        );
+        continue;
+      }
       const normalized = safePath(base, loc);
       if (!normalized || seen.has(normalized)) {
         issue(
@@ -248,14 +359,35 @@ export async function runSeoAudit({
       const urls = xmlLocs(partition.body);
       if (!urls.length)
         issue(issues, 'warning', 'EMPTY_URLSET', normalized, 'Partition contains no URLs');
+      if (new Set(urls).size !== urls.length)
+        issue(issues, 'warning', 'DUPLICATE_SITEMAP_URL', normalized, 'Repeated URL entries');
       if (urls.length > 50_000)
         issue(issues, 'critical', 'SITEMAP_TOO_MANY_URLS', normalized, 'More than 50,000 entries');
+      const relativeCount = urls.filter((url) => !/^https?:\/\//i.test(url)).length;
+      if (relativeCount > 0)
+        issue(
+          issues,
+          'critical',
+          'SITEMAP_RELATIVE_URL',
+          normalized,
+          relativeCount + ' sitemap URLs are not absolute',
+        );
       // At least one URL per type/partition and a second candidate for coverage.
-      pageCandidates.push(...urls.slice(0, 2));
+      const sampled = urls.filter((url) => /^https?:\/\//i.test(url)).slice(0, 2);
+      pageCandidates.push(...sampled);
+      if (new URL(normalized).pathname.startsWith('/sitemaps/article/'))
+        for (const url of sampled) articleCandidates.add(url);
     }
   }
 
-  const uniquePages = [...new Set([base + '/', base + '/blog/', ...pageCandidates])];
+  const uniquePages = [
+    ...new Set([
+      base + '/',
+      base + '/blog/',
+      ...policy.importantPaths.map((path) => base + path),
+      ...pageCandidates,
+    ]),
+  ];
   for (let index = 0; index < Math.min(uniquePages.length, maxPages); index++) {
     const candidate = uniquePages[index];
     const target = safePath(base, candidate);
@@ -288,21 +420,40 @@ export async function runSeoAudit({
       (match) => attr(match[1], 'type').toLowerCase() === 'application/ld+json',
     );
     record.jsonLdBlocks = jsonLd.length;
+    const types = new Set();
     for (const block of jsonLd) {
       try {
-        JSON.parse(block[2]);
+        structuredTypes(JSON.parse(block[2]), types);
       } catch {
-        issue(
-          issues,
-          'warning',
-          'JSONLD_SYNTAX_INVALID',
-          record.url,
-          'JSON-LD is not parseable JSON',
-        );
+        issue(issues, 'warning', 'JSONLD_SYNTAX_INVALID', record.url, 'JSON-LD is not valid JSON');
       }
     }
-    if (mode === 'production' && new URL(target).pathname.includes('/product/') && !jsonLd.length)
-      issue(issues, 'warning', 'PRODUCT_JSONLD_MISSING', record.url, 'Product URL has no JSON-LD');
+    record.structuredDataTypes = [...types].sort();
+    if (
+      mode === 'production' &&
+      new URL(target).pathname.startsWith('/product/') &&
+      !types.has('Product')
+    )
+      issue(
+        issues,
+        'warning',
+        'PRODUCT_STRUCTURED_DATA_MISSING',
+        record.url,
+        'No JSON-LD Product type found (syntax and type check only)',
+      );
+    if (
+      mode === 'production' &&
+      articleCandidates.has(target) &&
+      !types.has('Article') &&
+      !types.has('BlogPosting')
+    )
+      issue(
+        issues,
+        'warning',
+        'ARTICLE_STRUCTURED_DATA_MISSING',
+        record.url,
+        'No JSON-LD Article or BlogPosting type found',
+      );
 
     if (mode === 'production' && record.noindex)
       issue(
@@ -346,17 +497,15 @@ export async function runSeoAudit({
             'Canonical points to another host',
           );
         const requested = new URL(target);
-        if (
-          mode === 'production' &&
-          requested.searchParams.has('page') &&
-          (absolute.pathname !== requested.pathname || absolute.search !== requested.search)
-        )
+        if (mode === 'production' && absolute.href !== requested.href)
           issue(
             issues,
             'critical',
-            'PAGINATED_CANONICAL_NOT_SELF',
+            requested.searchParams.has('page')
+              ? 'PAGINATED_CANONICAL_NOT_SELF'
+              : 'CANONICAL_NOT_SELF',
             record.url,
-            'SSR page canonical does not match requested pagination URL',
+            'Indexable sampled URL must have a self-referential canonical',
           );
       } catch {
         issue(issues, 'critical', 'INVALID_CANONICAL', record.url, 'Unparseable canonical URL');
@@ -364,12 +513,76 @@ export async function runSeoAudit({
     } else if (mode === 'production')
       issue(issues, 'warning', 'CANONICAL_MISSING', record.url, 'No canonical in HTML');
   }
+
+  if (mode === 'production' && policy.redirects.length === 0)
+    issue(
+      issues,
+      'warning',
+      'REDIRECT_SAMPLE_NOT_CONFIGURED',
+      base,
+      'Add approved legacy-to-new path pairs to the audit manifest before cutover',
+    );
+  for (const rule of policy.redirects) {
+    const source = base + rule.from;
+    const record = {
+      from: source,
+      expectedStatus: rule.status,
+      expectedTarget: base + rule.to,
+      actualStatus: null,
+      actualTarget: null,
+      destinationOk: false,
+    };
+    report.checked.expectedRedirects.push(record);
+    const result = await request(source, 'expected permanent redirect', true);
+    if (!result) continue;
+    record.actualStatus = result.status;
+    if (result.status !== rule.status) {
+      issue(
+        issues,
+        'critical',
+        'REDIRECT_STATUS_MISMATCH',
+        source,
+        'Expected HTTP ' + rule.status + ', got ' + result.status,
+      );
+      continue;
+    }
+    const location = result.headers.get('location');
+    if (!location) {
+      issue(issues, 'critical', 'REDIRECT_LOCATION_MISSING', source, 'No Location header');
+      continue;
+    }
+    let target;
+    try {
+      target = safePath(base, new URL(location, source).href);
+    } catch {
+      target = null;
+    }
+    if (!target) {
+      issue(issues, 'critical', 'REDIRECT_TARGET_OFF_ORIGIN', source, 'Unsafe redirect target');
+      continue;
+    }
+    record.actualTarget = urlForReport(target);
+    if (target !== base + rule.to) {
+      issue(
+        issues,
+        'critical',
+        'REDIRECT_TARGET_MISMATCH',
+        source,
+        'Destination does not match approved cutover mapping',
+      );
+      continue;
+    }
+    record.destinationOk = Boolean(await request(target, 'redirect final destination'));
+  }
+
   report.durationMs = Date.now() - started;
   report.summary = {
     critical: issues.filter((item) => item.severity === 'critical').length,
     warnings: issues.filter((item) => item.severity === 'warning').length,
     sitemapPartitions: checkedSitemaps.length,
     sampledPages: pages.length,
+    importantPathsConfigured: policy.importantPaths.length,
+    redirectsChecked: report.checked.expectedRedirects.length,
     status: issues.some((item) => item.severity === 'critical') ? 'FAIL' : 'PASS',
   };
   return report;
@@ -387,6 +600,8 @@ export function markdownSummary(report) {
     '| Warnings | ' + report.summary.warnings + ' |',
     '| Sitemap partitions sampled | ' + report.summary.sitemapPartitions + ' |',
     '| SSR pages sampled | ' + report.summary.sampledPages + ' |',
+    '| Important paths configured | ' + report.summary.importantPathsConfigured + ' |',
+    '| Expected redirects checked | ' + report.summary.redirectsChecked + ' |',
     '',
     'This audit does not measure rankings, traffic, clicks, impressions or Google indexing.',
   ];
@@ -414,8 +629,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const origin = option('origin', process.env.DARO_SEO_AUDIT_ORIGIN);
     const mode = option('mode', 'preview');
     const output = option('output', '.local/seo-audit/latest.json');
+    const manifestPath = option('manifest', null);
     if (!origin) throw new Error('--origin or DARO_SEO_AUDIT_ORIGIN is required');
-    const result = await runSeoAudit({ origin, mode });
+    const manifest = manifestPath ? JSON.parse(await readFile(resolve(manifestPath), 'utf8')) : {};
+    const result = await runSeoAudit({ origin, mode, manifest });
     const dest = resolve(output);
     await mkdir(dirname(dest), { recursive: true });
     await writeFile(dest, JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
