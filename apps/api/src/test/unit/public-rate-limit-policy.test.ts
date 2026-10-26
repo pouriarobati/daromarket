@@ -5,6 +5,7 @@ import { publicTrafficRateLimitPolicy } from '../../http/public-rate-limit-polic
 await test('public GET discovery has a bounded independent budget', () => {
   for (const operation of [
     'storefront.resolveRoute',
+    'storefront.route',
     'storefront.productPage',
     'storefront.categoryPage',
     'storefront.brandPage',
@@ -20,9 +21,17 @@ await test('public GET discovery has a bounded independent budget', () => {
   }
 });
 
+await test('feature flag GET evaluation has its own bounded presentation budget', () => {
+  assert.deepEqual(publicTrafficRateLimitPolicy('GET', 'storefront.feature-flags.evaluate'), {
+    scope: 'public.presentation.network',
+    maximum: 12_000,
+  });
+});
+
 await test('unsafe methods and sensitive or unknown endpoints retain original public guard', () => {
   for (const [method, operation] of [
     ['POST', 'storefront.productPage'],
+    ['POST', 'storefront.feature-flags.evaluate'],
     ['GET', 'storefront.cart.get'],
     ['POST', 'storefront.cart.add'],
     ['GET', 'storefront.checkout.get'],

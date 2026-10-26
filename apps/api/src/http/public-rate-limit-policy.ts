@@ -8,6 +8,7 @@
  */
 const publicDiscoveryReads = new Set([
   'storefront.resolveRoute',
+  'storefront.route',
   'storefront.homePage',
   'storefront.navigation',
   'storefront.ownerFacts',
@@ -33,6 +34,9 @@ export function publicTrafficRateLimitPolicy(
 } {
   if (method === 'GET' && publicDiscoveryReads.has(operationId)) {
     return { scope: 'public.discovery.network', maximum: 12_000 };
+  }
+  if (method === 'GET' && operationId === 'storefront.feature-flags.evaluate') {
+    return { scope: 'public.presentation.network', maximum: 12_000 };
   }
   return { scope: 'public.network', maximum: 3_000 };
 }
