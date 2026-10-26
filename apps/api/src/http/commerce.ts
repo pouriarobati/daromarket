@@ -1,4 +1,5 @@
 import { ajv, spec, refs, proof, canonicalResponse, type JsonSchema } from './commerce-contract.js';
+import { publicTrafficRateLimitPolicy } from './public-rate-limit-policy.js';
 import type { FastifyInstance } from 'fastify';
 import type { BackendConfig } from '../config/environment.js';
 import type { SecurityConfig } from '../config/security.js';
@@ -1917,7 +1918,14 @@ export function registerCommerce(
               ),
             };
           } else if (path.startsWith('/api/v1/storefront/')) {
-            await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
+            const publicRatePolicy = publicTrafficRateLimitPolicy(request.method, op);
+            await rateLimit(
+              db,
+              security.key,
+              publicRatePolicy.scope,
+              browserProof.network,
+              publicRatePolicy.maximum,
+            );
             if (op === 'storefront.errors.events')
               await rateLimit(db, security.key, 'public.errors', browserProof.network, 60);
             const cartToken = cart.tokenFromCookie(browserProof.cookie, security.publicOrigin);

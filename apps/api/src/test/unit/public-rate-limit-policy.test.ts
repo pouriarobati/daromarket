@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { publicTrafficRateLimitPolicy } from '../../http/public-rate-limit-policy.js';
+
+await test('public GET discovery has a bounded independent budget', () => {
+  for (const operation of [
+    'storefront.resolveRoute',
+    'storefront.productPage',
+    'storefront.categoryPage',
+    'storefront.brandPage',
+    'storefront.content.article.get',
+    'storefront.content.article.list',
+    'storefront.homePage',
+    'storefront.seo.sitemap.routes',
+  ]) {
+    assert.deepEqual(publicTrafficRateLimitPolicy('GET', operation), {
+      scope: 'public.discovery.network',
+      maximum: 12_000,
+    });
+  }
+});
+
+await test('unsafe methods and sensitive or unknown endpoints retain original public guard', () => {
+  for (const [method, operation] of [
+    ['POST', 'storefront.productPage'],
+    ['GET', 'storefront.cart.get'],
+    ['POST', 'storefront.cart.add'],
+    ['GET', 'storefront.checkout.get'],
+    ['POST', 'storefront.checkout.order'],
+    ['POST', 'storefront.customer.otp.request'],
+    ['GET', 'storefront.customer.session'],
+    ['POST', 'storefront.errors.events'],
+    ['GET', 'storefront.unrecognized'],
+  ] as const) {
+    assert.deepEqual(publicTrafficRateLimitPolicy(method, operation), {
+      scope: 'public.network',
+      maximum: 3_000,
+    });
+  }
+});
