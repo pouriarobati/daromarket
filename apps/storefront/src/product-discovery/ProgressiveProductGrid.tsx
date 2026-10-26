@@ -337,14 +337,8 @@ export function ProgressiveProductGrid({
   useEffect(() => () => controllerRef.current?.abort(), []);
 
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 39.99rem)');
-    const sync = () => {
-      setEnhanced(true);
-      setAutoPaging(mobile.matches && 'IntersectionObserver' in window);
-    };
-    sync();
-    mobile.addEventListener('change', sync);
-    return () => mobile.removeEventListener('change', sync);
+    setEnhanced(true);
+    setAutoPaging('IntersectionObserver' in window);
   }, []);
 
   const renderedCount = entries.length;
@@ -376,8 +370,7 @@ export function ProgressiveProductGrid({
         : '';
 
   useEffect(() => {
-    if (loading || error || !hasNext || !window.matchMedia('(max-width: 39.99rem)').matches) return;
-    if (!('IntersectionObserver' in window)) return;
+    if (!autoPaging || loading || error || !hasNext) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
@@ -390,7 +383,7 @@ export function ProgressiveProductGrid({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [currentPage, error, hasNext, loading]);
+  }, [autoPaging, currentPage, error, hasNext, loading]);
 
   function saveCurrentScroll(): void {
     const marker = readProgressiveHistory(window.history.state);

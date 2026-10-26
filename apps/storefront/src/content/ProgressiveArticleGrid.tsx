@@ -157,14 +157,8 @@ export function ProgressiveArticleGrid({
   }, [basePath, basePage]);
 
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 39.99rem)');
-    const sync = () => {
-      setEnhanced(true);
-      setAutoPaging(mobile.matches && 'IntersectionObserver' in window);
-    };
-    sync();
-    mobile.addEventListener('change', sync);
-    return () => mobile.removeEventListener('change', sync);
+    setEnhanced(true);
+    setAutoPaging('IntersectionObserver' in window);
   }, []);
 
   useLayoutEffect(() => {

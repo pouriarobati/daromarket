@@ -14,10 +14,12 @@ await test('mobile search uses compact copy and icon-only submit layout', () => 
   assert.match(css, /\.shell-search button svg[\s\S]*?display: block/);
 });
 
-await test('mobile PLP progressively loads the next page while retaining crawlable next links', () => {
+await test('all viewport PLPs progressively load while retaining crawlable next links', () => {
   const source = readFileSync('src/product-discovery/ProgressiveProductGrid.tsx', 'utf8');
   assert.match(source, /IntersectionObserver/);
-  assert.match(source, /max-width: 39\.99rem/);
+  assert.doesNotMatch(source, /max-width: 39\.99rem/);
+  assert.match(source, /setAutoPaging\('IntersectionObserver' in window\)/);
+  assert.match(source, /if \(!autoPaging \|\| loading \|\| error \|\| !hasNext\) return;/);
   assert.match(source, /rootMargin: '600px 0px'/);
   assert.match(source, /rel="next"/);
   assert.match(source, /progressive-pagination__sentinel/);
@@ -26,6 +28,11 @@ await test('mobile PLP progressively loads the next page while retaining crawlab
   assert.match(source, /progressive-pagination--enhanced/);
   assert.match(styles, /progressive-pagination--enhanced \.progressive-pagination__secondary/);
   assert.match(styles, /progressive-pagination--auto:not\(\.progressive-pagination--error\)/);
+  assert.match(styles, /Auto-loading on all viewports/);
+  assert.match(
+    styles,
+    /progressive-pagination--auto:not\(\.progressive-pagination--error\)[\s\S]*?display: none/,
+  );
   assert.match(source, /'IntersectionObserver' in window/);
 });
 

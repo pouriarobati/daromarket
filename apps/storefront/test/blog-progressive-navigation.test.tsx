@@ -42,7 +42,7 @@ await test('blog SSR keeps article cards and crawlable next links for progressiv
   assert.equal((html.match(/<main\b/g) ?? []).length, 0);
 });
 
-await test('blog next page preserves category and tag filters and handles browser history', () => {
+await test('blog auto-loads on desktop and mobile, preserving filters and browser history', () => {
   const grid = readFileSync('src/content/ProgressiveArticleGrid.tsx', 'utf8');
   const category = readFileSync('app/blog/category/[slug]/page.tsx', 'utf8');
   const tag = readFileSync('app/blog/tag/[slug]/page.tsx', 'utf8');
@@ -50,6 +50,8 @@ await test('blog next page preserves category and tag filters and handles browse
   assert.match(grid, /\.\.\.\(category \? \{ category \} : \{\}\)/);
   assert.match(grid, /\.\.\.\(tag \? \{ tag \} : \{\}\)/);
   assert.match(grid, /new IntersectionObserver\(/);
+  assert.match(grid, /setAutoPaging\('IntersectionObserver' in window\)/);
+  assert.doesNotMatch(grid, /max-width: 39\.99rem/);
   assert.match(grid, /window\.history\.pushState\(/);
   assert.match(grid, /addEventListener\('popstate', restore\)/);
   assert.match(category, /category=\{slug\}/);

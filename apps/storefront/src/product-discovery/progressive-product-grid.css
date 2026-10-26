@@ -81,11 +81,8 @@
   display: none;
 }
 
-/* Auto-loading on mobile: do not show a redundant next-page action.
-   Restore the link for errors, unsupported IntersectionObserver and no-JS fallback. */
-@media (max-width: 39.99rem) {
-  .progressive-pagination--auto:not(.progressive-pagination--error)
-    .progressive-pagination__actions {
-    display: none;
-  }
+/* Auto-loading on all viewports: hide the redundant next-page action.
+   Restore the link on errors or unsupported IntersectionObserver; preserve SSR/no-JS links. */
+.progressive-pagination--auto:not(.progressive-pagination--error) .progressive-pagination__actions {
+  display: none;
 }
