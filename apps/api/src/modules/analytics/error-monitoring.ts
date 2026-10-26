@@ -25,7 +25,7 @@ export async function recordBrowserErrors(
   if (events.length < 1 || events.length > 5) throw new DomainError('ValidationError');
   let accepted = 0;
   for (const event of events) {
-    if (!browserErrorCodes.includes(event.code as (typeof browserErrorCodes)[number]))
+    if (!browserErrorCodes.includes(event.code))
       throw new DomainError('ValidationError');
     const category =
       event.code === 'PromiseRejection'
