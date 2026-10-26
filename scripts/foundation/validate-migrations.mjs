@@ -85,6 +85,44 @@ try {
     const http = service.app.getHttpAdapter().getInstance();
     const publicResult = await http.inject({ method: 'GET', url: '/api/v1/storefront/navigation' });
     const protectedResult = await http.inject({ method: 'GET', url: '/api/v1/admin/products' });
+    const errorId = randomUUID();
+    const errorIngest = await http.inject({
+      method: 'POST',
+      url: '/api/v1/storefront/errors/events',
+      headers: { origin: security.publicOrigin, 'idempotency-key': randomUUID() },
+      payload: {
+        events: [
+          {
+            id: errorId,
+            code: 'JsException',
+            routeClass: 'product',
+            deviceClass: 'mobile',
+            release: 'migration-test',
+          },
+        ],
+      },
+    });
+    if (errorIngest.statusCode !== 202 || errorIngest.json().accepted !== 1)
+      throw new Error(
+        'Error monitoring ingestion failed in isolated schema: ' + errorIngest.statusCode,
+      );
+    const persistedError =
+      await sql`select source,code,route_class from operational_error_event where id=${errorId}`.execute(
+        runtime.db,
+      );
+    if (
+      persistedError.rows.length !== 1 ||
+      persistedError.rows[0].source !== 'storefront' ||
+      persistedError.rows[0].code !== 'JsException' ||
+      persistedError.rows[0].route_class !== 'product'
+    )
+      throw new Error('Error monitoring row missing or incorrect in isolated schema');
+    const protectedErrorReport = await http.inject({
+      method: 'GET',
+      url: '/api/v1/admin/errors/report',
+    });
+    if (protectedErrorReport.statusCode !== 401)
+      throw new Error('Error monitoring Admin report permission boundary failed');
     if (publicResult.statusCode !== 200 || protectedResult.statusCode !== 401)
       throw new Error('Clean schema application boot failed');
     if (publicResult.json().categories.length)

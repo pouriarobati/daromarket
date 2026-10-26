@@ -158,6 +158,11 @@ const CheckoutPolicyAdmin = lazy(() =>
     default: module.CheckoutPolicyAdmin,
   })),
 );
+const ErrorMonitoringCenter = lazy(() =>
+  import('./operations/ErrorMonitoringCenter.js').then((module) => ({
+    default: module.ErrorMonitoringCenter,
+  })),
+);
 const AuditLogCenter = lazy(() =>
   import('./operations/AuditLogCenter.js').then((module) => ({
     default: module.AuditLogCenter,
@@ -303,6 +308,12 @@ export function CommerceApp() {
       <PricingCenter capabilities={session.capabilities} />
     ) : location.pathname === '/settings/checkout' ? (
       <CheckoutPolicyAdmin capabilities={session.capabilities} />
+    ) : location.pathname === '/operations/errors' ? (
+      session.capabilities.includes('audit.read') ? (
+        <ErrorMonitoringCenter />
+      ) : (
+        <p role="alert">مجوز مشاهدهٔ گزارش خطاها را ندارید.</p>
+      )
     ) : location.pathname === '/operations/audit' ? (
       <AuditLogCenter />
     ) : location.pathname === '/operations/jobs' ? (

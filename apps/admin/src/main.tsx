@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { createApiClient } from '@daromarket/api-client';
 import { FoundationPage } from './FoundationPage.js';
-import { publicConfig } from './config/browser.js';
+import { publicConfig, adminRelease } from './config/browser.js';
 import { CommerceApp } from './CommerceApp.js';
+import { api } from './api.js';
 import './functional.css';
 
 function FoundationRoute() {
@@ -30,6 +31,7 @@ const commerceRoutes = [
   '/operations/data-quality',
   '/operations/reconciliation',
   '/operations/audit',
+  '/operations/errors',
   '/operations/jobs',
   '/access',
   '/seo',
@@ -99,6 +101,31 @@ const router = createBrowserRouter([
     ),
   },
 ]);
+
+// Only bounded codes and device class; never submit exception text, stack or form values.
+let reportedErrors = 0;
+const reportAdminError = (code: 'JsException' | 'PromiseRejection') => {
+  if (++reportedErrors > 10) return;
+  const release = adminRelease;
+  void api
+    .call('admin.errors.events', {
+      body: {
+        events: [
+          {
+            id: crypto.randomUUID(),
+            code,
+            routeClass: 'admin',
+            deviceClass:
+              window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop',
+            release: /^[A-Za-z0-9._-]{1,64}$/.test(release) ? release : 'unknown',
+          },
+        ],
+      },
+    })
+    .catch(() => undefined);
+};
+window.addEventListener('error', () => reportAdminError('JsException'));
+window.addEventListener('unhandledrejection', () => reportAdminError('PromiseRejection'));
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');

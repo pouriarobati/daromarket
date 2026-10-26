@@ -99,6 +99,30 @@ export function StorefrontRum({ release }: { release: string }) {
   useReportWebVitals(reportVital);
 
   useEffect(() => {
+    let reportedErrors = 0;
+    const reportError = (code: 'JsException' | 'PromiseRejection') => {
+      if (++reportedErrors > 10) return;
+      // Only allowlisted, non-identifying dimensions. Never transmit messages, stacks or URLs.
+      void browserCommerceClient()
+        .call('storefront.errors.events', {
+          body: {
+            events: [
+              {
+                id: telemetryId(),
+                code,
+                release,
+                routeClass: rumRouteClass(window.location.pathname),
+                deviceClass: rumDeviceClass(window.innerWidth),
+              },
+            ],
+          },
+        })
+        .catch(() => undefined);
+    };
+    const onError = () => reportError('JsException');
+    const onRejection = () => reportError('PromiseRejection');
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
     const reportNavigation = () => {
       const navigation = performance.getEntriesByType('navigation')[0] as
         PerformanceNavigationTiming | undefined;
@@ -138,6 +162,8 @@ export function StorefrontRum({ release }: { release: string }) {
     window.addEventListener('online', online);
 
     return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
       window.removeEventListener('load', reportNavigation);
       document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('pagehide', pageHide);

@@ -6,6 +6,7 @@ import { writeTransaction } from './transaction.js';
 export const retentionKinds = [
   'analytics',
   'rum',
+  'errors',
   'customer_otp',
   'staff_challenge',
   'staff_preauth',
@@ -77,6 +78,7 @@ export function retentionCutoffs(
   return {
     analytics,
     rum: analytics,
+    errors: analytics,
     customer_otp: challenge,
     staff_challenge: challenge,
     staff_preauth: challenge,
@@ -102,6 +104,7 @@ export async function retentionPreview(
     await sql<{
       analytics: string;
       rum: string;
+      errors: string;
       customer_otp: string;
       staff_challenge: string;
       staff_preauth: string;
@@ -113,6 +116,7 @@ export async function retentionPreview(
       select
         (select count(*)::text from storefront_analytics_event where received_at < ${c.analytics}) analytics,
         (select count(*)::text from storefront_rum_sample where received_at < ${c.rum}) rum,
+        (select count(*)::text from operational_error_event where received_at < ${c.errors}) errors,
         (select count(*)::text from customer_otp_challenge where expires_at < ${c.customer_otp}) customer_otp,
         (select count(*)::text from identity_challenge where expires_at < ${c.staff_challenge}) staff_challenge,
         (select count(*)::text from identity_preauth p
@@ -151,12 +155,24 @@ export async function runRetentionSweep(
   const deleted = {} as Record<RetentionKind, number>;
   for (const kind of retentionKinds) {
     deleted[kind] = await writeTransaction(db, async (tx) => {
-      const result = (
-        await sql<{ deleted: number }>`
-          select retention_cleanup_batch(${kind},${c[kind]},${policy.batchSize})::int deleted
-        `.execute(tx)
-      ).rows[0];
-      const count = safeCount(result?.deleted);
+      const count =
+        kind === 'errors'
+          ? (
+              await sql<{ id: string }>`
+            with doomed as (
+              select id from operational_error_event where received_at < ${c.errors}
+              order by received_at,id limit ${policy.batchSize} for update skip locked
+            )
+            delete from operational_error_event t using doomed d where t.id=d.id returning t.id
+          `.execute(tx)
+            ).rows.length
+          : safeCount(
+              (
+                await sql<{ deleted: number }>`
+            select retention_cleanup_batch(${kind},${c[kind]},${policy.batchSize})::int deleted
+          `.execute(tx)
+              ).rows[0]?.deleted,
+            );
       await sql`
         insert into retention_cleanup_run(id,kind,cutoff,batch_size,deleted_count)
         values(${randomUUID()},${kind},${c[kind]},${policy.batchSize},${count})

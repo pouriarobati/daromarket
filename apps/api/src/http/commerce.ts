@@ -66,6 +66,7 @@ import * as shipping from '../modules/shipping/application.js';
 import { TapinClient } from '../modules/shipping/tapin.js';
 import * as search from '../modules/search/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
+import * as errorMonitoring from '../modules/analytics/error-monitoring.js';
 import { recordCustomerSignupAttribution } from '../modules/analytics/signup-attribution.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 import * as featureFlagExperiment from '../modules/feature-flags/experiment.js';
@@ -673,6 +674,16 @@ export function registerCommerce(
         return { body: await checkoutFunnelReporting.checkoutFunnel(tx, query) };
       case 'admin.reporting.rum':
         return { body: await analyticsRum.rumReport(tx, query) };
+      case 'admin.errors.report':
+        return { body: await errorMonitoring.errorReport(tx, query) };
+      case 'admin.errors.events':
+        return {
+          body: await errorMonitoring.recordBrowserErrors(
+            tx,
+            'admin',
+            input('ErrorMonitorBatch').events,
+          ),
+        };
       case 'admin.reporting.marketing':
         return { body: await reporting.marketing(tx) };
       case 'admin.staff.list':
@@ -1907,6 +1918,8 @@ export function registerCommerce(
             };
           } else if (path.startsWith('/api/v1/storefront/')) {
             await rateLimit(db, security.key, 'public.network', browserProof.network, 3000);
+            if (op === 'storefront.errors.events')
+              await rateLimit(db, security.key, 'public.errors', browserProof.network, 60);
             const cartToken = cart.tokenFromCookie(browserProof.cookie, security.publicOrigin);
             const wishlistToken = wishlist.tokenFromCookie(
               browserProof.cookie,
@@ -2559,7 +2572,11 @@ export function registerCommerce(
                 await search.recordSearchEvent(tx, event);
                 return { body: { accepted: true } };
               });
-            } else if (op === 'storefront.analytics.events' || op === 'storefront.rum.events') {
+            } else if (
+              op === 'storefront.analytics.events' ||
+              op === 'storefront.rum.events' ||
+              op === 'storefront.errors.events'
+            ) {
               result = await executeStorefrontTelemetry(
                 op,
                 request.body,

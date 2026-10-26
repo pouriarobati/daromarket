@@ -1079,5 +1079,17 @@ export const operationRoutes = {
   "storefront.checkout.refresh": {
     "method": "POST",
     "path": "/api/v1/storefront/checkout/{id}/refresh"
+  },
+  "storefront.errors.events": {
+    "method": "POST",
+    "path": "/api/v1/storefront/errors/events"
+  },
+  "admin.errors.events": {
+    "method": "POST",
+    "path": "/api/v1/admin/errors/events"
+  },
+  "admin.errors.report": {
+    "method": "GET",
+    "path": "/api/v1/admin/errors/report"
   }
 } as const;

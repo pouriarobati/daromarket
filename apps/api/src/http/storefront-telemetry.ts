@@ -5,9 +5,11 @@ import { writeTransaction, type Database } from '../foundation/transaction.js';
 import type { BrowserProof } from '../modules/identity/application.js';
 import * as analytics from '../modules/analytics/application.js';
 import * as analyticsRum from '../modules/analytics/rum.js';
+import * as errorMonitoring from '../modules/analytics/error-monitoring.js';
 import * as featureFlags from '../modules/feature-flags/application.js';
 
-type StorefrontTelemetryOperation = 'storefront.analytics.events' | 'storefront.rum.events';
+type StorefrontTelemetryOperation =
+  'storefront.analytics.events' | 'storefront.rum.events' | 'storefront.errors.events';
 
 export async function executeStorefrontTelemetry(
   op: StorefrontTelemetryOperation,
@@ -32,6 +34,16 @@ export async function executeStorefrontTelemetry(
     };
     return writeTransaction(db, async (tx) => ({
       body: await analytics.recordStorefrontEvents(tx, trustedEvents),
+    }));
+  }
+
+  if (op === 'storefront.errors.events') {
+    return writeTransaction(db, async (tx) => ({
+      body: await errorMonitoring.recordBrowserErrors(
+        tx,
+        'storefront',
+        (body as Schemas['ErrorMonitorBatch']).events,
+      ),
     }));
   }
 

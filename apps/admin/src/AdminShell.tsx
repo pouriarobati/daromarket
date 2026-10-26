@@ -194,6 +194,7 @@ const quickRoutes: QuickRoute[] = [
   },
   { to: '/seo', label: 'SEO Control Center', capabilities: ['seo.read'] },
   { to: '/operations/audit', label: 'Admin Audit Log', capabilities: ['audit.read'] },
+  { to: '/operations/errors', label: 'مرکز پایش خطاها', capabilities: ['audit.read'] },
   { to: '/operations/jobs', label: 'Job Operations', capabilities: ['operations.jobs.read'] },
   { to: '/access', label: 'کاربران و نقش‌ها', capabilities: ['staff.read'] },
   {
@@ -562,9 +563,14 @@ export function AdminShell({ children, capabilities, onLogout, failure }: ShellP
               />
             )}
             {can('audit.read') && (
-              <MenuLink
-                item={{ to: '/operations/audit', label: 'Admin Audit Log', icon: 'analytics' }}
-              />
+              <>
+                <MenuLink
+                  item={{ to: '/operations/errors', label: 'مرکز پایش خطاها', icon: 'analytics' }}
+                />
+                <MenuLink
+                  item={{ to: '/operations/audit', label: 'Admin Audit Log', icon: 'analytics' }}
+                />
+              </>
             )}
             <MenuLink
               item={{ to: '/notifications', label: 'Admin Notification Center', icon: 'settings' }}

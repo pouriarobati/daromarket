@@ -25,6 +25,8 @@ import { registerDigipayRoutes } from '../modules/payment/digipay-routes.js';
 import { commerceStage } from './commerce-observation.js';
 import { parseStrictJson } from './json.js';
 import { createDatabase } from '../foundation/database.js';
+import { writeTransaction } from '../foundation/transaction.js';
+import { recordApiFailure } from '../modules/analytics/error-monitoring.js';
 import { createLogger, type LogEvent, type Logger } from '../foundation/logging.js';
 import { createProblem, errorCodeForStatus, TechnicalError } from '../foundation/problem.js';
 import { validateHealthQuery, validateHealthResponse } from '../foundation/validation.js';
@@ -284,6 +286,7 @@ export async function createHttpApp(
     }
     done();
   });
+  let errorWritesInFlight = 0;
   instance.addHook('onResponse', (request, reply, done) => {
     const state = contexts.get(request);
     if (!state) {
@@ -300,6 +303,34 @@ export async function createHttpApp(
     telemetry.duration.record(durationMs, attributes);
     const stage = commerceStage(state.route, request.method);
     if (stage) telemetry.commerceOutcomes.add(1, { stage, statusClass: attributes.statusClass });
+    // Best-effort, bounded and non-blocking. Never persist URLs, bodies, cookies or provider payloads.
+    const relevantFailure =
+      reply.statusCode >= 500 ||
+      (reply.statusCode >= 400 &&
+        ['cart', 'checkout', 'payment', 'shipping'].includes(stage ?? ''));
+    if (
+      database &&
+      relevantFailure &&
+      !state.route.includes('/errors/') &&
+      errorWritesInFlight < 16
+    ) {
+      errorWritesInFlight++;
+      void writeTransaction(database.db, (tx) =>
+        recordApiFailure(tx, {
+          requestId: request.id,
+          traceId: state.span.spanContext().traceId,
+          routeClass: stage ?? 'other',
+          release: config.release,
+          httpStatus: reply.statusCode,
+        }),
+      )
+        .catch(() =>
+          logger('warn', 'DependencyUnavailable', { code: 'ErrorMonitoringWriteFailed' }),
+        )
+        .finally(() => {
+          errorWritesInFlight--;
+        });
+    }
     state.span.setAttribute('http.response.status_code', reply.statusCode);
     logger(
       reply.statusCode >= 500 ? 'error' : 'info',
