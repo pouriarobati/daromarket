@@ -20,6 +20,8 @@
     "test:discovery": "node scripts/foundation/test-discovery.mjs",
     "test:integration": "node scripts/foundation/run.mjs test:integration",
     "performance:discovery": "node scripts/foundation/run.mjs performance:discovery",
+    "performance:http-local": "node scripts/foundation/local-reliability.mjs load",
+    "monitor:local": "node scripts/foundation/local-reliability.mjs monitor",
     "performance:rum-gate": "node scripts/foundation/run.mjs performance:rum-gate",
     "retention:preview": "node scripts/foundation/run.mjs retention:preview",
     "retention:cleanup": "node scripts/foundation/run.mjs retention:cleanup",
