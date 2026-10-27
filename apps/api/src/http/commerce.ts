@@ -1138,25 +1138,22 @@ export function registerCommerce(
           const media = await mediaViews(tx, assetIds, security.mediaOrigin);
           return {
             body: {
-              items: items.map((item) => ({
-                ...item,
-                media: item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
-              })),
+              items: items.map((item) =>
+                merchandising.bannerListItem(
+                  item,
+                  item.mediaAssetId ? (media.get(item.mediaAssetId) ?? null) : null,
+                ),
+              ),
               pageInfo,
             },
           };
         }
-        const items = await Promise.all(ids.map((row) => merchandising.getLanding(tx, row.id)));
         return {
           body: {
-            items: items.map((item) => ({
-              id: item.id,
-              adminName: item.adminName,
-              displayName: item.displayName,
-              status: item.status,
-              updatedAt: item.updatedAt,
-              itemCount: item.items.length,
-            })),
+            items: await merchandising.landingListItems(
+              tx,
+              ids.map((row) => row.id),
+            ),
             pageInfo,
           },
         };

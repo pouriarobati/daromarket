@@ -1016,6 +1016,29 @@ function bannerAdmin(row: BannerRow): Schemas['MerchandisingBannerAdmin'] {
   };
 }
 
+export function bannerListItem(
+  banner: Schemas['MerchandisingBannerAdmin'],
+  media: Schemas['MediaView'] | null,
+): Schemas['MerchandisingBannerListItem'] {
+  return {
+    id: banner.id,
+    version: banner.version,
+    adminName: banner.adminName,
+    title: banner.title,
+    mediaAssetId: banner.mediaAssetId,
+    altText: banner.altText,
+    targetMode: banner.targetMode,
+    targetPath: banner.targetPath,
+    dynamicTargetType: banner.dynamicTargetType,
+    dynamicTargetId: banner.dynamicTargetId,
+    ratio: banner.ratio,
+    status: banner.status,
+    createdAt: banner.createdAt,
+    updatedAt: banner.updatedAt,
+    media,
+  };
+}
+
 export async function getBanner(
   tx: TransactionContext,
   id: string,
@@ -1639,6 +1662,47 @@ export async function getLandings(
       },
     ]),
   );
+}
+
+export async function landingListItems(
+  tx: TransactionContext,
+  ids: readonly string[],
+): Promise<Schemas['MerchandisingLandingListItem'][]> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return [];
+  const rows = (
+    await sql<{
+      id: string;
+      version: string;
+      admin_name: string;
+      subtitle: string | null;
+      media_asset_id: string | null;
+      status: ContentStatus;
+      created_at: Date;
+      updated_at: Date;
+      display_name: string | null;
+      item_count: number;
+    }>`select l.id,l.version::text,l.admin_name,l.subtitle,l.media_asset_id,l.status,
+      l.created_at,l.updated_at,l.display_name,
+      (select count(*)::integer from merchandising_landing_item i where i.landing_id=l.id) item_count
+      from merchandising_landing l where l.id in (${sql.join(unique)})`.execute(tx)
+  ).rows;
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.map((id) => {
+    const row = requiredRow(byId.get(id));
+    return {
+      id: row.id,
+      version: row.version,
+      adminName: row.admin_name,
+      subtitle: row.subtitle,
+      mediaAssetId: row.media_asset_id,
+      status: row.status,
+      createdAt: row.created_at.toISOString(),
+      updatedAt: row.updated_at.toISOString(),
+      displayName: row.display_name,
+      itemCount: row.item_count,
+    };
+  });
 }
 
 export async function createLanding(
