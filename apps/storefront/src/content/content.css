@@ -304,7 +304,9 @@
     padding-block-end: 0.5rem;
   }
   .home-readings__grid .reading-card {
-    flex: 0 0 82%;
+    /* Each snap position shows one complete article; no clipped neighbor cards. */
+    flex: 0 0 100%;
+    min-inline-size: 0;
     scroll-snap-align: start;
   }
   .reading-card__meta {

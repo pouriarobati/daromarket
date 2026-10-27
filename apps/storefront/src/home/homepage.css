@@ -1212,3 +1212,88 @@
     flex: 0 0 30vw !important;
   }
 }
+
+/*
+ * Homepage rail geometry: snap to complete cards, not cropped next-card previews.
+ * Keep the separately approved mega-banner slide peek untouched.
+ */
+.home-landings--circle_rail .home-landing-grid > li {
+  flex: 0 0 calc((100% - 7 * var(--space-3)) / 8);
+}
+
+.home-landings--circle_rail .home-landing-card picture {
+  inline-size: min(6.6rem, 100%);
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.home-products__grid > li,
+.home-products__grid > .home-products__lead {
+  flex: 0 0 calc((100% - 4 * 0.85rem) / 5);
+}
+
+.home__brand-grid > li,
+.home-navigation--circle_rail .home__category-grid > li {
+  flex: 0 0 calc((100% - 7 * 0.65rem) / 8);
+}
+
+@media (max-width: 79.99rem) {
+  .home-landings--circle_rail .home-landing-grid > li {
+    flex-basis: calc((100% - 5 * var(--space-3)) / 6);
+  }
+  .home-products__grid > li,
+  .home-products__grid > .home-products__lead {
+    flex-basis: calc((100% - 3 * 0.85rem) / 4);
+  }
+  .home__brand-grid > li,
+  .home-navigation--circle_rail .home__category-grid > li {
+    flex-basis: calc((100% - 5 * 0.65rem) / 6);
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .home-landings--circle_rail .home-landing-grid > li {
+    flex-basis: calc((100% - 4 * var(--space-3)) / 5);
+  }
+  .home-products__grid > li,
+  .home-products__grid > .home-products__lead {
+    flex-basis: calc((100% - 2 * 0.85rem) / 3);
+  }
+  .home__brand-grid > li,
+  .home-navigation--circle_rail .home__category-grid > li {
+    flex-basis: calc((100% - 4 * 0.65rem) / 5);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .home-landings--circle_rail .home-landing-grid > li {
+    flex-basis: calc((100% - 2 * var(--space-3)) / 3);
+  }
+  .home-products__grid > li,
+  .home-products__grid > .home-products__lead {
+    flex: 0 0 calc((100% - 0.5rem) / 2) !important;
+    max-inline-size: none;
+  }
+  .home__brand-grid > li,
+  .home-navigation--circle_rail .home__category-grid > li {
+    flex-basis: calc((100% - 2 * 0.65rem) / 3);
+  }
+  .home__category-grid > li {
+    flex-basis: calc((100% - 0.5rem) / 2);
+  }
+
+  /* Put gutters outside the scrolling viewport so neighbors cannot bleed into them. */
+  .home-products {
+    padding-inline: var(--layout-gutter);
+  }
+  .home-products .home-section__heading {
+    margin-inline: 0;
+  }
+  .home-products__grid,
+  .home__brand-grid,
+  .home-navigation--circle_rail .home__category-grid {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}

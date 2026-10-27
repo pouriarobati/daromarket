@@ -291,3 +291,26 @@ await test('landing items are uncolored by default and honor only configured bac
     /class="home-landing-card home-landing-card--custom-background" style="background:linear-gradient\(90deg, #eeeeee, #dddddd\)"/,
   );
 });
+
+await test('homepage horizontal rails snap to full cards at desktop and mobile widths', () => {
+  const styles = readFileSync('src/home/homepage.css', 'utf8');
+  const contentStyles = readFileSync('src/content/content.css', 'utf8');
+
+  assert.match(styles, /Homepage rail geometry: snap to complete cards/);
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex: 0 0 calc\(\(100% - 7 \* var\(--space-3\)\) \/ 8\);/,
+  );
+  assert.match(
+    styles,
+    /@media \(max-width: 39\.99rem\)\s*\{[\s\S]*?\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex-basis: calc\(\(100% - 2 \* var\(--space-3\)\) \/ 3\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid,\s*\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+  );
+  assert.match(
+    contentStyles,
+    /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 100%;\s*min-inline-size: 0;/,
+  );
+});
