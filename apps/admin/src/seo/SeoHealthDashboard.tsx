@@ -12,8 +12,8 @@ type RouteKind = HealthItem['kind'];
 const issueOptions: Array<{ value: 'all' | Issue; label: string }> = [
   { value: 'all', label: 'همه مشکلات' },
   { value: 'missing_metadata', label: 'SEO Metadata وجود ندارد' },
-  { value: 'missing_title', label: 'Title خالی است' },
-  { value: 'missing_description', label: 'Description خالی است' },
+  { value: 'missing_title', label: 'عنوان SEO اختصاصی ثبت نشده (Fallback)' },
+  { value: 'missing_description', label: 'توضیح SEO اختصاصی ثبت نشده (Fallback)' },
   { value: 'indexability_visibility_mismatch', label: 'Indexability با وضعیت Owner ناسازگار است' },
   { value: 'orphan_owner_route', label: 'Route فعال بدون Owner فعال' },
   { value: 'redirect_chain', label: 'Redirect chain' },
@@ -99,10 +99,10 @@ export function SeoHealthDashboard({
   const cards = summary
     ? [
         ['Routeهای بررسی‌شده', summary.totalRoutes],
-        ['دارای مشکل', summary.routesWithIssues],
-        ['Metadata مفقود', summary.missingMetadata],
-        ['Title مفقود', summary.missingTitle],
-        ['Description مفقود', summary.missingDescription],
+        ['نیازمند بررسی فنی یا محتوایی', summary.routesWithIssues],
+        ['رکورد SEO مفقود', summary.missingMetadata],
+        ['عنوان SEO اختصاصی ندارد', summary.missingTitle],
+        ['توضیح SEO اختصاصی ندارد', summary.missingDescription],
         ['Indexability mismatch', summary.indexabilityMismatches],
         ['Owner route ناسالم', summary.orphanOwnerRoutes],
         ['Redirect chain', summary.redirectChains],
@@ -119,7 +119,9 @@ export function SeoHealthDashboard({
           <h2 id="seo-health-title">SEO Health Dashboard</h2>
           <p className="muted">
             تشخیص فقط‌خواندنی روی Route، Metadata، Indexability، Redirect و Sitemap؛ بدون metric
-            ساختگی از Ranking یا Traffic.
+            ساختگی از Ranking یا Traffic. خالی بودن عنوان یا توضیح SEO اختصاصی لزوماً به معنی خالی
+            بودن تگ‌های صفحه نیست: Storefront از نام و توضیح محصول به‌عنوان جایگزین استفاده می‌کند.
+            این موارد نیازمند بررسی کیفیت محتوا هستند، نه لزوماً خطای فنیِ نبود متاتگ.
           </p>
         </div>
       </div>

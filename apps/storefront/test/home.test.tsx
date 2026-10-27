@@ -313,8 +313,16 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   const styles = readFileSync('src/home/homepage.css', 'utf8');
   const contentStyles = readFileSync('src/content/content.css', 'utf8');
 
-  assert.match(styles, /Merchandising rails are free-scroll: a partial next card/);
-  assert.doesNotMatch(styles, /scroll-snap-type:\s*(?:inline|x) mandatory;/);
+  assert.match(styles, /Merchandising card rails are free-scroll: a partial next card/);
+  assert.match(
+    styles,
+    /\.home-banners--mega_banner \.home-banners__single\s*\{[^}]*scroll-snap-type: x mandatory;[^}]*scroll-behavior: smooth;/,
+  );
+  assert.match(
+    styles,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport > \.home-banner\s*\{[^}]*scroll-snap-align: center;/,
+  );
+  assert.doesNotMatch(styles, /\.home-products__grid\s*\{[^}]*scroll-snap-type: x mandatory;/);
   assert.match(
     styles,
     /\.home-products__grid,\s*\.home-landings--circle_rail \.home-landing-grid,\s*\.home__brand-grid,\s*\.home__category-grid\s*\{\s*scroll-snap-type: none;\s*scroll-behavior: auto;/,
@@ -330,6 +338,14 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   assert.match(
     styles,
     /\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex-basis: calc\(\(100% - 3 \* var\(--space-3\)\) \/ 3\.5\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail\s*\{\s*inline-size: 100vw;\s*margin-inline: calc\(50% - 50vw\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail \.home-landing-grid\s*\{\s*padding-inline: var\(--layout-gutter\);\s*scroll-padding-inline: var\(--layout-gutter\);/,
   );
   assert.match(
     styles,

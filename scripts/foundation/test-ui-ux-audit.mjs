@@ -111,6 +111,45 @@ const collectionProducts = Array.from({ length: 72 }, (_, index) => ({
   ...homeProducts[index % homeProducts.length],
   id: '00000000-0000-4000-8000-' + String(1000 + index).padStart(12, '0'),
 }));
+const bannerArtwork =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320"><rect width="960" height="320" fill="#ddeeea"/></svg>',
+  );
+const homeBanners = Array.from({ length: 2 }, (_, index) => ({
+  id: `ui-banner-${index}`,
+  title: `بنر آزمون ${index + 1}`,
+  ratio: '3:1',
+  targetPath: null,
+  media: {
+    assetId: `ui-banner-media-${index}`,
+    manifestVersion: '1',
+    alt: `بنر آزمون ${index + 1}`,
+    derivatives: [
+      {
+        profile: 'home-wide-960',
+        width: 960,
+        height: 320,
+        mimeType: 'image/svg+xml',
+        url: bannerArtwork,
+      },
+    ],
+  },
+}));
+const homeLandings = Array.from({ length: 8 }, (_, index) => ({
+  id: `ui-landing-${index}`,
+  title: `لندینگ ${index + 1}`,
+  subtitle: null,
+  targetPath: collectionPath,
+  media: null,
+  background: {
+    backgroundType: 'none',
+    backgroundColor: null,
+    gradientFrom: null,
+    gradientTo: null,
+    gradientAngle: 135,
+  },
+}));
 const api = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = url.pathname.replace(/\/$/, '');
@@ -138,6 +177,27 @@ const api = createServer(async (req, res) => {
           products: homeProducts,
           banners: [],
           landings: [],
+          brands: [],
+          categories: [],
+          articles: [],
+        },
+        {
+          sectionType: 'mega_banner',
+          title: 'اسلایدر بنر آزمون',
+          products: [],
+          banners: homeBanners,
+          landings: [],
+          brands: [],
+          categories: [],
+          articles: [],
+        },
+        {
+          sectionType: 'landing_row',
+          title: 'لندینگ‌های آزمون',
+          displayStyle: 'circle_rail',
+          products: [],
+          banners: [],
+          landings: homeLandings,
           brands: [],
           categories: [],
           articles: [],
@@ -648,6 +708,40 @@ try {
       await railElement.evaluate((element) => {
         element.scrollLeft = 0;
       });
+      const hero = page.locator('.home-hero-carousel__viewport');
+      assert.equal(
+        await hero.evaluate((element) => getComputedStyle(element).scrollSnapType),
+        'x mandatory',
+        'only the multi-slide hero must snap between banners',
+      );
+      await page.locator('.home-hero-carousel__dot').nth(1).click();
+      await expect
+        .poll(async () =>
+          hero.evaluate((element) => {
+            const viewport = element.getBoundingClientRect();
+            const slide = element.children[1].getBoundingClientRect();
+            return Math.abs(slide.left + slide.width / 2 - (viewport.left + viewport.width / 2));
+          }),
+        )
+        .toBeLessThan(3);
+      const landingRail = page.locator('.home-landings--circle_rail .home-landing-grid').first();
+      assert.equal(
+        await landingRail.evaluate((element) => getComputedStyle(element).scrollSnapType),
+        'none',
+      );
+      const landingBefore = await landingRail.locator('li').first().boundingBox();
+      assert.ok(
+        landingBefore.x + landingBefore.width <= width - 12,
+        'circular landing has an initial leading gutter',
+      );
+      await landingRail.evaluate((element) => {
+        element.scrollTo({ left: -75, behavior: 'instant' });
+      });
+      const landingAfter = await landingRail.locator('li').first().boundingBox();
+      assert.ok(
+        landingAfter.x > landingBefore.x + 40,
+        'landing gutter moves away with content instead of clipping every card',
+      );
       const basket = await page.locator('.shell-mobile-basket').boundingBox();
       const nav = await page.locator('.shell-mobile-nav').boundingBox();
       assert.ok(basket.y + basket.height <= nav.y + 1);
