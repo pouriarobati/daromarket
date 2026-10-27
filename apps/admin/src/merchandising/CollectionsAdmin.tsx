@@ -15,6 +15,7 @@ import {
   uploadReadyMedia,
 } from './AdminUi.js';
 import { ReorderList } from './ReorderList.js';
+import { expandEditorAnchor } from '../forms/expandEditorDetails.js';
 import { DeleteResourceButton } from './DeleteResourceButton.js';
 import { SectionBackgroundPicker, type SectionBackground } from './SectionBackgroundPicker.js';
 
@@ -218,8 +219,10 @@ export function CollectionsAdmin({
               await navigate('/merchandising/collections/' + created.id);
             }}
           >
-            <section className="editor-section">
-              <h2>اطلاعات کالکشن</h2>
+            <details className="editor-section editor-section--collapsible" open>
+              <summary className="editor-section__heading">
+                <h2>اطلاعات کالکشن</h2>
+              </summary>
               <div className="form-grid">
                 <AdminInput name="adminName" label="نام کالکشن در پنل ادمین" />
                 <AdminInput
@@ -253,7 +256,7 @@ export function CollectionsAdmin({
                   type="number"
                 />
               </div>
-            </section>
+            </details>
 
             <SectionBackgroundPicker
               value={background}
@@ -262,18 +265,23 @@ export function CollectionsAdmin({
               previewLabel="Product Collection"
             />
             {canUpload && (
-              <section className="editor-section">
-                <h2>تصویر کالکشن</h2>
+              <details className="editor-section editor-section--collapsible">
+                <summary className="editor-section__heading">
+                  <h2>تصویر کالکشن</h2>
+                </summary>
                 <AdminFileInput
                   name="leadImage"
                   label="تصویر ابتدای پروداکت کالکشن (اختیاری)"
                   accept="image/png,image/jpeg,image/webp"
                 />
-              </section>
+              </details>
             )}
 
-            <section className="editor-section collection-source-editor">
-              <div className="editor-section__heading">
+            <details
+              className="editor-section editor-section--collapsible collection-source-editor"
+              open
+            >
+              <summary className="editor-section__heading">
                 <div>
                   <h2>انتخاب محصولات کالکشن</h2>
                   <p>
@@ -302,7 +310,7 @@ export function CollectionsAdmin({
                   <span>{collectionIds.length} کالکشن</span>
                   <span>{searchQueries.length} عبارت جستجو</span>
                 </div>
-              </div>
+              </summary>
 
               <div
                 className="collection-source-tabs"
@@ -653,7 +661,7 @@ export function CollectionsAdmin({
                 اگر هیچ محصول، برند، کتگوری، ساب‌کتگوری، کالکشن یا عبارت جستجویی انتخاب نشود، همه
                 محصولات منتشرشده داخل کالکشن قرار می‌گیرند.
               </div>
-            </section>
+            </details>
           </AdminForm>
         )}
       </>
@@ -786,12 +794,14 @@ export function CollectionsAdmin({
       {error && <p role="alert">{error}</p>}
 
       <nav className="section-nav" aria-label="بخش‌های کالکشن">
-        <a href="#collection-general">تنظیمات اصلی</a>
-        <a href="#collection-sources">انتخاب محصولات</a>
+        <a href="#collection-general" onClick={() => expandEditorAnchor('collection-general')}>
+          تنظیمات اصلی
+        </a>
+        <a href="#collection-sources" onClick={() => expandEditorAnchor('collection-sources')}>
+          انتخاب محصولات
+        </a>
         <a href="#collection-lifecycle">وضعیت و انتشار</a>
       </nav>
-
-      <span id="collection-general" className="section-anchor" />
       {canEdit && collection.status !== 'archived' && (
         <AdminForm
           key={'collection-' + collection.id}
@@ -828,73 +838,91 @@ export function CollectionsAdmin({
             setSearchQueries(updated.searchQueries);
           }}
         >
-          <div className="form-grid">
-            <AdminInput
-              name="adminName"
-              label="نام در پنل ادمین"
-              defaultValue={collection.adminName}
-            />
-            <AdminInput
-              name="displayName"
-              label="نام نمایشی (اختیاری)"
-              defaultValue={collection.displayName ?? ''}
-              required={false}
-            />
-            <label>
-              ترتیب نمایش
-              <select name="sortMode" defaultValue={collection.sortMode}>
-                <option value="manual">ترتیب دستی</option>
-                <option value="newest">جدیدترین</option>
-                <option value="price_asc">قیمت صعودی</option>
-                <option value="price_desc">قیمت نزولی</option>
-                <option value="discount_desc">بیشترین درصد تخفیف</option>
-                <option value="discount_asc">کمترین درصد تخفیف (شامل صفر)</option>
-                <option value="best_selling">پرفروش‌ترین در ۳۰ روز</option>
-                <option value="name_asc">نام محصول</option>
-              </select>
-            </label>
-            <AdminInput
-              name="minDiscount"
-              label="حداقل درصد تخفیف"
-              type="number"
-              min={0}
-              max={100}
-              defaultValue={collection.minDiscountPercent ?? ''}
-              required={false}
-            />
-            <AdminInput
-              name="maxDiscount"
-              label="حداکثر درصد تخفیف"
-              type="number"
-              min={0}
-              max={100}
-              defaultValue={collection.maxDiscountPercent ?? ''}
-              required={false}
-            />
-          </div>
-          <SectionBackgroundPicker
-            value={background}
-            onChange={setBackground}
-            title="پس‌زمینه کالکشن"
-            previewLabel="Product Collection"
-          />
-          {canUpload && (
-            <section className="editor-section">
-              <h2>تصویر کالکشن</h2>
-              <AdminFileInput
-                key={'lead-image-' + collection.version}
-                name="leadImage"
-                label="تصویر ابتدای پروداکت کالکشن (اختیاری)"
-                accept="image/png,image/jpeg,image/webp"
+          <details
+            id="collection-general"
+            className="editor-section editor-section--collapsible"
+            open
+          >
+            <summary className="editor-section__heading">
+              <div>
+                <h2>تنظیمات اصلی کالکشن</h2>
+                <p>نام، ترتیب نمایش، تخفیف و ظاهر کالکشن</p>
+              </div>
+            </summary>
+            <div className="form-grid">
+              <AdminInput
+                name="adminName"
+                label="نام در پنل ادمین"
+                defaultValue={collection.adminName}
               />
-            </section>
-          )}
-          <p className="info-banner">
-            محصولات ساب‌کتگوری‌های انتخاب‌شده طبق قانون کالکشن به‌صورت خودکار لحاظ می‌شوند.
-          </p>
+              <AdminInput
+                name="displayName"
+                label="نام نمایشی (اختیاری)"
+                defaultValue={collection.displayName ?? ''}
+                required={false}
+              />
+              <label>
+                ترتیب نمایش
+                <select name="sortMode" defaultValue={collection.sortMode}>
+                  <option value="manual">ترتیب دستی</option>
+                  <option value="newest">جدیدترین</option>
+                  <option value="price_asc">قیمت صعودی</option>
+                  <option value="price_desc">قیمت نزولی</option>
+                  <option value="discount_desc">بیشترین درصد تخفیف</option>
+                  <option value="discount_asc">کمترین درصد تخفیف (شامل صفر)</option>
+                  <option value="best_selling">پرفروش‌ترین در ۳۰ روز</option>
+                  <option value="name_asc">نام محصول</option>
+                </select>
+              </label>
+              <AdminInput
+                name="minDiscount"
+                label="حداقل درصد تخفیف"
+                type="number"
+                min={0}
+                max={100}
+                defaultValue={collection.minDiscountPercent ?? ''}
+                required={false}
+              />
+              <AdminInput
+                name="maxDiscount"
+                label="حداکثر درصد تخفیف"
+                type="number"
+                min={0}
+                max={100}
+                defaultValue={collection.maxDiscountPercent ?? ''}
+                required={false}
+              />
+            </div>
+            <SectionBackgroundPicker
+              value={background}
+              onChange={setBackground}
+              title="پس‌زمینه کالکشن"
+              previewLabel="Product Collection"
+            />
+            {canUpload && (
+              <details className="editor-section editor-section--collapsible">
+                <summary className="editor-section__heading">
+                  <h2>تصویر کالکشن</h2>
+                </summary>
+                <AdminFileInput
+                  key={'lead-image-' + collection.version}
+                  name="leadImage"
+                  label="تصویر ابتدای پروداکت کالکشن (اختیاری)"
+                  accept="image/png,image/jpeg,image/webp"
+                />
+              </details>
+            )}
+            <p className="info-banner">
+              محصولات ساب‌کتگوری‌های انتخاب‌شده طبق قانون کالکشن به‌صورت خودکار لحاظ می‌شوند.
+            </p>
+          </details>
 
-          <section id="collection-sources" className="panel-card collection-anchor-target">
-            <div className="panel-card__heading">
+          <details
+            id="collection-sources"
+            className="panel-card editor-section--collapsible collection-anchor-target"
+            open
+          >
+            <summary className="editor-section__heading">
               <div>
                 <h2>انتخاب محصولات</h2>
                 <p>
@@ -902,7 +930,7 @@ export function CollectionsAdmin({
                   می‌شود.
                 </p>
               </div>
-            </div>
+            </summary>
 
             {allProductsMode && (
               <div className="info-banner">حالت فعلی: همه محصولات Published کاندید هستند.</div>
@@ -1131,7 +1159,7 @@ export function CollectionsAdmin({
               کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت جستجو
               انتخاب شده.
             </p>
-          </section>
+          </details>
         </AdminForm>
       )}
 

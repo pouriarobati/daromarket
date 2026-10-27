@@ -61,8 +61,10 @@ export function SectionBackgroundPicker({
           ? `radial-gradient(circle, ${value.gradientFrom}, ${value.gradientTo})`
           : 'transparent';
   return (
-    <section className="editor-section">
-      <h2>{title}</h2>
+    <details className="editor-section editor-section--collapsible">
+      <summary className="editor-section__heading">
+        <h2>{title}</h2>
+      </summary>
       <div className="form-grid">
         <label>
           نوع پس‌زمینه
@@ -140,6 +142,6 @@ export function SectionBackgroundPicker({
           <span>{previewLabel}</span>
         </div>
       </div>
-    </section>
+    </details>
   );
 }

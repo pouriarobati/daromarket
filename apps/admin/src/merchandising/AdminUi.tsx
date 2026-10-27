@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { api } from '../api.js';
 import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
 import { AdminErrorNotice } from '../errors/AdminErrorNotice.js';
+import { expandEditorDetails } from '../forms/expandEditorDetails.js';
 import {
   adminErrorText,
   describeAdminError,
@@ -52,6 +53,7 @@ export function AdminForm({
     if (control instanceof HTMLElement) {
       control.setAttribute('aria-invalid', 'true');
       control.setAttribute('data-admin-error-field', 'true');
+      expandEditorDetails(control);
       control.focus();
     }
   }, [failure]);
@@ -83,6 +85,9 @@ export function AdminForm({
       ref={formRef}
       className={className}
       onSubmit={(event) => void submit(event)}
+      onInvalidCapture={(event) => {
+        if (event.target instanceof HTMLElement) expandEditorDetails(event.target);
+      }}
       aria-describedby={statusId}
       aria-busy={busy}
     >

@@ -317,8 +317,10 @@ export function BannerAdmin({
             );
           }}
         >
-          <section className="editor-section">
-            <h2>اطلاعات بنر</h2>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات بنر</h2>
+            </summary>
             <div className="form-grid">
               <AdminInput
                 name="adminName"
@@ -363,10 +365,12 @@ export function BannerAdmin({
                 )}
               </label>
             </div>
-          </section>
+          </details>
 
-          <section className="editor-section">
-            <h2>مقصد بنر</h2>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>مقصد بنر</h2>
+            </summary>
             <div className="form-grid">
               <label>
                 نوع مقصد
@@ -461,10 +465,12 @@ export function BannerAdmin({
                 </label>
               </div>
             )}
-          </section>
+          </details>
 
-          <section className="editor-section">
-            <h2>تصویر</h2>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>تصویر</h2>
+            </summary>
             {canUpload && (
               <AdminFileInput
                 name="image"
@@ -474,15 +480,20 @@ export function BannerAdmin({
                 onFile={(file) => setLocalPreviewUrl(file ? URL.createObjectURL(file) : null)}
               />
             )}
-          </section>
+          </details>
 
-          <section className="editor-section banner-editor-preview">
-            <div>
-              <h2>پیش‌نمایش بنر</h2>
-              <p className="muted">
-                پیش‌نمایش با نسبت تصویر انتخاب‌شده؛ فایل جدید قبل از آپلود نمایش داده می‌شود.
-              </p>
-            </div>
+          <details
+            className="editor-section editor-section--collapsible banner-editor-preview"
+            open
+          >
+            <summary className="editor-section__heading">
+              <div>
+                <h2>پیش‌نمایش بنر</h2>
+                <p className="muted">
+                  پیش‌نمایش با نسبت تصویر انتخاب‌شده؛ فایل جدید قبل از آپلود نمایش داده می‌شود.
+                </p>
+              </div>
+            </summary>
             <div
               className="banner-editor-preview__canvas"
               style={{ aspectRatio: ratio.replace(':', ' / '), maxWidth: previewMaxWidth(ratio) }}
@@ -502,7 +513,7 @@ export function BannerAdmin({
                 <b>{targetMode === 'link' ? 'لینک مستقیم' : dynamicTargetLabels[targetType]}</b>
               </span>
             </div>
-          </section>
+          </details>
         </AdminForm>
       )}
 
@@ -818,8 +829,10 @@ export function LandingAdmin({
             );
           }}
         >
-          <section className="editor-section">
-            <h2>اطلاعات Landing Section</h2>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات Landing Section</h2>
+            </summary>
             <div className="form-grid">
               <AdminInput
                 name="adminName"
@@ -833,9 +846,11 @@ export function LandingAdmin({
                 required={false}
               />
             </div>
-          </section>
-          <section className="editor-section">
-            <h2>شکل نمایش لندینگ سکشن</h2>
+          </details>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>شکل نمایش لندینگ سکشن</h2>
+            </summary>
             <label>
               الگوی نمایش آیتم‌ها
               <select
@@ -858,10 +873,16 @@ export function LandingAdmin({
                 این انتخاب در تمام جاهایی که از این لندینگ استفاده می‌شود اعمال خواهد شد.
               </small>
             </label>
-          </section>
+          </details>
           <SectionBackgroundPicker value={background} onChange={setBackground} />
-          <section className="editor-section">
-            <h2>{editingKey ? 'ویرایش آیتم' : 'افزودن آیتم'}</h2>
+          <details
+            id="landing-item-form"
+            className="editor-section editor-section--collapsible"
+            open
+          >
+            <summary className="editor-section__heading">
+              <h2>{editingKey ? 'ویرایش آیتم' : 'افزودن آیتم'}</h2>
+            </summary>
             <div className="form-grid">
               <label>
                 نوع آیتم
@@ -973,10 +994,14 @@ export function LandingAdmin({
                 </button>
               )}
             </div>
-          </section>
-          <section className="editor-section">
-            <h2>آیتم‌های Landing Section</h2>
-            <p>برای تغییر ترتیب، آیتم‌ها را Drag & Drop کنید.</p>
+          </details>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <div>
+                <h2>آیتم‌های Landing Section</h2>
+                <p>برای تغییر ترتیب، آیتم‌ها را Drag & Drop کنید.</p>
+              </div>
+            </summary>
             <div className="selection-list">
               {builder.map((x, index) => (
                 <div
@@ -1024,6 +1049,11 @@ export function LandingAdmin({
                         setItemTitle(x.title);
                         setItemFile(x.file);
                         setItemBackground(x.background);
+                        const editor = document.getElementById('landing-item-form');
+                        if (editor instanceof HTMLDetailsElement) {
+                          editor.open = true;
+                          editor.scrollIntoView({ block: 'start' });
+                        }
                       }}
                     >
                       ویرایش
@@ -1038,7 +1068,7 @@ export function LandingAdmin({
                 </div>
               ))}
             </div>
-          </section>
+          </details>
         </AdminForm>
       )}
       {current && (

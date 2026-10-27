@@ -1,6 +1,7 @@
 import { CategoryImageField, categoryImageChange } from './catalog/CategoryImageField.js';
 import { stockCountDelta } from './catalog/stock-count.js';
 import { ActionForm, Field, errorText } from './forms/ActionForm.js';
+import { expandEditorAnchor } from './forms/expandEditorDetails.js';
 export { ActionForm, Field } from './forms/ActionForm.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router';
@@ -632,8 +633,11 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               await navigate('/products/' + created.product.id);
             }}
           >
-            <section className="editor-section product-form-section">
-              <div className="editor-section__heading">
+            <details
+              className="editor-section editor-section--collapsible product-form-section"
+              open
+            >
+              <summary className="editor-section__heading">
                 <div>
                   <h2>اطلاعات اصلی</h2>
                   <p>
@@ -642,7 +646,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   </p>
                 </div>
                 <span className="product-form-step">۱</span>
-              </div>
+              </summary>
               <div className="form-grid">
                 <Field name="title" label="عنوان محصول" />
                 <label className="switch-control">
@@ -650,16 +654,19 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   <span>فعال در فروشگاه</span>
                 </label>
               </div>
-            </section>
+            </details>
 
-            <section className="editor-section product-form-section">
-              <div className="editor-section__heading">
+            <details
+              className="editor-section editor-section--collapsible product-form-section"
+              open
+            >
+              <summary className="editor-section__heading">
                 <div>
                   <h2>فروش و موجودی</h2>
                   <p>قیمت را به تومان وارد کنید.</p>
                 </div>
                 <span className="product-form-step">۲</span>
-              </div>
+              </summary>
               <div className="form-grid product-commerce-grid">
                 <label>
                   قیمت پایه (تومان)
@@ -724,7 +731,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   </small>
                 </label>
               </div>
-            </section>
+            </details>
 
             <details className="editor-section product-form-section product-form-optional">
               <summary>
@@ -764,8 +771,11 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
               </div>
             </details>
 
-            <section className="editor-section product-form-section">
-              <div className="editor-section__heading">
+            <details
+              className="editor-section editor-section--collapsible product-form-section"
+              open
+            >
+              <summary className="editor-section__heading">
                 <div>
                   <h2>نمایش در کوییک PDP</h2>
                   <p>
@@ -773,7 +783,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   </p>
                 </div>
                 <span className="product-form-step">۴</span>
-              </div>
+              </summary>
               <div className="form-grid quick-pdp-fields">
                 <section className="quick-pdp-editor-block form-grid__full">
                   <div className="quick-pdp-editor-block__heading">
@@ -818,7 +828,7 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   </label>
                 </section>
               </div>
-            </section>
+            </details>
 
             <ProductQuickViewPreview
               title={previewDraft.title ?? ''}
@@ -909,34 +919,44 @@ function CategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             await navigate('/catalog/categories');
           }}
         >
-          <CategoryImageField capabilities={caps} />
-          <div className="form-grid">
-            <Field name="name" label="نام کتگوری" />
-            <label>
-              اسلاگ کتگوری
-              <input
-                name="slug"
-                required
-                value={slugPreview}
-                onChange={(event) => setSlugPreview(event.target.value)}
-              />
-            </label>
-            <label>
-              سیاست کانال فروش
-              <select name="saleChannelPolicy" defaultValue="inherit">
-                <option value="inherit">ارث‌بری از پیش‌فرض فروشگاه</option>
-                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
-                <option value="in_store_only">فقط خرید حضوری</option>
-              </select>
-            </label>
-            <label className="form-grid__full">
-              توضیحات (اختیاری)
-              <textarea name="description" rows={4} maxLength={4000} />
-            </label>
-          </div>
-          <p className="muted" dir="ltr">
-            نشانی عمومی: /product-category/{slugPreview.trim() || '<slug>'}/
-          </p>
+          <details className="editor-section editor-section--collapsible">
+            <summary className="editor-section__heading">
+              <h2>تصویر کتگوری</h2>
+            </summary>
+            <CategoryImageField capabilities={caps} />
+          </details>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات و نشانی</h2>
+            </summary>
+            <div className="form-grid">
+              <Field name="name" label="نام کتگوری" />
+              <label>
+                اسلاگ کتگوری
+                <input
+                  name="slug"
+                  required
+                  value={slugPreview}
+                  onChange={(event) => setSlugPreview(event.target.value)}
+                />
+              </label>
+              <label>
+                سیاست کانال فروش
+                <select name="saleChannelPolicy" defaultValue="inherit">
+                  <option value="inherit">ارث‌بری از پیش‌فرض فروشگاه</option>
+                  <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                  <option value="in_store_only">فقط خرید حضوری</option>
+                </select>
+              </label>
+              <label className="form-grid__full">
+                توضیحات (اختیاری)
+                <textarea name="description" rows={4} maxLength={4000} />
+              </label>
+            </div>
+            <p className="muted" dir="ltr">
+              نشانی عمومی: /product-category/{slugPreview.trim() || '<slug>'}/
+            </p>
+          </details>
         </ActionForm>
       )}
     </>
@@ -999,52 +1019,62 @@ function SubcategoryCreate({ capabilities: caps }: { capabilities: string[] }) {
             await navigate('/catalog/categories');
           }}
         >
-          <CategoryImageField capabilities={caps} />
-          <div className="form-grid">
-            <Field name="name" label="نام ساب‌کتگوری" />
-            <label>
-              اسلاگ ساب‌کتگوری
-              <input
-                name="slug"
-                required
-                value={slugPreview}
-                onChange={(event) => setSlugPreview(event.target.value)}
-              />
-            </label>
-            <label>
-              کتگوری والد
-              <select
-                name="parentId"
-                required
-                value={parentId}
-                onChange={(event) => setParentId(event.target.value)}
-              >
-                <option value="">انتخاب کتگوری</option>
-                {roots.map((root) => (
-                  <option key={root.id} value={root.id}>
-                    {root.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              سیاست کانال فروش
-              <select name="saleChannelPolicy" defaultValue="inherit">
-                <option value="inherit">ارث‌بری از کتگوری والد</option>
-                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
-                <option value="in_store_only">فقط خرید حضوری</option>
-              </select>
-            </label>
-            <label className="form-grid__full">
-              توضیحات (اختیاری)
-              <textarea name="description" rows={4} maxLength={4000} />
-            </label>
-          </div>
-          <p className="muted" dir="ltr">
-            نشانی عمومی ساب‌کتگوری: /product-category/
-            {roots.find((root) => root.id === parentId)?.name ?? '<category>'}/
-            {slugPreview.trim() || '<subcategory>'}/
-          </p>
+          <details className="editor-section editor-section--collapsible">
+            <summary className="editor-section__heading">
+              <h2>تصویر کتگوری</h2>
+            </summary>
+            <CategoryImageField capabilities={caps} />
+          </details>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات و نشانی</h2>
+            </summary>
+            <div className="form-grid">
+              <Field name="name" label="نام ساب‌کتگوری" />
+              <label>
+                اسلاگ ساب‌کتگوری
+                <input
+                  name="slug"
+                  required
+                  value={slugPreview}
+                  onChange={(event) => setSlugPreview(event.target.value)}
+                />
+              </label>
+              <label>
+                کتگوری والد
+                <select
+                  name="parentId"
+                  required
+                  value={parentId}
+                  onChange={(event) => setParentId(event.target.value)}
+                >
+                  <option value="">انتخاب کتگوری</option>
+                  {roots.map((root) => (
+                    <option key={root.id} value={root.id}>
+                      {root.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                سیاست کانال فروش
+                <select name="saleChannelPolicy" defaultValue="inherit">
+                  <option value="inherit">ارث‌بری از کتگوری والد</option>
+                  <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                  <option value="in_store_only">فقط خرید حضوری</option>
+                </select>
+              </label>
+              <label className="form-grid__full">
+                توضیحات (اختیاری)
+                <textarea name="description" rows={4} maxLength={4000} />
+              </label>
+            </div>
+            <p className="muted" dir="ltr">
+              نشانی عمومی ساب‌کتگوری: /product-category/
+              {roots.find((root) => root.id === parentId)?.name ?? '<category>'}/
+              {slugPreview.trim() || '<subcategory>'}/
+            </p>
+          </details>
         </ActionForm>
       )}
     </>
@@ -1104,22 +1134,32 @@ function CategoryEditor({ id, capabilities: caps }: { id: string; capabilities: 
             )
           }
         >
-          <CategoryImageField capabilities={caps} mediaAssetId={value.mediaAssetId} />
-          <Field name="name" label="نام" defaultValue={value.name} />
-          <label>
-            سیاست کانال فروش
-            <select name="saleChannelPolicy" defaultValue={value.saleChannelPolicy}>
-              <option value="inherit">
-                {value.parentId ? 'ارث‌بری از کتگوری والد' : 'ارث‌بری از پیش‌فرض فروشگاه'}
-              </option>
-              <option value="online_and_in_store">فروش آنلاین + حضوری</option>
-              <option value="in_store_only">فقط خرید حضوری</option>
-            </select>
-          </label>
-          <label>
-            توضیحات
-            <textarea name="description" defaultValue={value.description ?? ''} />
-          </label>
+          <details className="editor-section editor-section--collapsible">
+            <summary className="editor-section__heading">
+              <h2>تصویر کتگوری</h2>
+            </summary>
+            <CategoryImageField capabilities={caps} mediaAssetId={value.mediaAssetId} />
+          </details>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات اصلی</h2>
+            </summary>
+            <Field name="name" label="نام" defaultValue={value.name} />
+            <label>
+              سیاست کانال فروش
+              <select name="saleChannelPolicy" defaultValue={value.saleChannelPolicy}>
+                <option value="inherit">
+                  {value.parentId ? 'ارث‌بری از کتگوری والد' : 'ارث‌بری از پیش‌فرض فروشگاه'}
+                </option>
+                <option value="online_and_in_store">فروش آنلاین + حضوری</option>
+                <option value="in_store_only">فقط خرید حضوری</option>
+              </select>
+            </label>
+            <label>
+              توضیحات
+              <textarea name="description" defaultValue={value.description ?? ''} />
+            </label>
+          </details>
         </ActionForm>
       )}
       {canManage && value.status === 'active' && (
@@ -1993,13 +2033,24 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
         </button>
       </div>
       <nav className="section-nav" aria-label="بخش‌های محصول">
-        <a href="#overview">اطلاعات اصلی</a>
-        <a href="#quick-pdp">کوییک PDP</a>
-        <a href="#skus">SKUها</a>
-        <a href="#media">تصاویر</a>
-        {can('seo.read') && <a href="#seo">SEO</a>}
+        <a href="#overview" onClick={() => expandEditorAnchor('overview')}>
+          اطلاعات اصلی
+        </a>
+        <a href="#quick-pdp" onClick={() => expandEditorAnchor('quick-pdp')}>
+          کوییک PDP
+        </a>
+        <a href="#skus" onClick={() => expandEditorAnchor('skus')}>
+          SKUها
+        </a>
+        <a href="#media" onClick={() => expandEditorAnchor('media')}>
+          تصاویر
+        </a>
+        {can('seo.read') && (
+          <a href="#seo" onClick={() => expandEditorAnchor('seo')}>
+            SEO
+          </a>
+        )}
       </nav>
-      <span id="overview" className="section-anchor" />
       {error && <p role="alert">{error}</p>}
       {can('catalog.product.update') && (
         <ActionForm
@@ -2022,8 +2073,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             await refresh();
           }}
         >
-          <section className="editor-section">
-            <div className="editor-section__heading">
+          <details id="overview" className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
               <div>
                 <h2>اطلاعات اصلی</h2>
                 <p>
@@ -2032,7 +2083,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                   ندارد.
                 </p>
               </div>
-            </div>
+            </summary>
             <div className="form-grid">
               <Field name="title" label="عنوان محصول" value={product.title} />
               <label className="switch-control">
@@ -2063,7 +2114,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 </small>
               </label>
             </div>
-          </section>
+          </details>
         </ActionForm>
       )}
       {can('catalog.product.update') && (
@@ -2082,8 +2133,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             await refresh();
           }}
         >
-          <section id="quick-pdp" className="editor-section">
-            <div className="editor-section__heading">
+          <details id="quick-pdp" className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
               <div>
                 <h2>نمایش در کوییک PDP</h2>
                 <p>
@@ -2091,7 +2142,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                   می‌شوند.
                 </p>
               </div>
-            </div>
+            </summary>
 
             <div className="form-grid quick-pdp-fields">
               <section className="quick-pdp-editor-block form-grid__full">
@@ -2133,7 +2184,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                 </label>
               </section>
             </div>
-          </section>
+          </details>
         </ActionForm>
       )}
       {can('catalog.product.update') && can('catalog.category.read') && (
@@ -2189,13 +2240,13 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           </ActionForm>
         </details>
       )}
-      <section id="skus" className="editor-section">
-        <div className="editor-section__heading">
+      <details id="skus" className="editor-section editor-section--collapsible" open>
+        <summary className="editor-section__heading">
           <div>
             <h2>فروش و موجودی</h2>
             <p>وضعیت SKU، قیمت، موجودی و تاریخچه‌های عملیاتی در این بخش مدیریت می‌شوند.</p>
           </div>
-        </div>
+        </summary>
         {skus.map((sku) => (
           <SkuEditor key={sku.id} sku={sku} caps={caps} refresh={refresh} />
         ))}
@@ -2214,7 +2265,7 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
             <Field name="code" label="کد یکتای SKU" />
           </ActionForm>
         )}
-      </section>
+      </details>
       <details id="media" className="editor-section product-editor-optional">
         <summary>
           <span>

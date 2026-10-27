@@ -53,6 +53,46 @@
 .product-editor-overview {
   max-width: none;
 }
+
+/* Native details keep form controls mounted and preserve their values while collapsed. */
+.editor-section--collapsible > summary.editor-section__heading {
+  align-items: center;
+  margin-bottom: 0;
+  list-style: none;
+  cursor: pointer;
+}
+.editor-section--collapsible > summary.editor-section__heading::-webkit-details-marker {
+  display: none;
+}
+.editor-section--collapsible > summary.editor-section__heading::after {
+  content: '⌄';
+  flex: none;
+  color: var(--admin-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+.editor-section--collapsible[open] > summary.editor-section__heading {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--admin-border-soft);
+}
+.editor-section--collapsible[open] > summary.editor-section__heading::after {
+  transform: rotate(180deg);
+}
+.editor-section--collapsible > summary.editor-section__heading:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.editor-section--collapsible[id] {
+  scroll-margin-top: 7rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-section--collapsible > summary.editor-section__heading::after {
+    transition: none;
+  }
+}
 .sku-editor-card {
   margin: 12px 0;
   padding: 18px;
@@ -357,6 +397,8 @@
 
 .presentation-selector {
   display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
   gap: 16px;
 }
 
@@ -573,11 +615,8 @@
 
 @media (min-width: 64rem) {
   .presentation-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
-  }
-  .presentation-selector__group--marketing_label {
-    grid-column: 1 / -1;
   }
   .presentation-selector__grid {
     grid-template-columns: minmax(0, 1fr);

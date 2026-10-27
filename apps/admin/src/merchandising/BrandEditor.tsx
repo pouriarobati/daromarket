@@ -168,27 +168,44 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
             }
           }}
         >
-          <div className="form-grid">
-            <AdminInput name="name" label="نام برند" defaultValue={brand?.name ?? ''} />
-            {canSeo && (
-              <label>
-                اسلاگ برند
-                <input
-                  name="slug"
-                  value={slugPreview}
-                  required={false}
-                  onChange={(event) => setSlugPreview(event.target.value)}
-                />
-                <small dir="ltr">نشانی عمومی: /brand/{slugPreview.trim() || '<slug>'}/</small>
-              </label>
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>اطلاعات و نشانی برند</h2>
+            </summary>
+            <div className="form-grid">
+              <AdminInput name="name" label="نام برند" defaultValue={brand?.name ?? ''} />
+              {canSeo && (
+                <label>
+                  اسلاگ برند
+                  <input
+                    name="slug"
+                    value={slugPreview}
+                    required={false}
+                    onChange={(event) => setSlugPreview(event.target.value)}
+                  />
+                  <small dir="ltr">نشانی عمومی: /brand/{slugPreview.trim() || '<slug>'}/</small>
+                </label>
+              )}
+            </div>
+            <label>
+              توضیحات صفحه برند
+              <textarea
+                name="description"
+                defaultValue={brand?.description ?? ''}
+                maxLength={4000}
+              />
+            </label>
+            {route && (
+              <p className="muted" dir="ltr">
+                {route.path}
+              </p>
             )}
-          </div>
-          <label>
-            توضیحات صفحه برند
-            <textarea name="description" defaultValue={brand?.description ?? ''} maxLength={4000} />
-          </label>
+          </details>
           {canUpload && (
-            <div>
+            <details className="editor-section editor-section--collapsible">
+              <summary className="editor-section__heading">
+                <h2>لوگوی برند</h2>
+              </summary>
               <AdminFileInput
                 name="logo"
                 label="لوگوی برند"
@@ -199,12 +216,7 @@ export function BrandEditor({ id, capabilities }: { id?: string; capabilities: s
                   ? 'لوگوی فعلی ثبت شده است؛ انتخاب فایل جدید آن را جایگزین می‌کند.'
                   : 'PNG، JPEG یا WebP تا ۱۰ مگابایت.'}
               </small>
-            </div>
-          )}
-          {route && (
-            <p className="muted" dir="ltr">
-              {route.path}
-            </p>
+            </details>
           )}
         </AdminForm>
       )}

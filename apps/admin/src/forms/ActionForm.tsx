@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { CommerceError } from '@daromarket/api-client';
 import { FeedbackNotice, type FeedbackTone } from '../FeedbackNotice.js';
 import { AdminErrorNotice } from '../errors/AdminErrorNotice.js';
+import { expandEditorDetails } from './expandEditorDetails.js';
 import {
   adminErrorText,
   describeAdminError,
@@ -31,6 +32,7 @@ export function ActionForm({
     if (control instanceof HTMLElement) {
       control.setAttribute('aria-invalid', 'true');
       control.setAttribute('data-admin-error-field', 'true');
+      expandEditorDetails(control);
       control.focus();
     }
   }, [failure]);
@@ -63,6 +65,9 @@ export function ActionForm({
       ref={formRef}
       className={className}
       onSubmit={(e) => void submit(e)}
+      onInvalidCapture={(event) => {
+        if (event.target instanceof HTMLElement) expandEditorDetails(event.target);
+      }}
       aria-label={label}
       aria-describedby={statusId}
       aria-busy={busy}
