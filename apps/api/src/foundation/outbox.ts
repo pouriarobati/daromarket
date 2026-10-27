@@ -165,7 +165,12 @@ export async function consumeDelivery(
           tx,
         );
         if (envelope.consumer_code === 'media.processor')
-          await renewMediaLease(tx, assetId, job.leaseToken);
+          await renewMediaLease(
+            tx,
+            assetId,
+            job.leaseToken,
+            String(envelope.payload['profileVersion']),
+          );
       })
         .catch(() => {})
         .finally(() => {
@@ -179,12 +184,17 @@ export async function consumeDelivery(
       if (
         envelope.event_type !== 'media.processing.requested.v1' ||
         typeof sourceVersion !== 'string' ||
-        !['product-image-v1', 'product-image-v2'].includes(
+        !['product-image-v1', 'product-image-v2', 'product-image-v3'].includes(
           String(envelope.payload['profileVersion']),
         )
       )
         throw new DomainError('ValidationError');
-      processed = await media.processImage(assetId, sourceVersion, job.leaseToken);
+      processed = await media.processImage(
+        assetId,
+        sourceVersion,
+        job.leaseToken,
+        String(envelope.payload['profileVersion']),
+      );
     } else if (envelope.consumer_code === 'media.cleanup') {
       if (
         envelope.event_type !== 'media.cleanup.requested.v1' ||

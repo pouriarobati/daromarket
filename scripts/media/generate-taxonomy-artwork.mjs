@@ -36,7 +36,7 @@ export const artwork = [
   ['مکمل های بانوان', 'Venus', 'womens-supplements'],
   ['مکمل های آقایان', 'Mars', 'mens-supplements'],
   ['مکمل های سالمندان', 'Accessibility', 'elderly-supplements'],
-  ['مکمل های کودکان', 'Baby', 'childrens-supplements'],
+  ['مکمل های کودکان', 'ToyBrick', 'childrens-supplements'],
   ['مکمل های رژیمی و غذایی', 'Scale', 'dietary-supplements'],
   ['محصولات جنسی', 'HeartHandshake', 'sexual-health'],
   ['مراقبت از پوست و مو', 'Sparkles', 'skin-hair-care'],
@@ -53,9 +53,12 @@ export const artwork = [
 ];
 
 const accents = [
-  ['#E4F4EB', '#126D50'], ['#E4F6F5', '#16766E'],
-  ['#F2E9F5', '#83548E'], ['#FBECE9', '#AF6555'],
-  ['#E8EFFA', '#4C6C99'], ['#EFF1FC', '#5E649B'],
+  ['#E4F4EB', '#126D50'],
+  ['#E4F6F5', '#16766E'],
+  ['#F2E9F5', '#83548E'],
+  ['#FBECE9', '#AF6555'],
+  ['#E8EFFA', '#4C6C99'],
+  ['#EFF1FC', '#5E649B'],
 ];
 const options = process.argv.slice(2);
 const outIndex = options.indexOf('--out');
@@ -68,7 +71,8 @@ await fs.mkdir(out, { recursive: true });
 const manifest = [];
 for (const [index, [name, iconName, slug]] of artwork.entries()) {
   const Icon = lucide[iconName];
-  if (typeof Icon !== 'object' && typeof Icon !== 'function') throw new Error('Missing Lucide icon: ' + iconName);
+  if (typeof Icon !== 'object' && typeof Icon !== 'function')
+    throw new Error('Missing Lucide icon: ' + iconName);
   const inner = renderToStaticMarkup(React.createElement(Icon))
     .replace(/^.*?<svg[^>]*>/s, '')
     .replace(/<\/svg>.*$/s, '');
@@ -81,7 +85,9 @@ for (const [index, [name, iconName, slug]] of artwork.entries()) {
     <g transform="translate(118 123) scale(11.5)" stroke="${stroke}" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>
   </svg>`;
   const filename = slug + '.webp';
-  await sharp(Buffer.from(svg)).webp({ lossless: true, effort: 6 }).toFile(path.join(out, filename));
+  await sharp(Buffer.from(svg))
+    .webp({ lossless: true, effort: 6 })
+    .toFile(path.join(out, filename));
   manifest.push({ name, iconName, slug, filename, contentType: 'image/webp' });
 }
 await fs.writeFile(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

@@ -7,6 +7,7 @@ import {
   HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import sharp from 'sharp';
+import { renderSquareDerivative } from './image-derivatives.js';
 import type { BackendConfig } from '../../config/environment.js';
 import type { SecurityConfig } from '../../config/security.js';
 import { createStorage } from '../../foundation/storage.js';
@@ -20,7 +21,7 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 
-export const mediaProfile = 'product-image-v2';
+export const mediaProfile = 'product-image-v3';
 export function nextMediaManifestVersion(current: string | null): string {
   return (BigInt(current ?? '0') + 1n).toString();
 }
@@ -385,7 +386,12 @@ export function mediaApplication(
         };
       });
     },
-    processImage: async (id: string, sourceVersion: string, leaseToken: string) => {
+    processImage: async (
+      id: string,
+      sourceVersion: string,
+      leaseToken: string,
+      profileVersion = mediaProfile,
+    ) => {
       const row = await writeTransaction(db, async (tx) => {
         const row = await source(tx, id);
         if (
@@ -397,7 +403,7 @@ export function mediaApplication(
           tx,
         );
         await sql`update media_processing_attempt set state='leased',lease_token=${leaseToken},leased_until=now()+interval '60 seconds',attempts=attempts+1
-          where asset_id=${id} and source_version=${sourceVersion} and profile_version=${mediaProfile}`.execute(
+          where asset_id=${id} and source_version=${sourceVersion} and profile_version=${profileVersion}`.execute(
           tx,
         );
         return row;
@@ -437,33 +443,17 @@ export function mediaApplication(
       const widths = [320, 640, 960, 1280];
       for (const width of widths)
         for (const format of ['webp', 'jpeg'] as const) {
-          const inner = Math.round(width * 0.84);
-          const result = await sharp(bytes, { limitInputPixels: 40000000, failOn: 'warning' })
-            .rotate()
-            .trim({ threshold: 14 })
-            .resize({
-              width: inner,
-              height: inner,
-              fit: 'contain',
-              background: '#ffffff',
-            })
-            .extend({
-              top: Math.floor((width - inner) / 2),
-              bottom: Math.ceil((width - inner) / 2),
-              left: Math.floor((width - inner) / 2),
-              right: Math.ceil((width - inner) / 2),
-              background: '#ffffff',
-            })
-            .flatten({ background: '#ffffff' })
-            .toFormat(format, format === 'jpeg' ? { quality: 90 } : { quality: 88 })
-            .timeout({ seconds: 10 })
-            .toBuffer({ resolveWithObject: true })
-            .catch(() => {
-              throw new DomainError('ValidationError');
-            });
+          const result = await renderSquareDerivative(
+            bytes,
+            width,
+            format,
+            profileVersion === 'product-image-v3',
+          ).catch(() => {
+            throw new DomainError('ValidationError');
+          });
           const profile = format + '-' + width;
           const key =
-            'derivatives/' + id + '/' + sourceVersion + '/' + mediaProfile + '/' + profile;
+            'derivatives/' + id + '/' + sourceVersion + '/' + profileVersion + '/' + profile;
           await sql`insert into media_staged_object(object_key,asset_id,source_version) values(${key},${id},${sourceVersion}) on conflict(object_key) do nothing`.execute(
             db,
           );
@@ -478,7 +468,7 @@ export function mediaApplication(
             mime: 'image/' + format,
           });
         }
-      return { width: meta.width, height: meta.height, outputs };
+      return { width: meta.width, height: meta.height, outputs, profileVersion };
     },
     install: async (
       tx: TransactionContext,
@@ -489,6 +479,7 @@ export function mediaApplication(
       result: {
         width: number;
         height: number;
+        profileVersion: string;
         outputs: Array<{
           profile: string;
           key: string;
@@ -518,7 +509,7 @@ export function mediaApplication(
         await sql<{
           id: string;
         }>`select id from media_processing_attempt where asset_id=${id} and source_version=${sourceVersion}
-          and profile_version=${mediaProfile} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
+          and profile_version=${result.profileVersion} and lease_token=${leaseToken} and leased_until>now() for update`.execute(
           tx,
         )
       ).rows[0];
@@ -663,9 +654,10 @@ export async function renewMediaLease(
   tx: TransactionContext,
   assetId: string,
   token: string,
+  profileVersion = mediaProfile,
 ): Promise<void> {
   await sql`update media_processing_attempt set leased_until=now()+interval '60 seconds'
-    where asset_id=${assetId} and profile_version=${mediaProfile} and lease_token=${token} and leased_until>now()`.execute(
+    where asset_id=${assetId} and profile_version=${profileVersion} and lease_token=${token} and leased_until>now()`.execute(
     tx,
   );
 }

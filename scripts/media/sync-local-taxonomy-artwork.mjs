@@ -19,7 +19,8 @@ const option = (key) => args[args.indexOf(key) + 1];
 const assetDir = args.includes('--assets') ? path.resolve(option('--assets')) : null;
 const authConfig = args.includes('--auth-config') ? path.resolve(option('--auth-config')) : null;
 const apply = args.includes('--apply');
-if (!assetDir || !authConfig) throw new Error('Required: --assets directory and --auth-config file');
+if (!assetDir || !authConfig)
+  throw new Error('Required: --assets directory and --auth-config file');
 const base = 'http://localhost:4173';
 const cookies = new Map();
 let csrf = '';
@@ -34,7 +35,10 @@ const goalSources = [
   ['مکمل های ورزشی', 'icons8-basketball-player-100.png'],
 ];
 
-async function request(route, { method = 'GET', json, body, contentType, version, mutate = false } = {}) {
+async function request(
+  route,
+  { method = 'GET', json, body, contentType, version, mutate = false } = {},
+) {
   const headers = { Accept: 'application/json', Origin: base };
   if (cookies.size) headers.Cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
   if (json !== undefined) headers['Content-Type'] = 'application/json';
@@ -56,10 +60,15 @@ async function request(route, { method = 'GET', json, body, contentType, version
   }
   const responseText = await response.text();
   let data;
-  try { data = responseText ? JSON.parse(responseText) : null; }
-  catch { data = { description: responseText.slice(0, 120) }; }
+  try {
+    data = responseText ? JSON.parse(responseText) : null;
+  } catch {
+    data = { description: responseText.slice(0, 120) };
+  }
   if (!response.ok) {
-    throw new Error(`${method} ${route} HTTP ${response.status}: ${data?.code || data?.detail || JSON.stringify(data).slice(0, 180)}`);
+    throw new Error(
+      `${method} ${route} HTTP ${response.status}: ${data?.code || data?.detail || JSON.stringify(data).slice(0, 180)}`,
+    );
   }
   return data;
 }
@@ -68,11 +77,14 @@ async function signIn() {
   const admin = JSON.parse(await fs.readFile(authConfig, 'utf8'));
   csrf = (await request('/api/v1/admin/identity/csrf')).csrfToken;
   const challenge = await request('/api/v1/admin/identity/challenges', {
-    method: 'POST', mutate: true,
+    method: 'POST',
+    mutate: true,
     json: { identifier: admin.identifier, password: admin.password },
   });
   await request('/api/v1/admin/identity/challenge-verifications', {
-    method: 'POST', mutate: true, json: { challengeId: challenge.challengeId },
+    method: 'POST',
+    mutate: true,
+    json: { challengeId: challenge.challengeId },
   });
   csrf = (await request('/api/v1/admin/identity/csrf')).csrfToken;
 }
@@ -81,20 +93,31 @@ const manifest = JSON.parse(await fs.readFile(path.join(assetDir, 'manifest.json
 if (manifest.length !== 25) throw new Error('Taxonomy manifest must contain exactly 25 items');
 // Account for the exact admin taxonomy and its versioned write model.
 await signIn();
-const all = (await request('/api/v1/admin/categories?limit=100')).items.filter((x) => x.status === 'active');
+const all = (await request('/api/v1/admin/categories?limit=100')).items.filter(
+  (x) => x.status === 'active',
+);
 const byName = new Map(all.map((x) => [x.name, x]));
 if (all.length !== manifest.length || manifest.some(({ name }) => !byName.has(name))) {
-  throw new Error(`Taxonomy mismatch: ${all.length} active local entries; expected manifest ${manifest.length}`);
+  throw new Error(
+    `Taxonomy mismatch: ${all.length} active local entries; expected manifest ${manifest.length}`,
+  );
 }
 const landing = await request(`/api/v1/admin/merchandising/landings/${goalLandingId}`);
 const home = await request('/api/v1/admin/merchandising/home-template');
-const goals = home.sections.filter((x) => x.sectionType === 'landing_row' && x.landingIds.includes(goalLandingId));
-if (landing.items.length !== 6 || goals.length !== 2) {
-  throw new Error(`Expected six landing items and two duplicated goal sections, got ${landing.items.length} and ${goals.length}`);
+const goals = home.sections.filter(
+  (x) => x.sectionType === 'landing_row' && x.landingIds.includes(goalLandingId),
+);
+if (landing.items.length !== 6 || ![1, 2].includes(goals.length)) {
+  throw new Error(
+    `Expected six landing items and two duplicated goal sections, got ${landing.items.length} and ${goals.length}`,
+  );
 }
 const names = goalSources.map(([name]) => name);
-if (landing.items.some((x, i) => x.title !== names[i])) throw new Error('Goal landing item order changed; refusing to overwrite');
-console.log(`Preflight: ${all.length} active taxonomy entries; ${landing.items.length} goal icons; ${goals.length} duplicated sections`);
+if (landing.items.some((x, i) => x.title !== names[i]))
+  throw new Error('Goal landing item order changed; refusing to overwrite');
+console.log(
+  `Preflight: ${all.length} active taxonomy entries; ${landing.items.length} goal icons; ${goals.length} duplicated sections`,
+);
 if (!apply) {
   console.log('Read-only inspection complete. Use --apply to upload and update LOCAL assets.');
   process.exit(0);
@@ -102,8 +125,11 @@ if (!apply) {
 
 const statePath = path.join(assetDir, 'sync-state.json');
 let state = {};
-try { state = JSON.parse(await fs.readFile(statePath, 'utf8')); }
-catch (error) { if (error.code !== 'ENOENT') throw error; }
+try {
+  state = JSON.parse(await fs.readFile(statePath, 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 async function remember(key, assetId) {
   state[key] = assetId;
   await fs.writeFile(statePath, JSON.stringify(state, null, 2) + '\n');
@@ -112,10 +138,11 @@ async function waitReady(assetId) {
   for (let i = 0; i < 90; i++) {
     const media = await request('/api/v1/admin/media/' + assetId);
     if (media.state === 'ready') return media;
-    if (media.state === 'failed' || media.state === 'retired') throw new Error('Media '+ assetId + ' entered '+media.state);
+    if (media.state === 'failed' || media.state === 'retired')
+      throw new Error('Media ' + assetId + ' entered ' + media.state);
     await new Promise((resolve) => setTimeout(resolve, 1200));
   }
-  throw new Error('Media processing timeout for '+assetId);
+  throw new Error('Media processing timeout for ' + assetId);
 }
 async function upload(key, filename, buffer, contentType) {
   if (state[key]) {
@@ -123,14 +150,24 @@ async function upload(key, filename, buffer, contentType) {
     return state[key];
   }
   const intent = await request('/api/v1/admin/media/upload-intents', {
-    method: 'POST', mutate: true, json: { filename, contentType, sizeBytes: buffer.length },
+    method: 'POST',
+    mutate: true,
+    json: { filename, contentType, sizeBytes: buffer.length },
   });
   const receipt = await request(`/api/v1/admin/media/${intent.assetId}/source`, {
-    method: 'PUT', mutate: true, contentType, body: buffer,
+    method: 'PUT',
+    mutate: true,
+    contentType,
+    body: buffer,
   });
   await request(`/api/v1/admin/media/${intent.assetId}/finalize`, {
-    method: 'POST', mutate: true,
-    json: { uploadIntentId: intent.uploadIntentId, sourceVersion: receipt.sourceVersion, sha256: receipt.sha256 },
+    method: 'POST',
+    mutate: true,
+    json: {
+      uploadIntentId: intent.uploadIntentId,
+      sourceVersion: receipt.sourceVersion,
+      sha256: receipt.sha256,
+    },
   });
   await waitReady(intent.assetId);
   await remember(key, intent.assetId);
@@ -139,12 +176,19 @@ async function upload(key, filename, buffer, contentType) {
 
 let changedCategories = 0;
 for (const item of manifest) {
-  const assetId = await upload('category:' + item.slug, item.filename,
-    await fs.readFile(path.join(assetDir, item.filename)), 'image/webp');
+  const assetId = await upload(
+    'category:' + item.slug,
+    item.filename,
+    await fs.readFile(path.join(assetDir, item.filename)),
+    'image/webp',
+  );
   const current = await request('/api/v1/admin/categories/' + byName.get(item.name).id);
   if (current.mediaAssetId !== assetId) {
     await request('/api/v1/admin/categories/' + current.id, {
-      method: 'PATCH', mutate: true, version: current.version, json: { mediaAssetId: assetId },
+      method: 'PATCH',
+      mutate: true,
+      version: current.version,
+      json: { mediaAssetId: assetId },
     });
     changedCategories++;
   }
@@ -153,43 +197,84 @@ for (const item of manifest) {
 
 const goalMedia = [];
 for (const [name, sourceFilename] of goalSources) {
-  const response = await fetch('https://daromarket.com/wp-content/uploads/2025/01/' + sourceFilename);
+  const response = await fetch(
+    'https://daromarket.com/wp-content/uploads/2025/01/' + sourceFilename,
+  );
   if (!response.ok || !(response.headers.get('content-type') || '').includes('image/png')) {
     throw new Error(`Official image unavailable: ${sourceFilename}`);
   }
-  goalMedia.push(await upload('goal:' + sourceFilename, sourceFilename,
-    Buffer.from(await response.arrayBuffer()), 'image/png'));
+  goalMedia.push(
+    await upload(
+      'goal:' + sourceFilename,
+      sourceFilename,
+      Buffer.from(await response.arrayBuffer()),
+      'image/png',
+    ),
+  );
   console.log(`Goal icon: ${name}`);
 }
 const latestLanding = await request(`/api/v1/admin/merchandising/landings/${goalLandingId}`);
 const rewrittenItems = latestLanding.items.map((x, i) => ({
-  targetType: x.targetType, targetId: x.targetId, title: x.title,
-  mediaAssetId: goalMedia[i], targetUrl: x.targetUrl,
-  openInNewTab: x.openInNewTab, background: x.background,
+  targetType: x.targetType,
+  targetId: x.targetId,
+  title: x.title,
+  mediaAssetId: goalMedia[i],
+  targetUrl: x.targetUrl,
+  openInNewTab: x.openInNewTab,
+  background: x.background,
 }));
-await request(`/api/v1/admin/merchandising/landings/${goalLandingId}`, {
-  method: 'PATCH', mutate: true, version: latestLanding.version,
-  json: { items: rewrittenItems },
-});
+if (latestLanding.items.some((item, i) => item.mediaAssetId !== goalMedia[i])) {
+  await request(`/api/v1/admin/merchandising/landings/${goalLandingId}`, {
+    method: 'PATCH',
+    mutate: true,
+    version: latestLanding.version,
+    json: { items: rewrittenItems },
+  });
+}
 const latestHome = await request('/api/v1/admin/merchandising/home-template');
-const duplicateSections = latestHome.sections.filter((x) => x.sectionType === 'landing_row' && x.landingIds.includes(goalLandingId));
-if (duplicateSections.length !== 2) throw new Error('Home changed during upload, abort duplicate removal');
-const second = duplicateSections[1].id;
-const sections = latestHome.sections.filter((x) => x.id !== second).map((x) => ({
-  sectionType: x.sectionType, title: x.title, enabled: x.enabled, maxItems: x.maxItems,
-  productCollectionId: x.productCollectionId, bannerListId: x.bannerListId,
-  bannerIds: x.bannerIds, landingIds: x.landingIds,
-  brandIds: x.brandIds, categoryIds: x.categoryIds,
-  readingsSource: x.readingsSource, readingArticleIds: x.readingArticleIds,
-  readingCategoryId: x.readingCategoryId, readingTagId: x.readingTagId,
-  displayStyle: x.displayStyle,
-}));
-const draft = await request('/api/v1/admin/merchandising/home-template', {
-  method: 'PUT', mutate: true, version: latestHome.version,
-  json: { sections, reason: 'Remove duplicate goal landing section; preserve all other home sections' },
-});
-const published = await request('/api/v1/admin/merchandising/home-template/publish', {
-  method: 'POST', mutate: true, version: draft.version,
-  json: { reason: 'Present goal navigation once after restoring matching official icons' },
-});
-console.log(`Completed: ${changedCategories} taxonomy updates, six official icons, one duplicate section removed. Published revision ${published.publishedRevisionNumber ?? 'see Admin'}.`);
+const duplicateSections = latestHome.sections.filter(
+  (x) => x.sectionType === 'landing_row' && x.landingIds.includes(goalLandingId),
+);
+if (duplicateSections.length < 1 || duplicateSections.length > 2)
+  throw new Error('Unexpected goal section count');
+if (duplicateSections.length === 2) {
+  const second = duplicateSections[1].id;
+  const sections = latestHome.sections
+    .filter((x) => x.id !== second)
+    .map((x) => ({
+      sectionType: x.sectionType,
+      title: x.title,
+      enabled: x.enabled,
+      maxItems: x.maxItems,
+      productCollectionId: x.productCollectionId,
+      bannerListId: x.bannerListId,
+      bannerIds: x.bannerIds,
+      landingIds: x.landingIds,
+      brandIds: x.brandIds,
+      categoryIds: x.categoryIds,
+      readingsSource: x.readingsSource,
+      readingArticleIds: x.readingArticleIds,
+      readingCategoryId: x.readingCategoryId,
+      readingTagId: x.readingTagId,
+      displayStyle: x.displayStyle,
+    }));
+  const draft = await request('/api/v1/admin/merchandising/home-template', {
+    method: 'PUT',
+    mutate: true,
+    version: latestHome.version,
+    json: {
+      sections,
+      reason: 'Remove duplicate goal landing section; preserve all other home sections',
+    },
+  });
+  const published = await request('/api/v1/admin/merchandising/home-template/publish', {
+    method: 'POST',
+    mutate: true,
+    version: draft.version,
+    json: { reason: 'Present goal navigation once after restoring matching official icons' },
+  });
+  console.log('Published home revision ' + published.publishedRevisionNumber);
+}
+console.log(
+  `Completed: ${changedCategories} taxonomy updates; six official icons; one goal section remains.`,
+);
