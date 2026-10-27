@@ -66,22 +66,11 @@ export function AddToCart({
       {quantity > 0 && quantityControlsEnabled ? (
         <div
           className="cart-action__stepper"
+          dir="rtl"
           role="group"
           aria-label="تعداد محصول در سبد خرید"
           aria-busy={busy || undefined}
         >
-          <button
-            type="button"
-            className="cart-action__stepper-button"
-            disabled={busy}
-            aria-label={quantity === 1 ? 'حذف از سبد خرید' : 'کاهش تعداد'}
-            onClick={() => void mutate('decrement')}
-          >
-            {quantity === 1 ? <Trash2 aria-hidden="true" /> : <Minus aria-hidden="true" />}
-          </button>
-          <output className="cart-action__quantity" aria-live="polite" aria-atomic="true">
-            {new Intl.NumberFormat('fa-IR').format(quantity)}
-          </output>
           <button
             type="button"
             className="cart-action__stepper-button"
@@ -90,6 +79,18 @@ export function AddToCart({
             onClick={() => void mutate('increment')}
           >
             <Plus aria-hidden="true" />
+          </button>
+          <output className="cart-action__quantity" aria-live="polite" aria-atomic="true">
+            {new Intl.NumberFormat('fa-IR').format(quantity)}
+          </output>
+          <button
+            type="button"
+            className="cart-action__stepper-button"
+            disabled={busy}
+            aria-label={quantity === 1 ? 'حذف از سبد خرید' : 'کاهش تعداد'}
+            onClick={() => void mutate('decrement')}
+          >
+            {quantity === 1 ? <Trash2 aria-hidden="true" /> : <Minus aria-hidden="true" />}
           </button>
         </div>
       ) : (

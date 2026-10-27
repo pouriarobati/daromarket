@@ -6,6 +6,8 @@ Updated: 2026-10-27.
 
 ## Current Phase
 
+Storefront quantity-stepper and Home collection image fix (2026-10-27): the shared cart stepper presents increment on the RTL right and decrement/remove on the left; narrow Home Product Collection cards now size the inner media box to 8rem so the outer overflow guard cannot cut off contained product imagery. The Storefront suite (194 tests), typecheck, lint and targeted formatting checks pass; local preview and human visual acceptance are separate release steps.
+
 Admin Merchandising list response repair (2026-10-27): Banner list output now omits the detail-only `openInNewTab` field, while Landing list results include the complete contracted version, subtitle, media reference, timestamps and item count from a bounded bulk read. Both previously failed the server's strict response schema and surfaced as HTTP 500. A regression integration test validates both OpenAPI responses against isolated rollback fixtures; five targeted Merchandising tests, API typecheck, lint and build pass. Local HTTP verification with a fresh staff session is still required after preview deployment; production launch gates are unchanged.
 
 Operations SMS alerts (2026-10-26): the existing read-only monitoring script now has an explicit production-only Kavenegar alert channel for critical outages, limited recipients and daily attempts, and durable manual review for ambiguous deliveries. Email/Telegram are not configured. The provider adapter has isolated mocked tests; no real SMS was sent, and deployment/recipient/secret configuration remains a production gate. See [operations monitoring](implementation/ops-monitoring-staging-load-2026-10-26.md).

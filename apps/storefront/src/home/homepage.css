@@ -991,8 +991,11 @@
     padding: 0.4rem;
     gap: 0.4rem;
   }
-  .home-products__grid .product-card__media {
-    max-block-size: 8rem;
+  /* Give the picture its own 8rem box: clipping the outer media hid part of tall images. */
+  .home-products__grid .product-card__picture,
+  .home-products__grid .product-card__image-placeholder {
+    block-size: 8rem;
+    aspect-ratio: auto;
   }
   .home-products__grid .product-card__identity {
     min-block-size: 0;
