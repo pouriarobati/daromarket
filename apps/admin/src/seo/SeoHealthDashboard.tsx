@@ -10,7 +10,7 @@ type Issue = S['SeoHealthIssue'];
 type RouteKind = HealthItem['kind'];
 
 const issueOptions: Array<{ value: 'all' | Issue; label: string }> = [
-  { value: 'all', label: 'همه مشکلات' },
+  { value: 'all', label: 'خطاهای فنی (پیش‌فرض)' },
   { value: 'missing_metadata', label: 'SEO Metadata وجود ندارد' },
   { value: 'missing_title', label: 'عنوان SEO اختصاصی ثبت نشده (Fallback)' },
   { value: 'missing_description', label: 'توضیح SEO اختصاصی ثبت نشده (Fallback)' },
@@ -118,7 +118,7 @@ export function SeoHealthDashboard({
   const overviewCards = summary
     ? [
         ['Routeهای بررسی‌شده', summary.totalRoutes],
-        ['Routeهای دارای یافتهٔ فنی یا محتوایی', summary.routesWithIssues],
+        ['Routeهای دارای خطای فنی', summary.routesWithIssues],
         ['رخدادهای فنی', technicalFindings],
         ['هشدارهای بهبود محتوا', contentWarnings],
       ]
@@ -165,9 +165,9 @@ export function SeoHealthDashboard({
           </div>
           <h3>فرصت‌های بهبود محتوای SEO</h3>
           <p className="muted">
-            این شمارنده‌ها فقط نبود عنوان یا توضیح اختصاصی را نشان می‌دهند؛ اگر متن اختصاصی ثبت نشده
-            باشد، Storefront از متن جایگزین استفاده می‌کند. برای سنجش کیفیت و یکتابودن آن متن‌ها
-            باید محتوای صفحات جداگانه بررسی شود.
+            این شمارنده‌ها فقط نبود عنوان یا توضیح اختصاصی را نشان می‌دهند و در فیلتر پیش‌فرض خطاهای
+            فنی حساب نمی‌شوند؛ Storefront متن جایگزین تولید می‌کند. برای سنجش کیفیت و یکتابودن
+            متن‌ها، فیلترهای «عنوان/توضیح SEO اختصاصی ثبت نشده» را جداگانه انتخاب کنید.
           </p>
           <div className="dashboard-grid">
             {contentCards.map(([label, value]) => (
@@ -229,7 +229,9 @@ export function SeoHealthDashboard({
       </form>
       {busy && !data ? <p role="status">در حال بررسی SEO…</p> : null}
       {data && data.items.length === 0 ? (
-        <p className="empty-state">برای فیلتر فعلی مشکل SEO پیدا نشد.</p>
+        <p className="empty-state">
+          برای فیلتر فعلی موردی پیدا نشد؛ نبود متادیتای اختصاصی از خطاهای فنی جداست.
+        </p>
       ) : null}
       {data && data.items.length > 0 ? (
         <div className="data-table-wrap">

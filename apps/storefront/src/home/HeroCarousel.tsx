@@ -113,7 +113,13 @@ export function HeroCarousel({ label, children }: HeroCarouselProps) {
         tabIndex={0}
         onScroll={syncIndex}
         onPointerDown={() => setAutoPlay(false)}
-        onWheel={() => setAutoPlay(false)}
+        onWheel={(event) => {
+          // A vertical page scroll across the hero is not a manual banner change.
+          // Only horizontal intent should cancel automatic slide rotation.
+          if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+            setAutoPlay(false);
+          }
+        }}
       >
         {slides}
       </div>

@@ -114,9 +114,10 @@ function issuePredicate(issue: SeoHealthIssueKind | 'all') {
     case 'migration_path_mismatch':
       return sql`q.migration_path_mismatch`;
     case 'all':
+      // Default health covers actionable technical failures only. Missing manual
+      // overrides are editorial opportunities: the storefront renders fallback SEO.
       return sql`(
-        q.missing_metadata or q.missing_title or q.missing_description
-        or q.indexability_visibility_mismatch or q.orphan_owner_route
+        q.missing_metadata or q.indexability_visibility_mismatch or q.orphan_owner_route
         or q.redirect_chain or q.redirect_target_inactive
         or q.sitemap_excluded_indexable or q.migration_path_mismatch
       )`;

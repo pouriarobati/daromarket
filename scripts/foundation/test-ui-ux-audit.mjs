@@ -141,7 +141,23 @@ const homeLandings = Array.from({ length: 8 }, (_, index) => ({
   title: `لندینگ ${index + 1}`,
   subtitle: null,
   targetPath: collectionPath,
-  media: null,
+  media:
+    index === 0
+      ? {
+          assetId: 'ui-landing-media-0',
+          manifestVersion: '1',
+          alt: 'تصویر لندینگ آزمون',
+          derivatives: [
+            {
+              profile: 'square-320',
+              width: 320,
+              height: 320,
+              mimeType: 'image/webp',
+              url: 'http://127.0.0.1/brand/approved-square.webp',
+            },
+          ],
+        }
+      : null,
   background: {
     backgroundType: 'none',
     backgroundColor: null,
@@ -358,6 +374,9 @@ const port = await freePort();
 let internalPort = await freePort();
 while (internalPort === port) internalPort = await freePort();
 const origin = `http://127.0.0.1:${port}`;
+// Resolve the image fixture against this ephemeral storefront so that the
+// production URL/format guards exercise a real, decodable same-origin asset.
+homeLandings[0].media.derivatives[0].url = origin + '/brand/approved-square.webp';
 const child = spawnCommand(process.execPath, ['scripts/foundation/serve-storefront.mjs'], {
   env: {
     ...Object.fromEntries(
@@ -791,6 +810,10 @@ try {
         'x mandatory',
         'only the multi-slide hero must snap between banners',
       );
+      await hero.dispatchEvent('wheel', { deltaX: 0, deltaY: 120 });
+      await expect(hero).toHaveAttribute('aria-live', 'off');
+      await hero.dispatchEvent('wheel', { deltaX: 120, deltaY: 0 });
+      await expect(hero).toHaveAttribute('aria-live', 'polite');
       await page.locator('.home-hero-carousel__dot').nth(1).click();
       await expect
         .poll(async () =>
@@ -801,10 +824,46 @@ try {
           }),
         )
         .toBeLessThan(3);
+      await hero.evaluate((element) => {
+        element.scrollTo({ left: -element.clientWidth * 0.35, behavior: 'instant' });
+      });
+      await expect
+        .poll(() =>
+          hero.evaluate((element) => {
+            const viewport = element.getBoundingClientRect();
+            const center = viewport.left + viewport.width / 2;
+            return Math.min(
+              ...Array.from(element.children, (slide) => {
+                const frame = slide.getBoundingClientRect();
+                return Math.abs(frame.left + frame.width / 2 - center);
+              }),
+            );
+          }),
+        )
+        .toBeLessThan(3);
       const landingRail = page.locator('.home-landings--circle_rail .home-landing-grid').first();
       assert.equal(
         await landingRail.evaluate((element) => getComputedStyle(element).scrollSnapType),
         'none',
+      );
+      const landingImage = landingRail.locator('li').first().locator('img');
+      await expect(landingImage).toBeVisible();
+      assert.equal(
+        await landingImage.evaluate((element) => getComputedStyle(element).objectFit),
+        'contain',
+        'landing artwork is contained rather than cropped',
+      );
+      const landingPicture = await landingRail
+        .locator('li')
+        .first()
+        .locator('picture')
+        .boundingBox();
+      const landingImageBounds = await landingImage.boundingBox();
+      assert.ok(
+        landingImageBounds.x >= landingPicture.x - 1 &&
+          landingImageBounds.x + landingImageBounds.width <=
+            landingPicture.x + landingPicture.width + 1,
+        'landing image fits completely within the circular frame',
       );
       const landingBefore = await landingRail.locator('li').first().boundingBox();
       assert.ok(

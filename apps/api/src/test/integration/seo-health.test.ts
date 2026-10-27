@@ -114,3 +114,69 @@ await test(
     assert.equal(missingMetadataPage.pageInfo.hasNextPage, false);
   },
 );
+
+await test(
+  'SEO health excludes missing manual overrides from default technical failures',
+  { timeout: 30_000 },
+  async (t) => {
+    const config = loadBackendConfig();
+    assertTestDatabase(config.database, config.environment);
+    const logger = createLogger(config, 'tooling', () => {});
+    const database = createDatabase(config.database, logger);
+    const namespaceId = randomUUID();
+    const productId = randomUUID();
+    const routeId = randomUUID();
+    const metadataId = randomUUID();
+    const suffix = randomUUID().slice(0, 8);
+    const path = '/product/seo-editorial-' + suffix + '/';
+
+    t.after(async () => {
+      await sql`delete from seo_metadata where route_id=${routeId}`.execute(database.db);
+      await sql`delete from route_claim where id=${routeId}`.execute(database.db);
+      await sql`delete from route_namespace where id=${namespaceId}`.execute(database.db);
+      await sql`delete from product where id=${productId}`.execute(database.db);
+      await database.close();
+    });
+
+    await sql`
+      insert into product(id,title,status,active,created_by_service_code,updated_by_service_code)
+      values(${productId},'SEO editorial only','draft',true,'seo-health-test','seo-health-test')
+    `.execute(database.db);
+    await sql`
+      insert into route_namespace(id,host_scope,locale,normalization_version)
+      values(${namespaceId},${'https://seo-editorial-' + suffix + '.test'},'fa','route-path-v1')
+    `.execute(database.db);
+    await sql`
+      insert into route_claim(
+        id,namespace_id,normalized_path,original_path,kind,product_id,status,
+        created_by_service_code,updated_by_service_code
+      ) values(
+        ${routeId},${namespaceId},${path},${path},'product',${productId},'active',
+        'seo-health-test','seo-health-test'
+      )
+    `.execute(database.db);
+    await sql`
+      insert into seo_metadata(
+        id,route_id,title,description,indexable,canonical_mode,
+        created_by_service_code,updated_by_service_code
+      ) values(
+        ${metadataId},${routeId},null,null,true,'self','seo-health-test','seo-health-test'
+      )
+    `.execute(database.db);
+
+    const codec = cursorCodec(Buffer.alloc(32, 9), 'seo-editorial-test');
+    const technical = await readTransaction(database.db, (tx) =>
+      seoHealthPage(tx, { q: path, limit: 25, issue: 'all', kind: 'product' }, codec),
+    );
+    assert.equal(technical.items.length, 0);
+    assert.ok(technical.summary.missingTitle >= 1);
+    assert.ok(technical.summary.missingDescription >= 1);
+
+    const editorial = await readTransaction(database.db, (tx) =>
+      seoHealthPage(tx, { q: path, limit: 25, issue: 'missing_title', kind: 'product' }, codec),
+    );
+    assert.equal(editorial.items.length, 1);
+    assert.equal(editorial.items[0]?.routeId, routeId);
+    assert.deepEqual(editorial.items[0]?.issues.sort(), ['missing_description', 'missing_title']);
+  },
+);

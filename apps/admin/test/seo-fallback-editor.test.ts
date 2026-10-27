@@ -18,4 +18,6 @@ await test('SEO health dashboard distinguishes technical defects from editorial 
   assert.match(source, /فرصت‌های بهبود محتوای SEO/);
   assert.match(source, /technicalFindings/);
   assert.match(source, /contentWarnings/);
+  assert.match(source, /Routeهای دارای خطای فنی/);
+  assert.match(source, /خطاهای فنی \(پیش‌فرض\)/);
 });
