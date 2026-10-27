@@ -370,12 +370,15 @@ try {
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog.product-quick-view')).toHaveCount(0);
   await expect(page.locator('.product-card__quick-view-link').first()).toBeFocused();
-  await page.locator('.plp-filter-panel > summary').click();
-  await expect(page.locator('.plp-filter-panel')).toHaveAttribute('aria-modal', 'true');
-  await expect(page.locator('.plp-filter-panel .mobile-sheet__close')).toHaveCount(0);
+  const mobileFilter = page.locator('.plp-filter-panel--mobile');
+  await expect(page.locator('.plp-filter-panel--desktop')).toBeHidden();
+  await expect(mobileFilter).toBeVisible();
+  await mobileFilter.locator(':scope > summary').click();
+  await expect(mobileFilter).toHaveAttribute('aria-modal', 'true');
+  await expect(mobileFilter.locator('.mobile-sheet__close')).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.plp-filter-panel > summary')).toBeFocused();
-  await expect(page.locator('.plp-filter-panel')).not.toHaveAttribute('open', '');
+  await expect(mobileFilter.locator(':scope > summary')).toBeFocused();
+  await expect(mobileFilter).not.toHaveAttribute('open', '');
   checks.push('320px Quick PDP image control separation and filter Escape/focus restoration');
   await page.goto(origin + '/categories/');
   const navLinks = page.locator('.shell-mobile-nav > a');
@@ -399,7 +402,10 @@ try {
   await expect(wheyLink).toBeVisible();
   await page.getByRole('button', { name: 'مراقبت از مو', exact: true }).click();
   await expect(
-    page.getByRole('link', { name: 'همه محصولات مراقبت از مو', exact: true }),
+    page.locator('.category-browser__panel--leaf .category-browser__leaf-card'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'محصولات مراقبت از مو', exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: resolve(output, 'categories-two-column-320.png'), fullPage: true });
   checks.push('RTL navigation order and two-column category selection/child disclosure');
@@ -606,8 +612,16 @@ try {
     assert.equal(await shelf.locator('.home-products__end a').getAttribute('href'), collectionPath);
     if (width < 640) {
       const rail = await shelf.locator('.home-products__grid').boundingBox();
-      const tile = await shelf.locator('li:has(> .product-card)').nth(2).boundingBox();
-      assert.ok(tile.x < 0 && tile.x + tile.width > 0, 'partial third product visible in RTL rail');
+      const firstTile = await shelf.locator('li:has(> .product-card)').first().boundingBox();
+      const nextTile = await shelf.locator('li:has(> .product-card)').nth(1).boundingBox();
+      assert.ok(
+        firstTile.x >= -1 && firstTile.x + firstTile.width <= width + 1,
+        'first product is complete inside the mobile viewport',
+      );
+      assert.ok(
+        nextTile.x < 0 && nextTile.x + nextTile.width > 0,
+        'partial next product signals free horizontal scrolling in the RTL rail',
+      );
       assert.ok(rail.width <= width);
       const basket = await page.locator('.shell-mobile-basket').boundingBox();
       const nav = await page.locator('.shell-mobile-nav').boundingBox();

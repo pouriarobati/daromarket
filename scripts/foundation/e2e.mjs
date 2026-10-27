@@ -293,7 +293,16 @@ try {
   })
     .png()
     .toBuffer();
+  async function openCategoryImageSection() {
+    const section = page
+      .locator('details.editor-section--collapsible')
+      .filter({ has: page.locator('summary h2', { hasText: 'تصویر کتگوری' }) });
+    if ((await section.getAttribute('open')) === null) {
+      await section.locator('summary').click();
+    }
+  }
   async function selectCategoryImage() {
+    await openCategoryImageSection();
     await page
       .locator('input[name="categoryImage"]')
       .setInputFiles({ name: 'category-test.png', mimeType: 'image/png', buffer: categoryImage });
@@ -301,6 +310,7 @@ try {
   async function verifyCategoryImage(created) {
     assert.ok(created.mediaAssetId, 'Creation must persist the uploaded image');
     await page.goto(adminOrigin + '/catalog/categories/' + created.id);
+    await openCategoryImageSection();
     await page.getByRole('img', { name: 'پیش‌نمایش تصویر دسته‌بندی' }).waitFor();
     const save = page.getByRole('button', { name: 'ذخیره تغییرات', exact: true });
     const response = () =>
@@ -325,6 +335,7 @@ try {
       'Replacement persists a new media reference',
     );
     await page.reload();
+    await openCategoryImageSection();
     await page.getByLabel('حذف تصویر فعلی هنگام ذخیره').check();
     pending = response();
     await save.click();
