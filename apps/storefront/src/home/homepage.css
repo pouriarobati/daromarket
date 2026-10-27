@@ -45,16 +45,16 @@
   display: flex;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
   scrollbar-width: none;
   border-radius: var(--radius-overlay);
 }
 
 .home-banners--mega_banner .home-banners__single > .home-banner {
   flex: 0 0 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  scroll-snap-align: none;
+  scroll-snap-stop: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -325,7 +325,7 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   padding-block: var(--space-2);
-  scroll-snap-type: inline mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
 }
 
@@ -336,7 +336,7 @@
 .home-landings--circle_rail .home-landing-grid > li {
   flex: 0 0 8.8rem;
   min-inline-size: 0;
-  scroll-snap-align: start;
+  scroll-snap-align: none;
 }
 
 .home-landings--circle_rail .home-landing-card {
@@ -446,13 +446,13 @@
   gap: var(--space-3);
   overflow-x: auto;
   padding-block-end: var(--space-2);
-  scroll-snap-type: inline mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
 }
 
 .home__brand-grid > li {
   flex: 0 0 min(9rem, 40vw);
-  scroll-snap-align: start;
+  scroll-snap-align: none;
 }
 
 .home__brand-link {
@@ -585,13 +585,13 @@
     gap: var(--space-2);
     overflow-x: auto;
     padding-block-end: var(--space-2);
-    scroll-snap-type: inline mandatory;
+    scroll-snap-type: none;
     scrollbar-width: none;
   }
 
   .home__category-grid > li {
     flex: 0 0 min(72vw, 15rem);
-    scroll-snap-align: start;
+    scroll-snap-align: none;
   }
 
   .home-products {
@@ -610,13 +610,13 @@
     gap: var(--space-3);
     overflow-x: auto;
     padding-block-end: var(--space-2);
-    scroll-snap-type: inline mandatory;
+    scroll-snap-type: none;
     scrollbar-width: none;
   }
 
   .home-products__grid > li {
     flex: 0 0 min(72vw, 16.5rem);
-    scroll-snap-align: start;
+    scroll-snap-align: none;
   }
 
   .home-landing-grid {
@@ -678,14 +678,14 @@
   overflow-x: auto;
   overflow-y: hidden;
   gap: 0.85rem;
-  scroll-snap-type: inline mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
   padding-block-end: 0.6rem;
 }
 .home-products__grid > li {
   flex: 0 0 clamp(12.5rem, 18vw, 15.5rem);
   min-inline-size: 0;
-  scroll-snap-align: start;
+  scroll-snap-align: none;
 }
 .home-products__grid > .home-products__lead {
   flex: 0 0 clamp(15rem, 23vw, 19rem);
@@ -1047,7 +1047,7 @@
 }
 .home-banners--mega_banner .home-hero-carousel__viewport > .home-banner {
   flex: 0 0 100%;
-  scroll-snap-align: center;
+  scroll-snap-align: none;
 }
 .home-banners--mega_banner .home-hero-carousel__viewport .home-banner__media img {
   object-fit: cover;
@@ -1203,11 +1203,21 @@
 }
 
 /*
- * Homepage rail geometry: snap to complete cards, not cropped next-card previews.
- * Keep the separately approved mega-banner slide peek untouched.
+ * Merchandising rails are free-scroll: a partial next card signals more content.
+ * Full cards align with the existing container gutters; only the intentional preview
+ * can be clipped by the rail viewport. Never force the scroll position on release.
  */
+.home-banners--mega_banner .home-banners__single,
+.home-products__grid,
+.home-landings--circle_rail .home-landing-grid,
+.home__brand-grid,
+.home__category-grid {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 .home-landings--circle_rail .home-landing-grid > li {
-  flex: 0 0 calc((100% - 7 * var(--space-3)) / 8);
+  flex: 0 0 calc((100% - 7 * var(--space-3)) / 7.5);
 }
 
 .home-landings--circle_rail .home-landing-card picture {
@@ -1218,60 +1228,60 @@
 
 .home-products__grid > li,
 .home-products__grid > .home-products__lead {
-  flex: 0 0 calc((100% - 4 * 0.85rem) / 5);
+  flex: 0 0 calc((100% - 4 * 0.85rem) / 4.5);
 }
 
 .home__brand-grid > li,
 .home-navigation--circle_rail .home__category-grid > li {
-  flex: 0 0 calc((100% - 7 * 0.65rem) / 8);
+  flex: 0 0 calc((100% - 7 * 0.65rem) / 7.5);
 }
 
 @media (max-width: 79.99rem) {
   .home-landings--circle_rail .home-landing-grid > li {
-    flex-basis: calc((100% - 5 * var(--space-3)) / 6);
+    flex-basis: calc((100% - 5 * var(--space-3)) / 5.5);
   }
   .home-products__grid > li,
   .home-products__grid > .home-products__lead {
-    flex-basis: calc((100% - 3 * 0.85rem) / 4);
+    flex-basis: calc((100% - 3 * 0.85rem) / 3.5);
   }
   .home__brand-grid > li,
   .home-navigation--circle_rail .home__category-grid > li {
-    flex-basis: calc((100% - 5 * 0.65rem) / 6);
+    flex-basis: calc((100% - 5 * 0.65rem) / 5.5);
   }
 }
 
 @media (max-width: 63.99rem) {
   .home-landings--circle_rail .home-landing-grid > li {
-    flex-basis: calc((100% - 4 * var(--space-3)) / 5);
+    flex-basis: calc((100% - 4 * var(--space-3)) / 4.5);
   }
   .home-products__grid > li,
   .home-products__grid > .home-products__lead {
-    flex-basis: calc((100% - 2 * 0.85rem) / 3);
+    flex-basis: calc((100% - 2 * 0.85rem) / 2.5);
   }
   .home__brand-grid > li,
   .home-navigation--circle_rail .home__category-grid > li {
-    flex-basis: calc((100% - 4 * 0.65rem) / 5);
+    flex-basis: calc((100% - 4 * 0.65rem) / 4.5);
   }
 }
 
 @media (max-width: 39.99rem) {
   .home-landings--circle_rail .home-landing-grid > li {
-    flex-basis: calc((100% - 2 * var(--space-3)) / 3);
+    flex-basis: calc((100% - 3 * var(--space-3)) / 3.5);
   }
   .home-products__grid > li,
   .home-products__grid > .home-products__lead {
-    flex: 0 0 calc((100% - 0.5rem) / 2) !important;
+    flex: 0 0 calc((100% - 0.5rem) / 1.6);
     max-inline-size: none;
   }
   .home__brand-grid > li,
   .home-navigation--circle_rail .home__category-grid > li {
-    flex-basis: calc((100% - 2 * 0.65rem) / 3);
+    flex-basis: calc((100% - 3 * 0.65rem) / 3.5);
   }
   .home__category-grid > li {
-    flex-basis: calc((100% - 0.5rem) / 2);
+    flex-basis: calc((100% - 2 * 0.5rem) / 2.5);
   }
 
-  /* Put gutters outside the scrolling viewport so neighbors cannot bleed into them. */
+  /* The outer section owns the safe edge gutters, not the overflowing list. */
   .home-products {
     padding-inline: var(--layout-gutter);
   }

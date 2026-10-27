@@ -300,14 +300,15 @@
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
     padding-block-end: 0.5rem;
   }
   .home-readings__grid .reading-card {
-    /* Each snap position shows one complete article; no clipped neighbor cards. */
-    flex: 0 0 100%;
+    /* Leave the next article partly visible while preserving card readability. */
+    flex: 0 0 62%;
     min-inline-size: 0;
-    scroll-snap-align: start;
+    scroll-snap-align: none;
   }
   .reading-card__meta {
     flex-direction: column;

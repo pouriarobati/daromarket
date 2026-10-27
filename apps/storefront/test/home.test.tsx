@@ -309,27 +309,38 @@ await test('mobile homepage collection images fit entirely inside their media bo
   );
 });
 
-await test('homepage horizontal rails snap to full cards at desktop and mobile widths', () => {
+await test('homepage scroll rails reveal the next card without forced snapping', () => {
   const styles = readFileSync('src/home/homepage.css', 'utf8');
   const contentStyles = readFileSync('src/content/content.css', 'utf8');
 
-  assert.match(styles, /Homepage rail geometry: snap to complete cards/);
+  assert.match(styles, /Merchandising rails are free-scroll: a partial next card/);
+  assert.doesNotMatch(styles, /scroll-snap-type:\s*(?:inline|x) mandatory;/);
   assert.match(
     styles,
-    /\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex: 0 0 calc\(\(100% - 7 \* var\(--space-3\)\) \/ 8\);/,
+    /\.home-products__grid,\s*\.home-landings--circle_rail \.home-landing-grid,\s*\.home__brand-grid,\s*\.home__category-grid\s*\{\s*scroll-snap-type: none;\s*scroll-behavior: auto;/,
   );
   assert.match(
     styles,
-    /@media \(max-width: 39\.99rem\)\s*\{[\s\S]*?\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex-basis: calc\(\(100% - 2 \* var\(--space-3\)\) \/ 3\);/,
+    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{\s*flex: 0 0 calc\(\(100% - 4 \* 0\.85rem\) \/ 4\.5\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{\s*flex: 0 0 calc\(\(100% - 0\.5rem\) \/ 1\.6\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail \.home-landing-grid > li\s*\{\s*flex-basis: calc\(\(100% - 3 \* var\(--space-3\)\) \/ 3\.5\);/,
   );
   assert.match(
     styles,
     /\.home-products__grid,\s*\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
   );
-  // Legacy peek widths were marked !important and survived Webpack CSS reordering.
-  assert.doesNotMatch(styles, /flex(?:-basis)?:[^\n]*(?:30vw|\/ 2\.2)[^\n]*!important/);
   assert.match(
     contentStyles,
-    /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 100%;\s*min-inline-size: 0;/,
+    /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 62%;\s*min-inline-size: 0;\s*scroll-snap-align: none;/,
+  );
+  assert.doesNotMatch(
+    contentStyles,
+    /\.home-readings__grid\s*\{[^}]*scroll-snap-type: x mandatory;/,
   );
 });
