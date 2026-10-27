@@ -1,0 +1,193 @@
+/* Article listing: keep the long Persian titles readable without stretching rows. */
+.articles-list__filters,
+.articles-list__results {
+  min-width: 0;
+}
+
+.articles-list__filter-form {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.articles-list__filter-form .articles-list__search {
+  flex: 1 1 320px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.articles-list__filter-form .articles-list__status-filter {
+  flex: 0 1 230px;
+  width: 230px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.articles-list__apply {
+  flex: none;
+  min-width: 122px;
+  white-space: nowrap;
+}
+
+.articles-list__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+}
+
+.articles-list__summary h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.articles-list__summary span {
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+}
+
+.articles-list__table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.articles-list__table-wrap:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 2px;
+}
+
+.articles-list__table {
+  width: 100%;
+  min-width: 1160px;
+  table-layout: fixed;
+  font-size: 0.86rem;
+}
+
+.articles-list__table th:nth-child(1) {
+  width: 33%;
+}
+.articles-list__table th:nth-child(2) {
+  width: 12%;
+}
+.articles-list__table th:nth-child(3) {
+  width: 12%;
+}
+.articles-list__table th:nth-child(4) {
+  width: 16%;
+}
+.articles-list__table th:nth-child(5) {
+  width: 16%;
+}
+.articles-list__table th:nth-child(6) {
+  width: 11%;
+}
+
+.articles-list__table th,
+.articles-list__table td {
+  padding: 13px 12px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.articles-list__table tbody tr {
+  height: 84px;
+}
+
+.articles-list__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #263149;
+  font-weight: 700;
+  line-height: 1.7;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.articles-list__title:hover {
+  color: var(--admin-primary);
+  text-decoration: underline;
+}
+
+.articles-list__table td .articles-list__slug {
+  display: block;
+  max-width: 100%;
+  margin-top: 5px;
+  overflow: hidden;
+  color: #818a9a;
+  direction: ltr;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.articles-list__status-cell .status-badge {
+  white-space: nowrap;
+}
+
+.articles-list__table td.articles-list__status-cell small {
+  margin-top: 6px;
+}
+
+.articles-list__author-cell {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.articles-list__date-cell time {
+  display: block;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.articles-list__actions-cell {
+  white-space: nowrap;
+}
+
+.articles-list__edit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding-inline: 9px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.articles-list__pagination {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.articles-list__pagination:empty {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .articles-list__filter-form .articles-list__search {
+    flex-basis: 100%;
+  }
+
+  .articles-list__filter-form .articles-list__status-filter {
+    flex: 1 1 190px;
+  }
+
+  .articles-list__apply {
+    flex: 1 0 105px;
+  }
+
+  .articles-list__results {
+    padding-inline: 12px;
+  }
+}

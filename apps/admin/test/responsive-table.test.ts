@@ -16,3 +16,18 @@ await test('admin data tables remain horizontally scrollable on narrow viewports
 
   assert.match(base, /\.data-table\s*\{[\s\S]*?min-width:\s*800px/);
 });
+
+await test('article listing uses the admin table system and bounds long content', () => {
+  const page = readFileSync('src/content/ArticlesAdmin.tsx', 'utf8');
+  const css = readFileSync('src/content/articles-admin.css', 'utf8');
+
+  assert.match(page, /className="data-table-wrap articles-list__table-wrap"/);
+  assert.match(page, /className="data-table articles-list__table"/);
+  assert.match(page, /className="inline-controls articles-list__filter-form"/);
+  assert.match(page, /className="articles-list__title"/);
+  assert.match(page, /className="articles-list__slug"/);
+  assert.match(css, /\.articles-list__table\s*\{[^}]*min-width:\s*1160px/);
+  assert.match(css, /-webkit-line-clamp:\s*2/);
+  assert.match(css, /text-overflow:\s*ellipsis/);
+  assert.match(css, /\.articles-list__edit-link\s*\{[^}]*white-space:\s*nowrap/);
+});

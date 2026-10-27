@@ -11,6 +11,7 @@ import {
 import { JalaliDateTimeField } from '../date/JalaliDateTimeField.js';
 import { formatPersianDateTime } from '../date/persian.js';
 import { move } from '../reorder.js';
+import './articles-admin.css';
 
 type S = components['schemas'];
 type Block = S['ArticleBlock'];
@@ -169,21 +170,24 @@ function ArticleList({ capabilities }: { capabilities: string[] }) {
         )}
       </div>
 
-      <section className="panel-card">
+      <section className="panel-card articles-list__filters">
         <form
-          className="inline-controls"
+          className="inline-controls articles-list__filter-form"
           onSubmit={(event) => {
             event.preventDefault();
             void load().catch((error) => setMessage(errorMessage(error)));
           }}
         >
           <input
+            className="articles-list__search"
+            type="search"
             value={q}
             onChange={(event) => setQ(event.target.value)}
             placeholder="جست‌وجوی عنوان یا اسلاگ"
             aria-label="جست‌وجوی مطالب"
           />
           <select
+            className="articles-list__status-filter"
             value={status}
             onChange={(event) => setStatus(event.target.value as S['ContentArticleStatus'] | '')}
             aria-label="وضعیت انتشار"
@@ -194,8 +198,8 @@ function ArticleList({ capabilities }: { capabilities: string[] }) {
             <option value="published">منتشرشده</option>
             <option value="archived">آرشیوشده</option>
           </select>
-          <button className="button" type="submit">
-            اعمال
+          <button className="button button--primary articles-list__apply" type="submit">
+            اعمال فیلتر
           </button>
         </form>
       </section>
@@ -206,48 +210,79 @@ function ArticleList({ capabilities }: { capabilities: string[] }) {
       ) : items.length === 0 ? (
         <div className="empty-state">مطلبی با این فیلتر پیدا نشد.</div>
       ) : (
-        <section className="panel-card table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>عنوان</th>
-                <th>وضعیت</th>
-                <th>نویسنده</th>
-                <th>انتشار</th>
-                <th>آخرین تغییر</th>
-                <th>عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((article) => (
-                <tr key={article.id}>
-                  <td>
-                    <strong>{article.title}</strong>
-                    <small dir="ltr">/blog/{article.slug}/</small>
-                  </td>
-                  <td>
-                    <StatusBadge status={article.status} />
-                    {article.featured && <small> · ویژه</small>}
-                  </td>
-                  <td>{article.authorName ?? '—'}</td>
-                  <td>
-                    {article.publishedAt
-                      ? formatPersianDateTime(article.publishedAt)
-                      : article.scheduledAt
-                        ? formatPersianDateTime(article.scheduledAt)
-                        : '—'}
-                  </td>
-                  <td>{formatPersianDateTime(article.updatedAt)}</td>
-                  <td>
-                    <Link className="button" to={'/content/articles/' + article.id}>
-                      مشاهده / ویرایش
-                    </Link>
-                  </td>
+        <section className="panel-card articles-list__results" aria-label="فهرست خواندنی‌ها">
+          <div className="articles-list__summary">
+            <h2>فهرست مطالب</h2>
+            <span>{items.length.toLocaleString('fa-IR')} مطلب در این صفحه</span>
+          </div>
+          <div
+            className="data-table-wrap articles-list__table-wrap"
+            tabIndex={0}
+            aria-label="جدول مطالب؛ برای دیدن تمام ستون‌ها به صورت افقی پیمایش کنید"
+          >
+            <table className="data-table articles-list__table" aria-label="مقالات دارومارکت">
+              <thead>
+                <tr>
+                  <th>عنوان</th>
+                  <th>وضعیت</th>
+                  <th>نویسنده</th>
+                  <th>انتشار</th>
+                  <th>آخرین تغییر</th>
+                  <th>عملیات</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="inline-controls">
+              </thead>
+              <tbody>
+                {items.map((article) => (
+                  <tr key={article.id}>
+                    <td className="articles-list__title-cell">
+                      <Link
+                        className="articles-list__title"
+                        title={article.title}
+                        to={'/content/articles/' + article.id}
+                      >
+                        {article.title}
+                      </Link>
+                      <small
+                        className="articles-list__slug"
+                        dir="ltr"
+                        title={'/blog/' + article.slug + '/'}
+                      >
+                        /blog/{article.slug}/
+                      </small>
+                    </td>
+                    <td className="articles-list__status-cell">
+                      <StatusBadge status={article.status} />
+                      {article.featured && <small>ویژه</small>}
+                    </td>
+                    <td className="articles-list__author-cell">{article.authorName ?? '—'}</td>
+                    <td className="articles-list__date-cell">
+                      {article.publishedAt || article.scheduledAt ? (
+                        <time dateTime={article.publishedAt ?? article.scheduledAt ?? undefined}>
+                          {formatPersianDateTime(article.publishedAt ?? article.scheduledAt!)}
+                        </time>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="articles-list__date-cell">
+                      <time dateTime={article.updatedAt}>
+                        {formatPersianDateTime(article.updatedAt)}
+                      </time>
+                    </td>
+                    <td className="articles-list__actions-cell">
+                      <Link
+                        className="button articles-list__edit-link"
+                        to={'/content/articles/' + article.id}
+                      >
+                        مشاهده و ویرایش
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="inline-controls articles-list__pagination">
             {cursor && (
               <button
                 className="button"
