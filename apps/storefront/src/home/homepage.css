@@ -185,7 +185,8 @@
   overflow: hidden;
   border: var(--border-width) solid color-mix(in srgb, var(--color-border) 76%, transparent);
   border-radius: var(--radius-card);
-  background: linear-gradient(145deg, var(--color-trust-surface), var(--color-surface));
+  /* Landing items are uncolored unless merchandising explicitly configures a background. */
+  background: transparent;
   color: var(--color-text-primary);
   text-decoration: none;
   box-shadow: var(--shadow-none);
@@ -280,27 +281,7 @@
   padding: var(--space-3);
   border: 0;
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, #f6d6b2 40%, var(--color-surface));
-}
-
-.home-landings--goal_grid li:nth-child(6n + 2) .home-landing-card {
-  background: color-mix(in srgb, #bedfc4 44%, var(--color-surface));
-}
-
-.home-landings--goal_grid li:nth-child(6n + 3) .home-landing-card {
-  background: color-mix(in srgb, #f5d5da 34%, var(--color-surface));
-}
-
-.home-landings--goal_grid li:nth-child(6n + 4) .home-landing-card {
-  background: color-mix(in srgb, #c1e2e5 44%, var(--color-surface));
-}
-
-.home-landings--goal_grid li:nth-child(6n + 5) .home-landing-card {
-  background: color-mix(in srgb, #bce5d2 44%, var(--color-surface));
-}
-
-.home-landings--goal_grid li:nth-child(6n + 6) .home-landing-card {
-  background: color-mix(in srgb, #dcd0f8 44%, var(--color-surface));
+  background: transparent;
 }
 
 .home-landings--goal_grid .home-landing-card picture {
@@ -378,11 +359,7 @@
   overflow: hidden;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-brand) 9%, var(--color-surface));
-}
-
-.home-landings--circle_rail li:nth-child(even) .home-landing-card picture {
-  background: color-mix(in srgb, #cebbeb 34%, var(--color-surface));
+  background: transparent;
 }
 
 .home-landings--circle_rail .home-landing-card img {
@@ -406,6 +383,7 @@
 .home-landings--circle_rail .home-landing-card b {
   font-size: var(--type-body);
   line-height: 1.55;
+  text-wrap: balance;
 }
 
 .home-landings--circle_rail .home-landing-card:hover {

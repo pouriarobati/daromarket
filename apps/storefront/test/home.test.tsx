@@ -223,3 +223,71 @@ await test('Hero-specific image coverage removes letterboxing without changing B
   );
   assert.doesNotMatch(styles, /\.home-hero-carousel__arrow|\.home-hero-carousel__rotation/);
 });
+
+await test('landing items are uncolored by default and honor only configured backgrounds', () => {
+  const styles = readFileSync('src/home/homepage.css', 'utf8');
+  assert.match(styles, /\.home-landing-card\s*\{[^}]*background: transparent;/);
+  assert.match(
+    styles,
+    /\.home-landings--goal_grid \.home-landing-card\s*\{[^}]*background: transparent;/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail \.home-landing-card picture\s*\{[^}]*background: transparent;/,
+  );
+  assert.doesNotMatch(
+    styles,
+    /\.home-landings--(?:goal_grid|circle_rail) li:nth-child\([^)]*\)[^{]*\{[^}]*background:/,
+  );
+
+  const landings = [
+    {
+      id: 'landing-default',
+      title: 'بدون رنگ',
+      subtitle: null,
+      targetPath: '/brand/default/',
+      openInNewTab: false,
+      media: null,
+      background: {
+        backgroundType: 'none',
+        backgroundColor: null,
+        gradientFrom: null,
+        gradientTo: null,
+        gradientAngle: 135,
+      },
+    },
+    {
+      id: 'landing-custom',
+      title: 'رنگ انتخابی',
+      subtitle: null,
+      targetPath: '/brand/custom/',
+      openInNewTab: false,
+      media: null,
+      background: {
+        backgroundType: 'linear_gradient',
+        backgroundColor: null,
+        gradientFrom: '#eeeeee',
+        gradientTo: '#dddddd',
+        gradientAngle: 90,
+      },
+    },
+  ] satisfies HomeSection['landings'];
+
+  const html = render({
+    evaluatedAt: '2026-10-27T12:00:00.000Z',
+    sections: [
+      {
+        ...emptySection,
+        sectionType: 'landing_row',
+        title: 'برندها',
+        displayStyle: 'circle_rail',
+        landings,
+      },
+    ],
+  });
+  assert.match(html, /class="home-landing-card" href="\/brand\/default\/"/);
+  assert.match(
+    html,
+    /class="home-landing-card home-landing-card--custom-background" style="background:linear-gradient\(90deg, #eeeeee, #dddddd\)"/,
+  );
+});
