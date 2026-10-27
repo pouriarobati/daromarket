@@ -1159,7 +1159,7 @@
   overflow: hidden;
 }
 .home-navigation--circle_rail img {
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
 }
 .home-navigation--goal_grid .home__category-grid,
 .home-navigation--goal_grid .home__brand-grid {

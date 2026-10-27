@@ -512,7 +512,7 @@
   background: var(--color-surface-subtle);
   border-inline-end: 1px solid var(--color-border);
 }
-.category-browser__roots button {
+.category-browser__roots :is(button, a) {
   display: grid;
   justify-items: center;
   align-content: center;
@@ -525,6 +525,8 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-size: 0.8rem;
+  text-decoration: none;
+  position: relative;
   cursor: pointer;
 }
 .category-browser__roots button[aria-pressed='true'] {
@@ -537,7 +539,7 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
 }
-.category-browser__roots button:focus-visible,
+.category-browser__roots :is(button, a):focus-visible,
 .category-browser__panel a:focus-visible,
 .category-browser__panel summary:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -578,9 +580,18 @@
   background: var(--color-surface-subtle);
 }
 .category-browser__root-art {
-  inline-size: 2.4rem;
-  block-size: 2.4rem;
-  background: var(--color-surface);
+  inline-size: 3.3rem;
+  block-size: 3.3rem;
+  border-radius: 0;
+  background: transparent;
+}
+.category-browser__roots .category-browser__direct-arrow {
+  position: absolute;
+  inset-inline-end: 0.45rem;
+  inset-block-start: 0.45rem;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  opacity: 0.55;
 }
 .category-browser__root-art svg {
   inline-size: 1.3rem;
@@ -598,7 +609,7 @@
 .category-browser__img {
   box-sizing: border-box;
   object-fit: contain;
-  padding: 0.45rem;
+  padding: 0.12rem;
 }
 .category-browser__children {
   display: grid;
@@ -707,12 +718,12 @@
   .category-browser__panel {
     padding: 0.65rem;
   }
-  .category-browser__roots button {
+  .category-browser__roots :is(button, a) {
     font-size: 0.73rem;
   }
   .category-browser__root-art {
-    inline-size: 2rem;
-    block-size: 2rem;
+    inline-size: min(3.25rem, 68%);
+    block-size: 3.25rem;
   }
   .category-browser__children {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -740,7 +751,7 @@
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
-  .category-browser__roots button {
+  .category-browser__roots :is(button, a) {
     flex-shrink: 0;
   }
 }

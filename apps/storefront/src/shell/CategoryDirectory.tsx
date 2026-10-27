@@ -67,7 +67,7 @@ function CategoryArtwork({
       {hasImage ? (
         <ResponsiveMedia
           media={category.media!}
-          sizes={rail ? '40px' : '(max-width: 640px) 76px, 96px'}
+          sizes={rail ? '64px' : '(max-width: 640px) 76px, 96px'}
           alt=""
           pictureClassName="category-browser__media"
           imageClassName="category-browser__img"
@@ -152,7 +152,9 @@ function CategoryChildren({
 
 export function CategoryDirectory({ categories }: { categories: DirectoryCategory[] }) {
   const groups = groupedDirectory(categories);
-  const [selectedId, setSelectedId] = useState(groups[0]?.root.id ?? '');
+  const [selectedId, setSelectedId] = useState(
+    groups.find((group) => group.children.length > 0)?.root.id ?? groups[0]?.root.id ?? '',
+  );
   const selected = groups.find((group) => group.root.id === selectedId) ?? groups[0];
   const panelId = useId();
   return (
@@ -163,18 +165,26 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
       {selected ? (
         <div className="category-browser">
           <nav className="category-browser__roots" aria-label="دسته‌بندی‌های اصلی">
-            {groups.map(({ root }) => (
-              <button
-                key={root.id}
-                type="button"
-                aria-pressed={selected.root.id === root.id}
-                aria-controls={panelId}
-                onClick={() => setSelectedId(root.id)}
-              >
-                <CategoryArtwork category={root} rail />
-                <span>{root.name}</span>
-              </button>
-            ))}
+            {groups.map(({ root, children }) =>
+              children.length ? (
+                <button
+                  key={root.id}
+                  type="button"
+                  aria-pressed={selected.root.id === root.id}
+                  aria-controls={panelId}
+                  onClick={() => setSelectedId(root.id)}
+                >
+                  <CategoryArtwork category={root} rail />
+                  <span>{root.name}</span>
+                </button>
+              ) : (
+                <a key={root.id} href={root.path}>
+                  <CategoryArtwork category={root} rail />
+                  <span>{root.name}</span>
+                  <ChevronLeft className="category-browser__direct-arrow" aria-hidden="true" />
+                </a>
+              ),
+            )}
           </nav>
           <section
             id={panelId}
