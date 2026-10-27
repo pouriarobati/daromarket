@@ -297,7 +297,7 @@ await test('mobile homepage collection images fit entirely inside their media bo
   const cardCss = readFileSync('src/product-discovery/product-card.css', 'utf8');
   assert.match(
     homeCss,
-    /\.home-products__grid \.product-card__picture,\s*\.home-products__grid \.product-card__image-placeholder\s*\{\s*block-size: 8rem;\s*aspect-ratio: auto;/,
+    /\.home-products__grid \.product-card__picture,\s*\.home-products__grid \.product-card__image-placeholder\s*\{\s*block-size: auto;\s*aspect-ratio: var\(--layout-image-ratio\);/,
   );
   assert.doesNotMatch(
     homeCss,
@@ -387,12 +387,10 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /\.home-products__grid \.product-card\s*\{\s*min-block-size: clamp\(29\.25rem,/,
+    /\.home-products__grid \.product-card\s*\{\s*inline-size: 100%;[^}]*min-block-size: 0;/,
   );
-  assert.match(
-    styles,
-    /\.home-products__grid \.product-card\s*\{[^}]*min-block-size: calc\(111\.111vw - 2\.778rem\);/,
-  );
+  assert.doesNotMatch(styles, /min-block-size: clamp\(29\.25rem, calc\(25rem \+ 7vw\), 31\.5rem\)/);
+  assert.doesNotMatch(styles, /min-block-size: calc\(111\.111vw - 2\.778rem\)/);
   assert.match(
     contentStyles,
     /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 62%;\s*min-inline-size: 0;\s*scroll-snap-align: none;/,
