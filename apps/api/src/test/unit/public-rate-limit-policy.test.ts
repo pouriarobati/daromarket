@@ -78,13 +78,14 @@ await test('one network quota can no longer couple discovery, cart and checkout'
   const cartWrite = publicTrafficRateLimitPolicy('POST', 'storefront.cart.add');
   const checkoutWrite = publicTrafficRateLimitPolicy('POST', 'storefront.checkout.order');
   const customerWrite = publicTrafficRateLimitPolicy('POST', 'storefront.customer.otp.request');
-  assert.equal(new Set([
+  const independentScopes = [
     discovery.scope,
     cartRead.scope,
     cartWrite.scope,
     checkoutWrite.scope,
     customerWrite.scope,
-  ]).size, 5);
+  ];
+  assert.equal(new Set(independentScopes).size, 5);
 });
 
 await test('unknown operations and unsafe discovery methods remain conservatively limited', () => {
