@@ -44,18 +44,14 @@ async function run() {
                   )
                 : largest;
             }, 0);
-            const gaps = items.map((item) => {
-              const identity = item.querySelector('.product-card__identity');
-              const commercial = item.querySelector('.product-card__commercial');
-              return identity && commercial
-                ? commercial.getBoundingClientRect().top - identity.getBoundingClientRect().bottom
-                : 0;
-            });
+            const firstCard = items
+              .map((item) => item.querySelector('.product-card'))
+              .find(Boolean);
             return {
               firstRightGap: first ? innerWidth - first.right : null,
               partialVisible: visiblePartial,
               photoOverflow,
-              largestContentGap: Math.max(0, ...gaps),
+              cardHeight: firstCard?.getBoundingClientRect().height ?? 0,
               scrollSnapType: getComputedStyle(rail).scrollSnapType,
               scrollBehavior: getComputedStyle(rail).scrollBehavior,
               railWidth: rail.getBoundingClientRect().width,
@@ -75,7 +71,11 @@ async function run() {
           );
           assert.ok(rail.partialVisible, `rail ${index}: next-card preview missing at ${width}`);
           assert.ok(rail.photoOverflow <= 1, `rail ${index}: product image cropped at ${width}`);
-          assert.ok(rail.largestContentGap < 55, `rail ${index}: card overstretched at ${width}`);
+          const legacyHeight = { 375: 372, 510: 522, 768: 468, 1440: 503 }[width];
+          assert.ok(
+            rail.cardHeight >= legacyHeight - 5 && rail.cardHeight <= legacyHeight + 40,
+            `rail ${index}: former card height changed at ${width}: ${rail.cardHeight}`,
+          );
           assert.equal(rail.scrollSnapType, 'none', `rail ${index}: forced snap at ${width}`);
           assert.equal(
             rail.scrollBehavior,
@@ -83,8 +83,65 @@ async function run() {
             `rail ${index}: unwanted forced smooth scroll at ${width}`,
           );
         }
+        const sectionLayout = await page.evaluate(() => {
+          const bounds = (element) => {
+            const rect = element.getBoundingClientRect();
+            return { left: rect.left, right: rect.right };
+          };
+          const sections = [...document.querySelectorAll('.home > .home-section')].map(bounds);
+          const selectors = [
+            '.home-landings--circle_rail .home-landing-grid',
+            '.home__brand-grid',
+            '.home__category-grid',
+            '.home-readings__grid',
+            '.home-banners__list',
+            '.home-hero-carousel__viewport',
+          ];
+          const rows = selectors.flatMap((selector) =>
+            [...document.querySelectorAll(selector)].map((element) => {
+              const children = [...element.children];
+              const rect = element.getBoundingClientRect();
+              return {
+                selector,
+                left: rect.left,
+                right: rect.right,
+                firstRight: children[0]?.getBoundingClientRect().right,
+                canScroll: element.scrollWidth > element.clientWidth + 1,
+                partialVisible: children.slice(1).some((child) => {
+                  const childRect = child.getBoundingClientRect();
+                  return childRect.left < 0 && childRect.right > 0;
+                }),
+                snap: getComputedStyle(element).scrollSnapType,
+                behavior: getComputedStyle(element).scrollBehavior,
+              };
+            }),
+          );
+          return { sections, rows };
+        });
+        assert.ok(sectionLayout.sections.length, 'Home should have visible sections');
+        for (const rect of sectionLayout.sections) {
+          assert.ok(
+            Math.abs(rect.left) <= 1 && Math.abs(rect.right - width) <= 1,
+            `homepage section is not full bleed at ${width}`,
+          );
+        }
+        for (const row of sectionLayout.rows) {
+          assert.ok(
+            Math.abs(row.left) <= 1 && Math.abs(row.right - width) <= 1,
+            `${row.selector}: side inset at ${width}`,
+          );
+          assert.ok(
+            Math.abs(row.firstRight - width) <= 1,
+            `${row.selector}: first item is inset at ${width}`,
+          );
+          if (row.canScroll) {
+            assert.ok(row.partialVisible, `${row.selector}: no next-item preview at ${width}`);
+            assert.equal(row.snap, 'none', `${row.selector}: forced snap at ${width}`);
+            assert.equal(row.behavior, 'auto', `${row.selector}: forced smooth scroll at ${width}`);
+          }
+        }
         console.log(
-          `PASS width=${width}, productRails=${rails.length}, pageOverflow=${pageOverflow}`,
+          `PASS width=${width}, productRails=${rails.length}, otherRows=${sectionLayout.rows.length}, pageOverflow=${pageOverflow}`,
         );
       } finally {
         await page.close();

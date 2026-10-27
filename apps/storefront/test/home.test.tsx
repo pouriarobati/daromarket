@@ -349,6 +349,30 @@ await test('homepage scroll rails reveal the next card without forced snapping',
     /\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
   );
   assert.match(
+    styles,
+    /\.home > \.home-section\s*\{\s*inline-size: 100vw;\s*margin-inline: calc\(50% - 50vw\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-section > \.home-section__heading,\s*\.home-readings__head\s*\{\s*margin-inline: var\(--layout-gutter\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--circle_rail \.home-landing-grid,\s*\.home__brand-grid,\s*\.home__category-grid,\s*\.home-readings__grid,\s*\.home-banners__list\s*\{\s*margin-inline: 0;\s*padding-inline: 0;/,
+  );
+  assert.match(
+    styles,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid \.product-card\s*\{\s*min-block-size: clamp\(29\.25rem,/,
+  );
+  assert.match(
+    styles,
+    /@media \(max-width: 39\.99rem\)\s*\{\s*\.home-products__grid \.product-card\s*\{[^}]*min-block-size: calc\(111\.111vw - 2\.778rem\);/,
+  );
+  assert.match(
     contentStyles,
     /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 62%;\s*min-inline-size: 0;\s*scroll-snap-align: none;/,
   );

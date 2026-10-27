@@ -1342,3 +1342,48 @@
     max-block-size: 100%;
   }
 }
+
+/* Full-bleed is a homepage-section rule, not a Product Collection exception.
+   Keep headings in the readable page gutter while every rail meets the viewport. */
+.home > .home-section {
+  inline-size: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.home-section > .home-section__heading,
+.home-readings__head {
+  margin-inline: var(--layout-gutter);
+}
+
+.home-landings--circle_rail .home-landing-grid,
+.home__brand-grid,
+.home__category-grid,
+.home-readings__grid,
+.home-banners__list {
+  margin-inline: 0;
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+}
+
+/* The hero itself fills the edge; its neighbor is the continuation affordance. */
+.home-banners--mega_banner .home-hero-carousel__viewport {
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+}
+
+.home-banners--mega_banner .home-hero-carousel__viewport > .home-banner {
+  flex-basis: calc(100% - 2 * var(--hero-peek));
+}
+
+/* Restore the previously approved card heights without relying on the optional
+   portrait cover's intrinsic height (which made rows unpredictably tall). */
+.home-products__grid .product-card {
+  min-block-size: clamp(29.25rem, calc(25rem + 7vw), 31.5rem);
+}
+
+@media (max-width: 39.99rem) {
+  .home-products__grid .product-card {
+    /* Equivalent to the former 9:16 cover at the old guttered rail width. */
+    min-block-size: calc(111.111vw - 2.778rem);
+  }
+}
