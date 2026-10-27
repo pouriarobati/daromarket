@@ -12,7 +12,7 @@ type SectionType =
 export const HOMEPAGE_COMPOSITION_POLICY = {
   maxEnabledSections: 16,
   maxProductCards: 48,
-  maxMediaItems: 48,
+  maxMediaItems: 64, // Matches the authoritative API policy for Landing-heavy homepages.
   maxNavigationItems: 96,
   sections: {
     mega_banner: { defaultItems: 4, maxItems: 6 },
@@ -117,10 +117,6 @@ export function homepagePublicationWarnings(
       warnings.push(prefix + 'بنر لیست انتخاب نشده است.');
     if (section.sectionType === 'landing_row' && !section.landingIds?.length)
       warnings.push(prefix + 'لندینگ انتخاب نشده است.');
-    if (section.sectionType === 'brand_row' && !section.brandIds?.length)
-      warnings.push(prefix + 'برندی انتخاب نشده است.');
-    if (section.sectionType === 'category_row' && !section.categoryIds?.length)
-      warnings.push(prefix + 'کتگوری انتخاب نشده است.');
     if (
       section.sectionType === 'readings' &&
       section.readingsSource === 'manual' &&

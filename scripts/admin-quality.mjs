@@ -396,6 +396,66 @@ async function assertApprovedSidebarPosition(page, viewportName) {
   assert.equal(await page.locator('.admin-layout--menu-open').count(), 0);
 }
 
+async function assertHomeComposerWorkflow(page, viewportName) {
+  const composer = page.locator('.home-composer-add');
+  await composer.waitFor();
+  const before = await page.locator('.home-composer-row').count();
+
+  async function addTemporarySection(name) {
+    await composer.getByLabel('نوع سکشن').selectOption('category_row');
+    await composer.getByLabel('عنوان سکشن (اختیاری)').fill(name);
+    await composer.getByRole('button', { name: '+ افزودن سکشن' }).click();
+    const row = page.locator('.home-composer-row').filter({ hasText: name });
+    await row.waitFor();
+    return row;
+  }
+
+  const first = await addTemporarySection('چیدمان آزمون نخست');
+  assert.match(await first.textContent(), /تمام کتگوری‌های فعال/);
+  await first.getByRole('button', { name: 'ویرایش', exact: true }).click();
+  await first.locator('details[open]').waitFor();
+  await first.getByRole('checkbox', { name: /نمایش سکشن/ }).uncheck();
+  assert.equal(
+    await first.evaluate((node) => node.classList.contains('home-composer-row--disabled')),
+    true,
+  );
+
+  const second = await addTemporarySection('چیدمان آزمون دوم');
+  assert.equal(await page.locator('.home-composer-row').count(), before + 2);
+  const originalPositions = await page.locator('.home-composer-row__identity b').allTextContents();
+  assert.ok(
+    originalPositions.indexOf('چیدمان آزمون دوم') > originalPositions.indexOf('چیدمان آزمون نخست'),
+  );
+  await second.getByRole('button', { name: /به بالا/ }).click();
+  const movedPositions = await page.locator('.home-composer-row__identity b').allTextContents();
+  assert.ok(
+    movedPositions.indexOf('چیدمان آزمون دوم') < movedPositions.indexOf('چیدمان آزمون نخست'),
+  );
+
+  if (visualAudit) {
+    await page.screenshot({
+      path: resolve(visualAuditDir, 'home-template-composer-demo-' + viewportName + '.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
+
+  for (const name of ['چیدمان آزمون نخست', 'چیدمان آزمون دوم']) {
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page
+      .locator('.home-composer-row')
+      .filter({ hasText: name })
+      .getByRole('button', { name: /حذف بخش/ })
+      .click();
+  }
+  assert.equal(await page.locator('.home-composer-row').count(), before);
+  await page.getByRole('button', { name: 'لغو تغییرات' }).click();
+  await page
+    .locator('.status-badge--draft')
+    .filter({ hasText: 'تغییر ذخیره‌نشده' })
+    .waitFor({ state: 'detached' });
+}
+
 async function runViewport(browser, viewportName, viewport, targetRoutes = routes) {
   const context = await browser.newContext({
     viewport,
@@ -419,6 +479,7 @@ async function runViewport(browser, viewportName, viewport, targetRoutes = route
     await auditPage(page, route.name, viewportName);
     await assertMobileOperationalTable(page, route.name, viewportName);
     if (!skipVisualBaselines) await screenshot(page, route.name, viewportName);
+    if (route.name === 'home-template') await assertHomeComposerWorkflow(page, viewportName);
     if (route.name === 'shipping' && viewportName !== 'desktop') {
       const pager = page.getByRole('navigation', { name: 'صفحه‌بندی قوانین ارسال' });
       if ((await pager.count()) > 0) {
@@ -427,7 +488,11 @@ async function runViewport(browser, viewportName, viewport, targetRoutes = route
           const first = await page.locator('.shipping-rule-card').first().textContent();
           await next.click();
           const updated = await page.locator('.shipping-rule-card').first().textContent();
-          assert.notEqual(updated, first, 'Shipping pagination must replace the first page of cards');
+          assert.notEqual(
+            updated,
+            first,
+            'Shipping pagination must replace the first page of cards',
+          );
           await assertMobileOperationalTable(page, route.name, viewportName);
         }
       }

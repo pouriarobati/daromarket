@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
 import { HomeContentPreview } from './HomeContentPreview.js';
+import { HomeSectionComposer } from './HomeSectionComposer.js';
+import {
+  homeSectionContentLabel,
+  homeSectionLabels as sectionLabels,
+  type HomeComposerResources,
+} from './homeTemplateComposerModel.js';
 import type { components } from '@daromarket/api-client';
 import {
   HOMEPAGE_COMPOSITION_POLICY,
@@ -23,38 +29,7 @@ import { errorMessage, StatusBadge } from './AdminUi.js';
 import { move, moveTo } from '../reorder.js';
 
 type S = components['schemas'];
-type SectionType = S['HomeSectionWrite']['sectionType'];
 type ReadingsSource = NonNullable<S['HomeSectionAdmin']['readingsSource']>;
-
-const sectionLabels: Record<SectionType, string> = {
-  mega_banner: 'مگابنر',
-  banner: 'بنر',
-  banner_list: 'بنر لیست',
-  product_collection: 'پروداکت کالکشن',
-  landing_row: 'لندینگ سکشن',
-  category_row: 'ردیف کتگوری',
-  brand_row: 'ردیف برند',
-  readings: 'خواندنی‌ها',
-};
-
-function emptySection(sectionType: SectionType): S['HomeSectionWrite'] {
-  return {
-    sectionType,
-    title: null,
-    enabled: true,
-    maxItems: null,
-    productCollectionId: null,
-    bannerListId: null,
-    bannerIds: [],
-    landingIds: [],
-    brandIds: [],
-    categoryIds: [],
-    readingsSource: sectionType === 'readings' ? 'latest' : null,
-    readingArticleIds: [],
-    readingCategoryId: null,
-    readingTagId: null,
-  };
-}
 
 function MultiSelect({
   value,
@@ -85,17 +60,7 @@ function MultiSelect({
   );
 }
 
-type Resources = {
-  collections: S['ProductCollectionAdmin'][];
-  banners: S['MerchandisingBannerListItem'][];
-  bannerLists: S['MerchandisingBannerListAdmin'][];
-  landings: S['MerchandisingLandingListItem'][];
-  brands: S['BrandAdmin'][];
-  categories: S['CategoryAdmin'][];
-  contentArticles: S['AdminArticleListItem'][];
-  contentCategories: S['ContentTaxonomyItem'][];
-  contentTags: S['ContentTaxonomyItem'][];
-};
+type Resources = HomeComposerResources;
 
 function writableSections(value: S['HomeTemplateAdmin']): S['HomeSectionWrite'][] {
   return value.sections.map((section) => ({
@@ -121,11 +86,11 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   const [template, setTemplate] = useState<S['HomeTemplateAdmin']>();
   const [sections, setSections] = useState<S['HomeSectionWrite'][]>([]);
   const [resources, setResources] = useState<Resources>();
-  const [newType, setNewType] = useState<SectionType>('product_collection');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [preview, setPreview] = useState<S['HomeTemplatePreview']>();
   const [history, setHistory] = useState<S['HomeTemplateRevisionSummary'][]>();
   const [showSchedule, setShowSchedule] = useState(false);
@@ -175,6 +140,16 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
   useEffect(() => {
     void refresh().catch((error) => setMessage(errorMessage(error)));
   }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [dirty]);
 
   function replaceSections(next: S['HomeSectionWrite'][]) {
     setSections(next);
@@ -230,12 +205,17 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <h1>مدیریت صفحه اصلی</h1>
           <p>سکشن‌ها را اضافه، جابه‌جا و فعال یا غیرفعال کنید و محتوای هرکدام را انتخاب کنید.</p>
           <div className="status-row">
-            <StatusBadge status={'draft-' + template.draftRevisionNumber} />
             <span className="status-badge status-badge--published">
               {template.publishedRevisionNumber
-                ? 'نسخه منتشرشده ' + template.publishedRevisionNumber
+                ? 'نسخه فعال ' +
+                  new Intl.NumberFormat('fa-IR').format(Number(template.publishedRevisionNumber))
                 : 'هنوز منتشر نشده'}
             </span>
+            {template.draftRevisionNumber !== template.publishedRevisionNumber && (
+              <span className="status-badge status-badge--draft">
+                یک نسخه ذخیره‌شده هنوز اعمال نشده
+              </span>
+            )}
             {dirty && <span className="status-badge status-badge--draft">تغییر ذخیره‌نشده</span>}
             {template.scheduledPublication && (
               <span className="status-badge status-badge--published">
@@ -520,132 +500,156 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
       </details>
 
       {canEdit && (
-        <section className="panel-card template-add">
-          <div className="panel-card__heading">
-            <div>
-              <h2>افزودن سکشن</h2>
-              <p>نوع سکشن را انتخاب کنید؛ سپس محتوای مرتبط با همان سکشن را مشخص کنید.</p>
-            </div>
-          </div>
-          <div className="inline-controls">
-            <select
-              value={newType}
-              onChange={(event) => setNewType(event.target.value as SectionType)}
-            >
-              {Object.entries(sectionLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => replaceSections([...sections, emptySection(newType)])}
-            >
-              + افزودن سکشن
-            </button>
-          </div>
-        </section>
+        <HomeSectionComposer
+          resources={resources}
+          disabled={busy || !canEdit}
+          onAdd={(section) => replaceSections([...sections, section])}
+        />
       )}
 
-      <div className="template-sections">
+      <div className="template-sections home-composer-list">
         {sections.map((section, index) => (
           <section
             className={
-              dragIndex === index ? 'template-section-card is-dragging' : 'template-section-card'
+              'template-section-card home-composer-row' +
+              (dragIndex === index ? ' is-dragging' : '') +
+              (!section.enabled ? ' home-composer-row--disabled' : '')
             }
             key={index}
-            draggable={canEdit}
-            onDragStart={() => setDragIndex(index)}
-            onDragEnd={() => setDragIndex(null)}
-            onDragOver={(event) => event.preventDefault()}
+            onDragOver={(event) => {
+              if (dragIndex !== null) event.preventDefault();
+            }}
             onDrop={() => {
-              if (dragIndex !== null) replaceSections(moveTo(sections, dragIndex, index));
+              if (dragIndex !== null && dragIndex !== index) {
+                replaceSections(moveTo(sections, dragIndex, index));
+                setEditingIndex(null);
+              }
               setDragIndex(null);
             }}
           >
             <header>
-              <span className="template-section-card__index">{index + 1}</span>
-              <div>
-                <b>{sectionLabels[section.sectionType]}</b>
-                <small>
-                  {section.enabled ? 'فعال' : 'غیرفعال'}
-                  {section.title ? ' · ' + section.title : ''}
-                  {section.productCollectionId
-                    ? ' · ' +
-                      (activeCollections.find((item) => item.id === section.productCollectionId)
-                        ?.adminName ?? 'کالکشن انتخاب‌شده')
-                    : section.bannerListId
-                      ? ' · ' +
-                        (activeBannerLists.find((item) => item.id === section.bannerListId)
-                          ?.adminName ?? 'بنر لیست انتخاب‌شده')
-                      : null}
-                </small>
+              <span
+                className="home-composer-row__handle"
+                draggable={canEdit && !busy}
+                onDragStart={() => {
+                  setDragIndex(index);
+                  setEditingIndex(null);
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                aria-label="دستگیره جابه‌جایی سکشن با موس"
+                title="برای جابه‌جایی بکشید؛ جابه‌جایی با کیبورد از طریق دکمه‌های بالا و پایین ممکن است."
+              >
+                ⋮⋮
+              </span>
+              <span className="template-section-card__index">
+                {(index + 1).toLocaleString('fa-IR')}
+              </span>
+              <div className="home-composer-row__identity">
+                <b>{section.title?.trim() || sectionLabels[section.sectionType]}</b>
+                <small>{homeSectionContentLabel(section, resources)}</small>
+                <span className="section-type-token">{sectionLabels[section.sectionType]}</span>
               </div>
-              <label className="checkbox-row">
+              <label
+                className={'home-composer-row__switch' + (section.enabled ? ' is-enabled' : '')}
+              >
                 <input
                   type="checkbox"
                   checked={section.enabled}
-                  disabled={!canEdit}
+                  disabled={!canEdit || busy}
+                  aria-label={
+                    'نمایش سکشن ' +
+                    (section.title || sectionLabels[section.sectionType]) +
+                    ' در هوم‌پیج'
+                  }
                   onChange={(event) => patch(index, { enabled: event.target.checked })}
                 />
-                نمایش در صفحه اصلی
+                <span>{section.enabled ? 'فعال' : 'غیرفعال'}</span>
               </label>
               {canEdit && (
                 <div className="template-section-card__actions">
                   <button
                     type="button"
+                    className="button home-composer-row__edit"
+                    disabled={busy}
+                    aria-expanded={editingIndex === index}
+                    onClick={() => setEditingIndex((current) => (current === index ? null : index))}
+                  >
+                    {editingIndex === index ? 'بستن ویرایش' : 'ویرایش'}
+                  </button>
+                  <button
+                    type="button"
                     aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به بالا`}
-                    disabled={index === 0}
-                    onClick={() => replaceSections(move(sections, index, -1))}
+                    disabled={busy || index === 0}
+                    onClick={() => {
+                      replaceSections(move(sections, index, -1));
+                      setEditingIndex(null);
+                    }}
                   >
                     ↑
                   </button>
                   <button
                     type="button"
                     aria-label={`انتقال بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) به پایین`}
-                    disabled={index === sections.length - 1}
-                    onClick={() => replaceSections(move(sections, index, 1))}
+                    disabled={busy || index === sections.length - 1}
+                    onClick={() => {
+                      replaceSections(move(sections, index, 1));
+                      setEditingIndex(null);
+                    }}
                   >
                     ↓
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
+                    disabled={busy}
+                    onClick={() => {
                       replaceSections([
                         ...sections.slice(0, index + 1),
                         {
                           ...section,
                           bannerIds: [...section.bannerIds],
-                          bannerListId: section.bannerListId,
                           landingIds: [...section.landingIds],
                           brandIds: [...section.brandIds],
                           categoryIds: [...section.categoryIds],
                           readingArticleIds: [...(section.readingArticleIds ?? [])],
                         },
                         ...sections.slice(index + 1),
-                      ])
-                    }
+                      ]);
+                      setEditingIndex(null);
+                    }}
                   >
                     تکثیر
                   </button>
                   <button
                     type="button"
                     className="button--danger-outline"
-                    aria-label={`حذف بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]})`}
-                    onClick={() =>
-                      replaceSections(sections.filter((_, position) => position !== index))
-                    }
+                    aria-label={`حذف بخش ${(index + 1).toLocaleString('fa-IR')} (${sectionLabels[section.sectionType]}) از قالب`}
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          'این سکشن فقط از قالب صفحه اصلی حذف می‌شود؛ بنر، کالکشن یا لندینگ متصل به آن باقی می‌ماند. ادامه می‌دهید؟',
+                        )
+                      )
+                        return;
+                      replaceSections(sections.filter((_, position) => position !== index));
+                      setEditingIndex(null);
+                    }}
                   >
-                    حذف
+                    حذف از قالب
                   </button>
                 </div>
               )}
             </header>
 
-            <details className="template-section-card__editor">
-              <summary>ویرایش محتوای سکشن</summary>
+            <details
+              className="template-section-card__editor"
+              open={editingIndex === index}
+              onToggle={(event) => {
+                if (event.currentTarget.open) setEditingIndex(index);
+                else setEditingIndex((current) => (current === index ? null : current));
+              }}
+            >
+              <summary>ویرایش محتوا و تنظیمات این سکشن</summary>
               <div className="template-section-card__body">
                 <div className="form-grid">
                   <label>
@@ -954,7 +958,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
         {!sections.length && <div className="empty-state">هنوز سکشنی در پیش‌نویس وجود ندارد.</div>}
       </div>
 
-      <div className="sticky-actions">
+      <div className="sticky-actions home-composer-actions">
         {canEdit && dirty && (
           <button
             type="button"
@@ -1002,7 +1006,13 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
           <button
             type="button"
             className="button button--primary"
-            disabled={busy || !hasActiveSections || publicationLocked || Boolean(compositionExcess)}
+            disabled={
+              busy ||
+              !hasActiveSections ||
+              publicationLocked ||
+              Boolean(compositionExcess) ||
+              (!dirty && template.draftRevisionNumber === template.publishedRevisionNumber)
+            }
             title={
               compositionExcess
                 ? 'تعداد سکشن‌ها یا آیتم‌ها از محدودیت انتشار سیستم بیشتر است.'
@@ -1013,9 +1023,9 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     : undefined
             }
             onClick={() => {
-              if (!window.confirm('چیدمان فعلی صفحه اصلی ذخیره و در سایت منتشر شود؟')) return;
               setBusy(true);
               setMessage('');
+              let savedButNotPublished = false;
               void (async () => {
                 let updated = template;
                 if (dirty) {
@@ -1024,6 +1034,7 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                     version: template.version,
                     body: { sections, reason: 'Homepage composition changed' },
                   });
+                  savedButNotPublished = true;
                   setTemplate(updated);
                   setSections(writableSections(updated));
                   setDirty(false);
@@ -1035,13 +1046,24 @@ export function HomeTemplateEditor({ capabilities }: { capabilities: string[] })
                 setTemplate(published);
                 setSections(writableSections(published));
                 setDirty(false);
-                setMessage('چیدمان جدید صفحه اصلی با موفقیت منتشر شد.');
+                setPreview(undefined);
+                setHistory(undefined);
+                setMessage('چیدمان جدید ذخیره شد و روی هوم‌پیج اعمال شد.');
               })()
-                .catch((error) => setMessage(errorMessage(error)))
+                .catch((error) =>
+                  setMessage(
+                    (savedButNotPublished ? 'تغییرات ذخیره شد اما روی سایت اعمال نشد: ' : '') +
+                      errorMessage(error),
+                  ),
+                )
                 .finally(() => setBusy(false));
             }}
           >
-            {dirty ? 'ذخیره و اعمال روی سایت' : 'انتشار چیدمان فعلی'}
+            {dirty
+              ? 'ذخیره و اعمال روی سایت'
+              : template.draftRevisionNumber !== template.publishedRevisionNumber
+                ? 'اعمال نسخه ذخیره‌شده روی سایت'
+                : 'همه تغییرات اعمال شده‌اند'}
           </button>
         )}
       </div>

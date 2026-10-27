@@ -28,7 +28,8 @@ await test('dynamic readings and populated sections do not trigger spurious warn
   assert.deepEqual(
     homepagePublicationWarnings([
       { sectionType: 'readings', enabled: true, readingsSource: 'latest' },
-      { sectionType: 'brand_row', enabled: true, brandIds: ['brand-1'] },
+      { sectionType: 'brand_row', enabled: true, brandIds: [] },
+      { sectionType: 'category_row', enabled: true, categoryIds: [] },
       { sectionType: 'mega_banner', enabled: true, bannerIds: ['banner-1'] },
     ]),
     [],
