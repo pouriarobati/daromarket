@@ -475,7 +475,7 @@ try {
   ).toBeVisible();
   await page.screenshot({ path: resolve(output, 'categories-two-column-320.png'), fullPage: true });
   checks.push('RTL navigation order and two-column category selection/child disclosure');
-  // A populated rail must advertise overflow and keep its final category above both docks.
+  // Compact roots must remain readable, advertise overflow and clear both docks.
   for (const [width, height] of [
     [320, 568],
     [393, 852],
@@ -485,7 +485,24 @@ try {
     await page.setViewportSize({ width, height });
     await page.goto(origin + '/categories/');
     const more = page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true });
-    await expect(more).toBeVisible();
+    await expect(more).toHaveCount(0);
+    const rail = page.locator('.category-browser__rail');
+    await expect
+      .poll(async () => {
+        const overflowing = await page
+          .locator('.category-browser__roots')
+          .evaluate((el) => el.scrollHeight - el.clientHeight > 2);
+        return (await rail.getAttribute('data-more')) === String(overflowing);
+      })
+      .toBe(true);
+    const rootSizes = await page
+      .locator('.category-browser__roots button')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    assert.ok(
+      rootSizes.every((height) => height >= 72 && height <= 89),
+      'compact roots retain readable touch targets',
+    );
+    if (width === 320) await expect(rail).toHaveAttribute('data-more', 'true');
     await expect
       .poll(() =>
         page.evaluate(() => {
@@ -495,14 +512,10 @@ try {
         }),
       )
       .toBeGreaterThanOrEqual(7);
-    await more.click();
-    await expect
-      .poll(() => page.locator('.category-browser__roots').evaluate((el) => el.scrollTop))
-      .toBeGreaterThan(0);
     await page.locator('.category-browser__roots').evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
-    await expect(more).toBeHidden();
+    await expect(rail).toHaveAttribute('data-more', 'false');
     const last = page.getByRole('button', { name: 'دسته آزمون 7', exact: true });
     const box = await last.boundingBox();
     const dock = await page.locator('.shell-mobile-basket').boundingBox();
@@ -523,10 +536,10 @@ try {
     .poll(async () => (await page.locator('.category-browser').boundingBox()).height)
     .toBeGreaterThan(beforeDockRemoval.height);
   await page.setViewportSize({ width: 768, height: 1024 });
-  await expect(page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 740 });
   checks.push(
-    'Category rail overflow cue and final-root reachability at four mobile sizes, basket removal and tablet',
+    'Compact category rail fade and final-root reachability at four mobile sizes, basket removal and tablet',
   );
   await page.goto(origin + '/checkout/');
   await expect(page.locator('input[name="guestName"]')).toBeVisible();

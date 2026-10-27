@@ -157,7 +157,6 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
   );
   const selected = groups.find((group) => group.root.id === selectedId) ?? groups[0];
   const panelId = useId();
-  const rootsId = useId();
   const browserRef = useRef<HTMLDivElement>(null);
   const rootsRef = useRef<HTMLElement>(null);
   const [hasMoreRoots, setHasMoreRoots] = useState(false);
@@ -174,6 +173,7 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
     let frame = 0;
     const measure = () => {
       if (window.matchMedia('(max-width: 39.99rem)').matches) {
+        browser.style.setProperty('--category-root-count', String(roots.children.length || 1));
         const viewport = window.visualViewport;
         let bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
         for (const dock of shell.querySelectorAll('.shell-mobile-nav, .shell-mobile-basket')) {
@@ -224,9 +224,8 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
       </header>
       {selected ? (
         <div className="category-browser" ref={browserRef}>
-          <div className="category-browser__rail">
+          <div className="category-browser__rail" data-more={hasMoreRoots}>
             <nav
-              id={rootsId}
               ref={rootsRef}
               onScroll={updateRootOverflow}
               className="category-browser__roots"
@@ -245,24 +244,6 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
                 </button>
               ))}
             </nav>
-            <button
-              type="button"
-              className="category-browser__more"
-              hidden={!hasMoreRoots}
-              aria-controls={rootsId}
-              onClick={() => {
-                const roots = rootsRef.current;
-                if (!roots) return;
-                roots.scrollBy({
-                  top: roots.clientHeight * 0.75,
-                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'instant'
-                    : 'smooth',
-                });
-              }}
-            >
-              ادامه دسته‌ها <ChevronDown aria-hidden="true" />
-            </button>
           </div>
           <section
             id={panelId}
