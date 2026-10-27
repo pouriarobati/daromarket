@@ -506,6 +506,16 @@
   overflow: clip;
   background: var(--color-surface);
 }
+.category-browser__rail {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--color-surface-subtle);
+}
+.category-browser__more {
+  display: none;
+}
 .category-browser__roots {
   display: flex;
   flex-direction: column;
@@ -767,11 +777,47 @@
 
 @media (max-width: 39.99rem) {
   .category-browser {
-    block-size: calc(100dvh - 12rem - env(safe-area-inset-bottom, 0px));
-    min-block-size: 16rem;
+    block-size: var(
+      --category-browser-height,
+      calc(100dvh - 12rem - env(safe-area-inset-bottom, 0px))
+    );
+    min-block-size: 0;
   }
   .storefront-shell:has(.shell-mobile-basket) .category-browser {
-    block-size: calc(100dvh - 15rem - env(safe-area-inset-bottom, 0px));
+    block-size: var(
+      --category-browser-height,
+      calc(100dvh - 16rem - env(safe-area-inset-bottom, 0px))
+    );
+  }
+  .category-browser__roots {
+    flex: 1;
+    scrollbar-width: thin;
+    scroll-padding-block: 0.5rem;
+  }
+  .category-browser__more:not([hidden]) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-block-size: 44px;
+    padding: 0.25rem;
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-trust-surface);
+    color: var(--color-brand-identity);
+    font: inherit;
+    font-size: 0.65rem;
+    cursor: pointer;
+  }
+  .category-browser__more svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+  }
+  .category-browser__more:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
   }
   .category-browser__roots,
   .category-browser__panel {

@@ -244,6 +244,12 @@ const api = createServer(async (req, res) => {
           parentId: null,
           path: '/category/hair/',
         },
+        ...Array.from({ length: 7 }, (_, index) => ({
+          id: '00000000-0000-4000-8000-' + String(400 + index).padStart(12, '0'),
+          name: 'دسته آزمون ' + (index + 1),
+          parentId: null,
+          path: '/category/fixture-' + index + '/',
+        })),
       ],
     });
   if (path.endsWith('/storefront/cart')) return send(cart);
@@ -469,6 +475,59 @@ try {
   ).toBeVisible();
   await page.screenshot({ path: resolve(output, 'categories-two-column-320.png'), fullPage: true });
   checks.push('RTL navigation order and two-column category selection/child disclosure');
+  // A populated rail must advertise overflow and keep its final category above both docks.
+  for (const [width, height] of [
+    [320, 568],
+    [393, 852],
+    [430, 932],
+    [639, 700],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + '/categories/');
+    const more = page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true });
+    await expect(more).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const browser = document.querySelector('.category-browser').getBoundingClientRect();
+          const dock = document.querySelector('.shell-mobile-basket').getBoundingClientRect();
+          return dock.top - browser.bottom;
+        }),
+      )
+      .toBeGreaterThanOrEqual(7);
+    await more.click();
+    await expect
+      .poll(() => page.locator('.category-browser__roots').evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    await page.locator('.category-browser__roots').evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect(more).toBeHidden();
+    const last = page.getByRole('button', { name: 'دسته آزمون 7', exact: true });
+    const box = await last.boundingBox();
+    const dock = await page.locator('.shell-mobile-basket').boundingBox();
+    assert.ok(box && dock && box.y + box.height <= dock.y, 'final root clears basket');
+    await last.click();
+    await expect(page.getByRole('heading', { name: 'محصولات دسته آزمون 7' })).toBeVisible();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+  }
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto(origin + '/categories/');
+  const beforeDockRemoval = await page.locator('.category-browser').boundingBox();
+  // Simulate the basket unmounting after the shared cart becomes empty.
+  await page.locator('.shell-mobile-basket').evaluate((el) => el.remove());
+  await expect
+    .poll(async () => (await page.locator('.category-browser').boundingBox()).height)
+    .toBeGreaterThan(beforeDockRemoval.height);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true })).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 740 });
+  checks.push(
+    'Category rail overflow cue and final-root reachability at four mobile sizes, basket removal and tablet',
+  );
   await page.goto(origin + '/checkout/');
   await expect(page.locator('input[name="guestName"]')).toBeVisible();
   const submit = page.locator('.checkout-form button[type="submit"]');

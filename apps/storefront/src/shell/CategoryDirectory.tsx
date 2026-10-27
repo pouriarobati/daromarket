@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useId } from 'react';
+import { useState, useId, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronLeft, LayoutGrid } from 'lucide-react';
 import type { DirectoryCategory } from './category-directory-data.ts';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
@@ -157,27 +157,113 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
   );
   const selected = groups.find((group) => group.root.id === selectedId) ?? groups[0];
   const panelId = useId();
+  const rootsId = useId();
+  const browserRef = useRef<HTMLDivElement>(null);
+  const rootsRef = useRef<HTMLElement>(null);
+  const [hasMoreRoots, setHasMoreRoots] = useState(false);
+  const updateRootOverflow = () => {
+    const roots = rootsRef.current;
+    if (roots) setHasMoreRoots(roots.scrollHeight - roots.clientHeight - roots.scrollTop > 2);
+  };
+
+  useEffect(() => {
+    const browser = browserRef.current;
+    const roots = rootsRef.current;
+    const shell = browser?.closest('.storefront-shell');
+    if (!browser || !roots || !shell) return;
+    let frame = 0;
+    const measure = () => {
+      if (window.matchMedia('(max-width: 39.99rem)').matches) {
+        const viewport = window.visualViewport;
+        let bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+        for (const dock of shell.querySelectorAll('.shell-mobile-nav, .shell-mobile-basket')) {
+          const rect = dock.getBoundingClientRect();
+          if (rect.height > 0) bottom = Math.min(bottom, rect.top);
+        }
+        // Read real dock/header geometry: basket wrapping and device heights vary.
+        browser.style.setProperty(
+          '--category-browser-height',
+          Math.max(0, bottom - browser.getBoundingClientRect().top - 8) + 'px',
+        );
+      } else {
+        browser.style.removeProperty('--category-browser-height');
+      }
+      updateRootOverflow();
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(roots);
+    for (const child of roots.children) resize.observe(child);
+    const observeShell = () => {
+      for (const element of shell.querySelectorAll(
+        '.shell-mobile-nav, .shell-mobile-basket, .shell-header, .category-directory__heading',
+      ))
+        resize.observe(element);
+      schedule();
+    };
+    const mutations = new MutationObserver(observeShell);
+    mutations.observe(shell, { childList: true, subtree: true });
+    observeShell();
+    window.addEventListener('resize', schedule);
+    window.visualViewport?.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('resize', schedule);
+    };
+  }, [categories]);
   return (
     <div className="category-directory">
       <header className="category-directory__heading">
         <h1>دسته‌بندی محصولات</h1>
       </header>
       {selected ? (
-        <div className="category-browser">
-          <nav className="category-browser__roots" aria-label="دسته‌بندی‌های اصلی">
-            {groups.map(({ root }) => (
-              <button
-                key={root.id}
-                type="button"
-                aria-pressed={selected.root.id === root.id}
-                aria-controls={panelId}
-                onClick={() => setSelectedId(root.id)}
-              >
-                <CategoryArtwork category={root} rail />
-                <span>{root.name}</span>
-              </button>
-            ))}
-          </nav>
+        <div className="category-browser" ref={browserRef}>
+          <div className="category-browser__rail">
+            <nav
+              id={rootsId}
+              ref={rootsRef}
+              onScroll={updateRootOverflow}
+              className="category-browser__roots"
+              aria-label="دسته‌بندی‌های اصلی"
+            >
+              {groups.map(({ root }) => (
+                <button
+                  key={root.id}
+                  type="button"
+                  aria-pressed={selected.root.id === root.id}
+                  aria-controls={panelId}
+                  onClick={() => setSelectedId(root.id)}
+                >
+                  <CategoryArtwork category={root} rail />
+                  <span>{root.name}</span>
+                </button>
+              ))}
+            </nav>
+            <button
+              type="button"
+              className="category-browser__more"
+              hidden={!hasMoreRoots}
+              aria-controls={rootsId}
+              onClick={() => {
+                const roots = rootsRef.current;
+                if (!roots) return;
+                roots.scrollBy({
+                  top: roots.clientHeight * 0.75,
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'instant'
+                    : 'smooth',
+                });
+              }}
+            >
+              ادامه دسته‌ها <ChevronDown aria-hidden="true" />
+            </button>
+          </div>
           <section
             id={panelId}
             className={
