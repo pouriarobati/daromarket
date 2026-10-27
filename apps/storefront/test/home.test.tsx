@@ -309,6 +309,8 @@ await test('homepage horizontal rails snap to full cards at desktop and mobile w
     styles,
     /\.home-products__grid,\s*\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
   );
+  // Legacy peek widths were marked !important and survived Webpack CSS reordering.
+  assert.doesNotMatch(styles, /flex(?:-basis)?:[^\n]*(?:30vw|\/ 2\.2)[^\n]*!important/);
   assert.match(
     contentStyles,
     /\.home-readings__grid \.reading-card\s*\{[^}]*flex: 0 0 100%;\s*min-inline-size: 0;/,
