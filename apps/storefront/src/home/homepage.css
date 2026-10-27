@@ -1281,18 +1281,64 @@
     flex-basis: calc((100% - 2 * 0.5rem) / 2.5);
   }
 
-  /* The outer section owns the safe edge gutters, not the overflowing list. */
-  .home-products {
-    padding-inline: var(--layout-gutter);
-  }
-  .home-products .home-section__heading {
-    margin-inline: 0;
-  }
-  .home-products__grid,
   .home__brand-grid,
   .home-navigation--circle_rail .home__category-grid {
     margin-inline: 0;
     padding-inline: 0;
     scroll-padding-inline: 0;
+  }
+}
+
+/*
+ * The collection is a full-bleed rail: the heading remains readable inside
+ * the page gutter, while the first/last cards can reach the viewport edges.
+ */
+.home-products {
+  inline-size: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: 0;
+}
+
+.home-products .home-section__heading {
+  margin-inline: var(--layout-gutter);
+}
+
+.home-products__grid {
+  margin-inline: 0;
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+}
+
+/*
+ * Cover art must not define the horizontal rail's height. Keep its picture
+ * out of flex sizing, then fill the height established by product cards.
+ */
+.home-products__lead {
+  position: relative;
+}
+
+.home-products__lead > picture {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.home-products__lead > picture > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 39.99rem) {
+  /* A fixed mobile media frame needs an explicit grid row: otherwise the
+     intrinsic square image can overflow its short frame and be cropped. */
+  .home-products__grid .product-card__picture {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .home-products__grid .product-card__picture img {
+    min-block-size: 0;
+    max-block-size: 100%;
   }
 }
