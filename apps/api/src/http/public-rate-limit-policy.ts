@@ -31,6 +31,7 @@ const isolatedFamilies: Readonly<Record<string, string>> = {
   cart: 'cart',
   checkout: 'checkout',
   shipping: 'shipping',
+  geo: 'geo',
   customer: 'customer',
   wishlist: 'wishlist',
   search: 'search',
