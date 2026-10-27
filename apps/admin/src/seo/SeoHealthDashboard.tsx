@@ -96,19 +96,31 @@ export function SeoHealthDashboard({
   }
 
   const summary = data?.summary;
-  const cards = summary
+  const technicalCards = summary
     ? [
-        ['Routeهای بررسی‌شده', summary.totalRoutes],
-        ['نیازمند بررسی فنی یا محتوایی', summary.routesWithIssues],
         ['رکورد SEO مفقود', summary.missingMetadata],
-        ['عنوان SEO اختصاصی ندارد', summary.missingTitle],
-        ['توضیح SEO اختصاصی ندارد', summary.missingDescription],
         ['Indexability mismatch', summary.indexabilityMismatches],
         ['Owner route ناسالم', summary.orphanOwnerRoutes],
         ['Redirect chain', summary.redirectChains],
         ['Redirect target ناسالم', summary.redirectTargetInactive],
         ['Sitemap inconsistency', summary.sitemapInconsistencies],
         ['Migration exception', summary.migrationExceptions],
+      ]
+    : [];
+  const contentCards = summary
+    ? [
+        ['عنوان SEO اختصاصی ندارد', summary.missingTitle],
+        ['توضیح SEO اختصاصی ندارد', summary.missingDescription],
+      ]
+    : [];
+  const technicalFindings = technicalCards.reduce((sum, [, value]) => sum + Number(value), 0);
+  const contentWarnings = contentCards.reduce((sum, [, value]) => sum + Number(value), 0);
+  const overviewCards = summary
+    ? [
+        ['Routeهای بررسی‌شده', summary.totalRoutes],
+        ['Routeهای دارای یافتهٔ فنی یا محتوایی', summary.routesWithIssues],
+        ['رخدادهای فنی', technicalFindings],
+        ['هشدارهای بهبود محتوا', contentWarnings],
       ]
     : [];
 
@@ -129,14 +141,43 @@ export function SeoHealthDashboard({
       {error && <p role="alert">{error}</p>}
 
       {summary && (
-        <div className="dashboard-grid">
-          {cards.map(([label, value]) => (
-            <article className="dashboard-card" key={String(label)}>
-              <span className="muted">{label}</span>
-              <strong>{Number(value).toLocaleString('fa-IR')}</strong>
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="dashboard-grid">
+            {overviewCards.map(([label, value]) => (
+              <article className="dashboard-card" key={String(label)}>
+                <span className="muted">{label}</span>
+                <strong>{Number(value).toLocaleString('fa-IR')}</strong>
+              </article>
+            ))}
+          </div>
+          <h3>وضعیت فنی SEO</h3>
+          <p className="muted">
+            این موارد به مسیر، انتشار، Indexability، Redirect یا Sitemap مربوط هستند. تعداد رخدادها
+            ممکن است از تعداد URLهای درگیر بیشتر باشد.
+          </p>
+          <div className="dashboard-grid">
+            {technicalCards.map(([label, value]) => (
+              <article className="dashboard-card" key={String(label)}>
+                <span className="muted">{label}</span>
+                <strong>{Number(value).toLocaleString('fa-IR')}</strong>
+              </article>
+            ))}
+          </div>
+          <h3>فرصت‌های بهبود محتوای SEO</h3>
+          <p className="muted">
+            این شمارنده‌ها فقط نبود عنوان یا توضیح اختصاصی را نشان می‌دهند؛ اگر متن اختصاصی ثبت نشده
+            باشد، Storefront از متن جایگزین استفاده می‌کند. برای سنجش کیفیت و یکتابودن آن متن‌ها
+            باید محتوای صفحات جداگانه بررسی شود.
+          </p>
+          <div className="dashboard-grid">
+            {contentCards.map(([label, value]) => (
+              <article className="dashboard-card" key={String(label)}>
+                <span className="muted">{label}</span>
+                <strong>{Number(value).toLocaleString('fa-IR')}</strong>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       <form className="search-toolbar" onSubmit={applyFilters}>

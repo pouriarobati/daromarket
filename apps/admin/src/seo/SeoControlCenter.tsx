@@ -133,7 +133,7 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
           </article>
           <article>
             <b>{data.missingMetadata}</b>
-            <span>Metadata ناقص</span>
+            <span>بدون Title/Description اختصاصی</span>
           </article>
         </div>
       )}
@@ -164,7 +164,7 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
                 <th>نوع</th>
                 <th>وضعیت</th>
                 <th>Index</th>
-                <th>Metadata</th>
+                <th>متادیتای اختصاصی</th>
               </tr>
             </thead>
             <tbody>
@@ -178,7 +178,15 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
                     <StatusBadge status={item.status} />
                   </td>
                   <td>{item.indexable === null ? '—' : item.indexable ? 'Index' : 'Noindex'}</td>
-                  <td>{item.metadataComplete ? 'کامل' : 'ناقص'}</td>
+                  <td>
+                    {item.kind === 'redirect'
+                      ? '—'
+                      : !item.metadataVersion
+                        ? 'رکورد SEO مفقود (خطای فنی)'
+                        : item.metadataComplete
+                          ? 'ثبت‌شده'
+                          : 'استفاده از جایگزین خودکار'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -199,18 +207,21 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
             <p>Redirect → {selected.targetRouteId}</p>
           ) : metadata ? (
             <form
+              key={selected.routeId + ':' + (selected.metadataVersion ?? 'none')}
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!canManage) return;
                 const form = new FormData(event.currentTarget);
+                const title = formText(form, 'title') || null;
+                const description = formText(form, 'description') || null;
                 setMessage('');
                 void api
                   .call('admin.seo.metadata.update', {
                     params: { id: selected.routeId },
                     version: metadata.metadataVersion,
                     body: {
-                      title: formText(form, 'title') || null,
-                      description: formText(form, 'description') || null,
+                      title,
+                      description,
                       indexable: form.get('indexable') === 'on',
                       canonicalMode: 'self',
                       reason: 'SEO Control Center update',
@@ -222,7 +233,15 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
                         params: { id: selected.routeId },
                       });
                       setMetadata(next);
-                      await load(undefined, 1, [], appliedQuery, appliedKind);
+                      const refreshed = await load(undefined, 1, [], appliedQuery, appliedKind);
+                      setSelected(
+                        refreshed.items.find((item) => item.routeId === selected.routeId) ?? {
+                          ...selected,
+                          title,
+                          description,
+                          metadataVersion: next.metadataVersion,
+                        },
+                      );
                       setMessage('Metadata ذخیره شد.');
                     },
                     (error) => setMessage(errorText(error)),
@@ -230,17 +249,27 @@ export function SeoControlCenter({ capabilities }: { capabilities: string[] }) {
               }}
             >
               <label>
-                Title
-                <input name="title" defaultValue={metadata.title ?? ''} maxLength={300} />
+                عنوان SEO اختصاصی (اختیاری)
+                <input
+                  name="title"
+                  defaultValue={selected.title ?? ''}
+                  placeholder={metadata.title}
+                  maxLength={300}
+                />
               </label>
               <label>
-                Description
+                توضیح SEO اختصاصی (اختیاری)
                 <textarea
                   name="description"
-                  defaultValue={metadata.description ?? ''}
+                  defaultValue={selected.description ?? ''}
+                  placeholder={metadata.description}
                   maxLength={500}
                 />
               </label>
+              <p className="muted">
+                در صورت خالی‌گذاشتن این فیلدها، متن SEO از اطلاعات همان صفحه تولید می‌شود. متن
+                جایگزین صرفاً پیش‌نمایش است و با ذخیرهٔ تنظیمات به‌عنوان متن اختصاصی ثبت نمی‌شود.
+              </p>
               <label>
                 <input name="indexable" type="checkbox" defaultChecked={metadata.indexable} /> قابل
                 ایندکس

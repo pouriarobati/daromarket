@@ -284,6 +284,48 @@ export async function reserveRoute(
   });
   return routeAdmin(tx, id);
 }
+const seoHtmlEntities: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  zwnj: '‌',
+};
+
+function seoPlainText(value: string): string {
+  return value
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(?:nbsp|amp|lt|gt|quot|apos|zwnj);|&#(?:x[0-9a-f]+|[0-9]+);/gi, (entity) => {
+      if (!entity.startsWith('&#'))
+        return seoHtmlEntities[entity.slice(1, -1).toLowerCase()] ?? ' ';
+      const hex = entity[2]?.toLowerCase() === 'x';
+      const code = Number.parseInt(entity.slice(hex ? 3 : 2, -1), hex ? 16 : 10);
+      return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+        ? String.fromCodePoint(code)
+        : ' ';
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function effectiveSeoDescription(
+  kind: RouteRecord['kind'],
+  title: string,
+  description: string | null,
+): string {
+  const source = seoPlainText(description ?? '');
+  const fallback =
+    kind === 'product'
+      ? `قیمت، مشخصات و اطلاعات ${title} را در دارومارکت مشاهده کنید.`
+      : kind === 'category'
+        ? `محصولات دسته‌بندی ${title} را در دارومارکت مشاهده کنید.`
+        : `محصولات برند ${title} را در دارومارکت مشاهده کنید.`;
+  return [...(source || fallback)].slice(0, 160).join('').trim();
+}
+
 export async function seoView(
   tx: TransactionContext,
   route: RouteRecord,
@@ -307,9 +349,7 @@ export async function seoView(
     path: route.normalized_path,
     canonicalPath: route.normalized_path,
     title: row.title?.trim() || title + ' | Daromarket',
-    description:
-      row.description?.trim() ||
-      [...(description?.replace(/<[^>]*>/g, '').trim() || title)].slice(0, 160).join(''),
+    description: effectiveSeoDescription(route.kind, title, row.description?.trim() || description),
     indexable: visible && row.indexable,
   };
 }

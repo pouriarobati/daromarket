@@ -673,14 +673,19 @@ try {
     if (width < 640) {
       const rail = await shelf.locator('.home-products__grid').boundingBox();
       const firstTile = await shelf.locator('li:has(> .product-card)').first().boundingBox();
-      const nextTile = await shelf.locator('li:has(> .product-card)').nth(1).boundingBox();
+      const secondTile = await shelf.locator('li:has(> .product-card)').nth(1).boundingBox();
+      const thirdTile = await shelf.locator('li:has(> .product-card)').nth(2).boundingBox();
       assert.ok(
         firstTile.x >= -1 && firstTile.x + firstTile.width <= width + 1,
         'first product is complete inside the mobile viewport',
       );
       assert.ok(
-        nextTile.x < 0 && nextTile.x + nextTile.width > 0,
-        'partial next product signals free horizontal scrolling in the RTL rail',
+        secondTile.x >= -1 && secondTile.x + secondTile.width <= width + 1,
+        'two PLP-width products fit inside the mobile viewport',
+      );
+      assert.ok(
+        thirdTile.x < 0 && thirdTile.x + thirdTile.width > 8,
+        'partial third product signals free horizontal scrolling without widening PLP-sized cards',
       );
       assert.ok(rail.width <= width);
       const railElement = shelf.locator('.home-products__grid');

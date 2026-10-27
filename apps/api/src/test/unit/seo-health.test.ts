@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { document } from '@daromarket/api-contracts';
 import { seoHealthIssues } from '../../modules/seo/health.js';
+import { effectiveSeoDescription } from '../../modules/seo/application.js';
 
 type Row = Parameters<typeof seoHealthIssues>[0];
 
@@ -33,6 +34,35 @@ function row(overrides: Partial<Row> = {}): Row {
 
 await test('SEO health classifier returns no issue for a healthy active route', () => {
   assert.deepEqual(seoHealthIssues(row()), []);
+});
+
+await test('effective SEO description strips markup, decodes entities and collapses whitespace', () => {
+  const result = effectiveSeoDescription(
+    'product',
+    'محصول نمونه',
+    '<p>ویژگی &amp; سلامت&nbsp;<br/>توضیح&#x20;تکمیلی</p>',
+  );
+  assert.equal(result, 'ویژگی & سلامت توضیح تکمیلی');
+});
+
+await test('effective SEO description uses relevant and bounded copy when source is empty', () => {
+  const product = effectiveSeoDescription('product', 'محصول نمونه', '  ');
+  const category = effectiveSeoDescription('category', 'مکمل‌ها', null);
+  const brand = effectiveSeoDescription('brand', 'برند نمونه', null);
+  assert.match(product, /قیمت، مشخصات و اطلاعات محصول نمونه/);
+  assert.match(category, /محصولات دسته‌بندی مکمل‌ها/);
+  assert.match(brand, /محصولات برند برند نمونه/);
+  assert.notEqual(product, 'محصول نمونه');
+  assert.equal([...effectiveSeoDescription('product', 'محصول'.repeat(70), null)].length, 160);
+});
+
+await test('effective SEO description excludes script content and malformed numeric entities', () => {
+  const result = effectiveSeoDescription(
+    'product',
+    'محصول نمونه',
+    '<script>not-for-search</script>موجودی&#0; و &#x1F600; توضیحات',
+  );
+  assert.equal(result, 'موجودی و 😀 توضیحات');
 });
 
 await test('SEO health classifier preserves all authoritative issue flags', () => {
