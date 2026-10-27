@@ -553,6 +553,47 @@
   font-size: 1rem;
   margin-block: 1rem 0.4rem;
 }
+.category-browser__panel--leaf {
+  display: grid;
+  place-items: center;
+}
+.category-browser__leaf-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.85rem;
+  inline-size: min(100%, 22rem);
+  min-block-size: 17rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-primary);
+  text-align: center;
+  text-decoration: none;
+}
+.category-browser__leaf-card:is(:hover, :focus-visible) {
+  border-color: var(--color-brand-identity);
+  background: var(--color-surface-subtle);
+}
+.category-browser__leaf-card .category-browser__art {
+  inline-size: min(100%, 8.5rem);
+}
+.category-browser__leaf-card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.category-browser__leaf-card > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-brand-identity);
+  font-size: 0.85rem;
+  font-weight: var(--weight-semibold);
+}
+.category-browser__leaf-card > span:last-child svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
 .category-browser__all {
   display: flex;
   align-items: center;
@@ -584,14 +625,6 @@
   block-size: 3.3rem;
   border-radius: 0;
   background: transparent;
-}
-.category-browser__roots .category-browser__direct-arrow {
-  position: absolute;
-  inset-inline-end: 0.45rem;
-  inset-block-start: 0.45rem;
-  inline-size: 0.85rem;
-  block-size: 0.85rem;
-  opacity: 0.55;
 }
 .category-browser__root-art svg {
   inline-size: 1.3rem;
@@ -688,11 +721,6 @@
 .category-browser__tile small {
   font-size: 0.7rem;
   color: var(--color-text-secondary);
-}
-.category-browser__hint {
-  color: var(--color-text-secondary);
-  line-height: 1.9;
-  font-size: 0.85rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .category-browser__section > summary svg {

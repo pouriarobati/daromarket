@@ -165,47 +165,50 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
       {selected ? (
         <div className="category-browser">
           <nav className="category-browser__roots" aria-label="دسته‌بندی‌های اصلی">
-            {groups.map(({ root, children }) =>
-              children.length ? (
-                <button
-                  key={root.id}
-                  type="button"
-                  aria-pressed={selected.root.id === root.id}
-                  aria-controls={panelId}
-                  onClick={() => setSelectedId(root.id)}
-                >
-                  <CategoryArtwork category={root} rail />
-                  <span>{root.name}</span>
-                </button>
-              ) : (
-                <a key={root.id} href={root.path}>
-                  <CategoryArtwork category={root} rail />
-                  <span>{root.name}</span>
-                  <ChevronLeft className="category-browser__direct-arrow" aria-hidden="true" />
-                </a>
-              ),
-            )}
+            {groups.map(({ root }) => (
+              <button
+                key={root.id}
+                type="button"
+                aria-pressed={selected.root.id === root.id}
+                aria-controls={panelId}
+                onClick={() => setSelectedId(root.id)}
+              >
+                <CategoryArtwork category={root} rail />
+                <span>{root.name}</span>
+              </button>
+            ))}
           </nav>
           <section
             id={panelId}
-            className="category-browser__panel"
+            className={
+              selected.children.length
+                ? 'category-browser__panel'
+                : 'category-browser__panel category-browser__panel--leaf'
+            }
             aria-label={selected.root.name}
             key={selected.root.id}
           >
-            <a className="category-browser__all" href={selected.root.path}>
-              همه محصولات {selected.root.name}
-              <ChevronLeft aria-hidden="true" />
-            </a>
-            <h2>{selected.root.name}</h2>
             {selected.children.length ? (
-              <CategoryChildren
-                categories={selected.children.map(({ category }) => category)}
-                parentId={selected.root.id}
-              />
+              <>
+                <a className="category-browser__all" href={selected.root.path}>
+                  همه محصولات {selected.root.name}
+                  <ChevronLeft aria-hidden="true" />
+                </a>
+                <h2>{selected.root.name}</h2>
+                <CategoryChildren
+                  categories={selected.children.map(({ category }) => category)}
+                  parentId={selected.root.id}
+                />
+              </>
             ) : (
-              <p className="category-browser__hint">
-                برای دیدن محصولات این دسته، «همه محصولات» را انتخاب کنید.
-              </p>
+              <a className="category-browser__leaf-card" href={selected.root.path}>
+                <CategoryArtwork category={selected.root} />
+                <h2>محصولات {selected.root.name}</h2>
+                <span>
+                  مشاهده همه محصولات
+                  <ChevronLeft aria-hidden="true" />
+                </span>
+              </a>
             )}
           </section>
         </div>

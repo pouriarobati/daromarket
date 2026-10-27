@@ -128,11 +128,22 @@ await test('public catalog hierarchy orders every subcategory beneath its parent
     ],
   );
   const html = renderToStaticMarkup(createElement(CategoryDirectory, { categories: items }));
-  assert.equal((html.match(/aria-pressed=/g) ?? []).length, 1);
-  assert.match(html, /href="\/category\/orphan\/"/);
-  assert.match(html, /category-browser__direct-arrow/);
+  assert.equal((html.match(/aria-pressed=/g) ?? []).length, 2);
+  assert.doesNotMatch(html, /category-browser__direct-arrow/);
   assert.match(html, /category-browser__children/);
   assert.match(html, /href="\/category\/child\/"/);
+  const leafHtml = renderToStaticMarkup(
+    createElement(CategoryDirectory, { categories: [items[2]!] }),
+  );
+  assert.match(leafHtml, /category-browser__leaf-card/);
+  assert.match(leafHtml, /href="\/category\/orphan\/"/);
+  assert.match(leafHtml, /مشاهده همه محصولات/);
+});
+
+await test('PDP gallery grid stretches across the available width at mobile and desktop sizes', () => {
+  const css = readFileSync('src/pdp/pdp.css', 'utf8');
+  assert.match(css, /grid-template-columns: repeat\(auto-fill, minmax\(5rem, 1fr\)\)/);
+  assert.match(css, /grid-template-columns: repeat\(auto-fill, minmax\(4\.5rem, 1fr\)\)/);
 });
 
 await test('public category media reaches responsive image tiles while hierarchy links remain usable', () => {
