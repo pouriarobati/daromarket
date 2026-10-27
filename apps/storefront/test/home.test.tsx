@@ -333,7 +333,20 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /\.home-products__grid,\s*\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+    /\.home-products\s*\{\s*inline-size: 100vw;\s*margin-inline: calc\(50% - 50vw\);\s*padding-inline: 0;/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+  );
+  assert.match(styles, /\.home-products__lead > picture\s*\{\s*position: absolute;/);
+  assert.match(
+    styles,
+    /\.home-products__grid \.product-card__picture\s*\{\s*grid-template-rows: minmax\(0, 1fr\);/,
+  );
+  assert.match(
+    styles,
+    /\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
   );
   assert.match(
     contentStyles,
