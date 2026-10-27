@@ -37,6 +37,33 @@ await test('compact AddToCart owns the PLP visual treatment for every compact su
   );
 });
 
+await test('add button and quantity stepper reserve the same height without shifting ProductCards', () => {
+  assert.match(
+    cartCss,
+    /--cart-action-block-size: calc\(var\(--control-min-block-size\) \+ 2 \* var\(--border-width\)\)/,
+  );
+  assert.match(
+    cartCss,
+    /\.cart-action__primary,\s*\.cart-action__secondary\s*\{\s*min-block-size: var\(--cart-action-block-size\)/,
+  );
+  assert.match(
+    cartCss,
+    /\.cart-action--compact \.cart-action__primary\s*\{[^}]*min-block-size: var\(--cart-action-block-size\)/,
+  );
+  assert.match(
+    cartCss,
+    /\.cart-action__stepper\s*\{[^}]*min-block-size: var\(--cart-action-block-size\)/,
+  );
+  assert.match(
+    cartCss,
+    /\.cart-action__stepper-button\s*\{[^}]*min-block-size: var\(--control-min-block-size\)/,
+  );
+  assert.doesNotMatch(
+    cartCss,
+    /\.cart-action--compact \.cart-action__primary\s*\{[^}]*min-block-size: var\(--control-min-block-size\)/,
+  );
+});
+
 await test('quantity stepper presents increase on the RTL right and decrease on the left', () => {
   const source = readFileSync('src/cart/AddToCart.tsx', 'utf8');
   const stepper = source.match(/className="cart-action__stepper"[\s\S]*?<\/div>/)?.[0];
