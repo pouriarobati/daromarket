@@ -173,7 +173,6 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
     let frame = 0;
     const measure = () => {
       if (window.matchMedia('(max-width: 39.99rem)').matches) {
-        browser.style.setProperty('--category-root-count', String(roots.children.length || 1));
         const viewport = window.visualViewport;
         let bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
         for (const dock of shell.querySelectorAll('.shell-mobile-nav, .shell-mobile-basket')) {
@@ -181,10 +180,16 @@ export function CategoryDirectory({ categories }: { categories: DirectoryCategor
           if (rect.height > 0) bottom = Math.min(bottom, rect.top);
         }
         // Read real dock/header geometry: basket wrapping and device heights vary.
-        browser.style.setProperty(
-          '--category-browser-height',
-          Math.max(0, bottom - browser.getBoundingClientRect().top - 8) + 'px',
-        );
+        const available = Math.max(0, bottom - browser.getBoundingClientRect().top - 8);
+        const minimum = parseFloat(getComputedStyle(document.documentElement).fontSize) * 4.5;
+        const count = roots.children.length || 1;
+        // When the rail cannot fit, leave about a third of the next card visible.
+        const visibleRows =
+          available / count >= minimum
+            ? count
+            : Math.max(1, Math.floor(available / minimum - 0.35)) + 0.35;
+        browser.style.setProperty('--category-browser-height', available + 'px');
+        browser.style.setProperty('--category-root-size', available / visibleRows - 1 + 'px');
       } else {
         browser.style.removeProperty('--category-browser-height');
       }
