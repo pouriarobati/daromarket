@@ -292,6 +292,23 @@ await test('landing items are uncolored by default and honor only configured bac
   );
 });
 
+await test('mobile homepage collection images fit entirely inside their media box', () => {
+  const homeCss = readFileSync('src/home/homepage.css', 'utf8');
+  const cardCss = readFileSync('src/product-discovery/product-card.css', 'utf8');
+  assert.match(
+    homeCss,
+    /\.home-products__grid \.product-card__picture,\s*\.home-products__grid \.product-card__image-placeholder\s*\{\s*block-size: 8rem;\s*aspect-ratio: auto;/,
+  );
+  assert.doesNotMatch(
+    homeCss,
+    /\.home-products__grid \.product-card__media\s*\{[^}]*max-block-size:/,
+  );
+  assert.match(
+    cardCss,
+    /\.product-card__picture img\s*\{[^}]*object-fit: contain;\s*object-position: center;/,
+  );
+});
+
 await test('homepage horizontal rails snap to full cards at desktop and mobile widths', () => {
   const styles = readFileSync('src/home/homepage.css', 'utf8');
   const contentStyles = readFileSync('src/content/content.css', 'utf8');
