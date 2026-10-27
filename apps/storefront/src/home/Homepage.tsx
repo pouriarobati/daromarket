@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { components } from '@daromarket/api-client';
 import { ResponsiveMedia } from '../ui/ResponsiveMedia.tsx';
 import { HeroCarousel } from './HeroCarousel.tsx';
@@ -48,12 +49,17 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
     const wideDerivatives = banner.media.derivatives.filter((asset) =>
       asset.profile.startsWith('home-wide-'),
     );
+    const mobileArtwork = banner.mobileMedia ? sourceArtwork(banner.mobileMedia) : null;
+    const mobileDerivative = mobileArtwork?.derivatives.find(
+      (item) => item.width > 0 && item.height > 0,
+    );
     const visual = (
       <ResponsiveMedia
         media={
           wideDerivatives.length ? { ...banner.media, derivatives: wideDerivatives } : banner.media
         }
         primary={primary && index === 0}
+        mobileMedia={mobileArtwork}
         sizes={
           single
             ? '(min-width: 90rem) 86rem, calc(100vw - 2rem)'
@@ -63,7 +69,12 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
     );
     const ratioClass = 'home-banner home-banner--ratio-' + banner.ratio.replace(':', '-');
     // The configured banner ratio defines the frame; responsive images crop within it.
-    const sourceAspect = { aspectRatio: banner.ratio.replace(':', ' / ') };
+    const sourceAspect = {
+      '--desktop-banner-ratio': banner.ratio.replace(':', ' / '),
+      '--mobile-banner-ratio': mobileDerivative
+        ? `${mobileDerivative.width} / ${mobileDerivative.height}`
+        : banner.ratio.replace(':', ' / '),
+    } as CSSProperties;
     return banner.targetPath ? (
       <a
         className={ratioClass}

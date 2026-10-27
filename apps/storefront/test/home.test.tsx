@@ -149,12 +149,32 @@ await test('responsive media deduplicates and orders candidates while keeping la
   assert.match(html, /width="320" height="160"/);
 });
 
-function renderBanners(sectionType: HomeSection['sectionType'], count: number) {
+function renderBanners(
+  sectionType: HomeSection['sectionType'],
+  count: number,
+  withMobileArtwork = false,
+) {
   const banners = Array.from({ length: count }, (_, index) => ({
     id: `banner-${index + 1}`,
     title: `بنر شماره ${index + 1}`,
     ratio: '3:1',
     targetPath: `/offer/${index + 1}/`,
+    mobileMedia: withMobileArtwork
+      ? {
+          assetId: `mobile-${index + 1}`,
+          manifestVersion: '2',
+          alt: 'mobile artwork',
+          derivatives: [
+            {
+              profile: 'home-wide-webp-640',
+              width: 640,
+              height: 640,
+              mimeType: 'image/webp',
+              url: `https://media.example.test/mobile-${index + 1}.webp`,
+            },
+          ],
+        }
+      : null,
     media: {
       assetId: `media-${index + 1}`,
       manifestVersion: '1',
@@ -175,6 +195,17 @@ function renderBanners(sectionType: HomeSection['sectionType'], count: number) {
     sections: [{ ...emptySection, sectionType, title: 'بنرهای اصلی', banners }],
   });
 }
+
+await test('mobile artwork changes the responsive banner aspect while keeping the desktop source', () => {
+  const html = renderBanners('mega_banner', 1, true);
+  assert.match(html, /media="\(max-width: 767px\)"/);
+  assert.match(html, /mobile-1\.webp/);
+  assert.match(html, /hero-1\.webp/);
+  assert.match(html, /--mobile-banner-ratio:640 \/ 640/);
+  assert.match(html, /--desktop-banner-ratio:3 \/ 1/);
+  const fallback = renderBanners('mega_banner', 1);
+  assert.doesNotMatch(fallback, /max-width: 767px/);
+});
 
 await test('multiple mega banners render SSR slides and dots without visible arrows or pause controls', () => {
   const html = renderBanners('mega_banner', 3);

@@ -4969,6 +4969,11 @@ export interface components {
             /** @enum {string} */
             ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             openInNewTab?: boolean;
+            /**
+             * Format: uuid
+             * @description Optional mobile artwork. Null clears it on patch; omission retains the existing artwork.
+             */
+            mobileMediaAssetId?: string | null;
         };
         MerchandisingBannerPatch: {
             adminName?: string;
@@ -4983,6 +4988,11 @@ export interface components {
             /** @enum {string} */
             ratio?: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             openInNewTab?: boolean;
+            /**
+             * Format: uuid
+             * @description Optional mobile artwork. Null clears it on patch; omission retains the existing artwork.
+             */
+            mobileMediaAssetId?: string | null;
         };
         MerchandisingBannerAdmin: {
             /** Format: uuid */
@@ -5006,6 +5016,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             openInNewTab: boolean;
+            /**
+             * Format: uuid
+             * @description Optional mobile artwork. Null clears it on patch; omission retains the existing artwork.
+             */
+            mobileMediaAssetId?: string | null;
         };
         MerchandisingBannerAdminPage: {
             items: components["schemas"]["MerchandisingBannerListItem"][];
@@ -5146,6 +5161,8 @@ export interface components {
             ratio: "1:5" | "1:3" | "1:2" | "3:4" | "1:1" | "16:9" | "2:1" | "21:9" | "3:1" | "4:3" | "4:1" | "5:1";
             media: components["schemas"]["MediaView"];
             openInNewTab?: boolean;
+            /** @description Optional mobile-specific banner art; desktop remains fallback. */
+            mobileMedia?: components["schemas"]["MediaView"] | null;
         };
         HomeLandingView: {
             /** Format: uuid */
@@ -5219,6 +5236,11 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             media: components["schemas"]["MediaView"] | null;
+            /**
+             * Format: uuid
+             * @description Optional mobile artwork. Null clears it on patch; omission retains the existing artwork.
+             */
+            mobileMediaAssetId?: string | null;
         };
         MerchandisingLandingListItem: {
             /** Format: uuid */

@@ -6,6 +6,7 @@ type Media = components['schemas']['MediaView'];
 export function ResponsiveMedia({
   media,
   sizes,
+  mobileMedia,
   primary = false,
   alt,
   pictureClassName,
@@ -15,6 +16,7 @@ export function ResponsiveMedia({
 }: {
   media: Media;
   sizes: string;
+  mobileMedia?: Media | null;
   primary?: boolean;
   alt?: string;
   pictureClassName?: string;
@@ -24,12 +26,29 @@ export function ResponsiveMedia({
 }) {
   const manifest = responsiveImageManifest(media);
   if (!manifest) return null;
+  const mobileManifest = mobileMedia ? responsiveImageManifest(mobileMedia) : null;
   const source = preferLargestSource
     ? (manifest.fallback[manifest.fallback.length - 1] ?? manifest.source)
     : manifest.source;
   const webpSrcSet = manifest.fallbackMime === 'image/webp' ? '' : imageSrcSet(manifest.webp);
   return (
     <picture className={pictureClassName}>
+      {mobileManifest && mobileManifest.webp.length > 0 && (
+        <source
+          media="(max-width: 767px)"
+          type="image/webp"
+          srcSet={imageSrcSet(mobileManifest.webp)}
+          sizes="100vw"
+        />
+      )}
+      {mobileManifest && mobileManifest.fallback.length > 0 && (
+        <source
+          media="(max-width: 767px)"
+          type={mobileManifest.fallbackMime}
+          srcSet={imageSrcSet(mobileManifest.fallback)}
+          sizes="100vw"
+        />
+      )}
       {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />}
       <img
         className={imageClassName}

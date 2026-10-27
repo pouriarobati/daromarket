@@ -1016,6 +1016,12 @@
 
 .home-banner__media {
   overflow: hidden;
+  aspect-ratio: var(--desktop-banner-ratio);
+}
+@media (max-width: 767px) {
+  .home-banner__media {
+    aspect-ratio: var(--mobile-banner-ratio, var(--desktop-banner-ratio));
+  }
 }
 .home-banner__media picture,
 .home-banner__media img {

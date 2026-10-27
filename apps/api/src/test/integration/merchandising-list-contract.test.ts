@@ -54,6 +54,7 @@ await test(
 
           const pageInfo = { nextCursor: null, hasNextPage: false };
           const banner = bannerListItem(await getBanner(tx, bannerId), null);
+          assert.equal(banner.mobileMediaAssetId, null);
           assert.equal(Object.hasOwn(banner, 'openInNewTab'), false);
           const validateBanners = pageValidator('/api/v1/admin/merchandising/banners');
           assert.equal(

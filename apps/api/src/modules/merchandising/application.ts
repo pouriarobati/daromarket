@@ -43,6 +43,7 @@ interface CollectionRow {
 }
 
 interface BannerRow {
+  mobile_media_asset_id: string | null;
   id: string;
   version: string;
   admin_name: string;
@@ -380,6 +381,7 @@ async function replaceMediaHold(
   tx: TransactionContext,
   ownerType:
     | 'merchandising_banner'
+    | 'merchandising_banner_mobile'
     | 'merchandising_landing'
     | 'merchandising_landing_item'
     | 'product_collection',
@@ -415,7 +417,7 @@ async function retireUnreferencedMedia(
       exists(select 1 from product_media where media_asset_id=${assetId}) or
       exists(select 1 from brand where media_asset_id=${assetId}) or
       exists(select 1 from category where media_asset_id=${assetId}) or
-      exists(select 1 from merchandising_banner where media_asset_id=${assetId}) or
+      exists(select 1 from merchandising_banner where media_asset_id=${assetId} or mobile_media_asset_id=${assetId}) or
       exists(select 1 from merchandising_landing where media_asset_id=${assetId}) or
       exists(select 1 from merchandising_landing_item where media_asset_id=${assetId}) or
       exists(select 1 from product_collection where lead_media_asset_id=${assetId}) or
@@ -993,7 +995,7 @@ export function resolveCollectionProductIds(
 async function bannerRow(tx: TransactionContext, id: string, lock = false): Promise<BannerRow> {
   return requiredRow(
     (
-      await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
+      await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,mobile_media_asset_id,alt_text,
         target_mode,target_path,dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,status,created_at,updated_at
         from merchandising_banner where id=${id} ${lock ? sql`for update` : sql``}`.execute(tx)
     ).rows[0],
@@ -1007,6 +1009,7 @@ function bannerAdmin(row: BannerRow): Schemas['MerchandisingBannerAdmin'] {
     adminName: row.admin_name,
     title: row.title,
     mediaAssetId: row.media_asset_id,
+    mobileMediaAssetId: row.mobile_media_asset_id,
     altText: row.alt_text,
     targetMode: row.target_mode,
     targetPath: row.target_path,
@@ -1030,6 +1033,7 @@ export function bannerListItem(
     adminName: banner.adminName,
     title: banner.title,
     mediaAssetId: banner.mediaAssetId,
+    mobileMediaAssetId: banner.mobileMediaAssetId ?? null,
     altText: banner.altText,
     targetMode: banner.targetMode,
     targetPath: banner.targetPath,
@@ -1057,7 +1061,7 @@ export async function getBanners(
   const unique = [...new Set(ids)];
   if (!unique.length) return new Map();
   const rows = (
-    await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,alt_text,
+    await sql<BannerRow>`select id,version::text,admin_name,title,media_asset_id,mobile_media_asset_id,alt_text,
       target_mode,target_path,dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,status,created_at,updated_at
       from merchandising_banner where id in (${sql.join(unique)})`.execute(tx)
   ).rows;
@@ -1169,16 +1173,25 @@ export async function createBanner(
   const dynamicTargetId = input.targetMode === 'dynamic' ? (input.dynamicTargetId ?? null) : null;
   await validateBannerTarget(tx, input.targetMode, targetPath, dynamicTargetType, dynamicTargetId);
   const openInNewTab = Boolean(targetPath?.startsWith('https://')) && (input.openInNewTab ?? true);
+  if (input.mobileMediaAssetId && !(await mediaReady(tx, input.mobileMediaAssetId)))
+    throw new DomainError('MediaNotReady');
   const id = randomUUID();
   await sql`insert into merchandising_banner(
-    id,admin_name,title,media_asset_id,alt_text,target_mode,target_path,
+    id,admin_name,title,media_asset_id,mobile_media_asset_id,alt_text,target_mode,target_path,
     dynamic_target_type,dynamic_target_id,open_in_new_tab,ratio,created_by,updated_by
   ) values(
     ${id},${input.adminName.trim()},${input.title?.trim() || null},${input.mediaAssetId ?? null},
-    ${input.altText ?? ''},${input.targetMode},${targetPath},
+    ${input.mobileMediaAssetId ?? null},${input.altText ?? ''},${input.targetMode},${targetPath},
     ${dynamicTargetType},${dynamicTargetId},${openInNewTab},${input.ratio},${actor.principalId},${actor.principalId}
   )`.execute(tx);
   await replaceMediaHold(tx, 'merchandising_banner', id, null, input.mediaAssetId ?? null);
+  await replaceMediaHold(
+    tx,
+    'merchandising_banner_mobile',
+    id,
+    null,
+    input.mobileMediaAssetId ?? null,
+  );
   await audit(tx, actor, 'merchandising.banner.create', 'MerchandisingBanner', id, ['content']);
   return getBanner(tx, id);
 }
@@ -1194,6 +1207,12 @@ export async function updateBanner(
   requireVersion(before.version, expected);
   if (before.status === 'archived') throw new DomainError('InvalidStateTransition');
   const nextMedia = input.mediaAssetId === undefined ? before.media_asset_id : input.mediaAssetId;
+  const nextMobileMedia =
+    input.mobileMediaAssetId === undefined
+      ? before.mobile_media_asset_id
+      : input.mobileMediaAssetId;
+  if (nextMobileMedia && !(await mediaReady(tx, nextMobileMedia)))
+    throw new DomainError('MediaNotReady');
   const targetMode = input.targetMode ?? before.target_mode;
   const targetPath =
     targetMode === 'link'
@@ -1231,6 +1250,7 @@ export async function updateBanner(
     admin_name=${input.adminName?.trim() ?? before.admin_name},
     title=${input.title === undefined ? before.title : input.title?.trim() || null},
     media_asset_id=${nextMedia},
+    mobile_media_asset_id=${nextMobileMedia},
     alt_text=${input.altText ?? before.alt_text},
     target_mode=${targetMode},
     target_path=${targetPath},
@@ -1241,6 +1261,15 @@ export async function updateBanner(
     version=version+1,updated_at=now(),updated_by=${actor.principalId}
     where id=${id}`.execute(tx);
   await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, nextMedia);
+  await replaceMediaHold(
+    tx,
+    'merchandising_banner_mobile',
+    id,
+    before.mobile_media_asset_id,
+    nextMobileMedia,
+  );
+  if (before.mobile_media_asset_id !== nextMobileMedia)
+    await retireUnreferencedMedia(tx, actor, before.mobile_media_asset_id);
   await audit(
     tx,
     actor,
@@ -1813,6 +1842,14 @@ async function transitionBanner(
     where id=${id}`.execute(tx);
   if (target === 'archived')
     await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, null);
+  if (target === 'archived')
+    await replaceMediaHold(
+      tx,
+      'merchandising_banner_mobile',
+      id,
+      before.mobile_media_asset_id,
+      null,
+    );
   await audit(
     tx,
     actor,
@@ -1914,7 +1951,10 @@ export async function deleteBanner(
 
   await sql`delete from merchandising_banner where id=${id}`.execute(tx);
   await replaceMediaHold(tx, 'merchandising_banner', id, before.media_asset_id, null);
+  await replaceMediaHold(tx, 'merchandising_banner_mobile', id, before.mobile_media_asset_id, null);
   await retireUnreferencedMedia(tx, actor, before.media_asset_id);
+  if (before.mobile_media_asset_id !== before.media_asset_id)
+    await retireUnreferencedMedia(tx, actor, before.mobile_media_asset_id);
   await audit(
     tx,
     actor,

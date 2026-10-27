@@ -47550,6 +47550,14 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [
@@ -47662,6 +47670,14 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [],
@@ -47795,6 +47811,14 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [
@@ -48731,6 +48755,17 @@ export const document = {
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMedia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional mobile-specific banner art; desktop remains fallback."
           }
         },
         "required": [
@@ -49159,6 +49194,14 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "mobileMediaAssetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [

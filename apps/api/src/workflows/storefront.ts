@@ -446,7 +446,9 @@ async function homeBannerItems(
 ): Promise<Schemas['HomeBannerView'][]> {
   const byId = await merchandising.getBanners(tx, ids);
   const banners = ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
-  const assetIds = banners.flatMap((banner) => (banner.mediaAssetId ? [banner.mediaAssetId] : []));
+  const assetIds = banners.flatMap((banner) =>
+    [banner.mediaAssetId, banner.mobileMediaAssetId].filter((id): id is string => Boolean(id)),
+  );
   const views = await mediaViews(tx, assetIds, config.mediaOrigin);
   const dynamicTargets: HomeDynamicTarget[] = banners.flatMap((banner) =>
     banner.targetMode === 'dynamic' && banner.dynamicTargetType && banner.dynamicTargetId
@@ -468,6 +470,9 @@ async function homeBannerItems(
         openInNewTab: banner.openInNewTab,
         ratio: banner.ratio,
         media: { ...view, alt: banner.altText },
+        mobileMedia: banner.mobileMediaAssetId
+          ? (views.get(banner.mobileMediaAssetId) ?? null)
+          : null,
       },
     ];
   });

@@ -46308,6 +46308,11 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": ["adminName", "targetMode", "ratio"]
@@ -46407,6 +46412,11 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [],
@@ -46527,6 +46537,11 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMediaAssetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [
@@ -47390,6 +47405,17 @@
           },
           "openInNewTab": {
             "type": "boolean"
+          },
+          "mobileMedia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional mobile-specific banner art; desktop remains fallback."
           }
         },
         "required": ["id", "title", "targetPath", "ratio", "media"]
@@ -47771,6 +47797,11 @@
                 "type": "null"
               }
             ]
+          },
+          "mobileMediaAssetId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Optional mobile artwork. Null clears it on patch; omission retains the existing artwork."
           }
         },
         "required": [

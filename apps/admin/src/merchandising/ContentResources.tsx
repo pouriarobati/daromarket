@@ -105,6 +105,13 @@ export function BannerAdmin({
   const [targetId, setTargetId] = useState('');
   const [ratio, setRatio] = useState<BannerRatio>('3:1');
   const [previewMedia, setPreviewMedia] = useState<S['MediaAdmin'] | null>(null);
+  const [mobilePreviewMedia, setMobilePreviewMedia] = useState<S['MediaAdmin'] | null>(null);
+  const [localMobilePreviewUrl, setLocalMobilePreviewUrl] = useState<string | null>(null);
+  const [localMobileDimensions, setLocalMobileDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  const [removeMobile, setRemoveMobile] = useState(false);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [localDimensions, setLocalDimensions] = useState<{ width: number; height: number } | null>(
     null,
@@ -132,6 +139,12 @@ export function BannerAdmin({
         ? await api.call('admin.media.get', { params: { id: value.mediaAssetId } })
         : null,
     );
+    setMobilePreviewMedia(
+      value.mobileMediaAssetId && capabilities.includes('media.manage')
+        ? await api.call('admin.media.get', { params: { id: value.mobileMediaAssetId } })
+        : null,
+    );
+    setRemoveMobile(false);
     if (value.dynamicTargetType && value.dynamicTargetId) {
       setTargetOptions([
         {
@@ -156,6 +169,12 @@ export function BannerAdmin({
     },
     [localPreviewUrl],
   );
+  useEffect(
+    () => () => {
+      if (localMobilePreviewUrl) URL.revokeObjectURL(localMobilePreviewUrl);
+    },
+    [localMobilePreviewUrl],
+  );
   useEffect(() => {
     if (!localPreviewUrl) return;
     const image = new Image();
@@ -166,6 +185,17 @@ export function BannerAdmin({
       image.onload = null;
     };
   }, [localPreviewUrl]);
+  useEffect(() => {
+    setLocalMobileDimensions(null);
+    if (!localMobilePreviewUrl) return;
+    const image = new Image();
+    image.onload = () =>
+      setLocalMobileDimensions({ width: image.naturalWidth, height: image.naturalHeight });
+    image.src = localMobilePreviewUrl;
+    return () => {
+      image.onload = null;
+    };
+  }, [localMobilePreviewUrl]);
 
   if (!id && !create)
     return (
@@ -265,6 +295,15 @@ export function BannerAdmin({
   const editing = Boolean(id);
   const current = item;
   const activePreviewUrl = localPreviewUrl ?? adminMediaPreviewUrl(previewMedia);
+  const activeMobilePreviewUrl = removeMobile
+    ? activePreviewUrl
+    : (localMobilePreviewUrl ?? adminMediaPreviewUrl(mobilePreviewMedia) ?? activePreviewUrl);
+  const mobilePreviewDimensions = !removeMobile
+    ? (localMobileDimensions ??
+      (mobilePreviewMedia?.width && mobilePreviewMedia.height
+        ? { width: mobilePreviewMedia.width, height: mobilePreviewMedia.height }
+        : null))
+    : null;
   const dimensions =
     localDimensions ??
     (previewMedia?.width && previewMedia.height
@@ -310,6 +349,12 @@ export function BannerAdmin({
               mediaAssetId = await uploadReadyMedia(file, 'banner');
             }
             if (!mediaAssetId) throw new Error('Image required');
+            const mobileFile = data.get('mobileImage');
+            let mobileMediaAssetId = removeMobile ? null : (current?.mobileMediaAssetId ?? null);
+            if (!removeMobile && mobileFile instanceof File && mobileFile.size) {
+              if (!canUpload) throw new Error('Media permission required');
+              mobileMediaAssetId = await uploadReadyMedia(mobileFile, 'banner');
+            }
             if (targetMode === 'dynamic' && !targetId) throw new Error('Dynamic target required');
             if (targetMode === 'link') assertLinkTarget(targetPath, linkKind, true);
 
@@ -318,6 +363,7 @@ export function BannerAdmin({
               title: fieldText(data, 'title') || null,
               altText: fieldText(data, 'altText'),
               mediaAssetId,
+              mobileMediaAssetId,
               targetMode,
               targetPath: targetMode === 'link' ? targetPath.trim() || null : null,
               openInNewTab:
@@ -335,13 +381,15 @@ export function BannerAdmin({
               await navigate('/merchandising/banners/' + created.id);
               return;
             }
-            setItem(
-              await api.call('admin.banner.update', {
-                params: { id: current!.id },
-                version: current!.version,
-                body,
-              }),
-            );
+            const saved = await api.call('admin.banner.update', {
+              params: { id: current!.id },
+              version: current!.version,
+              body,
+            });
+            setItem(saved);
+            setLocalPreviewUrl(null);
+            setLocalMobilePreviewUrl(null);
+            void refreshItem().catch(() => {});
           }}
         >
           <details className="editor-section editor-section--collapsible" open>
@@ -512,6 +560,38 @@ export function BannerAdmin({
             )}
           </details>
 
+          <details className="editor-section editor-section--collapsible" open>
+            <summary className="editor-section__heading">
+              <h2>تصویر مخصوص موبایل (اختیاری)</h2>
+            </summary>
+            <p className="muted">
+              برای نمایش خوانا در موبایل تصویر جداگانه با نسبت ۴:۳ یا ۱:۱ پیشنهاد می‌شود. اگر انتخاب
+              نکنید، همان تصویر دسکتاپ نمایش داده می‌شود.
+            </p>
+            {canUpload && (
+              <AdminFileInput
+                name="mobileImage"
+                label={current?.mobileMediaAssetId ? 'جایگزینی تصویر موبایل' : 'آپلود تصویر موبایل'}
+                accept="image/png,image/jpeg,image/webp"
+                required={false}
+                onFile={(file) => {
+                  setLocalMobilePreviewUrl(file ? URL.createObjectURL(file) : null);
+                  if (file) setRemoveMobile(false);
+                }}
+              />
+            )}
+            {current?.mobileMediaAssetId && (
+              <label className="inline-controls">
+                <input
+                  type="checkbox"
+                  checked={removeMobile}
+                  onChange={(event) => setRemoveMobile(event.target.checked)}
+                />
+                حذف تصویر مخصوص موبایل و استفاده از تصویر دسکتاپ
+              </label>
+            )}
+          </details>
+
           <details
             className="editor-section editor-section--collapsible banner-editor-preview"
             open
@@ -540,6 +620,25 @@ export function BannerAdmin({
                 متفاوت است؛ بخشی از تصویر ممکن است در فروشگاه برش بخورد. نسبت بنر یا فایل تصویر را
                 اصلاح کنید.
               </p>
+            )}
+            <h3>پیش‌نمایش موبایل</h3>
+            <div
+              className="banner-editor-preview__canvas"
+              style={{
+                maxWidth: 360,
+                aspectRatio: mobilePreviewDimensions
+                  ? `${mobilePreviewDimensions.width} / ${mobilePreviewDimensions.height}`
+                  : ratio.replace(':', ' / '),
+              }}
+            >
+              {activeMobilePreviewUrl ? (
+                <img src={activeMobilePreviewUrl} alt={current?.altText || 'پیش‌نمایش موبایل'} />
+              ) : (
+                <span>تصویری انتخاب نشده است.</span>
+              )}
+            </div>
+            {!localMobilePreviewUrl && (!current?.mobileMediaAssetId || removeMobile) && (
+              <p className="muted">در موبایل از همان تصویر دسکتاپ استفاده خواهد شد.</p>
             )}
             <div className="banner-editor-preview__meta">
               <span>
