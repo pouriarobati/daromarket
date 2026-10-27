@@ -4016,6 +4016,11 @@ export interface components {
             /** @enum {string} */
             contentType: "image/png" | "image/jpeg" | "image/webp";
             sizeBytes: number;
+            /**
+             * @description Omit for backwards-compatible product uploads; banner uploads preserve original aspect ratio.
+             * @enum {string}
+             */
+            purpose?: "product" | "banner";
         };
         UploadAuthorization: {
             /** Format: uuid */

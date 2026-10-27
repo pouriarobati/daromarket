@@ -7,7 +7,7 @@ import {
   HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import sharp from 'sharp';
-import { renderSquareDerivative } from './image-derivatives.js';
+import { renderSquareDerivative, renderBannerDerivative } from './image-derivatives.js';
 import type { BackendConfig } from '../../config/environment.js';
 import type { SecurityConfig } from '../../config/security.js';
 import { createStorage } from '../../foundation/storage.js';
@@ -22,6 +22,10 @@ import {
 } from '../../foundation/transaction.js';
 
 export const mediaProfile = 'product-image-v3';
+export const bannerMediaProfile = 'banner-image-v1';
+function profileForPurpose(purpose: 'product' | 'banner') {
+  return purpose === 'banner' ? bannerMediaProfile : mediaProfile;
+}
 export function nextMediaManifestVersion(current: string | null): string {
   return (BigInt(current ?? '0') + 1n).toString();
 }
@@ -142,15 +146,23 @@ export async function requestReprocess(
         version: string;
         state: string;
         source_version: string | null;
-      }>`select version,state,source_version from media_asset where id=${id} for update`.execute(tx)
+        processing_purpose: 'product' | 'banner';
+      }>`select a.version,a.state,a.source_version,
+        case when i.processing_purpose='banner'
+          or exists(select 1 from merchandising_banner b where b.media_asset_id=a.id and b.status in ('active','draft'))
+          or exists(select 1 from media_derivative d where d.asset_id=a.id and d.manifest_version=a.manifest_version and d.profile_code like 'home-wide-%')
+          then 'banner' else 'product' end as processing_purpose
+        from media_asset a join media_upload_intent i on i.asset_id=a.id
+        where a.id=${id} for update of a`.execute(tx)
     ).rows[0],
   );
+  const profile = profileForPurpose(row.processing_purpose);
   requireVersion(row.version, expected);
   if (row.state !== 'ready' || !row.source_version) throw new DomainError('InvalidStateTransition');
 
   const current = (
     await sql<{ state: string }>`select state from media_processing_attempt
-      where asset_id=${id} and source_version=${row.source_version} and profile_version=${mediaProfile}`.execute(
+      where asset_id=${id} and source_version=${row.source_version} and profile_version=${profile}`.execute(
       tx,
     )
   ).rows[0];
@@ -165,7 +177,7 @@ export async function requestReprocess(
 
   const version = (BigInt(row.version) + 1n).toString();
   await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
-    values(${randomUUID()},${id},${row.source_version},${mediaProfile},'pending',0)`.execute(tx);
+    values(${randomUUID()},${id},${row.source_version},${profile},'pending',0)`.execute(tx);
   await sql`update media_asset set state='quarantined',version=${version},updated_at=now(),updated_by=${actor.principalId},updated_by_service_code=${actor.serviceCode} where id=${id}`.execute(
     tx,
   );
@@ -173,7 +185,7 @@ export async function requestReprocess(
     assetId: id,
     assetVersion: version,
     pinnedSourceVersion: row.source_version,
-    profileVersion: mediaProfile,
+    profileVersion: profile,
   });
   await audit(tx, actor, 'media.reprocess', 'MediaAsset', id, ['profile_version', 'state']);
   return {
@@ -209,8 +221,8 @@ export async function authorizeUpload(
   const row = (
     await sql<{
       expires_at: Date;
-    }>`insert into media_upload_intent(id,asset_id,owner_principal_id,expected_size,expected_type,expires_at)
-    values(${intent},${id},${actor.principalId},${input.sizeBytes},${input.contentType},now()+interval '15 minutes') returning expires_at`.execute(
+    }>`insert into media_upload_intent(id,asset_id,owner_principal_id,expected_size,expected_type,processing_purpose,expires_at)
+    values(${intent},${id},${actor.principalId},${input.sizeBytes},${input.contentType},${input.purpose ?? 'product'},now()+interval '15 minutes') returning expires_at`.execute(
       tx,
     )
   ).rows[0]!;
@@ -232,6 +244,7 @@ interface Source {
   version: string;
   expected_size: string;
   expected_type: string;
+  processing_purpose: 'product' | 'banner';
   intent_id: string;
   owner_principal_id: string;
   expires_at: Date;
@@ -239,7 +252,7 @@ interface Source {
 async function source(tx: TransactionContext, id: string): Promise<Source> {
   return requiredRow(
     (
-      await sql<Source>`select a.id,a.source_key,a.source_version,a.source_sha256,a.state,a.version,i.expected_size,i.expected_type,i.id as intent_id,i.owner_principal_id,i.expires_at
+      await sql<Source>`select a.id,a.source_key,a.source_version,a.source_sha256,a.state,a.version,i.expected_size,i.expected_type,i.processing_purpose,i.id as intent_id,i.owner_principal_id,i.expires_at
     from media_asset a join media_upload_intent i on i.asset_id=a.id where a.id=${id}`.execute(tx)
     ).rows[0],
   );
@@ -363,14 +376,14 @@ export function mediaApplication(
           await sql`update media_upload_intent set finalized_at=now() where id=${row.intent_id}`.execute(
             tx,
           );
-          await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts) values(${randomUUID()},${id},${digest},${mediaProfile},'pending',0)`.execute(
+          await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts) values(${randomUUID()},${id},${digest},${profileForPurpose(row.processing_purpose)},'pending',0)`.execute(
             tx,
           );
           await appendEvent(tx, actor, 'media.processing.requested.v1', 'MediaAsset', id, version, {
             assetId: id,
             assetVersion: version,
             pinnedSourceVersion: digest,
-            profileVersion: mediaProfile,
+            profileVersion: profileForPurpose(row.processing_purpose),
           });
           await audit(tx, actor, 'media.finalize', 'MediaAsset', id, ['pinned_source', 'state']);
         } else if (
@@ -440,18 +453,24 @@ export function mediaApplication(
         height: number;
         mime: string;
       }> = [];
-      const widths = [320, 640, 960, 1280];
+      const banner = profileVersion === bannerMediaProfile;
+      const widths = banner
+        ? [
+            ...new Set(
+              [320, 640, 960, 1280, 1920, 2560].map((width) => Math.min(width, meta.width)),
+            ),
+          ]
+        : [320, 640, 960, 1280];
       for (const width of widths)
         for (const format of ['webp', 'jpeg'] as const) {
-          const result = await renderSquareDerivative(
-            bytes,
-            width,
-            format,
-            profileVersion === 'product-image-v3',
+          const result = await (
+            banner
+              ? renderBannerDerivative(bytes, width, format)
+              : renderSquareDerivative(bytes, width, format, profileVersion === 'product-image-v3')
           ).catch(() => {
             throw new DomainError('ValidationError');
           });
-          const profile = format + '-' + width;
+          const profile = banner ? 'home-wide-' + format + '-' + width : format + '-' + width;
           const key =
             'derivatives/' + id + '/' + sourceVersion + '/' + profileVersion + '/' + profile;
           await sql`insert into media_staged_object(object_key,asset_id,source_version) values(${key},${id},${sourceVersion}) on conflict(object_key) do nothing`.execute(

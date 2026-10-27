@@ -36,17 +36,16 @@ try {
         await connection.query(
           `select a.id,a.source_key,a.source_version,a.manifest_version,a.width_px
         from media_asset a where a.id=$1 and a.state='ready'
-        and exists(select 1 from merchandising_banner b where b.media_asset_id=a.id and b.status='active')
-        and exists(select 1 from media_derivative d where d.asset_id=a.id and d.manifest_version=a.manifest_version and d.profile_code like 'home-wide-%')
+        and exists(select 1 from merchandising_banner b where b.media_asset_id=a.id and b.status in ('active','draft'))
+        and exists(select 1 from media_derivative d where d.asset_id=a.id and d.manifest_version=a.manifest_version)
         ${apply ? 'for update' : ''}`,
           [id],
         )
       ).rows[0];
-      if (!row)
-        throw new Error('Asset must be a ready active banner with an existing wide manifest');
+      if (!row) throw new Error('Asset must be a ready banner with a current derivative manifest');
       const widths = [
-        ...new Set([1920, 2560].map((width) => Math.min(width, row.width_px))),
-      ].filter((width) => width > 1280);
+        ...new Set([320, 640, 960, 1280, 1920, 2560].map((width) => Math.min(width, row.width_px))),
+      ].filter((width) => width > 0);
       const existing = new Set(
         (
           await connection.query(

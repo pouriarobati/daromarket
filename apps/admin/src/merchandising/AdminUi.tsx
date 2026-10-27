@@ -460,7 +460,10 @@ export function AdminFileInput({
   );
 }
 
-export async function uploadReadyMedia(file: File): Promise<string> {
+export async function uploadReadyMedia(
+  file: File,
+  purpose: 'product' | 'banner' = 'product',
+): Promise<string> {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10485760)
     throw new Error('Invalid image');
   const upload = await api.call('admin.media.authorize', {
@@ -468,6 +471,7 @@ export async function uploadReadyMedia(file: File): Promise<string> {
       filename: file.name,
       contentType: file.type as 'image/png' | 'image/jpeg' | 'image/webp',
       sizeBytes: file.size,
+      purpose,
     },
   });
   const receipt = await api.upload(upload.uploadUrl, file);

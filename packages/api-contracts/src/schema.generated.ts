@@ -42693,6 +42693,14 @@ export const document = {
             "type": "integer",
             "minimum": 1,
             "maximum": 10485760
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "product",
+              "banner"
+            ],
+            "description": "Omit for backwards-compatible product uploads; banner uploads preserve original aspect ratio."
           }
         },
         "required": [

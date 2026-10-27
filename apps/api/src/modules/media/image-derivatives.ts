@@ -1,5 +1,20 @@
 import sharp from 'sharp';
 
+/** Full-bleed media for banners: no trim, square padding, or forced crop. */
+export async function renderBannerDerivative(
+  bytes: Buffer,
+  width: number,
+  format: 'webp' | 'jpeg',
+) {
+  const pipeline = sharp(bytes, { limitInputPixels: 40_000_000, failOn: 'warning' })
+    .rotate()
+    .resize({ width, withoutEnlargement: true });
+  return (format === 'jpeg' ? pipeline.flatten({ background: '#ffffff' }) : pipeline)
+    .toFormat(format, { quality: format === 'jpeg' ? 90 : 88 })
+    .timeout({ seconds: 10 })
+    .toBuffer({ resolveWithObject: true });
+}
+
 /**
  * Square public derivatives. WebP-v3 preserves source transparency; JPEG
  * deliberately uses an opaque white fallback because JPEG has no alpha.

@@ -33,14 +33,16 @@ void test('JPEG fallback is opaque and pre-v3 WebP remains backwards compatible'
   assert.equal((await sharp(oldWebp.data).metadata()).hasAlpha, false);
 });
 
-void test('outbox event validation accepts versioned WebP-v3 processing', () => {
-  assert.equal(
-    validEvent('media.processing.requested.v1', 1, {
-      assetId: '51d1dd53-9be7-49fc-8973-fd5b5e6ab5b6',
-      assetVersion: '2',
-      pinnedSourceVersion: 'a'.repeat(64),
-      profileVersion: 'product-image-v3',
-    }),
-    true,
-  );
+void test('outbox event validation accepts product and banner processing profiles', () => {
+  for (const profileVersion of ['product-image-v3', 'banner-image-v1']) {
+    assert.equal(
+      validEvent('media.processing.requested.v1', 1, {
+        assetId: '51d1dd53-9be7-49fc-8973-fd5b5e6ab5b6',
+        assetVersion: '2',
+        pinnedSourceVersion: 'a'.repeat(64),
+        profileVersion,
+      }),
+      true,
+    );
+  }
 });

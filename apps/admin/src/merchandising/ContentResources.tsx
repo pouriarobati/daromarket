@@ -35,7 +35,9 @@ function previewUrl(media: S['MediaView'] | null): string | null {
 
 function adminMediaPreviewUrl(media: S['MediaAdmin'] | null): string | null {
   if (!media?.manifest) return null;
-  const url = [...media.manifest.derivatives].sort((a, b) => b.width - a.width)[0]?.url;
+  const wide = media.manifest.derivatives.filter((asset) => asset.profile.startsWith('home-wide-'));
+  const variants = wide.length ? wide : media.manifest.derivatives;
+  const url = [...variants].sort((a, b) => b.width - a.width)[0]?.url;
   return url ? adminMediaUrl(url) : null;
 }
 
@@ -104,6 +106,9 @@ export function BannerAdmin({
   const [ratio, setRatio] = useState<BannerRatio>('3:1');
   const [previewMedia, setPreviewMedia] = useState<S['MediaAdmin'] | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  const [localDimensions, setLocalDimensions] = useState<{ width: number; height: number } | null>(
+    null,
+  );
   const canEdit = capabilities.includes('content.edit');
   const canPublish = capabilities.includes('content.publish');
   const canUpload = capabilities.includes('media.upload') && capabilities.includes('media.manage');
@@ -151,6 +156,16 @@ export function BannerAdmin({
     },
     [localPreviewUrl],
   );
+  useEffect(() => {
+    if (!localPreviewUrl) return;
+    const image = new Image();
+    image.onload = () =>
+      setLocalDimensions({ width: image.naturalWidth, height: image.naturalHeight });
+    image.src = localPreviewUrl;
+    return () => {
+      image.onload = null;
+    };
+  }, [localPreviewUrl]);
 
   if (!id && !create)
     return (
@@ -250,6 +265,18 @@ export function BannerAdmin({
   const editing = Boolean(id);
   const current = item;
   const activePreviewUrl = localPreviewUrl ?? adminMediaPreviewUrl(previewMedia);
+  const dimensions =
+    localDimensions ??
+    (previewMedia?.width && previewMedia.height
+      ? { width: previewMedia.width, height: previewMedia.height }
+      : null);
+  const [frameWidth, frameHeight] = ratio.split(':').map(Number);
+  const ratioMismatch =
+    dimensions && frameWidth && frameHeight
+      ? Math.abs(dimensions.width / dimensions.height - frameWidth / frameHeight) /
+          (frameWidth / frameHeight) >
+        0.05
+      : false;
 
   return (
     <>
@@ -280,7 +307,7 @@ export function BannerAdmin({
             let mediaAssetId = current?.mediaAssetId ?? null;
             if (file instanceof File && file.size) {
               if (!canUpload) throw new Error('Media permission required');
-              mediaAssetId = await uploadReadyMedia(file);
+              mediaAssetId = await uploadReadyMedia(file, 'banner');
             }
             if (!mediaAssetId) throw new Error('Image required');
             if (targetMode === 'dynamic' && !targetId) throw new Error('Dynamic target required');
@@ -477,7 +504,10 @@ export function BannerAdmin({
                 label={current?.mediaAssetId ? 'جایگزینی تصویر' : 'تصویر بنر'}
                 accept="image/png,image/jpeg,image/webp"
                 required={!current?.mediaAssetId}
-                onFile={(file) => setLocalPreviewUrl(file ? URL.createObjectURL(file) : null)}
+                onFile={(file) => {
+                  setLocalDimensions(null);
+                  setLocalPreviewUrl(file ? URL.createObjectURL(file) : null);
+                }}
               />
             )}
           </details>
@@ -504,6 +534,13 @@ export function BannerAdmin({
                 <span>برای مشاهده پیش‌نمایش، تصویر بنر را انتخاب کنید.</span>
               )}
             </div>
+            {ratioMismatch && dimensions && (
+              <p role="status" className="muted">
+                نسبت فایل ({dimensions.width}×{dimensions.height}) با نسبت انتخاب‌شده ({ratio})
+                متفاوت است؛ بخشی از تصویر ممکن است در فروشگاه برش بخورد. نسبت بنر یا فایل تصویر را
+                اصلاح کنید.
+              </p>
+            )}
             <div className="banner-editor-preview__meta">
               <span>
                 Ratio: <b dir="ltr">{ratio}</b>

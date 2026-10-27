@@ -108,7 +108,12 @@ export function validEvent(
     if (field === 'providerCode') return /^[a-z][a-z0-9_.-]{1,63}$/.test(v);
     if (field === 'policyVersion') return v === 'product-publish-v1';
     if (field === 'profileVersion')
-      return ['product-image-v1', 'product-image-v2', 'product-image-v3'].includes(v);
+      return [
+        'product-image-v1',
+        'product-image-v2',
+        'product-image-v3',
+        'banner-image-v1',
+      ].includes(v);
     if (field.endsWith('Version')) return /^[1-9][0-9]*$/.test(v);
     return /^[a-z][a-z0-9_.]{0,63}$/.test(v);
   });
