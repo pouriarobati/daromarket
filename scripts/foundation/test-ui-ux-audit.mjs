@@ -370,12 +370,14 @@ try {
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog.product-quick-view')).toHaveCount(0);
   await expect(page.locator('.product-card__quick-view-link').first()).toBeFocused();
-  await page.locator('.plp-filter-panel > summary').click();
-  await expect(page.locator('.plp-filter-panel')).toHaveAttribute('aria-modal', 'true');
-  await expect(page.locator('.plp-filter-panel .mobile-sheet__close')).toHaveCount(0);
+  const mobileFilterPanel = page.locator('.plp-filter-panel--mobile');
+  const mobileFilterTrigger = page.locator('.plp-filter-panel--mobile > summary');
+  await mobileFilterTrigger.click();
+  await expect(mobileFilterPanel).toHaveAttribute('aria-modal', 'true');
+  await expect(mobileFilterPanel.locator('.mobile-sheet__close')).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.plp-filter-panel > summary')).toBeFocused();
-  await expect(page.locator('.plp-filter-panel')).not.toHaveAttribute('open', '');
+  await expect(mobileFilterTrigger).toBeFocused();
+  await expect(mobileFilterPanel).not.toHaveAttribute('open', '');
   checks.push('320px Quick PDP image control separation and filter Escape/focus restoration');
   await page.goto(origin + '/categories/');
   const navLinks = page.locator('.shell-mobile-nav > a');
@@ -398,9 +400,11 @@ try {
   await proteinDisclosure.click();
   await expect(wheyLink).toBeVisible();
   await page.getByRole('button', { name: 'مراقبت از مو', exact: true }).click();
-  await expect(
-    page.getByRole('link', { name: 'همه محصولات مراقبت از مو', exact: true }),
-  ).toBeVisible();
+  const leafCategoryLink = page
+    .getByRole('region', { name: 'مراقبت از مو' })
+    .getByRole('link', { name: /مشاهده همه محصولات/ });
+  await expect(leafCategoryLink).toBeVisible();
+  await expect(leafCategoryLink).toHaveAttribute('href', '/category/hair/');
   await page.screenshot({ path: resolve(output, 'categories-two-column-320.png'), fullPage: true });
   checks.push('RTL navigation order and two-column category selection/child disclosure');
   await page.goto(origin + '/checkout/');
@@ -606,8 +610,15 @@ try {
     assert.equal(await shelf.locator('.home-products__end a').getAttribute('href'), collectionPath);
     if (width < 640) {
       const rail = await shelf.locator('.home-products__grid').boundingBox();
-      const tile = await shelf.locator('li:has(> .product-card)').nth(2).boundingBox();
-      assert.ok(tile.x < 0 && tile.x + tile.width > 0, 'partial third product visible in RTL rail');
+      const tile = await shelf.locator('li:has(> .product-card)').nth(1).boundingBox();
+      assert.ok(tile.x < 0 && tile.x + tile.width > 0, 'partial next product visible in RTL rail');
+      assert.equal(
+        await shelf
+          .locator('.home-products__grid')
+          .evaluate((element) => getComputedStyle(element).scrollSnapType),
+        'none',
+        'product rail must not force scroll snapping',
+      );
       assert.ok(rail.width <= width);
       const basket = await page.locator('.shell-mobile-basket').boundingBox();
       const nav = await page.locator('.shell-mobile-nav').boundingBox();
