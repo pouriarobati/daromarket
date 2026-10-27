@@ -623,6 +623,31 @@ try {
         'partial next product signals free horizontal scrolling in the RTL rail',
       );
       assert.ok(rail.width <= width);
+      const railElement = shelf.locator('.home-products__grid');
+      const initialGutter = await railElement.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          padding: parseFloat(style.paddingInlineStart),
+          snap: style.scrollSnapType,
+        };
+      });
+      assert.ok(initialGutter.padding >= 12, 'first product has a real leading gutter');
+      assert.equal(initialGutter.snap, 'none', 'product rail is freely scrollable');
+      assert.ok(
+        firstTile.x + firstTile.width <= width - initialGutter.padding + 1,
+        'the initial right gutter is visible before scrolling',
+      );
+      await railElement.evaluate((element) => {
+        element.scrollLeft = -80;
+      });
+      const shiftedTile = await shelf.locator('li:has(> .product-card)').first().boundingBox();
+      assert.ok(
+        shiftedTile.x > firstTile.x + 40,
+        'after scrolling, the initial gutter moves away with the cards',
+      );
+      await railElement.evaluate((element) => {
+        element.scrollLeft = 0;
+      });
       const basket = await page.locator('.shell-mobile-basket').boundingBox();
       const nav = await page.locator('.shell-mobile-nav').boundingBox();
       assert.ok(basket.y + basket.height <= nav.y + 1);

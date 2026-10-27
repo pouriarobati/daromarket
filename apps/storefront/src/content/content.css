@@ -296,6 +296,12 @@
   }
   .home-readings__grid {
     display: flex;
+    inline-size: 100vw;
+    box-sizing: border-box;
+    margin-inline: calc(50% - 50vw);
+    /* This inset belongs to the scrollable content, not the fixed viewport. */
+    padding-inline: var(--layout-gutter);
+    scroll-padding-inline: var(--layout-gutter);
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;

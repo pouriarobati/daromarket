@@ -1305,8 +1305,18 @@
 
 .home-products__grid {
   margin-inline: 0;
-  padding-inline: 0;
-  scroll-padding-inline: 0;
+  /* The first card starts inside the page gutter; padding scrolls away with the rail. */
+  padding-inline: var(--layout-gutter);
+  scroll-padding-inline: var(--layout-gutter);
+}
+
+/* Product-card width is independent of the full-viewport scroll container. */
+.home-products__grid > li {
+  flex: 0 0 clamp(12.5rem, 18vw, 15.5rem);
+}
+
+.home-products__grid > .home-products__lead {
+  flex: 0 0 clamp(15rem, 23vw, 19rem);
 }
 
 /*
@@ -1343,38 +1353,6 @@
   }
 }
 
-/* Full-bleed is a homepage-section rule, not a Product Collection exception.
-   Keep headings in the readable page gutter while every rail meets the viewport. */
-.home > .home-section {
-  inline-size: 100vw;
-  margin-inline: calc(50% - 50vw);
-}
-
-.home-section > .home-section__heading,
-.home-readings__head {
-  margin-inline: var(--layout-gutter);
-}
-
-.home-landings--circle_rail .home-landing-grid,
-.home__brand-grid,
-.home__category-grid,
-.home-readings__grid,
-.home-banners__list {
-  margin-inline: 0;
-  padding-inline: 0;
-  scroll-padding-inline: 0;
-}
-
-/* The hero itself fills the edge; its neighbor is the continuation affordance. */
-.home-banners--mega_banner .home-hero-carousel__viewport {
-  padding-inline: 0;
-  scroll-padding-inline: 0;
-}
-
-.home-banners--mega_banner .home-hero-carousel__viewport > .home-banner {
-  flex-basis: calc(100% - 2 * var(--hero-peek));
-}
-
 /* Restore the previously approved card heights without relying on the optional
    portrait cover's intrinsic height (which made rows unpredictably tall). */
 .home-products__grid .product-card {
@@ -1382,8 +1360,15 @@
 }
 
 @media (max-width: 39.99rem) {
+  .home-products__grid > li,
+  .home-products__grid > .home-products__lead {
+    /* Keep the old 1.6-card preview without increasing each card's width. */
+    flex: 0 0 clamp(10.8rem, calc((100vw - 2 * var(--layout-gutter) - 0.5rem) / 1.6), 13.75rem);
+    max-inline-size: none;
+  }
+
   .home-products__grid .product-card {
-    /* Equivalent to the former 9:16 cover at the old guttered rail width. */
+    /* Preserve the previously restored height; width is controlled separately. */
     min-block-size: calc(111.111vw - 2.778rem);
   }
 }

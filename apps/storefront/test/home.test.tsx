@@ -321,11 +321,11 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{\s*flex: 0 0 calc\(\(100% - 4 \* 0\.85rem\) \/ 4\.5\);/,
+    /\.home-products__grid > li\s*\{\s*flex: 0 0 clamp\(12\.5rem, 18vw, 15\.5rem\);/,
   );
   assert.match(
     styles,
-    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{\s*flex: 0 0 calc\(\(100% - 0\.5rem\) \/ 1\.6\);/,
+    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{[^}]*flex: 0 0 clamp\(10\.8rem, calc\(\(100vw - 2 \* var\(--layout-gutter\) - 0\.5rem\) \/ 1\.6\), 13\.75rem\);/,
   );
   assert.match(
     styles,
@@ -337,7 +337,7 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /\.home-products__grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+    /\.home-products__grid\s*\{\s*margin-inline: 0;[^}]*padding-inline: var\(--layout-gutter\);\s*scroll-padding-inline: var\(--layout-gutter\);/,
   );
   assert.match(styles, /\.home-products__lead > picture\s*\{\s*position: absolute;/);
   assert.match(
@@ -348,21 +348,18 @@ await test('homepage scroll rails reveal the next card without forced snapping',
     styles,
     /\.home__brand-grid,\s*\.home-navigation--circle_rail \.home__category-grid\s*\{\s*margin-inline: 0;\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
   );
+  assert.doesNotMatch(styles, /\.home > \.home-section\s*\{\s*inline-size: 100vw;/);
   assert.match(
     styles,
-    /\.home > \.home-section\s*\{\s*inline-size: 100vw;\s*margin-inline: calc\(50% - 50vw\);/,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{[^}]*padding-inline: var\(--hero-peek\);\s*scroll-padding-inline: var\(--hero-peek\);/,
+  );
+  assert.doesNotMatch(
+    styles,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{\s*padding-inline: 0;/,
   );
   assert.match(
-    styles,
-    /\.home-section > \.home-section__heading,\s*\.home-readings__head\s*\{\s*margin-inline: var\(--layout-gutter\);/,
-  );
-  assert.match(
-    styles,
-    /\.home-landings--circle_rail \.home-landing-grid,\s*\.home__brand-grid,\s*\.home__category-grid,\s*\.home-readings__grid,\s*\.home-banners__list\s*\{\s*margin-inline: 0;\s*padding-inline: 0;/,
-  );
-  assert.match(
-    styles,
-    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{\s*padding-inline: 0;\s*scroll-padding-inline: 0;/,
+    contentStyles,
+    /\.home-readings__grid\s*\{[^}]*inline-size: 100vw;[^}]*padding-inline: var\(--layout-gutter\);\s*scroll-padding-inline: var\(--layout-gutter\);/,
   );
   assert.match(
     styles,
@@ -370,7 +367,7 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /@media \(max-width: 39\.99rem\)\s*\{\s*\.home-products__grid \.product-card\s*\{[^}]*min-block-size: calc\(111\.111vw - 2\.778rem\);/,
+    /\.home-products__grid \.product-card\s*\{[^}]*min-block-size: calc\(111\.111vw - 2\.778rem\);/,
   );
   assert.match(
     contentStyles,
