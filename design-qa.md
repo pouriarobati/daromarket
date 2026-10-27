@@ -1,4 +1,6 @@
-# Hero Carousel visual QA — 2026-10-24
+# Visual design QA records
+
+## Hero Carousel — 2026-10-24
 
 ## Reference and implementation
 
@@ -32,5 +34,17 @@
 - Visual review: no white letterboxing above/below banner image, tiny white pagination dots and adjacent slide peek, with artwork and embedded copy legible. Banner List stays unaffected by the Hero-only CSS.
 - P3 follow-up: only two banners currently exist, so the first slide shows the neighboring preview on one side, whereas the reference sample includes neighbors on both sides. Optional future wraparound previews require careful handling of duplicated media, analytics and accessible links.
 - Source reference and implementation screenshots have different aspect crops and artwork; this is a design-pattern comparison, not pixel-identical branding.
+
+final result: passed
+
+## Homepage Template Admin — 2026-10-27
+
+- Reference: three owner-supplied Admin screenshots (`image(20261027-110607).png`, `image(20261027-110654).png`, `image(20261027-110716).png`) showing one add-section form, content search, ordered list with titles/type labels and active/edit/remove actions. The brief explicitly requested a modern rendition of the management structure, rather than pixel-exact reproduction of the older interface.
+- Rendered evidence: `test-results/admin-visual-audit/home-template-desktop.png`, `home-template-mobile.png`, `home-template-composer-demo-desktop.png`, and `home-template-composer-demo-mobile.png` in the feature-worktree QA output. Desktop 1440px and mobile 390px captures were opened and compared to the reference, including the two-row interactive state.
+- P1/P2 review: the composer and management rows maintain clear RTL grouping, compact type labels and selected-source summaries, keyboard reorder controls and mobile action wrapping. The primary save/apply affordance was compacted on desktop to avoid a full-width fixed overlay. No blocking P0/P1/P2 visual defect remained in the inspected capture.
+- Interaction QA: isolated browser execution added two unsaved Category rows, edited/toggled one, reordered the other, confirmed both placement-only deletions and discarded the dirty local draft. Both the full visual-audit browser route and the accessibility-only route completed the interaction flow without JS exceptions or Admin HTTP 5xx.
+- Automated image comparisons: `--visual-audit` reports 20/20 differences against historical golden files across Admin (including pre-existing missing and stale baselines). No golden file was silently replaced; Admin route/accessibility check passed separately with `--accessibility-only`. Scope acceptance here is the owner-approved modern visual pattern and examined desktop/mobile states, not historical pixel equality.
+- Verification: Admin 62/62 unit tests, typecheck, lint, build, Prettier and `git diff --check` passed. Production publishing and real provider data are outside the isolated QA scope.
+- P3 follow-up: confirm the presentation against the real non-empty local merchandising dataset with the owner; the QA fixture has no active Collections by default. Pre-existing global Admin visual baselines need a separate controlled refresh.
 
 final result: passed
