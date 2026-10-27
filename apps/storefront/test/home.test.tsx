@@ -333,7 +333,15 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   );
   assert.match(
     styles,
-    /\.home-products__grid > li,\s*\.home-products__grid > \.home-products__lead\s*\{[^}]*flex: 0 0 clamp\(10\.8rem, calc\(\(100vw - 2 \* var\(--layout-gutter\) - 0\.5rem\) \/ 1\.6\), 13\.75rem\);/,
+    /\.home-products__grid > li\s*\{[^}]*flex: 0 0 clamp\(10\.8rem, calc\(\(100vw - 2 \* var\(--layout-gutter\) - 0\.5rem\) \/ 1\.6\), 13\.75rem\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid > \.home-products__lead\s*\{\s*flex: 0 0 clamp\(7\.5rem, 11\.5vw, 9\.5rem\);/,
+  );
+  assert.match(
+    styles,
+    /\.home-products__grid > \.home-products__lead\s*\{[^}]*flex: 0 0 clamp\(5\.4rem, calc\(\(100vw - 2 \* var\(--layout-gutter\) - 0\.5rem\) \/ 3\.2\), 6\.875rem\);/,
   );
   assert.match(
     styles,

@@ -1353,8 +1353,9 @@
   flex: 0 0 clamp(12.5rem, 18vw, 15.5rem);
 }
 
+/* The optional collection artwork is a narrow visual lead, half its old width. */
 .home-products__grid > .home-products__lead {
-  flex: 0 0 clamp(15rem, 23vw, 19rem);
+  flex: 0 0 clamp(7.5rem, 11.5vw, 9.5rem);
 }
 
 /*
@@ -1398,10 +1399,15 @@
 }
 
 @media (max-width: 39.99rem) {
-  .home-products__grid > li,
-  .home-products__grid > .home-products__lead {
-    /* Keep the old 1.6-card preview without increasing each card's width. */
+  .home-products__grid > li {
+    /* Keep the old 1.6-card preview without increasing each product card's width. */
     flex: 0 0 clamp(10.8rem, calc((100vw - 2 * var(--layout-gutter) - 0.5rem) / 1.6), 13.75rem);
+    max-inline-size: none;
+  }
+
+  .home-products__grid > .home-products__lead {
+    /* Half the original mobile artwork width, independent of regular cards. */
+    flex: 0 0 clamp(5.4rem, calc((100vw - 2 * var(--layout-gutter) - 0.5rem) / 3.2), 6.875rem);
     max-inline-size: none;
   }
 
