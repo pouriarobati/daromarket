@@ -4905,6 +4905,7 @@ export interface components {
             gradientTo?: string | null;
             gradientAngle?: number;
             leadMediaAssetId?: string | null;
+            selection?: components["schemas"]["ProductCollectionSelection"];
         };
         ProductCollectionSelection: {
             productIds: string[];

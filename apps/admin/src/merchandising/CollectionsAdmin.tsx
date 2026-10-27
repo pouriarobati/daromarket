@@ -156,6 +156,22 @@ export function CollectionsAdmin({
     }
   }, [id, create]);
 
+  async function searchProductsForEdit() {
+    setError('');
+    try {
+      const result = await api.call('admin.product.list', {
+        query: { q: productQuery.trim(), limit: 50 },
+      });
+      setProductResults(result.items);
+      setProductLabels((previous) => ({
+        ...previous,
+        ...Object.fromEntries(result.items.map((item) => [item.id, item.title])),
+      }));
+    } catch (reason) {
+      setError(errorMessage(reason));
+    }
+  }
+
   if (create)
     return (
       <>
@@ -176,6 +192,7 @@ export function CollectionsAdmin({
           <AdminForm
             className="editor-form"
             label="ایجاد پروداکت کالکشن"
+            showTopSubmit
             action={async (data) => {
               const leadFile = data.get('leadImage');
               const leadMediaAssetId =
@@ -777,8 +794,10 @@ export function CollectionsAdmin({
       <span id="collection-general" className="section-anchor" />
       {canEdit && collection.status !== 'archived' && (
         <AdminForm
-          key={'meta-' + collection.version}
-          label="ذخیره تنظیمات کالکشن"
+          key={'collection-' + collection.id}
+          className="editor-form"
+          label="ذخیره کالکشن"
+          showTopSubmit
           action={async (data) => {
             const leadFile = data.get('leadImage');
             const leadMediaAssetId =
@@ -798,9 +817,15 @@ export function CollectionsAdmin({
                 maxDiscountPercent: nullablePercent(fieldText(data, 'maxDiscount')),
                 ...collectionBackgroundPayload(background),
                 leadMediaAssetId,
+                selection: { productIds, brandIds, categoryIds, collectionIds, searchQueries },
               },
             });
             setCollection(updated);
+            setProductIds(updated.productIds);
+            setBrandIds(updated.brandIds);
+            setCategoryIds(updated.categoryIds);
+            setCollectionIds(updated.collectionIds);
+            setSearchQueries(updated.searchQueries);
           }}
         >
           <div className="form-grid">
@@ -857,55 +882,50 @@ export function CollectionsAdmin({
             <section className="editor-section">
               <h2>تصویر کالکشن</h2>
               <AdminFileInput
+                key={'lead-image-' + collection.version}
                 name="leadImage"
                 label="تصویر ابتدای پروداکت کالکشن (اختیاری)"
                 accept="image/png,image/jpeg,image/webp"
               />
             </section>
           )}
-          <label className="checkbox-row">
-            <input
-              type="checkbox"
-              name="descendants"
-              defaultChecked={collection.includeDescendantCategories}
-            />
-            محصولات زیر‌دسته‌ها هم وارد کالکشن شوند
-          </label>
-        </AdminForm>
-      )}
+          <p className="info-banner">
+            محصولات ساب‌کتگوری‌های انتخاب‌شده طبق قانون کالکشن به‌صورت خودکار لحاظ می‌شوند.
+          </p>
 
-      <section id="collection-sources" className="panel-card collection-anchor-target">
-        <div className="panel-card__heading">
-          <div>
-            <h2>انتخاب محصولات</h2>
-            <p>
-              Product، Brand و Category با هم Union می‌شوند؛ سپس Discount Filter و Sort اعمال
-              می‌شود.
-            </p>
-          </div>
-        </div>
+          <section id="collection-sources" className="panel-card collection-anchor-target">
+            <div className="panel-card__heading">
+              <div>
+                <h2>انتخاب محصولات</h2>
+                <p>
+                  Product، Brand و Category با هم Union می‌شوند؛ سپس Discount Filter و Sort اعمال
+                  می‌شود.
+                </p>
+              </div>
+            </div>
 
-        {allProductsMode && (
-          <div className="info-banner">حالت فعلی: همه محصولات Published کاندید هستند.</div>
-        )}
+            {allProductsMode && (
+              <div className="info-banner">حالت فعلی: همه محصولات Published کاندید هستند.</div>
+            )}
 
-        {canEdit && collection.status !== 'archived' && (
-          <>
-            <AdminForm
-              label="جستجوی محصول"
-              action={async (data) => {
-                const result = await api.call('admin.product.list', {
-                  query: { q: fieldText(data, 'q'), limit: 50 },
-                });
-                setProductResults(result.items);
-                setProductLabels((previous) => ({
-                  ...previous,
-                  ...Object.fromEntries(result.items.map((item) => [item.id, item.title])),
-                }));
-              }}
-            >
-              <AdminInput name="q" label="نام محصول" />
-            </AdminForm>
+            <div className="inline-controls">
+              <input
+                type="search"
+                aria-label="نام محصول"
+                placeholder="نام محصول را جستجو کنید"
+                value={productQuery}
+                onChange={(event) => setProductQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void searchProductsForEdit();
+                  }
+                }}
+              />
+              <button type="button" onClick={() => void searchProductsForEdit()}>
+                جستجوی محصول
+              </button>
+            </div>
 
             {productResults.length > 0 && (
               <div className="selection-results">
@@ -1106,31 +1126,23 @@ export function CollectionsAdmin({
               </section>
             </div>
 
-            <AdminForm
-              label="ذخیره انتخاب محصولات"
-              action={async () => {
-                const updated = await api.call('admin.collection.selection', {
-                  params: { id: collection.id },
-                  version: collection.version,
-                  body: { productIds, brandIds, categoryIds, collectionIds, searchQueries },
-                });
-                setCollection(updated);
-                setProductIds(updated.productIds);
-                setBrandIds(updated.brandIds);
-                setCategoryIds(updated.categoryIds);
-                setCollectionIds(updated.collectionIds);
-                setSearchQueries(updated.searchQueries);
-              }}
-            >
-              <p>
-                {productIds.length} محصول دستی، {brandIds.length} برند، {categoryIds.length}{' '}
-                کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت
-                جستجو انتخاب شده.
-              </p>
-            </AdminForm>
-          </>
-        )}
-      </section>
+            <p>
+              {productIds.length} محصول دستی، {brandIds.length} برند، {categoryIds.length}{' '}
+              کتگوری/ساب‌کتگوری، {collectionIds.length} کالکشن و {searchQueries.length} عبارت جستجو
+              انتخاب شده.
+            </p>
+          </section>
+        </AdminForm>
+      )}
+
+      {(!canEdit || collection.status === 'archived') && (
+        <section id="collection-sources" className="panel-card collection-anchor-target">
+          <h2>انتخاب محصولات</h2>
+          {allProductsMode && (
+            <div className="info-banner">حالت فعلی: همه محصولات Published کاندید هستند.</div>
+          )}
+        </section>
+      )}
 
       <div id="collection-lifecycle" className="collection-anchor-target" />
       {collection.status === 'draft' && canPublish && (

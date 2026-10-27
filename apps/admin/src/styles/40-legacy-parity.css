@@ -433,8 +433,13 @@
   font-size: 1.05rem;
   line-height: 1.5;
 }
+.editor-form > fieldset > .form-submit-top {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
 .editor-form > fieldset > button[type='submit'] {
-  margin-top: 2px;
+  margin-top: 14px;
 }
 .editor-form > p[role='status'] {
   min-height: 1.5rem;

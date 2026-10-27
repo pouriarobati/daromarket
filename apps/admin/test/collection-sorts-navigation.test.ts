@@ -29,3 +29,17 @@ await test('collection editor anchors reference real target elements', () => {
   }
   assert.match(css, /\.collection-anchor-target\s*\{[^}]*scroll-margin-block-start/);
 });
+
+await test('collection create and edit expose two submit buttons for one save action', () => {
+  const collection = readFileSync('src/merchandising/CollectionsAdmin.tsx', 'utf8');
+  const form = readFileSync('src/merchandising/AdminUi.tsx', 'utf8');
+  assert.equal((collection.match(/showTopSubmit/g) ?? []).length, 2);
+  assert.match(collection, /label="ذخیره کالکشن"/);
+  assert.match(
+    collection,
+    /selection:\s*\{ productIds, brandIds, categoryIds, collectionIds, searchQueries \}/,
+  );
+  assert.doesNotMatch(collection, /label="ذخیره انتخاب محصولات"/);
+  assert.match(form, /showTopSubmit\s*&&\s*\(/);
+  assert.match(form, /<button type="submit" className="button button--primary">/);
+});

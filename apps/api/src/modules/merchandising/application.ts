@@ -563,7 +563,11 @@ export async function updateCollection(
     id,
     Object.keys(input),
   );
-  return getCollection(tx, id);
+  const updated = await getCollection(tx, id);
+  // The caller owns the transaction: a rejected selection rolls back both changes.
+  return input.selection
+    ? replaceCollectionSelection(tx, actor, id, updated.version, input.selection)
+    : updated;
 }
 
 async function requireProducts(tx: TransactionContext, values: readonly string[]): Promise<void> {

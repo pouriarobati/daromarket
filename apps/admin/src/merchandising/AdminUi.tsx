@@ -31,11 +31,13 @@ export function AdminForm({
   children,
   action,
   className,
+  showTopSubmit = false,
 }: {
   label: string;
   children: ReactNode;
   action: (data: FormData) => Promise<void>;
   className?: string;
+  showTopSubmit?: boolean;
 }) {
   const statusId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -86,6 +88,13 @@ export function AdminForm({
     >
       <fieldset disabled={busy}>
         <legend>{label}</legend>
+        {showTopSubmit && (
+          <div className="form-submit-top">
+            <button type="submit" className="button button--primary">
+              {busy ? 'در حال انجام…' : label}
+            </button>
+          </div>
+        )}
         {children}
         <button type="submit" className="button button--primary">
           {busy ? 'در حال انجام…' : label}

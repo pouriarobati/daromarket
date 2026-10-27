@@ -47114,6 +47114,9 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "selection": {
+            "$ref": "#/components/schemas/ProductCollectionSelection"
           }
         },
         "required": [],
