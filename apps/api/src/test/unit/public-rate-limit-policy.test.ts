@@ -39,8 +39,10 @@ await test('commerce reads cannot exhaust cart, checkout or shipping mutations',
     ['storefront.checkout.get', 'checkout'],
     ['storefront.shipping.options', 'shipping'],
     ['storefront.customer.session', 'customer'],
-    ['storefront.wishlist.get', 'wishlist'],
-    ['storefront.search.suggest', 'search'],
+    ['storefront.geo.provinces', 'geo'],
+    ['storefront.geo.cities', 'geo'],
+    ['storefront.customer.order.list', 'customer'],
+    ['storefront.search.suggestions', 'search'],
   ] as const) {
     assert.deepEqual(publicTrafficRateLimitPolicy('GET', operation), {
       scope: 'public.' + scope + '.read.network',
@@ -61,7 +63,7 @@ await test('unsafe operations have separate conservative domain budgets', () => 
     ['storefront.analytics.events', 'analytics'],
     ['storefront.rum.events', 'rum'],
     ['storefront.errors.events', 'errors'],
-    ['storefront.customer-review.create', 'customer-review'],
+    ['storefront.customer-review.submit', 'customer-review'],
   ] as const) {
     assert.deepEqual(publicTrafficRateLimitPolicy('POST', operation), {
       scope: 'public.' + scope + '.write.network',
