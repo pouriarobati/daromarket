@@ -2317,18 +2317,36 @@ await test(
       assert.equal(checkoutRead.id, checkoutAttempt.id);
       assert.equal(checkoutRead.phone, '09121234567');
 
+      // Simulate another live runner: Integration must never deactivate its fixture.
+      const concurrentE2eMethodId = randomUUID();
+      await sql`
+        insert into shipping_method(id,code,name,status,tracking_enabled,eta_min_days,eta_max_days)
+        values(${concurrentE2eMethodId},${'e2e_standard_parallel_' + suffix},
+          'Concurrent E2E fixture','active',true,1,2)
+      `.execute(db);
       await sql`
         update shipping_rate set status='inactive',updated_at=now()
         where method_id in (select id from shipping_method where code like 'integration-%')
           and status<>'inactive'
       `.execute(db);
-      // Previous isolated E2E runs can leave hundreds of synthetic methods.
-      // They must not crowd out this scenario's rates behind the 100-option cap.
+      // Integration owns only its own shipping fixtures. An E2E checkout may be
+      // running concurrently, so its e2e_standard_ methods must stay active.
       await sql`
         update shipping_method set status='inactive',updated_at=now()
-        where (code like 'integration-%' or code like 'e2e_standard_%')
-          and status<>'inactive'
+        where code like 'integration-%' and status<>'inactive'
       `.execute(db);
+      const concurrentE2eStatus = await sql<{ status: string }>`
+        select status from shipping_method where id=${concurrentE2eMethodId}
+      `.execute(db);
+      await sql`
+        update shipping_method set status='inactive',updated_at=now()
+        where id=${concurrentE2eMethodId}
+      `.execute(db);
+      assert.equal(
+        concurrentE2eStatus.rows[0]?.status,
+        'active',
+        'Integration must not deactivate a concurrently running E2E shipping fixture',
+      );
       await sql`
         update shipping_zone set status='inactive',updated_at=now()
         where name like 'Integration Tehran %' and status<>'inactive'

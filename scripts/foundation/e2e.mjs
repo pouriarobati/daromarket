@@ -1088,4 +1088,32 @@ try {
 } finally {
   await browser?.close();
   await services.close();
+  // Synthetic shipping fixtures belong to this E2E run, not to Integration.
+  // Retire only our own rate/method/zone so stale options do not accumulate.
+  const fixtureCleanup = createDatabase(fixtureConfig.database, () => {});
+  try {
+    await fixtureCleanup.db
+      .updateTable('shipping_rate')
+      .set({ status: 'inactive', updated_at: new Date() })
+      .where('method_id', '=', shippingMethodId)
+      .where('status', '!=', 'inactive')
+      .execute();
+    await fixtureCleanup.db
+      .updateTable('shipping_method')
+      .set({ status: 'inactive', updated_at: new Date() })
+      .where('id', '=', shippingMethodId)
+      .where('status', '!=', 'inactive')
+      .execute();
+    await fixtureCleanup.db
+      .updateTable('shipping_zone')
+      .set({ status: 'inactive', updated_at: new Date() })
+      .where('id', '=', shippingZoneId)
+      .where('status', '!=', 'inactive')
+      .execute();
+  } catch (error) {
+    console.error('E2E shipping fixture cleanup failed:', error);
+    process.exitCode = 1;
+  } finally {
+    await fixtureCleanup.close();
+  }
 }
