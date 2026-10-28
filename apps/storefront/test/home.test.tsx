@@ -238,7 +238,7 @@ await test('Hero-specific image coverage removes letterboxing without changing B
   );
   assert.match(
     styles,
-    /\.home-hero-carousel__viewport\s*\{[^}]*padding-inline: var\(--hero-peek\)/,
+    /\.home-hero-carousel__viewport\s*\{[^}]*padding-inline: max\(var\(--hero-peek\), calc\(\(100vw - var\(--hero-slide-width\)\) \/ 2\)\)/,
   );
   assert.match(
     styles,
@@ -406,7 +406,7 @@ await test('homepage scroll rails reveal the next card without forced snapping',
   assert.doesNotMatch(styles, /\.home > \.home-section\s*\{\s*inline-size: 100vw;/);
   assert.match(
     styles,
-    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{[^}]*padding-inline: var\(--hero-peek\);\s*scroll-padding-inline: var\(--hero-peek\);/,
+    /\.home-banners--mega_banner \.home-hero-carousel__viewport\s*\{[^}]*padding-inline: max\(var\(--hero-peek\), calc\(\(100vw - var\(--hero-slide-width\)\) \/ 2\)\);\s*scroll-padding-inline: max\(var\(--hero-peek\), calc\(\(100vw - var\(--hero-slide-width\)\) \/ 2\)\);/,
   );
   assert.doesNotMatch(
     styles,
