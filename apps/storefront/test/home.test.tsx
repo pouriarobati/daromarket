@@ -255,6 +255,26 @@ await test('Hero-specific image coverage removes letterboxing without changing B
   assert.doesNotMatch(styles, /\.home-hero-carousel__arrow|\.home-hero-carousel__rotation/);
 });
 
+await test('goal landing tiles stay compact and scroll freely on smaller screens', () => {
+  const styles = readFileSync('src/home/homepage.css', 'utf8');
+  assert.match(
+    styles,
+    /\.home-landings--goal_grid \.home-landing-card\s*\{[^}]*min-block-size: 4rem;/,
+  );
+  assert.match(
+    styles,
+    /\.home-landings--goal_grid \.home-landing-card img\s*\{[^}]*inline-size: 2\.75rem;\s*block-size: 2\.75rem;/,
+  );
+  assert.match(
+    styles,
+    /@media \(min-width: 64rem\)[\s\S]*?\.home-landings--goal_grid \.home-landing-grid\s*\{\s*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/,
+  );
+  assert.match(
+    styles,
+    /@media \(max-width: 63\.99rem\)[\s\S]*?\.home-landings--goal_grid \.home-landing-grid\s*\{[^}]*scroll-snap-type: none;[^}]*scroll-behavior: auto;/,
+  );
+});
+
 await test('landing items are uncolored by default and honor only configured backgrounds', () => {
   const styles = readFileSync('src/home/homepage.css', 'utf8');
   assert.match(styles, /\.home-landing-card\s*\{[^}]*background: transparent;/);
