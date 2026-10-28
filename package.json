@@ -31,6 +31,7 @@
     "media:normalize:apply": "node scripts/foundation/run.mjs media:normalize:apply",
     "test:admin:browser": "node scripts/foundation/run.mjs test:admin:browser",
     "test:ux:audit": "node scripts/foundation/run.mjs test:ux:audit",
+    "test:preview:seo": "node scripts/foundation/test-preview-seo.mjs",
     "test:e2e": "node scripts/foundation/run.mjs test:e2e",
     "accessibility:check": "node scripts/foundation/run.mjs accessibility:check",
     "format": "node scripts/foundation/run.mjs format",
