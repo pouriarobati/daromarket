@@ -501,6 +501,7 @@ html[data-table-density='compact'] .data-table td small {
 }
 .table-action {
   display: inline-block;
+  white-space: nowrap;
   padding: 5px 10px;
   border: 1px solid #7882e6;
   border-radius: 4px;
