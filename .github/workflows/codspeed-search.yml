@@ -1,0 +1,66 @@
+name: Search CodSpeed
+
+on:
+  pull_request:
+    paths:
+      - 'apps/api/src/modules/search/**'
+      - 'scripts/foundation/codspeed-*'
+      - 'codspeed.yml'
+      - '.github/workflows/codspeed-search.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/src/modules/search/**'
+      - 'scripts/foundation/codspeed-*'
+      - 'codspeed.yml'
+      - '.github/workflows/codspeed-search.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: codspeed-search-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      DARO_POSTGRES_PORT: '58542'
+      DARO_POSTGRES_TEST_PORT: '58543'
+      DARO_S3_PORT: '54900'
+      DARO_CI_EPHEMERAL: 'true'
+      GITHUB_ACTIONS: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.3.4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm env:init
+      - run: pnpm infra:up
+      - run: pnpm db:prepare
+      - run: pnpm db:migrate
+      - run: pnpm --filter @daromarket/api build
+      - name: Seed disposable benchmark data
+        run: node scripts/foundation/codspeed-search-seed.mjs
+      - name: Measure search queries with CodSpeed
+        uses: CodSpeedHQ/action@v5
+        with:
+          mode: walltime
+      - name: Tear down disposable benchmark infrastructure
+        if: always()
+        run: |
+          if [ ! -f .local/compose.env ]; then
+            exit 0
+          fi
+          docker compose --env-file .local/compose.env \
+            -f infrastructure/compose.yaml down --volumes --remove-orphans

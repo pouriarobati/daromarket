@@ -1,5 +1,7 @@
 Latest checkout follow-up: [checkout continuation and quote refresh](implementation/checkout-continuation-2026-10-26.md).
 
+Search CodSpeed measurement work (2026-10-28, feature branch): The owner's connected CodSpeed repository has a completed 16-case JavaScript simulation Wizard baseline, including Persian normalization; this is **not** an end-to-end Search API benchmark. A separate test-only PostgreSQL query harness, disposable 2,400-product CI seed and GitHub Actions workflow are prepared for a real Search baseline; no database latency improvement is claimed until the first successful CI run and before/after comparison. See [benchmark scope and safety](implementation/search-codspeed.md).
+
 Subcategory readability (2026-10-28): small mobile tiles use two columns, isolated Latin translations and short live-text artwork captions. Full category names/routes and basket clearance are preserved. See [implementation](implementation/subcategory-labels-2026-10-28.md).
 
 Compact category rail (2026-10-28): owner-requested follow-up replaces the continuation button with smaller height-responsive root cards and an overflow-only fade, preserving measured basket clearance. See [implementation](implementation/compact-category-rail-2026-10-28.md).
