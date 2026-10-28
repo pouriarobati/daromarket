@@ -1036,6 +1036,8 @@
 
 .home-hero-carousel {
   --hero-peek: clamp(1.25rem, 3.5vw, 1.75rem);
+  /* One 2:1 artwork at every breakpoint, with the Snapp-style desktop rail width. */
+  --hero-slide-width: min(43.75rem, calc(100vw - 2 * var(--hero-peek)));
   position: relative;
   min-inline-size: 0;
   isolation: isolate;
@@ -1048,12 +1050,13 @@
 }
 .home-banners--mega_banner .home-hero-carousel__viewport {
   gap: clamp(0.55rem, 1vw, 0.75rem);
-  padding-inline: var(--hero-peek);
-  scroll-padding-inline: var(--hero-peek);
+  /* Center the active frame while keeping adjacent frames discoverable. */
+  padding-inline: max(var(--hero-peek), calc((100vw - var(--hero-slide-width)) / 2));
+  scroll-padding-inline: max(var(--hero-peek), calc((100vw - var(--hero-slide-width)) / 2));
   border-radius: 0;
 }
 .home-banners--mega_banner .home-hero-carousel__viewport > .home-banner {
-  flex: 0 0 100%;
+  flex: 0 0 var(--hero-slide-width);
   scroll-snap-align: center;
 }
 .home-banners--mega_banner .home-hero-carousel__viewport .home-banner__media img {

@@ -103,7 +103,7 @@ export function BannerAdmin({
   const [targetQuery, setTargetQuery] = useState('');
   const [targetOptions, setTargetOptions] = useState<DynamicTargetOption[]>([]);
   const [targetId, setTargetId] = useState('');
-  const [ratio, setRatio] = useState<BannerRatio>('3:1');
+  const [ratio, setRatio] = useState<BannerRatio>('2:1');
   const [previewMedia, setPreviewMedia] = useState<S['MediaAdmin'] | null>(null);
   const [mobilePreviewMedia, setMobilePreviewMedia] = useState<S['MediaAdmin'] | null>(null);
   const [localMobilePreviewUrl, setLocalMobilePreviewUrl] = useState<string | null>(null);
@@ -430,8 +430,8 @@ export function BannerAdmin({
                   ))}
                 </select>
                 <small className="muted">
-                  عدد اول عرض و عدد دوم ارتفاع است؛ برای بنر اصلی نسبت <b dir="ltr">3:1</b> پیشنهاد
-                  می‌شود.
+                  عدد اول عرض و عدد دوم ارتفاع است؛ برای بنر اصلی با یک تصویر در موبایل و دسکتاپ
+                  نسبت <b dir="ltr">2:1</b> پیشنهاد می‌شود (مثلاً ۱۶۰۰ × ۸۰۰).
                 </small>
                 {!isBannerRatioPreset(ratio) && (
                   <small className="muted">
@@ -560,13 +560,13 @@ export function BannerAdmin({
             )}
           </details>
 
-          <details className="editor-section editor-section--collapsible" open>
+          <details className="editor-section editor-section--collapsible">
             <summary className="editor-section__heading">
-              <h2>تصویر مخصوص موبایل (اختیاری)</h2>
+              <h2>تصویر جایگزین موبایل (فقط برای بنرهای قدیمی)</h2>
             </summary>
             <p className="muted">
-              برای نمایش خوانا در موبایل تصویر جداگانه با نسبت ۴:۳ یا ۱:۱ پیشنهاد می‌شود. اگر انتخاب
-              نکنید، همان تصویر دسکتاپ نمایش داده می‌شود.
+              در طراحی جدید بنر ۲:۱ فقط یک تصویر اصلی لازم است و سایت اندازه مناسب هر نمایشگر را
+              خودش انتخاب می‌کند. این گزینه صرفاً برای سازگاری با بنرهای قدیمی حفظ شده است.
             </p>
             {canUpload && (
               <AdminFileInput

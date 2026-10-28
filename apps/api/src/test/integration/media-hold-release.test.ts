@@ -15,6 +15,7 @@ await test('runtime releases mutable media holds without a direct DELETE grant',
   );
   const assetId = randomUUID();
   const ownerId = randomUUID();
+  const mobileOwnerId = randomUUID();
   const protectedOwnerId = randomUUID();
   const rollback = new Error('rollback media-hold-release fixture');
 
@@ -35,6 +36,7 @@ await test('runtime releases mutable media holds without a direct DELETE grant',
           id,asset_id,owner_type,owner_id,reason_code
         ) values
           (${randomUUID()},${assetId},'merchandising_banner',${ownerId},'merchandising.active_reference'),
+          (${randomUUID()},${assetId},'merchandising_banner_mobile',${mobileOwnerId},'merchandising.active_reference'),
           (${randomUUID()},${assetId},'unrelated_immutable_hold',${protectedOwnerId},'test.protected')
         `.execute(tx);
 
@@ -44,6 +46,12 @@ await test('runtime releases mutable media holds without a direct DELETE grant',
           ) removed
         `.execute(tx);
         assert.equal(result.rows[0]?.removed, 1);
+        const mobileResult = await sql<{ removed: number }>`
+          select release_media_retention_hold(
+            ${assetId}::uuid,'merchandising_banner_mobile',${mobileOwnerId}::uuid
+          ) removed
+        `.execute(tx);
+        assert.equal(mobileResult.rows[0]?.removed, 1);
 
         const holds = await sql<{ owner_type: string }>`
           select owner_type from media_retention_hold where asset_id=${assetId}
