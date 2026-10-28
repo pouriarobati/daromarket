@@ -8,6 +8,9 @@ import { ArticleCard } from '../content/ArticleCard.tsx';
 type S = components['schemas'];
 type HomePageView = S['HomePageView'];
 type HomeSection = S['HomeSectionView'];
+// CSS card geometry: 320-639px uses a two-card mobile rail, >=640px a fixed 200-248px card.
+const HOME_PRODUCT_IMAGE_SIZES =
+  '(min-width: 90rem) 214px, (min-width: 80rem) calc(18vw - 34px), (min-width: 40rem) 166px, calc(50vw - 36px)';
 function externalLinkAttributes(path: string, openInNewTab?: boolean) {
   return path.startsWith('https://') && openInNewTab
     ? { target: '_blank', rel: 'noopener noreferrer' }
@@ -172,6 +175,7 @@ function ProductCollectionSection({
             <ProductCard
               product={product}
               requestId="homepage"
+              imageSizes={HOME_PRODUCT_IMAGE_SIZES}
               primary={primary && !visual?.leadMedia && index === 0}
             />
           </li>

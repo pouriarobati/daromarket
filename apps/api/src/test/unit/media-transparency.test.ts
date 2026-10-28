@@ -25,6 +25,19 @@ void test('transparent source remains transparent in WebP-v3 derivative', async 
   assert.equal(corner[3], 0);
 });
 
+void test('480px derivative is square and WebP preserves transparency', async () => {
+  const result = await renderSquareDerivative(
+    await sharp(iconSvg).png().toBuffer(),
+    480,
+    'webp',
+    true,
+  );
+  const info = await sharp(result.data).metadata();
+  assert.equal(info.width, 480);
+  assert.equal(info.height, 480);
+  assert.equal(info.hasAlpha, true);
+});
+
 void test('JPEG fallback is opaque and pre-v3 WebP remains backwards compatible', async () => {
   const png = await sharp(iconSvg).png().toBuffer();
   const jpeg = await renderSquareDerivative(png, 320, 'jpeg', true);
@@ -34,7 +47,7 @@ void test('JPEG fallback is opaque and pre-v3 WebP remains backwards compatible'
 });
 
 void test('outbox event validation accepts product and banner processing profiles', () => {
-  for (const profileVersion of ['product-image-v3', 'banner-image-v1']) {
+  for (const profileVersion of ['product-image-v3', 'product-image-v4', 'banner-image-v1']) {
     assert.equal(
       validEvent('media.processing.requested.v1', 1, {
         assetId: '51d1dd53-9be7-49fc-8973-fd5b5e6ab5b6',

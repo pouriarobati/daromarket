@@ -141,6 +141,19 @@ await test('money boundary rejects invalid tuples and invalid sellable values', 
   );
 });
 
+await test('ProductCard accepts homepage-specific image sizes without affecting listing defaults', () => {
+  const html = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card({ media: media() }),
+      imageSizes: '(min-width: 40rem) 166px, calc(50vw - 36px)',
+    }),
+  );
+  assert.equal(
+    (html.match(/sizes="\(min-width: 40rem\) 166px, calc\(50vw - 36px\)"/g) ?? []).length,
+    2,
+  );
+});
 await test('ProductCard renders optional Brand and ready media with one canonical destination', () => {
   const html = renderToStaticMarkup(
     createElement(ProductCard, {
@@ -156,7 +169,7 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /alt=""/);
   assert.ok(
     html.includes(
-      'sizes="(min-width: 90rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, (min-width: 21.75rem) calc(50vw - 2.5rem), calc(100vw - 2rem)"',
+      'sizes="(min-width: 90rem) 14rem, (min-width: 80rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 27vw, (min-width: 21.75rem) calc(50vw - 2.75rem), calc(100vw - 3.625rem)"',
     ),
   );
   assert.equal((html.match(/sizes="/g) ?? []).length, 2);

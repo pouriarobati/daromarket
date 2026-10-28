@@ -112,6 +112,7 @@ export function validEvent(
         'product-image-v1',
         'product-image-v2',
         'product-image-v3',
+        'product-image-v4',
         'banner-image-v1',
       ].includes(v);
     if (field.endsWith('Version')) return /^[1-9][0-9]*$/.test(v);

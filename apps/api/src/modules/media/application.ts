@@ -21,7 +21,7 @@ import {
   type TransactionContext,
 } from '../../foundation/transaction.js';
 
-export const mediaProfile = 'product-image-v3';
+export const mediaProfile = 'product-image-v4';
 export const bannerMediaProfile = 'banner-image-v1';
 function profileForPurpose(purpose: 'product' | 'banner') {
   return purpose === 'banner' ? bannerMediaProfile : mediaProfile;
@@ -460,13 +460,20 @@ export function mediaApplication(
               [320, 640, 960, 1280, 1920, 2560].map((width) => Math.min(width, meta.width)),
             ),
           ]
-        : [320, 640, 960, 1280];
+        : profileVersion === 'product-image-v4'
+          ? [320, 480, 640, 960, 1280]
+          : [320, 640, 960, 1280];
       for (const width of widths)
         for (const format of ['webp', 'jpeg'] as const) {
           const result = await (
             banner
               ? renderBannerDerivative(bytes, width, format)
-              : renderSquareDerivative(bytes, width, format, profileVersion === 'product-image-v3')
+              : renderSquareDerivative(
+                  bytes,
+                  width,
+                  format,
+                  ['product-image-v3', 'product-image-v4'].includes(profileVersion),
+                )
           ).catch(() => {
             throw new DomainError('ValidationError');
           });

@@ -184,9 +184,13 @@ export async function consumeDelivery(
       if (
         envelope.event_type !== 'media.processing.requested.v1' ||
         typeof sourceVersion !== 'string' ||
-        !['product-image-v1', 'product-image-v2', 'product-image-v3', 'banner-image-v1'].includes(
-          String(envelope.payload['profileVersion']),
-        )
+        ![
+          'product-image-v1',
+          'product-image-v2',
+          'product-image-v3',
+          'product-image-v4',
+          'banner-image-v1',
+        ].includes(String(envelope.payload['profileVersion']))
       )
         throw new DomainError('ValidationError');
       processed = await media.processImage(

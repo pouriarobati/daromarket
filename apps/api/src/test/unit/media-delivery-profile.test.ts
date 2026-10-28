@@ -5,6 +5,7 @@ import { validPublicMediaProfile } from '../../modules/media/delivery-profile.js
 void test('allows product and homepage wide immutable media derivatives', () => {
   for (const value of [
     'webp-320',
+    'webp-480',
     'jpeg-1280',
     'png-640',
     'home-wide-webp-1280',

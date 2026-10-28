@@ -15,6 +15,8 @@ type Props = {
   analyticsContext?: string;
   analyticsPosition?: number;
   secondaryClickEvent?: 'search_result_click';
+  /** Layout-aware source size hint; home rails have narrower cards than listings. */
+  imageSizes?: string;
 };
 type ViolationCode =
   | 'invalid-identity'
@@ -32,7 +34,7 @@ type ViolationCode =
 
 // Min-width ordering matches the V2 grid transitions and 90rem container cap.
 const PRODUCT_CARD_IMAGE_SIZES =
-  '(min-width: 90rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 31vw, (min-width: 21.75rem) calc(50vw - 2.5rem), calc(100vw - 2rem)';
+  '(min-width: 90rem) 14rem, (min-width: 80rem) 16rem, (min-width: 64rem) 22vw, (min-width: 48rem) 27vw, (min-width: 21.75rem) calc(50vw - 2.75rem), calc(100vw - 3.625rem)';
 
 function safeProductId(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';
@@ -116,12 +118,14 @@ function CardImage({
   media,
   primary,
   eagerMedia,
+  imageSizes,
   productId,
   requestId,
 }: {
   media: S['MediaView'] | null;
   primary: boolean;
   eagerMedia: boolean;
+  imageSizes: string;
   productId: string;
   requestId: string;
 }) {
@@ -136,7 +140,7 @@ function CardImage({
   return (
     <ResponsiveMedia
       media={media}
-      sizes={PRODUCT_CARD_IMAGE_SIZES}
+      sizes={imageSizes}
       primary={primary}
       eager={eagerMedia}
       alt=""
@@ -324,6 +328,7 @@ export function ProductCard({
   requestId,
   primary = false,
   eagerMedia = false,
+  imageSizes = PRODUCT_CARD_IMAGE_SIZES,
   analyticsContext,
   analyticsPosition,
   secondaryClickEvent,
@@ -380,6 +385,7 @@ export function ProductCard({
             media={product.media}
             primary={primary}
             eagerMedia={eagerMedia}
+            imageSizes={imageSizes}
             productId={product.id}
             requestId={requestId}
           />

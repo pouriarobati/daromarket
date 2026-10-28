@@ -1300,6 +1300,12 @@ await test(
             await delay(250);
           } while (Date.now() < profileDeadline);
           assert.equal(profileAsset.state, 'ready');
+          assert.equal(
+            profileAsset.manifest?.derivatives.some(
+              (derivative) => derivative.profile === 'webp-480',
+            ),
+            true,
+          );
 
           const sourceVersion = (
             await sql<{
@@ -1307,11 +1313,11 @@ await test(
             }>`select source_version from media_asset where id=${profileUpload.assetId}`.execute(db)
           ).rows[0]!.source_version;
           await sql`update media_processing_attempt set profile_version='product-image-v1'
-          where asset_id=${profileUpload.assetId} and profile_version='product-image-v3'`.execute(
+          where asset_id=${profileUpload.assetId} and profile_version='product-image-v4'`.execute(
             db,
           );
           await sql`insert into media_processing_attempt(id,asset_id,source_version,profile_version,state,attempts)
-          values(${randomUUID()},${profileUpload.assetId},${sourceVersion},'product-image-v3','pending',0)`.execute(
+          values(${randomUUID()},${profileUpload.assetId},${sourceVersion},'product-image-v4','pending',0)`.execute(
             db,
           );
           await sql`update media_asset set state='quarantined' where id=${profileUpload.assetId}`.execute(
@@ -1332,7 +1338,7 @@ await test(
           ).rows;
           assert.deepEqual(leasedStates, [
             { profile_version: 'product-image-v1', state: 'succeeded' },
-            { profile_version: 'product-image-v3', state: 'leased' },
+            { profile_version: 'product-image-v4', state: 'leased' },
           ]);
 
           await writeTransaction(db, (tx) =>
@@ -1353,7 +1359,7 @@ await test(
           ).rows;
           assert.deepEqual(installedStates, [
             { profile_version: 'product-image-v1', state: 'succeeded' },
-            { profile_version: 'product-image-v3', state: 'succeeded' },
+            { profile_version: 'product-image-v4', state: 'succeeded' },
           ]);
         },
       );
