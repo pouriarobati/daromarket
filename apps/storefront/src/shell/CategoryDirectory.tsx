@@ -54,20 +54,59 @@ function ProductCount({ count }: { count: number | null }) {
   return <small>{new Intl.NumberFormat('fa-IR').format(count)} محصول</small>;
 }
 
+/** Separate a trailing Latin translation without changing the catalog name or route. */
+export function categoryDisplayName(name: string) {
+  const match = name.trim().match(/^(.*?)\s*\(([A-Za-z][A-Za-z0-9 &+./-]*)\)\s*$/);
+  return match
+    ? { primary: match[1]!.trim(), secondary: match[2]! }
+    : { primary: name, secondary: '' };
+}
+
+const artworkCaptions: Readonly<Record<string, string>> = {
+  'پروتئین وی': 'وی',
+  'بی سی ای ای': 'BCAA',
+  'مکمل کاهش وزن ورزشی': 'کاهش وزن',
+  'افزایش حجم و وزن': 'حجم و وزن',
+  'پمپ و پیش از تمرین': 'پیش از تمرین',
+  'مراقبت از پوست و مو': 'پوست و مو',
+  'مراقبت از مو': 'مراقبت مو',
+  'مکمل های عمومی': 'عمومی',
+  'مکمل های بانوان': 'بانوان',
+  'مکمل های آقایان': 'آقایان',
+  'مکمل های سالمندان': 'سالمندان',
+  'مکمل های کودکان': 'کودکان',
+  'مکمل های رژیمی و غذایی': 'رژیمی و غذایی',
+};
+
+export function categoryArtworkCaption(name: string) {
+  const { primary } = categoryDisplayName(name);
+  return artworkCaptions[primary] ?? primary;
+}
+
 function CategoryArtwork({
   category,
   rail = false,
+  caption,
 }: {
   category: DirectoryCategory;
   rail?: boolean;
+  caption?: string;
 }) {
   const hasImage = category.media && responsiveImageManifest(category.media);
   return (
-    <span className={rail ? 'category-browser__root-art' : 'category-browser__art'}>
+    <span
+      className={
+        rail
+          ? 'category-browser__root-art'
+          : caption
+            ? 'category-browser__art category-browser__art--captioned'
+            : 'category-browser__art'
+      }
+    >
       {hasImage ? (
         <ResponsiveMedia
           media={category.media!}
-          sizes={rail ? '64px' : '(max-width: 640px) 76px, 96px'}
+          sizes={rail ? '64px' : '96px'}
           alt=""
           pictureClassName="category-browser__media"
           imageClassName="category-browser__img"
@@ -75,22 +114,39 @@ function CategoryArtwork({
       ) : (
         <LayoutGrid aria-hidden="true" />
       )}
+      {caption && (
+        <span className="category-browser__image-caption" aria-hidden="true" dir="auto">
+          {caption}
+        </span>
+      )}
     </span>
   );
 }
 
 function CategoryTile({ category, all = false }: { category: DirectoryCategory; all?: boolean }) {
+  const display = categoryDisplayName(category.name);
   return (
-    <a className="category-browser__tile" href={category.path}>
+    <a
+      className="category-browser__tile"
+      href={category.path}
+      aria-label={all ? `همه ${category.name}` : category.name}
+    >
       {all ? (
         <span className="category-browser__art category-browser__art--all">
           <LayoutGrid aria-hidden="true" />
         </span>
       ) : (
-        <CategoryArtwork category={category} />
+        <CategoryArtwork category={category} caption={categoryArtworkCaption(category.name)} />
       )}
       <span className="category-browser__tile-label">
-        {all ? `همه ${category.name}` : category.name}
+        <bdi className="category-browser__name" dir="auto">
+          {all ? `همه ${display.primary}` : display.primary}
+        </bdi>
+        {display.secondary && (
+          <bdi className="category-browser__translation" dir="ltr">
+            ({display.secondary})
+          </bdi>
+        )}
       </span>
       {!all && <ProductCount count={category.count} />}
     </a>

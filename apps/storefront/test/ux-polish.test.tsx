@@ -9,6 +9,8 @@ import {
 } from '../src/shell/category-directory-data.js';
 import {
   CategoryDirectory,
+  categoryDisplayName,
+  categoryArtworkCaption,
   groupedDirectory,
   orderedDirectory,
 } from '../src/shell/CategoryDirectory.js';
@@ -183,4 +185,32 @@ await test('public category media reaches responsive image tiles while hierarchy
   assert.match(html, /href="\/category\/leaf\/"/);
   assert.match(html, /href="\/category\/group\/"/);
   assert.match(html, /alt=""/);
+});
+
+await test('subcategory captions distinguish artwork while bilingual names retain their full meaning', () => {
+  assert.deepEqual(categoryDisplayName('پروتئین وی (Whey Protein)'), {
+    primary: 'پروتئین وی',
+    secondary: 'Whey Protein',
+  });
+  assert.equal(categoryArtworkCaption('پروتئین وی (Whey Protein)'), 'وی');
+  assert.equal(categoryArtworkCaption('مکمل های بانوان'), 'بانوان');
+  assert.equal(categoryArtworkCaption('مراقبت از پوست و مو'), 'پوست و مو');
+  assert.equal(categoryArtworkCaption('نام جدید (توضیح فارسی)'), 'نام جدید (توضیح فارسی)');
+  const html = renderToStaticMarkup(
+    createElement(CategoryDirectory, {
+      categories: [
+        { id: 'root', name: 'مکمل بدنسازی', parentId: null, path: '/category/', count: null },
+        {
+          id: 'whey',
+          name: 'پروتئین وی (Whey Protein)',
+          parentId: 'root',
+          path: '/category/whey/',
+          count: null,
+        },
+      ],
+    }),
+  );
+  assert.match(html, /aria-label="پروتئین وی \(Whey Protein\)"/);
+  assert.match(html, /class="category-browser__translation" dir="ltr"/);
+  assert.match(html, /class="category-browser__image-caption" aria-hidden="true"/);
 });

@@ -1,5 +1,7 @@
 Latest checkout follow-up: [checkout continuation and quote refresh](implementation/checkout-continuation-2026-10-26.md).
 
+Subcategory readability (2026-10-28): small mobile tiles use two columns, isolated Latin translations and short live-text artwork captions. Full category names/routes and basket clearance are preserved. See [implementation](implementation/subcategory-labels-2026-10-28.md).
+
 Compact category rail (2026-10-28): owner-requested follow-up replaces the continuation button with smaller height-responsive root cards and an overflow-only fade, preserving measured basket clearance. See [implementation](implementation/compact-category-rail-2026-10-28.md).
 
 Category rail visibility (2026-10-28): the mobile directory measures actual basket/navigation geometry and exposes an overflow continuation button. Storefront typecheck, lint, 196 unit tests, production build and 10 browser UX groups passed; mobile geometry covers 320x568, 393x852, 430x932 and 639x700. See [implementation and limitations](implementation/category-rail-visibility-2026-10-28.md).
