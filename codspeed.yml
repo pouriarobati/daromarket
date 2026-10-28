@@ -1,0 +1,22 @@
+$schema: https://raw.githubusercontent.com/CodSpeedHQ/codspeed/refs/heads/main/schemas/codspeed.schema.json
+
+# Run only against the isolated test database. Build the API once before
+# measurement. CodSpeed measures one four-request workload per process.
+options:
+  warmup-time: 200ms
+  max-time: 10s
+  max-rounds: 6
+
+benchmarks:
+  - name: search/exact-product-title
+    exec: node scripts/foundation/codspeed-search.mjs exact-title
+  - name: search/short-prefix
+    exec: node scripts/foundation/codspeed-search.mjs short-prefix
+  - name: search/persian-folded-ahan
+    exec: node scripts/foundation/codspeed-search.mjs folded-ahan
+  - name: search/fuzzy-typo
+    exec: node scripts/foundation/codspeed-search.mjs fuzzy-typo
+  - name: search/fuzzy-multiword
+    exec: node scripts/foundation/codspeed-search.mjs fuzzy-multiword
+  - name: search/best-selling
+    exec: node scripts/foundation/codspeed-search.mjs best-selling
