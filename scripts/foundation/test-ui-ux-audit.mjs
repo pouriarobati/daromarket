@@ -250,7 +250,7 @@ const api = createServer(async (req, res) => {
         { id: id.slice(0, -1) + '2', name: 'پروتئین', parentId: id, path: '/category/protein/' },
         {
           id: id.slice(0, -1) + '3',
-          name: 'پروتئین وی',
+          name: 'پروتئین وی (Whey Protein)',
           parentId: id.slice(0, -1) + '2',
           path: '/category/whey/',
         },
@@ -479,7 +479,7 @@ try {
     'approved order is visual RTL',
   );
   const proteinDisclosure = page.locator('.category-browser__children summary').first();
-  const wheyLink = page.getByRole('link', { name: 'پروتئین وی', exact: true });
+  const wheyLink = page.getByRole('link', { name: 'پروتئین وی (Whey Protein)', exact: true });
   await expect(wheyLink).toBeVisible();
   await proteinDisclosure.click();
   await expect(wheyLink).toBeHidden();
@@ -503,6 +503,19 @@ try {
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(origin + '/categories/');
+    const wheyTile = page.getByRole('link', { name: 'پروتئین وی (Whey Protein)', exact: true });
+    await expect(wheyTile.locator('.category-browser__image-caption')).toHaveText('وی');
+    await expect(wheyTile.locator('.category-browser__translation')).toHaveCSS('direction', 'ltr');
+    const labelFits = await wheyTile
+      .locator('.category-browser__tile-label')
+      .evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+    assert.ok(labelFits, 'bilingual title stays inside its tile');
+    if (width < 480) {
+      const columns = await wheyTile.evaluate(
+        (el) => getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length,
+      );
+      assert.equal(columns, 2, 'small mobile subcategories use two readable columns');
+    }
     const more = page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true });
     await expect(more).toHaveCount(0);
     const rail = page.locator('.category-browser__rail');
@@ -567,6 +580,14 @@ try {
   }
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto(origin + '/categories/');
+  await expect(page.locator('.shell-mobile-basket')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const pane = await page.locator('.category-browser').boundingBox();
+      const basket = await page.locator('.shell-mobile-basket').boundingBox();
+      return basket.y - (pane.y + pane.height);
+    })
+    .toBeGreaterThanOrEqual(7);
   const beforeDockRemoval = await page.locator('.category-browser').boundingBox();
   // Simulate the basket unmounting after the shared cart becomes empty.
   await page.locator('.shell-mobile-basket').evaluate((el) => el.remove());
