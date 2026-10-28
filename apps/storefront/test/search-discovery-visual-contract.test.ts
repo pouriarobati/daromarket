@@ -39,4 +39,10 @@ await test('discovery category images keep a compact tile and recover from media
   assert.match(source, /categoryFallback\(category\.name\)/);
   assert.match(styles, /\.search-discovery__category-image\s*\{[\s\S]*?block-size: 80px;/);
   assert.match(styles, /\.search-discovery__category\s*\{[\s\S]*?block-size: 128px;/);
+  assert.match(styles, /\.search-discovery__category-image\s*\{\s*position: relative;/);
+  assert.match(
+    styles,
+    /\.search-discovery__picture\s*\{\s*position: absolute;\s*inset: 0;\s*min-block-size: 0;/,
+  );
+  assert.match(styles, /\.search-discovery__img\s*\{\s*object-fit: contain;/);
 });

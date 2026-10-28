@@ -413,6 +413,7 @@
   overflow: hidden;
 }
 #main-content.search-discovery .search-discovery__category-image {
+  position: relative;
   flex: 0 0 80px;
   block-size: 80px;
   min-block-size: 80px;
@@ -424,6 +425,12 @@
   inline-size: 2.8rem;
   block-size: 2.8rem;
   stroke-width: 1.65;
+}
+/* Prevent square source dimensions from overflowing the fixed-height media frame. */
+#main-content.search-discovery .search-discovery__picture {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
 }
 #main-content.search-discovery .search-discovery__picture,
 #main-content.search-discovery .search-discovery__img {
