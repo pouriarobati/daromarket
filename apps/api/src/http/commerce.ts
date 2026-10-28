@@ -63,6 +63,8 @@ import { readPaymentRecovery } from '../modules/payment/recovery-routes.js';
 import * as cart from '../modules/cart/application.js';
 import * as checkout from '../modules/checkout/application.js';
 import * as checkoutPolicy from '../modules/cart/policy.js';
+import * as runtimeConfiguration from '../modules/configuration/vault.js';
+import { configField } from '../modules/configuration/catalog.js';
 import * as shipping from '../modules/shipping/application.js';
 import { TapinClient } from '../modules/shipping/tapin.js';
 import * as search from '../modules/search/application.js';
@@ -147,6 +149,26 @@ export function registerCommerce(
     const changed = async (productId: string, fields: string[], validate = true) =>
       publicProductChanged(tx, actor, productId, security.mediaOrigin, fields, validate);
     switch (op) {
+      case 'admin.systemConfig.list':
+        return { body: await runtimeConfiguration.configurationView(tx) };
+      case 'admin.systemConfig.replace': {
+        const field = configField(id);
+        if (field?.kind === 'secret')
+          await rateLimit(db, security.key, 'config.secret.staff', context.principalId, 10);
+        const change = input('SystemConfigurationReplace');
+        return {
+          body: await runtimeConfiguration.replaceConfiguration(
+            tx,
+            actor,
+            id,
+            expected,
+            change.value,
+            change.reason,
+            context.proofStrength,
+            context.capabilities,
+          ),
+        };
+      }
       case 'admin.checkout.policy.get':
         return { body: await checkoutPolicy.getCheckoutPolicy(tx) };
       case 'admin.checkout.policy.update':

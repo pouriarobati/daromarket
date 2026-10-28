@@ -81,6 +81,30 @@ export interface BackendConfig {
   corsOrigins: readonly string[];
   trustedProxies: readonly string[];
 }
+export type RuntimeConfigScope = 'local' | 'staging' | 'production';
+export function readConfigScope(): RuntimeConfigScope | null {
+  const raw = process.env['DARO_CONFIG_SCOPE'];
+  if (raw === undefined) return null;
+  if (raw !== 'local' && raw !== 'staging' && raw !== 'production')
+    throw new ConfigurationError(['DARO_CONFIG_SCOPE']);
+  return raw;
+}
+export function readConfigVaultKey(): Buffer | null {
+  const raw = process.env['DARO_CONFIG_VAULT_KEY'];
+  if (!raw) return null;
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(raw)) throw new Error('Invalid config vault key format');
+  const key = Buffer.from(raw, 'base64');
+  if (key.length !== 32 || key.toString('base64') !== raw)
+    throw new Error('Invalid config vault key length');
+  return key;
+}
+export function originalConfigValue(name: string): string | undefined {
+  if (!/^DARO_[A-Z0-9_]{1,78}$/.test(name)) return undefined;
+  return process.env[name];
+}
+export function loadBackendWithRuntimeOverlay(override: Record<string, string>): BackendConfig {
+  return loadBackendConfig({ ...process.env, ...override });
+}
 export class ConfigurationError extends Error {
   constructor(readonly keys: readonly string[]) {
     super('Invalid configuration: ' + [...new Set(keys)].join(', '));

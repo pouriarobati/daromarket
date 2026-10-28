@@ -21,10 +21,26 @@ function checkReferences(value) {
 }
 checkReferences(document);
 const types = astToString(await openapiTS(new URL('openapi.json', base)));
+const metadata = { ...document };
+delete metadata.paths;
+delete metadata.components;
+const componentMetadata = { ...document.components };
+delete componentMetadata.schemas;
 const schema =
-  '// Generated from openapi.json; do not edit.\nexport const document = ' +
-  JSON.stringify(document, null, 2) +
-  ' as const;\n';
+  '// Generated from openapi.json; do not edit.\n' +
+  'const paths = ' +
+  JSON.stringify(document.paths, null, 2) +
+  ' as const;\n' +
+  'const schemas = ' +
+  JSON.stringify(document.components.schemas, null, 2) +
+  ' as const;\n' +
+  'const metadata = ' +
+  JSON.stringify(metadata, null, 2) +
+  ' as const;\n' +
+  'const componentMetadata = ' +
+  JSON.stringify(componentMetadata, null, 2) +
+  ' as const;\n' +
+  'export const document: typeof metadata & { paths: typeof paths; components: typeof componentMetadata & { schemas: typeof schemas } } = { ...metadata, paths, components: { ...componentMetadata, schemas } };\n';
 const routes = Object.fromEntries(
   Object.entries(document.paths).flatMap(([path, methods]) =>
     Object.entries(methods)

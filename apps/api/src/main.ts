@@ -1,11 +1,11 @@
-import { loadBackendConfig } from './config/environment.js';
+import { loadRuntimeConfig } from './modules/configuration/vault.js';
 import { loadSecurityConfig } from './config/security.js';
 import { createLogger } from './foundation/logging.js';
 import { initializeTelemetry } from './foundation/telemetry.js';
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? 'api';
   if (mode !== 'api' && mode !== 'worker') throw new Error('Invalid runtime mode');
-  const config = loadBackendConfig();
+  const config = await loadRuntimeConfig();
   const security = loadSecurityConfig();
   const logger = createLogger(config, mode);
   // Initialization precedes framework/worker imports. Only stable trace/metric signals are enabled.

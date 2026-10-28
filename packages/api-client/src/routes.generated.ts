@@ -1,5 +1,13 @@
 // Generated from api-contracts/openapi.json; do not edit.
 export const operationRoutes = {
+  "admin.systemConfig.list": {
+    "method": "GET",
+    "path": "/api/v1/admin/system-configuration"
+  },
+  "admin.systemConfig.replace": {
+    "method": "PUT",
+    "path": "/api/v1/admin/system-configuration/{id}"
+  },
   "admin.checkout.policy.get": {
     "method": "GET",
     "path": "/api/v1/admin/checkout-policy"

@@ -47,6 +47,9 @@ export const permissions = [
   'catalog.ranking.manage',
   'merchandising.rules.read',
   'merchandising.rules.manage',
+  'system.config.read',
+  'system.config.manage',
+  'system.config.rotate',
 ] as const;
 export type Capability = (typeof permissions)[number];
 export const roleTemplates: Record<string, readonly Capability[]> = {
@@ -103,5 +106,6 @@ export const roleTemplates: Record<string, readonly Capability[]> = {
     'operations.jobs.read',
     'feature_flag.read',
     'feature_flag.manage',
+    'system.config.read',
   ],
 };
