@@ -201,6 +201,15 @@
   background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface));
 }
 
+.cart-quantity__button--remove {
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
+}
+
+.cart-quantity__button--remove:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
+}
+
 .cart-quantity__button:disabled {
   background: var(--color-disabled-surface);
   color: var(--color-disabled-text);
@@ -219,37 +228,6 @@
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-strong);
-}
-
-.cart-line__remove {
-  display: inline-flex;
-  min-block-size: var(--control-min-block-size);
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding-inline: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-danger);
-  font: inherit;
-  font-size: var(--type-caption);
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-}
-
-.cart-line__remove svg {
-  inline-size: 1rem;
-  block-size: 1rem;
-}
-
-.cart-line__remove:hover:not(:disabled) {
-  background: var(--color-danger-surface);
-}
-
-.cart-line__remove:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
 }
 
 .cart-line__busy {
@@ -558,7 +536,7 @@
   }
 
   .cart-line__actions {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
     padding-block-start: var(--space-3);
     border-block-start: var(--border-width) solid
@@ -568,19 +546,6 @@
   .cart-line__actions > strong {
     align-self: center;
     justify-self: end;
-  }
-
-  .cart-line__remove {
-    inline-size: var(--control-min-block-size);
-    padding: 0;
-  }
-
-  .cart-line__remove span {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .cart-line__busy {
@@ -1128,7 +1093,7 @@
 
 @media (max-width: 48rem) {
   .cart-line__actions {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     inline-size: 100%;
   }
   .cart-line__actions > strong {
@@ -1141,10 +1106,6 @@
     grid-column: 1;
     grid-row: 2;
     justify-self: start;
-  }
-  .cart-line__actions > .cart-line__remove {
-    grid-column: 2;
-    grid-row: 2;
   }
   .cart-line__identity h2 {
     overflow-wrap: anywhere;

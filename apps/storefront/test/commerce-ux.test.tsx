@@ -32,10 +32,7 @@ await test('commerce controls preserve the shared 44px minimum touch-target toke
     cart,
     /\.cart-quantity__button[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,
   );
-  assert.match(
-    cart,
-    /\.cart-line__remove[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,
-  );
+  assert.doesNotMatch(cart, /\.cart-line__remove\s*\{/);
   assert.match(
     cartAction,
     /\.cart-action--compact \.cart-action__primary[\s\S]*?min-block-size:\s*var\(--control-min-block-size\)/,

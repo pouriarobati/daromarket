@@ -75,6 +75,29 @@ await test('quantity stepper presents increase on the RTL right and decrease on 
   assert.ok(increase >= 0 && count > increase && decrease > count);
 });
 
+await test('CartPage uses RTL increment-right, decrement-or-remove-left quantity controls', () => {
+  const source = readFileSync('src/cart/CartPage.tsx', 'utf8');
+  const cartStyles = readFileSync('src/cart/cart.css', 'utf8');
+  const stepper = source.match(/className="cart-quantity"[\s\S]*?<\/div>/)?.[0];
+  assert.ok(stepper);
+  assert.match(stepper, /dir="rtl"/);
+  const increase = stepper.indexOf('aria-label={`اضافه کردن تعداد ${item.title}`}');
+  const count = stepper.indexOf('className="cart-quantity__value"');
+  const decrease = stepper.indexOf('aria-label={\n');
+  assert.ok(increase > 0 && count > increase && decrease > count);
+  assert.match(stepper, /<Plus aria-hidden="true" \/>/);
+  assert.match(stepper, /<Minus aria-hidden="true" \/>/);
+  assert.match(stepper, /item.quantity === 1 \|\| item.issue === 'in_store_only'/);
+  assert.match(stepper, /void remove\(item.id, item.productId, item.skuId\)/);
+  assert.match(stepper, /disabled={Boolean\(busyId\)}/);
+  assert.doesNotMatch(source, /className="cart-line__remove"/);
+  assert.match(cartStyles, /\.cart-quantity__button--remove\s*\{[^}]*color: var\(--color-danger\)/);
+  assert.match(
+    cartStyles,
+    /@media \(max-width: 48rem\)\s*\{\s*\.cart-line__actions\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/,
+  );
+});
+
 await test('Quick PDP delegates cart visuals to the shared compact AddToCart contract', () => {
   assert.match(
     quickCss,

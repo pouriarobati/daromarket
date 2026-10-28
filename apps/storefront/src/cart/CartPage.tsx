@@ -152,31 +152,12 @@ export function CartPage() {
                   </div>
                 </div>
                 <div className="cart-line__actions" aria-busy={busyId === item.id}>
-                  <div className="cart-quantity" role="group" aria-label={`تعداد ${item.title}`}>
-                    <button
-                      type="button"
-                      className="cart-quantity__button"
-                      disabled={Boolean(busyId) || item.issue === 'in_store_only'}
-                      aria-label={
-                        item.quantity === 1
-                          ? `حذف ${item.title} از سبد خرید`
-                          : `کم کردن تعداد ${item.title}`
-                      }
-                      onClick={() =>
-                        item.quantity === 1
-                          ? void remove(item.id, item.productId, item.skuId)
-                          : void quantity(item.id, item.quantity - 1)
-                      }
-                    >
-                      {item.quantity === 1 ? (
-                        <Trash2 aria-hidden="true" />
-                      ) : (
-                        <Minus aria-hidden="true" />
-                      )}
-                    </button>
-                    <output className="cart-quantity__value" aria-live="polite" aria-atomic="true">
-                      {new Intl.NumberFormat('fa-IR').format(item.quantity)}
-                    </output>
+                  <div
+                    className="cart-quantity"
+                    dir="rtl"
+                    role="group"
+                    aria-label={`تعداد ${item.title}`}
+                  >
                     <button
                       type="button"
                       className="cart-quantity__button"
@@ -188,17 +169,36 @@ export function CartPage() {
                     >
                       <Plus aria-hidden="true" />
                     </button>
+                    <output className="cart-quantity__value" aria-live="polite" aria-atomic="true">
+                      {new Intl.NumberFormat('fa-IR').format(item.quantity)}
+                    </output>
+                    <button
+                      type="button"
+                      className={
+                        item.quantity === 1 || item.issue === 'in_store_only'
+                          ? 'cart-quantity__button cart-quantity__button--remove'
+                          : 'cart-quantity__button'
+                      }
+                      disabled={Boolean(busyId)}
+                      aria-label={
+                        item.quantity === 1 || item.issue === 'in_store_only'
+                          ? `حذف ${item.title} از سبد خرید`
+                          : `کم کردن تعداد ${item.title}`
+                      }
+                      onClick={() =>
+                        item.quantity === 1 || item.issue === 'in_store_only'
+                          ? void remove(item.id, item.productId, item.skuId)
+                          : void quantity(item.id, item.quantity - 1)
+                      }
+                    >
+                      {item.quantity === 1 || item.issue === 'in_store_only' ? (
+                        <Trash2 aria-hidden="true" />
+                      ) : (
+                        <Minus aria-hidden="true" />
+                      )}
+                    </button>
                   </div>
                   <strong>{toman(item.lineSubtotalIrr)}</strong>
-                  <button
-                    type="button"
-                    className="cart-line__remove"
-                    disabled={Boolean(busyId)}
-                    onClick={() => void remove(item.id, item.productId, item.skuId)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                    <span>حذف</span>
-                  </button>
                   {busyId === item.id && (
                     <span className="cart-line__busy" role="status">
                       در حال به‌روزرسانی…
