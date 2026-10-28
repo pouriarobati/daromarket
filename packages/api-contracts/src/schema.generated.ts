@@ -41961,6 +41961,10 @@ export const document = {
                 "type": "null"
               }
             ]
+          },
+          "shippingWeightMissing": {
+            "type": "boolean",
+            "description": "True if there is no non-archived SKU or at least one non-archived SKU has no verified positive gross shipping weight. Does not block product activation."
           }
         },
         "required": [
@@ -41981,7 +41985,8 @@ export const document = {
           "saleChannelMode",
           "effectiveSaleChannel",
           "saleChannelSource",
-          "saleChannelSourceCategoryId"
+          "saleChannelSourceCategoryId",
+          "shippingWeightMissing"
         ]
       },
       "SaleEligibilityChange": {

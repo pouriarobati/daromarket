@@ -16,6 +16,8 @@ export async function products(
     'primaryCategoryId',primary_category_id,'attributes','[]'::jsonb,'variantAxisIds','[]'::jsonb,
     'saleChannelMode',sale_channel_mode,'effectiveSaleChannel',sale.effective_channel,
     'saleChannelSource',sale.source,'saleChannelSourceCategoryId',sale.source_category_id,
+    'shippingWeightMissing',coalesce((select bool_or(s.weight_g is null or s.weight_g<=0)
+      from sku s where s.product_id=p.id and s.status<>'archived'),true),
     'active',active,'createdAt',created_at,'updatedAt',updated_at) as value
     from product p cross join lateral resolve_product_sale_channel(p.id) sale
     where p.id in (${sql.join(ids)})`.execute(tx)

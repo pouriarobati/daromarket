@@ -3877,6 +3877,8 @@ export interface components {
             effectiveSaleChannel: components["schemas"]["EffectiveSaleChannel"];
             saleChannelSource: components["schemas"]["SaleChannelSource"];
             saleChannelSourceCategoryId: string | null;
+            /** @description True if there is no non-archived SKU or at least one non-archived SKU has no verified positive gross shipping weight. Does not block product activation. */
+            shippingWeightMissing: boolean;
         };
         SaleEligibilityChange: {
             /** @enum {string} */

@@ -1,4 +1,6 @@
 import { CategoryImageField, categoryImageChange } from './catalog/CategoryImageField.js';
+import { AdminWeightWarningToast } from './catalog/AdminWeightWarningToast.js';
+import { missingWeightWarning, missingWeightBulkWarning } from './catalog/weightWarning.js';
 import { stockCountDelta } from './catalog/stock-count.js';
 import { ActionForm, Field, errorText } from './forms/ActionForm.js';
 import { expandEditorAnchor } from './forms/expandEditorDetails.js';
@@ -1265,8 +1267,12 @@ function Catalog({
     [bulkBusy, setBulkBusy] = useState(false),
     [bulkMessage, setBulkMessage] = useState(''),
     [categoryStructure, setCategoryStructure] = useState(''),
-    [draggedCategoryId, setDraggedCategoryId] = useState<string | null>(null);
+    [draggedCategoryId, setDraggedCategoryId] = useState<string | null>(null),
+    [weightToast, setWeightToast] = useState<{ id: number; message: string } | null>(null);
   const can = (c: string) => caps.includes(c);
+  function showWeightToast(message: string | null) {
+    if (message) setWeightToast((current) => ({ id: (current?.id ?? 0) + 1, message }));
+  }
 
   async function loadProducts(
     q: string,
@@ -1435,6 +1441,13 @@ function Catalog({
   }, [section]);
   return (
     <div className={'catalog catalog--' + section}>
+      {weightToast && (
+        <AdminWeightWarningToast
+          key={weightToast.id}
+          message={weightToast.message}
+          onClose={() => setWeightToast(null)}
+        />
+      )}
       <div className="page-header">
         <div>
           <h1>
@@ -1633,6 +1646,8 @@ function Catalog({
                       setProducts((current) => current.map((item) => updated.get(item.id) ?? item));
                       setSelectedProducts({});
                       setBulkMessage(result.count + ' محصول با موفقیت به‌روزرسانی شد.');
+                      if (bulkAction === 'activate' || bulkAction === 'deactivate')
+                        showWeightToast(missingWeightBulkWarning(result.items));
                     })
                     .catch((failure) =>
                       setBulkMessage(
@@ -1723,11 +1738,12 @@ function Catalog({
                                 version: p.version,
                                 body: { active },
                               })
-                              .then((updated) =>
+                              .then((updated) => {
                                 setProducts((current) =>
                                   current.map((item) => (item.id === updated.id ? updated : item)),
-                                ),
-                              )
+                                );
+                                showWeightToast(missingWeightWarning(updated));
+                              })
                               .catch(() => setError('تغییر وضعیت محصول انجام نشد.'));
                           }}
                         />
@@ -1987,7 +2003,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
       alt: string;
       presentationPreset: S['MediaPresentationPreset'];
       state: string;
-    } | null>(null);
+    } | null>(null),
+    [weightToast, setWeightToast] = useState<{ id: number; message: string } | null>(null);
   const can = (c: string) => caps.includes(c),
     params = { id };
   async function refresh() {
@@ -2017,6 +2034,13 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
   if (!product) return <p role="status">{error || 'دریافت محصول…'}</p>;
   return (
     <>
+      {weightToast && (
+        <AdminWeightWarningToast
+          key={weightToast.id}
+          message={weightToast.message}
+          onClose={() => setWeightToast(null)}
+        />
+      )}
       <div className="page-header product-page-header">
         <div>
           <p className="breadcrumb">
@@ -2059,7 +2083,8 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
           className="editor-form product-editor-overview"
           label="ذخیره اطلاعات اصلی"
           action={async (d) => {
-            await api.call('admin.product.update', {
+            const activeChanged = (d.get('active') === 'on') !== product.active;
+            const updated = await api.call('admin.product.update', {
               params,
               version: product.version,
               body: {
@@ -2072,6 +2097,10 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
                   : {}),
               },
             });
+            if (activeChanged) {
+              const message = missingWeightWarning(updated);
+              if (message) setWeightToast((current) => ({ id: (current?.id ?? 0) + 1, message }));
+            }
             await refresh();
           }}
         >
@@ -2080,9 +2109,9 @@ function ProductEditor({ id, capabilities: caps }: { id: string; capabilities: s
               <div>
                 <h2>اطلاعات اصلی</h2>
                 <p>
-                  برای ویرایش مشخصات محصول، ابتدا وزن ناخالص تمام SKUهای آن را در بخش «وزن ارسال هر
-                  SKU» ثبت و تأیید کنید. فقط غیرفعال‌کردن محصول، بدون تغییر مشخصات دیگر، به وزن نیاز
-                  ندارد.
+                  فعال‌سازی، غیرفعال‌سازی و ویرایش اطلاعات محصول بدون وزن مجاز است. اگر وزن ارسال
+                  SKU ثبت نشده باشد، بعد از تغییر وضعیت هشدار نمایش داده می‌شود. وزن معتبر برای ثبت
+                  مرسوله در سرویس حمل لازم است.
                 </p>
               </div>
             </summary>

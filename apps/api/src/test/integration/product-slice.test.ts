@@ -720,6 +720,7 @@ await test(
       assert.equal(onboardedInventory.items.length, 1);
       assert.equal(onboardedInventory.items[0]?.onHand, '7');
       assert.equal(onboarded.product.active, true, 'Product Create defaults to Active');
+      assert.equal(onboarded.product.shippingWeightMissing, false);
       const onboardedWithoutWeight = await ok(
         'ProductOnboardingView',
         'POST',
@@ -733,6 +734,7 @@ await test(
         },
       );
       assert.equal(onboardedWithoutWeight.product.active, true);
+      assert.equal(onboardedWithoutWeight.product.shippingWeightMissing, true);
       assert.equal(onboardedWithoutWeight.sku.weightG, null);
       assert.equal(onboardedWithoutWeight.inventory.onHand, '3');
       assert.equal(
@@ -1068,6 +1070,7 @@ await test(
         weightlessProduct.version,
       );
       assert.equal(deactivatedWithoutWeight.active, false);
+      assert.equal(deactivatedWithoutWeight.shippingWeightMissing, true);
       const activatedWithoutWeight = await ok(
         'ProductAdmin',
         'PATCH',
@@ -1114,6 +1117,7 @@ await test(
         },
       );
       assert.equal(bulkActivatedWithoutWeight.items[0]?.active, true);
+      assert.equal(bulkActivatedWithoutWeight.items[0]?.shippingWeightMissing, true);
       assert.equal(
         (await ok('SkuAdmin', 'GET', '/api/v1/admin/skus/' + sku.id)).weightG,
         null,
@@ -1131,6 +1135,7 @@ await test(
         sku.version,
       );
       assert.equal(Number(sku.weightG), 500, 'Admin SKU weight edit must persist verified weight');
+      assert.equal((await ok('ProductAdmin', 'GET', ppath)).shippingWeightMissing, false);
       await ok(
         'ProductAdmin',
         'PATCH',
