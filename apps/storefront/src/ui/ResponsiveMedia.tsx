@@ -8,6 +8,7 @@ export function ResponsiveMedia({
   sizes,
   mobileMedia,
   primary = false,
+  eager = false,
   alt,
   pictureClassName,
   imageClassName,
@@ -18,6 +19,7 @@ export function ResponsiveMedia({
   sizes: string;
   mobileMedia?: Media | null;
   primary?: boolean;
+  eager?: boolean;
   alt?: string;
   pictureClassName?: string;
   imageClassName?: string;
@@ -59,7 +61,7 @@ export function ResponsiveMedia({
         height={source.height}
         alt={alt ?? media.alt}
         onError={onError}
-        loading={primary ? 'eager' : 'lazy'}
+        loading={primary || eager ? 'eager' : 'lazy'}
         fetchPriority={primary ? 'high' : 'auto'}
         decoding="async"
       />

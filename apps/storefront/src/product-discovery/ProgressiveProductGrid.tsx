@@ -477,6 +477,7 @@ export function ProgressiveProductGrid({
               product={entry.product}
               requestId={entry.requestId}
               primary={index === 0}
+              eagerMedia={index < 4}
               analyticsPosition={entry.position}
               {...(analyticsContext ? { analyticsContext } : {})}
               {...(secondaryClickEvent ? { secondaryClickEvent } : {})}

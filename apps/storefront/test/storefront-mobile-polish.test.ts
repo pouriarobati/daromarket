@@ -17,6 +17,8 @@ await test('mobile search uses compact copy and icon-only submit layout', () => 
 await test('all viewport PLPs progressively load while retaining crawlable next links', () => {
   const source = readFileSync('src/product-discovery/ProgressiveProductGrid.tsx', 'utf8');
   assert.match(source, /IntersectionObserver/);
+  assert.match(source, /primary=\{index === 0\}/);
+  assert.match(source, /eagerMedia=\{index < 4\}/);
   assert.doesNotMatch(source, /max-width: 39\.99rem/);
   assert.match(source, /setAutoPaging\('IntersectionObserver' in window\)/);
   assert.match(source, /if \(!autoPaging \|\| loading \|\| error \|\| !hasNext\) return;/);

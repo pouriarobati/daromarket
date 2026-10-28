@@ -171,6 +171,25 @@ await test('ProductCard renders optional Brand and ready media with one canonica
   assert.match(html, /<h2[^>]*>محصول آزمایشی/);
 });
 
+await test('initial discovery row eagerly fetches cards without giving every image high priority', () => {
+  const firstRow = renderToStaticMarkup(
+    createElement(ProductCard, {
+      requestId: REQUEST_ID,
+      product: card(),
+      eagerMedia: true,
+    }),
+  );
+  assert.match(firstRow, /loading="eager"/);
+  assert.match(firstRow, /fetchPriority="auto"/);
+  assert.doesNotMatch(firstRow, /fetchPriority="high"/);
+
+  const lowerRow = renderToStaticMarkup(
+    createElement(ProductCard, { requestId: REQUEST_ID, product: card() }),
+  );
+  assert.match(lowerRow, /loading="lazy"/);
+  assert.match(lowerRow, /fetchPriority="auto"/);
+});
+
 await test('ProductCard omits absent Brand and uses stable neutral media fallback', () => {
   const missing = captureWarnings(() =>
     renderToStaticMarkup(

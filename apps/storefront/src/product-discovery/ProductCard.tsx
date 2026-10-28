@@ -11,6 +11,7 @@ type Props = {
   product: S['ProductCard'];
   requestId: string;
   primary?: boolean;
+  eagerMedia?: boolean;
   analyticsContext?: string;
   analyticsPosition?: number;
   secondaryClickEvent?: 'search_result_click';
@@ -114,11 +115,13 @@ function availabilityMeta(
 function CardImage({
   media,
   primary,
+  eagerMedia,
   productId,
   requestId,
 }: {
   media: S['MediaView'] | null;
   primary: boolean;
+  eagerMedia: boolean;
   productId: string;
   requestId: string;
 }) {
@@ -135,6 +138,7 @@ function CardImage({
       media={media}
       sizes={PRODUCT_CARD_IMAGE_SIZES}
       primary={primary}
+      eager={eagerMedia}
       alt=""
       pictureClassName="product-card__picture"
     />
@@ -319,6 +323,7 @@ export function ProductCard({
   product,
   requestId,
   primary = false,
+  eagerMedia = false,
   analyticsContext,
   analyticsPosition,
   secondaryClickEvent,
@@ -374,6 +379,7 @@ export function ProductCard({
           <CardImage
             media={product.media}
             primary={primary}
+            eagerMedia={eagerMedia}
             productId={product.id}
             requestId={requestId}
           />
