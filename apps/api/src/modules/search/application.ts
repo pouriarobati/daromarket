@@ -297,17 +297,29 @@ export async function searchProductIds(
           where sd.generation_id=${control.active_generation_id}
             and sd.resource_kind='product' and sd.visible
         ),
-        candidates as materialized (
+        -- Compute the expensive whole-string scores only for rows that can
+        -- match an exact, prefix, lexeme or fuzzy predicate. The cheap-match
+        -- branches mirror basePredicate to preserve totals, ranking and facets.
+        word_candidates as materialized (
           select sd.*,
             greatest(
               word_similarity(${matched},sd.folded_title),
               word_similarity(${matchedAlternate},sd.folded_terms)
-            ) word_score,
+            ) word_score
+          from indexed sd
+        ),
+        candidates as materialized (
+          select sd.*,
             greatest(
               similarity(sd.folded_title,${matched}),
               similarity(sd.folded_terms,${matchedAlternate})
             ) whole_score
-          from indexed sd
+          from word_candidates sd
+          where sd.word_score>=${typo.wordSimilarity}
+            or sd.folded_title=${matched}
+            or sd.folded_title like ${titlePrefix} escape '!'
+            or sd.folded_vector @@ plainto_tsquery('simple',${matchedAlternate})
+            or ${tokenPrefixPredicate}
         ),
       `
           : sql``
