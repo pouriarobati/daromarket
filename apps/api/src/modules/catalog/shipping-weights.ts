@@ -17,29 +17,6 @@ export function checkedShippingWeight(weight: string, evidence: string): string 
   return weight;
 }
 
-/**
- * Catalog edits must not perpetuate missing gross weights. Legacy weights can still
- * be verified through the dedicated SKU-weight editor before editing the product.
- */
-export async function assertProductShippingWeights(
-  tx: TransactionContext,
-  productId: string,
-): Promise<void> {
-  const result = (
-    await sql<{ count: number }>`
-      select count(*)::int count from sku
-      where product_id=${productId}
-        and status<>'archived'
-        and (weight_g is null or weight_g<=0)
-    `.execute(tx)
-  ).rows[0];
-  if ((result?.count ?? 0) > 0)
-    throw new DomainError('ValidationError', {
-      reasonCode: 'ShippingWeightRequiredForProductEdit',
-      missingSkuCount: result!.count,
-    });
-}
-
 export async function updateSkuShippingWeight(
   tx: TransactionContext,
   actor: Actor,

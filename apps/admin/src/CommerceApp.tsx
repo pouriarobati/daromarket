@@ -620,8 +620,12 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                   title: text(d, 'title'),
                   priceToman: text(d, 'priceToman'),
                   initialStock: text(d, 'initialStock'),
-                  weightG: text(d, 'weightG'),
-                  weightEvidenceSource: text(d, 'weightEvidenceSource'),
+                  ...(text(d, 'weightG') || text(d, 'weightEvidenceSource')
+                    ? {
+                        weightG: text(d, 'weightG'),
+                        weightEvidenceSource: text(d, 'weightEvidenceSource'),
+                      }
+                    : {}),
                   description: text(d, 'description') || null,
                   quickView: quickViewFromForm(d, presentationDefinitions),
                   brandId: brandId || null,
@@ -694,15 +698,11 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                 </label>
                 <label>
                   وزن ناخالص بسته (گرم)
-                  <input
-                    name="weightG"
-                    type="number"
-                    min="0.001"
-                    max="30000"
-                    step="0.001"
-                    required
-                  />
-                  <small>اجباری، بیشتر از صفر؛ وزن خود کالا به‌همراه بسته‌بندی</small>
+                  <input name="weightG" type="number" min="0.001" max="30000" step="0.001" />
+                  <small>
+                    اختیاری هنگام ایجاد و فعال‌سازی؛ اگر ثبت شود باید وزن ناخالص واقعی و بیشتر از
+                    صفر باشد.
+                  </small>
                 </label>
                 <label>
                   منبع تأیید وزن
@@ -712,9 +712,11 @@ function ProductCreate({ capabilities: caps }: { capabilities: string[] }) {
                     minLength={8}
                     maxLength={500}
                     placeholder="اندازه‌گیری انبار یا سند تأمین‌کننده"
-                    required
                   />
-                  <small>اجباری؛ وزن تخمینی یا وزن محتویات جایگزین وزن ارسال نیست.</small>
+                  <small>
+                    فقط هنگام ثبت وزن اجباری است. برای ارسال مرسوله، وزن تأییدشده باید بعداً تکمیل
+                    شود.
+                  </small>
                 </label>
                 <label>
                   کانال فروش

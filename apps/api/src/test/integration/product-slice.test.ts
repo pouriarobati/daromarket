@@ -720,6 +720,45 @@ await test(
       assert.equal(onboardedInventory.items.length, 1);
       assert.equal(onboardedInventory.items[0]?.onHand, '7');
       assert.equal(onboarded.product.active, true, 'Product Create defaults to Active');
+      const onboardedWithoutWeight = await ok(
+        'ProductOnboardingView',
+        'POST',
+        '/api/v1/admin/products/onboarding',
+        {
+          title: 'Weightless onboarding fixture ' + randomUUID().slice(0, 12),
+          priceToman: '5432',
+          initialStock: '3',
+          saleChannelMode: 'online_and_in_store',
+          active: true,
+        },
+      );
+      assert.equal(onboardedWithoutWeight.product.active, true);
+      assert.equal(onboardedWithoutWeight.sku.weightG, null);
+      assert.equal(onboardedWithoutWeight.inventory.onHand, '3');
+      assert.equal(
+        (await request('GET', '/api/v1/storefront/products/' + onboardedWithoutWeight.product.id))
+          .statusCode,
+        200,
+        'An active weightless product must remain publicly discoverable',
+      );
+      for (const invalidWeight of [
+        { weightG: '250' },
+        { weightEvidenceSource: 'Measured weight on an invoice' },
+        { weightG: '0', weightEvidenceSource: 'Measured on calibrated warehouse scale' },
+      ]) {
+        const bad = await request('POST', '/api/v1/admin/products/onboarding', {
+          title: 'Invalid onboarded weight ' + suffix,
+          priceToman: '5432',
+          initialStock: '0',
+          saleChannelMode: 'online_and_in_store',
+          ...invalidWeight,
+        });
+        assert.equal(
+          bad.statusCode,
+          400,
+          'Partial or invalid shipping-weight evidence is rejected',
+        );
+      }
       const inactiveOnboarded = await ok(
         'ProductAdmin',
         'PATCH',
@@ -1029,31 +1068,56 @@ await test(
         weightlessProduct.version,
       );
       assert.equal(deactivatedWithoutWeight.active, false);
-      assert.equal(
-        (
-          await request('POST', '/api/v1/admin/products/bulk', {
-            action: 'activate',
-            items: [{ id: product.id, version: deactivatedWithoutWeight.version }],
-            reason: 'Missing weight guard',
-          })
-        ).statusCode,
-        400,
+      const activatedWithoutWeight = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { active: true },
+        deactivatedWithoutWeight.version,
+      );
+      assert.equal(activatedWithoutWeight.active, true, 'Activation must not require SKU weight');
+      const editedWithoutWeight = await ok(
+        'ProductAdmin',
+        'PATCH',
+        ppath,
+        { shortDescription: 'Metadata edit does not require a shipping weight' },
+        activatedWithoutWeight.version,
       );
       assert.equal(
-        (await request('PATCH', ppath, { active: true }, deactivatedWithoutWeight.version))
-          .statusCode,
-        400,
+        editedWithoutWeight.shortDescription,
+        'Metadata edit does not require a shipping weight',
       );
+      const bulkDeactivatedWithoutWeight = await ok(
+        'ProductBulkResult',
+        'POST',
+        '/api/v1/admin/products/bulk',
+        {
+          action: 'deactivate',
+          items: [{ id: product.id, version: editedWithoutWeight.version }],
+          reason: 'Testing activation without shipping weight',
+        },
+      );
+      assert.equal(bulkDeactivatedWithoutWeight.items[0]?.active, false);
+      const bulkActivatedWithoutWeight = await ok(
+        'ProductBulkResult',
+        'POST',
+        '/api/v1/admin/products/bulk',
+        {
+          action: 'activate',
+          items: [
+            {
+              id: product.id,
+              version: bulkDeactivatedWithoutWeight.items[0].version,
+            },
+          ],
+          reason: 'Activation must not require verified shipping weight',
+        },
+      );
+      assert.equal(bulkActivatedWithoutWeight.items[0]?.active, true);
       assert.equal(
-        (
-          await request(
-            'PATCH',
-            ppath,
-            { title: 'Must require weight' },
-            deactivatedWithoutWeight.version,
-          )
-        ).statusCode,
-        400,
+        (await ok('SkuAdmin', 'GET', '/api/v1/admin/skus/' + sku.id)).weightG,
+        null,
+        'Activation must not silently invent a weight',
       );
       sku = await ok(
         'SkuAdmin',

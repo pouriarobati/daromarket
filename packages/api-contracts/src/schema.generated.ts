@@ -49362,12 +49362,14 @@ export const document = {
           "weightG": {
             "type": "string",
             "pattern": "^[1-9][0-9]{0,4}(?:[.][0-9]{1,3})?$",
-            "maxLength": 9
+            "maxLength": 9,
+            "description": "Optional verified gross parcel weight in grams. If present, weightEvidenceSource must also be provided. Can be added later in the SKU editor."
           },
           "weightEvidenceSource": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 500
+            "maxLength": 500,
+            "description": "Optional only if weightG is omitted. Required and verified when weightG is provided."
           },
           "active": {
             "type": "boolean"
@@ -49383,8 +49385,6 @@ export const document = {
           "title",
           "priceToman",
           "initialStock",
-          "weightG",
-          "weightEvidenceSource",
           "saleChannelMode"
         ]
       },

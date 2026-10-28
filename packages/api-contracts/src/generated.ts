@@ -5265,8 +5265,10 @@ export interface components {
             subcategoryId?: string | null;
             priceToman: string;
             initialStock: string;
-            weightG: string;
-            weightEvidenceSource: string;
+            /** @description Optional verified gross parcel weight in grams. If present, weightEvidenceSource must also be provided. Can be added later in the SKU editor. */
+            weightG?: string;
+            /** @description Optional only if weightG is omitted. Required and verified when weightG is provided. */
+            weightEvidenceSource?: string;
             active?: boolean;
             quickView?: components["schemas"]["ProductQuickViewPresentation"];
             saleChannelMode: components["schemas"]["SaleChannelMode"];
