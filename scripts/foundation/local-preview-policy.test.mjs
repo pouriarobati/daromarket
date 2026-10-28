@@ -11,6 +11,10 @@ test('local-only preview cutover is allowed without invoking the GitHub publish 
   );
   assert.match(
     source,
+    /const remote = offlineLocalOnly\s*\?\s*tracked\s*:\s*git\(root, 'ls-remote'/,
+  );
+  assert.match(
+    source,
     /if \(mode === '--publish'\) \{[\s\S]*?git\(root, 'push', 'origin', 'main'\)/,
   );
   assert.match(

@@ -45,7 +45,7 @@ function command(exe, args, cwd, options = {}) {
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
   });
 }
-function expectedCommit(allowUnpublished = false) {
+function expectedCommit(allowUnpublished = false, offlineLocalOnly = false) {
   if (resolve(root).toLowerCase() !== resolve(workspace, 'main').toLowerCase())
     throw new Error('Run the release command from the stable D:\\Daromarket\\main worktree');
   if (git(root, 'branch', '--show-current') !== 'main')
@@ -54,7 +54,10 @@ function expectedCommit(allowUnpublished = false) {
     throw new Error('Main contains local changes; release is blocked');
   const head = git(root, 'rev-parse', 'HEAD');
   const tracked = git(root, 'rev-parse', 'refs/remotes/origin/main');
-  const remote = git(root, 'ls-remote', '--heads', 'origin', 'main').split(/\s+/)[0];
+  // A local-only cutover must remain usable offline and never contact GitHub.
+  const remote = offlineLocalOnly
+    ? tracked
+    : git(root, 'ls-remote', '--heads', 'origin', 'main').split(/\s+/)[0];
   if (tracked !== remote)
     throw new Error('Cached origin/main differs from GitHub; fetch and reconcile');
   if (allowUnpublished) {
@@ -320,6 +323,7 @@ let lock;
 try {
   const head = expectedCommit(
     mode === '--publish' || mode === '--check' || mode === '--deploy-local',
+    mode === '--deploy-local',
   );
   console.log('RELEASE_MAIN ' + head);
   if (mode === '--check') {
