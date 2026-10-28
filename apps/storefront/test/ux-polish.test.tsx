@@ -10,7 +10,6 @@ import {
 import {
   CategoryDirectory,
   categoryDisplayName,
-  categoryArtworkCaption,
   groupedDirectory,
   orderedDirectory,
 } from '../src/shell/CategoryDirectory.js';
@@ -187,15 +186,11 @@ await test('public category media reaches responsive image tiles while hierarchy
   assert.match(html, /alt=""/);
 });
 
-await test('subcategory captions distinguish artwork while bilingual names retain their full meaning', () => {
+await test('subcategory images have no overlaid captions while bilingual names remain accessible', () => {
   assert.deepEqual(categoryDisplayName('پروتئین وی (Whey Protein)'), {
     primary: 'پروتئین وی',
     secondary: 'Whey Protein',
   });
-  assert.equal(categoryArtworkCaption('پروتئین وی (Whey Protein)'), 'وی');
-  assert.equal(categoryArtworkCaption('مکمل های بانوان'), 'بانوان');
-  assert.equal(categoryArtworkCaption('مراقبت از پوست و مو'), 'پوست و مو');
-  assert.equal(categoryArtworkCaption('نام جدید (توضیح فارسی)'), 'نام جدید (توضیح فارسی)');
   const html = renderToStaticMarkup(
     createElement(CategoryDirectory, {
       categories: [
@@ -212,5 +207,6 @@ await test('subcategory captions distinguish artwork while bilingual names retai
   );
   assert.match(html, /aria-label="پروتئین وی \(Whey Protein\)"/);
   assert.match(html, /class="category-browser__translation" dir="ltr"/);
-  assert.match(html, /class="category-browser__image-caption" aria-hidden="true"/);
+  assert.match(html, /class="category-browser__tile-label"/);
+  assert.doesNotMatch(html, /category-browser__image-caption|category-browser__art--captioned/);
 });

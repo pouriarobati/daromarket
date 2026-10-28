@@ -800,8 +800,9 @@
     gap: clamp(1.6rem, 7vw, 2.8rem);
   }
   .home-banners__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
+    /* Full-width artwork keeps in-image campaign copy legible on phones. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
   .home-banners--mega_banner {
     margin-inline: 0;

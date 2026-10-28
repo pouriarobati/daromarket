@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { protectedLocalEnvironment, verifiedSupervisor } from './local-preview-policy.mjs';
+
+test('local-only preview cutover is allowed without invoking the GitHub publish path', () => {
+  const source = readFileSync(new URL('./local-preview-release.mjs', import.meta.url), 'utf8');
+  assert.match(
+    source,
+    /mode === '--publish' \|\| mode === '--check' \|\| mode === '--deploy-local'/,
+  );
+  assert.match(
+    source,
+    /if \(mode === '--publish'\) \{[\s\S]*?git\(root, 'push', 'origin', 'main'\)/,
+  );
+  assert.match(
+    source,
+    /if \(mode === '--deploy' \|\| mode === '--deploy-local' \|\| mode === '--publish'\)/,
+  );
+});
 
 test('provider safety overrides both local profiles and per-process overrides', () => {
   const supplied = {

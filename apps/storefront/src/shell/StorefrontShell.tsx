@@ -22,10 +22,6 @@ function DiscoveryNavigation({ currentPath }: { currentPath?: string | undefined
       >
         دسته‌بندی محصولات
       </a>
-      <a href="/search" aria-current={currentPath === '/search' ? 'page' : undefined}>
-        همه محصولات
-      </a>
-      <a href="/search?sort=bestSelling">پرفروش‌ترین‌ها</a>
       <a
         href="/blog"
         aria-current={

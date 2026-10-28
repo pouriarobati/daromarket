@@ -16,6 +16,11 @@ await test('shell supplies landmarks, early skip target and only verified route 
   assert.match(html, /<main id="main-content" tabindex="-1"/);
   assert.match(html, /aria-label="دارومارکت، خانه"/);
   assert.match(html, /href="\/search\/discover"/);
+  assert.doesNotMatch(html, /href="\/search\?sort=bestSelling"/);
+  const desktopNav = html.match(/<nav class="shell-discovery-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(desktopNav);
+  assert.match(desktopNav, /دسته‌بندی محصولات|مجله سلامت|پیگیری سفارش/);
+  assert.doesNotMatch(desktopNav, /همه محصولات|پرفروش‌ترین‌ها/);
   assert.doesNotMatch(html, /<input[^>]+type="search"/);
   const destinations = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(
@@ -30,7 +35,6 @@ await test('shell supplies landmarks, early skip target and only verified route 
       '/search',
       '/search/discover',
       '/categories',
-      '/search?sort=bestSelling',
       '/blog',
       '/brand/approved-horizontal.webp',
       '/icon.png',

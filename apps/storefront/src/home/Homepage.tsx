@@ -65,7 +65,7 @@ function BannerSection({ section, primary }: { section: HomeSection; primary: bo
             ? '(min-width: 48rem) 43.75rem, calc(100vw - 2.5rem)'
             : single
               ? '(min-width: 90rem) 86rem, calc(100vw - 2rem)'
-              : '(min-width: 90rem) 42rem, calc(50vw - 1.5rem)'
+              : '(max-width: 39.99rem) calc(100vw - 2rem), (min-width: 90rem) 42rem, calc(50vw - 1.5rem)'
         }
       />
     );

@@ -1,5 +1,5 @@
 /**
- * Promote an already-reviewed/pushed local main to localhost on Windows.
+ * Promote an already-reviewed local main to localhost on Windows.
  * No database migration, production deployment, third-party requests or
  * feature-branch push is performed. It stages and health-checks a NEW worktree
  * while the previous local preview remains online, then performs a bounded
@@ -18,8 +18,8 @@ import { cleanupRetiredReleases } from './local-preview-retention.mjs';
 import { installReleaseDependencies } from './local-preview-dependencies.mjs';
 
 const mode = process.argv[2];
-if (!['--check', '--prepare', '--deploy', '--publish'].includes(mode))
-  throw new Error('Use --check, --prepare, --deploy, or --publish');
+if (!['--check', '--prepare', '--deploy', '--deploy-local', '--publish'].includes(mode))
+  throw new Error('Use --check, --prepare, --deploy, --deploy-local, or --publish');
 assertRuntime();
 if (process.platform !== 'win32') throw new Error('Localhost release script requires Windows');
 const workspace = resolve(root, '..');
@@ -318,7 +318,9 @@ async function deploy(target, sha) {
 }
 let lock;
 try {
-  const head = expectedCommit(mode === '--publish' || mode === '--check');
+  const head = expectedCommit(
+    mode === '--publish' || mode === '--check' || mode === '--deploy-local',
+  );
   console.log('RELEASE_MAIN ' + head);
   if (mode === '--check') {
     const prior = await previousRuntime();
@@ -339,7 +341,8 @@ try {
       if (remote !== head) throw new Error('Published main SHA does not match local main');
       console.log('GITHUB_MAIN_PUBLISHED ' + head);
     }
-    if (mode === '--deploy' || mode === '--publish') {
+    // --deploy-local never pushes: the reviewed local main may be ahead of origin/main.
+    if (mode === '--deploy' || mode === '--deploy-local' || mode === '--publish') {
       await deploy(target, head);
       // Retain only current + one rollback snapshot. Cleanup failures are nonfatal
       // after a healthy cutover and never remove a dirty/running/unknown worktree.

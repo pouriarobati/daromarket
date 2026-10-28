@@ -230,6 +230,16 @@ await test('single mega banner and banner lists keep their original, non-carouse
   assert.equal((list.match(/data-analytics-resource-id="banner-/g) ?? []).length, 3);
 });
 
+await test('phone banner lists present full-width images and request sharp responsive sources', () => {
+  const html = renderBanners('banner_list', 2);
+  assert.match(html, /calc\(100vw - 2rem\)/);
+  const styles = readFileSync('src/home/homepage.css', 'utf8');
+  assert.match(
+    styles,
+    /\.home-banners__list\s*\{\s*\/\* Full-width artwork[^}]*grid-template-columns: minmax\(0, 1fr\);/,
+  );
+});
+
 await test('Hero-specific image coverage removes letterboxing without changing Banner List imagery', () => {
   const styles = readFileSync('src/home/homepage.css', 'utf8');
   assert.match(

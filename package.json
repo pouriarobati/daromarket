@@ -52,6 +52,7 @@
     "local:preview:check": "node scripts/foundation/local-preview-release.mjs --check",
     "local:preview:prepare": "node scripts/foundation/local-preview-release.mjs --prepare",
     "local:preview:deploy": "node scripts/foundation/local-preview-release.mjs --deploy",
+    "local:preview:deploy-local": "node scripts/foundation/local-preview-release.mjs --deploy-local",
     "local:preview:publish": "node scripts/foundation/local-preview-release.mjs --publish",
     "audit": "node scripts/foundation/run.mjs audit",
     "security:preflight": "node scripts/foundation/security-preflight.mjs",
