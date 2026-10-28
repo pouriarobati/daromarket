@@ -14,6 +14,8 @@ await test('Search route uses CSR for results while preserving validated noindex
   assert.match(page, /<SearchResultsClient value={value} \/>/);
   assert.match(page, /robots: \{ index: false, follow: true \}/);
   assert.match(page, /await input\(props\)/);
+  assert.match(page, /permanentRedirect\('\/search\/discover'\)/);
+  assert.match(page, /Object\.keys\(params\)\.every\(\(key\) => key === 'q'\)/);
   assert.doesNotMatch(page, /serverCommerceClient|storefront\.search\.products|<SearchResults\b/);
 });
 
@@ -127,7 +129,7 @@ await test('Search no-results preserves the user query and no pagination', () =>
   assert.doesNotMatch(html, /صفحه‌بندی نتایج جستجو/);
   assert.doesNotMatch(html, /class="product-grid"/);
   assert.doesNotMatch(html, /حذف همه فیلترها/);
-  assert.match(html, /href="\/search">مشاهده همه محصولات/);
+  assert.match(html, /href="\/categories">مرور دسته‌بندی‌های محصولات/);
 });
 
 await test('Search Brand facet preserves query, sort and pagination state', () => {

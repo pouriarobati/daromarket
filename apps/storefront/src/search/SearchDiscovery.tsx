@@ -7,7 +7,6 @@ import {
   Clock3,
   Search,
   Trash2,
-  TrendingUp,
   X,
   LayoutGrid,
   Baby,
@@ -311,9 +310,9 @@ export function SearchDiscovery({
               </section>
             )}
 
-            <section className="search-discovery__section" aria-label="جستجوهای پرطرفدار">
+            <section className="search-discovery__section" aria-label="عبارت‌های پیشنهادی">
               <div className="search-discovery__heading">
-                <h2>جستجوهای پرطرفدار</h2>
+                <h2>عبارت‌های پیشنهادی</h2>
                 <details className="search-discovery__source">
                   <summary aria-label="درباره جستجوهای پیشنهادی">درباره پیشنهادها</summary>
                   <p>
@@ -326,7 +325,7 @@ export function SearchDiscovery({
                   {popular.map((term) => (
                     <li key={term}>
                       <a href={resultsPath(term)} onClick={() => save(term)}>
-                        <TrendingUp aria-hidden="true" />
+                        <Search aria-hidden="true" />
                         {term}
                       </a>
                     </li>

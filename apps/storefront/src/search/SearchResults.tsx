@@ -257,7 +257,7 @@ export function SearchResults({
               حذف همه فیلترها
             </a>
           ) : (
-            <a href="/search">مشاهده همه محصولات</a>
+            <a href="/categories">مرور دسته‌بندی‌های محصولات</a>
           )}
         </section>
       )}
@@ -287,7 +287,7 @@ export function SearchResults({
             >
               <summary>
                 <span>فیلتر و مرتب‌سازی</span>
-                <small>{formatFaInteger(activeFilterCount)} فعال</small>
+                {activeFilterCount > 0 && <small>{formatFaInteger(activeFilterCount)} فعال</small>}
               </summary>
               {filters}
             </MobileSheetDetails>

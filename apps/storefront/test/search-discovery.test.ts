@@ -38,7 +38,7 @@ await test('typing hides top keywords and history and renders all-results before
   assert.match(source, /className="search-discovery__all"/);
   assert.ok(source.indexOf('className="search-discovery__all"') < source.indexOf('{keywords'));
   assert.doesNotMatch(source, /suggestions\.products/);
-  assert.match(source, /جستجوهای پرطرفدار/);
+  assert.match(source, /عبارت‌های پیشنهادی/);
   assert.match(source, /onClick=\{clearAll\}/);
   assert.match(source, /'storefront\.search\.topKeywords'/);
   assert.match(source, /'storefront\.search\.suggestions'/);

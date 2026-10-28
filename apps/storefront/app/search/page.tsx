@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { DiscoveryPriceSort } from '../../src/product-discovery/DiscoverySort';
 import { SearchResultsClient } from '../../src/search/SearchResultsClient';
@@ -83,6 +83,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const value = await input(props);
+  const params = await props.searchParams;
+  // Only the bare/blank search route is redundant. Keep queryless URLs with
+  // functional filters/sort parameters until their navigation contract is migrated.
+  if (!value.query.trim() && Object.keys(params).every((key) => key === 'q'))
+    permanentRedirect('/search/discover');
   return (
     <StorefrontShell currentPath="/search" searchQuery={value.query}>
       <SearchResultsClient value={value} />
