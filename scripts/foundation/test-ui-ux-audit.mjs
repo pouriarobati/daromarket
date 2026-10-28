@@ -504,7 +504,8 @@ try {
     await page.setViewportSize({ width, height });
     await page.goto(origin + '/categories/');
     const wheyTile = page.getByRole('link', { name: 'پروتئین وی (Whey Protein)', exact: true });
-    await expect(wheyTile.locator('.category-browser__image-caption')).toHaveText('وی');
+    await expect(wheyTile.locator('.category-browser__image-caption')).toHaveCount(0);
+    await expect(wheyTile.locator('.category-browser__tile-label')).toContainText('پروتئین وی');
     await expect(wheyTile.locator('.category-browser__translation')).toHaveCSS('direction', 'ltr');
     const labelFits = await wheyTile
       .locator('.category-browser__tile-label')
@@ -957,7 +958,11 @@ try {
   await page.locator('.shell-search__mobile-trigger').click();
   await expect(page).toHaveURL(/\/search\/discover\/?(?:\?.*)?$/);
   await expect(page.locator('.search-discovery')).toHaveAttribute('data-search-hydrated', 'true');
-  await expect(page.getByRole('heading', { name: 'جستجوهای پرطرفدار' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'عبارت‌های پیشنهادی' })).toBeVisible();
+  await page.locator('.search-discovery__source summary').click();
+  await expect(page.locator('.search-discovery__source p')).toContainText(
+    'نه تعداد جستجوهای کاربران',
+  );
   await page.locator('#storefront-search').fill('آزمون');
   await expect(page.locator('.search-discovery__results > li').first()).toContainText(
     'مشاهده همه نتایج برای «آزمون»',
