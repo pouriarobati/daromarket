@@ -506,14 +506,33 @@ try {
     const more = page.getByRole('button', { name: 'ادامه دسته‌ها', exact: true });
     await expect(more).toHaveCount(0);
     const rail = page.locator('.category-browser__rail');
-    await expect
-      .poll(async () => {
-        const overflowing = await page
-          .locator('.category-browser__roots')
-          .evaluate((el) => el.scrollHeight - el.clientHeight > 2);
-        return (await rail.getAttribute('data-more')) === String(overflowing);
-      })
-      .toBe(true);
+    let overflowState;
+    try {
+      await expect
+        .poll(async () => {
+          overflowState = await page.locator('.category-browser__roots').evaluate((el) => ({
+            scrollHeight: el.scrollHeight,
+            clientHeight: el.clientHeight,
+            scrollTop: el.scrollTop,
+            computedOverflow: getComputedStyle(el).overflowY,
+          }));
+          overflowState.more = await rail.getAttribute('data-more');
+          return (
+            overflowState.more ===
+            String(
+              overflowState.scrollHeight - overflowState.clientHeight - overflowState.scrollTop > 2,
+            )
+          );
+        })
+        .toBe(true);
+    } catch (error) {
+      throw new Error(
+        `Category overflow signal mismatch at ${width}px: ${JSON.stringify(overflowState)}`,
+        {
+          cause: error,
+        },
+      );
+    }
     const rootSizes = await page
       .locator('.category-browser__roots button')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
