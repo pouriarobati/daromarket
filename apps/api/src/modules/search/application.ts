@@ -369,8 +369,8 @@ export async function searchProductIds(
           and ${selectedCategory('b')}
           and b.brand_id is not null
         group by b.brand_id
-        order by b.brand_id
-        limit 101
+        order by count(*) desc,b.brand_id
+        limit 100
       ),
       category_membership as (
         select b.product_id,pc.category_id
@@ -395,8 +395,8 @@ export async function searchProductIds(
         join category category_owner
           on category_owner.id=cm.category_id and category_owner.status='active'
         group by cm.category_id
-        order by cm.category_id
-        limit 101
+        order by count(distinct cm.product_id) desc,cm.category_id
+        limit 100
       )
       select
         (
