@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic';
 
 export function GET() {
   const { publicOrigin, indexable } = loadStorefrontConfig();
-  return new Response(indexable ? robotsText(publicOrigin) : 'User-agent: *\nDisallow: /\n', {
+  // Google must crawl public preview pages to see their noindex response headers.
+  return new Response(indexable ? robotsText(publicOrigin) : 'User-agent: *\nAllow: /\n', {
     headers: {
       'content-type': 'text/plain; charset=utf-8',
       'cache-control': 'no-store',

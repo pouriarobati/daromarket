@@ -47,6 +47,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
       <Link
         className="shell-search__mobile-trigger"
         href={destination}
+        prefetch={false}
         aria-label="باز کردن صفحه جستجو"
       >
         <Search aria-hidden="true" />
@@ -54,6 +55,7 @@ export function HeaderSearch({ initialQuery = '' }: { initialQuery?: string }) {
       <Link
         className="shell-search shell-search__link"
         href={destination}
+        prefetch={false}
         aria-label="جستجو در دارومارکت"
       >
         <span className="shell-search__icon" aria-hidden="true">

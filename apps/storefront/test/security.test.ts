@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildStorefrontCsp } from '../src/security/csp.js';
+
+await test('public non-indexable preview lets Google crawl to observe noindex', () => {
+  const robots = readFileSync('app/robots.txt/route.ts', 'utf8');
+  const proxy = readFileSync('proxy.ts', 'utf8');
+  assert.match(robots, /indexable \? robotsText\(publicOrigin\) : 'User-agent: \*\\nAllow: \/\\n'/);
+  assert.match(
+    proxy,
+    /if \(!config\.indexable\) response\.headers\.set\('X-Robots-Tag', 'noindex, nofollow'\)/,
+  );
+});
 
 await test('storefront CSP is nonce-bound and production hardened', () => {
   const csp = buildStorefrontCsp('YWJjZA==', 'production', 'https://media.example.test');

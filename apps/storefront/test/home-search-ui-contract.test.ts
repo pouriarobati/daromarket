@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+await test('desktop and mobile search triggers do not prefetch dynamic RSC payloads', () => {
+  const header = readFileSync('src/shell/HeaderSearch.tsx', 'utf8');
+  assert.equal((header.match(/prefetch=\{false\}/g) ?? []).length, 2);
+  assert.match(
+    header,
+    /className="shell-search__mobile-trigger"\s+href=\{destination\}\s+prefetch=\{false\}/,
+  );
+  assert.match(
+    header,
+    /className="shell-search shell-search__link"\s+href=\{destination\}\s+prefetch=\{false\}/,
+  );
+});
+
 await test('homepage does not print swipe-instruction text', () => {
   const page = readFileSync('src/home/Homepage.tsx', 'utf8');
   assert.doesNotMatch(page, /برای دیدن محصولات بیشتر ورق بزنید|home-scroll-hint/);
