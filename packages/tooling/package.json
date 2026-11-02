@@ -15,7 +15,7 @@
   "devDependencies": {
     "typescript": "6.0.3",
     "eslint": "10.13.0",
-    "typescript-eslint": "8.71.2"
+    "typescript-eslint": "8.72.1"
   },
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
